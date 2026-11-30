@@ -97,12 +97,21 @@ def test_recent_weather_decodes_and_converts(product: str, tac: str) -> None:
     assert result.xml is not None
 
 
+_VRB_SPEED = {"METAR": "3", "SPECI": "2", "TAF": "3"}
+
+
 @pytest.mark.parametrize(("product", "tac"), list(_VRB.items()))
 def test_variable_wind_keeps_knots_across_products(product: str, tac: str) -> None:
+    """TC-F6-045: VRB0NKT keeps exact N [kn_i] (not 0 m/s). [Corpus: product §F6]"""
     result = convert(tac, product=product, bulletin_date="2026-10-08")
     assert result.ok is True
     assert result.xml is not None
-    assert "[kn_i]" in result.xml
+    expected = _VRB_SPEED[product]
+    assert (
+        f'<iwxxm:meanWindSpeed uom="[kn_i]">{expected}</iwxxm:meanWindSpeed>'
+        in result.xml
+    )
+    assert 'meanWindSpeed uom="m/s">0' not in result.xml
 
 
 @pytest.mark.parametrize(("product", "tac"), list(_WIND_VAR.items()))

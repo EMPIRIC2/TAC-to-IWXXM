@@ -676,7 +676,7 @@ TC-F6-041,Failed-shell minimum identity fields,,,,,test_tc_f6_042_selectable_pro
 TC-F6-042,Selectable profiles for uncovered formats,,,,,test_tc_f6_042_selectable_profiles.py,,,documented,heading_level=3
 TC-F6-043,Operational TAC profile coverage delta (docs),,,,,,,,documented,heading_level=3
 TC-F6-044,Bulletin month rejects an impossible day,,,,,,,,documented,heading_level=3
-TC-F6-045,TAF variable wind keeps knots,,,,,,,,documented,heading_level=3
+TC-F6-045,TAF variable wind keeps knots,,,UJ-CONVERT,,packages/tac2iwxxm/tests/test_taf_variable_wind_knots.py; packages/tac2iwxxm/tests/test_tac_wind_uom_preserve_matrix.py,,,documented,heading_level=3; METAR/SPECI/TAF/SIGMET KT|MPS UOM preserve matrix
 TC-F6-046,Multi-line TAF stays one forecast,,,,,,,,documented,heading_level=3
 TC-F6-047,Probability stays on the temporary group,,,,,,,,documented,heading_level=3
 TC-F6-048,Recent weather keeps showers and thunderstorms,,,,,,,,documented,heading_level=3

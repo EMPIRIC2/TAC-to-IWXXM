@@ -3,7 +3,7 @@
 > Index: [README.md](README.md) 
 > Machine index: [config/profiles/catalog.yaml](../config/profiles/catalog.yaml) 
 > Rule catalogs: [config/rules/](../config/rules) 
-> Last updated: 2026-11-26
+> Last updated: 2026-11-30
 
 This document states domain rules for TAC lint, TAC to IWXXM conversion, IWXXM
 validation, and conversion profiles. Detailed mining notes may stay in the local
@@ -105,6 +105,22 @@ dispatch only.
 | Coverage matrix | `config/rules/COVERAGE_MATRIX.md` | Product by profile by role gates |
 | Source URLs | `config/rules/RULE_SOURCE_URLS.md` | Master URL inventory |
 | Access policy | `config/rules/ACCESS_AND_CITATION.md` | Paywall and citation rules |
+
+## TAC unit of measure in IWXXM (wind)
+
+Convert keeps the TAC wind unit and numeric value in IWXXM so values are not
+lost to rounding. [Corpus: product §F6] [Corpus: tests] (TC-F6-045).
+
+| TAC unit | IWXXM `uom` | Rule |
+|----------|-------------|------|
+| `KT` | `[kn_i]` | Emit the TAC knot integer (for example `VRB03KT` → `3`) |
+| `MPS` | `m/s` | Emit the TAC metres-per-second value |
+
+Do not convert KT to m/s for emit. Speeds 1-4 kt would round to 0 m/s under
+naive integer conversion. Products that emit surface wind (METAR, SPECI, TAF)
+and SIGMET motion speeds that carry KT follow the same keep-TAC-unit rule.
+Visibility and RVR stay on their existing metre / SM paths; this clause does
+not rewrite those groups.
 
 ## METAR and SPECI handbook quality (WMO-No. 782)
 
