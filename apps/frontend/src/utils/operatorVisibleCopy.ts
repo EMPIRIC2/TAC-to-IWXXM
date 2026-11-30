@@ -14,6 +14,7 @@ import {
 } from '@/utils/liveMapModes';
 import { LIVE_MAP_ACTIVE_EMPTY, LIVE_MAP_FILTER_ACTIVE } from '@/utils/liveMapValidity';
 import * as C from './operatorVisibleCopyConsts';
+import { collectOperatorInstructionCopy } from './operatorInstructionsContent';
 import { OPERATOR_VISIBLE_COPY_PART1 } from './operatorVisibleCopy.part1';
 import { OPERATOR_VISIBLE_COPY_PART2 } from './operatorVisibleCopy.part2';
 import { OPERATOR_VISIBLE_COPY_PART3 } from './operatorVisibleCopy.part3';
@@ -58,6 +59,8 @@ export function collectOperatorVisibleCopy(): OperatorVisibleCopyEntry[] {
       text: example.label,
     });
   }
+
+  entries.push(...collectOperatorInstructionCopy());
 
   return entries;
 }

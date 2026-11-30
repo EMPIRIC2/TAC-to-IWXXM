@@ -40,7 +40,7 @@
       "packet_item_id": "Q03",
       "source_file": "questionnaire/NMHS User Evaluation (all Services)",
       "test_node_ids": [
-        "docs/guides/operator-one-pager.md"
+        "apps/frontend/public/help/operator-one-pager.md"
       ],
       "status": "PARTIAL",
       "notes": "",
@@ -289,7 +289,7 @@
       "source_file": "TT/regional N-series",
       "test_node_ids": [],
       "status": "DEFERRED",
-      "notes": "Empty validation pop-up — no repro",
+      "notes": "Empty validation pop-up \u2014 no repro",
       "products": [],
       "interop_policy": null
     },
@@ -356,7 +356,7 @@
         "packages/tac2iwxxm/tests/test_default_remarks.py"
       ],
       "status": "COVERED",
-      "notes": "RMK annex3 vs US profile — interop locked",
+      "notes": "RMK annex3 vs US profile \u2014 interop locked",
       "products": [],
       "interop_policy": "annex3: REMARKS_EXCLUDED. iwxxm_us may retain. No contradiction."
     },
@@ -467,7 +467,7 @@
         "packages/tac2iwxxm/tests/test_caribbean_tester_round2.py::test_sigmet_decr_weakens_and_keeps_top_flight_level"
       ],
       "status": "COVERED",
-      "notes": "DECR→WEAKEN",
+      "notes": "DECR\u2192WEAKEN",
       "products": [],
       "interop_policy": null
     },
@@ -674,7 +674,7 @@
       "status": "COVERED",
       "notes": "Soft preview must not claim Valid; OUTPUT_VALIDATION_WARNING blocks download",
       "products": [],
-      "interop_policy": "Soft preview badge ≠ Valid. Publish requires hard convert without blocking codes."
+      "interop_policy": "Soft preview badge \u2260 Valid. Publish requires hard convert without blocking codes."
     },
     {
       "packet_item_id": "INTEROP-RMK-ANNEX3-VS-US",
@@ -705,7 +705,7 @@
         "packages/tac2iwxxm/tests/test_caribbean_tester_round2.py::test_sigmet_cancellation_is_cancel_report"
       ],
       "status": "COVERED",
-      "notes": "CNL → isCancelReport=true",
+      "notes": "CNL \u2192 isCancelReport=true",
       "products": [],
       "interop_policy": "CNL emits cancel report; phenomenon body omitted when cancelled."
     },
@@ -1525,8 +1525,8 @@
       "interop_policy": null
     },
     {
-      "packet_item_id": "FILE-Week 1 – SIGMET Testing Dataset_4.docx",
-      "source_file": "BELIZE-TAC TO IWXXM COMPLETED TESTING RESULTS/TAC TO IWXXM COMPLETED/WEEK 1/N_A/Week 1 – SIGMET Testing Dataset_4.docx",
+      "packet_item_id": "FILE-Week 1 \u2013 SIGMET Testing Dataset_4.docx",
+      "source_file": "BELIZE-TAC TO IWXXM COMPLETED TESTING RESULTS/TAC TO IWXXM COMPLETED/WEEK 1/N_A/Week 1 \u2013 SIGMET Testing Dataset_4.docx",
       "test_node_ids": [
         "tests/regression/caribbean_tester/test_harvest_extra_locks.py"
       ],
@@ -1547,8 +1547,8 @@
       "interop_policy": null
     },
     {
-      "packet_item_id": "FILE-Week 1 – SPECI Testing Dataset-V1.docx",
-      "source_file": "BELIZE-TAC TO IWXXM COMPLETED TESTING RESULTS/TAC TO IWXXM COMPLETED/WEEK 1/SPECI/Week 1 – SPECI Testing Dataset-V1.docx",
+      "packet_item_id": "FILE-Week 1 \u2013 SPECI Testing Dataset-V1.docx",
+      "source_file": "BELIZE-TAC TO IWXXM COMPLETED TESTING RESULTS/TAC TO IWXXM COMPLETED/WEEK 1/SPECI/Week 1 \u2013 SPECI Testing Dataset-V1.docx",
       "test_node_ids": [
         "tests/regression/caribbean_tester/test_harvest_extra_locks.py"
       ],
@@ -1569,8 +1569,8 @@
       "interop_policy": null
     },
     {
-      "packet_item_id": "FILE-Week 1 – TAF Testing Dataset_2.docx",
-      "source_file": "BELIZE-TAC TO IWXXM COMPLETED TESTING RESULTS/TAC TO IWXXM COMPLETED/WEEK 1/TAF/Week 1 – TAF Testing Dataset_2.docx",
+      "packet_item_id": "FILE-Week 1 \u2013 TAF Testing Dataset_2.docx",
+      "source_file": "BELIZE-TAC TO IWXXM COMPLETED TESTING RESULTS/TAC TO IWXXM COMPLETED/WEEK 1/TAF/Week 1 \u2013 TAF Testing Dataset_2.docx",
       "test_node_ids": [
         "tests/regression/caribbean_tester/test_docx_sourcing.py::test_every_inventory_docx_is_harvest_linked_or_allowlisted"
       ],
