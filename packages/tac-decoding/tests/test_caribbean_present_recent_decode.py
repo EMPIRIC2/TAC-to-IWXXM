@@ -101,3 +101,18 @@ def test_taf_base_vicinity_weather_tokens_are_explained() -> None:
     assert _explanations(vcsh, product="TAF")["VCSH"] == "Forecast weather: Showers in the vicinity"
     vcts = "TAF TNCM 081200Z 0812/0912 14006KT 9999 VCTS FEW018CB="
     assert _explanations(vcts, product="TAF")["VCTS"] == "Forecast weather: Thunderstorm in the vicinity"
+
+
+def test_present_times_recent_decode_permutations() -> None:
+    """TC-EV-PWX-REWX-RMK-001 S x V+: body PWX x REWX are explained, not residuals."""
+    presents = ("TS", "VCSH", "VCTS")
+    recents = ("RETS", "RESH")
+    for present in presents:
+        for recent in recents:
+            tac = f"METAR TNCM 081200Z 14006KT 9999 {present} FEW020 28/24 Q1013 {recent} RMK VCSH-N="
+            explanations = _explanations(tac)
+            residuals = _residual_texts(tac)
+            assert present in explanations, tac
+            assert recent in explanations, tac
+            assert present not in residuals, tac
+            assert recent not in residuals, tac
