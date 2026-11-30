@@ -21,6 +21,7 @@ TC-F7-007,Manual TAC Input modes,,,UJ-011,,test_ev040_rvr_ahl_false_positives.py
 TC-EV040-001,Workbench lint UX + catalog source,,,UJ-032,,test_ev040_rvr_ahl_false_positives.py,,,documented,heading_level=3
 TC-F7-008,Golden examples load,,,UJ-032,,,,,documented,heading_level=3
 TC-F7-044,Soft OUTPUT_VALIDATION_WARNING visibility ( deepen),,,UJ-032,,,,,documented,heading_level=3
+TC-F7-045,OUTPUT_VALIDATION_WARNING listed in ISSUE_CATALOG with when-it-fires copy,,,UJ-068,TC-F7-045,"apps/backend/tests/unit/test_output_validation_warning_catalog_matrix.py; tests/regression/caribbean_tester/test_output_validation_warning_catalog.py",,,documented,heading_level=3
 TC-F7-1411,Convert result card,,,,,apps/backend/tests/api/test_f7_ui_connection_integration.py,,,documented,heading_level=3
 TC-F9-001,Value-aware decode explanations,,,UJ-020,,,,,documented,heading_level=3
 TC-F9-002,Plain-language summary live render,,,UJ-020,,,,,documented,heading_level=3

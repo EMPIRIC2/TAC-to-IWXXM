@@ -38,7 +38,7 @@ Machine SoT is the JSON twin. This MD is the human index.
 | [`eccc-iwxxm-doc-pdfs-mining-notes.md`](../mining/eccc-iwxxm-doc-pdfs-mining-notes.md) | 2026-09-02 | gap | eccc-iwxxm-doc-pdfs | TAF, AIRMET, SIGMET | conversion, bulletin, iwxxm-validation |
 | [`manobs-manair-ca-mining-notes.md`](../mining/manobs-manair-ca-mining-notes.md) | 2026-09-02 | ok | manobs-manair-ca | METAR, SPECI, TAF, AIRMET | validation, conversion |
 
-## ISSUE_CATALOG codes (TC-EV035-002) — 100 rows
+## ISSUE_CATALOG codes (TC-EV035-002) — 199 rows
 
 See JSON `catalog_codes[]`. Status ∈ {ok, gap, paywall, N/A}. Umbrella for residual gaps: [#871](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/871).
 

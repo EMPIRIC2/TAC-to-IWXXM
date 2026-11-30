@@ -22,6 +22,7 @@ _INTERNAL_DOC_REF_IN_NOTE = re.compile(
 )
 CATALOG_MD = REPO / "config" / "rules" / "ISSUE_CATALOG.md"
 CATALOG_JSON = REPO / "config" / "rules" / "ISSUE_CATALOG.json"
+IWXXM_VALIDATION_CATALOG = REPO / "config" / "rules" / "iwxxm_validation_catalog.json"
 PROVENANCE = REPO / "config" / "rules" / "PROVENANCE_MAP.json"
 ATTRIBUTION_JSON = (
     REPO
@@ -91,6 +92,45 @@ def _attribution_fields(prov: dict[str, object] | None) -> dict[str, str | None]
     }
 
 
+def _load_iwxxm_validation_rows(
+    provenance: dict[str, dict[str, object]],
+) -> list[dict[str, object]]:
+    """Merge IWXXM validation / convert-output codes into ISSUE_CATALOG."""
+    if not IWXXM_VALIDATION_CATALOG.is_file():
+        return []
+    try:
+        payload = json.loads(IWXXM_VALIDATION_CATALOG.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    rows: list[dict[str, object]] = []
+    for raw in payload.get("issues") or []:
+        if not isinstance(raw, dict):
+            continue
+        code = raw.get("code")
+        if not code:
+            continue
+        code_s = str(code)
+        attr = _attribution_fields(provenance.get(code_s))
+        # Prefer committed IWXXM catalog attribution when provenance has no cite.
+        if not attr.get("source_attribution"):
+            attr = {
+                "source_id": raw.get("source_id"),
+                "source_url": raw.get("source_url"),
+                "source_attribution": raw.get("source_attribution"),
+            }
+        rows.append(
+            {
+                "code": code_s,
+                "severity": raw.get("severity"),
+                "message_template": raw.get("message_template"),
+                "product": raw.get("product"),
+                "tags": list(raw.get("tags") or []),
+                **attr,
+            }
+        )
+    return rows
+
+
 def _load_rows() -> tuple[list[dict[str, object]], str]:
     sys.path.insert(0, str(SRC))
     try:
@@ -114,9 +154,13 @@ def _load_rows() -> tuple[list[dict[str, object]], str]:
 
     provenance = _load_provenance()
     rows: list[dict[str, object]] = []
+    seen: set[str] = set()
     for spec in ISSUES:
         code = getattr(spec, "code", None)
         attr = _attribution_fields(provenance.get(str(code)) if code else None)
+        code_s = str(code) if code else ""
+        if code_s:
+            seen.add(code_s)
         rows.append(
             {
                 "code": code,
@@ -128,8 +172,18 @@ def _load_rows() -> tuple[list[dict[str, object]], str]:
                 **attr,
             }
         )
+    for row in _load_iwxxm_validation_rows(provenance):
+        code_s = str(row.get("code") or "")
+        if not code_s or code_s in seen:
+            continue
+        seen.add(code_s)
+        rows.append(row)
     rows.sort(key=lambda r: str(r.get("code") or ""))
-    return rows, "generated from tac_validate.issue_registry + PROVENANCE_MAP"
+    return (
+        rows,
+        "generated from tac_validate.issue_registry + PROVENANCE_MAP + "
+        "iwxxm_validation_catalog.json",
+    )
 
 
 def _write_attribution_package(rows: list[dict[str, object]], generated: str) -> None:
@@ -190,7 +244,7 @@ def _stable_generated(rows: list[dict[str, object]], source: str) -> str:
 
 def _write_md(rows: list[dict[str, object]], source: str, generated: str) -> None:
     lines = [
-        "# TAC lint issue catalog",
+        "# TAC lint and IWXXM validation issue catalog",
         "",
         f"> **Source**: {source}  ",
         f"> **Generated**: {generated} via `make catalog-regen`  ",
@@ -199,6 +253,8 @@ def _write_md(rows: list[dict[str, object]], source: str, generated: str) -> Non
         "Public `code` values are stable. Default severities may tighten in minor releases.",
         "Do not invent ad-hoc `severity=` literals in rule bodies — import from the registry.",
         "Source attribution joins `PROVENANCE_MAP` (WMO / ICAO / IWXXM citations — no Annex prose).",
+        "IWXXM validation / convert-output codes (for example `OUTPUT_VALIDATION_WARNING`) "
+        "come from `iwxxm_validation_catalog.json` and appear with the TAC lint rows.",
         "",
         "| Code | Severity | Message template | Product | Tags | Source attribution |",
         "|------|----------|------------------|---------|------|--------------------|",
@@ -232,6 +288,7 @@ def _write_json(rows: list[dict[str, object]], source: str, generated: str) -> N
 
 
 def main() -> int:
+    """Rewrite ISSUE_CATALOG exports and packaged attribution from live sources."""
     rows, source = _load_rows()
     generated = _stable_generated(rows, source)
     _write_md(rows, source, generated)
@@ -242,6 +299,7 @@ def main() -> int:
         f"and {ATTRIBUTION_JSON.relative_to(REPO)} ({source})"
     )
     return 0
+
 
 
 if __name__ == "__main__":

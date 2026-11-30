@@ -205,4 +205,28 @@ test.describe('EV-061 T2 — UJ-068 Lint & validation catalog', () => {
     const pageText = await page.getByTestId('lint-validation-catalog-page').innerText();
     expect(pageText).not.toMatch(/\[Corpus:|EV-061|UJ-068|ADR-|TC-EV061/);
   });
+
+  test('TC-F7-045: OUTPUT_VALIDATION_WARNING is findable under IWXXM validation', async ({
+    page,
+  }) => {
+    await openPublicConverter(page);
+    await page.getByTestId('shell-nav-catalog').click();
+    await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible({
+      timeout: 30_000,
+    });
+    await page
+      .getByTestId('lint-validation-catalog-family-filter')
+      .selectOption('iwxxm');
+    await page
+      .getByTestId('lint-validation-catalog-search')
+      .fill('OUTPUT_VALIDATION_WARNING');
+    const entry = page.getByTestId(
+      'lint-validation-catalog-entry-OUTPUT_VALIDATION_WARNING',
+    );
+    await expect(entry).toBeVisible({ timeout: 45_000 });
+    await entry.click();
+    const detail = page.getByTestId('lint-validation-catalog-detail');
+    await expect(detail).toContainText(/when it fires/i);
+    await expect(detail).toContainText(/publish/i);
+  });
 });

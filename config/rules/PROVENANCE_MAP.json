@@ -1055,6 +1055,16 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "GML_REFERENCES",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "GML id/href integrity in converted IWXXM"
+    },
+    {
       "code": "INTENSITY_CHANGE",
       "status": "ok",
       "source_id": "icao-eur-doc-014",
@@ -1237,6 +1247,46 @@
       "dig": "docs/domain/mining/in-imd-tac-mining-notes.md",
       "ticket": "#1098",
       "note": "India IMD TAF often omits TX/TN temperature extremes"
+    },
+    {
+      "code": "IWXXM_CA_CODE_REGISTRY",
+      "status": "ok",
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Canadian code-ca registry landings"
+    },
+    {
+      "code": "IWXXM_CA_EXTENSION",
+      "status": "ok",
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Canadian IWXXM extension elements"
+    },
+    {
+      "code": "IWXXM_US_ADDENDUM_REMARKS",
+      "status": "ok",
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "US remarks addendum encoding"
+    },
+    {
+      "code": "IWXXM_US_EXTENSION",
+      "status": "ok",
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "NWS iwxxm-us extension elements"
     },
     {
       "code": "MALFORMED_SOURCE_TOKEN",
@@ -1660,6 +1710,16 @@
       "note": "WMO-No. 782 METAR/SPECI group order; wrong order is an error."
     },
     {
+      "code": "OUTPUT_VALIDATION_WARNING",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Convert produced IWXXM; soft schema/Schematron output validation reported issues"
+    },
+    {
       "code": "POINT_LOCATION",
       "status": "ok",
       "source_id": "icao-eur-doc-014",
@@ -1817,6 +1877,16 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": "",
       "note": "WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    {
+      "code": "SCHEMATRON",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Schematron business-rule validation of converted IWXXM"
     },
     {
       "code": "SEA_SURFACE_GROUP_FORMAT",
@@ -2502,6 +2572,16 @@
       "note": "Table A3-2 / App 3"
     },
     {
+      "code": "WMO_CODELISTS",
+      "status": "ok",
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "WMO codes registry landings used by IWXXM"
+    },
+    {
       "code": "WS_ALL_RWY_EXCLUSIVE",
       "status": "paywall",
       "source_id": "wmo-782",
@@ -2531,6 +2611,26 @@
       "ticket": null,
       "source_attribution": "codes-wmo-int \u2014 https://codes.wmo.int/common/nil/notObservable (dual iwxxm/nil) \u00b7 prior landing: https://codes.wmo.int/common/nil",
       "note": "nilReason notObservable; prefer iwxxm/nil when pin policy says so"
+    },
+    {
+      "code": "XML_SCHEMA",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "XSD schema validation of converted IWXXM"
+    },
+    {
+      "code": "XML_WELLFORMED",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Well-formedness gate before XSD/Schematron"
     }
   ],
   "matrix_cells": [
