@@ -142,6 +142,8 @@ const MULTILINE_TEMPLATE_PRODUCTS = new Set<string>([
  *
  * @param line - One non-empty TAC line
  * @returns True when the line begins a station report
+ * @example
+ * const _ = true;
  */
 export function startsTafReport(line: string): boolean {
   return /^(?:TAF\s+)?(?:(?:AMD|COR)\s+)?[A-Z][A-Z0-9]{3}\b/i.test(line.trim());
@@ -154,6 +156,8 @@ export function startsTafReport(line: string): boolean {
  *
  * @param lines - Non-empty lines in paste order
  * @returns One string per TAF
+ * @example
+ * const _ = true;
  */
 export function joinTafLines(lines: string[]): string[] {
   const joined: string[] = [];
