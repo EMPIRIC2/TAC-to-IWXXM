@@ -16,7 +16,7 @@ cd "$ROOT"
 TARGET="${1:-}"
 if [[ -z "${TARGET}" ]]; then
   echo "Usage: $0 <target>" >&2
-  echo "Targets: backend worker auth shared tac-validate tac2iwxxm iwxxm-validate dissemination poc-shared-env" >&2
+  echo "Targets: backend worker auth shared tac-validate tac2iwxxm iwxxm-validate dissemination poc-shared-env taf-issue-time" >&2
   exit 2
 fi
 
@@ -61,6 +61,10 @@ case "${TARGET}" in
   poc-shared-env)
     GREMLIN_TARGETS="${ROOT}/packages/shared/src/metar_shared/env.py"
     PYTEST_PATHS=("${ROOT}/packages/shared/tests/test_shared_exports.py")
+    ;;
+  taf-issue-time)
+    GREMLIN_TARGETS="${ROOT}/packages/tac-validate/src/tac_validate/time_tokens.py"
+    PYTEST_PATHS=("${ROOT}/packages/tac-validate/tests/test_taf_incomplete_issue_time.py")
     ;;
   *)
     echo "Unknown mutation target: ${TARGET}" >&2

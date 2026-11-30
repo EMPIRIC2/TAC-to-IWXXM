@@ -196,6 +196,84 @@ test.describe('F7 UI↔API connection points', () => {
     });
   });
 
+  test('Belize incomplete TAF issue time soft-preview shows INCOMPLETE_ISSUE_TIME', async ({
+    page,
+  }) => {
+    const truncatedTaf = 'TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020 SCT040=';
+    await page.route('**/api/v1/lint-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: false,
+          issues: [
+            {
+              severity: 'error',
+              code: 'INCOMPLETE_ISSUE_TIME',
+              message:
+                "This TAF issue time '15055Z' is incomplete. Use ddhhmmZ (six digits plus Z).",
+              start: 9,
+              end: 15,
+            },
+          ],
+          fixes: [],
+          product: 'TAF',
+        }),
+      });
+    });
+    await page.route('**/api/v1/decode-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ product: 'TAF', segments: [], residuals: [] }),
+      });
+    });
+    await page.route('**/api/v1/convert', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          results: [
+            {
+              name: 'preview.xml',
+              content: '<?xml version="1.0"?><iwxxm:TAF/>',
+              source: 'manual',
+              size_bytes: 40,
+            },
+          ],
+          errors: [],
+          issues: [],
+          total_processed: 1,
+          successful: 1,
+          failed: 0,
+          ok: false,
+          failed_spans: [
+            {
+              start: 9,
+              end: 15,
+              code: 'INCOMPLETE_ISSUE_TIME',
+              message:
+                "This TAF issue time '15055Z' is incomplete. Use ddhhmmZ (six digits plus Z).",
+            },
+          ],
+        }),
+      });
+    });
+
+    await openConverterForE2e(page);
+    await openConvertSettings(page);
+    await page.locator('#param-product').selectOption('TAF');
+    await page.getByTestId('soft-preview-toggle').check();
+    const editor = page.getByLabel('Enter METAR data manually', { exact: true });
+    await editor.fill(truncatedTaf);
+    await page.getByTestId('convert-button').click();
+
+    const cue = page.getByTestId('failed-tac-cue');
+    await expect(cue).toBeVisible({ timeout: 10000 });
+    await expect(cue).toContainText(/INCOMPLETE_ISSUE_TIME/i);
+    await expect(cue).toContainText(/15055Z/);
+  });
+
   test('UJ-018: IndexedDB autosave does not call work-sessions API', async ({
     page,
   }) => {

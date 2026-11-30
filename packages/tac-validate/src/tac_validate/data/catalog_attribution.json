@@ -283,6 +283,13 @@
       "note": "GML id/href integrity in converted IWXXM",
       "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - GML id/href integrity in converted IWXXM"
     },
+    "INCOMPLETE_ISSUE_TIME": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected"
+    },
     "INTENSITY_CHANGE": {
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
