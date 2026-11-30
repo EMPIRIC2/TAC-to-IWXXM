@@ -448,8 +448,19 @@ def convert(
 
     xml = _apply_permissible_usage(xml, tac)
 
+    # Soft-preview: surface incomplete time/vis/cloud tokens (Caribbean NMHS notes).
+    if preview and product_u in {"METAR", "SPECI"} and isinstance(ir, dict):
+        for incomplete in incomplete_issues_from_ir(ir, tac=tac, product=product_u):
+            if any(existing.code == incomplete.code for existing in issues):
+                continue
+            issues.append(incomplete)
+
+    preview_ok = True
+    if preview and soft_preview_should_fail(issues):
+        preview_ok = False
+
     return ConvertResult(
-        ok=True,
+        ok=preview_ok,
         product=product_u,
         profile=profile_l,
         iwxxm_version=effective_iwxxm_version,

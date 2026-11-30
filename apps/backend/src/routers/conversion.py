@@ -29,6 +29,7 @@ from .conversion_part_1 import (
     tac_lint_fn,
 )
 from .conversion_part_2 import (
+    _absorb_soft_preview_incomplete_tokens,
     _append_pre_convert_lint_issues,
     _ConvertAccumulator,
     _record_convert_station_health,
@@ -108,6 +109,7 @@ __all__ = [
     "FailedSpan",
     "_ConvertAccumulator",
     "_ConvertRuntime",
+    "_absorb_soft_preview_incomplete_tokens",
     "_append_pre_convert_lint_issues",
     "_convert_output_policy_id",
     "_form_text",

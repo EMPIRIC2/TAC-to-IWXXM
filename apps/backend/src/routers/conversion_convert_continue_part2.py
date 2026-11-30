@@ -33,6 +33,7 @@ from .conversion_part_1 import (
     _infer_report_variant_from_sample,
 )
 from .conversion_part_2 import (
+    _absorb_soft_preview_incomplete_tokens,
     _append_pre_convert_lint_issues,
     _record_convert_station_health,
 )
@@ -285,6 +286,17 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     await _process_manual_entries(manual_with_offsets, runtime=runtime, acc=acc)
     await _process_uploaded_files(files, runtime=runtime, acc=acc)
     _append_pre_convert_lint_issues(pre_convert_lint_report, acc=acc)
+    sample_tac = ""
+    if manual_with_offsets:
+        sample_tac = str(manual_with_offsets[0][0] or "")
+    elif metars_list:
+        sample_tac = str(metars_list[0] or "")
+    _absorb_soft_preview_incomplete_tokens(
+        pre_convert_lint_report,
+        acc=acc,
+        preview=bool(preview),
+        tac_text=sample_tac,
+    )
     if not acc.results and acc.errors:
         logger.error(
             "[CONVERT] All conversions failed total_inputs=%s total_errors=%s first_error=%s",

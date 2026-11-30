@@ -1,0 +1,136 @@
+"""Promote incomplete TAC tokens into soft-preview failed_spans.
+
+Caribbean / NMHS feedback: soft preview must note missing or incomplete time,
+visibility, and cloud height tokens before hard convert — catalogued codes, not
+silent drop.
+
+[Corpus: product §F7] [Corpus: product §F10] [Corpus: product §F15] [Corpus: api]
+"""
+
+from __future__ import annotations
+
+from typing import Any, cast
+
+# Align with tac2iwxxm.soft_preview_incomplete.INCOMPLETE_TOKEN_* (keep local to
+# avoid optional import cycles in flat backend layouts).
+INCOMPLETE_TOKEN_CODES: frozenset[str] = frozenset(
+    {
+        "MISSING_OBS_TIME",
+        "MISSING_VISIBILITY",
+        "MISSING_TEMP_DEWPOINT",
+        "MISSING_WIND",
+        "MISSING_QNH",
+        "MISSING_MANDATORY_DIGIT_AS_SOLIDUS",
+        "VISIBILITY_MISSING_AS_SOLIDUS",
+        "CLOUD_TYPE_NOT_OBSERVABLE",
+    }
+)
+
+INCOMPLETE_TOKEN_SOFT_FAIL_CODES: frozenset[str] = frozenset(
+    {
+        "MISSING_OBS_TIME",
+        "MISSING_VISIBILITY",
+        "MISSING_TEMP_DEWPOINT",
+        "MISSING_WIND",
+        "MISSING_QNH",
+    }
+)
+
+
+def is_incomplete_token_code(code: str | None) -> bool:
+    """Return True when ``code`` is a pre-convert incomplete-token catalog id."""
+    return str(code or "").strip().upper() in INCOMPLETE_TOKEN_CODES
+
+
+def incomplete_code_soft_fails(code: str | None, severity: str | None = None) -> bool:
+    """
+    Return True when soft-preview envelope must be ok=false for this finding.
+
+    Parameters
+    ----------
+    code
+        Issue catalog code.
+    severity
+        Optional severity; error/critical required for soft-fail codes.
+    """
+    token = str(code or "").strip().upper()
+    if token not in INCOMPLETE_TOKEN_SOFT_FAIL_CODES:
+        return False
+    sev = str(severity or "error").strip().lower()
+    return sev in {"error", "critical"}
+
+
+def _issue_fields(raw: object) -> tuple[str, str, int | None, int | None, str | None]:
+    """Normalize dict or attribute-bearing issue objects to wire fields."""
+    if isinstance(raw, dict):
+        data = cast(dict[str, object], raw)
+        code = str(data.get("code") or "").strip()
+        message = str(data.get("message") or code or "Incomplete TAC token")
+        start_raw = data.get("start")
+        end_raw = data.get("end")
+        severity_raw = data.get("severity")
+    else:
+        code = str(getattr(raw, "code", "") or "").strip()
+        message = str(getattr(raw, "message", "") or code or "Incomplete TAC token")
+        start_raw = getattr(raw, "start", None)
+        end_raw = getattr(raw, "end", None)
+        severity_raw = getattr(raw, "severity", None)
+    start = int(start_raw) if isinstance(start_raw, (int, float)) else None
+    end = int(end_raw) if isinstance(end_raw, (int, float)) else None
+    severity = str(severity_raw) if severity_raw is not None else None
+    return code, message, start, end, severity
+
+
+def spans_from_incomplete_issues(
+    issues: list[Any] | tuple[Any, ...] | None,
+    *,
+    tac_text: str = "",
+    base_offset: int = 0,
+) -> list[dict[str, Any]]:
+    """
+    Build soft-preview failed_spans for incomplete-token issues.
+
+    Prefer issue start/end when present; otherwise span the whole TAC so the
+    Failed-TAC cue still fires.
+
+    Parameters
+    ----------
+    issues
+        Lint or convert issue objects / dicts with code/message/start/end.
+    tac_text
+        TAC used when synthesizing a full-buffer span.
+    base_offset
+        Offset into a multi-report paste buffer.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        Wire-shaped failed_span dicts (start, end, code, message).
+    """
+    out: list[dict[str, Any]] = []
+    if not issues:
+        return out
+    for raw in issues:
+        code, message, start, end, severity = _issue_fields(raw)
+        if not is_incomplete_token_code(code):
+            continue
+        if start is None or end is None:
+            if not tac_text:
+                continue
+            start = 0
+            end = len(tac_text)
+        out.append(
+            {
+                "start": start + base_offset,
+                "end": end + base_offset,
+                "code": code.upper(),
+                "message": message,
+                "severity": severity or "",
+            }
+        )
+    return out
+
+
+def soft_fail_from_incomplete_spans(spans: list[dict[str, Any]]) -> bool:
+    """Return True when any incomplete span should force soft-preview ok=false."""
+    return any(incomplete_code_soft_fails(span.get("code"), span.get("severity")) for span in spans)

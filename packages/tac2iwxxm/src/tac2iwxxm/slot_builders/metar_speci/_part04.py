@@ -212,12 +212,17 @@ def parse_metar_speci(tac: str, *, product: str) -> dict[str, Any]:
         base = c.group("base")
         if base == "///":
             layer["base_not_observable"] = True
+            ir["cloud_height_incomplete"] = True
         else:
             layer["base_ft"] = int(base) * 100
         ctype = c.group("ctype")
         if ctype:
             layer["cloud_type"] = ctype
         cloud_layers.append(layer)
+    if _CLOUD_AMOUNT_NOT_OBS.search(obs_body) is not None:
+        # Bare ////// — amount/height temporarily missing (operator note; no fake layer).
+        ir["cloud_amount_not_observable"] = True
+        ir["cloud_height_incomplete"] = True
     ir["clouds"] = cloud_layers
     if cloud_layers:
         ir["cloud_amount"] = cloud_layers[0]["amount"]

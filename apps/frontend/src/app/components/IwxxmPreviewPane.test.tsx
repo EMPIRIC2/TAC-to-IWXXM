@@ -51,6 +51,24 @@ describe('IwxxmPreviewPane', () => {
     expect(screen.queryByText('Passed')).not.toBeInTheDocument();
   });
 
+  it('soft-preview incomplete visibility cue never claims Valid (TC-F10-001)', () => {
+    render(
+      <IwxxmPreviewPane
+        xml={SAMPLE_XML}
+        status="soft-fail"
+        mode="soft-preview"
+        incomplete
+        softFailDetail="MISSING_VISIBILITY: This METAR is missing visibility or CAVOK."
+        failedSpanCount={1}
+      />,
+    );
+    expect(screen.queryByText(/^Valid$/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('iwxxm-preview-incomplete')).toBeInTheDocument();
+    expect(screen.getByTestId('iwxxm-preview-soft-fail')).toHaveTextContent(
+      /MISSING_VISIBILITY/,
+    );
+  });
+
   it('does not say Passed when the preview is incomplete', () => {
     render(
       <IwxxmPreviewPane xml={SAMPLE_XML} status="passed" mode="live" incomplete />,
