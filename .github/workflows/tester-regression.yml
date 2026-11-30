@@ -23,7 +23,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
           cache: pip
 
       - name: Install Python dependencies
@@ -39,7 +39,7 @@ jobs:
             packages/tac2iwxxm/tests/test_tc_f6_055_lowercase_keyword.py \
             packages/tac2iwxxm/tests/test_tc_f6_056_regional_packet.py \
             packages/tac2iwxxm/tests/test_weather_grammar.py \
-            packages/tac2iwxxm/tests/test_tc_ev_pwx_rewx_rmk_matrix.py \
+            packages/tac2iwxxm/tests/test_present_recent_remarks_matrix.py \
             packages/tac2iwxxm/tests/test_caribbean_tester_round2.py \
             packages/tac-decoding/tests/test_caribbean_present_recent_decode.py \
             packages/tac-validate/tests/test_caribbean_weather_lint.py \
@@ -77,7 +77,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: '22'
           cache: pnpm
 
       - name: Install JavaScript dependencies
