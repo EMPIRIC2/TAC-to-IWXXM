@@ -31,6 +31,26 @@ def test_soft_preview_never_shows_valid_with_publishable_status() -> None:
     assert any("missing wind" in issue.message for issue in soft.issues)
 
 
+def test_soft_preview_notes_missing_visibility_and_cloud_solidus() -> None:
+    """N13 / Caribbean: soft preview notes incomplete vis + cloud height tokens."""
+    missing_vis = "METAR TKPK 232100Z 12012KT FEW014CB 29/25 Q1013="
+    soft_vis = convert(
+        missing_vis, product="METAR", preview=True, bulletin_date="2026-10-23"
+    )
+    assert soft_vis.xml is not None
+    assert soft_vis.ok is False
+    assert any(i.code == "MISSING_VISIBILITY" for i in soft_vis.issues)
+
+    cloud = "METAR TKPK 232100Z 12012KT 9999 FEW/// 29/25 Q1013="
+    soft_cloud = convert(
+        cloud, product="METAR", preview=True, bulletin_date="2026-10-23"
+    )
+    assert soft_cloud.xml is not None
+    assert any(
+        i.code == "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" for i in soft_cloud.issues
+    )
+
+
 def test_output_validation_warning_is_a_blocking_code_in_fe_module() -> None:
     text = Path("apps/frontend/src/utils/resultCard.ts").read_text(encoding="utf-8")
     assert "OUTPUT_VALIDATION_WARNING" in text

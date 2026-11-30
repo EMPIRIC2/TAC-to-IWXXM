@@ -249,6 +249,11 @@ Work history: guest → IndexedDB; logged-in → separate session APIs (JWT).
 - Library/API may still accept `preview=true` for eval/harness. When set: HTTP **200** allowed
   on partial parse/convert with best-effort IWXXM, `ok: false`, and
   `failed_spans: [{ start, end, code?, message? }]`.
+- Soft-preview also notes incomplete **time / visibility / cloud height** tokens via
+  catalogued codes (`MISSING_OBS_TIME`, `MISSING_VISIBILITY`,
+  `MISSING_MANDATORY_DIGIT_AS_SOLIDUS`, `VISIBILITY_MISSING_AS_SOLIDUS`, …) on `issues[]`
+  and `failed_spans` (with default `lint=true`). Error-severity incomplete tokens force
+  `ok: false` so the envelope is not publishable Valid.
 - Does **not** imply Schematron-passed publish. Hard convert (default) keeps failure HTTP
   semantics for non-quarantine errors. Product-shaped unreliable TAC **and** product-shaped
   structural parse failures (for example SIGMET/AIRMET missing phenomenon, incomplete CNL,

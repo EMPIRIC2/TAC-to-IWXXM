@@ -13,6 +13,10 @@ from src.schemas.conversion import (
     ConversionResult,
     FailedSpan,
 )
+from src.utilities.soft_preview_incomplete import (
+    soft_fail_from_incomplete_spans,
+    spans_from_incomplete_issues,
+)
 
 from .conversion_part_1 import _wire_payload_dict, logger
 
@@ -115,6 +119,7 @@ class _ConvertAccumulator:
             return
         if soft.get("ok") is False:
             self.preview_saw_soft_fail = True
+            before = len(self.preview_failed_spans)
             for span in cast(list[object], soft.get("failed_spans") or []):
                 data = _wire_payload_dict(span)
                 if base_offset:
@@ -123,6 +128,23 @@ class _ConvertAccumulator:
                     if data.get("end") is not None:
                         data["end"] = int(data["end"]) + base_offset
                 self.preview_failed_spans.append(FailedSpan(**data))
+            # Incomplete tokens may lack offsets — synthesize spans from convert_issues.
+            if len(self.preview_failed_spans) == before:
+                synthetic = spans_from_incomplete_issues(
+                    cast(list[object], soft.get("convert_issues") or []),
+                    tac_text="",
+                    base_offset=base_offset,
+                )
+                # Without tac_text, only issues that already carry start/end are kept.
+                for span in synthetic:
+                    self.preview_failed_spans.append(
+                        FailedSpan(
+                            start=int(span["start"]),
+                            end=int(span["end"]),
+                            code=str(span["code"]),
+                            message=str(span.get("message") or "") or None,
+                        )
+                    )
 
     def record_preview_layer12_soft_fail(
         self,
@@ -335,6 +357,55 @@ def _append_pre_convert_lint_issues(
             "[CONVERT] tac-validate issues (non-blocking soft path): %s",
             [item.code for item in pre_convert_lint_report.issues],
         )
+
+
+def _absorb_soft_preview_incomplete_tokens(
+    pre_convert_lint_report: LintReport | None,
+    *,
+    acc: _ConvertAccumulator,
+    preview: bool,
+    tac_text: str = "",
+    base_offset: int = 0,
+) -> None:
+    """
+    Mark soft-preview incomplete when lint finds missing time/vis/cloud tokens.
+
+    Prefer catalogued codes on ``failed_spans`` over opaque PARSE_ERROR spans.
+    """
+    if not preview or pre_convert_lint_report is None:
+        return
+    spans = spans_from_incomplete_issues(
+        list(pre_convert_lint_report.issues),
+        tac_text=tac_text,
+        base_offset=base_offset,
+    )
+    if not spans:
+        return
+    existing = {(s.start, s.end, (s.code or "").upper()) for s in acc.preview_failed_spans}
+    for span in spans:
+        key = (int(span["start"]), int(span["end"]), str(span["code"]).upper())
+        if key in existing:
+            continue
+        acc.preview_failed_spans.append(
+            FailedSpan(
+                start=int(span["start"]),
+                end=int(span["end"]),
+                code=str(span["code"]),
+                message=str(span.get("message") or "") or None,
+            )
+        )
+        existing.add(key)
+    if soft_fail_from_incomplete_spans(spans):
+        acc.preview_saw_soft_fail = True
+        # Prefer catalogued codes over a lone PARSE_ERROR soft-fail banner.
+        if not any(i.code == "SOFT_PREVIEW_PARTIAL" for i in acc.issues):
+            acc.add_issue(
+                source="soft_preview",
+                message="Soft-preview: incomplete time, visibility, or cloud tokens",
+                severity=ConversionIssueSeverity.ERROR,
+                hint="Fix highlighted TAC groups before hard convert / publish.",
+                code="SOFT_PREVIEW_PARTIAL",
+            )
 
 
 def _station_health_lint_counts(
