@@ -43,6 +43,7 @@ _KIT_PATHS = (
     "tests/regression/caribbean_tester",
     "packages/tac2iwxxm/tests/test_time_anchor.py",
     "packages/tac2iwxxm/tests/test_taf_variable_wind_knots.py",
+    "packages/tac2iwxxm/tests/test_tac_wind_uom_preserve_matrix.py",
     "packages/tac2iwxxm/tests/test_taf_continuation_lines.py",
     "packages/tac2iwxxm/tests/test_taf_probability.py",
     "packages/tac2iwxxm/tests/test_recent_weather.py",
