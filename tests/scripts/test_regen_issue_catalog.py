@@ -167,7 +167,7 @@ def test_write_attribution_skips_rows_without_code(
     assert json.loads(attr.read_text(encoding="utf-8"))["codes"] == {}
 
 
-def test_load_rows_registry(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_load_rows_registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_issues = [
         SimpleNamespace(
             code="METAR001",
@@ -185,9 +185,12 @@ def test_load_rows_registry(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         regen, "_load_provenance", lambda: {"METAR001": {"source_id": "WMO"}}
     )
+    # Isolate from the committed IWXXM validation catalog merge.
+    monkeypatch.setattr(regen, "IWXXM_VALIDATION_CATALOG", tmp_path / "missing.json")
     rows, source = regen._load_rows()
     assert rows[0]["code"] == "METAR001"
     assert "generated" in source or "registry" in source
+    assert "iwxxm_validation_catalog.json" in source
 
 
 def test_stable_generated_and_writes(

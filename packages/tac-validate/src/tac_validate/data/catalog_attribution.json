@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-11-26",
+  "generated": "2026-11-30",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AMD_PRESENT": {
@@ -276,6 +276,13 @@
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
+    "GML_REFERENCES": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "GML id/href integrity in converted IWXXM",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - GML id/href integrity in converted IWXXM"
+    },
     "INTENSITY_CHANGE": {
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
@@ -401,6 +408,34 @@
       "status": "ok",
       "note": "India IMD TAF often omits TX/TN temperature extremes",
       "source_attribution": "imd-mausam - https://mausam.imd.gov.in/ - India IMD TAF often omits TX/TN temperature extremes"
+    },
+    "IWXXM_CA_CODE_REGISTRY": {
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/",
+      "status": "ok",
+      "note": "Canadian code-ca registry landings",
+      "source_attribution": "eccc-iwxxm-ca - https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/ - Canadian code-ca registry landings"
+    },
+    "IWXXM_CA_EXTENSION": {
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
+      "status": "ok",
+      "note": "Canadian IWXXM extension elements",
+      "source_attribution": "eccc-iwxxm-ca - https://dd.weather.gc.ca/today/aviation/iwxxm/schema/ - Canadian IWXXM extension elements"
+    },
+    "IWXXM_US_ADDENDUM_REMARKS": {
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf",
+      "status": "ok",
+      "note": "US remarks addendum encoding",
+      "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf - US remarks addendum encoding"
+    },
+    "IWXXM_US_EXTENSION": {
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
+      "status": "ok",
+      "note": "NWS iwxxm-us extension elements",
+      "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/ - NWS iwxxm-us extension elements"
     },
     "MALFORMED_SOURCE_TOKEN": {
       "source_id": "live-eval",
@@ -703,6 +738,13 @@
       "note": "WMO-No. 782 METAR/SPECI group order; wrong order is an error.",
       "source_attribution": "wmo-782 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - WMO-No. 782 METAR/SPECI group order; wrong order is an error."
     },
+    "OUTPUT_VALIDATION_WARNING": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "Convert produced IWXXM; soft schema/Schematron output validation reported issues",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - Convert produced IWXXM; soft schema/Schematron output validation reported issues"
+    },
     "PARTIAL_DECODE": {
       "source_id": null,
       "source_url": null,
@@ -821,6 +863,13 @@
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (9-10)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    "SCHEMATRON": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt",
+      "status": "ok",
+      "note": "Schematron business-rule validation of converted IWXXM",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt - Schematron business-rule validation of converted IWXXM"
     },
     "SEA_SURFACE_GROUP_FORMAT": {
       "source_id": "wmo-782",
@@ -1305,6 +1354,13 @@
       "note": "Table A3-2 / App 3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
     },
+    "WMO_CODELISTS": {
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "status": "ok",
+      "note": "WMO codes registry landings used by IWXXM",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - WMO codes registry landings used by IWXXM"
+    },
     "WS_ALL_RWY_EXCLUSIVE": {
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
@@ -1325,6 +1381,20 @@
       "status": "ok",
       "note": "nilReason notObservable; prefer iwxxm/nil when pin policy says so",
       "source_attribution": "codes-wmo-int - https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt - nilReason notObservable; prefer iwxxm/nil when pin policy says so"
+    },
+    "XML_SCHEMA": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "XSD schema validation of converted IWXXM",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - XSD schema validation of converted IWXXM"
+    },
+    "XML_WELLFORMED": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "Well-formedness gate before XSD/Schematron",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - Well-formedness gate before XSD/Schematron"
     }
   }
 }
