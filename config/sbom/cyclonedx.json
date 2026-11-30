@@ -2309,7 +2309,7 @@
           ],
           "name": "cyclonedx-py",
           "type": "application",
-          "version": "9.0.0"
+          "version": "9.0.1"
         },
         {
           "description": "Python library for CycloneDX",
@@ -2358,7 +2358,7 @@
           ],
           "name": "cyclonedx-python-lib",
           "type": "library",
-          "version": "11.13.0"
+          "version": "11.14.0"
         }
       ]
     }
