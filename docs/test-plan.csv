@@ -34,7 +34,7 @@ TC-F14-001,Tag → trusted publish,,,UJ-DEV-005,,,,,documented,heading_level=3
 TC-F14-002,tac2iwxxm[validate] extras (UJ-DEV-005),,,UJ-022,,,,,documented,heading_level=3
 TC-EV028-001,Codecov removed from product CI,,,UJ-023,,,,,documented,heading_level=4
 TC-EV028-002,Trusted Publisher → EMPIRIC2,,,UJ-023,,,,,documented,heading_level=4
-TC-EV028-003,Tag publish `0.1.1` ×3,,,UJ-024,,,,,documented,heading_level=4
+TC-EV028-003,Tag publish `0.1.1` x3,,,UJ-024,,,,,documented,heading_level=4
 TC-F15-001,Issue registry completeness,,,UJ-024,,,,,documented,heading_level=3
 TC-F15-002,METAR/SPECI accept → convert → XSD+Schematron,,,UJ-024,,,,,documented,heading_level=3
 TC-F15-003,METAR/SPECI negative fixtures → registry diagnostics,,,UJ-024,,,,,documented,heading_level=3
@@ -93,7 +93,7 @@ TC-EV023-006,translationCentre\* gate (P1),,,,,,,,documented,heading_level=3
 TC-EV023-007,SIGMET FIR / “S OF” polygon helpers (P2),,,,,,,,documented,heading_level=3
 TC-EV023-008,COLLECT / multi-version namespaces (P2),,,UJ-039,,,,,documented,heading_level=3
 TC-EV023-009,Optional encode QA + coverage matrix (P2),,,UJ-039,,,,,documented,heading_level=3
-TC-EV024-001,folder×relevancy + examples matrix,,,UJ-039,,,,,documented,heading_level=3
+TC-EV024-001,folderxrelevancy + examples matrix,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-002,org / sibling refresh,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-003,IWXXM-US / MDL coverage checklist,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-004,Sample menu lists official WMO stems,,,UJ-039,,,,,documented,heading_level=3
@@ -116,7 +116,7 @@ TC-EV027-002,Catalog ∪ FIXTURE_GAPS completeness (deepen),,,UJ-039,,examplesCa
 TC-EV027-003,Decode residual matrix — empty or allowlisted,,,UJ-042,,examplesCatalog.ts,,,documented,heading_level=3
 TC-EV027-004,Load path for registered official stems,,,UJ-042,,examplesCatalog.ts,,,documented,heading_level=3
 TC-EV027-005,Optional H4–H5 residual chrome smoke,,,UJ-043,,,,,documented,heading_level=3
-TC-EV029-001,Coverage matrix eight-family × roles,,,UJ-043,,,,,documented,heading_level=3
+TC-EV029-001,Coverage matrix eight-family x roles,,,UJ-043,,,,,documented,heading_level=3
 TC-EV029-002,TAC input-shape + IWXXM example inventory,,,UJ-043,,,,,documented,heading_level=3
 TC-EV029-003,Shared AHL / BBB / T1T2 map,,,UJ-043,,,,,documented,heading_level=3
 TC-EV029-004,TC SIGMET root + quality path,,,UJ-043,,,,,documented,heading_level=3
@@ -716,7 +716,7 @@ TC-EVPVD-003,NZ_CAA_MET catalog implemented + convert goldens,,,UJ-020,,,,,docum
 TC-EVPVD-004,Station name on decode hit,,,UJ-020,,,,,documented,heading_level=3
 TC-EVPVD-005,Station name soft-fail,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVPVD-006,residual catalog follow,,,UJ-DEV-010,,,,,documented,heading_level=3
-TC-EVYEC-001,Product × engine honesty matrix present,,,UJ-DEV-010,,,,,documented,heading_level=3
+TC-EVYEC-001,Product x engine honesty matrix present,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVYEC-002,Package READMEs document overlays,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVYEC-003,Overlay preflight fail-closed,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVYEC-004,No HTTP policy/pack YAML injection,,,UJ-DEV-011,,,,,documented,heading_level=3
@@ -911,7 +911,7 @@ TC-SH-007,Station health Postgres store routing,,,UJ-096,,test_station_health_po
 TC-SH-008,Convert path station health recorder wire,,,UJ-096,,test_station_health_convert_wire.py,,,documented,
 TC-SH-009,Station health 90d window and WMO region grades,,,UJ-096,,test_station_health_live_window_region_matrix.py,,,documented,window=90d
 TC-SH-010,Station health WMO region map and unknown fail-closed,,,UJ-096,,test_station_health_wmo_region.py,,,documented,
-TC-SH-011,Station health window×product×region permutations,,,UJ-096,,test_station_health_live_window_region_matrix.py,,,documented,parametrized
+TC-SH-011,Station health windowxproductxregion permutations,,,UJ-096,,test_station_health_live_window_region_matrix.py,,,documented,parametrized
 TC-SH-012,Station health maintenance formats issues retention centennial matrix,,,UJ-096,,test_station_health_signals_matrix.py,,,documented,parametrized
 TC-SH-013,Station health eval-benchmark API from FR-045,,,UJ-096,,test_station_health_eval_benchmark.py,,,documented,FR-047
 TC-SH-014,Station health eval-benchmark panel UI,,,UJ-096,,StationHealthEvalPanel.test.tsx,,,documented,FR-047
@@ -920,3 +920,4 @@ TC-FR064-001,Staging smoke probes station-health eval-benchmark,,,UJ-036,,script
 TC-FR064-002,Staging smoke rejects invalid eval-benchmark ICAO,,,UJ-036,,scripts/deploy/staging_smoke.sh,bash scripts/deploy/staging_smoke.sh,,documented,FR-064 validation
 TC-NFR028-001,Staging smoke job runs make test-live-api after Deploy,,,UJ-036,,.github/workflows/ci-cd.yml,make test-live-api,,documented,NFR-028 staging-to-prod
 TC-NFR028-002,Offline contract for FR-064/NFR-028 CI wiring,,,UJ-036,,tests/unit/test_fr064_nfr028_staging_to_prod_ci.py,uv run pytest tests/unit/test_fr064_nfr028_staging_to_prod_ci.py,,documented,benchmark_ci
+TC-EV-PWX-REWX-RMK-001,Presentxrecent weatherxremarks combinatorial matrix,,,UJ-026,,packages/tac2iwxxm/tests/test_tc_ev_pwx_rewx_rmk_matrix.py,uv run pytest packages/tac2iwxxm/tests/test_tc_ev_pwx_rewx_rmk_matrix.py packages/tac-decoding/tests/test_caribbean_present_recent_decode.py packages/tac-validate/tests/test_caribbean_weather_lint.py,,documented,F6/F9/F15 Caribbean CMO #1

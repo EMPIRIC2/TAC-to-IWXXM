@@ -35,6 +35,7 @@ _KIT_PATHS = (
     "packages/tac2iwxxm/tests/test_tc_f6_055_lowercase_keyword.py",
     "packages/tac2iwxxm/tests/test_tc_f6_056_regional_packet.py",
     "packages/tac2iwxxm/tests/test_weather_grammar.py",
+    "packages/tac2iwxxm/tests/test_tc_ev_pwx_rewx_rmk_matrix.py",
     "packages/tac2iwxxm/tests/test_caribbean_tester_round2.py",
     "packages/tac-decoding/tests/test_caribbean_present_recent_decode.py",
     "packages/tac-validate/tests/test_caribbean_weather_lint.py",

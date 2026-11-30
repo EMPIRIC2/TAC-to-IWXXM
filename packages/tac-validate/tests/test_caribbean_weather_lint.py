@@ -43,3 +43,18 @@ def test_lint_accepts_recent_weather_tokens() -> None:
         "SPECI TBPB 081538Z 07015KT 9999 SCT014 28/26 Q1015 RETSRA NOSIG=",
         product="SPECI",
     )
+
+
+def test_lint_accepts_present_times_recent_permutations() -> None:
+    """TC-EV-PWX-REWX-RMK-001 V+: TS/VCSH/VCTS x RETS/RESH must not INVALID_WEATHER."""
+    presents = ("TS", "VCSH", "VCTS")
+    recents = ("RETS", "RESH")
+    for present in presents:
+        for recent in recents:
+            tac = f"METAR TNCM 081200Z 14006KT 9999 {present} FEW020 28/24 Q1013 {recent}="
+            assert "INVALID_WEATHER" not in _codes(tac), tac
+
+
+def test_lint_rejects_nonsense_present_weather() -> None:
+    """TC-EV-PWX-REWX-RMK-001 V-: nonsense body weather is INVALID_WEATHER."""
+    assert "INVALID_WEATHER" in _codes("METAR TNCM 081200Z 14006KT 9999 ZZWX FEW020 28/24 Q1013=")
