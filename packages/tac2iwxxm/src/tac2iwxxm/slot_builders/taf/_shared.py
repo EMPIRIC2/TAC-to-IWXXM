@@ -15,7 +15,7 @@ from tac2iwxxm.visibility_measure import (
     prevailing_from_metre_group,
     prevailing_from_statute_miles,
 )
-from tac_validate.time_tokens import (
+from metar_shared.time_tokens import (
     find_taf_issue_time_hit,
     incomplete_issue_time_message,
 )

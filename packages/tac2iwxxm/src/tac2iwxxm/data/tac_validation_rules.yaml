@@ -449,6 +449,16 @@ rules:
   - change
   - taf
   - fm
+- id: TAC.INCOMPLETE_ISSUE_TIME
+  code: INCOMPLETE_ISSUE_TIME
+  label: Incomplete Issue Time
+  severity: error
+  message_template: This TAF issue time {token!r} is incomplete. Use ddhhmmZ (six digits plus Z). Conversion
+    will not invent the missing digit.
+  product: taf
+  tags:
+  - time
+  - taf
 - id: TAC.INTENSITY_CHANGE
   code: INTENSITY_CHANGE
   label: Intensity Change

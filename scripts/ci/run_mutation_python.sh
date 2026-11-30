@@ -63,7 +63,7 @@ case "${TARGET}" in
     PYTEST_PATHS=("${ROOT}/packages/shared/tests/test_shared_exports.py")
     ;;
   taf-issue-time)
-    GREMLIN_TARGETS="${ROOT}/packages/tac-validate/src/tac_validate/time_tokens.py"
+    GREMLIN_TARGETS="${ROOT}/packages/shared/src/metar_shared/time_tokens.py"
     PYTEST_PATHS=("${ROOT}/packages/tac-validate/tests/test_taf_incomplete_issue_time.py")
     ;;
   *)
