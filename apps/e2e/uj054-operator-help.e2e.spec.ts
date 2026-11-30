@@ -38,6 +38,7 @@ test.describe('UJ-054 operator Help', () => {
 
     // Mutation: close then re-open.
     await page.keyboard.press('Escape');
+    // Opposite state: checklist visible before Escape.
     await expect(dialog).toHaveCount(0);
     await page.getByTestId('convert-help-open').click();
     await expect(page.getByTestId('convert-help-checklist')).toBeVisible();

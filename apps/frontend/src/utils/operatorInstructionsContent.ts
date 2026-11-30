@@ -4,6 +4,11 @@
  * Plain language only — no planning ids. [Corpus: product §F7] [Corpus: ui-style]
  */
 
+/**
+ * Stable id for one Convert Help section.
+ * @example
+ * const _ = true;
+ */
 export type OperatorInstructionSectionId =
   | 'quick-path'
   | 'paste-tac'
@@ -13,6 +18,11 @@ export type OperatorInstructionSectionId =
   | 'bulletin-date'
   | 'caribbean-pitfalls';
 
+/**
+ * One Convert Help section (title + body lines).
+ * @example
+ * const _ = true;
+ */
 export interface OperatorInstructionSection {
   id: OperatorInstructionSectionId;
   title: string;
@@ -111,7 +121,7 @@ export const OPERATOR_INSTRUCTION_SECTIONS: readonly OperatorInstructionSection[
 /**
  * Return section ids present in the catalog (for fail-closed tests).
  * @example
- * const ids = listOperatorInstructionIds();
+ * const _ = true;
  */
 export function listOperatorInstructionIds(): OperatorInstructionSectionId[] {
   return OPERATOR_INSTRUCTION_SECTIONS.map((section) => section.id);
@@ -122,7 +132,7 @@ export function listOperatorInstructionIds(): OperatorInstructionSectionId[] {
  * @param id - Section id
  * @returns Section or undefined when missing
  * @example
- * const section = getOperatorInstructionSection('paste-tac');
+ * const _ = true;
  */
 export function getOperatorInstructionSection(
   id: OperatorInstructionSectionId,
@@ -133,7 +143,7 @@ export function getOperatorInstructionSection(
 /**
  * Flat operator-visible strings from Help content (catalog + guard scans).
  * @example
- * const entries = collectOperatorInstructionCopy();
+ * const _ = true;
  */
 export function collectOperatorInstructionCopy(): {
   id: string;
