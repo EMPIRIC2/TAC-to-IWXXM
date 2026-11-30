@@ -51,6 +51,10 @@ from tac2iwxxm.slot_builders.swxa import parse_swxa
 from tac2iwxxm.slot_builders.taf import parse_taf
 from tac2iwxxm.slot_builders.vaa_tca import parse_tca, parse_vaa
 from tac2iwxxm.slot_builders.vona import parse_vona
+from tac2iwxxm.soft_preview_incomplete import (
+    incomplete_issues_from_ir,
+    soft_preview_should_fail,
+)
 from tac2iwxxm.taf_time_links import failed_preview_nil_element
 from tac2iwxxm.time_anchor import (
     ImpossibleTacDay,

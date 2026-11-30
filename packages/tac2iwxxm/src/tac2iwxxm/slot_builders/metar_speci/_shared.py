@@ -68,7 +68,10 @@ _QNH_HPA = re.compile(r"\bQ(?P<qnh>\d{3,4})\b")
 
 _QNH_NOT_OBS = re.compile(r"(?<![A-Z0-9])Q////(?![A-Z0-9/])")
 
-_CLOUD = re.compile(r"\b(?P<amt>FEW|SCT|BKN|OVC)(?P<base>\d{3}|///)(?P<ctype>CB|TCU)?\b")
+# Trailing (?![A-Z0-9/]) — not \b — so FEW/// / SCT/// match (solidus is non-word).
+_CLOUD = re.compile(r"\b(?P<amt>FEW|SCT|BKN|OVC)(?P<base>\d{3}|///)(?P<ctype>CB|TCU)?(?![A-Z0-9/])")
+# WMO missing cloud amount/height (MKJP-style ////// / //////CB).
+_CLOUD_AMOUNT_NOT_OBS = re.compile(r"(?<![A-Z0-9/])/{6}(?P<ctype>CB|TCU)?(?![A-Z0-9/])")
 
 _NIL = re.compile(r"\bNIL\b")
 
