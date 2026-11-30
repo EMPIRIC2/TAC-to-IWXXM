@@ -193,6 +193,122 @@ def test_load_rows_registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     assert "iwxxm_validation_catalog.json" in source
 
 
+def test_load_iwxxm_validation_rows_branches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    missing = tmp_path / "missing.json"
+    monkeypatch.setattr(regen, "IWXXM_VALIDATION_CATALOG", missing)
+    assert regen._load_iwxxm_validation_rows({}) == []
+
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json", encoding="utf-8")
+    monkeypatch.setattr(regen, "IWXXM_VALIDATION_CATALOG", bad)
+    assert regen._load_iwxxm_validation_rows({}) == []
+
+    catalog = tmp_path / "iwxxm.json"
+    catalog.write_text(
+        json.dumps(
+            {
+                "issues": [
+                    "skip",
+                    {"code": None},
+                    {
+                        "code": "OUTPUT_VALIDATION_WARNING",
+                        "severity": "warning",
+                        "message_template": "when it fires",
+                        "product": None,
+                        "tags": ["iwxxm"],
+                        "source_id": "IWXXM",
+                        "source_url": "https://example.com/ovw",
+                        "source_attribution": "IWXXM catalog",
+                    },
+                    {
+                        "code": "WITH_PROV",
+                        "severity": "info",
+                        "message_template": "prov wins",
+                        "tags": [],
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(regen, "IWXXM_VALIDATION_CATALOG", catalog)
+    rows = regen._load_iwxxm_validation_rows(
+        {
+            "WITH_PROV": {
+                "code": "WITH_PROV",
+                "source_id": "WMO",
+                "source_url": "https://example.com/wmo",
+                "note": "public note",
+            }
+        }
+    )
+    by_code = {str(row["code"]): row for row in rows}
+    assert by_code["OUTPUT_VALIDATION_WARNING"]["source_attribution"] == "IWXXM catalog"
+    assert "WMO" in str(by_code["WITH_PROV"]["source_attribution"])
+    assert "skip" not in by_code
+    assert None not in by_code
+
+
+def test_load_rows_merges_iwxxm_and_skips_blank_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_issues = [
+        SimpleNamespace(
+            code=None,
+            severity="info",
+            message_template="blank",
+            product="metar",
+            tags=(),
+        ),
+        SimpleNamespace(
+            code="METAR001",
+            severity="warning",
+            message_template="msg",
+            product="metar",
+            tags=("t",),
+        ),
+    ]
+
+    class FakeRegistry:
+        ISSUES = fake_issues
+
+    monkeypatch.setitem(sys.modules, "tac_validate.issue_registry", FakeRegistry())
+    monkeypatch.setattr(regen, "_load_provenance", lambda: {})
+
+    catalog = tmp_path / "iwxxm.json"
+    catalog.write_text(
+        json.dumps(
+            {
+                "issues": [
+                    {
+                        "code": "METAR001",
+                        "severity": "warning",
+                        "message_template": "dup skipped",
+                        "tags": [],
+                    },
+                    {
+                        "code": "OUTPUT_VALIDATION_WARNING",
+                        "severity": "warning",
+                        "message_template": "when it fires",
+                        "tags": ["iwxxm"],
+                        "source_attribution": "IWXXM catalog",
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(regen, "IWXXM_VALIDATION_CATALOG", catalog)
+    rows, source = regen._load_rows()
+    codes = [row.get("code") for row in rows]
+    assert codes.count("METAR001") == 1
+    assert "OUTPUT_VALIDATION_WARNING" in codes
+    assert None in codes
+    assert "iwxxm_validation_catalog.json" in source
+
+
 def test_stable_generated_and_writes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -19,7 +19,21 @@ _CATALOG_PATH = _REPO_ROOT / "config" / "rules" / "iwxxm_validation_catalog.json
 
 @lru_cache(maxsize=1)
 def _load_catalog_payload() -> dict[str, Any]:
-    """Read the committed IWXXM validation catalog JSON."""
+    """
+    Read the committed IWXXM validation catalog JSON.
+
+    Returns
+    -------
+    dict[str, Any]
+        Parsed catalog object with a non-empty ``issues`` list.
+
+    Raises
+    ------
+    FileNotFoundError
+        When the committed JSON path is missing.
+    ValueError
+        When the JSON is not an object or has no issues.
+    """
     if not _CATALOG_PATH.is_file():
         raise FileNotFoundError(
             f"Missing IWXXM validation catalog at {_CATALOG_PATH}. Restore config/rules/iwxxm_validation_catalog.json."
