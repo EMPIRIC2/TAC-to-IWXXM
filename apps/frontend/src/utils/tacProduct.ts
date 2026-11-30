@@ -135,10 +135,48 @@ const MULTILINE_TEMPLATE_PRODUCTS = new Set<string>([
 ]);
 
 /**
+ * Whether a non-empty line opens a TAF rather than continuing one.
+ *
+ * Mirrors backend ``tac2iwxxm.taf_lines.starts_taf_report`` so Convert result
+ * slots stay aligned with `/api/v1/convert` after continuation join.
+ *
+ * @param line - One non-empty TAC line
+ * @returns True when the line begins a station report
+ */
+export function startsTafReport(line: string): boolean {
+  return /^(?:TAF\s+)?(?:(?:AMD|COR)\s+)?[A-Z][A-Z0-9]{3}\b/i.test(line.trim());
+}
+
+/**
+ * Join TAF continuation lines onto the report that opened them.
+ *
+ * Mirrors backend ``tac2iwxxm.taf_lines.join_taf_lines``.
+ *
+ * @param lines - Non-empty lines in paste order
+ * @returns One string per TAF
+ */
+export function joinTafLines(lines: string[]): string[] {
+  const joined: string[] = [];
+  for (const line of lines) {
+    const text = line.trim();
+    if (!text) {
+      continue;
+    }
+    if (joined.length > 0 && !startsTafReport(text)) {
+      joined[joined.length - 1] = `${joined[joined.length - 1]} ${text}`;
+    } else {
+      joined.push(text);
+    }
+  }
+  return joined;
+}
+
+/**
  * Split manual TAC input into conversion entries (mirrors backend
  * ``split_manual_entries``).
  *
- * METAR/SPECI/TAF: one entry per non-empty line.
+ * METAR/SPECI: one entry per non-empty line.
+ * TAF: join continuation lines onto the opening station line.
  * SIGMET/AIRMET/VAA/TCA/SWXA/VONA/IWXXM: entire buffer is one document.
  *
  * @param manualText - Editor buffer
@@ -159,8 +197,12 @@ export function splitManualEntries(
     const text = manualText.trim();
     return text ? [text] : [];
   }
-  return manualText
+  const lines = manualText
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+  if (productU === 'TAF') {
+    return joinTafLines(lines);
+  }
+  return lines;
 }
