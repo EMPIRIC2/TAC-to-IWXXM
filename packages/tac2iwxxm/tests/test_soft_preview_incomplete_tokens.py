@@ -72,6 +72,8 @@ def test_incomplete_helper_soft_fail_matrix() -> None:
     from tac2iwxxm.models.convert_result import ConvertIssue
 
     assert soft_preview_should_fail([ConvertIssue(severity="error", code="MISSING_VISIBILITY", message="m")])
+    assert soft_preview_should_fail([ConvertIssue(severity="critical", code="MISSING_WIND", message="m")])
+    assert not soft_preview_should_fail([])
     assert not soft_preview_should_fail(
         [
             ConvertIssue(
@@ -81,6 +83,8 @@ def test_incomplete_helper_soft_fail_matrix() -> None:
             )
         ]
     )
+    # Soft-fail catalog code at warning severity must not flip ok=false (branch 118→113).
+    assert not soft_preview_should_fail([ConvertIssue(severity="warning", code="MISSING_VISIBILITY", message="m")])
     issues = incomplete_issues_from_ir(
         {"visibility_missing": True, "cloud_height_incomplete": True},
         tac="x",
@@ -89,3 +93,15 @@ def test_incomplete_helper_soft_fail_matrix() -> None:
     codes = {i.code for i in issues}
     assert "MISSING_VISIBILITY" in codes
     assert "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" in codes
+    solidus_vis = incomplete_issues_from_ir(
+        {"visibility_not_observable": True},
+        tac="x",
+        product="",
+    )
+    assert any(i.code == "VISIBILITY_MISSING_AS_SOLIDUS" for i in solidus_vis)
+    amount_only = incomplete_issues_from_ir(
+        {"cloud_amount_not_observable": True},
+        tac="x",
+        product="SPECI",
+    )
+    assert any(i.code == "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" for i in amount_only)
