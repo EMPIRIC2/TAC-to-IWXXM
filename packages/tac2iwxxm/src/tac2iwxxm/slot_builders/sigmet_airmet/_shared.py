@@ -83,14 +83,8 @@ _MOV = re.compile(
     re.IGNORECASE,
 )
 
-# Non-cancel SIGMET must carry a location cue (WI / FROM / N OF / PSN / …).
-_LOCATION_CUE = re.compile(
-    r"\b(?:WI|FROM|PSN|"
-    r"NNE\s+OF|ENE\s+OF|ESE\s+OF|SSE\s+OF|SSW\s+OF|WSW\s+OF|WNW\s+OF|NNW\s+OF|"
-    r"NE\s+OF|SE\s+OF|SW\s+OF|NW\s+OF|N\s+OF|S\s+OF|E\s+OF|W\s+OF|"
-    r"ENTIRE\s+FIR|WHOLE\s+FIR)\b",
-    re.IGNORECASE,
-)
+# Area cues that must produce geometry (or quarantine). OF-LINE / FIR-wide are separate.
+_INCOMPLETE_AREA_CUE = re.compile(r"\b(?:WI|FROM|PSN)\b", re.IGNORECASE)
 
 _LINE_SIDE_OFFSET_DEG = 0.05
 

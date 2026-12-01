@@ -41,6 +41,11 @@ entries:
   label: CNL
   explanation: cancel
   source: decode_tac
+- id: DEC.DECR
+  token: DECR
+  label: DECR
+  explanation: decreasing / weakening
+  source: decode_tac
 - id: DEC.DS
   token: DS
   label: DS
