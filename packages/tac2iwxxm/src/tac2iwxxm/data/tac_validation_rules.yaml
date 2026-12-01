@@ -463,7 +463,8 @@ rules:
   code: INTENSITY_CHANGE
   label: Intensity Change
   severity: info
-  message_template: "Info only: an intensity trend (INTSF intensifying, WKN weakening, or NC no change) is present. That token is expected. No change needed."
+  message_template: 'Info only: an intensity trend (INTSF intensifying, WKN weakening, or NC no change)
+    is present. That token is expected. No change needed.'
   product: sigmet
   tags:
   - intensity
@@ -1084,7 +1085,8 @@ rules:
   code: OBS_OR_FCST
   label: Obs Or Fcst
   severity: info
-  message_template: "Info only: OBS or FCST (observed or forecast) is present. That token is expected. No change needed."
+  message_template: 'Info only: OBS or FCST (observed or forecast) is present. That token is expected.
+    No change needed.'
   product: sigmet
   tags:
   - obs
@@ -1465,7 +1467,8 @@ rules:
   code: TOP_ABV_OR_BLW
   label: Top Abv Or Blw
   severity: info
-  message_template: "Info only: TOP ABV or TOP BLW (cloud-top above/below a flight level) is present. That wording is normal. No change needed."
+  message_template: 'Info only: TOP ABV or TOP BLW (cloud-top above/below a flight level) is present.
+    That wording is normal. No change needed.'
   product: sigmet
   tags:
   - altitude
