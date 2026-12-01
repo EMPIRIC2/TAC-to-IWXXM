@@ -9,6 +9,7 @@ silent drop.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, cast
 
 # Align with tac2iwxxm.soft_preview_incomplete.INCOMPLETE_TOKEN_* (keep local to
@@ -134,3 +135,67 @@ def spans_from_incomplete_issues(
 def soft_fail_from_incomplete_spans(spans: list[dict[str, Any]]) -> bool:
     """Return True when any incomplete span should force soft-preview ok=false."""
     return any(incomplete_code_soft_fails(span.get("code"), span.get("severity")) for span in spans)
+
+
+def wire_convert_issues(
+    issues: list[Any] | tuple[Any, ...] | None,
+    *,
+    severity_normalizer: Callable[[object], str],
+) -> list[dict[str, Any]]:
+    """Map convert issues to soft-preview ``convert_issues`` wire dicts."""
+    return [
+        {
+            "severity": severity_normalizer(getattr(issue, "severity", None)),
+            "code": str(getattr(issue, "code", "") or ""),
+            "message": str(getattr(issue, "message", "") or ""),
+            "location": getattr(issue, "location", None),
+            "start": getattr(issue, "start", None),
+            "end": getattr(issue, "end", None),
+        }
+        for issue in (issues or [])
+    ]
+
+
+def failed_spans_for_preview_convert(
+    issues: list[Any] | tuple[Any, ...] | None,
+    *,
+    tac_text: str,
+) -> list[dict[str, Any]]:
+    """Prefer locator spans; fall back to incomplete-token spans."""
+    failed_spans = [
+        {
+            "start": int(issue.start),
+            "end": int(issue.end),
+            "code": issue.code,
+            "message": issue.message,
+        }
+        for issue in (issues or [])
+        if getattr(issue, "start", None) is not None and getattr(issue, "end", None) is not None
+    ]
+    if failed_spans:
+        return failed_spans
+    return [
+        {
+            "start": int(span["start"]),
+            "end": int(span["end"]),
+            "code": span["code"],
+            "message": span.get("message"),
+        }
+        for span in spans_from_incomplete_issues(list(issues or []), tac_text=tac_text)
+    ]
+
+
+def fill_soft_preview_convert_failure(
+    soft_preview_out: dict[str, Any] | None,
+    *,
+    issues: list[Any] | tuple[Any, ...] | None,
+    tac_text: str,
+    severity_normalizer: Callable[[object], str],
+) -> None:
+    """Write ok=false soft-preview envelope for a preview convert failure."""
+    if soft_preview_out is None:
+        return
+    soft_preview_out.clear()
+    soft_preview_out["ok"] = False
+    soft_preview_out["failed_spans"] = failed_spans_for_preview_convert(issues, tac_text=tac_text)
+    soft_preview_out["convert_issues"] = wire_convert_issues(issues, severity_normalizer=severity_normalizer)

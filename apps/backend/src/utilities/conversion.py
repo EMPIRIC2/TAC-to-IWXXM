@@ -366,50 +366,17 @@ def convert_metar_tac_with_metadata(
     if not result.ok or not result.xml:
         msgs = "; ".join(f"{i.code}: {i.message}" for i in result.issues) or "unknown convert failure"
         if preview and result.xml:
-            failed_spans = [
-                {
-                    "start": int(i.start),
-                    "end": int(i.end),
-                    "code": i.code,
-                    "message": i.message,
-                }
-                for i in result.issues
-                if i.start is not None and i.end is not None
-            ]
-            if not failed_spans:
-                try:
-                    from src.utilities.soft_preview_incomplete import spans_from_incomplete_issues
-                except ImportError:  # pragma: no cover - flat layout
-                    from utilities.soft_preview_incomplete import spans_from_incomplete_issues
+            try:
+                from src.utilities.soft_preview_incomplete import fill_soft_preview_convert_failure
+            except ImportError:  # pragma: no cover - flat layout
+                from utilities.soft_preview_incomplete import fill_soft_preview_convert_failure
 
-                failed_spans = [
-                    {
-                        "start": int(span["start"]),
-                        "end": int(span["end"]),
-                        "code": span["code"],
-                        "message": span.get("message"),
-                    }
-                    for span in spans_from_incomplete_issues(
-                        list(result.issues or []),
-                        tac_text=tac_text,
-                    )
-                ]
-            convert_issues = [
-                {
-                    "severity": _normalize_issue_severity(getattr(issue, "severity", None)),
-                    "code": str(getattr(issue, "code", "") or ""),
-                    "message": str(getattr(issue, "message", "") or ""),
-                    "location": getattr(issue, "location", None),
-                    "start": getattr(issue, "start", None),
-                    "end": getattr(issue, "end", None),
-                }
-                for issue in (result.issues or [])
-            ]
-            if soft_preview_out is not None:
-                soft_preview_out.clear()
-                soft_preview_out["ok"] = False
-                soft_preview_out["failed_spans"] = failed_spans
-                soft_preview_out["convert_issues"] = convert_issues
+            fill_soft_preview_convert_failure(
+                soft_preview_out,
+                issues=result.issues,
+                tac_text=tac_text,
+                severity_normalizer=_normalize_issue_severity,
+            )
             xml_string = result.xml
             if not xml_string.lstrip().startswith("<?xml"):
                 xml_string = '<?xml version="1.0"?>\n' + xml_string
@@ -422,17 +389,14 @@ def convert_metar_tac_with_metadata(
         soft_preview_out["failed_spans"] = []
 
     if soft_preview_out is not None:
-        soft_preview_out["convert_issues"] = [
-            {
-                "severity": _normalize_issue_severity(getattr(issue, "severity", None)),
-                "code": str(getattr(issue, "code", "") or ""),
-                "message": str(getattr(issue, "message", "") or ""),
-                "location": getattr(issue, "location", None),
-                "start": getattr(issue, "start", None),
-                "end": getattr(issue, "end", None),
-            }
-            for issue in (result.issues or [])
-        ]
+        try:
+            from src.utilities.soft_preview_incomplete import wire_convert_issues
+        except ImportError:  # pragma: no cover - flat layout
+            from utilities.soft_preview_incomplete import wire_convert_issues
+
+        soft_preview_out["convert_issues"] = wire_convert_issues(
+            result.issues, severity_normalizer=_normalize_issue_severity
+        )
 
     xml_string = result.xml
     if not xml_string.lstrip().startswith("<?xml"):
