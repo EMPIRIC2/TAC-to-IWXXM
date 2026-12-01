@@ -203,9 +203,11 @@ test.describe('F7 UI↔API connection points', () => {
       timeout: 10000,
     });
     // Soft-preview incomplete visibility must surface catalogued codes (TC-F7-003).
-    await expect(page.getByText(/MISSING_VISIBILITY/i).first()).toBeVisible({
-      timeout: 10000,
-    });
+    // Prefer testid over getByText(...).first() — apps/e2e bans .first() (#1436).
+    await expect(page.getByTestId('iwxxm-preview-soft-fail')).toContainText(
+      /MISSING_VISIBILITY/i,
+      { timeout: 10000 },
+    );
   });
 
   test('Belize incomplete TAF issue time soft-preview shows INCOMPLETE_ISSUE_TIME', async ({
