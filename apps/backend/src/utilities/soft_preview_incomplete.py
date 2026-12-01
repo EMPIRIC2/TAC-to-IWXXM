@@ -39,7 +39,19 @@ INCOMPLETE_TOKEN_SOFT_FAIL_CODES: frozenset[str] = frozenset(
 
 
 def is_incomplete_token_code(code: str | None) -> bool:
-    """Return True when ``code`` is a pre-convert incomplete-token catalog id."""
+    """
+    Return True when ``code`` is a pre-convert incomplete-token catalog id.
+
+    Parameters
+    ----------
+    code
+        Issue catalog code, or None.
+
+    Returns
+    -------
+    bool
+        True when the code is in ``INCOMPLETE_TOKEN_CODES``.
+    """
     return str(code or "").strip().upper() in INCOMPLETE_TOKEN_CODES
 
 
@@ -53,6 +65,11 @@ def incomplete_code_soft_fails(code: str | None, severity: str | None = None) ->
         Issue catalog code.
     severity
         Optional severity; error/critical required for soft-fail codes.
+
+    Returns
+    -------
+    bool
+        True when the finding should force soft-preview ``ok=false``.
     """
     token = str(code or "").strip().upper()
     if token not in INCOMPLETE_TOKEN_SOFT_FAIL_CODES:
@@ -62,7 +79,19 @@ def incomplete_code_soft_fails(code: str | None, severity: str | None = None) ->
 
 
 def _issue_fields(raw: object) -> tuple[str, str, int | None, int | None, str | None]:
-    """Normalize dict or attribute-bearing issue objects to wire fields."""
+    """
+    Normalize dict or attribute-bearing issue objects to wire fields.
+
+    Parameters
+    ----------
+    raw
+        Issue dict or object with code/message/start/end/severity.
+
+    Returns
+    -------
+    tuple[str, str, int | None, int | None, str | None]
+        ``(code, message, start, end, severity)``.
+    """
     if isinstance(raw, dict):
         data = cast(dict[str, object], raw)
         code = str(data.get("code") or "").strip()
@@ -133,7 +162,19 @@ def spans_from_incomplete_issues(
 
 
 def soft_fail_from_incomplete_spans(spans: list[dict[str, Any]]) -> bool:
-    """Return True when any incomplete span should force soft-preview ok=false."""
+    """
+    Return True when any incomplete span should force soft-preview ok=false.
+
+    Parameters
+    ----------
+    spans
+        Wire-shaped failed_span dicts with code/severity.
+
+    Returns
+    -------
+    bool
+        True when any span is a soft-fail incomplete-token finding.
+    """
     return any(incomplete_code_soft_fails(span.get("code"), span.get("severity")) for span in spans)
 
 
@@ -142,7 +183,21 @@ def wire_convert_issues(
     *,
     severity_normalizer: Callable[[object], str],
 ) -> list[dict[str, Any]]:
-    """Map convert issues to soft-preview ``convert_issues`` wire dicts."""
+    """
+    Map convert issues to soft-preview ``convert_issues`` wire dicts.
+
+    Parameters
+    ----------
+    issues
+        Convert issue objects with severity/code/message/location/start/end.
+    severity_normalizer
+        Maps raw severity values to wire severity strings.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        Soft-preview ``convert_issues`` payloads.
+    """
     return [
         {
             "severity": severity_normalizer(getattr(issue, "severity", None)),
@@ -161,7 +216,21 @@ def failed_spans_for_preview_convert(
     *,
     tac_text: str,
 ) -> list[dict[str, Any]]:
-    """Prefer locator spans; fall back to incomplete-token spans."""
+    """
+    Prefer locator spans; fall back to incomplete-token spans.
+
+    Parameters
+    ----------
+    issues
+        Convert issue objects that may carry start/end locators.
+    tac_text
+        TAC used when synthesizing incomplete-token spans.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        Wire-shaped failed_span dicts for the soft-preview envelope.
+    """
     failed_spans = [
         {
             "start": int(issue.start),
@@ -192,7 +261,20 @@ def fill_soft_preview_convert_failure(
     tac_text: str,
     severity_normalizer: Callable[[object], str],
 ) -> None:
-    """Write ok=false soft-preview envelope for a preview convert failure."""
+    """
+    Write ok=false soft-preview envelope for a preview convert failure.
+
+    Parameters
+    ----------
+    soft_preview_out
+        Mutable soft-preview dict to clear and refill; ignored when None.
+    issues
+        Convert issues that caused the preview failure.
+    tac_text
+        TAC used when synthesizing incomplete-token spans.
+    severity_normalizer
+        Maps raw severity values to wire severity strings.
+    """
     if soft_preview_out is None:
         return
     soft_preview_out.clear()
