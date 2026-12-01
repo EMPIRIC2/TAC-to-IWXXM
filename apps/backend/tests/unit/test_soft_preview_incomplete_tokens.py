@@ -8,7 +8,11 @@ and ok=false when visibility/time errors are present.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
+from src.routers import conversion as conversion_router
+from src.schemas.conversion import ConversionIssueSeverity
 from src.utilities.soft_preview_incomplete import (
     failed_spans_for_preview_convert,
     fill_soft_preview_convert_failure,
@@ -209,3 +213,65 @@ def test_api_hard_convert_missing_vis_still_returns_xml(client: TestClient) -> N
     assert body.get("results")
     codes = {i.get("code") for i in (body.get("issues") or [])}
     assert "MISSING_VISIBILITY" in codes
+
+
+def test_absorb_soft_preview_synthesizes_incomplete_convert_issue_spans() -> None:
+    """Soft ok=false without failed_spans synthesizes spans from convert_issues."""
+    acc = conversion_router._ConvertAccumulator()
+    acc.absorb_soft_preview(
+        {
+            "ok": False,
+            "failed_spans": [],
+            "convert_issues": [
+                {
+                    "code": "MISSING_VISIBILITY",
+                    "message": "missing vis",
+                    "severity": "error",
+                    "start": 20,
+                    "end": 24,
+                }
+            ],
+        },
+        preview=True,
+        source="manual",
+        base_offset=5,
+    )
+    assert acc.preview_saw_soft_fail is True
+    assert acc.preview_failed_spans
+    assert acc.preview_failed_spans[0].code == "MISSING_VISIBILITY"
+    assert acc.preview_failed_spans[0].start == 25
+    assert acc.preview_failed_spans[0].end == 29
+
+
+def test_absorb_incomplete_tokens_adds_soft_preview_partial_issue() -> None:
+    """Lint incomplete soft-fail codes promote SOFT_PREVIEW_PARTIAL once."""
+    acc = conversion_router._ConvertAccumulator()
+    lint_report = SimpleNamespace(
+        issues=[
+            SimpleNamespace(
+                code="MISSING_OBS_TIME",
+                message="incomplete time",
+                severity="error",
+                start=12,
+                end=17,
+            )
+        ]
+    )
+    conversion_router._absorb_soft_preview_incomplete_tokens(
+        lint_report,
+        acc=acc,
+        preview=True,
+        tac_text="METAR TKPK ////Z 12012KT 9999 FEW014 29/25 Q1013=",
+    )
+    assert acc.preview_saw_soft_fail is True
+    assert any(s.code == "MISSING_OBS_TIME" for s in acc.preview_failed_spans)
+    assert any(i.code == "SOFT_PREVIEW_PARTIAL" for i in acc.issues)
+    # Idempotent: second absorb must not duplicate SOFT_PREVIEW_PARTIAL.
+    conversion_router._absorb_soft_preview_incomplete_tokens(
+        lint_report,
+        acc=acc,
+        preview=True,
+        tac_text="METAR TKPK ////Z 12012KT 9999 FEW014 29/25 Q1013=",
+    )
+    assert sum(1 for i in acc.issues if i.code == "SOFT_PREVIEW_PARTIAL") == 1
+    assert ConversionIssueSeverity.ERROR in {i.severity for i in acc.issues}
