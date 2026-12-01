@@ -85,7 +85,8 @@ export const OPERATOR_INSTRUCTION_SECTIONS: readonly OperatorInstructionSection[
     title: 'Soft preview vs Convert',
     body: [
       'Soft preview (when enabled) is a best-effort decode and IWXXM sketch while you edit. It is guidance only.',
-      'Soft preview never means ready to publish. Always run Convert for the file you will archive or distribute.',
+      'Soft preview and live IWXXM preview never mean full Validate passed. They do not run the full XSD and Schematron gate alone.',
+      'Soft preview never means ready to publish. Always run Convert for the file you will archive or distribute, then Validate IWXXM on the XML when you need a full pass.',
     ],
   },
   {
@@ -94,6 +95,7 @@ export const OPERATOR_INSTRUCTION_SECTIONS: readonly OperatorInstructionSection[
     body: [
       'Convert turns TAC into IWXXM XML and runs checks on that path.',
       'Validate IWXXM checks existing IWXXM XML. Do not paste TAC into Validate — convert first, then validate the XML output.',
+      'A soft or live preview Pass is not the same as Validate Valid. When Validate reports failures, the Conversion / validation log shows them in red.',
       'Status Needs attention or Do not publish means do not distribute that file until you fix the listed problems.',
     ],
   },
@@ -102,7 +104,7 @@ export const OPERATOR_INSTRUCTION_SECTIONS: readonly OperatorInstructionSection[
     title: 'Bulletin date and time',
     body: [
       'TAC day groups (ddhhmm) need a calendar month and year. Convert uses the current UTC date when you do not supply a bulletin date.',
-      'For archived bulletins, pass bulletin_date as YYYY-MM-DD (API or file convert forms) so day stamps land in the correct month. A day that cannot fall in that month fails conversion.',
+      'For archived bulletins, pass bulletin_date as YYYY-MM-DD (API or file convert forms) so day stamps land in the correct month. When the TAC day would fall after that date, conversion uses the previous month so issue times are never in the future. A day that cannot fall in the resolved month fails conversion.',
       'Bulletin time comes from the TAC groups themselves; the bulletin date only anchors the month and year.',
     ],
   },

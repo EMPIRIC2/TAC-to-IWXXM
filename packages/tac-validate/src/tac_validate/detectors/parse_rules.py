@@ -71,12 +71,19 @@ def _parse_preprocess(raw: object) -> PreprocessSpec:
     data = cast(dict[str, object], raw)
     before = data.get("before")
     before_s = before.strip() if isinstance(before, str) and before.strip() else None
+    before_any_raw = data.get("before_any")
+    before_any: tuple[str, ...] = ()
+    if isinstance(before_any_raw, list):
+        before_any = tuple(item.strip() for item in before_any_raw if isinstance(item, str) and item.strip())
+    elif before_any_raw is not None:
+        raise DetectorError("preprocess.before_any must be a list of strings")
     after = data.get("after")
     after_s = after.strip() if isinstance(after, str) and after.strip() else None
     exclude = bool(data.get("exclude_ahl_lines", False))
     strip_term = bool(data.get("strip_terminator", True))
     return PreprocessSpec(
         before=before_s,
+        before_any=before_any,
         after=after_s,
         exclude_ahl_lines=exclude,
         strip_terminator=strip_term,

@@ -38,8 +38,13 @@ _VIS_BAD = re.compile(
 _VIS_METERS = re.compile(r"^\d{4}$")
 _VIS_SOLIDUS = re.compile(r"^////(?:SM)?$")
 _WIND_PARSE = re.compile(r"^(?:(?P<dir>VRB|\d{3}))(?P<spd>\d{2,3})(?:G(?P<gust>\d{2,3}))?(?P<unit>KT|MPS)$")
+# Intensity/descriptor/phenomenon forms, plus bare standalone phen (TS, FG, …)
+# and VC+standalone (VCTS, VCSH). Bare TS must count as significant weather
+# (WMO-No. 782 §26 / CAVOK w'w' gate) — not as an undecoded leftover.
 _WX_SIGNIFICANT = re.compile(
-    r"^(?:[+-]|VC)?(?:MI|BC|PR|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$"
+    r"^(?:[+-]|VC)?(?:MI|BC|PR|DR|BL|SH|TS|FZ)?"
+    r"(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$"
+    r"|^(?:VC)?(?:TS|SS|DS|SQ|FC|PO|BR|FG|FU|HZ|VA|DU|SA|PY|SH)$"
 )
 # R3: WMO 306 Table 4678 subset - intensity / descriptor / phenomenon grammar.
 _WX_PHENOMENA = frozenset(
@@ -171,7 +176,7 @@ _AIRMET_NO_SEQ = re.compile(r"\bAIRMET\s+VALID\b")
 _SIGMET_VALID_PAIR = re.compile(r"\bVALID\s+(\d{6})/(\d{6})\b")
 _SIGMET_FIR_CTA = re.compile(r"\b(?:FIR(?:/UIR)?|CTA|UIR)\b")
 _SIGMET_OBS_FCST = re.compile(r"\b(?:OBS|FCST)\b")
-_SIGMET_INTENSITY = re.compile(r"\b(?:INTSF|WKN|NC)\b")
+_SIGMET_INTENSITY = re.compile(r"\b(?:INTSF|WKN|NC|DECR)\b")
 _SIGMET_VA_TOKEN = re.compile(r"\bVA\b")
 _SIGMET_TC_TOKEN = re.compile(r"\bTC\b")
 # Volcano identity: Annex-3 ``MT … PSN``, or operational ``VA [ERUPTION] [MT] NAME PSN``

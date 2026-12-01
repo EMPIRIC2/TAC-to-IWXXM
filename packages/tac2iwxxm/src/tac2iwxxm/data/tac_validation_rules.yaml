@@ -270,6 +270,33 @@ rules:
   - ca_eccc
   - manair
   - nclws
+- id: TAC.CHANGE_GROUP_EMPTY
+  code: CHANGE_GROUP_EMPTY
+  label: Change Group Empty
+  severity: warning
+  message_template: This {product} change group ({token}) has no forecast elements after the time period.
+    Add at least one changed condition, or remove the empty group.
+  product: null
+  tags:
+  - change
+  - taf
+  - tempo
+  - becmg
+  - cmo-testlog
+- id: TAC.CHANGE_GROUP_MISSING_PERIOD
+  code: CHANGE_GROUP_MISSING_PERIOD
+  label: Change Group Missing Period
+  severity: error
+  message_template: This {product} change indicator ({token}) is missing its time period. Add ddhh/ddhh
+    after TEMPO or BECMG, or FMddhhmm after FM.
+  product: null
+  tags:
+  - change
+  - taf
+  - tempo
+  - becmg
+  - fm
+  - cmo-testlog
 - id: TAC.CLOUD_CB_OR_TCU
   code: CLOUD_CB_OR_TCU
   label: Cloud Cb Or Tcu
@@ -408,6 +435,17 @@ rules:
   - convective
   - sigmet
   - us_nws
+- id: TAC.EMPTY_CHANGE_GROUP
+  code: EMPTY_CHANGE_GROUP
+  label: Empty Change Group
+  severity: error
+  message_template: This {product} change group (TEMPO, BECMG, FM, or INTER) states no forecast conditions.
+    Add wind, visibility, weather, and/or cloud after the period.
+  product: taf
+  tags:
+  - change
+  - taf
+  - conditions
 - id: TAC.EMPTY_TAC
   code: EMPTY_TAC
   label: Empty Tac
@@ -459,6 +497,26 @@ rules:
   tags:
   - time
   - taf
+- id: TAC.INFERRED_TAC_MONTH
+  code: INFERRED_TAC_MONTH
+  label: Inferred Tac Month
+  severity: info
+  message_template: 'TAC day-of-month stamps carry no month or year. Conversion infers them from bulletin_date
+    (API default: current UTC date). When the TAC day would fall after that as-of date in the same month,
+    conversion uses the previous month (and the previous year when wrapping from January) so issue and
+    observation times are never in the future. Pass examples: as_of 2026-12-15 + day 08 → 2026-12-08;
+    as_of 2026-12-01 + day 08 → 2026-11-08; as_of 2026-01-01 + day 31 → 2025-12-31. Fail / keep: day 31
+    in a 30-day previous month is IMPOSSIBLE_TAC_DAY; full ISO issue times already on the IR and bare
+    YYYY-MM example pins are not rewritten.'
+  product: null
+  tags:
+  - time
+  - bulletin
+  - metar
+  - speci
+  - taf
+  - sigmet
+  - airmet
 - id: TAC.INTENSITY_CHANGE
   code: INTENSITY_CHANGE
   label: Intensity Change
@@ -673,6 +731,17 @@ rules:
   - taf
   - sigmet
   - airmet
+- id: TAC.MISSING_CHANGE_PERIOD
+  code: MISSING_CHANGE_PERIOD
+  label: Missing Change Period
+  severity: error
+  message_template: This {product} change indicator is missing the time period (ddhh/ddhh). Add the period
+    after TEMPO, BECMG, or INTER.
+  product: taf
+  tags:
+  - change
+  - taf
+  - period
 - id: TAC.MISSING_DECODE_MATCH
   code: MISSING_DECODE_MATCH
   label: Missing Decode Match
@@ -1566,6 +1635,21 @@ rules:
   - speci
   - wmo782
   - wind
+- id: TAC.TS_WITHOUT_CB
+  code: TS_WITHOUT_CB
+  label: Ts Without Cb
+  severity: warning
+  message_template: This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast
+    or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded.
+  product: null
+  tags:
+  - weather
+  - cloud
+  - taf
+  - metar
+  - speci
+  - wmo782
+  - cmo-testlog
 - id: TAC.TX_TN_PRESENT
   code: TX_TN_PRESENT
   label: Tx Tn Present
@@ -1760,6 +1844,19 @@ rules:
   - va
   - volcano
   - sigmet
+- id: TAC.VCSH_PRESENT
+  code: VCSH_PRESENT
+  label: Vcsh Present
+  severity: info
+  message_template: This {product} includes VCSH (showers in the vicinity). VCSH is a valid Code table
+    4678 weather group. Conversion can continue.
+  product: null
+  tags:
+  - weather
+  - metar
+  - speci
+  - cmo-testlog
+  - vcsh
 - id: TAC.VISIBILITY_MISSING_AS_SOLIDUS
   code: VISIBILITY_MISSING_AS_SOLIDUS
   label: Visibility Missing As Solidus

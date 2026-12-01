@@ -6,12 +6,24 @@ Mutation verbs map to profile remarks include/exclude (create emit / update omit
 
 from __future__ import annotations
 
+import pytest
 from tac2iwxxm.convert import convert
 from tac_validate import lint
 
 _BODY = "METAR TKPK 191600Z 07009KT 9999 VCSH FEW018 31/24 Q1014="
 _MULTIDIR = "METAR TGPY 080800Z 11010KT 9999 VCSH FEW017 27/25 Q1014 NOSIG RMK VCSH-NE/E/SE/WNW="
 _BAD_WX = "METAR TKPK 191600Z 07009KT 9999 ZZWX FEW018 31/24 Q1014="
+# CMO week-1 / week-2 stations that testers flagged for VCSH (T025/T027/T031).
+_CMO_VCSH = (
+    ("METAR", "METAR TTPP 080700Z 00000KT 9000 VCSH FEW015 27/24 Q1013 NOSIG=", "2026-10-08"),
+    ("METAR", "METAR TGPY 072000Z 12014KT 9999 VCSH SCT020 32/25 Q1012 NOSIG=", "2026-10-08"),
+    ("METAR", "METAR TBPB 081600Z 10020KT 9999 VCSH SCT012CB SCT016 28/25 Q1015 NOSIG=", "2026-10-08"),
+    (
+        "SPECI",
+        "SPECI TBPB 251705Z 08013G26KT 9999 2000NE SHRA VCSH BKN010CB BKN012 28/26 Q1016 TEMPO TSRA=",
+        "2026-10-25",
+    ),
+)
 
 
 def test_convert_body_vcsh_emits_present_weather_success() -> None:
@@ -78,3 +90,29 @@ def test_lint_multidir_remark_not_invalid_weather() -> None:
     report = lint(_MULTIDIR, product="METAR")
     codes = {issue.code for issue in report.issues}
     assert "INVALID_WEATHER" not in codes
+
+
+@pytest.mark.parametrize(("product", "tac", "bulletin_date"), _CMO_VCSH)
+def test_cmo_station_vcsh_convert_emits_present_weather(product: str, tac: str, bulletin_date: str) -> None:
+    """S x V+: TTPP/TGPY/TBPB VCSH converts to 4678 presentWeather (CMO T025+)."""
+    result = convert(tac, product=product, bulletin_date=bulletin_date)
+    assert result.ok
+    assert result.xml is not None
+    assert 'presentWeather xlink:href="http://codes.wmo.int/306/4678/VCSH"' in result.xml
+    assert not any(issue.code == "PARTIAL_DECODE" for issue in result.issues)
+    assert not any(issue.code == "INVALID_WEATHER" for issue in result.issues)
+
+
+@pytest.mark.parametrize(("product", "tac", "bulletin_date"), _CMO_VCSH)
+def test_cmo_station_vcsh_iwxxm_validate_success_path(product: str, tac: str, bulletin_date: str) -> None:
+    """V+: converted VCSH IWXXM validates under annex3 / 2025-2 (non-blocking skips ok)."""
+    from iwxxm_validate import validate
+
+    result = convert(tac, product=product, bulletin_date=bulletin_date)
+    assert result.xml is not None
+    report = validate(result.xml, iwxxm_version="2025-2", profile="annex3")
+    assert report.ok
+    blocking = [
+        i for i in report.issues if getattr(i, "code", None) not in {"SCHEMA_IMPORT_WARNING", "SCHEMATRON_SKIPPED"}
+    ]
+    assert blocking == []

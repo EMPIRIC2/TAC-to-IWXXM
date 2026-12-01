@@ -2,7 +2,8 @@
 
 Dimensions (validation-only; lint does not mutate durable state):
   S  success - PROB TEMPO / period / INTER -> PROB_PRESENT info
-  F  failure - INVALID_PROB for bare / BECMG / FM / INTER-no-period / PROB50
+  F  failure - INVALID_PROB for bare / BECMG / FM / PROB50;
+     MISSING_CHANGE_PERIOD for INTER-no-period
   V+ validation pass under annex3 and cited national prefers
   V- validation fail stays error (not softened)
   M  N/A as CRUD - covered as prefer-profile resolve create/update semantics
@@ -99,12 +100,19 @@ def test_s_no_europe_blanket_prefix() -> None:
 
 @pytest.mark.parametrize(
     "tac",
-    [_BARE, _INTER_NO_PERIOD, _BECMG, _FM, _PROB50],
-    ids=["bare", "inter_no_period", "becmg", "fm", "prob50"],
+    [_BARE, _BECMG, _FM, _PROB50],
+    ids=["bare", "becmg", "fm", "prob50"],
 )
 def test_f_invalid_prob_stays_error(tac: str) -> None:
     """F x V-: true defects stay INVALID_PROB error under annex3."""
     _assert_invalid_prob(lint(tac, product="TAF", profile="annex3"))
+
+
+def test_f_inter_missing_period_is_missing_change_period() -> None:
+    """F x V-: PROB INTER without ddhh/ddhh → MISSING_CHANGE_PERIOD."""
+    codes = _codes(lint(_INTER_NO_PERIOD, product="TAF", profile="annex3"))
+    assert "MISSING_CHANGE_PERIOD" in codes
+    assert "INVALID_PROB" not in codes
 
 
 @pytest.mark.parametrize("profile", ["iwxxm_us", "ca_eccc", "uk_metoffice", "au_bom"])
@@ -165,7 +173,7 @@ def test_m_annex3_policy_maps_prob_period_info() -> None:
         (["PROB30", "EMPO", "0906/0909"], ProbGroupKind.TEMPO_OK),
         (["PROB30", "0108/0112", "1SM"], ProbGroupKind.PERIOD_WITHOUT_TEMPO),
         (["PROB30", "INTER", "3106/3112", "9000"], ProbGroupKind.INTER),
-        (["PROB30", "INTER", "9000"], ProbGroupKind.INVALID),
+        (["PROB30", "INTER", "9000"], ProbGroupKind.MISSING_PERIOD),
         (["PROB30", "BECMG", "0814/0816"], ProbGroupKind.INVALID),
         (["PROB40", "FM081800", "12010KT"], ProbGroupKind.INVALID),
         (["PROB50", "TEMPO", "0818/0822"], ProbGroupKind.INVALID),

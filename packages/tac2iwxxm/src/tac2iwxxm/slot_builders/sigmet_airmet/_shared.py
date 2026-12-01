@@ -76,11 +76,15 @@ _TC_OBS_PSN = re.compile(
     re.IGNORECASE,
 )
 
+# Trailing period after KT/KMH is common on US oceanic (KKCI) bulletins.
 _MOV = re.compile(
     r"\bMOV\s+(?P<dir>NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)"
-    r"(?:\s+(?P<spd>\d+)\s*(?P<unit>KT|KM/?H|MPS))?(?=\s|\Z|=)",
+    r"(?:\s+(?P<spd>\d+)\s*(?P<unit>KT|KM/?H|MPS)\.?)?(?=\s|\.|\Z|=)",
     re.IGNORECASE,
 )
+
+# Area cues that must produce geometry (or quarantine). OF-LINE / FIR-wide are separate.
+_INCOMPLETE_AREA_CUE = re.compile(r"\b(?:WI|FROM|PSN)\b", re.IGNORECASE)
 
 _LINE_SIDE_OFFSET_DEG = 0.05
 

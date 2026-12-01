@@ -169,6 +169,12 @@ RULE_CASES: list[tuple[str, str, str, str]] = [
         "METAR KJFK 211025Z 18025KT 9999 SQ FEW040 15/07 Q1013=",
     ),
     (
+        "TS_WITHOUT_CB",
+        "warning",
+        "METAR KJFK 211025Z 18005KT 9999 TS FEW040 15/07 Q1013=",
+        "METAR KJFK 211025Z 18005KT 9999 TS FEW040CB 15/07 Q1013=",
+    ),
+    (
         "WEATHER_AUTO_UP_OR_SH",
         "warning",
         "METAR KJFK 211025Z 18005KT 3000 UP FEW040 15/07 Q1013=",

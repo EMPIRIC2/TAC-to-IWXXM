@@ -12,4 +12,5 @@ tokens:
   ISOL: isolated
   STNR: stationary
   WKN: weakening
+  DECR: decreasing / weakening
   TS: thunderstorm

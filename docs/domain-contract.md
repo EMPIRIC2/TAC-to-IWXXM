@@ -39,6 +39,16 @@ Do not add new work on dropped national paths. Emit packages and
 
 Schematron is blocking for release quality bars.
 
+## Soft preview vs full IWXXM validate
+
+Soft preview and live IWXXM preview are **convert sketches**. They must not be labeled
+as full IWXXM Valid. Full Validate is `POST /api/v1/validate` (and Strict convert output
+validation when enabled). Operators see explicit badges: soft preview “not for
+publishing”, live preview “not full validate”, and Validate report Valid/Invalid.
+Conversion / validation log uses danger (red) chrome when error-severity failures are
+present. [Corpus: product §F2/F10/F13] [Corpus: api]
+
+
 ## Translation-failed quarantine (convert hard fail)
 
 When convert cannot build an operational report for **product-shaped** TAC, it
@@ -105,6 +115,13 @@ dispatch only.
 | Coverage matrix | `config/rules/COVERAGE_MATRIX.md` | Product by profile by role gates |
 | Source URLs | `config/rules/RULE_SOURCE_URLS.md` | Master URL inventory |
 | Access policy | `config/rules/ACCESS_AND_CITATION.md` | Paywall and citation rules |
+| CMO test-log map | `config/rules/cmo-testlog-issue-map.md` | T00x failure modes → issue ids / owners (EV-cmo-testlog-regressions) |
+
+CMO Week 1–2 regressions use the CMO test-log map for coordinated issue ids.
+New lint stubs ship in `tac-validate` `issue_registry`; convert/validate stubs
+ship in `iwxxm_validation_catalog.json`. Pass/fail samples for operators live in
+`apps/frontend/src/data/ruleCatalogExamples.json`. VCSH cites WMO-No. 306 Code
+table 4678 (`codes.wmo.int/306/4678/VCSH`), not WMO-No. 360.
 
 ## TAC unit of measure in IWXXM (wind)
 

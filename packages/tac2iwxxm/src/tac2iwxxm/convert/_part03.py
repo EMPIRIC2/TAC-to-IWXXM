@@ -76,8 +76,10 @@ def convert(
 
     bulletin_date : str | None, optional
         Optional ``YYYY-MM-DD`` (or a timestamp with that prefix) used as the
-        year and month for TAC day stamps. Omitted conversions keep example
-        pins such as ``2023-06`` and ``2012-08``.
+        as-of date for TAC day stamps. A TAC day after that date in the same
+        month resolves to the previous month so issue and observation times are
+        never in the future relative to the bulletin date. Omitted conversions
+        keep example pins such as ``2023-06`` and ``2012-08``.
 
     Returns
     -------
@@ -399,19 +401,15 @@ def convert(
                 location="remarks",
             )
         )
-    remarks_were_present = bool(_RMK_TOKEN.search(tac)) and product_u in {"METAR", "SPECI"}
-    if remarks_were_present and ((profile_l == EMIT_ANNEX3) or (not include_national_remarks)):
-        rmk_match = _RMK_TOKEN.search(tac)
-        issues.append(
-            ConvertIssue(
-                severity="info",
-                code="REMARKS_EXCLUDED",
-                message="Remarks after RMK stay out of the international report.",
-                location="remarks",
-                start=rmk_match.start() if rmk_match else None,
-                end=rmk_match.end() if rmk_match else None,
-            )
-        )
+    append_remarks_outcome_issues(
+        tac=tac,
+        product_u=product_u,
+        profile_l=profile_l,
+        include_national_remarks=include_national_remarks,
+        ir=cast(dict[str, Any], ir),
+        residual_spans=residual_spans,
+        issues=issues,
+    )
     if profile_l in {EMIT_CA_ECCC, EMIT_IWXXM_US}:
         raw_remarks: object = ir.get("remark_issues")
         if isinstance(raw_remarks, list):

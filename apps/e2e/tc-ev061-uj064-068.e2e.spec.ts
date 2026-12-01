@@ -105,6 +105,8 @@ test.describe('EV-061 T2 — UJ-064 Validate IWXXM decode', () => {
     // Empty hero removed — input modes live under Settings.
     await selectInputMode(page, 'validate_iwxxm');
     await expect(page.getByTestId('validate-iwxxm-help')).toBeVisible();
+    // Validate rejects product=auto; pin METAR for the IWXXM METAR sample.
+    await page.getByTestId('product-type-select').selectOption('METAR');
     const editor = page.getByLabel('Enter IWXXM XML manually', { exact: true });
     await editor.click();
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');

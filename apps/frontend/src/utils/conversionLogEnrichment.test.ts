@@ -113,7 +113,7 @@ describe('conversionLogEnrichment', () => {
   it('returns null for sparse uncatalogued codes without a fallback', () => {
     expect(
       resolveConversionLogHint({
-        code: 'REMARKS_EXCLUDED',
+        code: 'TOTALLY_FAKE_UNCATALOGUED_CODE',
         message: 'METAR remarks excluded from IWXXM',
       }),
     ).toBeNull();

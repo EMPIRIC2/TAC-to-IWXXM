@@ -60,22 +60,22 @@ _CNL = re.compile(r"\bCNL\b")
 _CAVOK = re.compile(r"\bC(?:AVOK|\s+A\s+V\s+O\s+K)\b")
 
 _BECMG = re.compile(
-    r"\bBECMG\s+(?P<from>\d{4})/(?P<to>\d{4})\s+(?P<body>.*)$",
+    r"\bBECMG(?:\s+(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
     re.DOTALL,
 )
 
 _TEMPO = re.compile(
-    r"\b(?:TEMPO|EMPO)\s+(?P<from>\d{4})/(?P<to>\d{4})\s+(?P<body>.*)$",
+    r"\b(?:TEMPO|EMPO)(?:\s+(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
     re.DOTALL,
 )
 
 _INTER = re.compile(
-    r"\bINTER\s+(?P<from>\d{4})/(?P<to>\d{4})\s+(?P<body>.*)$",
+    r"\bINTER(?:\s+(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
     re.DOTALL,
 )
 
 _FM = re.compile(
-    r"\bFM(?P<stamp>\d{6})\s+(?P<body>.*)$",
+    r"\bFM(?P<stamp>\d{6})\s*(?P<body>.*)$",
     re.DOTALL,
 )
 
@@ -88,11 +88,13 @@ _WX_TOKEN = re.compile(
     r")(?![A-Z0-9/])"
 )
 
+# Periods are optional so malformed Caribbean TEMPO/BECMG still delimit change
+# groups (conditions must not collapse into base / prior BECMG).
 _CHANGE_TOKEN = (
     r"(?:"
-    r"(?:PROB(?:30|40)\s+)?(?:TEMPO|EMPO)\s+\d{4}/\d{4}"
-    r"|BECMG\s+\d{4}/\d{4}"
-    r"|INTER\s+\d{4}/\d{4}"
+    r"(?:PROB(?:30|40)\s+)?(?:TEMPO|EMPO)(?:\s+\d{4}/\d{4})?"
+    r"|BECMG(?:\s+\d{4}/\d{4})?"
+    r"|INTER(?:\s+\d{4}/\d{4})?"
     r"|FM\d{6}"
     r"|PROB(?:30|40)(?:\s+\d{4}/\d{4})?"
     r")"

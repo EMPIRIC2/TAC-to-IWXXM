@@ -22,6 +22,9 @@ class ProbGroupKind(StrEnum):
     INTER = "inter"
     """``PROB30|40 INTER ddhh/ddhh …`` — national INTER qualifier (info only)."""
 
+    MISSING_PERIOD = "missing_period"
+    """``PROB30|40 TEMPO|EMPO`` without ``ddhh/ddhh`` — App 5 change-group period required."""
+
     INVALID = "invalid"
     """True defect: bad percent, PROB on BECMG/FM, truncated, or unusable shape."""
 
@@ -64,11 +67,11 @@ def classify_probability_group(tokens: list[str], index: int) -> ProbGroupKind:
     if nxt in _TEMPO_QUALIFIER:
         if index + 2 < len(tokens) and _PERIOD.fullmatch(tokens[index + 2]):
             return ProbGroupKind.TEMPO_OK
-        return ProbGroupKind.INVALID
+        return ProbGroupKind.MISSING_PERIOD
     if nxt == "INTER":
         if index + 2 < len(tokens) and _PERIOD.fullmatch(tokens[index + 2]):
             return ProbGroupKind.INTER
-        return ProbGroupKind.INVALID
+        return ProbGroupKind.MISSING_PERIOD
     if _PERIOD.fullmatch(nxt):
         return ProbGroupKind.PERIOD_WITHOUT_TEMPO
     return ProbGroupKind.INVALID

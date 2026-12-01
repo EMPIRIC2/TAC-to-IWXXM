@@ -339,3 +339,8 @@ export {
   conversionParamsFromStoredPreferences,
   activeMetarFamilyVariants,
 } from '@/utils/fileConverterHelpers';
+export {
+  convertCatchMessage,
+  enrichConvertFailureMessage,
+  resolveRemarksOutcomeFeedback,
+} from '@/utils/convertOperatorFeedback';

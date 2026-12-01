@@ -54,7 +54,12 @@ def test_prob30_without_tempo_is_not_folded_into_the_base_or_becmg() -> None:
         product="TAF",
     )
     assert missing_period.get("weather") in (None, [])
-    assert "change_forecasts" not in missing_period
+    changes = missing_period["change_forecasts"]
+    assert len(changes) == 1
+    assert changes[0]["change_indicator"] == "PROBABILITY_40_TEMPORARY_FLUCTUATIONS"
+    assert changes[0].get("period_missing") is True
+    assert changes[0].get("weather") == ["TSRA"]
+    assert changes[0].get("visibility_m") == 4000
 
 
 def test_plain_tempo_stays_a_temporary_fluctuation() -> None:
@@ -82,8 +87,15 @@ def test_probability_helper_edges() -> None:
     )
     assert probability_tempo_parts("PROB30 EMPO 0906/0909 5000 TSRA") is not None
     assert probability_tempo_parts("TEMPO 0818/0822 4000") is None
-    assert probability_tempo_parts("PROB40 TEMPO 4000 TSRA") is None
+    assert probability_tempo_parts("PROB40 TEMPO 4000 TSRA") == (
+        "PROBABILITY_40_TEMPORARY_FLUCTUATIONS",
+        "TEMPO",
+        None,
+        None,
+        "4000 TSRA",
+    )
     assert is_unqualified_probability("PROB30 4000 TSRA") is True
     assert is_unqualified_probability("PROB40 0818/0822 4000") is True
     assert is_unqualified_probability("PROB40 TEMPO 0818/0822 4000 TSRA") is False
+    assert is_unqualified_probability("PROB40 TEMPO VRB10G20KT") is False
     assert is_unqualified_probability("TEMPO 0818/0822 4000") is False

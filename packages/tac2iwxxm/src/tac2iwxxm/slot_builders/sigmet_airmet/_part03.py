@@ -300,6 +300,18 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
                 "not a SIGMET phenomenon — use SEV TURB on a SIGMET, or issue an AIRMET"
             )
         raise ValueError("SIGMET body missing phenomenon")
+    # Fail closed when WI/FROM/PSN was stated but no geometry was built (CMO T033).
+    # FIR-wide bodies, WI NONE/NIL stubs, and short OF-LINE stubs stay valid parse results.
+    if (
+        not ir.get("cancel")
+        and ir.get("phenomenon")
+        and not ir.get("geometry")
+        and not ir.get("locations")
+        and not ir.get("no_va_exp")
+        and _INCOMPLETE_AREA_CUE.search(body) is not None
+        and re.search(r"\bWI\s+(?:NONE|NIL)\b", body, flags=re.IGNORECASE) is None
+    ):
+        raise ValueError("SIGMET body missing location / geometry")
     # Content-selected IWXXM root under product=sigmet (E19-13 / F23 V2 / TC-EV029-004).
     # WC/WV AHL select family roots for CNL when the body omits phenomenon.
     if ir.get("phenomenon") == "TC" or ahl_tt == "WC":

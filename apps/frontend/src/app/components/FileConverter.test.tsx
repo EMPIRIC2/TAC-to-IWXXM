@@ -129,6 +129,7 @@ const MockConvertApiError = vi.hoisted(() => {
     status: number;
     errors: string[];
     issues: Array<Record<string, unknown>>;
+    code?: string;
 
     constructor(
       message: string,
@@ -136,10 +137,12 @@ const MockConvertApiError = vi.hoisted(() => {
         status,
         errors = [],
         issues = [],
+        code,
       }: {
         status: number;
         errors?: string[];
         issues?: Array<Record<string, unknown>>;
+        code?: string;
       },
     ) {
       super(message);
@@ -147,6 +150,9 @@ const MockConvertApiError = vi.hoisted(() => {
       this.status = status;
       this.errors = errors;
       this.issues = issues;
+      if (code !== undefined) {
+        this.code = code;
+      }
     }
   };
 });
@@ -292,6 +298,7 @@ const mockToast = vi.hoisted(() => ({
   promise: vi.fn(),
   info: vi.fn(),
   warning: vi.fn(),
+  message: vi.fn(),
 }));
 const mockPersistSession = vi.hoisted(() => vi.fn().mockResolvedValue(null));
 const mockScheduleAutoSave = vi.hoisted(() => vi.fn());
@@ -1937,6 +1944,48 @@ describe('FileConverter Component', () => {
       expect(screen.queryByText('Conversion Error')).not.toBeInTheDocument();
     });
 
+    it('surfaces REMARKS_RETAINED outcome toasts after a successful convert', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [{ iwxxm_xml: '<iwxxm>remarks-kept</iwxxm>' }],
+        errors: [],
+        issues: [
+          {
+            severity: 'info',
+            code: 'REMARKS_RETAINED',
+            message: 'National remarks retained',
+          },
+        ],
+      });
+
+      mockReadGuestConverterState.mockReturnValue(null);
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, {
+        target: {
+          value: 'METAR KJFK 121651Z 18005KT 10SM FEW030 24/16 A2992 RMK AO2',
+        },
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId('convert-button')).toBeEnabled();
+      });
+      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.success).toHaveBeenCalledWith(
+          'Successfully converted 1 file(s)',
+        );
+      });
+      expect(mockToast.info).toHaveBeenCalledWith(
+        expect.stringMatching(/kept in the IWXXM result/i),
+      );
+      expect(mockToast.message).toHaveBeenCalledWith(
+        expect.stringMatching(/kept in the IWXXM result/i),
+        expect.objectContaining({ id: 'remarks-outcome' }),
+      );
+    });
+
     it('stores a version when the source TAC and library ids are blank', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockResolvedValueOnce({
@@ -3251,6 +3300,45 @@ describe('FileConverter Component', () => {
         expect(screen.getByText('validation parsing failed')).toBeInTheDocument();
       });
       expect(mockToast.error).toHaveBeenCalledWith('validation parsing failed');
+    });
+
+    it('uses the fallback convert message when the reject value is not an Error', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce('not-an-error');
+
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'METAR NON ERROR REJECT' } });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          'Conversion failed. Please check the input and try again.',
+        );
+      });
+    });
+
+    it('enriches INVALID_AHL convert failures with the heading spacing tip', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce(
+        new MockConvertApiError('The abbreviated heading is not valid.', {
+          status: 400,
+          errors: [],
+          issues: [],
+          code: 'INVALID_AHL',
+        }),
+      );
+
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'METAR HEADING FAIL' } });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          expect.stringContaining('single spaces between TTAAii'),
+        );
+      });
     });
 
     it('skips conversion log hydration for structured convert errors without details', async () => {
@@ -6625,6 +6713,16 @@ describe('FileConverter Component', () => {
         layers_passed: ['XML_WELLFORMED'],
         layers_failed: ['XML_SCHEMA'],
         package_ok: false,
+        issues: [
+          {
+            code: 'SCH_ONLY',
+            level: 'WARNING',
+            hint: 'Check schema version',
+            location: '/iwxxm:METAR',
+          },
+          { message: 'Element METAR unexpected' },
+          {},
+        ],
         package_issues: [{ message: 'Element METAR unexpected', code: 'XSD' }],
       });
 
@@ -6651,6 +6749,38 @@ describe('FileConverter Component', () => {
       );
       expect(screen.getByTestId('validate-iwxxm-issues')).toHaveTextContent(
         /Element METAR unexpected/i,
+      );
+      expect(screen.getByLabelText(/conversion error log/i)).toHaveTextContent(
+        /Validation issue|SCH_ONLY|Check schema version/i,
+      );
+    });
+
+    it('mirrors empty invalid validate reports into a generic log error', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockValidateIwxxm.mockResolvedValueOnce({
+        is_valid: false,
+        version: '2025-2',
+        layers_passed: [],
+        layers_failed: [],
+        package_ok: false,
+        issues: null,
+        package_issues: null,
+      });
+
+      render(<FileConverter {...defaultProps} />);
+      await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: '<empty-fail/>' },
+      });
+      await user.click(screen.getByRole('button', { name: /validate iwxxm xml/i }));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          'IWXXM validation failed. Fix the listed errors before you publish.',
+        );
+      });
+      expect(screen.getByLabelText(/conversion error log/i)).toHaveTextContent(
+        /IWXXM validation reported failures/i,
       );
     });
 

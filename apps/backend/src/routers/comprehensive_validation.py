@@ -213,6 +213,32 @@ async def validate_comprehensive(
                         f"Valid options: {[l.name for l in ValidationLayer]}",
                     ) from KeyError
 
+        # Product-aware TAC layers (parity with convert pre-gates). METAR/SPECI get
+        # ICAO + TAC_SYNTAX; TAF gets ICAO only; other products skip TAC layers.
+        # XML-only requests (empty manual_text) drop TAC layers entirely.
+        tac_present = bool((manual_text or "").strip())
+        if not tac_present:
+            selected_layers = [
+                layer
+                for layer in selected_layers
+                if layer
+                not in (
+                    ValidationLayer.AIRPORT_ICAO,
+                    ValidationLayer.TAC_SYNTAX,
+                )
+            ]
+        else:
+            allowed_tac: set[ValidationLayer] = set()
+            if api_surface._product_uses_metar_tac_layers(validate_product):
+                allowed_tac.update({ValidationLayer.AIRPORT_ICAO, ValidationLayer.TAC_SYNTAX})
+            elif api_surface._product_uses_aerodrome_icao_layer(validate_product):
+                allowed_tac.add(ValidationLayer.AIRPORT_ICAO)
+            selected_layers = [
+                layer
+                for layer in selected_layers
+                if layer not in (ValidationLayer.AIRPORT_ICAO, ValidationLayer.TAC_SYNTAX) or layer in allowed_tac
+            ]
+
         # F11.4 / T3.8: skip orchestrator XSD+Schematron when the package SDK already ran them.
         skip_heavy: set[ValidationLayer] = set()
         if "xsd" in pkg_levels:
@@ -231,9 +257,12 @@ async def validate_comprehensive(
             stop_on_error=stop_on_error,
         )
 
+        # Full IWXXM validity requires both orchestrator layers and package XSD/SCH.
+        combined_valid = bool(result.is_valid) and bool(pkg_report.ok)
+
         # Format response (HTTP shape unchanged; package metadata additive)
         payload: dict[str, Any] = {
-            "is_valid": result.is_valid,
+            "is_valid": combined_valid,
             "version": result.version,
             "profile": profile or "annex3",
             "layers_run": [layer.name for layer in result.layers_run],

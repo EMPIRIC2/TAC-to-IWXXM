@@ -83,7 +83,10 @@ _REMARK_SPAN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("malformed PK WND", re.compile(r"\bPK\s+WND\b")),
 )
 
-_RMK_TOKEN = re.compile(r"\bRMK\b")
+# ICAO RMK plus national RMKS marker alias (CMO / Caribbean practice).
+_RMK_TOKEN = re.compile(r"\bRMKS?\b")
+# Residual tokens that look like a remarks section opener but were not decoded.
+_REMARKS_MARKER_RESIDUAL_TOKEN = re.compile(r"^RMK[A-Z]*$", re.IGNORECASE)
 
 _PREVIEW_ROOTS = frozenset({"METAR", "SPECI", "TAF", "SIGMET", "AIRMET", "VAA", "TCA", "SWXA", "VONA"})
 
@@ -155,3 +158,81 @@ _ADVISORY_CENTRE = {
 }
 
 _ROOT_OPEN = re.compile(r"(<(?:iwxxm|iwxxm-ca):[A-Za-z]+\b)([^>]*)(>)", re.DOTALL)
+
+
+def append_remarks_outcome_issues(
+    *,
+    tac: str,
+    product_u: str,
+    profile_l: str,
+    include_national_remarks: bool,
+    ir: dict[str, Any],
+    residual_spans: list[Any],
+    issues: list[ConvertIssue],
+) -> None:
+    """Append REMARKS_EXCLUDED / RETAINED / MARKER_RESIDUAL convert issues (T025).
+
+    Parameters
+    ----------
+    tac:
+        Source TAC text.
+    product_u:
+        Uppercased product id.
+    profile_l:
+        Resolved emit profile key.
+    include_national_remarks:
+        Operator / API national-remarks toggle.
+    ir:
+        Convert intermediate representation.
+    residual_spans:
+        Decode residual spans with ``text`` / ``start`` / ``end``.
+    issues:
+        Mutable convert issue list to extend.
+    """
+    remarks_were_present = bool(_RMK_TOKEN.search(tac)) and product_u in {"METAR", "SPECI"}
+    if remarks_were_present and ((profile_l == EMIT_ANNEX3) or (not include_national_remarks)):
+        rmk_match = _RMK_TOKEN.search(tac)
+        issues.append(
+            ConvertIssue(
+                severity="info",
+                code="REMARKS_EXCLUDED",
+                message="Remarks after RMK/RMKS stay out of the international report.",
+                location="remarks",
+                start=rmk_match.start() if rmk_match else None,
+                end=rmk_match.end() if rmk_match else None,
+            )
+        )
+    elif (
+        remarks_were_present
+        and include_national_remarks
+        and profile_l in {EMIT_IWXXM_US, EMIT_CA_ECCC}
+        and bool(ir.get("remarks_present"))
+    ):
+        rmk_match = _RMK_TOKEN.search(tac)
+        issues.append(
+            ConvertIssue(
+                severity="info",
+                code="REMARKS_RETAINED",
+                message="National remarks after RMK/RMKS were kept in the IWXXM result.",
+                location="remarks",
+                start=rmk_match.start() if rmk_match else None,
+                end=rmk_match.end() if rmk_match else None,
+            )
+        )
+    if include_national_remarks and product_u in {"METAR", "SPECI"} and not bool(ir.get("remarks_present")):
+        marker_residuals = [r for r in residual_spans if _REMARKS_MARKER_RESIDUAL_TOKEN.match((r.text or "").strip())]
+        if marker_residuals:
+            first_marker = marker_residuals[0]
+            issues.append(
+                ConvertIssue(
+                    severity="warning",
+                    code="REMARKS_MARKER_RESIDUAL",
+                    message=(
+                        "A remarks-like token stayed residual while national remarks "
+                        "are enabled; remarks were not mapped into IWXXM."
+                    ),
+                    location="remarks",
+                    start=first_marker.start,
+                    end=first_marker.end,
+                )
+            )

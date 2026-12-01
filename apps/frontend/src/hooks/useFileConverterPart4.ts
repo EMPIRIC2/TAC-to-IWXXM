@@ -80,17 +80,55 @@ export function useFileConverterPart4(ctx: any) {
     try {
       const report = await D.validateIwxxm({
         xmlContent,
+        product: conversionParams.product,
         profile: conversionParams.profile,
         iwxxmVersion: conversionParams.iwxxmVersion,
         stopOnError: true,
         extensions: D.nationalExtensionsForProfile(conversionParams.profile),
       });
       setValidateReport(report);
-      setConversionStatus({ type: 'idle' });
-      if (report.is_valid) {
-        D.toast.success('IWXXM validation passed');
+      // Mirror validate failures into Conversion / validation log (T061 tone parity).
+      const packageIssues = Array.isArray(report.package_issues)
+        ? report.package_issues
+        : [];
+      const layerIssues = Array.isArray(report.issues) ? report.issues : [];
+      const failedLayers = Array.isArray(report.layers_failed)
+        ? report.layers_failed
+        : [];
+      if (!report.is_valid) {
+        const mirrored = [
+          ...failedLayers.map((layer: string) => ({
+            source: 'iwxxm_validate',
+            message: `Validation failed: ${layer}`,
+            severity: 'error',
+            code: String(layer),
+          })),
+          ...[...layerIssues, ...packageIssues].map(
+            (issue: Record<string, unknown>) => ({
+              source: 'iwxxm_validate',
+              message: String(issue.message ?? issue.code ?? 'Validation issue'),
+              severity: String(issue.severity ?? issue.level ?? 'error').toLowerCase(),
+              code: issue.code != null ? String(issue.code) : null,
+              hint: issue.hint != null ? String(issue.hint) : null,
+              location: issue.location != null ? String(issue.location) : null,
+            }),
+          ),
+        ];
+        updateConversionLog({
+          errors: mirrored.length === 0 ? ['IWXXM validation reported failures'] : [],
+          issues: mirrored,
+        });
+        setConversionStatus({
+          type: 'error',
+          message: 'IWXXM validation failed. Fix the listed errors before you publish.',
+        });
+        D.toast.error(
+          'IWXXM validation failed. Fix the listed errors before you publish.',
+        );
       } else {
-        D.toast.warning('IWXXM validation reported failures');
+        updateConversionLog({ errors: [], issues: [] });
+        setConversionStatus({ type: 'idle' });
+        D.toast.success('IWXXM validation passed');
       }
     } catch (error) {
       const message = D.iwxxmValidationErrorMessage(error);
@@ -131,7 +169,15 @@ export function useFileConverterPart4(ctx: any) {
           );
         } else if (result.files.length > 0) {
           D.toast.success(`Successfully converted ${result.files.length} file(s)`);
+          if (result.remarksOutcome) {
+            D.toast.info(result.remarksOutcome);
+          }
           setTacLockedAfterConvert(true);
+        }
+        if (result.remarksOutcome) {
+          D.toast.message(result.remarksOutcome, {
+            id: 'remarks-outcome',
+          });
         }
         // A mode that produced no files already explained itself. Do not mark
         // the current draft failed or announce a zero-file success.

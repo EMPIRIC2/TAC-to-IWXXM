@@ -371,6 +371,20 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         tags=("time", "taf"),
     ),
     _row(
+        "INFERRED_TAC_MONTH",
+        "info",
+        "TAC day-of-month stamps carry no month or year. Conversion infers them "
+        "from bulletin_date (API default: current UTC date). When the TAC day "
+        "would fall after that as-of date in the same month, conversion uses the "
+        "previous month (and the previous year when wrapping from January) so "
+        "issue and observation times are never in the future. Pass examples: "
+        "as_of 2026-12-15 + day 08 → 2026-12-08; as_of 2026-12-01 + day 08 → "
+        "2026-11-08; as_of 2026-01-01 + day 31 → 2025-12-31. Fail / keep: day 31 "
+        "in a 30-day previous month is IMPOSSIBLE_TAC_DAY; full ISO issue times "
+        "already on the IR and bare YYYY-MM example pins are not rewritten.",
+        tags=("time", "bulletin", "metar", "speci", "taf", "sigmet", "airmet"),
+    ),
+    _row(
         "MISSING_VALIDITY",
         "error",
         "This TAF is missing the validity period (ddhh/ddhh). Add the validity period.",
@@ -418,5 +432,44 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         "This {product} includes an AT time qualifier. Conversion can continue.",
         product="taf",
         tags=("change", "taf", "at"),
+    ),
+    # Catalog stubs + TAF emitter codes (lint uses MISSING_CHANGE_PERIOD / EMPTY_CHANGE_GROUP).
+    _row(
+        "CHANGE_GROUP_MISSING_PERIOD",
+        "error",
+        "This {product} change indicator ({token}) is missing its time period. Add ddhh/ddhh after TEMPO or BECMG, or FMddhhmm after FM.",
+        tags=("change", "taf", "tempo", "becmg", "fm", "cmo-testlog"),
+    ),
+    _row(
+        "CHANGE_GROUP_EMPTY",
+        "warning",
+        "This {product} change group ({token}) has no forecast elements after the time period. Add at least one changed condition, or remove the empty group.",
+        tags=("change", "taf", "tempo", "becmg", "cmo-testlog"),
+    ),
+    _row(
+        "MISSING_CHANGE_PERIOD",
+        "error",
+        "This {product} change indicator is missing the time period (ddhh/ddhh). Add the period after TEMPO, BECMG, or INTER.",
+        product="taf",
+        tags=("change", "taf", "period"),
+    ),
+    _row(
+        "EMPTY_CHANGE_GROUP",
+        "error",
+        "This {product} change group (TEMPO, BECMG, FM, or INTER) states no forecast conditions. Add wind, visibility, weather, and/or cloud after the period.",
+        product="taf",
+        tags=("change", "taf", "conditions"),
+    ),
+    _row(
+        "TS_WITHOUT_CB",
+        "warning",
+        "This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded.",
+        tags=("weather", "cloud", "taf", "metar", "speci", "wmo782", "cmo-testlog"),
+    ),
+    _row(
+        "VCSH_PRESENT",
+        "info",
+        "This {product} includes VCSH (showers in the vicinity). VCSH is a valid Code table 4678 weather group. Conversion can continue.",
+        tags=("weather", "metar", "speci", "cmo-testlog", "vcsh"),
     ),
 )

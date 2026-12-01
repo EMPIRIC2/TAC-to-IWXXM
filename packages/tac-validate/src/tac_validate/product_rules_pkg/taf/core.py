@@ -191,6 +191,20 @@ def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
         body_start=start,
         body_end=end,
     )
+    # F15/F20 — TS in a TAF segment requires CB accompaniment (WMO-No. 782 §26).
+    from tac_validate.product_rules_pkg.wmo782.weather import check_ts_requires_cb
+
+    issues.extend(
+        check_ts_requires_cb(
+            tokens,
+            product=product,
+            core=core,
+            body_start=start,
+            body_end=end,
+            is_auto="AUTO" in tokens,
+            split_taf_groups=True,
+        )
+    )
     # T3 - TX/TN base-only (annex3); us_military accepts end TX/TN.
     _check_taf_t3_elements(
         issues,

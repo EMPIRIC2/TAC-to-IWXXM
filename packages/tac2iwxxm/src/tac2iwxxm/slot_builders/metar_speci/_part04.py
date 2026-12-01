@@ -122,21 +122,28 @@ def parse_metar_speci(tac: str, *, product: str) -> dict[str, Any]:
             else:
                 ir["wind_gust_kt"] = gust_raw
 
+    # Observation body only for prevailing metres — do not let TEMPO/BECMG/NOSIG
+    # numeric vis seed observation (T065/T066). //// may still appear only in TEMPO
+    # (#1562): mark notObservable so re-bind does not force visibility_missing.
+    obs_for_vis, _ = _split_obs_and_trends(body_before_rmk)
     if is_lwis:
         pass
-    elif _CAVOK.search(rest):
+    elif _CAVOK.search(obs_for_vis):
         ir["cavok"] = True
         ir["visibility_m"] = 10000
         ir["visibility_above"] = True
-    elif _VIS_SM_NOT_OBS.search(rest) or _VIS_M_NOT_OBS.search(rest):
+    elif _VIS_SM_NOT_OBS.search(obs_for_vis) or _VIS_M_NOT_OBS.search(obs_for_vis):
         # Guidance / TC-EV023-002: AUTO //// vis → common/nil/notObservable.
         ir["visibility_not_observable"] = True
     else:
-        if not _assign_reported_visibility(ir, rest):
-            if _VIS_ATTEMPT_HINT.search(body_before_rmk):
+        if not _assign_reported_visibility(ir, obs_for_vis):
+            if _VIS_SM_NOT_OBS.search(body_before_rmk) or _VIS_M_NOT_OBS.search(body_before_rmk):
+                ir["visibility_not_observable"] = True
+            elif _VIS_ATTEMPT_HINT.search(obs_for_vis):
                 raise ValueError("missing visibility (SM/m/CAVOK) group")
-            # Clean omission → nilReason missing (#1562); lint MISSING_VISIBILITY stays error.
-            ir["visibility_missing"] = True
+            else:
+                # Clean omission → nilReason missing (#1562); lint MISSING_VISIBILITY stays error.
+                ir["visibility_missing"] = True
 
     if _TEMP_NOT_OBS.search(rest):
         ir["temp_not_observable"] = True
@@ -186,6 +193,7 @@ def parse_metar_speci(tac: str, *, product: str) -> dict[str, Any]:
         return ir
 
     # Re-bind visibility from observation only (avoid trend 9999 / TL times).
+    # Preserve early notObservable when //// lived only in TEMPO (#1562).
     if not ir.get("cavok"):
         if _VIS_SM_NOT_OBS.search(obs_body) or _VIS_M_NOT_OBS.search(obs_body):
             ir["visibility_not_observable"] = True

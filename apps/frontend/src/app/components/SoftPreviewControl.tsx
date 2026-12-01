@@ -53,12 +53,7 @@ export function SoftPreviewControl({
         readOnly={false}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <span>
-        <span className="font-medium">{SOFT_PREVIEW_LABEL}</span>
-        <span className="ml-1 text-gray-500 dark:text-gray-400">
-          {SOFT_PREVIEW_HELP}
-        </span>
-      </span>
+      <span className="font-medium">{SOFT_PREVIEW_LABEL}</span>
     </label>
   );
 }

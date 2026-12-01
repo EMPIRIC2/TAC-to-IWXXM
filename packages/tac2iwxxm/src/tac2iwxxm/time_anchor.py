@@ -1,26 +1,40 @@
 """Year and month for TAC day-of-month stamps.
 
 Example goldens keep a legacy prefix until a conversion passes ``bulletin_date``.
-An operator date is ``YYYY-MM``. A TAC day that month does not contain fails
+An operator ``bulletin_date`` is ``YYYY-MM-DD``. When that full date is present,
+TAC days that would fall after it in the bulletin month resolve to the previous
+month (year wraps on January). A bare ``YYYY-MM`` anchor keeps that month
+without previous-month wrap. A TAC day the resolved month does not contain fails
 conversion. The message names the day and the month.
 
-[Corpus: product §F6]
+[Corpus: product §F6] [Corpus: domain]
 """
 
 from __future__ import annotations
 
-import calendar
 import re
 from collections.abc import Mapping
 from contextvars import ContextVar, Token
 from datetime import date
 from typing import Any
 
-_ANCHOR = re.compile(r"\d{4}-\d{2}")
+from metar_shared.tac_calendar import (
+    ImpossibleTacDay as SharedImpossibleTacDay,
+)
+from metar_shared.tac_calendar import (
+    fit_year_month as shared_fit_year_month,
+)
+from metar_shared.tac_calendar import (
+    infer_year_month,
+    period_end_year_month,
+)
+
+_ANCHOR_YM = re.compile(r"\d{4}-\d{2}")
+_ANCHOR_YMD = re.compile(r"\d{4}-\d{2}-\d{2}")
 _bulletin_anchor: ContextVar[str | None] = ContextVar("tac2iwxxm_bulletin_anchor", default=None)
 
 
-class ImpossibleTacDay(Exception):
+class ImpossibleTacDay(SharedImpossibleTacDay):
     """The TAC day does not exist in the bulletin month.
 
     Parameters
@@ -62,20 +76,15 @@ def fit_year_month(year: int, month: int, day: int) -> tuple[int, int]:
     ImpossibleTacDay
         If ``day`` is not a day of that month.
     """
-    if day < 1 or day > 31:
-        raise ValueError(f"TAC day {day} is not a calendar day")
-    if month < 1 or month > 12:
-        raise ValueError(f"TAC month {month} is not a calendar month")
     try:
-        date(year, month, day)
-    except ValueError as exc:
-        raise ImpossibleTacDay(f"Day {day} is not a day in {calendar.month_name[month]} {year}") from exc
-    return year, month
+        return shared_fit_year_month(year, month, day)
+    except SharedImpossibleTacDay as exc:
+        raise ImpossibleTacDay(str(exc)) from exc
 
 
 def anchor_from_bulletin_date(value: str) -> str:
     """
-    Return ``YYYY-MM`` from a bulletin date.
+    Return ``YYYY-MM-DD`` from a bulletin date.
 
     Parameters
     ----------
@@ -85,7 +94,7 @@ def anchor_from_bulletin_date(value: str) -> str:
     Returns
     -------
     str
-        Year-month anchor.
+        Full calendar-date anchor used for no-future month inference.
 
     Raises
     ------
@@ -96,7 +105,7 @@ def anchor_from_bulletin_date(value: str) -> str:
     if len(text) >= 10:
         text = text[:10]
     parsed = date.fromisoformat(text)
-    return f"{parsed.year:04d}-{parsed.month:02d}"
+    return f"{parsed.year:04d}-{parsed.month:02d}-{parsed.day:02d}"
 
 
 def push_bulletin_anchor(value: str | None) -> Token[str | None]:
@@ -106,7 +115,7 @@ def push_bulletin_anchor(value: str | None) -> Token[str | None]:
     Parameters
     ----------
     value : str | None
-        ``YYYY-MM``, or ``None`` to clear the anchor.
+        ``YYYY-MM-DD``, ``YYYY-MM``, or ``None`` to clear the anchor.
 
     Returns
     -------
@@ -126,6 +135,65 @@ def pop_bulletin_anchor(token: Token[str | None]) -> None:
         Token returned by ``push_bulletin_anchor``.
     """
     _bulletin_anchor.reset(token)
+
+
+def _raw_anchor(ir: Mapping[str, Any]) -> str | None:
+    """
+    Return a validated ``YYYY-MM`` / ``YYYY-MM-DD`` anchor from IR or context.
+
+    Parameters
+    ----------
+    ir : Mapping[str, Any]
+        Parsed report that may carry ``time_anchor``.
+
+    Returns
+    -------
+    str | None
+        Anchor string, or ``None`` when missing or malformed.
+    """
+    raw = ir.get("time_anchor")
+    if not isinstance(raw, str):
+        raw = _bulletin_anchor.get()
+    if not isinstance(raw, str):
+        return None
+    if _ANCHOR_YMD.fullmatch(raw) is not None or _ANCHOR_YM.fullmatch(raw) is not None:
+        return raw
+    return None
+
+
+def resolve_year_month(ir: Mapping[str, Any], day: int) -> tuple[int, int] | None:
+    """
+    Resolve year and month for a TAC day from the bulletin anchor.
+
+    Parameters
+    ----------
+    ir : Mapping[str, Any]
+        Parsed report. ``time_anchor`` wins over the conversion-scoped anchor.
+
+    day : int
+        TAC day of month.
+
+    Returns
+    -------
+    tuple[int, int] | None
+        Year and month, or ``None`` when the caller should keep its example pin.
+
+    Raises
+    ------
+    ImpossibleTacDay
+        If ``day`` is not a day of the resolved month.
+    """
+    raw = _raw_anchor(ir)
+    if raw is None:
+        return None
+    try:
+        if _ANCHOR_YMD.fullmatch(raw) is not None:
+            as_of = date.fromisoformat(raw)
+            return infer_year_month(int(day), as_of)
+        year_text, month_text = raw.split("-")
+        return fit_year_month(int(year_text), int(month_text), int(day))
+    except SharedImpossibleTacDay as exc:
+        raise ImpossibleTacDay(str(exc)) from exc
 
 
 def anchored_prefix(ir: Mapping[str, Any], day: int) -> str | None:
@@ -150,13 +218,52 @@ def anchored_prefix(ir: Mapping[str, Any], day: int) -> str | None:
     ImpossibleTacDay
         If ``day`` is not a day of the bulletin month.
     """
-    raw = ir.get("time_anchor")
-    if not isinstance(raw, str):
-        raw = _bulletin_anchor.get()
-    if not isinstance(raw, str) or _ANCHOR.fullmatch(raw) is None:
+    resolved = resolve_year_month(ir, day)
+    if resolved is None:
         return None
-    year_text, month_text = raw.split("-")
-    year, month = fit_year_month(int(year_text), int(month_text), int(day))
+    year, month = resolved
+    return f"{year:04d}-{month:02d}"
+
+
+def period_end_prefix(
+    ir: Mapping[str, Any],
+    begin_day: int,
+    end_day: int,
+    *,
+    legacy: str,
+) -> str:
+    """
+    Return ``YYYY-MM`` for a validity end day relative to the begin day.
+
+    Parameters
+    ----------
+    ir : Mapping[str, Any]
+        Parsed report.
+
+    begin_day : int
+        Validity begin day from the TAC.
+
+    end_day : int
+        Validity end day from the TAC.
+
+    legacy : str
+        Example pin when no bulletin anchor is set.
+
+    Returns
+    -------
+    str
+        Year-month for the end stamp.
+    """
+    begin = resolve_year_month(ir, begin_day)
+    if begin is None:
+        year_text, month_text = legacy.split("-")
+        begin_year, begin_month = int(year_text), int(month_text)
+    else:
+        begin_year, begin_month = begin
+    try:
+        year, month = period_end_year_month(begin_year, begin_month, int(begin_day), int(end_day))
+    except SharedImpossibleTacDay as exc:
+        raise ImpossibleTacDay(str(exc)) from exc
     return f"{year:04d}-{month:02d}"
 
 
@@ -167,6 +274,7 @@ def iso_stamp(
     minute: int,
     *,
     legacy: str,
+    after_day: int | None = None,
 ) -> str:
     """
     Build ``YYYY-MM-DDTHH:MM:00Z``.
@@ -188,10 +296,17 @@ def iso_stamp(
     legacy : str
         Example pin such as ``2023-06`` or ``2012-08`` used when no anchor is set.
 
+    after_day : int | None, optional
+        When set, treat ``day`` as a period end relative to ``after_day`` so a
+        smaller end day rolls into the next month (for example ``3018/0118``).
+
     Returns
     -------
     str
         UTC timestamp.
     """
-    prefix = anchored_prefix(ir, day) or legacy
+    if after_day is not None:
+        prefix = period_end_prefix(ir, after_day, day, legacy=legacy)
+    else:
+        prefix = anchored_prefix(ir, day) or legacy
     return f"{prefix}-{int(day):02d}T{int(hour):02d}:{int(minute):02d}:00Z"

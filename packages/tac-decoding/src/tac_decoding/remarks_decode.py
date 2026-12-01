@@ -37,6 +37,25 @@ _SENSOR_STATUS = frozenset({"PWINO", "FZRANO", "TSNO", "RVRNO", "PNO", "$"})
 _PRESSURE_RAPID = frozenset({"PRESFR", "PRESRR"})
 _SLP_CODE = re.compile(r"^SLP\d{3}$")
 _SLP_PREFIX = re.compile(r"^SLP")
+# ICAO RMK plus national RMKS alias (METAR/SPECI remarks opener).
+_REMARKS_MARKERS = frozenset({"RMK", "RMKS"})
+
+
+def is_remarks_marker(token: str) -> bool:
+    """
+    Return whether token opens a METAR/SPECI remarks section (RMK or RMKS).
+
+    Parameters
+    ----------
+    token : str
+        One TAC token.
+
+    Returns
+    -------
+    bool
+        True when the token is ``RMK`` or ``RMKS`` (any case).
+    """
+    return token.strip().upper() in _REMARKS_MARKERS
 
 
 def _classify_slp_temp(upper: str) -> tuple[str, bool] | None:
@@ -148,7 +167,7 @@ def classify_remark_token(token: str) -> tuple[str, bool]:
         like a known family but fails the coded shape (validation failure).
     """
     upper = token.upper()
-    if upper == "RMK":
+    if is_remarks_marker(upper):
         return "marker", True
     if upper in _SENSOR_AO:
         return "sensor_ao", True
@@ -178,7 +197,7 @@ def segment_remarks(tac: str) -> list[tuple[int, int, str]]:
     tokens = _iter_tokens(tac)
     start_idx: int | None = None
     for index, (_start, _end, text) in enumerate(tokens):
-        if text.upper() == "RMK":
+        if is_remarks_marker(text):
             start_idx = index
             break
     if start_idx is None:
@@ -214,7 +233,7 @@ def decode_remarks(tac: str) -> RemarkDecodeResult:
         upper = text.upper()
         family, shape_ok = classify_remark_token(upper)
         explanation = _explain_metar_speci(text, product="METAR", seen=seen) or ""
-        if upper == "RMK":
+        if is_remarks_marker(upper):
             valid = True
             explanation = explanation or "Remarks section"
         elif shape_ok and explanation:
@@ -272,6 +291,7 @@ def shift_remark_groups(groups: list[RemarkGroup], offset: int) -> list[RemarkGr
 __all__ = [
     "classify_remark_token",
     "decode_remarks",
+    "is_remarks_marker",
     "segment_remarks",
     "shift_remark_groups",
 ]
