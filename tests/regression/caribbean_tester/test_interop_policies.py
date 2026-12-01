@@ -122,9 +122,20 @@ def test_cor_keyword_does_not_bypass_missing_visibility() -> None:
     )
 
 
-def test_ahl_product_letter_mismatch_is_invalid_heading() -> None:
-    """Guyana screenshots: SA… AHL with SPECI product selection is INVALID_AHL."""
+def test_ahl_sa_heading_accepts_speci_product() -> None:
+    """Guyana: SA… AHL with SPECI body + product SPECI peels successfully."""
     pasted = "SAGY31 SYCJ 081200\nSPECI SYCJ 081200Z 14006KT 9999 FEW020 28/24 Q1013="
+    peeled = reports_for_convert(pasted, product="SPECI")
+    assert peeled is not None
+    assert peeled.reports[0][0].startswith("SPECI")
+    result = convert(peeled.reports[0][0], product="SPECI", bulletin_date="2026-10-08")
+    assert result.ok is True
+    assert result.xml is not None
+
+
+def test_ahl_metar_body_under_speci_product_is_empty_bulletin() -> None:
+    """SA heading is allowed for SPECI, but a METAR body still fails closed."""
+    pasted = "SAXX31 TNCM 081200\nMETAR TNCM 081200Z 14006KT 9999 FEW020 28/24 Q1013="
     with pytest.raises(HeadingPasteError) as caught:
         reports_for_convert(pasted, product="SPECI")
-    assert caught.value.code == "INVALID_AHL"
+    assert caught.value.code == "empty_bulletin"

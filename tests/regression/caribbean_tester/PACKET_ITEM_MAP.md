@@ -17,7 +17,7 @@ See JSON `pct_with_tests` (**97.9%** with tests; 5 deferred walkthrough/auth/emp
 | Soft preview vs publish | Soft preview never equals Valid; `OUTPUT_VALIDATION_WARNING` blocks download | `test_interop_policies.py`, FE `resultCard` / `IwxxmPreviewPane` |
 | OVW catalog meaning | `OUTPUT_VALIDATION_WARNING` listed in ISSUE_CATALOG + IWXXM catalog with when-it-fires copy | `test_output_validation_warning_catalog.py` (TC-F7-045) |
 | RMK annex3 vs iwxxm_us | annex3 emits `REMARKS_EXCLUDED`; iwxxm_us may retain | `test_annex3_excludes_rmk_while_iwxxm_us_may_retain` |
-| GTS / AHL | Library peels AHL for METAR/SPECI/TAF; TT must match product (SA≠SPECI) | cross-product GTS tests + heading_paste |
+| GTS / AHL | Library peels AHL for METAR/SPECI/TAF; TT must match product (SA ok for SPECI; METAR body under SPECI → empty_bulletin) | cross-product GTS tests + heading_paste |
 | SIGMET CNL vs DECR | CNL → `isCancelReport`; DECR → `WEAKEN` | `test_sigmet_cnl_and_decr_coexist_as_distinct_behaviors` |
 | VRB units | Keep `[kn_i]` | cross-product VRB tests |
 

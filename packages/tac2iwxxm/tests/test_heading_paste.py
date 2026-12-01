@@ -123,5 +123,9 @@ def test_malformed_heading_names_the_heading() -> None:
 
     with pytest.raises(HeadingPasteError) as mismatch:
         reports_for_convert(f"SAXX31 TNCM 081200\n{_METAR}", "SPECI")
-    assert mismatch.value.code == "INVALID_AHL"
-    assert mismatch.value.message == MALFORMED_HEADING
+    assert mismatch.value.code == "empty_bulletin"
+    assert mismatch.value.message == EMPTY_HEADING
+
+    sa_speci = reports_for_convert(f"SAGY31 SYCJ 081200\n{_SPECI}", "SPECI")
+    assert sa_speci is not None
+    assert sa_speci.reports[0][0].startswith("SPECI")
