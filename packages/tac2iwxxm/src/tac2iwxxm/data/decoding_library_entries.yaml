@@ -166,10 +166,30 @@ entries:
   label: RDOACT
   explanation: radioactive
   source: decode_tac
+- id: DEC.RESH
+  token: RESH
+  label: RESH
+  explanation: recent showers
+  source: decode_tac
+- id: DEC.RETS
+  token: RETS
+  label: RETS
+  explanation: recent thunderstorm
+  source: decode_tac
 - id: DEC.SEV
   token: SEV
   label: SEV
   explanation: severe
+  source: decode_tac
+- id: DEC.SH
+  token: SH
+  label: SH
+  explanation: showers
+  source: decode_tac
+- id: DEC.SHRA
+  token: SHRA
+  label: SHRA
+  explanation: showers of rain
   source: decode_tac
 - id: DEC.SQL
   token: SQL
@@ -255,6 +275,16 @@ entries:
   token: VALID
   label: VALID
   explanation: validity period marker
+  source: decode_tac
+- id: DEC.VCSH
+  token: VCSH
+  label: VCSH
+  explanation: showers in the vicinity
+  source: decode_tac
+- id: DEC.VCTS
+  token: VCTS
+  label: VCTS
+  explanation: thunderstorm in the vicinity
   source: decode_tac
 - id: DEC.VOLCANO
   token: VOLCANO
