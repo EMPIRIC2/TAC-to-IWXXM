@@ -50,6 +50,8 @@ IGNORE_GHSA=(
   # minimatch globparts DoS (<11.0.1) — newly published 2026-10-30; same
   # brace-expansion/minimatch waiver class (transitive openapi/jsdom/stryker lines)
   "GHSA-g3hv-75wg-m249"
+  # minimatch ReDoS via typescript-eslint (10.2.5); patched >=11.0.8 — 2026-12-01
+  "GHSA-c859-jr93-m5j4"
   # fast-uri via stryker ajv — dev-only, same waiver class as EV-097 (2026-09-30)
   "GHSA-hrr3-gc8f-f4qj"
   # Newly published transitive ids on the same dev/test lines (2026-10-24):
