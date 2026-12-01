@@ -213,11 +213,10 @@ test.describe('TAC File Conversion', () => {
     await expect(page.getByText('Conversion Error', { exact: true })).toBeVisible({
       timeout: 10000,
     });
-    await expect(
-      page
-        .getByTestId('issue-detail-open-0')
-        .getByText(/^Authentication failed\. Please ensure you are logged in\.$/),
-    ).toBeVisible();
+    // Toast + status banner parity (Workstream A).
+    await expect(page.getByTestId('conversion-status-message')).toHaveText(
+      'Authentication failed. Please ensure you are logged in.',
+    );
     await expect(
       page.locator('[data-sonner-toast] [data-title]', {
         hasText: /^Authentication failed\. Please ensure you are logged in\.$/,

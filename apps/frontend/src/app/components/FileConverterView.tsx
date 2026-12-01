@@ -211,6 +211,7 @@ export function FileConverterView(props: FileConverterViewProps) {
                             ? 'text-blue-800 dark:text-blue-200'
                             : 'text-red-800 dark:text-red-200'
                         }`}
+                        data-testid="conversion-status-message"
                       >
                         {props.conversionStatus.message}
                       </p>
