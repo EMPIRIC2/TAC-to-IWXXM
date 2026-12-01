@@ -144,7 +144,7 @@ def test_success_kkci_oceanic_converts(
 
 
 def test_failure_thin_sigmet_quarantines() -> None:
-    """Failure mode: phenomenon without location → quarantine, not thin IWXXM."""
+    """Failure mode: WI cue without coordinates → quarantine, not thin IWXXM."""
     tac = _tac("thin_no_geometry.tac")
     with pytest.raises(ValueError, match="missing location"):
         parse_sigmet(tac)
