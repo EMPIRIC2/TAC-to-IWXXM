@@ -132,3 +132,59 @@ def test_xml_only_validate_is_valid_false_when_package_fails(
     body = response.json()
     assert body["package_ok"] is False
     assert body["is_valid"] is False
+
+
+@pytest.mark.parametrize(
+    ("product", "expect_icao", "expect_syntax"),
+    [
+        ("METAR", True, True),
+        ("TAF", True, False),
+        ("SIGMET", False, False),
+    ],
+)
+def test_tac_present_validate_filters_layers_by_product(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    product: str,
+    expect_icao: bool,
+    expect_syntax: bool,
+) -> None:
+    """When TAC is present, TAC layers follow convert product gates."""
+    monkeypatch.setattr(api_module, "iwxxm_validate_fn", _fake_sdk_ok)
+    captured: dict[str, Any] = {}
+
+    class _FakeResult:
+        is_valid = True
+        version = "2025-2"
+        layers_run: ClassVar[list[Any]] = []
+        layers_passed: ClassVar[list[Any]] = []
+        layers_failed: ClassVar[list[Any]] = []
+        all_issues: ClassVar[list[Any]] = []
+        issues_by_layer: ClassVar[dict[Any, list[Any]]] = {}
+        stopped_at_layer = None
+
+    def fake_complete(**kwargs: Any) -> _FakeResult:
+        captured.update(kwargs)
+        return _FakeResult()
+
+    orch = MagicMock()
+    orch.validate_complete.side_effect = fake_complete
+    monkeypatch.setattr(api_module, "get_validation_orchestrator", lambda: orch)
+
+    tac = "METAR TTPP 010000Z 00000KT CAVOK="
+    if product == "TAF":
+        tac = "TAF TTPP 010000Z 0100/0206 00000KT CAVOK="
+    response = client.post(
+        "/api/v1/validate",
+        files={
+            "manual_text": (None, tac),
+            "xml_content": (None, "<root/>"),
+            "iwxxm_version": (None, "2025-2"),
+            "product": (None, product),
+            "layers": (None, "ALL"),
+        },
+    )
+    assert response.status_code == 200, response.text
+    layers = captured.get("layers") or []
+    assert (ValidationLayer.AIRPORT_ICAO in layers) is expect_icao
+    assert (ValidationLayer.TAC_SYNTAX in layers) is expect_syntax
