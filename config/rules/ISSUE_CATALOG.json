@@ -2438,7 +2438,7 @@
     {
       "code": "TS_WITHOUT_CB",
       "severity": "warning",
-      "message_template": "This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhhCB) when thunderstorm is coded.",
+      "message_template": "This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded.",
       "product": null,
       "tags": [
         "weather",
@@ -2446,11 +2446,12 @@
         "taf",
         "metar",
         "speci",
+        "wmo782",
         "cmo-testlog"
       ],
       "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - WMO-782 / NWS TAF practice: TS accompanies CB; Annex 3 paywall companion"
+      "source_url": "https://library.wmo.int/",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
     },
     {
       "code": "TX_TN_PRESENT",

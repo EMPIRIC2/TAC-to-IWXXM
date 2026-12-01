@@ -1174,10 +1174,10 @@
     },
     "TS_WITHOUT_CB": {
       "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "status": "ok",
-      "note": "WMO-782 / NWS TAF practice: TS accompanies CB; Annex 3 paywall companion",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - WMO-782 / NWS TAF practice: TS accompanies CB; Annex 3 paywall companion"
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
     },
     "TX_TN_PRESENT": {
       "source_id": "icao-annex-3",
