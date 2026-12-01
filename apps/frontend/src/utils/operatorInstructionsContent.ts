@@ -104,7 +104,7 @@ export const OPERATOR_INSTRUCTION_SECTIONS: readonly OperatorInstructionSection[
     title: 'Bulletin date and time',
     body: [
       'TAC day groups (ddhhmm) need a calendar month and year. Convert uses the current UTC date when you do not supply a bulletin date.',
-      'For archived bulletins, pass bulletin_date as YYYY-MM-DD (API or file convert forms) so day stamps land in the correct month. A day that cannot fall in that month fails conversion.',
+      'For archived bulletins, pass bulletin_date as YYYY-MM-DD (API or file convert forms) so day stamps land in the correct month. When the TAC day would fall after that date, conversion uses the previous month so issue times are never in the future. A day that cannot fall in the resolved month fails conversion.',
       'Bulletin time comes from the TAC groups themselves; the bulletin date only anchors the month and year.',
     ],
   },

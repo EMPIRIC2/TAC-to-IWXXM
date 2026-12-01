@@ -4,20 +4,6 @@
   "generated": "2026-12-01",
   "issues": [
     {
-      "code": "AIRPORT_ICAO",
-      "severity": "error",
-      "message_template": "Airport ICAO validation layer failed for the station identifier extracted from TAC. Confirm the four-letter ICAO location indicator is correct and present in the airport directory used by validation.",
-      "product": null,
-      "tags": [
-        "validate",
-        "airport",
-        "cmo-testlog"
-      ],
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Validation layer for aerodrome CCCC"
-    },
-    {
       "code": "AMD_PRESENT",
       "severity": "info",
       "message_template": "This {product} is an amendment (AMD). Conversion can continue.",
@@ -372,39 +358,6 @@
       "source_attribution": "manair-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html - MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)"
     },
     {
-      "code": "CHANGE_GROUP_EMPTY",
-      "severity": "warning",
-      "message_template": "This {product} change group ({token}) has no forecast elements after the time period. Add at least one changed condition, or remove the empty group.",
-      "product": null,
-      "tags": [
-        "change",
-        "taf",
-        "tempo",
-        "becmg",
-        "cmo-testlog"
-      ],
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 change groups must carry forecast elements"
-    },
-    {
-      "code": "CHANGE_GROUP_MISSING_PERIOD",
-      "severity": "error",
-      "message_template": "This {product} change indicator ({token}) is missing its time period. Add ddhh/ddhh after TEMPO or BECMG, or FMddhhmm after FM.",
-      "product": null,
-      "tags": [
-        "change",
-        "taf",
-        "tempo",
-        "becmg",
-        "fm",
-        "cmo-testlog"
-      ],
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 change-group time periods"
-    },
-    {
       "code": "CLOUD_CB_OR_TCU",
       "severity": "info",
       "message_template": "This {product} cloud group includes convective type CB or TCU. Conversion can continue.",
@@ -509,56 +462,6 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
     {
-      "code": "CONVERT_MISSING_MIN_VIS_DIRECTION",
-      "severity": "warning",
-      "message_template": "Lowest visibility with direction from TAC is missing in IWXXM. Encode directional minimum visibility when present beside prevailing visibility.",
-      "product": null,
-      "tags": [
-        "convert",
-        "visibility",
-        "metar",
-        "speci",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Encode min vis + direction"
-    },
-    {
-      "code": "CONVERT_RESIDUAL_TREND",
-      "severity": "warning",
-      "message_template": "METAR/SPECI TREND forecast tokens remained residual or were mixed into present weather. Encode BECMG/TEMPO/NOSIG trend elements in the IWXXM trendForecast.",
-      "product": null,
-      "tags": [
-        "convert",
-        "trend",
-        "residual",
-        "metar",
-        "speci",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Encode METAR/SPECI TREND"
-    },
-    {
-      "code": "CONVERT_RESIDUAL_WIND_VARIATION",
-      "severity": "warning",
-      "message_template": "Wind direction variation (dddVddd) remained residual instead of IWXXM extremeClockwiseWindDirection / extremeCounterClockwiseWindDirection. Encode the V-group when mean wind and span are parseable.",
-      "product": null,
-      "tags": [
-        "convert",
-        "wind",
-        "residual",
-        "metar",
-        "speci",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Encode dddVddd wind variation"
-    },
-    {
       "code": "COR_MISPLACED",
       "severity": "error",
       "message_template": "{product} places COR outside the accepted identification slot after the code name (and before CCCC / YYGGggZ as required).",
@@ -619,22 +522,6 @@
       "source_attribution": null
     },
     {
-      "code": "DUAL_PREVAILING_VISIBILITY",
-      "severity": "error",
-      "message_template": "IWXXM encodes more than one prevailing visibility for a single observation. Keep one prevailing visibility; directional minimums and TREND visibility use their own elements.",
-      "product": null,
-      "tags": [
-        "convert",
-        "visibility",
-        "metar",
-        "speci",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Single prevailing visibility per observation"
-    },
-    {
       "code": "DVLPG_AREA_QUALIFIER",
       "severity": "error",
       "message_template": "This convective SIGMET has a misplaced or incomplete DVLPG (developing) qualifier. Put DVLPG AREA after the FROM ring.",
@@ -648,20 +535,6 @@
       "source_id": "fmh-1",
       "source_url": "https://aviationweather.gov/data/products/sigmet/",
       "source_attribution": "fmh-1 - https://aviationweather.gov/data/products/sigmet/ - NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
-    },
-    {
-      "code": "EMPTY_CHANGE_GROUP",
-      "severity": "error",
-      "message_template": "This {product} change group (TEMPO, BECMG, FM, or INTER) states no forecast conditions. Add wind, visibility, weather, and/or cloud after the period.",
-      "product": "taf",
-      "tags": [
-        "change",
-        "taf",
-        "conditions"
-      ],
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; change groups must state forecast conditions after the period"
     },
     {
       "code": "EMPTY_TAC",
@@ -746,18 +619,22 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected"
     },
     {
-      "code": "INFERRED_BULLETIN_MONTH",
+      "code": "INFERRED_TAC_MONTH",
       "severity": "info",
-      "message_template": "Issue or observation month/year was inferred from the bulletin or clock date because TAC encodes day-of-month only. Inference never places the stamp in the future relative to now (previous month on wrap).",
+      "message_template": "TAC day-of-month stamps carry no month or year. Conversion infers them from bulletin_date (API default: current UTC date). When the TAC day would fall after that as-of date in the same month, conversion uses the previous month (and the previous year when wrapping from January) so issue and observation times are never in the future. Pass examples: as_of 2026-12-15 + day 08 \u2192 2026-12-08; as_of 2026-12-01 + day 08 \u2192 2026-11-08; as_of 2026-01-01 + day 31 \u2192 2025-12-31. Fail / keep: day 31 in a 30-day previous month is IMPOSSIBLE_TAC_DAY; full ISO issue times already on the IR and bare YYYY-MM example pins are not rewritten.",
       "product": null,
       "tags": [
-        "convert",
         "time",
-        "cmo-testlog"
+        "bulletin",
+        "metar",
+        "speci",
+        "taf",
+        "sigmet",
+        "airmet"
       ],
-      "source_id": "wmo-306-i3-2023",
-      "source_url": "https://library.wmo.int/idurl/4/35769",
-      "source_attribution": "wmo-306-i3-2023 - https://library.wmo.int/idurl/4/35769 - Day-only TAC timestamps need month/year; no future"
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 5 day-group clocks omit month/year; conversion anchors from bulletin_date and rolls to the previous month when the TAC day would be after the as-of date (never future issue/obs)"
     },
     {
       "code": "INTENSITY_CHANGE",
@@ -1099,20 +976,6 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
     {
-      "code": "MISSING_CHANGE_PERIOD",
-      "severity": "error",
-      "message_template": "This {product} change indicator is missing the time period (ddhh/ddhh). Add the period after TEMPO, BECMG, or INTER.",
-      "product": "taf",
-      "tags": [
-        "change",
-        "taf",
-        "period"
-      ],
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; TEMPO/BECMG/INTER require ddhh/ddhh after the change indicator"
-    },
-    {
       "code": "MISSING_DECODE_MATCH",
       "severity": "error",
       "message_template": "This {product} could not be decoded for theme checks. Fix the TAC so decode succeeds.",
@@ -1415,7 +1278,7 @@
       ],
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group"
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
     },
     {
       "code": "MISSING_VOLCANO",
@@ -1857,20 +1720,6 @@
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
     },
     {
-      "code": "REMARKS_EXCLUDED",
-      "severity": "info",
-      "message_template": "National remarks (RMK / RMKS) were omitted from IWXXM because national remarks are disabled for this conversion. Enable remarks when the operator profile should carry national remark content.",
-      "product": null,
-      "tags": [
-        "convert",
-        "remarks",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK omitted when remarks disabled"
-    },
-    {
       "code": "REMARK_US_EXTENSION",
       "severity": "info",
       "message_template": "This {product} includes US remark groups used with the US IWXXM profile. Conversion can continue.",
@@ -2016,20 +1865,6 @@
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
-      "code": "SIGMET_CONVERT_INCOMPLETE",
-      "severity": "warning",
-      "message_template": "SIGMET convert produced a thin or incomplete IWXXM body (missing sequence, movement, phenomenon geometry, or cancel shape). Review residuals and TRANSLATION_FAILED before publish.",
-      "product": "sigmet",
-      "tags": [
-        "convert",
-        "sigmet",
-        "cmo-testlog"
-      ],
-      "source_id": "icao-eur-doc-014",
-      "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
-      "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - Thin SIGMET convert / CNL / sequence residuals"
-    },
-    {
       "code": "SIGMET_SEQUENCE",
       "severity": "info",
       "message_template": "This {product} includes a SEQUENCE number. Conversion can continue.",
@@ -2054,21 +1889,6 @@
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
-    },
-    {
-      "code": "SOFT_PREVIEW_NOT_AUTHORITATIVE",
-      "severity": "info",
-      "message_template": "Soft preview is a workbench convenience only. It is not a substitute for Convert + Validate. Treat Validate (XSD/Schematron and airport layers) as the authoritative pass or fail.",
-      "product": null,
-      "tags": [
-        "soft-preview",
-        "validate",
-        "cmo-testlog",
-        "ux"
-      ],
-      "source_id": "wmo-im-iwxxm",
-      "source_url": "https://github.com/wmo-im/iwxxm",
-      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - Operator policy: soft preview \u2260 validate"
     },
     {
       "code": "STNR_MOVEMENT",
@@ -2125,21 +1945,6 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 Table A2-3"
-    },
-    {
-      "code": "TAF_CHANGE_INDICATOR_MISSING",
-      "severity": "error",
-      "message_template": "Converted TAF IWXXM is missing change-indicator structure for TEMPO, BECMG, or FM that is present in TAC. Change-group weather must not be folded into the prevailing base forecast.",
-      "product": "taf",
-      "tags": [
-        "convert",
-        "taf",
-        "change",
-        "cmo-testlog"
-      ],
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - TEMPO/BECMG/FM must map to IWXXM change indicators"
     },
     {
       "code": "TCA_CB_NIL",
@@ -2285,20 +2090,6 @@
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
-      "code": "TRANSLATION_FAILED",
-      "severity": "warning",
-      "message_template": "Convert could not build an operational IWXXM report from this TAC. Soft-ok quarantine XML may still be emitted with translationFailedTAC. Do not publish as an operational product until convert succeeds without TRANSLATION_FAILED.",
-      "product": null,
-      "tags": [
-        "convert",
-        "quarantine",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-306-i3-2023",
-      "source_url": "https://library.wmo.int/idurl/4/35769",
-      "source_attribution": "wmo-306-i3-2023 - https://library.wmo.int/idurl/4/35769 - translationFailedTAC quarantine shell"
-    },
-    {
       "code": "TREND_CLOUD_LAYERS_INCOMPLETE",
       "severity": "warning",
       "message_template": "{product} TREND that changes cloud must repeat all cloud layers, not only the changed layer.",
@@ -2404,23 +2195,6 @@
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
     },
     {
-      "code": "TREND_VIS_AS_PREVAILING",
-      "severity": "error",
-      "message_template": "TREND or TEMPO visibility was written into prevailing visibility in IWXXM. Keep trend/temporary visibility inside the trend forecast, not as a second prevailing value.",
-      "product": null,
-      "tags": [
-        "convert",
-        "visibility",
-        "trend",
-        "metar",
-        "speci",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/idurl/4/35728",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - TREND visibility must not become prevailing"
-    },
-    {
       "code": "TREND_WIND_V_GROUP_FORBIDDEN",
       "severity": "error",
       "message_template": "{product} TREND wind must not include a directional variation V-group.",
@@ -2434,24 +2208,6 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
-    },
-    {
-      "code": "TS_WITHOUT_CB",
-      "severity": "warning",
-      "message_template": "This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded.",
-      "product": null,
-      "tags": [
-        "weather",
-        "cloud",
-        "taf",
-        "metar",
-        "speci",
-        "wmo782",
-        "cmo-testlog"
-      ],
-      "source_id": "wmo-782",
-      "source_url": "https://library.wmo.int/",
-      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
     },
     {
       "code": "TX_TN_PRESENT",
@@ -2710,22 +2466,6 @@
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
-    },
-    {
-      "code": "VCSH_PRESENT",
-      "severity": "info",
-      "message_template": "This {product} includes VCSH (showers in the vicinity). VCSH is a valid Code table 4678 weather group. Conversion can continue.",
-      "product": null,
-      "tags": [
-        "weather",
-        "metar",
-        "speci",
-        "cmo-testlog",
-        "vcsh"
-      ],
-      "source_id": "codes-wmo-int",
-      "source_url": "https://codes.wmo.int/306/4678/VCSH",
-      "source_attribution": "codes-wmo-int - https://codes.wmo.int/306/4678/VCSH - Code table 4678 VCSH showers in the vicinity (not WMO-No. 360)"
     },
     {
       "code": "VISIBILITY_MISSING_AS_SOLIDUS",
