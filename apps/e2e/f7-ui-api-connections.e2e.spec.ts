@@ -94,7 +94,15 @@ async function wireF7ApiStubs(page: Page): Promise<Captured> {
             ]
           : [],
         errors: preview ? [] : ['parse failed'],
-        issues: [],
+        issues: preview
+          ? [
+              {
+                severity: 'critical',
+                code: 'MISSING_VISIBILITY',
+                message: 'This METAR is missing visibility or CAVOK.',
+              },
+            ]
+          : [],
         total_processed: 1,
         successful: preview ? 1 : 0,
         failed: preview ? 0 : 1,
@@ -104,8 +112,8 @@ async function wireF7ApiStubs(page: Page): Promise<Captured> {
               {
                 start: 6,
                 end: 10,
-                code: 'parse_failed',
-                message: 'Station group invalid',
+                code: 'MISSING_VISIBILITY',
+                message: 'This METAR is missing visibility or CAVOK.',
               },
             ]
           : [],
@@ -194,6 +202,12 @@ test.describe('F7 UI↔API connection points', () => {
     await expect(page.getByTestId('failed-tac-cue')).toBeVisible({
       timeout: 10000,
     });
+    // Soft-preview incomplete visibility must surface catalogued codes (TC-F7-003).
+    // Prefer testid over ambiguous text locators (#1436 first-locator ban).
+    await expect(page.getByTestId('iwxxm-preview-soft-fail')).toContainText(
+      /MISSING_VISIBILITY/i,
+      { timeout: 10000 },
+    );
   });
 
   test('Belize incomplete TAF issue time soft-preview shows INCOMPLETE_ISSUE_TIME', async ({

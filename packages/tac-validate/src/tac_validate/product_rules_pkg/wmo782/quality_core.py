@@ -24,9 +24,9 @@ from tac_validate.product_rules_pkg._common import (
 
 _SOLIDUS_MANDATORY = re.compile(
     r"^(?:"
-    r"/{2,5}\d{0,3}(?:KT|MPS)?"
+    r"/{2,6}\d{0,3}(?:KT|MPS)?"
     r"|\d{3}/{2}(?:KT|MPS)"
-    r"|////(?:SM)?"
+    r"|////(?:SM)?|/{6}(?:CB|TCU)?"
     r"|R\d{2}[LCR]?/{4,5}"
     r"|(?:FEW|SCT|BKN|OVC|VV)/{3}"
     r"|M?\d{2}/{2,3}"
