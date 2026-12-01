@@ -192,6 +192,21 @@ describe('splitManualEntries', () => {
     ]);
   });
 
+  it('skips blank lines inside joinTafLines (direct helper path)', () => {
+    // splitManualEntries filters blanks first; cover joinTafLines empty-line continue.
+    expect(
+      joinTafLines([
+        '',
+        'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
+        '   ',
+        '',
+        'PROB30 TEMPO 3018/3021 TS FEW012CB=',
+      ]),
+    ).toEqual([
+      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 PROB30 TEMPO 3018/3021 TS FEW012CB=',
+    ]);
+  });
+
   it('keeps a second TAF station separate after joining continuations', () => {
     const two = [
       'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
