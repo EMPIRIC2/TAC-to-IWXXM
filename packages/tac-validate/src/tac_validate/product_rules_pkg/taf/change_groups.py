@@ -215,6 +215,28 @@ def _check_missing_change_periods(
         i += 1
 
 
+def _empty_change_body_start(
+    tokens: list[str], i: int
+) -> tuple[int, str] | None:
+    """Return ``(body_index, marker)`` when token ``i`` opens a timed change group."""
+    tok = tokens[i]
+    if tok in _CHANGE_OPENERS:
+        if i > 0 and _TAF_PROB.fullmatch(tokens[i - 1]) is not None:
+            return None
+        if i + 1 < len(tokens) and _has_change_time(tokens[i + 1]):
+            return i + 2, tok
+        return None
+    if _TAF_FM.fullmatch(tok) is not None:
+        return i + 1, tok
+    if _TAF_PROB.fullmatch(tok) is not None:
+        kind = classify_probability_group(tokens, i)
+        if kind == ProbGroupKind.TEMPO_OK:
+            return i + 3, tokens[i + 1]
+        if kind == ProbGroupKind.INTER:
+            return i + 3, "INTER"
+    return None
+
+
 def _check_empty_change_groups(
     issues: list[Issue],
     *,
@@ -227,38 +249,11 @@ def _check_empty_change_groups(
     """Emit EMPTY_CHANGE_GROUP when a change opener has a period but no conditions."""
     i = 0
     while i < len(tokens):
-        tok = tokens[i]
-        body_index = -1
-        marker = tok
-        if tok in _CHANGE_OPENERS:
-            if i > 0 and _TAF_PROB.fullmatch(tokens[i - 1]) is not None:
-                i += 1
-                continue
-            if i + 1 < len(tokens) and _has_change_time(tokens[i + 1]):
-                body_index = i + 2
-                marker = tok
-            else:
-                i += 1
-                continue
-        elif _TAF_FM.fullmatch(tok) is not None:
-            body_index = i + 1
-            marker = tok
-        elif _TAF_PROB.fullmatch(tok) is not None:
-            kind = classify_probability_group(tokens, i)
-            if kind == ProbGroupKind.TEMPO_OK:
-                # PROB TEMPO ddhh/ddhh [body...]
-                body_index = i + 3
-                marker = tokens[i + 1]
-            elif kind == ProbGroupKind.INTER:
-                body_index = i + 3
-                marker = "INTER"
-            else:
-                i += 1
-                continue
-        else:
+        started = _empty_change_body_start(tokens, i)
+        if started is None:
             i += 1
             continue
-
+        body_index, marker = started
         conditions: list[str] = []
         j = body_index
         while j < len(tokens) and not _is_change_opener(tokens[j]):

@@ -119,6 +119,52 @@ def test_s_tgpy_empty_tempo_still_change_group() -> None:
     assert "PROBABILITY_40_TEMPORARY_FLUCTUATIONS" in xml
 
 
+def test_s_empty_becmg_and_inter_flag_missing_fields() -> None:
+    """BECMG/INTER/EMPO empty or period-less groups keep missing flags for lint."""
+    empty_becmg = (
+        "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 "
+        "BECMG 0900/0902="
+    )
+    ir = parse_taf(empty_becmg, product="TAF")
+    becmg = next(c for c in ir["change_forecasts"] if c["change_indicator"] == "BECOMING")
+    assert becmg.get("conditions_missing") is True
+
+    empty_empo = (
+        "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 "
+        "PROB40 EMPO 0906/0912="
+    )
+    ir = parse_taf(empty_empo, product="TAF")
+    empo = next(c for c in ir["change_forecasts"] if "PROBABILITY_40" in c["change_indicator"])
+    assert empo.get("conditions_missing") is True
+    assert empo.get("tac_change_indicator") == "EMPO"
+
+    bare_inter = (
+        "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 "
+        "INTER 7000 SHRA="
+    )
+    ir = parse_taf(bare_inter, product="TAF")
+    inter = next(
+        c
+        for c in ir["change_forecasts"]
+        if c.get("tac_change_indicator") == "INTER"
+    )
+    assert inter.get("period_missing") is True
+    assert inter.get("conditions_missing") is not True
+
+    empty_inter = (
+        "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 "
+        "INTER 0906/0912="
+    )
+    ir = parse_taf(empty_inter, product="TAF")
+    inter = next(
+        c
+        for c in ir["change_forecasts"]
+        if c.get("tac_change_indicator") == "INTER"
+    )
+    assert inter.get("conditions_missing") is True
+    assert inter.get("period_missing") is not True
+
+
 def test_s_newline_before_change_group_tkpk() -> None:
     """S: newline-before-TEMPO joins and emits change groups."""
     ir = parse_taf(_tac("tkpk_newline_tempo.tac"), product="TAF")

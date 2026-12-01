@@ -75,9 +75,7 @@ test.describe('CMO TAF heading + change groups', () => {
     await fillManualTac(page, TTPP_HEADING);
     await page.getByTestId('convert-button').click();
     await openConvertDownloadsTab(page);
-    await expect(
-      page.getByText(/TEMPORARY_FLUCTUATIONS|successful|TTPP/i).first(),
-    ).toBeVisible();
+    await expect(page.locator('[data-testid^="result-item-"]')).toHaveCount(1);
     expect(convertPosts.length).toBeGreaterThanOrEqual(1);
     const first = convertPosts[0];
     expect(first).toBeDefined();
@@ -104,8 +102,9 @@ test.describe('CMO TAF heading + change groups', () => {
     await page.getByTestId('product-type-select').selectOption('TAF');
     await fillManualTac(page, HEADING_ONLY);
     await page.getByTestId('convert-button').click();
-    await expect(
-      page.getByText(/abbreviated heading|empty|no TAC/i).first(),
-    ).toBeVisible();
+    await expect(page.getByTestId('convert-error-cues')).toBeVisible();
+    await expect(page.getByTestId('convert-error-cues')).toContainText(
+      /abbreviated heading/i,
+    );
   });
 });

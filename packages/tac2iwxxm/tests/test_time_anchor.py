@@ -10,6 +10,7 @@ from tac2iwxxm.time_anchor import (
     anchor_from_bulletin_date,
     fit_year_month,
     iso_stamp,
+    resolve_year_month,
 )
 
 from tac2iwxxm import convert
@@ -45,6 +46,25 @@ def test_taf_bulletin_date_sets_the_issue_month() -> None:
 def test_fit_year_month_rejects_a_day_outside_1_to_31() -> None:
     with pytest.raises(ValueError, match="calendar day"):
         fit_year_month(2026, 10, 32)
+
+
+def test_resolve_year_month_ignores_malformed_time_anchor() -> None:
+    """Non YYYY-MM / YYYY-MM-DD anchors fall through to the example pin."""
+    assert resolve_year_month({"time_anchor": "not-a-date"}, 8) is None
+    assert resolve_year_month({"time_anchor": "2026"}, 8) is None
+
+
+def test_period_end_prefix_impossible_day_raises() -> None:
+    """End day that does not exist in the resolved month surfaces ImpossibleTacDay."""
+    from tac2iwxxm.time_anchor import period_end_prefix
+
+    with pytest.raises(ImpossibleTacDay, match="Day 31"):
+        period_end_prefix(
+            {"time_anchor": "2025-02-28"},
+            begin_day=28,
+            end_day=31,
+            legacy="2025-02",
+        )
 
 
 def test_iso_stamp_uses_time_anchor_when_present() -> None:

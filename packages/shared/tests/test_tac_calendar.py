@@ -60,6 +60,18 @@ def test_fit_year_month_keeps_explicit_month_without_as_of_wrap() -> None:
     assert fit_year_month(2023, 6, 8) == (2023, 6)
 
 
+@pytest.mark.parametrize("day", [0, 32, -1])
+def test_fit_year_month_rejects_out_of_range_day(day: int) -> None:
+    with pytest.raises(ValueError, match="TAC day"):
+        fit_year_month(2026, 10, day)
+
+
+@pytest.mark.parametrize("month", [0, 13, -1])
+def test_fit_year_month_rejects_out_of_range_month(month: int) -> None:
+    with pytest.raises(ValueError, match="TAC month"):
+        fit_year_month(2026, month, 8)
+
+
 @pytest.mark.parametrize(
     ("begin_y", "begin_m", "begin_d", "end_d", "expected"),
     [

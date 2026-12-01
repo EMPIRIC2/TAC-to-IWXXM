@@ -124,3 +124,7 @@ def test_boundary_and_coordinate_helpers_reject_incomplete_groups() -> None:
     assert _lat_lon_phrase("N54", "W012") == "Latitude 54°00' N, longitude 12°00' W"
     assert _explain_sigmet_airmet("TO", product="SIGMET", seen={}) is None
     assert _explain_sigmet_airmet("FROM", product="SIGMET", seen={}) == "Originating FIR / location indicator (FROM)"
+    assert (
+        _explain_sigmet_airmet("2E", product="SIGMET", seen={"cnl": 1})
+        == "Cancelled sequence number (2E)"
+    )

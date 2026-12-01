@@ -9,7 +9,6 @@ _PROB_TEMPO = re.compile(
     r"(?:\s+(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
     re.DOTALL,
 )
-_PROB_TEMPO_KIND = re.compile(r"^PROB(?:30|40)\s+(?:TEMPO|EMPO)\b")
 _BARE_PROB = re.compile(r"^PROB(?:30|40)\b")
 
 
@@ -109,7 +108,5 @@ def is_unqualified_probability(chunk: str) -> bool:
     """
     text = chunk.strip()
     if probability_tempo_parts(text) is not None:
-        return False
-    if _PROB_TEMPO_KIND.match(text) is not None:
         return False
     return _BARE_PROB.match(text) is not None

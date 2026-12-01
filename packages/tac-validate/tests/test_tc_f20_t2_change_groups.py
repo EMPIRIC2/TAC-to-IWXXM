@@ -61,7 +61,7 @@ def test_t2_manifest_sections_present() -> None:
     codes = {c["expected_codes"][0] for c in _T2_INFO}
     assert codes == _INFO_CODES
     for case in _T2_ERRORS:
-        assert case["expected_codes"] == ["INVALID_PROB"]
+        assert case["expected_codes"] in (["INVALID_PROB"], ["MISSING_CHANGE_PERIOD"])
 
 
 @pytest.mark.parametrize("case", _T2_ACCEPT, ids=_case_ids(_T2_ACCEPT))
