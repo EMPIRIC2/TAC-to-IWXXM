@@ -52,6 +52,8 @@ IGNORE_GHSA=(
   "GHSA-g3hv-75wg-m249"
   # minimatch ReDoS via typescript-eslint (10.2.5); patched >=11.0.8 — 2026-12-01
   "GHSA-c859-jr93-m5j4"
+  # tar UnpackSync hang via @tailwindcss/oxide (7.5.22); floor is 8.0.0 — 2026-12-01
+  "GHSA-25mm-r35j-6hgm"
   # fast-uri via stryker ajv — dev-only, same waiver class as EV-097 (2026-09-30)
   "GHSA-hrr3-gc8f-f4qj"
   # Newly published transitive ids on the same dev/test lines (2026-10-24):
