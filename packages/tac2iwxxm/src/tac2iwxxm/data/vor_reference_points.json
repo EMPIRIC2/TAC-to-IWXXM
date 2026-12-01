@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "CONUS VOR/VORTAC and airport reference points for US SIGMET FROM-chain geometry. The original points are from FAA NASR / AirNav navaid publications. Points added on 2026-09-23 cover live NWS convective SIGMET FROM-chains: OurAirports navaids (public domain), plus MMB, CLE, and TRV from published navaid coordinates and MIA from the OurAirports airport list. Points added on 2026-10-30 cover additional live convective misses: chart-id aliases absent from OurAirports (PHX\u2192Phoenix/PXR coords, AMA), unique US VORTAC rows when OurAirports is multi-country ambiguous, and common CONUS VORs needed offline under the pytest closed source. Points added on 2026-10-31 cover Stage live-map WST residuals: ambiguous OurAirports multi-country idents (TOU, MTU, PIR, LEV) and offline peers (HQM, HVE, RSK, TUL) under the pytest closed source. Points added on 2026-11-02 cover Stage live-map WST residuals: ambiguous OurAirports multi-country idents (END, ALS, ORL, FAR, GRB, BRD) and TLH chart id mapped to Seminole VORTAC (SZW) coordinates, plus offline peers (CEW, DEN, EAU, MCK, RSW, SRQ) required by those FROM-chains under the pytest closed source. Points added on 2026-11-02 (DVLPG residual follow-up) cover OKC: OurAirports navaids only lists JP Okayama under OKC, so the US Oklahoma City / Will Rogers airport coordinates (OurAirports airports.csv KOKC) are seeded for NWS WST FROM-chains under the pytest closed source. Points added on 2026-11-03 cover Stage live-map WST convert hard-fails (#1536): multi-country ambiguous OurAirports idents (ELD El Dorado US VORTAC, ARG Walnut Ridge US VORTAC) and offline peers required by those FROM-chains under the pytest closed source (GGG, SGF, LIT, RZC, EIC, BAE, ODI, DLL, TXK). Points added on 2026-11-04 cover Stage live-map WST convert hard-fails (#1552): chart ids absent from OurAirports navaids (IND\u2192Brickyard/VHP, ORD Chicago O'Hare VOR/DME, LSU Fighting Tiger / OA BTR), multi-country ambiguous BNA (US Nashville VORTAC), and offline peers required by those FROM-chains under the pytest closed source (AEX, BRO, DYR, IGB, LFK, MCB, MEI, MEM, SQS, UIN, VUZ). Points added for HF-sigmet-quebec-header cover US domestic WS SIGMET QUEBEC FROM-chain navaids MPV/BOS/PVD/HNK/MSS under the pytest closed source (airport fallback when OurAirports navaids omit the chart id).",
+  "description": "CONUS VOR/VORTAC and airport reference points for US SIGMET FROM-chain geometry. The original points are from FAA NASR / AirNav navaid publications. Points added on 2026-09-23 cover live NWS convective SIGMET FROM-chains: OurAirports navaids (public domain), plus MMB, CLE, and TRV from published navaid coordinates and MIA from the OurAirports airport list. Points added on 2026-10-30 cover additional live convective misses: chart-id aliases absent from OurAirports (PHX\u2192Phoenix/PXR coords, AMA), unique US VORTAC rows when OurAirports is multi-country ambiguous, and common CONUS VORs needed offline under the pytest closed source. Points added on 2026-10-31 cover Stage live-map WST residuals: ambiguous OurAirports multi-country idents (TOU, MTU, PIR, LEV) and offline peers (HQM, HVE, RSK, TUL) under the pytest closed source. Points added on 2026-11-02 cover Stage live-map WST residuals: ambiguous OurAirports multi-country idents (END, ALS, ORL, FAR, GRB, BRD) and TLH chart id mapped to Seminole VORTAC (SZW) coordinates, plus offline peers (CEW, DEN, EAU, MCK, RSW, SRQ) required by those FROM-chains under the pytest closed source. Points added on 2026-11-02 (DVLPG residual follow-up) cover OKC: OurAirports navaids only lists JP Okayama under OKC, so the US Oklahoma City / Will Rogers airport coordinates (OurAirports airports.csv KOKC) are seeded for NWS WST FROM-chains under the pytest closed source. Points added on 2026-11-03 cover Stage live-map WST convert hard-fails (#1536): multi-country ambiguous OurAirports idents (ELD El Dorado US VORTAC, ARG Walnut Ridge US VORTAC) and offline peers required by those FROM-chains under the pytest closed source (GGG, SGF, LIT, RZC, EIC, BAE, ODI, DLL, TXK). Points added on 2026-11-04 cover Stage live-map WST convert hard-fails (#1552): chart ids absent from OurAirports navaids (IND\u2192Brickyard/VHP, ORD Chicago O'Hare VOR/DME, LSU Fighting Tiger / OA BTR), multi-country ambiguous BNA (US Nashville VORTAC), and offline peers required by those FROM-chains under the pytest closed source (AEX, BRO, DYR, IGB, LFK, MCB, MEI, MEM, SQS, UIN, VUZ). Points added for HF-sigmet-quebec-header cover US domestic WS SIGMET QUEBEC FROM-chain navaids MPV/BOS/PVD/HNK/MSS under the pytest closed source (airport fallback when OurAirports navaids omit the chart id). Points added on 2026-11-30 cover Stage live-map WST convert hard-fails (unknown VOR HTO): Hampton HTO plus FROM-chain peers ACK/SIE/ALB/SAX (US rows when OurAirports is multi-country ambiguous) under the pytest closed source.",
   "points": {
     "ABI": {
       "lat": 32.4813,
@@ -16,6 +16,11 @@
       "lat": 45.4174,
       "lon": -98.368698,
       "name": "Aberdeen"
+    },
+    "ACK": {
+      "lat": 41.28179931640625,
+      "lon": -70.02670288085938,
+      "name": "Nantucket VOR-DME"
     },
     "ACT": {
       "lat": 31.6623,
@@ -36,6 +41,11 @@
       "lat": 40.016998,
       "lon": -80.817299,
       "name": "Bellaire"
+    },
+    "ALB": {
+      "lat": 42.74720001220703,
+      "lon": -73.8031997680664,
+      "name": "Albany VORTAC (US; ambiguous OurAirports multi-country)"
     },
     "ALS": {
       "lat": 37.349201,
@@ -407,6 +417,11 @@
       "lon": -124.149002,
       "name": "Hoquiam VORTAC"
     },
+    "HTO": {
+      "lat": 40.91899871826172,
+      "lon": -72.31670379638672,
+      "name": "Hampton VORTAC (US; ambiguous OurAirports multi-country)"
+    },
     "HVE": {
       "lat": 38.416801,
       "lon": -110.699997,
@@ -762,6 +777,11 @@
       "lon": -81.199097,
       "name": "Savannah"
     },
+    "SAX": {
+      "lat": 41.067501068115234,
+      "lon": -74.53829956054688,
+      "name": "Sparta VORTAC"
+    },
     "SGF": {
       "lat": 37.355899810791016,
       "lon": -93.33399963378906,
@@ -771,6 +791,11 @@
       "lat": 44.8423,
       "lon": -107.060997,
       "name": "Sheridan"
+    },
+    "SIE": {
+      "lat": 39.09550094604492,
+      "lon": -74.80030059814453,
+      "name": "Sea Isle VORTAC (US; ambiguous OurAirports multi-country)"
     },
     "SJN": {
       "lat": 34.424099,

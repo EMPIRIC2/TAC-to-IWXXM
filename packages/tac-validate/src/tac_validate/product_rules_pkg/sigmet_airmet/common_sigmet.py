@@ -162,7 +162,7 @@ def _check_sigmet_g1(*, start: int, end: int, upper: str) -> list[Issue]:
         _emit_token_info(
             issues,
             code="TOP_ABV_OR_BLW",
-            message="SIGMET TOP ABV/BLW level grammar - research G1",
+            message="SIGMET has TOP ABV/BLW (info)",
             core=core,
             body_start=start,
             body_end=end,
@@ -318,7 +318,7 @@ def _check_sigmet_g2(
         _emit_token_info(
             issues,
             code="OBS_OR_FCST",
-            message="SIGMET OBS or FCST analysis - research G2",
+            message="SIGMET has OBS or FCST (info)",
             core=core,
             body_start=start,
             body_end=end,
@@ -340,7 +340,7 @@ def _check_sigmet_g2(
         _emit_token_info(
             issues,
             code="INTENSITY_CHANGE",
-            message="SIGMET intensity change INTSF/WKN/NC - research G2",
+            message="SIGMET has intensity trend INTSF/WKN/NC (info)",
             core=core,
             body_start=start,
             body_end=end,
