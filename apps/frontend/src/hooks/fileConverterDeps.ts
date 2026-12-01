@@ -344,3 +344,21 @@ export {
   enrichConvertFailureMessage,
   resolveRemarksOutcomeFeedback,
 } from '@/utils/convertOperatorFeedback';
+export {
+  validateMultiTacInput,
+  multiTacBulletins,
+  multiTacConvertFiles,
+  MULTI_TAC_DELINEATOR,
+} from '@/utils/multiTacDelineator';
+export {
+  failureLogFromToast,
+  outcomeFromAssessment,
+  conversionLogFromFailure,
+  convertCatchStatus,
+} from '@/utils/convertOutcome';
+export {
+  buildTacXmlBundleEntries,
+  wmoBundleZipName,
+  wmoIwxxmFileName,
+} from '@/utils/wmoBundle';
+export { resolveIssueLocate, ISSUE_NO_SPAN_MESSAGE } from '@/utils/issueLocate';

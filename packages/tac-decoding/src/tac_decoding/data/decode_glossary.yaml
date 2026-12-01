@@ -11,6 +11,12 @@ tokens:
   OBSC: obscured
   ISOL: isolated
   STNR: stationary
+  MOV: moving
+  CNL: cancel
+  VCSH: showers in the vicinity
+  SPECI: special aerodrome report
+  COR: correction
+  AUTO: automated observation
   WKN: weakening
   DECR: decreasing / weakening
   TS: thunderstorm

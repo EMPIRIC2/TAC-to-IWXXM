@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from './ui/dialog';
 import { Button } from './ui/button';
+import { ConvertTutorialPlayer } from './ConvertTutorialPlayer';
 import { OPERATOR_ONE_PAGER_URL } from '@/utils/operatorHelp';
 import {
   OPERATOR_HELP_DIALOG_INTRO,
@@ -21,6 +22,7 @@ import {
   OPERATOR_HELP_ONE_PAGER_LINK_LABEL,
   OPERATOR_INSTRUCTION_SECTIONS,
 } from '@/utils/operatorInstructionsContent';
+import { CONVERT_TUTORIAL_FALLBACK } from '@/utils/convertTutorial';
 
 /**
  * Props for the Convert Help checklist dialog.
@@ -58,6 +60,9 @@ export function ConvertHelpChecklist({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 text-sm text-gray-800 dark:text-gray-200">
+          <div data-testid="convert-help-section-tutorial">
+            <ConvertTutorialPlayer tutorial={CONVERT_TUTORIAL_FALLBACK} />
+          </div>
           {OPERATOR_INSTRUCTION_SECTIONS.map((section) => (
             <section
               key={section.id}

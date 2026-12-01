@@ -42,22 +42,40 @@ export function useFileConverterPart5(ctx: any) {
   } = ctx;
   const handleDownloadSingle = async (file: D.ConvertedFile) => {
     const xmlName = resolveDownloadXmlName(file);
-    if (!includeConversionMetadata) {
-      D.downloadBlob(new Blob([file.convertedContent], { type: 'text/xml' }), xmlName);
-      D.toast.success('File downloaded');
-      return;
-    }
-
-    const zip = new D.JSZip();
-    zip.file(xmlName, file.convertedContent);
-    zip.file(
-      D.metaSidecarFileName(xmlName),
-      D.serializeConversionMetadata(buildFileExportMetadata(file)),
+    const tacName = D.toTacSourceName(
+      file.liveOutputSlot
+        ? D.manualOutputName(
+            outputFilename,
+            file.liveOutputSlot.index,
+            file.liveOutputSlot.total,
+          )
+        : file.originalName,
     );
+    // Always pair TAC + XML on single download (WMO-friendly bundle).
+    // [Corpus: domain] [Corpus: api]
+    const zip = new D.JSZip();
+    const entries = D.buildTacXmlBundleEntries({
+      xmlName,
+      xmlContent: file.convertedContent,
+      tacName,
+      tacContent: file.originalContent,
+      ...(includeConversionMetadata
+        ? {
+            metaName: D.metaSidecarFileName(xmlName),
+            metaContent: D.serializeConversionMetadata(buildFileExportMetadata(file)),
+          }
+        : {}),
+    });
+    for (const entry of entries) {
+      zip.file(entry.name, entry.content);
+    }
     const content = await zip.generateAsync({ type: 'blob' });
-    const zipStem = xmlName.replace(/\.xml$/i, '') || 'download';
-    D.downloadBlob(content, `${zipStem}.zip`);
-    D.toast.success('File downloaded with metadata');
+    D.downloadBlob(content, D.wmoBundleZipName(xmlName.replace(/\.xml$/i, '')));
+    D.toast.success(
+      includeConversionMetadata
+        ? 'Downloaded TAC, IWXXM, and metadata'
+        : 'Downloaded TAC with IWXXM',
+    );
   };
 
   const handleDownloadAll = async () => {

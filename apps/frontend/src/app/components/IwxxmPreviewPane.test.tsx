@@ -45,9 +45,9 @@ describe('IwxxmPreviewPane', () => {
     expect(screen.queryByText('Passed')).not.toBeInTheDocument();
   });
 
-  it('shows Valid only on hard-convert passed preview', () => {
+  it('shows Passed only on hard-convert passed preview', () => {
     render(<IwxxmPreviewPane xml={SAMPLE_XML} status="passed" mode="hard" />);
-    expect(screen.getByTestId('iwxxm-preview-badge')).toHaveTextContent(/^Valid$/);
+    expect(screen.getByTestId('iwxxm-preview-badge')).toHaveTextContent(/^Passed$/);
   });
 
   it('never shows Valid on soft-preview even when status is passed', () => {

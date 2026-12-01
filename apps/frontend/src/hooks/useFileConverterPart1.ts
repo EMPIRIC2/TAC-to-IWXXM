@@ -46,6 +46,7 @@ export function useFileConverterPart1(props: any) {
   });
   const [decodeError, setDecodeError] = D.useState<string | null>(null);
   const [softPreview, setSoftPreview] = D.useState(false);
+  const [multiTacMode, setMultiTacMode] = D.useState(false);
   const [propagateResiduals, setPropagateResiduals] = D.useState(false);
   const [includeNationalRemarks, setIncludeNationalRemarks] = D.useState(true);
   const [liveIwxxm, setLiveIwxxm] = D.useState(true);
@@ -354,6 +355,8 @@ export function useFileConverterPart1(props: any) {
     setDecodeError,
     softPreview,
     setSoftPreview,
+    multiTacMode,
+    setMultiTacMode,
     propagateResiduals,
     setPropagateResiduals,
     includeNationalRemarks,

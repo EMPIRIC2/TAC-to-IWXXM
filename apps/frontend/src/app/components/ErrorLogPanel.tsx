@@ -21,6 +21,7 @@ import {
   type ConvertLogLevel,
 } from '@/utils/convertParams';
 import { isErrorSeverity } from '@/utils/resultCard';
+import { ISSUE_NO_SPAN_MESSAGE, resolveIssueLocate } from '@/utils/issueLocate';
 
 /**
  * Type `ConversionLog`.
@@ -41,6 +42,8 @@ interface ErrorLogPanelProps {
     family?: 'conversion' | 'lint' | 'iwxxm' | 'decoding',
     code?: string,
   ) => void;
+  /** Live-locate a TAC span when the issue has offsets. */
+  onLocateSpan?: (span: { start: number; end: number }) => void;
 }
 
 /** Internal codes that must not appear in the operator Conversion/Validation log. */
@@ -107,9 +110,11 @@ export function ErrorLogPanel({
   minLogLevel = 'INFO',
   catalogByCode,
   onOpenCatalog,
+  onLocateSpan,
 }: ErrorLogPanelProps) {
   const [expanded, setExpanded] = useState(true);
   const [detail, setDetail] = useState<IssueDetailModel | null>(null);
+  const [noSpanNotice, setNoSpanNotice] = useState<string | null>(null);
   const visibleErrors = log.errors;
   const suppressedByCode = log.issues.filter((issue) =>
     HIDDEN_OPERATOR_ISSUE_CODES.has(String(issue.code ?? '')),
@@ -241,7 +246,14 @@ export function ErrorLogPanel({
           className="w-full text-left"
           data-testid={`issue-detail-open-${index}`}
           aria-label={ISSUE_DETAIL_OPEN}
-          onClick={() =>
+          onClick={() => {
+            const locate = resolveIssueLocate(issue);
+            if (locate.kind === 'span') {
+              setNoSpanNotice(null);
+              onLocateSpan?.(locate.span);
+            } else {
+              setNoSpanNotice(ISSUE_NO_SPAN_MESSAGE);
+            }
             setDetail(
               buildIssueDetail({
                 code: issue.code,
@@ -253,8 +265,8 @@ export function ErrorLogPanel({
                 end: issue.end,
                 catalog,
               }),
-            )
-          }
+            );
+          }}
         >
           <p className={messageClass}>{scrubInternalDocRefs(issue.message)}</p>
           {displayHint ? <p className={hintClass}>{displayHint}</p> : null}
@@ -296,6 +308,11 @@ export function ErrorLogPanel({
       </button>
       {expanded && (
         <div id="conversion-error-log-content" className={bodyBorder}>
+          {noSpanNotice ? (
+            <p className={textClass} data-testid="issue-no-span-notice" role="status">
+              {noSpanNotice}
+            </p>
+          ) : null}
           {totalCount === 0 ? (
             <p className={textClass}>
               No messages at {minLogLevel} or above. Lower Log Level to see

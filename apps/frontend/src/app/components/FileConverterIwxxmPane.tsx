@@ -29,7 +29,14 @@ export function FileConverterIwxxmPane(props: FileConverterViewProps) {
   return (
     <div data-testid="iwxxm-resize-pane" className="flex h-full min-h-0 flex-col gap-3">
       {inputMode !== 'validate_iwxxm' && focusedAssessment ? (
-        <S.ConvertResultStatus assessment={focusedAssessment} />
+        <>
+          <S.ConvertValidityStrip
+            visible={focusedAssessment.status !== 'needs-attention'}
+            statusLabel={focusedAssessment.statusLabel}
+            notesCount={focusedAssessment.notes.length}
+          />
+          <S.ConvertResultStatus assessment={focusedAssessment} />
+        </>
       ) : null}
       {inputMode === 'validate_iwxxm' ? (
         <section

@@ -282,6 +282,9 @@ export {
   alignConversionZipPairs,
 } from '@/utils/outputFilename';
 export { ConvertResultStatus } from './ConvertResultStatus';
+export { ConvertValidityStrip } from './ConvertValidityStrip';
+export { ConvertStepPrompts } from './ConvertStepPrompts';
+export { ConvertTutorialPlayer } from './ConvertTutorialPlayer';
 export { deriveTacDisplayTitle, resolveOriginalTac } from '@/utils/resultTraceability';
 export {
   convertFieldsFromParamsBar,

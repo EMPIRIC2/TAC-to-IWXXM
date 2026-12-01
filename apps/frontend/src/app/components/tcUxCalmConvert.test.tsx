@@ -152,7 +152,7 @@ describe('TC-UX-CALM leaf components', () => {
     const onNotesClick = vi.fn();
     render(<ConvertValidityStrip notesCount={6} onNotesClick={onNotesClick} />);
     expect(screen.getByTestId('convert-validity-strip')).toHaveTextContent(
-      'Valid IWXXM bulletin, ready to send',
+      'Passed — IWXXM ready to send',
     );
     await user.click(screen.getByRole('button', { name: '6 notes' }));
     expect(onNotesClick).toHaveBeenCalled();
@@ -204,7 +204,7 @@ describe('TC-UX-CALM leaf components', () => {
       'Convert',
       'Download latest',
       'Convert checklist',
-      'Valid IWXXM bulletin, ready to send',
+      'Passed — IWXXM ready to send',
     ];
     for (const text of copy) {
       expect(findInternalDocRefs(text)).toEqual([]);

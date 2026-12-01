@@ -10,9 +10,11 @@ import {
   PROPAGATE_RESIDUALS_HELP,
 } from './PropagateResidualsControl';
 import { SoftPreviewControl, SOFT_PREVIEW_HELP } from './SoftPreviewControl';
+import { MultiTacModeControl } from './MultiTacModeControl';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { sanitizeOutputFilename } from '@/utils/outputFilename';
+import { MULTI_TAC_MODE_HELP } from '@/utils/multiTacDelineator';
 
 /**
  * FileConverterFilename.
@@ -35,6 +37,8 @@ export function FileConverterFilename(props: FileConverterViewProps) {
     setIncludeNationalRemarks,
     setSoftPreview,
     softPreview,
+    multiTacMode = false,
+    setMultiTacMode,
   } = props;
   if (inputMode === 'validate_iwxxm') {
     return null;
@@ -100,6 +104,13 @@ export function FileConverterFilename(props: FileConverterViewProps) {
           onChange={setLiveIwxxm}
           disabled={controlsDisabled}
         />
+        {typeof setMultiTacMode === 'function' ? (
+          <MultiTacModeControl
+            checked={Boolean(multiTacMode)}
+            onChange={setMultiTacMode}
+            disabled={controlsDisabled}
+          />
+        ) : null}
       </div>
 
       <details
@@ -134,6 +145,12 @@ export function FileConverterFilename(props: FileConverterViewProps) {
               Live IWXXM:{' '}
             </span>
             When on, the IWXXM preview rebuilds as you edit the TAC text.
+          </li>
+          <li>
+            <span className="font-medium text-gray-700 dark:text-gray-200">
+              Multiple TAC reports:{' '}
+            </span>
+            {MULTI_TAC_MODE_HELP}
           </li>
         </ul>
       </details>
