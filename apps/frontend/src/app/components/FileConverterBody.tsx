@@ -234,7 +234,7 @@ export function FileConverterBody(props: FileConverterViewProps) {
                 activeIndex={lintJump}
                 onSelect={applyLintJump}
                 unlocatedIssues={unlocatedLintIssues}
-                onSelectUnlocated={applyUnlocatedLintJump}
+                onSelectUnlocated={() => applyUnlocatedLintJump()}
                 noSpanNotice={noSpanNotice}
               />
             </>

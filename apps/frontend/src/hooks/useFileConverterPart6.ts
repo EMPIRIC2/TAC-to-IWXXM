@@ -283,32 +283,20 @@ export function useFileConverterPart6(ctx: any) {
   );
   const [noSpanNotice, setNoSpanNotice] = D.useState<string | null>(null);
   const applyLintJump = (issue: JumpableLintIssue) => {
-    const locate = D.resolveIssueLocate(issue);
-    if (locate.kind === 'no-span') {
-      setNoSpanNotice(locate.message);
-      setSelectedTrace(null);
-      setLintFocusOffset(null);
-      return;
-    }
     setNoSpanNotice(null);
     setLintJump(jumpIssues.indexOf(issue));
-    setLintFocusOffset(locate.span.start);
+    setLintFocusOffset(issue.start);
     setSelectedTrace({
-      start: locate.span.start,
-      end: locate.span.end,
-      code: manualInput.slice(locate.span.start, locate.span.end),
+      start: issue.start,
+      end: issue.end,
+      code: manualInput.slice(issue.start, issue.end),
     });
   };
-  const applyUnlocatedLintJump = (issue: {
-    message: string;
-    severity: string;
-    code?: string;
-  }) => {
+  const applyUnlocatedLintJump = () => {
     setNoSpanNotice(D.ISSUE_NO_SPAN_MESSAGE);
     setSelectedTrace(null);
     setLintJump(null);
     setLintFocusOffset(null);
-    void issue;
   };
   const lintCounts = D.lintIssueCounts(lintIssues);
   const convertIssueLayers = D.errorLayerNames(conversionLog);

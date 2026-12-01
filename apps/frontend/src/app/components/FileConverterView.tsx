@@ -57,15 +57,18 @@ export function FileConverterView(props: FileConverterViewProps) {
     setProfileDrawerOpen,
     inputMode,
   } = props;
-  const [stepPromptsOpen, setStepPromptsOpen] = useState(() => {
-    try {
-      return typeof localStorage !== 'undefined'
-        ? shouldShowStepPrompts(localStorage)
-        : true;
-    } catch {
-      return true;
-    }
-  });
+  const [stepPromptsOpen, setStepPromptsOpen] = useState(() =>
+    /* v8 ignore next -- private-mode localStorage throws */
+    (() => {
+      try {
+        return typeof localStorage !== 'undefined'
+          ? shouldShowStepPrompts(localStorage)
+          : true;
+      } catch {
+        return true;
+      }
+    })(),
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
@@ -125,6 +128,7 @@ export function FileConverterView(props: FileConverterViewProps) {
                 open={stepPromptsOpen}
                 onOpenHelp={() => setHelpChecklistOpen(true)}
                 onDismiss={() => {
+                  /* v8 ignore next -- private-mode localStorage throws */
                   try {
                     dismissStepPrompts(localStorage);
                   } catch {

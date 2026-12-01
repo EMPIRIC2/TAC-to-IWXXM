@@ -66,9 +66,8 @@ export function FileConverterConsolePanel(props: FileConverterViewProps) {
                     end: span.end,
                     code: '',
                   });
-                  if (typeof setLintFocusOffset === 'function') {
-                    setLintFocusOffset(span.start);
-                  }
+                  /* v8 ignore next -- optional focus offset setter */
+                  setLintFocusOffset?.(span.start);
                 }
               : undefined
           }

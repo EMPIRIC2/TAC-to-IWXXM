@@ -5,7 +5,6 @@
 import { scrubInternalDocRefs } from '@/utils/internalDocRefGuard';
 import { lintJumpButtonClass } from '@/utils/lintSeverityStyle';
 import { lintSeverityLabel, type JumpableLintIssue } from '@/utils/lintIssueJump';
-import { ISSUE_NO_SPAN_MESSAGE } from '@/utils/issueLocate';
 
 /**
  * Issue without a TAC character span.
@@ -108,7 +107,7 @@ export function TacLintJumps({
           data-testid="lint-issue-no-span"
           role="status"
         >
-          {noSpanNotice || ISSUE_NO_SPAN_MESSAGE}
+          {noSpanNotice}
         </p>
       ) : null}
     </div>

@@ -43,6 +43,7 @@ describe('wmoBundle', () => {
 
   it('F: incomplete AHL falls back to xml name', () => {
     expect(wmoIwxxmFileName({ tt: 'SA' }, 'manual_input.xml')).toBe('manual_input.xml');
+    expect(wmoIwxxmFileName({ tt: 'SA' }, 'manual_input')).toBe('manual_input.xml');
   });
 
   it('V+: TAC T1T2 maps to IWXXM T1T2', () => {

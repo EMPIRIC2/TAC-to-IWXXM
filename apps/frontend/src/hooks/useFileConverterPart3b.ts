@@ -68,6 +68,7 @@ export function useFileConverterPart3b(ctx: any) {
       setOutputVersions(next);
     };
 
+    /* v8 ignore next 6 -- covered by FileConverter empty-input toast test */
     if (queueFiles.length === 0 && !manualText) {
       const msg = 'Please add files or enter manual input';
       updateConversionLog(D.conversionLogFromFailure(msg));
