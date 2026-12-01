@@ -275,6 +275,56 @@
       "source_locator": "WMO-No. 782 remarks / national section guidance"
     },
     {
+      "code": "REMARKS_RETAINED",
+      "severity": "info",
+      "message_template": "National remarks after RMK/RMKS were kept in the IWXXM result for this national emit profile while national remarks are enabled.",
+      "product": null,
+      "tags": [
+        "convert",
+        "remarks",
+        "cmo-testlog",
+        "iwxxm_us"
+      ],
+      "family": "iwxxm",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK retained when profile and include_national_remarks allow",
+      "source_type": "tier2",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-01",
+      "replacement_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
+      "issue_type": "convert_output",
+      "source_access": "captcha",
+      "source_locator": "WMO-No. 782 national remarks; US/CA emit profiles keep RMK/RMKS content"
+    },
+    {
+      "code": "REMARKS_MARKER_RESIDUAL",
+      "severity": "warning",
+      "message_template": "A remarks-like token stayed residual while national remarks are enabled; remarks were not mapped into IWXXM. Use RMK or RMKS as the remarks opener (not RMKX or other lookalikes).",
+      "product": null,
+      "tags": [
+        "convert",
+        "remarks",
+        "residual",
+        "cmo-testlog",
+        "metar",
+        "speci"
+      ],
+      "family": "iwxxm",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - RMK/RMKS remarks opener; undecoded RMK* residual",
+      "source_type": "tier2",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-01",
+      "replacement_url": null,
+      "issue_type": "convert_output",
+      "source_access": "captcha",
+      "source_locator": "WMO-No. 782 RMK section; T025 RMKS alias + residual marker guard"
+    },
+    {
       "code": "SOFT_PREVIEW_NOT_AUTHORITATIVE",
       "severity": "info",
       "message_template": "Soft preview is a workbench convenience only. It is not a substitute for Convert + Validate. Treat Validate (XSD/Schematron and airport layers) as the authoritative pass or fail.",

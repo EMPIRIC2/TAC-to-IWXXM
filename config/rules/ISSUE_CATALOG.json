@@ -1843,6 +1843,38 @@
       "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK omitted when remarks disabled"
     },
     {
+      "code": "REMARKS_MARKER_RESIDUAL",
+      "severity": "warning",
+      "message_template": "A remarks-like token stayed residual while national remarks are enabled; remarks were not mapped into IWXXM. Use RMK or RMKS as the remarks opener (not RMKX or other lookalikes).",
+      "product": null,
+      "tags": [
+        "convert",
+        "remarks",
+        "residual",
+        "cmo-testlog",
+        "metar",
+        "speci"
+      ],
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)"
+    },
+    {
+      "code": "REMARKS_RETAINED",
+      "severity": "info",
+      "message_template": "National remarks after RMK/RMKS were kept in the IWXXM result for this national emit profile while national remarks are enabled.",
+      "product": null,
+      "tags": [
+        "convert",
+        "remarks",
+        "cmo-testlog",
+        "iwxxm_us"
+      ],
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK/RMKS kept for US/CA emit when include_national_remarks"
+    },
+    {
       "code": "REMARK_US_EXTENSION",
       "severity": "info",
       "message_template": "This {product} includes US remark groups used with the US IWXXM profile. Conversion can continue.",

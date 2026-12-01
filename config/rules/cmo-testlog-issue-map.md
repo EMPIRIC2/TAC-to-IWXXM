@@ -20,7 +20,7 @@ VCSH under **WMO-No. 306 Code table 4678**
 | 6 | Soft preview vs validate mismatch | `SOFT_PREVIEW_NOT_AUTHORITATIVE`, `OUTPUT_VALIDATION_WARNING` | validate / UX | info / warning | Soft preview parity | T002–T007, T023–T030, T061 |
 | 7 | False `AIRPORT_ICAO` | `AIRPORT_ICAO` | validate | error | Soft preview parity | T002 (TTPP) |
 | 8 | VCSH validity | `VCSH_PRESENT`, fix false `INVALID_WEATHER` | lint | info / error | VCSH weather | T025+, T061–T070 |
-| 9 | RMKS residual when remarks enabled | `REMARKS_EXCLUDED`, `NATIONAL_RMK_NOT_INTERNATIONAL` | convert / lint | info / warning | Remarks → IWXXM | remarks E2E cases |
+| 9 | RMKS residual when remarks enabled | `REMARKS_EXCLUDED`, `REMARKS_RETAINED`, `REMARKS_MARKER_RESIDUAL`, `NATIONAL_RMK_NOT_INTERNATIONAL` | convert / lint | info / warning | Remarks → IWXXM | T025 / remarks E2E cases |
 | 10 | Wind variation residual | `CONVERT_RESIDUAL_WIND_VARIATION`, `WIND_VARIATION_SPAN` | convert / lint | warning / error | Wind / TREND / vis | T026 |
 | 11 | TREND residual / trend vs present wx | `CONVERT_RESIDUAL_TREND`, `TREND_*` | convert / lint | warning | Wind / TREND / vis | T028, T031 |
 | 12 | Min vis + direction missing | `CONVERT_MISSING_MIN_VIS_DIRECTION`, `DIRECTIONAL_VISIBILITY_FORMAT` | convert / lint | warning / error | Wind / TREND / vis | T060, T068 |
