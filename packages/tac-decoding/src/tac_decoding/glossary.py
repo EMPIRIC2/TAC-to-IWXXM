@@ -66,6 +66,13 @@ _OFFICIAL_TOKENS: dict[str, str] = {
     # Hazards
     "TS": "thunderstorm",
     "TSGR": "thunderstorm with hail",
+    # Present / forecast weather (WMO 4678) — Code names dictionary (F9)
+    "VCSH": "showers in the vicinity",
+    "VCTS": "thunderstorm in the vicinity",
+    "SH": "showers",
+    "SHRA": "showers of rain",
+    "RETS": "recent thunderstorm",
+    "RESH": "recent showers",
     "ICE": "icing",
     "TURB": "turbulence",
     "MTW": "mountain wave",

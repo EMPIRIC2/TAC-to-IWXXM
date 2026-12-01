@@ -81,6 +81,16 @@ def test_compound_remark_vicinity_showers_with_direction() -> None:
     assert _explanations(tac)["VCSH-N"] == "Showers in the vicinity, North"
 
 
+def test_compound_remark_vicinity_showers_multidir_caribbean() -> None:
+    """TGPY-style slash / range remarks must not remain residuals."""
+    token = "VCSH-NE/E/SE/WNW"
+    assert explain_remark_plain(token) == "Showers in the vicinity, Northeast, East, Southeast, West-northwest"
+    tac = f"METAR TGPY 080800Z 11010KT 9999 VCSH FEW017 27/25 Q1014 NOSIG RMK {token}="
+    assert _explanations(tac)[token].startswith("Showers in the vicinity")
+    assert token not in _residual_texts(tac)
+    assert "Showers in the vicinity" in decode_tac(tac, product="METAR").summary
+
+
 def test_speci_body_vcsh_and_ts_are_explained() -> None:
     tac = "SPECI TKPK 231928Z 06011KT 9999 TS VCSH SCT015CB 30/26 Q1013="
     explanations = _explanations(tac, product="SPECI")
