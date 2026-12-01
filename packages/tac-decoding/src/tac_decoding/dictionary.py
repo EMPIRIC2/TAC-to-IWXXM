@@ -47,8 +47,9 @@ _DEFAULT_TAGS: dict[str, tuple[tuple[str, ...], tuple[str, ...], str | None]] = 
     "OF": (_ALL_COMMON, ("INTL",), "WMO No. 306"),
     "AND": (_ALL_COMMON, ("INTL",), "WMO No. 306"),
     "FIR/UIR": (_SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
-    "TS": (_CORE_OBS + _SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
-    "TSGR": (_CORE_OBS + _SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
+    # Coordinate with VCSH sibling weather tables: TS/VCTS/VCSH share 4678.
+    "TS": (_CORE_OBS + _CORE_FCST + _SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
+    "TSGR": (_CORE_OBS + _CORE_FCST + _SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
     "VCSH": (_CORE_OBS + _CORE_FCST, ("INTL",), "WMO No. 306"),
     "VCTS": (_CORE_OBS + _CORE_FCST, ("INTL",), "WMO No. 306"),
     "SH": (_CORE_OBS + _CORE_FCST, ("INTL",), "WMO No. 306"),

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AMD_PRESENT": {
@@ -1059,6 +1059,13 @@
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TS_WITHOUT_CB": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
     },
     "TX_TN_PRESENT": {
       "source_id": "icao-annex-3",

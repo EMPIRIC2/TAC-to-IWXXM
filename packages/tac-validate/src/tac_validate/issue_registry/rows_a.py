@@ -419,4 +419,10 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         product="taf",
         tags=("change", "taf", "at"),
     ),
+    _row(
+        "TS_WITHOUT_CB",
+        "warning",
+        "This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded.",
+        tags=("weather", "cloud", "taf", "metar", "speci", "wmo782", "cmo-testlog"),
+    ),
 )

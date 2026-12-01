@@ -1,7 +1,7 @@
 # TAC lint and IWXXM validation issue catalog
 
 > **Source**: generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json  
-> **Generated**: 2026-11-30 via `make catalog-regen`  
+> **Generated**: 2026-12-01 via `make catalog-regen`  
 > **ADR**: F15 EV-011 F20 EV-015 F23 EV-019 EV-040
 
 Public `code` values are stable. Default severities may tighten in minor releases.
@@ -162,6 +162,7 @@ IWXXM validation / convert-output codes (for example `OUTPUT_VALIDATION_WARNING`
 | `TREND_PROB_FORBIDDEN` | `error` | {product} TREND forecast must not use PROB; PROB belongs to TAF change groups. | — | metar, speci, wmo782, trend | wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24) |
 | `TREND_UNIT_MISMATCH` | `error` | {product} TREND wind or visibility units must match the parent METAR/SPECI body. | — | metar, speci, wmo782, trend | wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24) |
 | `TREND_WIND_V_GROUP_FORBIDDEN` | `error` | {product} TREND wind must not include a directional variation V-group. | — | metar, speci, wmo782, wind | wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24) |
+| `TS_WITHOUT_CB` | `warning` | This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded. | — | weather, cloud, taf, metar, speci, wmo782, cmo-testlog | wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB |
 | `TX_TN_PRESENT` | `info` | This {product} includes TX/TN temperature forecasts on the base forecast. Conversion can continue. | taf | temperature, taf | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 |
 | `UNKNOWN_PRODUCT` | `error` | Product {product!r} is not supported. Use one of: {expected}. | — | parse_gate | codes-wmo-int - access:N/A - https://codes.wmo.int/ - Intentional bare root — not a registry notation check |
 | `UNKNOWN_WMO_MEMBERSHIP` | `error` | This {product} token {token!r} is not in the WMO register ({family}). Correct the token. | — | membership, wmo, weather, cloud, phenomenon | codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Validated: tac-validate membership gate vs harvested wmo_membership.json |

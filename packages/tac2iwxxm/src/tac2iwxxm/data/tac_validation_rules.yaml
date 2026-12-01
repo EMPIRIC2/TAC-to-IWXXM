@@ -1566,6 +1566,21 @@ rules:
   - speci
   - wmo782
   - wind
+- id: TAC.TS_WITHOUT_CB
+  code: TS_WITHOUT_CB
+  label: Ts Without Cb
+  severity: warning
+  message_template: This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast
+    or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded.
+  product: null
+  tags:
+  - weather
+  - cloud
+  - taf
+  - metar
+  - speci
+  - wmo782
+  - cmo-testlog
 - id: TAC.TX_TN_PRESENT
   code: TX_TN_PRESENT
   label: Tx Tn Present

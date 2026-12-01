@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json",
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "issues": [
     {
       "code": "AMD_PRESENT",
@@ -2190,6 +2190,24 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TS_WITHOUT_CB",
+      "severity": "warning",
+      "message_template": "This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhh / AUTO ///) when thunderstorm is coded.",
+      "product": null,
+      "tags": [
+        "weather",
+        "cloud",
+        "taf",
+        "metar",
+        "speci",
+        "wmo782",
+        "cmo-testlog"
+      ],
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
     },
     {
       "code": "TX_TN_PRESENT",

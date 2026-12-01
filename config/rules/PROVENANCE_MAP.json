@@ -2159,6 +2159,16 @@
       "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
     },
     {
+      "code": "TS_WITHOUT_CB",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
+    },
+    {
       "code": "TX_TN_PRESENT",
       "status": "paywall",
       "source_id": "icao-annex-3",

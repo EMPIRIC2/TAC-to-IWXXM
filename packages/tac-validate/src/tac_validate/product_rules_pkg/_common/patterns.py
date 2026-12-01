@@ -38,8 +38,13 @@ _VIS_BAD = re.compile(
 _VIS_METERS = re.compile(r"^\d{4}$")
 _VIS_SOLIDUS = re.compile(r"^////(?:SM)?$")
 _WIND_PARSE = re.compile(r"^(?:(?P<dir>VRB|\d{3}))(?P<spd>\d{2,3})(?:G(?P<gust>\d{2,3}))?(?P<unit>KT|MPS)$")
+# Intensity/descriptor/phenomenon forms, plus bare standalone phen (TS, FG, …)
+# and VC+standalone (VCTS, VCSH). Bare TS must count as significant weather
+# (WMO-No. 782 §26 / CAVOK w'w' gate) — not as an undecoded leftover.
 _WX_SIGNIFICANT = re.compile(
-    r"^(?:[+-]|VC)?(?:MI|BC|PR|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$"
+    r"^(?:[+-]|VC)?(?:MI|BC|PR|DR|BL|SH|TS|FZ)?"
+    r"(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+$"
+    r"|^(?:VC)?(?:TS|SS|DS|SQ|FC|PO|BR|FG|FU|HZ|VA|DU|SA|PY|SH)$"
 )
 # R3: WMO 306 Table 4678 subset - intensity / descriptor / phenomenon grammar.
 _WX_PHENOMENA = frozenset(
