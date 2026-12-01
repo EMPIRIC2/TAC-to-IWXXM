@@ -118,3 +118,32 @@ def soft_preview_should_fail(issues: list[ConvertIssue]) -> bool:
         if sev in {"error", "critical"}:
             return True
     return False
+
+
+def merge_incomplete_issues(
+    existing: list[ConvertIssue],
+    incomplete: list[ConvertIssue],
+) -> list[ConvertIssue]:
+    """
+    Append incomplete-token issues that are not already present by code.
+
+    Parameters
+    ----------
+    existing
+        Issues already attached to the convert result.
+    incomplete
+        Candidate incomplete-token issues from IR flags.
+
+    Returns
+    -------
+    list[ConvertIssue]
+        Merged list (existing first, then new incomplete codes).
+    """
+    codes = {issue.code for issue in existing}
+    out = list(existing)
+    for issue in incomplete:
+        if issue.code in codes:
+            continue
+        out.append(issue)
+        codes.add(issue.code)
+    return out
