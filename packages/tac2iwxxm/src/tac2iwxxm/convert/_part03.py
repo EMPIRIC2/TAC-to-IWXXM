@@ -351,15 +351,16 @@ def convert(
         return _quarantine_result(message)
     except ValueError as exc:
         message = str(exc)
+        fail_code = "INCOMPLETE_ISSUE_TIME" if is_incomplete_issue_time_message(message) else "PARSE_ERROR"
         if preview:
-            return _fail("PARSE_ERROR", message, span=True)
+            return _fail(fail_code, message, span=True)
         # Product-shaped translation failures emit an official-shaped quarantine
         # shell with @translationFailedTAC (#1563 / regional ICAO guidance).
         # The shell must not invent phenomenon/TS or encode illegal geometry —
         # identity + original TAC only (see _quarantine_xml / _valid_period_xml).
         if _should_quarantine(tac, product_u):
             return _quarantine_result(message)
-        return _fail("PARSE_ERROR", message, span=True)
+        return _fail(fail_code, message, span=True)
     finally:
         pop_bulletin_anchor(anchor_token)
 

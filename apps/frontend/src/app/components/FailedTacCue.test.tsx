@@ -31,6 +31,27 @@ describe('FailedTacCue', () => {
     expect(screen.getByText(/PARSE_ERROR/i)).toBeInTheDocument();
   });
 
+  it('shows INCOMPLETE_ISSUE_TIME code and truncated token message (Belize 15055Z)', () => {
+    render(
+      <FailedTacCue
+        failedSpans={[
+          {
+            start: 9,
+            end: 15,
+            code: 'INCOMPLETE_ISSUE_TIME',
+            message:
+              "This TAF issue time '15055Z' is incomplete. Use ddhhmmZ (six digits plus Z).",
+          },
+        ]}
+      />,
+    );
+    const cue = screen.getByTestId('failed-tac-cue');
+    expect(cue).toHaveTextContent(/INCOMPLETE_ISSUE_TIME/i);
+    expect(cue).toHaveTextContent(/15055Z/);
+    expect(cue).toHaveTextContent(/ddhhmmZ/);
+    expect(cue).not.toHaveTextContent(/151055Z/);
+  });
+
   it('is hidden when there are no failed spans', () => {
     const { container } = render(<FailedTacCue failedSpans={[]} />);
     expect(container.querySelector('[data-testid="failed-tac-cue"]')).toBeNull();

@@ -364,6 +364,13 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         tags=("time", "taf"),
     ),
     _row(
+        "INCOMPLETE_ISSUE_TIME",
+        "error",
+        "This TAF issue time {token!r} is incomplete. Use ddhhmmZ (six digits plus Z). Conversion will not invent the missing digit.",
+        product="taf",
+        tags=("time", "taf"),
+    ),
+    _row(
         "MISSING_VALIDITY",
         "error",
         "This TAF is missing the validity period (ddhh/ddhh). Add the validity period.",

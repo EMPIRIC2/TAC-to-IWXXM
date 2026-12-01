@@ -1339,6 +1339,16 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "INCOMPLETE_ISSUE_TIME",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected"
+    },
+    {
       "code": "MISSING_MANDATORY_DIGIT_AS_SOLIDUS",
       "status": "paywall",
       "source_id": "wmo-782",

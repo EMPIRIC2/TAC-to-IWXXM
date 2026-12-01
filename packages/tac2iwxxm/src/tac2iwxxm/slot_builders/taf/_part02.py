@@ -64,6 +64,11 @@ def parse_taf(tac: str, *, product: str = "TAF") -> dict[str, Any]:
 
     match = _TAF.match(joined)
     if match is None:
+        upper = joined.upper()
+        tokens = upper.replace("=", " ").split()
+        hit = find_taf_issue_time_hit(tokens, core=upper, body_start=0)
+        if hit is not None:
+            raise ValueError(incomplete_issue_time_message(hit.token, kind=hit.kind))
         raise ValueError("unable to parse TAF header")
 
     issue = match.group("issue")

@@ -12,6 +12,7 @@ from tac_validate.product_rules_pkg._common import *
 from tac_validate.station_scoped_policy import accepts_end_tx_tn
 from tac_validate.taf_amd import amd_modifier_present
 from tac_validate.taf_prob import ProbGroupKind, classify_probability_group
+from tac_validate.time_tokens import find_taf_issue_time_hit, incomplete_issue_time_message
 
 
 def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
@@ -56,7 +57,18 @@ def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
             )
         )
 
-    if not _OBS_TIME.search(core):
+    time_hit = find_taf_issue_time_hit(tokens, core=core, body_start=start)
+    if time_hit is not None:
+        issues.append(
+            _issue(
+                "INCOMPLETE_ISSUE_TIME",
+                incomplete_issue_time_message(time_hit.token, kind=time_hit.kind),
+                start=time_hit.start,
+                end=time_hit.end,
+                location="time",
+            )
+        )
+    elif not _OBS_TIME.search(core):
         issues.append(
             _issue(
                 "MISSING_ISSUE_TIME",

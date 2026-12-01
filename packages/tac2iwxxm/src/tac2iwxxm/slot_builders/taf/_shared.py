@@ -15,6 +15,10 @@ from tac2iwxxm.visibility_measure import (
     prevailing_from_metre_group,
     prevailing_from_statute_miles,
 )
+from metar_shared.time_tokens import (
+    find_taf_issue_time_hit,
+    incomplete_issue_time_message,
+)
 
 _TAF = re.compile(
     r"^(?:TAF\s+)?(?:AMD\s+|COR\s+)?(?P<station>[A-Z][A-Z0-9]{3})\s+"

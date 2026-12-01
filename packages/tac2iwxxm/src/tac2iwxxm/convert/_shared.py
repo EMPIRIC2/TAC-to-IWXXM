@@ -58,6 +58,7 @@ from tac2iwxxm.time_anchor import (
     pop_bulletin_anchor,
     push_bulletin_anchor,
 )
+from metar_shared.time_tokens import is_incomplete_issue_time_message
 
 _SUPPORTED_PRODUCTS = frozenset({"METAR", "SPECI", "TAF", "SIGMET", "AIRMET", "VAA", "TCA", "SWXA", "VONA"})
 
