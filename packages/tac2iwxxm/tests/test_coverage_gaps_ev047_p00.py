@@ -228,8 +228,9 @@ def test_taf_kt_gust_wx_and_empty_change_groups() -> None:
     ir = parse_taf("TAF KJFK 231730Z 2318/2418 18010G20KT 8000 -RA SCT020 FM241800=")
     assert ir.get("wind_gust_kt") == 20
     assert ir.get("weather") == ["-RA"]
-    # FM without trailing body whitespace fails _FM.match → no change_forecasts.
-    assert "change_forecasts" not in ir
+    # CMO TAF change groups keep FM even without trailing forecast body.
+    assert ir.get("change_forecasts")
+    assert ir["change_forecasts"][0].get("change_indicator") == "FROM"
 
     # BECMG with odd validity still parses without raising.
     ir_b = parse_taf("TAF KJFK 231730Z 2318/2418 18010KT 9999 BECMG 9999/9999 NOSIG=")
