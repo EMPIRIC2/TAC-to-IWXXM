@@ -8,7 +8,13 @@ and ok=false when visibility/time errors are present.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
+from src.routers.conversion_part_2 import (
+    _absorb_soft_preview_incomplete_tokens,
+    _ConvertAccumulator,
+)
 from src.utilities.soft_preview_incomplete import (
     failed_spans_for_preview_convert,
     fill_soft_preview_convert_failure,
@@ -209,3 +215,63 @@ def test_api_hard_convert_missing_vis_still_returns_xml(client: TestClient) -> N
     assert body.get("results")
     codes = {i.get("code") for i in (body.get("issues") or [])}
     assert "MISSING_VISIBILITY" in codes
+
+
+def test_absorb_soft_preview_synthesizes_spans_from_convert_issues() -> None:
+    """When failed_spans are empty, incomplete convert_issues still become spans."""
+    acc = _ConvertAccumulator()
+    acc.absorb_soft_preview(
+        {
+            "ok": False,
+            "failed_spans": [],
+            "convert_issues": [
+                {
+                    "code": "MISSING_VISIBILITY",
+                    "message": "missing vis",
+                    "severity": "error",
+                    "start": 12,
+                    "end": 16,
+                }
+            ],
+        },
+        preview=True,
+        base_offset=5,
+        source=None,
+    )
+    assert acc.preview_saw_soft_fail is True
+    assert acc.preview_failed_spans
+    assert acc.preview_failed_spans[0].code == "MISSING_VISIBILITY"
+    assert acc.preview_failed_spans[0].start == 17
+
+
+def test_absorb_soft_preview_incomplete_tokens_adds_partial_issue() -> None:
+    """Lint incomplete tokens mark soft-fail and emit SOFT_PREVIEW_PARTIAL once."""
+    acc = _ConvertAccumulator()
+    lint = SimpleNamespace(
+        issues=[
+            SimpleNamespace(
+                code="MISSING_VISIBILITY",
+                message="missing vis",
+                severity="error",
+                start=0,
+                end=4,
+            )
+        ]
+    )
+    _absorb_soft_preview_incomplete_tokens(
+        lint,
+        acc=acc,
+        preview=True,
+        tac_text="METAR TKPK 232100Z 12012KT FEW014 29/25 Q1013=",
+    )
+    assert acc.preview_saw_soft_fail is True
+    assert any(s.code == "MISSING_VISIBILITY" for s in acc.preview_failed_spans)
+    assert any(i.code == "SOFT_PREVIEW_PARTIAL" for i in acc.issues)
+    before = len(acc.issues)
+    _absorb_soft_preview_incomplete_tokens(
+        lint,
+        acc=acc,
+        preview=True,
+        tac_text="METAR TKPK 232100Z 12012KT FEW014 29/25 Q1013=",
+    )
+    assert len(acc.issues) == before

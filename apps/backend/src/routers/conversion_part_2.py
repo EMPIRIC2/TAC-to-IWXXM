@@ -136,7 +136,21 @@ class _ConvertAccumulator:
         *,
         base_offset: int = 0,
     ) -> None:
-        """Synthesize failed_spans from convert_issues when locators were missing."""
+        """
+        Synthesize failed_spans from convert_issues when locators were missing.
+
+        Parameters
+        ----------
+        soft
+            Soft-preview envelope that may include ``convert_issues``.
+        base_offset
+            Offset into a multi-report paste buffer.
+
+        Returns
+        -------
+        None
+            Mutates ``preview_failed_spans`` in place.
+        """
         synthetic = spans_from_incomplete_issues(
             cast(list[object], soft.get("convert_issues") or []),
             tac_text="",
