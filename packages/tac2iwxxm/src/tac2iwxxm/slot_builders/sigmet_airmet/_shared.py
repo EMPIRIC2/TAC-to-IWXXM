@@ -76,9 +76,19 @@ _TC_OBS_PSN = re.compile(
     re.IGNORECASE,
 )
 
+# Trailing period after KT/KMH is common on US oceanic (KKCI) bulletins.
 _MOV = re.compile(
     r"\bMOV\s+(?P<dir>NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)"
-    r"(?:\s+(?P<spd>\d+)\s*(?P<unit>KT|KM/?H|MPS))?(?=\s|\Z|=)",
+    r"(?:\s+(?P<spd>\d+)\s*(?P<unit>KT|KM/?H|MPS)\.?)?(?=\s|\.|\Z|=)",
+    re.IGNORECASE,
+)
+
+# Non-cancel SIGMET must carry a location cue (WI / FROM / N OF / PSN / …).
+_LOCATION_CUE = re.compile(
+    r"\b(?:WI|FROM|PSN|"
+    r"NNE\s+OF|ENE\s+OF|ESE\s+OF|SSE\s+OF|SSW\s+OF|WSW\s+OF|WNW\s+OF|NNW\s+OF|"
+    r"NE\s+OF|SE\s+OF|SW\s+OF|NW\s+OF|N\s+OF|S\s+OF|E\s+OF|W\s+OF|"
+    r"ENTIRE\s+FIR|WHOLE\s+FIR)\b",
     re.IGNORECASE,
 )
 

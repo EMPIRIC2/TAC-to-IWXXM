@@ -18,4 +18,12 @@ describe('fileConverterStatusUi', () => {
     expect(conversionStatusHasMessage('')).toBe(false);
     expect(conversionStatusHasMessage('oops')).toBe(true);
   });
+
+  it('surfaces SIGMET convert failure titles for operator UX (CMO T035/T037)', () => {
+    // Error banner title must stay explicit — testers reported unclear validation UX.
+    expect(conversionStatusTitle('error')).toBe('Conversion Error');
+    expect(conversionStatusHasMessage('SIGMET body missing location / geometry')).toBe(
+      true,
+    );
+  });
 });

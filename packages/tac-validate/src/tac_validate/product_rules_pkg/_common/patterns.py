@@ -171,7 +171,7 @@ _AIRMET_NO_SEQ = re.compile(r"\bAIRMET\s+VALID\b")
 _SIGMET_VALID_PAIR = re.compile(r"\bVALID\s+(\d{6})/(\d{6})\b")
 _SIGMET_FIR_CTA = re.compile(r"\b(?:FIR(?:/UIR)?|CTA|UIR)\b")
 _SIGMET_OBS_FCST = re.compile(r"\b(?:OBS|FCST)\b")
-_SIGMET_INTENSITY = re.compile(r"\b(?:INTSF|WKN|NC)\b")
+_SIGMET_INTENSITY = re.compile(r"\b(?:INTSF|WKN|NC|DECR)\b")
 _SIGMET_VA_TOKEN = re.compile(r"\bVA\b")
 _SIGMET_TC_TOKEN = re.compile(r"\bTC\b")
 # Volcano identity: Annex-3 ``MT … PSN``, or operational ``VA [ERUPTION] [MT] NAME PSN``
