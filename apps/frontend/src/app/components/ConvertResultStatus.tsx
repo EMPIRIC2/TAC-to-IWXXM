@@ -36,6 +36,24 @@ function ResultLine({ line }: { line: ResultCardLine }) {
 }
 
 /**
+ * Tailwind classes for the result status label by assessment status.
+ *
+ * @param status - Result card status token
+ * @returns Class string for the status label
+ * @example
+ * const _ = true;
+ */
+function statusLabelClass(status: ResultCardAssessment['status']): string {
+  if (status === 'needs-attention') {
+    return 'text-sm font-semibold text-red-800 dark:text-red-200';
+  }
+  if (status === 'valid-with-notes') {
+    return 'text-sm font-semibold text-amber-900 dark:text-amber-100';
+  }
+  return 'text-sm font-semibold text-emerald-800 dark:text-emerald-200';
+}
+
+/**
  * Lead with the status. Errors and notes stay in separate lists.
  *
  * @param props.assessment - Status and lines for this result
@@ -46,8 +64,9 @@ export function ConvertResultStatus({ assessment }: ConvertResultStatusProps) {
   return (
     <div className="space-y-2 px-4 pb-3" data-testid="result-card-status">
       <p
-        className="text-sm font-semibold text-gray-900 dark:text-white"
+        className={statusLabelClass(assessment.status)}
         data-testid="result-status-label"
+        data-status={assessment.status}
       >
         {assessment.statusLabel}
       </p>
@@ -61,10 +80,10 @@ export function ConvertResultStatus({ assessment }: ConvertResultStatusProps) {
       ) : null}
       {assessment.errors.length > 0 ? (
         <section aria-label="Errors">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+          <h3 className="text-sm font-semibold text-red-800 dark:text-red-200">
             Errors
           </h3>
-          <ul className="mt-1 space-y-1 text-sm text-gray-800 dark:text-gray-100">
+          <ul className="mt-1 space-y-1 text-sm font-medium text-red-900 dark:text-red-100">
             {assessment.errors.map((line, index) => (
               <ResultLine key={`error-${index}`} line={line} />
             ))}

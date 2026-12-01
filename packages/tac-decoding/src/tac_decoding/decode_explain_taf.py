@@ -51,7 +51,7 @@ def _explain_taf(token: str, *, seen: dict[str, int]) -> str | None:
         return "Nil forecast"
     if upper == "=":
         return "Report terminator"
-    if upper == "RMK":
+    if upper in {"RMK", "RMKS"}:
         seen["rmk"] = 1
         return "Remarks section"
     if seen.get("rmk"):

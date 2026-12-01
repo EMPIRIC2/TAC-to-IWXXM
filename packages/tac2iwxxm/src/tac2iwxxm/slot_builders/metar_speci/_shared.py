@@ -135,7 +135,8 @@ _TREND_AT = re.compile(r"\bAT(?P<hhmm>\d{4})\b")
 
 _TREND_FM = re.compile(r"\bFM(?P<hhmm>\d{4})\b")
 
-_RMK = re.compile(r"\bRMK\b(?P<rmk>.*)$")
+# ICAO RMK plus national RMKS marker alias (CMO / Caribbean practice).
+_RMK = re.compile(r"\bRMKS?\b(?P<rmk>.*)$")
 
 _AO = re.compile(r"\bAO(?P<ao>[12])\b")
 

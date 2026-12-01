@@ -104,6 +104,11 @@ describe('ErrorLogPanel', () => {
     expect(screen.queryByText(/EV-048/)).not.toBeInTheDocument();
     expect(screen.queryByText(/#702/)).not.toBeInTheDocument();
 
+    expect(screen.getByTestId('conversion-error-log')).toHaveAttribute(
+      'data-tone',
+      'danger',
+    );
+
     const errorOpen = screen.getByTestId('issue-detail-open-0');
     expect(errorOpen).toHaveTextContent('Schema failed');
     expect(errorOpen).not.toHaveTextContent('TC-F7-002');
@@ -118,6 +123,28 @@ describe('ErrorLogPanel', () => {
     expect(noteOpen).toHaveTextContent('Cloud group unusual');
     expect(noteOpen).not.toHaveTextContent('EV-011');
     expect(noteOpen.closest('li')).toHaveAttribute('data-error-emphasis', 'false');
+  });
+
+  it('uses danger tone for error-severity validation issues without string errors (T061)', () => {
+    render(
+      <ErrorLogPanel
+        log={{
+          errors: [],
+          issues: [
+            {
+              source: 'iwxxm_validate',
+              message: 'Validation failed: XML_SCHEMA',
+              severity: 'error',
+              code: 'XML_SCHEMA',
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByTestId('conversion-error-log')).toHaveAttribute(
+      'data-tone',
+      'danger',
+    );
   });
 
   it('hides sub-critical issues when the operator log level is CRITICAL', () => {

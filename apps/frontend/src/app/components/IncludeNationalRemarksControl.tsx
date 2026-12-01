@@ -7,7 +7,7 @@ export const INCLUDE_NATIONAL_REMARKS_LABEL = 'Include national remarks in IWXXM
 
 /** Operator-visible help (tooltip / About these options — not always-visible). */
 export const INCLUDE_NATIONAL_REMARKS_HELP =
-  'When off, remarks after RMK are left out of the IWXXM result. National remarks are not meant for international distribution.';
+  'When off, remarks after RMK/RMKS are left out of the IWXXM result. National remarks are not meant for international distribution. When on with a national profile that keeps remarks, RMK/RMKS content is retained.';
 
 /**
  * Type `IncludeNationalRemarksControlProps`.

@@ -39,6 +39,16 @@ Do not add new work on dropped national paths. Emit packages and
 
 Schematron is blocking for release quality bars.
 
+## Soft preview vs full IWXXM validate
+
+Soft preview and live IWXXM preview are **convert sketches**. They must not be labeled
+as full IWXXM Valid. Full Validate is `POST /api/v1/validate` (and Strict convert output
+validation when enabled). Operators see explicit badges: soft preview “not for
+publishing”, live preview “not full validate”, and Validate report Valid/Invalid.
+Conversion / validation log uses danger (red) chrome when error-severity failures are
+present. [Corpus: product §F2/F10/F13] [Corpus: api]
+
+
 ## Translation-failed quarantine (convert hard fail)
 
 When convert cannot build an operational report for **product-shaped** TAC, it

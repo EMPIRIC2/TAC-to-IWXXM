@@ -192,6 +192,20 @@ class ValidationOrchestrator:
         issues_by_layer: dict[ValidationLayer, list[ValidationIssue]] = {}
         stopped_at_layer = None
 
+        # XML-only validate has no TAC. Skip TAC layers so AIRPORT_ICAO / TAC_SYNTAX
+        # do not false-fail on empty manual_text (CMO T002; F2 / F13).
+        tac_present = bool((tac_text or "").strip())
+        if not tac_present:
+            layers = [
+                layer
+                for layer in layers
+                if layer
+                not in (
+                    ValidationLayer.AIRPORT_ICAO,
+                    ValidationLayer.TAC_SYNTAX,
+                )
+            ]
+
         if ValidationLayer.AIRPORT_ICAO in layers:
             logger.info("Running Layer 1: AIRPORT_ICAO validation")
             layers_run.append(ValidationLayer.AIRPORT_ICAO)

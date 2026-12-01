@@ -16,7 +16,7 @@ import pytest
 from tac2iwxxm import convert
 
 _PWX_HREF = "http://codes.wmo.int/306/4678/{code}"
-_NOTE = "Remarks after RMK stay out of the international report."
+_NOTE = "Remarks after RMK/RMKS stay out of the international report."
 
 
 @dataclass(frozen=True)

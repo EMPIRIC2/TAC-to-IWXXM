@@ -9,7 +9,7 @@ import {
   PropagateResidualsControl,
   PROPAGATE_RESIDUALS_HELP,
 } from './PropagateResidualsControl';
-import { SoftPreviewControl } from './SoftPreviewControl';
+import { SoftPreviewControl, SOFT_PREVIEW_HELP } from './SoftPreviewControl';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { sanitizeOutputFilename } from '@/utils/outputFilename';
@@ -110,6 +110,13 @@ export function FileConverterFilename(props: FileConverterViewProps) {
           About these options
         </summary>
         <ul className="mt-2 list-disc space-y-1.5 pl-4">
+          <li>
+            <span className="font-medium text-gray-700 dark:text-gray-200">
+              Soft-preview:{' '}
+            </span>
+            {SOFT_PREVIEW_HELP} Soft-preview is guidance only. Convert produces the file
+            you archive; Validate IWXXM checks existing XML.
+          </li>
           <li>
             <span className="font-medium text-gray-700 dark:text-gray-200">
               Keep leftover TAC in remarks:{' '}

@@ -26,6 +26,11 @@ export type ConversionLogIssueLike = {
  * Keep free of planning ids. [Corpus: ui-style] [Corpus: product §F7]
  */
 const SPARSE_LOG_HINT_FALLBACKS: Readonly<Record<string, string>> = {
+  REMARKS_EXCLUDED:
+    'National remarks after RMK/RMKS were left out of the IWXXM result for this profile.',
+  REMARKS_RETAINED: 'National remarks after RMK/RMKS were kept in the IWXXM result.',
+  REMARKS_MARKER_RESIDUAL:
+    'A remarks-like token stayed residual while national remarks are enabled; check Decoder residuals.',
   RVR_PRESENT:
     'RVR means Runway Visual Range — how far a pilot can see along the runway. ' +
     'This note flags that one or more RVR groups appear in the TAC (Traditional Alphanumeric Code); ' +

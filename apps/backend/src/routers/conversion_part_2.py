@@ -20,6 +20,16 @@ from src.utilities.soft_preview_incomplete import (
 
 from .conversion_part_1 import _wire_payload_dict, logger
 
+_REMARKS_HINTS = {
+    "REMARKS_MARKER_RESIDUAL": (
+        "A remarks-like token stayed residual; check Decoder residuals or use RMK/RMKS as the remarks opener."
+    ),
+    "REMARKS_RETAINED": "National remarks were kept in IWXXM for this profile.",
+    "REMARKS_EXCLUDED": (
+        "National remarks profiles (emit package / US addendum) retain RMK/RMKS in IWXXM; ICAO baseline omits them."
+    ),
+}
+
 
 @dataclass(slots=True)
 class _ConvertAccumulator:
@@ -56,17 +66,7 @@ class _ConvertAccumulator:
         )
 
     def absorb_convert_issues(self, soft: dict[str, Any], *, source: str) -> None:
-        """
-        Echo tac2iwxxm non-fatal convert issues (e.g. REMARKS_EXCLUDED) to the client.
-
-
-        Parameters
-        ----------
-        soft : object
-            Argument ``soft``.
-        source : object
-            Argument ``source``.
-        """
+        """Echo tac2iwxxm non-fatal convert issues (e.g. REMARKS_EXCLUDED) to the client."""
         for raw_obj in cast(list[object], soft.get("convert_issues") or []):
             data = _wire_payload_dict(raw_obj)
             sev_raw = str(data.get("severity") or "info").strip().lower()
@@ -83,7 +83,7 @@ class _ConvertAccumulator:
                 source=source,
                 message=str(data.get("message") or code or "Convert issue"),
                 severity=severity,
-                hint=("Use profile=iwxxm_us to retain US REMARKS in IWXXM." if code == "REMARKS_EXCLUDED" else None),
+                hint=_REMARKS_HINTS.get(str(code) if code is not None else ""),
                 code=code,
                 location=data.get("location"),
             )
