@@ -52,6 +52,11 @@ def _prepare_window(body: str, prep: PreprocessSpec) -> tuple[str, int]:
         at = text.find(prep.before)
         if at >= 0:
             text = text[:at]
+    if prep.before_any:
+        cuts = [text.find(marker) for marker in prep.before_any]
+        valid = [cut for cut in cuts if cut >= 0]
+        if valid:
+            text = text[: min(valid)]
     if prep.exclude_ahl_lines:
         kept = [
             line

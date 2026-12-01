@@ -1526,7 +1526,7 @@
       "consumer": "tac-validate",
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
-      "note": "Table A3-2 / App 3"
+      "note": "Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group"
     },
     {
       "code": "MISSING_VOLCANO",
