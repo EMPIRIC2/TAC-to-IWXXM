@@ -129,6 +129,7 @@ const MockConvertApiError = vi.hoisted(() => {
     status: number;
     errors: string[];
     issues: Array<Record<string, unknown>>;
+    code?: string;
 
     constructor(
       message: string,
@@ -136,10 +137,12 @@ const MockConvertApiError = vi.hoisted(() => {
         status,
         errors = [],
         issues = [],
+        code,
       }: {
         status: number;
         errors?: string[];
         issues?: Array<Record<string, unknown>>;
+        code?: string;
       },
     ) {
       super(message);
@@ -147,6 +150,9 @@ const MockConvertApiError = vi.hoisted(() => {
       this.status = status;
       this.errors = errors;
       this.issues = issues;
+      if (code !== undefined) {
+        this.code = code;
+      }
     }
   };
 });
@@ -1938,6 +1944,48 @@ describe('FileConverter Component', () => {
       expect(screen.queryByText('Conversion Error')).not.toBeInTheDocument();
     });
 
+    it('surfaces REMARKS_RETAINED outcome toasts after a successful convert', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [{ iwxxm_xml: '<iwxxm>remarks-kept</iwxxm>' }],
+        errors: [],
+        issues: [
+          {
+            severity: 'info',
+            code: 'REMARKS_RETAINED',
+            message: 'National remarks retained',
+          },
+        ],
+      });
+
+      mockReadGuestConverterState.mockReturnValue(null);
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, {
+        target: {
+          value: 'METAR KJFK 121651Z 18005KT 10SM FEW030 24/16 A2992 RMK AO2',
+        },
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId('convert-button')).toBeEnabled();
+      });
+      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.success).toHaveBeenCalledWith(
+          'Successfully converted 1 file(s)',
+        );
+      });
+      expect(mockToast.info).toHaveBeenCalledWith(
+        expect.stringMatching(/kept in the IWXXM result/i),
+      );
+      expect(mockToast.message).toHaveBeenCalledWith(
+        expect.stringMatching(/kept in the IWXXM result/i),
+        expect.objectContaining({ id: 'remarks-outcome' }),
+      );
+    });
+
     it('stores a version when the source TAC and library ids are blank', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockResolvedValueOnce({
@@ -3252,6 +3300,45 @@ describe('FileConverter Component', () => {
         expect(screen.getByText('validation parsing failed')).toBeInTheDocument();
       });
       expect(mockToast.error).toHaveBeenCalledWith('validation parsing failed');
+    });
+
+    it('uses the fallback convert message when the reject value is not an Error', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce('not-an-error');
+
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'METAR NON ERROR REJECT' } });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          'Conversion failed. Please check the input and try again.',
+        );
+      });
+    });
+
+    it('enriches INVALID_AHL convert failures with the heading spacing tip', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce(
+        new MockConvertApiError('The abbreviated heading is not valid.', {
+          status: 400,
+          errors: [],
+          issues: [],
+          code: 'INVALID_AHL',
+        }),
+      );
+
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'METAR HEADING FAIL' } });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          expect.stringContaining('single spaces between TTAAii'),
+        );
+      });
     });
 
     it('skips conversion log hydration for structured convert errors without details', async () => {

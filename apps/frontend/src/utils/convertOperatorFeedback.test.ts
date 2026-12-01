@@ -22,9 +22,19 @@ describe('convertOperatorFeedback', () => {
     expect(enrichConvertFailureMessage(msg, 'INVALID_AHL')).toContain(
       'abbreviated heading',
     );
+    expect(enrichConvertFailureMessage('  ', 'BULLETIN_SPLIT_FAILED')).toBe(
+      HEADING_SPACING_TIP,
+    );
+    expect(enrichConvertFailureMessage('', 'INVALID_AHL')).toBe(HEADING_SPACING_TIP);
     expect(enrichConvertFailureMessage('other failure', 'XML_SCHEMA')).toBe(
       'other failure',
     );
+  });
+
+  it('ignores non-string convert error codes', () => {
+    const err = Object.assign(new Error('x'), { code: 12 });
+    expect(convertErrorCode(err)).toBeUndefined();
+    expect(convertErrorCode('plain')).toBeUndefined();
   });
 
   it('does not duplicate the spacing tip', () => {

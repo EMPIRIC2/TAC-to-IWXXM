@@ -67,8 +67,8 @@ def probability_tempo_parts(
     ('PROBABILITY_40_TEMPORARY_FLUCTUATIONS', 'TEMPO', '0818', '0822', '4000 TSRA')
     >>> probability_tempo_parts("PROB40 TEMPO 0904/0910")[2:4]
     ('0904', '0910')
-    >>> probability_tempo_parts("PROB40 TEMPO VRB10G20KT 7000 SHRA")[2]
-    None
+    >>> probability_tempo_parts("PROB40 TEMPO VRB10G20KT 7000 SHRA")[2] is None
+    True
     """
     match = _PROB_TEMPO.match(chunk.strip())
     if match is None:

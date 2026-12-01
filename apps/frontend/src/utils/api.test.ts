@@ -549,6 +549,59 @@ describe('API Utils', () => {
       );
     });
 
+    it('stores a trimmed ConvertApiError code and ignores blank codes', () => {
+      const withCode = new ConvertApiError('blocked', {
+        status: 400,
+        code: '  INVALID_AHL  ',
+      });
+      expect(withCode.code).toBe('INVALID_AHL');
+      const blankCode = new ConvertApiError('blocked', {
+        status: 400,
+        code: '   ',
+      });
+      expect(blankCode.code).toBeUndefined();
+    });
+
+    it('reads detail.code on hard convert failure for heading tip enrichment', async () => {
+      mockFetchResponse(
+        {
+          detail: {
+            message: 'The abbreviated heading is not valid.',
+            code: 'INVALID_AHL',
+            errors: [],
+            issues: [],
+          },
+        },
+        false,
+        400,
+      );
+
+      await expect(convertMetarToIwxxm({ manualText: 'TEST' })).rejects.toMatchObject({
+        name: 'ConvertApiError',
+        code: 'INVALID_AHL',
+        message: expect.stringContaining('single spaces between TTAAii'),
+      });
+    });
+
+    it('reads top-level code when detail is absent on convert failure', async () => {
+      mockFetchResponse(
+        {
+          message: 'The abbreviated heading is not valid.',
+          code: 'BULLETIN_SPLIT_FAILED',
+          errors: [],
+          issues: [],
+        },
+        false,
+        400,
+      );
+
+      await expect(convertMetarToIwxxm({ manualText: 'TEST' })).rejects.toMatchObject({
+        name: 'ConvertApiError',
+        code: 'BULLETIN_SPLIT_FAILED',
+        message: expect.stringContaining('single spaces between TTAAii'),
+      });
+    });
+
     it('preserves structured errors and issues on hard convert failure', async () => {
       mockFetchResponse(
         {
@@ -1137,6 +1190,7 @@ describe('API Utils', () => {
       const result = await validateIwxxm({
         manualText: 'METAR KJFK 010000Z 18010KT 10SM SKC 20/10 A2992',
         xmlContent: '<iwxxm:METAR/>',
+        product: ' METAR ',
       });
       expect(result.is_valid).toBe(true);
       expect(result.version).toBe('2025-2');
@@ -1148,6 +1202,7 @@ describe('API Utils', () => {
       const body = init.body as FormData;
       expect(body.get('manual_text')).toContain('METAR KJFK');
       expect(body.get('xml_content')).toContain('iwxxm:METAR');
+      expect(body.get('product')).toBe('METAR');
       expect(body.getAll('layers')).toEqual(['ALL']);
     });
 
