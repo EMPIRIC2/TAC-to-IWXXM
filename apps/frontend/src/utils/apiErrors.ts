@@ -50,6 +50,8 @@ export class ConvertApiError extends Error {
   status: number;
   errors: string[];
   issues: ConversionIssue[];
+  /** Stable API detail code when present (for example INVALID_AHL). */
+  code?: string;
 
   constructor(
     message: string,
@@ -57,10 +59,12 @@ export class ConvertApiError extends Error {
       status,
       errors = [],
       issues = [],
+      code,
     }: {
       status: number;
       errors?: string[];
       issues?: ConversionIssue[];
+      code?: string;
     },
   ) {
     super(message);
@@ -68,6 +72,9 @@ export class ConvertApiError extends Error {
     this.status = status;
     this.errors = errors;
     this.issues = issues;
+    if (code?.trim()) {
+      this.code = code.trim();
+    }
   }
 }
 

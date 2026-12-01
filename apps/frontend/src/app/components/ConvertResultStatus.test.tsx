@@ -63,8 +63,16 @@ describe('ConvertResultStatus', () => {
     expect(screen.getByTestId('result-status-label')).toHaveTextContent(
       'Needs attention',
     );
+    expect(screen.getByTestId('result-status-label')).toHaveAttribute(
+      'data-status',
+      'needs-attention',
+    );
+    expect(screen.getByTestId('result-status-label').className).toMatch(/text-red/);
     expect(screen.getByTestId('result-do-not-publish')).toHaveTextContent(
       'Do not publish',
+    );
+    expect(screen.getByRole('heading', { name: 'Errors' }).className).toMatch(
+      /text-red/,
     );
     expect(status.textContent?.indexOf('Needs attention')).toBeLessThan(
       status.textContent?.indexOf('Schema check failed') ?? -1,

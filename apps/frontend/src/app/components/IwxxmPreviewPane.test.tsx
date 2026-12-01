@@ -38,8 +38,16 @@ describe('IwxxmPreviewPane', () => {
 
   it('shows Valid when the preview succeeds', () => {
     render(<IwxxmPreviewPane xml={SAMPLE_XML} status="passed" mode="live" />);
-    expect(screen.getByTestId('iwxxm-preview-badge')).toHaveTextContent(/^Valid$/);
+    expect(screen.getByTestId('iwxxm-preview-badge')).toHaveTextContent(
+      /Live preview — not full validate/i,
+    );
+    expect(screen.queryByText(/^Valid$/)).not.toBeInTheDocument();
     expect(screen.queryByText('Passed')).not.toBeInTheDocument();
+  });
+
+  it('shows Valid only on hard-convert passed preview', () => {
+    render(<IwxxmPreviewPane xml={SAMPLE_XML} status="passed" mode="hard" />);
+    expect(screen.getByTestId('iwxxm-preview-badge')).toHaveTextContent(/^Valid$/);
   });
 
   it('never shows Valid on soft-preview even when status is passed', () => {
