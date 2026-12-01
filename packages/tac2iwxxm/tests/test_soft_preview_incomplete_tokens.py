@@ -9,6 +9,7 @@ incomplete groups; catalogued codes before hard convert.
 from __future__ import annotations
 
 from tac2iwxxm.convert import convert
+from tac2iwxxm.models.convert_result import ConvertIssue
 from tac2iwxxm.slot_builders.metar_speci import parse_metar_speci
 from tac2iwxxm.soft_preview_incomplete import (
     incomplete_issues_from_ir,
@@ -77,48 +78,90 @@ def test_hard_convert_missing_visibility_still_ok_with_nil() -> None:
     assert "nilReason" in hard.xml
 
 
-def test_incomplete_helper_soft_fail_matrix() -> None:
-    """Combinatorial: soft-fail codes vs warning-only solidus."""
-    from tac2iwxxm.models.convert_result import ConvertIssue
-
-    assert soft_preview_should_fail([ConvertIssue(severity="error", code="MISSING_VISIBILITY", message="m")])
-    assert soft_preview_should_fail([ConvertIssue(severity="critical", code="MISSING_WIND", message="m")])
-    assert not soft_preview_should_fail([])
-    assert not soft_preview_should_fail(
-        [
-            ConvertIssue(
-                severity="warning",
-                code="VISIBILITY_MISSING_AS_SOLIDUS",
-                message="m",
-            )
-        ]
+def test_soft_preview_should_fail_severity_gate() -> None:
+    """V±: soft-fail only for error/critical incomplete codes (identity True/False, not truthiness)."""
+    assert soft_preview_should_fail([ConvertIssue(severity="error", code="MISSING_VISIBILITY", message="m")]) is True
+    assert soft_preview_should_fail([ConvertIssue(severity="critical", code="MISSING_WIND", message="m")]) is True
+    # Empty / warning-only / soft-fail code at warning → exact False (kills return→None and False→True).
+    assert soft_preview_should_fail([]) is False
+    assert (
+        soft_preview_should_fail([ConvertIssue(severity="warning", code="VISIBILITY_MISSING_AS_SOLIDUS", message="m")])
+        is False
     )
-    # Soft-fail catalog code at warning severity must not flip ok=false (branch 118→113).
-    assert not soft_preview_should_fail([ConvertIssue(severity="warning", code="MISSING_VISIBILITY", message="m")])
-    issues = incomplete_issues_from_ir(
+    assert soft_preview_should_fail([ConvertIssue(severity="warning", code="MISSING_VISIBILITY", message="m")]) is False
+    # Falsy code/severity defaults must still normalize (kills ``or``→``and`` on strip helpers).
+    assert soft_preview_should_fail([ConvertIssue(severity="error", code="", message="m")]) is False
+    assert soft_preview_should_fail([ConvertIssue(severity="", code="MISSING_QNH", message="m")]) is False
+
+
+def test_incomplete_issues_from_ir_create_and_product_default() -> None:
+    """Mutation create: IR flags → catalogued issues; empty product defaults to METAR in copy."""
+    empty = incomplete_issues_from_ir({}, tac="x", product="METAR")
+    assert empty == []
+    assert isinstance(empty, list)
+
+    both = incomplete_issues_from_ir(
         {"visibility_missing": True, "cloud_height_incomplete": True},
         tac="x",
         product="METAR",
     )
-    codes = {i.code for i in issues}
-    assert "MISSING_VISIBILITY" in codes
-    assert "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" in codes
+    assert isinstance(both, list)
+    codes = {i.code for i in both}
+    assert codes == {"MISSING_VISIBILITY", "MISSING_MANDATORY_DIGIT_AS_SOLIDUS"}
+    assert all(i.message.startswith("This METAR") or "METAR uses" in i.message for i in both)
+
+    # product="" must still label METAR (kills ``product or "METAR"`` → ``and``).
     solidus_vis = incomplete_issues_from_ir(
         {"visibility_not_observable": True},
         tac="x",
         product="",
     )
-    assert any(i.code == "VISIBILITY_MISSING_AS_SOLIDUS" for i in solidus_vis)
+    assert len(solidus_vis) == 1
+    assert solidus_vis[0].code == "VISIBILITY_MISSING_AS_SOLIDUS"
+    assert solidus_vis[0].message.startswith("METAR encodes")
+
     amount_only = incomplete_issues_from_ir(
         {"cloud_amount_not_observable": True},
         tac="x",
         product="SPECI",
     )
-    assert any(i.code == "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" for i in amount_only)
+    assert len(amount_only) == 1
+    assert amount_only[0].code == "MISSING_MANDATORY_DIGIT_AS_SOLIDUS"
+    assert "SPECI uses" in amount_only[0].message
 
+    height_only = incomplete_issues_from_ir(
+        {"cloud_height_incomplete": True},
+        tac="x",
+        product="METAR",
+    )
+    assert len(height_only) == 1
+    assert height_only[0].code == "MISSING_MANDATORY_DIGIT_AS_SOLIDUS"
+
+
+def test_merge_incomplete_issues_create_once_skip_duplicate() -> None:
+    """Mutation create/update: append new codes once; skip duplicates by code."""
     dup = ConvertIssue(severity="error", code="MISSING_VISIBILITY", message="already")
     fresh = ConvertIssue(severity="warning", code="VISIBILITY_MISSING_AS_SOLIDUS", message="new")
-    merged = merge_incomplete_issues([dup], [dup, fresh])
-    assert len(merged) == 2
+    third = ConvertIssue(severity="warning", code="MISSING_MANDATORY_DIGIT_AS_SOLIDUS", message="cloud")
+
+    merged = merge_incomplete_issues([dup], [dup, fresh, third, fresh])
+    assert isinstance(merged, list)
+    assert merged is not None
+    assert [i.code for i in merged] == [
+        "MISSING_VISIBILITY",
+        "VISIBILITY_MISSING_AS_SOLIDUS",
+        "MISSING_MANDATORY_DIGIT_AS_SOLIDUS",
+    ]
     assert merged[0] is dup
-    assert merged[1].code == "VISIBILITY_MISSING_AS_SOLIDUS"
+
+    # Update with nothing new keeps existing identity/order.
+    again = merge_incomplete_issues(merged, [dup, fresh])
+    assert again == merged
+    assert len(again) == 3
+
+    # Delete-equivalent: merge from empty existing creates the incomplete set.
+    created = merge_incomplete_issues([], [fresh, third])
+    assert [i.code for i in created] == [
+        "VISIBILITY_MISSING_AS_SOLIDUS",
+        "MISSING_MANDATORY_DIGIT_AS_SOLIDUS",
+    ]
