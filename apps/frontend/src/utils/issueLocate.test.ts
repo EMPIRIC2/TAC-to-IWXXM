@@ -23,6 +23,7 @@ describe('issueLocate', () => {
   });
 
   it('M: selectionChanged detects create/update/clear', () => {
+    expect(selectionChanged(null, null)).toBe(false);
     expect(selectionChanged(null, { start: 1, end: 2 })).toBe(true);
     expect(selectionChanged({ start: 1, end: 2 }, { start: 1, end: 3 })).toBe(true);
     expect(selectionChanged({ start: 1, end: 2 }, { start: 1, end: 2 })).toBe(false);

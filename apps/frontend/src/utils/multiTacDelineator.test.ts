@@ -5,6 +5,7 @@ import {
   MULTI_TAC_EMPTY_SEGMENT,
   MULTI_TAC_MISSING_DELINEATOR,
   multiTacBulletins,
+  multiTacConvertFiles,
   splitOnMultiTacDelineator,
   validateMultiTacInput,
 } from './multiTacDelineator';
@@ -43,5 +44,32 @@ describe('multiTacDelineator', () => {
   it('S: single report with mode on still passes', () => {
     expect(validateMultiTacInput(METAR_A, true)).toBeNull();
     expect(multiTacBulletins(METAR_A, true)).toEqual([METAR_A]);
+  });
+
+  it('V+: empty text with mode on is accepted', () => {
+    expect(validateMultiTacInput('   ', true)).toBeNull();
+  });
+
+  it('S: multiTacConvertFiles expands two bulletins in tac mode', () => {
+    const text = `${METAR_A}\n${MULTI_TAC_DELINEATOR}\n${METAR_B}`;
+    const expanded = multiTacConvertFiles(text, true, 'tac');
+    expect(expanded.clearManual).toBe(true);
+    expect(expanded.files).toHaveLength(2);
+  });
+
+  it('M: multiTacConvertFiles no-ops when mode off or single bulletin', () => {
+    expect(multiTacConvertFiles(METAR_A, false, 'tac')).toEqual({
+      files: [],
+      clearManual: false,
+    });
+    expect(multiTacConvertFiles(METAR_A, true, 'tac')).toEqual({
+      files: [],
+      clearManual: false,
+    });
+  });
+
+  it('V−: missing delineator inside a segment after split still fails', () => {
+    const text = `${METAR_A}\n${MULTI_TAC_DELINEATOR}\n${METAR_A}\n${METAR_B}`;
+    expect(validateMultiTacInput(text, true)).toBe(MULTI_TAC_MISSING_DELINEATOR);
   });
 });

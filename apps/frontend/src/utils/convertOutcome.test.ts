@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { failureLogFromToast, outcomeFromAssessment } from './convertOutcome';
+import {
+  conversionLogFromFailure,
+  convertCatchStatus,
+  failureLogFromToast,
+  outcomeFromAssessment,
+} from './convertOutcome';
 import {
   RESULT_STATUS_ATTENTION,
   RESULT_STATUS_NOTES,
@@ -74,5 +79,24 @@ describe('convertOutcome', () => {
     const log = failureLogFromToast('   ');
     expect(log.errors[0]).toBe('Operation failed');
     expect(log.issues).toHaveLength(1);
+  });
+
+  it('F: convertCatchStatus classifies timeout and auth', () => {
+    expect(convertCatchStatus('backend timeout unreachable').type).toBe('timeout');
+    expect(convertCatchStatus('401 unauthorized').message).toMatch(
+      /Authentication failed/,
+    );
+    expect(convertCatchStatus('plain fail').message).toBe('plain fail');
+  });
+
+  it('S: conversionLogFromFailure seeds timestamped log', () => {
+    const log = conversionLogFromFailure('Blocked', 'INVALID_AHL');
+    expect(log.errors).toEqual(['Blocked']);
+    expect(log.issues[0]).toMatchObject({
+      severity: 'error',
+      message: 'Blocked',
+      code: 'INVALID_AHL',
+    });
+    expect(log.timestamp).toMatch(/T/);
   });
 });
