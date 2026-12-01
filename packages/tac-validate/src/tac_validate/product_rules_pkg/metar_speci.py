@@ -98,6 +98,10 @@ def _check_metar_speci(tac: str, product: str, *, profile: str = "annex3") -> li
         else:
             rmk_at = core.find("RMK")
             vis_core = core[:rmk_at] if rmk_at >= 0 else core
+            # Observation only — trend TEMPO/BECMG/NOSIG vis must not satisfy A3-2 #6 (T065).
+            trend_cut = re.search(r"\b(?:TEMPO|BECMG|NOSIG)\b", vis_core)
+            if trend_cut is not None:
+                vis_core = vis_core[: trend_cut.start()]
             vis_core = "\n".join(line for line in vis_core.splitlines() if not _AHL_HEADING_LINE.match(line.strip()))
             bad_vis = list(_VIS_BAD.finditer(vis_core))
             if bad_vis:

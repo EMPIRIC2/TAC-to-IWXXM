@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AMD_PRESENT": {
@@ -609,8 +609,8 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
-      "note": "Table A3-2 / App 3",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
+      "note": "Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group"
     },
     "MISSING_VOLCANO": {
       "source_id": "icao-annex-3",

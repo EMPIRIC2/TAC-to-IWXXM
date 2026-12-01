@@ -1014,8 +1014,19 @@
       "id": "metar_missing_visibility",
       "product": "METAR",
       "depth": "full_checklist",
-      "cite": "A3-2 #6 visibility",
+      "cite": "A3-2 #6 visibility (trend TEMPO vis must not satisfy observation prevailing)",
       "tac": "negative/metar/missing_visibility.tac",
+      "ok": false,
+      "expected_codes": ["MISSING_VISIBILITY"],
+      "require_spans": true
+    },
+    {
+      "id": "metar_missing_visibility_trend_masked",
+      "product": "METAR",
+      "depth": "full_checklist",
+      "theme": "R2",
+      "cite": "A3-2 #6 / CMO T065 — TEMPO-only vis is not prevailing",
+      "tac": "negative/metar/missing_visibility_trend_masked.tac",
       "ok": false,
       "expected_codes": ["MISSING_VISIBILITY"],
       "require_spans": true

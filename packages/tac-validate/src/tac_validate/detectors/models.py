@@ -44,6 +44,8 @@ class PreprocessSpec:
     ----------
     before : str or None, optional
         When this marker is found, keep only the text before it. By default ``None``.
+    before_any : tuple[str, ...]
+        Cut at the earliest of these markers (observation vs trend/remarks). Empty by default.
     after : str or None, optional
         When this marker is found, keep only the text after it. By default ``None``.
     exclude_ahl_lines : bool, optional
@@ -53,6 +55,7 @@ class PreprocessSpec:
     """
 
     before: str | None = None
+    before_any: tuple[str, ...] = ()
     after: str | None = None
     exclude_ahl_lines: bool = False
     strip_terminator: bool = True

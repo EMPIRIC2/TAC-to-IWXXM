@@ -1,7 +1,7 @@
 # TAC lint and IWXXM validation issue catalog
 
 > **Source**: generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json  
-> **Generated**: 2026-11-30 via `make catalog-regen`  
+> **Generated**: 2026-12-01 via `make catalog-regen`  
 > **ADR**: F15 EV-011 F20 EV-015 F23 EV-019 EV-040
 
 Public `code` values are stable. Default severities may tighten in minor releases.
@@ -97,7 +97,7 @@ IWXXM validation / convert-output codes (for example `OUTPUT_VALIDATION_WARNING`
 | `MISSING_VALID` | `error` | This {product} is missing the VALID period (ddhhmm/ddhhmm). Add the validity period. | — | valid, sigmet, airmet | icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion |
 | `MISSING_VALIDITY` | `error` | This TAF is missing the validity period (ddhh/ddhh). Add the validity period. | taf | validity, taf | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 |
 | `MISSING_VA_VOLCANO` | `error` | This VA SIGMET is missing volcano identity (name or MT … PSN). Add the volcano identity. | sigmet | va, volcano, sigmet | icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion |
-| `MISSING_VISIBILITY` | `error` | This {product} is missing visibility or CAVOK. Add a visibility group or CAVOK. | — | visibility, metar, speci | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3 |
+| `MISSING_VISIBILITY` | `error` | This {product} is missing visibility or CAVOK. Add a visibility group or CAVOK. | — | visibility, metar, speci | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group |
 | `MISSING_VOLCANO` | `error` | This VAA is missing the VOLCANO field. Add VOLCANO. | vaa | volcano, vaa | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2 |
 | `MISSING_VONA_VOLCANO` | `error` | This VONA is missing the VOLCANO field. Add VOLCANO. | vona | volcano, vona | vona-ahl-fm205 - vendor:documentation/webpages/AHL.asciidoc - Guidance silent residual; AHL/FM205/XSD cites ok |
 | `MISSING_WIND` | `error` | This {product} is missing the surface wind group. Add the wind group. | — | wind, metar, speci | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3 |
