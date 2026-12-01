@@ -105,6 +105,13 @@ dispatch only.
 | Coverage matrix | `config/rules/COVERAGE_MATRIX.md` | Product by profile by role gates |
 | Source URLs | `config/rules/RULE_SOURCE_URLS.md` | Master URL inventory |
 | Access policy | `config/rules/ACCESS_AND_CITATION.md` | Paywall and citation rules |
+| CMO test-log map | `config/rules/cmo-testlog-issue-map.md` | T00x failure modes → issue ids / owners (EV-cmo-testlog-regressions) |
+
+CMO Week 1–2 regressions use the CMO test-log map for coordinated issue ids.
+New lint stubs ship in `tac-validate` `issue_registry`; convert/validate stubs
+ship in `iwxxm_validation_catalog.json`. Pass/fail samples for operators live in
+`apps/frontend/src/data/ruleCatalogExamples.json`. VCSH cites WMO-No. 306 Code
+table 4678 (`codes.wmo.int/306/4678/VCSH`), not WMO-No. 360.
 
 ## TAC unit of measure in IWXXM (wind)
 

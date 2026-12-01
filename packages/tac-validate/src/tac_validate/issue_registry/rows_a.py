@@ -419,4 +419,29 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         product="taf",
         tags=("change", "taf", "at"),
     ),
+    # EV-cmo-testlog-regressions stubs (emitters land with fix siblings).
+    _row(
+        "CHANGE_GROUP_MISSING_PERIOD",
+        "error",
+        "This {product} change indicator ({token}) is missing its time period. Add ddhh/ddhh after TEMPO or BECMG, or FMddhhmm after FM.",
+        tags=("change", "taf", "tempo", "becmg", "fm", "cmo-testlog"),
+    ),
+    _row(
+        "CHANGE_GROUP_EMPTY",
+        "warning",
+        "This {product} change group ({token}) has no forecast elements after the time period. Add at least one changed condition, or remove the empty group.",
+        tags=("change", "taf", "tempo", "becmg", "cmo-testlog"),
+    ),
+    _row(
+        "TS_WITHOUT_CB",
+        "warning",
+        "This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast or observation segment. Add CB (or VVhhhCB) when thunderstorm is coded.",
+        tags=("weather", "cloud", "taf", "metar", "speci", "cmo-testlog"),
+    ),
+    _row(
+        "VCSH_PRESENT",
+        "info",
+        "This {product} includes VCSH (showers in the vicinity). VCSH is a valid Code table 4678 weather group. Conversion can continue.",
+        tags=("weather", "metar", "speci", "cmo-testlog", "vcsh"),
+    ),
 )
