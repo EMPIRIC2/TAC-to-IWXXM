@@ -114,4 +114,19 @@ describe('resolveFailedTacCueSpans', () => {
       }),
     ).toEqual([]);
   });
+
+  it('skips API spans whose start/end are not numbers', () => {
+    expect(
+      resolveFailedTacCueSpans({
+        softPreview: false,
+        ok: true,
+        failedSpans: [
+          { start: '0' as unknown as number, end: 4, code: 'TRANSLATION_FAILED' },
+          { start: 0, end: '4' as unknown as number, code: 'TRANSLATION_FAILED' },
+        ],
+        issues: [],
+        tacLength: 10,
+      }),
+    ).toEqual([]);
+  });
 });

@@ -50,6 +50,18 @@ def test_present_raised_empty_issues_is_empty() -> None:
     assert present_raised_severities(policy, None) == []
 
 
+def test_present_raised_skips_blank_severity_tokens() -> None:
+    """Blank / whitespace severity does not enter the present set (UX-01)."""
+    policy = compute_raised_severities(strict=False)
+    issues = [
+        {"severity": ""},
+        {"severity": "   "},
+        {"severity": None},
+        type("I", (), {"severity": None})(),
+    ]
+    assert present_raised_severities(policy, issues) == []
+
+
 def test_strict_on_raises_full_ladder() -> None:
     """Strict ON with any step raises the full ladder."""
     assert compute_raised_severities(strict=True) == [

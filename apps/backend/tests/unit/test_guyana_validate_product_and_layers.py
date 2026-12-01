@@ -141,6 +141,49 @@ def test_validate_layers_run_includes_package_xsd_and_schematron(
     assert "SCHEMATRON" in layers_run
 
 
+def test_validate_layers_merge_skips_duplicate_orch_layer(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """API-02: package merge does not re-append layers already on the orch lists."""
+    monkeypatch.setattr(api_module, "iwxxm_validate_fn", _fake_sdk_ok)
+
+    class _FakeResult:
+        is_valid = True
+        version = "2025-2"
+        layers_run: ClassVar[list[Any]] = [
+            ValidationLayer.XML_WELLFORMED,
+            ValidationLayer.XML_SCHEMA,
+            ValidationLayer.SCHEMATRON,
+        ]
+        layers_passed: ClassVar[list[Any]] = [
+            ValidationLayer.XML_WELLFORMED,
+            ValidationLayer.XML_SCHEMA,
+            ValidationLayer.SCHEMATRON,
+        ]
+        layers_failed: ClassVar[list[Any]] = []
+        all_issues: ClassVar[list[Any]] = []
+        issues_by_layer: ClassVar[dict[Any, list[Any]]] = {}
+        stopped_at_layer = None
+
+    orch = MagicMock()
+    orch.validate_complete.return_value = _FakeResult()
+    monkeypatch.setattr(api_module, "get_validation_orchestrator", lambda: orch)
+
+    response = client.post(
+        "/api/v1/validate",
+        data={
+            "xml_content": "<iwxxm:METAR/>",
+            "iwxxm_version": "2025-2",
+            "layers": ["XML_WELLFORMED", "XML_SCHEMA", "SCHEMATRON"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body.get("layers_run") == ["XML_WELLFORMED", "XML_SCHEMA", "SCHEMATRON"]
+    assert body.get("layers_passed") == ["XML_WELLFORMED", "XML_SCHEMA", "SCHEMATRON"]
+
+
 def test_validate_layers_run_omits_unrequested_package_layers(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
