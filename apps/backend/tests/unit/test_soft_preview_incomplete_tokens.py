@@ -10,10 +10,13 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 from src.utilities.soft_preview_incomplete import (
+    failed_spans_for_preview_convert,
+    fill_soft_preview_convert_failure,
     incomplete_code_soft_fails,
     is_incomplete_token_code,
     soft_fail_from_incomplete_spans,
     spans_from_incomplete_issues,
+    wire_convert_issues,
 )
 
 
@@ -57,6 +60,61 @@ def test_classifier_success_and_failure_matrix() -> None:
         )
         == []
     )
+
+
+class _LocIssue:
+    def __init__(self) -> None:
+        self.code = "PARSE_ERROR"
+        self.message = "bad group"
+        self.severity = "error"
+        self.location = "wind"
+        self.start = 10
+        self.end = 14
+
+
+class _IncompleteIssue:
+    def __init__(self) -> None:
+        self.code = "MISSING_VISIBILITY"
+        self.message = "missing vis"
+        self.severity = "error"
+        self.location = None
+        self.start = None
+        self.end = None
+
+
+def test_preview_convert_helpers_prefer_locators_and_fill_envelope() -> None:
+    """Helpers keep locator spans, fall back to incomplete, and fill ok=false."""
+
+    def _sev(value: object) -> str:
+        return str(value or "error").lower()
+
+    located = failed_spans_for_preview_convert([_LocIssue()], tac_text="METAR X")
+    assert located == [{"start": 10, "end": 14, "code": "PARSE_ERROR", "message": "bad group"}]
+    fallback = failed_spans_for_preview_convert(
+        [_IncompleteIssue()],
+        tac_text="METAR TKPK 232100Z 12012KT FEW014 29/25 Q1013=",
+    )
+    assert fallback
+    assert fallback[0]["code"] == "MISSING_VISIBILITY"
+    wire = wire_convert_issues([_LocIssue()], severity_normalizer=_sev)
+    assert wire[0]["code"] == "PARSE_ERROR"
+    assert wire[0]["severity"] == "error"
+    fill_soft_preview_convert_failure(
+        None,
+        issues=[_IncompleteIssue()],
+        tac_text="METAR X",
+        severity_normalizer=_sev,
+    )
+    envelope: dict[str, object] = {"ok": True}
+    fill_soft_preview_convert_failure(
+        envelope,
+        issues=[_IncompleteIssue()],
+        tac_text="METAR TKPK 232100Z 12012KT FEW014 29/25 Q1013=",
+        severity_normalizer=_sev,
+    )
+    assert envelope["ok"] is False
+    assert envelope["failed_spans"]
+    assert envelope["convert_issues"]
 
 
 def test_api_soft_preview_missing_visibility_catalogued(
