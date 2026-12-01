@@ -1937,6 +1937,43 @@ describe('FileConverter Component', () => {
       expect(screen.queryByText('Conversion Error')).not.toBeInTheDocument();
     });
 
+    it('toasts remarks outcome after a successful convert with REMARKS_EXCLUDED', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [{ iwxxm_xml: '<iwxxm>converted</iwxxm>' }],
+        issues: [
+          {
+            severity: 'info',
+            code: 'REMARKS_EXCLUDED',
+            message: 'METAR remarks excluded from IWXXM',
+          },
+        ],
+      });
+
+      mockReadGuestConverterState.mockReturnValue(null);
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, {
+        target: {
+          value: 'METAR KJFK 121651Z 18005KT 10SM FEW030 24/16 A2992 RMK AO2',
+        },
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId('convert-button')).toBeEnabled();
+      });
+      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.success).toHaveBeenCalledWith(
+          'Successfully converted 1 file(s)',
+        );
+      });
+      expect(mockToast.info).toHaveBeenCalledWith(
+        expect.stringMatching(/National remarks after RMK\/RMKS were left out/i),
+      );
+    });
+
     it('stores a version when the source TAC and library ids are blank', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockResolvedValueOnce({

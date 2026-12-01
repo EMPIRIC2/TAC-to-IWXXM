@@ -1137,6 +1137,7 @@ describe('API Utils', () => {
       const result = await validateIwxxm({
         manualText: 'METAR KJFK 010000Z 18010KT 10SM SKC 20/10 A2992',
         xmlContent: '<iwxxm:METAR/>',
+        product: 'METAR',
       });
       expect(result.is_valid).toBe(true);
       expect(result.version).toBe('2025-2');
@@ -1148,6 +1149,7 @@ describe('API Utils', () => {
       const body = init.body as FormData;
       expect(body.get('manual_text')).toContain('METAR KJFK');
       expect(body.get('xml_content')).toContain('iwxxm:METAR');
+      expect(body.get('product')).toBe('METAR');
       expect(body.getAll('layers')).toEqual(['ALL']);
     });
 

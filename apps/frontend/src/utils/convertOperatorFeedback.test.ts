@@ -36,5 +36,12 @@ describe('resolveRemarksOutcomeFeedback', () => {
     expect(
       resolveRemarksOutcomeFeedback({ includeNationalRemarks: true, issues: [] }),
     ).toBeNull();
+    expect(
+      resolveRemarksOutcomeFeedback({
+        includeNationalRemarks: true,
+        issues: [{ code: null }, { code: '  ' }, { code: undefined }],
+      }),
+    ).toBeNull();
+    expect(resolveRemarksOutcomeFeedback({})).toBeNull();
   });
 });
