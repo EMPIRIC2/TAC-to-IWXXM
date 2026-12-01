@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json",
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "issues": [
     {
       "code": "AMD_PRESENT",
@@ -617,6 +617,24 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected"
+    },
+    {
+      "code": "INFERRED_TAC_MONTH",
+      "severity": "info",
+      "message_template": "TAC day-of-month stamps carry no month or year. Conversion infers them from bulletin_date (API default: current UTC date). When the TAC day would fall after that as-of date in the same month, conversion uses the previous month (and the previous year when wrapping from January) so issue and observation times are never in the future. Pass examples: as_of 2026-12-15 + day 08 \u2192 2026-12-08; as_of 2026-12-01 + day 08 \u2192 2026-11-08; as_of 2026-01-01 + day 31 \u2192 2025-12-31. Fail / keep: day 31 in a 30-day previous month is IMPOSSIBLE_TAC_DAY; full ISO issue times already on the IR and bare YYYY-MM example pins are not rewritten.",
+      "product": null,
+      "tags": [
+        "time",
+        "bulletin",
+        "metar",
+        "speci",
+        "taf",
+        "sigmet",
+        "airmet"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 5 day-group clocks omit month/year; conversion anchors from bulletin_date and rolls to the previous month when the TAC day would be after the as-of date (never future issue/obs)"
     },
     {
       "code": "INTENSITY_CHANGE",

@@ -59,7 +59,7 @@ async def convert_zip(
     bulletin_date: str = Form(
         default="",
         description=(
-            "Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. "
+            "Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). "
             "When omitted, the current UTC date is used. A day that cannot fall in that month "
             "fails conversion, and the message names the day and the month."
         ),

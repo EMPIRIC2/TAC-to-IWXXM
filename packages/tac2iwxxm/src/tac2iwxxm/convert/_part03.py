@@ -76,8 +76,10 @@ def convert(
 
     bulletin_date : str | None, optional
         Optional ``YYYY-MM-DD`` (or a timestamp with that prefix) used as the
-        year and month for TAC day stamps. Omitted conversions keep example
-        pins such as ``2023-06`` and ``2012-08``.
+        as-of date for TAC day stamps. A TAC day after that date in the same
+        month resolves to the previous month so issue and observation times are
+        never in the future relative to the bulletin date. Omitted conversions
+        keep example pins such as ``2023-06`` and ``2012-08``.
 
     Returns
     -------

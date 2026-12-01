@@ -277,6 +277,7 @@ def _taf_valid_end_stamp(ir: dict[str, Any]) -> str:
         int(ir["valid_to_hour"]),
         0,
         legacy=legacy,
+        after_day=int(ir["valid_from_day"]),
     )
 
 

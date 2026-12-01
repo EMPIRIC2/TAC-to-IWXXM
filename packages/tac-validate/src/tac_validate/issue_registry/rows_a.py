@@ -371,6 +371,20 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         tags=("time", "taf"),
     ),
     _row(
+        "INFERRED_TAC_MONTH",
+        "info",
+        "TAC day-of-month stamps carry no month or year. Conversion infers them "
+        "from bulletin_date (API default: current UTC date). When the TAC day "
+        "would fall after that as-of date in the same month, conversion uses the "
+        "previous month (and the previous year when wrapping from January) so "
+        "issue and observation times are never in the future. Pass examples: "
+        "as_of 2026-12-15 + day 08 → 2026-12-08; as_of 2026-12-01 + day 08 → "
+        "2026-11-08; as_of 2026-01-01 + day 31 → 2025-12-31. Fail / keep: day 31 "
+        "in a 30-day previous month is IMPOSSIBLE_TAC_DAY; full ISO issue times "
+        "already on the IR and bare YYYY-MM example pins are not rewritten.",
+        tags=("time", "bulletin", "metar", "speci", "taf", "sigmet", "airmet"),
+    ),
+    _row(
         "MISSING_VALIDITY",
         "error",
         "This TAF is missing the validity period (ddhh/ddhh). Add the validity period.",
