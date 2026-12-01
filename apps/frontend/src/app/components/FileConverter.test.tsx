@@ -5366,6 +5366,54 @@ describe('FileConverter Component', () => {
       expect(screen.queryByTestId('iwxxm-preview-soft-fail')).not.toBeInTheDocument();
     });
 
+    it('hard convert maps TRANSLATION_FAILED issues onto Failed-TAC cue without soft-preview', async () => {
+      const user = userEvent.setup({ delay: null });
+      const quarantineTac = 'TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020=';
+      mockConvertMetarToIwxxm.mockResolvedValue({
+        results: [
+          {
+            iwxxm_xml:
+              '<iwxxm:TAF translationFailedTAC="TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020="/>',
+            tac_input: quarantineTac,
+          },
+        ],
+        errors: [],
+        issues: [
+          {
+            severity: 'warning',
+            code: 'TRANSLATION_FAILED',
+            message:
+              'Convert could not build an operational IWXXM report from this TAC.',
+          },
+        ],
+        ok: true,
+        failed_spans: [],
+      });
+      render(<FileConverter {...defaultProps} />);
+      // Keep live IWXXM from racing a second convert that clears cue spans.
+      if ((screen.getByTestId('live-iwxxm-toggle') as HTMLInputElement).checked) {
+        await user.click(screen.getByTestId('live-iwxxm-toggle'));
+      }
+
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: quarantineTac },
+      });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({ preview: false }),
+        );
+        expect(screen.getByTestId('failed-tac-cue')).toBeInTheDocument();
+      });
+      expect(screen.getByTestId('failed-tac-cue')).toHaveTextContent(
+        /TRANSLATION_FAILED/i,
+      );
+      expect(screen.getByTestId('failed-tac-cue')).toHaveTextContent(
+        /Do not publish as an operational product/i,
+      );
+    });
+
     it('uses generic conversion failure message for non-Error throws', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockRejectedValueOnce('backend offline');

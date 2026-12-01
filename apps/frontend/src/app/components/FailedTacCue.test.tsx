@@ -29,6 +29,27 @@ describe('FailedTacCue', () => {
     expect(cue).toHaveTextContent(/Failed-TAC/i);
     expect(cue).toHaveAttribute('role', 'status');
     expect(screen.getByText(/PARSE_ERROR/i)).toBeInTheDocument();
+    expect(cue).toHaveTextContent(/Do not publish as an operational product/i);
+  });
+
+  it('surfaces TRANSLATION_FAILED quarantine messaging on hard-convert cue spans', () => {
+    render(
+      <FailedTacCue
+        failedSpans={[
+          {
+            start: 0,
+            end: 40,
+            code: 'TRANSLATION_FAILED',
+            message:
+              'Convert could not build an operational IWXXM report from this TAC.',
+          },
+        ]}
+      />,
+    );
+    const cue = screen.getByTestId('failed-tac-cue');
+    expect(cue).toHaveTextContent(/TRANSLATION_FAILED/i);
+    expect(cue).toHaveTextContent(/operational IWXXM/i);
+    expect(cue).toHaveTextContent(/Do not publish as an operational product/i);
   });
 
   it('shows INCOMPLETE_ISSUE_TIME code and truncated token message (Belize 15055Z)', () => {

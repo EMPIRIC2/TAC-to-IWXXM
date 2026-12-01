@@ -21,6 +21,10 @@ METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
 METAR KLGA 121151Z 18008KT 10SM SCT040 21/13 A3010=
 `;
 
+const AHL_SPECI_WELL_FORMED = `SPUS31 KZNY 122045
+SPECI KJFK 122045Z 18012KT 5SM 15/07 A3005=
+`;
+
 const AHL_MALFORMED = `QQUS31 KZNY 121200
 METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
 `;
@@ -149,6 +153,34 @@ test.describe('EV-061 T2 — UJ-065 AHL decode + convert', () => {
     expect([400, 422]).toContain(status);
     const code = codeFromBulletinDetail(body.detail);
     expect(code ?? JSON.stringify(body)).toMatch(/INVALID_AHL/);
+  });
+
+  test('UJ-065: SA* AHL convert-bulletin succeeds', async ({ request }) => {
+    const { status, body } = await convertBulletin(request, AHL_WELL_FORMED);
+    expect(status).toBe(200);
+    const meta = body.bulletin_meta as
+      | { tt?: string; report_count?: number }
+      | undefined;
+    expect(meta?.tt ?? '').toMatch(/^SA$/i);
+    expect(meta?.report_count ?? 0).toBeGreaterThanOrEqual(1);
+    const results = body.results as Array<{ ok?: boolean }> | undefined;
+    expect((results ?? []).some((row) => row.ok === true)).toBe(true);
+  });
+
+  test('UJ-065: SP* SPECI AHL convert-bulletin succeeds', async ({ request }) => {
+    const response = await playwrightApiFetch(request, '/api/v1/convert-bulletin', {
+      method: 'POST',
+      multipart: { manual_text: AHL_SPECI_WELL_FORMED, product: 'SPECI' },
+      timeout: 60_000,
+    });
+    expect(response.status()).toBe(200);
+    const body = (await response.json()) as {
+      bulletin_meta?: { tt?: string; report_count?: number };
+      results?: Array<{ ok?: boolean; xml?: string; content?: string }>;
+    };
+    expect(body.bulletin_meta?.tt ?? '').toMatch(/^SP$/i);
+    expect(body.bulletin_meta?.report_count ?? 0).toBeGreaterThanOrEqual(1);
+    expect((body.results ?? []).some((row) => row.ok === true)).toBe(true);
   });
 });
 

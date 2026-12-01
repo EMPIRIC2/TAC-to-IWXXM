@@ -361,16 +361,18 @@ export function useFileConverterPart3b(ctx: any) {
       const responseIssues = response.issues ?? [];
       const hasLog = responseErrors.length > 0 || responseIssues.length > 0;
       const softFail = Boolean(softPreview && response.ok === false);
-      const spans = (response.failed_spans ?? []).map((span) => ({
-        start: span.start,
-        end: span.end,
-        code: span.code ?? undefined,
-        message: span.message ?? undefined,
-      }));
-
-      if (softFail) {
-        setFailedSpans(spans);
-      }
+      const tacForCue =
+        newConvertedFiles[0]?.originalContent ||
+        (typeof manualInput === 'string' ? manualInput : '') ||
+        '';
+      const cueSpans = D.resolveFailedTacCueSpans({
+        softPreview,
+        ok: response.ok,
+        failedSpans: response.failed_spans,
+        issues: responseIssues,
+        tacLength: tacForCue.length,
+      });
+      setFailedSpans(cueSpans);
 
       const resultOk = response.ok !== false;
       for (const file of newConvertedFiles) {
@@ -435,10 +437,8 @@ export function useFileConverterPart3b(ctx: any) {
         }
       }
       clearConvertedFromQueue();
-      // EV-040: keep manual TAC input after convert. Clear failed spans only on hard success.
-      if (!softFail) {
-        setFailedSpans([]);
-      }
+      // EV-040: keep manual TAC input after convert. Cue spans already set above
+      // (soft-preview soft-fail or hard-convert TRANSLATION_FAILED / incomplete TAF).
       updateConversionLog(
         hasLog ? { errors: responseErrors, issues: responseIssues } : null,
       );
