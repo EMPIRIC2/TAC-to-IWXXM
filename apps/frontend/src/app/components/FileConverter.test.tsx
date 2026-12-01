@@ -2508,11 +2508,14 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       await waitFor(() => {
-        expect(screen.getByText(/backend may be unreachable/i)).toBeInTheDocument();
+        expect(
+          screen.getAllByText(/backend may be unreachable/i).length,
+        ).toBeGreaterThan(0);
       });
       expect(mockToast.error).toHaveBeenCalledWith(
         'Conversion timeout - Backend may be unreachable. Please check if the API server is running.',
       );
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
     });
 
     it('shows auth error when backend returns unauthorized', async () => {
@@ -2528,11 +2531,12 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       await waitFor(() => {
-        expect(screen.getByText(/authentication failed/i)).toBeInTheDocument();
+        expect(screen.getAllByText(/authentication failed/i).length).toBeGreaterThan(0);
       });
       expect(mockToast.error).toHaveBeenCalledWith(
         'Authentication failed. Please ensure you are logged in.',
       );
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
     });
 
     it('shows toast when reading one dropped file fails', async () => {
@@ -3270,7 +3274,7 @@ describe('FileConverter Component', () => {
 
       await user.click(
         screen.getByRole('button', {
-          name: /download manual_input\.xml as xml/i,
+          name: /download manual_input\.xml as zip with tac/i,
           hidden: true,
         }),
       );
@@ -3297,9 +3301,12 @@ describe('FileConverter Component', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Conversion Error')).toBeInTheDocument();
-        expect(screen.getByText('validation parsing failed')).toBeInTheDocument();
+        expect(screen.getAllByText('validation parsing failed').length).toBeGreaterThan(
+          0,
+        );
       });
       expect(mockToast.error).toHaveBeenCalledWith('validation parsing failed');
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
     });
 
     it('uses the fallback convert message when the reject value is not an Error', async () => {
@@ -3341,7 +3348,7 @@ describe('FileConverter Component', () => {
       });
     });
 
-    it('skips conversion log hydration for structured convert errors without details', async () => {
+    it('seeds conversion log for structured convert errors without details', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce(
         new MockConvertApiError('HTTP 400', {
@@ -3358,9 +3365,9 @@ describe('FileConverter Component', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Conversion Error')).toBeInTheDocument();
-        expect(screen.getByText('HTTP 400')).toBeInTheDocument();
+        expect(screen.getAllByText('HTTP 400').length).toBeGreaterThan(0);
       });
-      expect(screen.queryByLabelText(/conversion error log/i)).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
       expect(mockToast.error).toHaveBeenCalledWith('HTTP 400');
     });
 
@@ -3899,7 +3906,7 @@ describe('FileConverter Component', () => {
       });
       expect(
         screen.getByRole('button', {
-          name: /download report\.xml as xml/i,
+          name: /download report\.xml as zip with tac/i,
           hidden: true,
         }),
       ).toBeInTheDocument();
@@ -5300,7 +5307,7 @@ describe('FileConverter Component', () => {
       expect(selectButtons).toHaveLength(2);
       expect(
         screen.getAllByRole('button', {
-          name: /download .+ as xml/i,
+          name: /download .+ as zip with tac/i,
           hidden: true,
         }).length,
       ).toBeGreaterThanOrEqual(2);
@@ -5970,7 +5977,7 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       const downloadBtn = await screen.findByRole('button', {
-        name: /download out_1\.xml as xml/i,
+        name: /download out_1\.xml as zip with tac/i,
         hidden: true,
       });
       await user.click(downloadBtn);
@@ -6305,7 +6312,7 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       const downloadBtn = await screen.findByRole('button', {
-        name: /download report\.xml as xml/i,
+        name: /download report\.xml as zip with tac/i,
         hidden: true,
       });
       await user.click(downloadBtn);
@@ -8020,7 +8027,9 @@ describe('FileConverter Component', () => {
         hidden: true,
       });
       await user.click(downloadOne);
-      expect(mockToast.success).toHaveBeenCalledWith('File downloaded with metadata');
+      expect(mockToast.success).toHaveBeenCalledWith(
+        'Downloaded TAC, IWXXM, and metadata',
+      );
 
       await user.click(screen.getByTestId('download-zip-button'));
       expect(mockToast.success).toHaveBeenCalledWith(
@@ -8189,7 +8198,9 @@ describe('FileConverter Component', () => {
       for (const btn of downloadButtons) {
         await user.click(btn);
       }
-      expect(mockToast.success).toHaveBeenCalledWith('File downloaded with metadata');
+      expect(mockToast.success).toHaveBeenCalledWith(
+        'Downloaded TAC, IWXXM, and metadata',
+      );
 
       createUrlSpy.mockRestore();
       clickSpy.mockRestore();
@@ -8281,7 +8292,9 @@ describe('FileConverter Component', () => {
           hidden: true,
         }),
       );
-      expect(mockToast.success).toHaveBeenCalledWith('File downloaded with metadata');
+      expect(mockToast.success).toHaveBeenCalledWith(
+        'Downloaded TAC, IWXXM, and metadata',
+      );
       createUrlSpy.mockRestore();
       clickSpy.mockRestore();
     });
