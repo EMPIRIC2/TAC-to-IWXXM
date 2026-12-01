@@ -292,6 +292,7 @@ const mockToast = vi.hoisted(() => ({
   promise: vi.fn(),
   info: vi.fn(),
   warning: vi.fn(),
+  message: vi.fn(),
 }));
 const mockPersistSession = vi.hoisted(() => vi.fn().mockResolvedValue(null));
 const mockScheduleAutoSave = vi.hoisted(() => vi.fn());

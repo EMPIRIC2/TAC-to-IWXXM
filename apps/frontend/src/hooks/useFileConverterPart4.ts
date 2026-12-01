@@ -174,6 +174,11 @@ export function useFileConverterPart4(ctx: any) {
           }
           setTacLockedAfterConvert(true);
         }
+        if (result.remarksOutcome) {
+          D.toast.message(result.remarksOutcome, {
+            id: 'remarks-outcome',
+          });
+        }
         // A mode that produced no files already explained itself. Do not mark
         // the current draft failed or announce a zero-file success.
         if (result.files.length > 0 || !result.hasErrors) {

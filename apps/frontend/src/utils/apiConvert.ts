@@ -11,6 +11,7 @@ import type {
   ConvertBulletinResponse,
 } from '@/models/openapi';
 import { ConvertApiError, apiErrorMessage, withTimeout } from './apiErrors';
+import { enrichConvertFailureMessage } from './convertOperatorFeedback';
 
 /**
  * Convert METAR/SPECI text to IWXXM XML
@@ -216,10 +217,20 @@ export async function convertMetarToIwxxm(params: {
         : Array.isArray(error.issues)
           ? (error.issues as ConversionIssue[])
           : [];
-      throw new ConvertApiError(apiErrorMessage(error, `HTTP ${response.status}`), {
+      const detailCode =
+        typeof detail?.code === 'string'
+          ? detail.code
+          : typeof (error as { code?: unknown }).code === 'string'
+            ? (error as { code: string }).code
+            : undefined;
+      const rawMessage = apiErrorMessage(error, `HTTP ${response.status}`);
+      throw new ConvertApiError(enrichConvertFailureMessage(rawMessage, detailCode), {
         status: response.status,
-        errors,
+        errors: errors.map((item: string) =>
+          enrichConvertFailureMessage(item, detailCode),
+        ),
         issues,
+        code: detailCode,
       });
     }
 

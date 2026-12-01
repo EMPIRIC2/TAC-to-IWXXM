@@ -270,6 +270,7 @@ export function useFileConverterPart3b(ctx: any) {
         const remarksOutcome = D.resolveRemarksOutcomeFeedback({
           issues: issueBag,
           includeNationalRemarks,
+          propagateResiduals,
         });
         return {
           files: newConvertedFiles,
@@ -378,7 +379,9 @@ export function useFileConverterPart3b(ctx: any) {
         if (hasLog) {
           updateConversionLog({ errors: responseErrors, issues: responseIssues });
         }
-        const failureMessage = responseErrors[0] ?? 'No files were converted';
+        const failureMessage = D.enrichConvertFailureMessage(
+          responseErrors[0] ?? 'No files were converted',
+        );
         D.toast.error(failureMessage);
         setConversionStatus({ type: 'error', message: failureMessage });
         return null;
@@ -434,11 +437,12 @@ export function useFileConverterPart3b(ctx: any) {
         hasLog ? { errors: responseErrors, issues: responseIssues } : null,
       );
       setConversionStatus({ type: 'idle' });
-      // Info notes stay in the log. They do not fail a conversion that produced files.
       const remarksOutcome = D.resolveRemarksOutcomeFeedback({
         issues: responseIssues,
         includeNationalRemarks,
+        propagateResiduals,
       });
+      // Info notes stay in the log. They do not fail a conversion that produced files.
       return {
         files: newConvertedFiles,
         hasErrors: responseErrors.length > 0 || softFail,
@@ -458,26 +462,31 @@ export function useFileConverterPart3b(ctx: any) {
         });
       }
 
-      const errorMessage =
+      const code =
+        error instanceof Error && typeof (error as { code?: unknown }).code === 'string'
+          ? (error as { code: string }).code
+          : undefined;
+      const errorMessage = D.enrichConvertFailureMessage(
         error instanceof Error
           ? error.message
-          : 'Conversion failed. Please check the input and try again.';
+          : 'Conversion failed. Please check the input and try again.',
+        code,
+      );
       const isTimeout =
         errorMessage.includes('timeout') || errorMessage.includes('unreachable');
       const isAuthError =
         errorMessage.includes('401') ||
         errorMessage.includes('unauthorized') ||
         errorMessage.includes('Unauthorized');
-
       if (isTimeout) {
-        const timeoutMsg =
+        const msg =
           'Conversion timeout - Backend may be unreachable. Please check if the API server is running.';
-        setConversionStatus({ type: 'timeout', message: timeoutMsg });
-        D.toast.error(timeoutMsg);
+        setConversionStatus({ type: 'timeout', message: msg });
+        D.toast.error(msg);
       } else if (isAuthError) {
-        const authMsg = 'Authentication failed. Please ensure you are logged in.';
-        setConversionStatus({ type: 'error', message: authMsg });
-        D.toast.error(authMsg);
+        const msg = 'Authentication failed. Please ensure you are logged in.';
+        setConversionStatus({ type: 'error', message: msg });
+        D.toast.error(msg);
       } else {
         setConversionStatus({ type: 'error', message: errorMessage });
         D.toast.error(errorMessage);
@@ -486,7 +495,5 @@ export function useFileConverterPart3b(ctx: any) {
     }
   };
 
-  return {
-    performConversion,
-  };
+  return { performConversion };
 }

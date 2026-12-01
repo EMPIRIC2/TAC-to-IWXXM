@@ -36,12 +36,12 @@ function ResultLine({ line }: { line: ResultCardLine }) {
 }
 
 /**
- * Tailwind classes for the result status label by assessment status.
+ * Text color for the result status label (red on failure).
  *
- * @param status - Result card status token
- * @returns Class string for the status label
+ * @param status - Card status id
+ * @returns Tailwind class string
  * @example
- * const _ = true;
+ * statusLabelClass('needs-attention');
  */
 function statusLabelClass(status: ResultCardAssessment['status']): string {
   if (status === 'needs-attention') {
