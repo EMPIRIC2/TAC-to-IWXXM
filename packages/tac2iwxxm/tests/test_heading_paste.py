@@ -126,6 +126,12 @@ def test_malformed_heading_names_the_heading() -> None:
     assert mismatch.value.code == "empty_bulletin"
     assert mismatch.value.message == EMPTY_HEADING
 
+    # Valid AHL TT for another product → split fails non-empty → INVALID_AHL.
+    with pytest.raises(HeadingPasteError) as product_tt:
+        reports_for_convert(f"FCXX31 TNCM 081200\n{_METAR}", "METAR")
+    assert product_tt.value.code == "INVALID_AHL"
+    assert product_tt.value.message == MALFORMED_HEADING
+
     sa_speci = reports_for_convert(f"SAGY31 SYCJ 081200\n{_SPECI}", "SPECI")
     assert sa_speci is not None
     assert sa_speci.reports[0][0].startswith("SPECI")

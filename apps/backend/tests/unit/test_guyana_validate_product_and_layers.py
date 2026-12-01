@@ -11,6 +11,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 from iwxxm_validate import ValidationReport
+from iwxxm_validate.models.report import StageResult
 from src import api as api_module
 from src.schemas.validation import ValidationLayer
 from src.utilities.security import verify_supabase_token
@@ -138,3 +139,87 @@ def test_validate_layers_run_includes_package_xsd_and_schematron(
     layers_run = body.get("layers_run") or []
     assert "XML_SCHEMA" in layers_run
     assert "SCHEMATRON" in layers_run
+
+
+def test_validate_layers_run_omits_unrequested_package_layers(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """API-02 mutation: unrequested XSD/SCH must not appear in layers_run."""
+    monkeypatch.setattr(api_module, "iwxxm_validate_fn", _fake_sdk_ok)
+
+    class _FakeResult:
+        is_valid = True
+        version = "2025-2"
+        layers_run: ClassVar[list[Any]] = [ValidationLayer.XML_WELLFORMED]
+        layers_passed: ClassVar[list[Any]] = [ValidationLayer.XML_WELLFORMED]
+        layers_failed: ClassVar[list[Any]] = []
+        all_issues: ClassVar[list[Any]] = []
+        issues_by_layer: ClassVar[dict[Any, list[Any]]] = {}
+        stopped_at_layer = None
+
+    orch = MagicMock()
+    orch.validate_complete.return_value = _FakeResult()
+    monkeypatch.setattr(api_module, "get_validation_orchestrator", lambda: orch)
+
+    response = client.post(
+        "/api/v1/validate",
+        data={
+            "xml_content": "<iwxxm:METAR/>",
+            "iwxxm_version": "2025-2",
+            "layers": ["XML_WELLFORMED"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    layers_run = response.json().get("layers_run") or []
+    assert "XML_SCHEMA" not in layers_run
+    assert "SCHEMATRON" not in layers_run
+
+
+def test_validate_layers_failed_includes_package_xsd_stage(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """API-02 failure: package xsd stage ok=False lands in layers_failed."""
+
+    def fake_sdk_xsd_fail(*_args: object, **_kwargs: object) -> ValidationReport:
+        return ValidationReport(
+            ok=False,
+            iwxxm_version="2025-2",
+            profile="ICAO_2025",
+            issues=[],
+            stages=[
+                StageResult(stage="xsd", label="XSD", ok=False, issues=[]),
+                StageResult(stage="schematron", label="Schematron", ok=True, issues=[]),
+            ],
+        )
+
+    monkeypatch.setattr(api_module, "iwxxm_validate_fn", fake_sdk_xsd_fail)
+
+    class _FakeResult:
+        is_valid = True
+        version = "2025-2"
+        layers_run: ClassVar[list[Any]] = [ValidationLayer.XML_WELLFORMED]
+        layers_passed: ClassVar[list[Any]] = [ValidationLayer.XML_WELLFORMED]
+        layers_failed: ClassVar[list[Any]] = []
+        all_issues: ClassVar[list[Any]] = []
+        issues_by_layer: ClassVar[dict[Any, list[Any]]] = {}
+        stopped_at_layer = None
+
+    orch = MagicMock()
+    orch.validate_complete.return_value = _FakeResult()
+    monkeypatch.setattr(api_module, "get_validation_orchestrator", lambda: orch)
+
+    response = client.post(
+        "/api/v1/validate",
+        data={
+            "xml_content": "<iwxxm:METAR/>",
+            "iwxxm_version": "2025-2",
+            "layers": ["XML_WELLFORMED", "XML_SCHEMA", "SCHEMATRON"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert "XML_SCHEMA" in (body.get("layers_failed") or [])
+    assert "SCHEMATRON" in (body.get("layers_passed") or [])
+    assert body.get("is_valid") is False
