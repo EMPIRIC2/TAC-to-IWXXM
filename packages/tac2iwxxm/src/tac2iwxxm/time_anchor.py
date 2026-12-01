@@ -138,6 +138,19 @@ def pop_bulletin_anchor(token: Token[str | None]) -> None:
 
 
 def _raw_anchor(ir: Mapping[str, Any]) -> str | None:
+    """
+    Return a validated ``YYYY-MM`` / ``YYYY-MM-DD`` anchor from IR or context.
+
+    Parameters
+    ----------
+    ir : Mapping[str, Any]
+        Parsed report that may carry ``time_anchor``.
+
+    Returns
+    -------
+    str | None
+        Anchor string, or ``None`` when missing or malformed.
+    """
     raw = ir.get("time_anchor")
     if not isinstance(raw, str):
         raw = _bulletin_anchor.get()

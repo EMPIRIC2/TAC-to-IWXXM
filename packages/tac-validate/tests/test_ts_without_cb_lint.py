@@ -67,3 +67,26 @@ def test_vcts_does_not_require_station_cb() -> None:
         product="METAR",
     )
     assert not any(i.code == "TS_WITHOUT_CB" for i in report.issues)
+
+
+def test_ts_with_vv_or_auto_solidus_cloud_skips_cb_warning() -> None:
+    """VV*** and AUTO FEW/// stand in for CB accompaniment (WMO-No. 782)."""
+    from tac_validate.product_rules_pkg.wmo782.weather import (
+        _segment_has_cb_accompaniment,
+        _taf_forecast_segments,
+    )
+
+    vv = lint(
+        "METAR MWCR 072000Z 13008KT 9999 TS VV003 32/25 Q1013=",
+        product="METAR",
+    )
+    assert not any(i.code == "TS_WITHOUT_CB" for i in vv.issues)
+    auto = lint(
+        "METAR MWCR 072000Z AUTO 13008KT 9999 TS FEW/// 32/25 Q1013=",
+        product="METAR",
+    )
+    assert not any(i.code == "TS_WITHOUT_CB" for i in auto.issues)
+    assert _segment_has_cb_accompaniment(["VV003"], is_auto=False) is True
+    assert _segment_has_cb_accompaniment(["FEW///"], is_auto=True) is True
+    assert _segment_has_cb_accompaniment(["FEW010"], is_auto=False) is False
+    assert _taf_forecast_segments([]) == []

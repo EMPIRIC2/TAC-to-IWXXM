@@ -42,7 +42,19 @@ _REMARKS_MARKERS = frozenset({"RMK", "RMKS"})
 
 
 def is_remarks_marker(token: str) -> bool:
-    """Return whether token opens a METAR/SPECI remarks section (RMK or RMKS)."""
+    """
+    Return whether token opens a METAR/SPECI remarks section (RMK or RMKS).
+
+    Parameters
+    ----------
+    token : str
+        One TAC token.
+
+    Returns
+    -------
+    bool
+        True when the token is ``RMK`` or ``RMKS`` (any case).
+    """
     return token.strip().upper() in _REMARKS_MARKERS
 
 

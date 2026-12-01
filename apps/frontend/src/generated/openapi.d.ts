@@ -1581,7 +1581,7 @@ export interface components {
         Body_convert_api_v1_convert_post: {
             /**
              * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
              * @default
              */
             bulletin_date: string;
@@ -1799,7 +1799,7 @@ export interface components {
         Body_convert_bulletin_api_v1_convert_bulletin_post: {
             /**
              * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
              * @default
              */
             bulletin_date: string;
@@ -1880,7 +1880,7 @@ export interface components {
         Body_convert_zip_api_v1_convert_zip_post: {
             /**
              * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
              * @default
              */
             bulletin_date: string;

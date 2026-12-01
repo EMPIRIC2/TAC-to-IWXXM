@@ -53,7 +53,19 @@ def _wx_tokens(obs: list[str]) -> list[str]:
 
 
 def _station_ts_token(tok: str) -> bool:
-    """True when ``tok`` is at-station thunderstorm weather (not VC* / RE*)."""
+    """
+    True when ``tok`` is at-station thunderstorm weather (not VC* / RE*).
+
+    Parameters
+    ----------
+    tok : str
+        One weather token.
+
+    Returns
+    -------
+    bool
+        True for ``TS`` / ``+TSRA``-style tokens that are not vicinity or recent.
+    """
     if tok.startswith(("VC", "RE")):
         return False
     body = tok[1:] if tok[:1] in "+-" else tok
@@ -61,7 +73,21 @@ def _station_ts_token(tok: str) -> bool:
 
 
 def _segment_has_cb_accompaniment(tokens: list[str], *, is_auto: bool) -> bool:
-    """Return True when the segment already satisfies the TS→CB cloud rule."""
+    """
+    Return True when the segment already satisfies the TS→CB cloud rule.
+
+    Parameters
+    ----------
+    tokens : list[str]
+        One forecast/observation segment.
+    is_auto : bool
+        Whether the report is AUTO (unobserved /// cloud types count as CB).
+
+    Returns
+    -------
+    bool
+        True when VV*, *CB, or AUTO FEW///-style layers are present.
+    """
     for tok in tokens:
         if _VV_TOKEN.fullmatch(tok):
             return True
@@ -75,7 +101,19 @@ def _segment_has_cb_accompaniment(tokens: list[str], *, is_auto: bool) -> bool:
 
 
 def _taf_forecast_segments(tokens: list[str]) -> list[list[str]]:
-    """Split TAF tokens into base + change-group bodies for TS/CB pairing."""
+    """
+    Split TAF tokens into base + change-group bodies for TS/CB pairing.
+
+    Parameters
+    ----------
+    tokens : list[str]
+        Full TAF body tokens.
+
+    Returns
+    -------
+    list[list[str]]
+        Segments starting at the base forecast and each change opener.
+    """
     segments: list[list[str]] = []
     current: list[str] = []
     for tok in tokens:

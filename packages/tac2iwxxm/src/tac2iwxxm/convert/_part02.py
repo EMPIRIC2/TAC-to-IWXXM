@@ -135,7 +135,21 @@ def _quarantine_xml(
 
 
 def _remark_span(tac: str, message: str) -> tuple[int | None, int | None]:
-    """Return start/end for a remark diagnostic message when a known needle matches."""
+    """
+    Return start/end for a remark diagnostic message when a known needle matches.
+
+    Parameters
+    ----------
+    tac : str
+        Source TAC text.
+    message : str
+        Diagnostic message that may name a remarks token.
+
+    Returns
+    -------
+    tuple[int | None, int | None]
+        Inclusive span into ``tac``, or ``(None, None)`` when no needle matches.
+    """
     for needle, pattern in _REMARK_SPAN_PATTERNS:
         if needle in message:
             match = pattern.search(tac)

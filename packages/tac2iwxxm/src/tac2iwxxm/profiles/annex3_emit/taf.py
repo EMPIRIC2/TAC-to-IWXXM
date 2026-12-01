@@ -14,7 +14,19 @@ from tac2iwxxm.visibility_measure import prevailing_from_statute_miles
 
 
 def _taf_legacy_prefix(ir: dict[str, Any]) -> str:
-    """Example-pin year-month when no bulletin anchor is set."""
+    """
+    Example-pin year-month when no bulletin anchor is set.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed TAF intermediate representation.
+
+    Returns
+    -------
+    str
+        ``YYYY-MM`` pin (``2012-08`` for YUDO examples, else ``2023-06``).
+    """
     if ir.get("station") == "YUDO":
         return "2012-08"
     return "2023-06"

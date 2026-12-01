@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from tac_validate.detectors import (
     DetectorError,
+    _parse_preprocess,
     load_detector_catalog,
     load_detector_pack,
     run_detector_pack,
@@ -67,6 +68,8 @@ def test_detector_error_matrix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         _parse_emit({"code": "INVALID_VISIBILITY", "message_template": "x", "span": "nope"}, required=True)
     with pytest.raises(DetectorError, match="preprocess must be"):
         load_detector_pack(_write(tmp_path, "p.yaml", _min_pack(preprocess="bad")))
+    with pytest.raises(DetectorError, match="before_any must be a list"):
+        _parse_preprocess({"before_any": "RMK"})
 
     cases = [
         ("rules: [notmap]\n", "rule must be a mapping"),

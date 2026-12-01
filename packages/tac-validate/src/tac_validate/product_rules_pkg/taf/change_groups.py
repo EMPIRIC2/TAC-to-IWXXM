@@ -165,7 +165,19 @@ _CHANGE_OPENERS = frozenset({"TEMPO", "EMPO", "BECMG", "INTER"})
 
 
 def _is_change_opener(token: str) -> bool:
-    """Return whether ``token`` opens a TAF change group."""
+    """
+    Return whether ``token`` opens a TAF change group.
+
+    Parameters
+    ----------
+    token : str
+        One TAC token.
+
+    Returns
+    -------
+    bool
+        True for TEMPO/EMPO/BECMG/INTER, FM*, or PROB*.
+    """
     return token in _CHANGE_OPENERS or _TAF_FM.fullmatch(token) is not None or _TAF_PROB.fullmatch(token) is not None
 
 
@@ -175,6 +187,16 @@ def _has_change_time(token: str) -> bool:
 
     App 5 / Table A5-1 allows ``ddhh/ddhh`` and the ``AT`` / ``TL`` qualifiers
     after BECMG (and related change indicators).
+
+    Parameters
+    ----------
+    token : str
+        One TAC token after a change opener.
+
+    Returns
+    -------
+    bool
+        True when the token is ``ddhh/ddhh``, ``AT*``, or ``TL*``.
     """
     return (
         _PERIOD.fullmatch(token) is not None
@@ -192,7 +214,24 @@ def _check_missing_change_periods(
     body_start: int,
     body_end: int,
 ) -> None:
-    """Emit MISSING_CHANGE_PERIOD for TEMPO/BECMG/INTER without period/AT/TL."""
+    """
+    Emit MISSING_CHANGE_PERIOD for TEMPO/BECMG/INTER without period/AT/TL.
+
+    Parameters
+    ----------
+    issues : list[Issue]
+        Mutable issue list.
+    tokens : list[str]
+        Body tokens.
+    product : str
+        Product label for messages.
+    core : str
+        Core TAC text for spans.
+    body_start : int
+        Body start offset.
+    body_end : int
+        Body end offset.
+    """
     i = 0
     while i < len(tokens):
         tok = tokens[i]
@@ -215,10 +254,23 @@ def _check_missing_change_periods(
         i += 1
 
 
-def _empty_change_body_start(
-    tokens: list[str], i: int
-) -> tuple[int, str] | None:
-    """Return ``(body_index, marker)`` when token ``i`` opens a timed change group."""
+def _empty_change_body_start(tokens: list[str], i: int) -> tuple[int, str] | None:
+    """
+    Return ``(body_index, marker)`` when token ``i`` opens a timed change group.
+
+    Parameters
+    ----------
+    tokens : list[str]
+        Body tokens.
+    i : int
+        Index of a candidate change opener.
+
+    Returns
+    -------
+    tuple[int, str] | None
+        Body start index and marker token, or ``None`` when this index is not a
+        timed empty-group candidate.
+    """
     tok = tokens[i]
     if tok in _CHANGE_OPENERS:
         if i > 0 and _TAF_PROB.fullmatch(tokens[i - 1]) is not None:
@@ -246,7 +298,24 @@ def _check_empty_change_groups(
     body_start: int,
     body_end: int,
 ) -> None:
-    """Emit EMPTY_CHANGE_GROUP when a change opener has a period but no conditions."""
+    """
+    Emit EMPTY_CHANGE_GROUP when a change opener has a period but no conditions.
+
+    Parameters
+    ----------
+    issues : list[Issue]
+        Mutable issue list.
+    tokens : list[str]
+        Body tokens.
+    product : str
+        Product label for messages.
+    core : str
+        Core TAC text for spans.
+    body_start : int
+        Body start offset.
+    body_end : int
+        Body end offset.
+    """
     i = 0
     while i < len(tokens):
         started = _empty_change_body_start(tokens, i)
