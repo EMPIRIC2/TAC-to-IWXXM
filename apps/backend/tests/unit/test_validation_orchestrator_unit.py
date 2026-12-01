@@ -758,6 +758,47 @@ class TestValidationOrchestratorBranches:
         assert issue in result.all_issues
 
 
+def test_validate_complete_skips_tac_layers_when_tac_empty(monkeypatch):
+    """XML-only validate must not run AIRPORT_ICAO / TAC_SYNTAX (CMO T002)."""
+    orchestrator = ValidationOrchestrator()
+    called: list[str] = []
+
+    def _icao(_tac: str):
+        called.append("icao")
+        return make_result(ValidationLayer.AIRPORT_ICAO)
+
+    def _syntax(_tac: str):
+        called.append("syntax")
+        return make_result(ValidationLayer.TAC_SYNTAX)
+
+    monkeypatch.setattr(orchestrator.validation_service, "validate_airport_icao", _icao)
+    monkeypatch.setattr(orchestrator.validation_service, "validate_tac_syntax", _syntax)
+    monkeypatch.setattr(
+        orchestrator,
+        "validate_wellformed",
+        lambda _xml: make_result(ValidationLayer.XML_WELLFORMED),
+    )
+
+    result = orchestrator.validate_complete(
+        tac_text="",
+        xml_content=SAMPLE_XML,
+        version="2025-2",
+        layers=[
+            ValidationLayer.AIRPORT_ICAO,
+            ValidationLayer.TAC_SYNTAX,
+            ValidationLayer.XML_WELLFORMED,
+        ],
+        stop_on_error=False,
+    )
+
+    assert called == []
+    assert ValidationLayer.AIRPORT_ICAO not in result.layers_run
+    assert ValidationLayer.TAC_SYNTAX not in result.layers_run
+    assert ValidationLayer.AIRPORT_ICAO not in result.layers_failed
+    assert ValidationLayer.XML_WELLFORMED in result.layers_passed
+    assert result.is_valid is True
+
+
 def test_get_validation_orchestrator_singleton():
     """Module-level getter should return a singleton instance."""
     first = get_validation_orchestrator()

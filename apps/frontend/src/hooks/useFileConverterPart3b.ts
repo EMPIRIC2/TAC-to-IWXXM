@@ -48,6 +48,7 @@ export function useFileConverterPart3b(ctx: any) {
     files: D.ConvertedFile[];
     hasErrors: boolean;
     softFail: boolean;
+    remarksOutcome?: string | null;
   } | null> => {
     const queueFiles = opts?.pendingSubset ?? pendingFiles;
     const includeManual = opts?.includeManual !== false;
@@ -266,10 +267,15 @@ export function useFileConverterPart3b(ctx: any) {
         } else {
           D.toast.success(`Bulletin: ${newConvertedFiles.length} report(s) converted`);
         }
+        const remarksOutcome = D.resolveRemarksOutcomeFeedback({
+          issues: issueBag,
+          includeNationalRemarks,
+        });
         return {
           files: newConvertedFiles,
           hasErrors: failed > 0,
           softFail: false,
+          remarksOutcome,
         };
       }
 
@@ -429,10 +435,15 @@ export function useFileConverterPart3b(ctx: any) {
       );
       setConversionStatus({ type: 'idle' });
       // Info notes stay in the log. They do not fail a conversion that produced files.
+      const remarksOutcome = D.resolveRemarksOutcomeFeedback({
+        issues: responseIssues,
+        includeNationalRemarks,
+      });
       return {
         files: newConvertedFiles,
         hasErrors: responseErrors.length > 0 || softFail,
         softFail,
+        remarksOutcome,
       };
     } catch (error) {
       console.error('[FileConverter] Conversion error:', error);

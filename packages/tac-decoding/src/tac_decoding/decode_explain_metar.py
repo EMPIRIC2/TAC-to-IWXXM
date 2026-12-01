@@ -141,7 +141,7 @@ def _explain_metar_speci(token: str, *, product: str, seen: dict[str, int]) -> s
         return "Becoming, a gradual change during the following period"
     if upper == "NSW":
         return "No significant weather"
-    if upper == "RMK":
+    if upper in {"RMK", "RMKS"}:
         seen["rmk"] = 1
         return "Remarks section"
     if upper in {"AO1", "A01"}:

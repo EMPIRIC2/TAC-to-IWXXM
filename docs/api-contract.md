@@ -872,6 +872,22 @@ POST /api/v1/validate
 **Request**: Existing body/content-type **plus** optional `profile` (`annex3` default |
 `iwxxm_us`). When US, validation uses combined WMO + iwxxm-us catalogs.
 
+**Soft preview / live preview vs full Validate** [Corpus: product §F2/F10/F13]:
+
+| Mode                                         | What it means                                                    | Claims full IWXXM Valid?           |
+| -------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
+| Soft preview (`preview=true`)                | Best-effort convert + spans; `validate_output=false`             | **No**                             |
+| Live IWXXM preview                           | Workbench live convert sketch; forces basic / no output validate | **No**                             |
+| Hard Convert with Strict / `validate_output` | Convert path may run output checks                               | Only when output validation passes |
+| `POST /validate`                             | Full IWXXM layers (package XSD/SCH + orchestrator)               | **Yes** when `is_valid`            |
+
+XML-only `/validate` (empty `manual_text`) **skips** TAC layers `AIRPORT_ICAO` and
+`TAC_SYNTAX` so known aerodromes (for example TTPP) do not false-fail when only XML is
+sent. When TAC is present, TAC layers follow the same product gates as convert
+(METAR/SPECI: ICAO + syntax; TAF: ICAO only). `is_valid` is true only when orchestrator
+layers pass **and** `package_ok` is true.
+
+
 **Response**: Pass/fail + messages. each issue may include optional integer `start` / `end`
 when the validator can map to TAC or XML offsets. otherwise omit.
 

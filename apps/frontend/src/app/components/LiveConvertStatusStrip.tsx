@@ -58,8 +58,8 @@ export function LiveConvertStatusStrip({
   return (
     <div data-testid="convert-status-strip" className="mb-3">
       <p className="mb-2 text-sm text-gray-700 dark:text-gray-200">
-        Enter the report in the text area below. Each note says whether that check has
-        run.
+        Enter the report below. Preview is guidance only. XML schema and Schematron run
+        when you Validate — they do not run on soft preview alone.
       </p>
       <ol aria-label="Convert progress" className="flex flex-wrap gap-2 text-xs">
         {items.map((item) => (

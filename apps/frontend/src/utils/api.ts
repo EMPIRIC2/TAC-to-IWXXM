@@ -196,6 +196,9 @@ export async function validateIwxxm(params: {
   if (params.xmlContent?.trim()) {
     formData.append('xml_content', params.xmlContent.trim());
   }
+  if (params.product?.trim()) {
+    formData.append('product', params.product.trim());
+  }
   formData.append('semantic_profile', wireSemanticProfile(params.profile));
   formData.append('iwxxm_version', params.iwxxmVersion || DEFAULT_IWXXM_VERSION);
   formData.append('stop_on_error', params.stopOnError === false ? 'false' : 'true');
