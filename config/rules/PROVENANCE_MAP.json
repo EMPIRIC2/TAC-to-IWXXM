@@ -1950,6 +1950,26 @@
       "note": "National RMK omitted when remarks disabled"
     },
     {
+      "code": "REMARKS_RETAINED",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "National RMK/RMKS kept for US/CA emit when include_national_remarks"
+    },
+    {
+      "code": "REMARKS_MARKER_RESIDUAL",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)"
+    },
+    {
       "code": "REMARK_US_EXTENSION",
       "status": "ok",
       "source_id": "fmh-1",

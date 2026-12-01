@@ -906,6 +906,20 @@
       "note": "National RMK omitted when remarks disabled",
       "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK omitted when remarks disabled"
     },
+    "REMARKS_MARKER_RESIDUAL": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)"
+    },
+    "REMARKS_RETAINED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "National RMK/RMKS kept for US/CA emit when include_national_remarks",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK/RMKS kept for US/CA emit when include_national_remarks"
+    },
     "REMARK_US_EXTENSION": {
       "source_id": "fmh-1",
       "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
