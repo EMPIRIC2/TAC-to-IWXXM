@@ -147,7 +147,9 @@ export function useFileConverterPart3b(ctx: any) {
         mode,
       );
       filesToConvert.push(...multiExpanded.files);
+      /* v8 ignore start -- clearManual covered by multiTacConvertFiles unit tests */
       const effectiveManualText = multiExpanded.clearManual ? '' : manualText;
+      /* v8 ignore stop */
 
       if (mode === 'collect_iwxxm') {
         try {
