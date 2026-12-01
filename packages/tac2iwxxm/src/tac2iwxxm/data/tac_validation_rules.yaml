@@ -408,6 +408,17 @@ rules:
   - convective
   - sigmet
   - us_nws
+- id: TAC.EMPTY_CHANGE_GROUP
+  code: EMPTY_CHANGE_GROUP
+  label: Empty Change Group
+  severity: error
+  message_template: This {product} change group (TEMPO, BECMG, FM, or INTER) states no forecast conditions.
+    Add wind, visibility, weather, and/or cloud after the period.
+  product: taf
+  tags:
+  - change
+  - taf
+  - conditions
 - id: TAC.EMPTY_TAC
   code: EMPTY_TAC
   label: Empty Tac
@@ -673,6 +684,17 @@ rules:
   - taf
   - sigmet
   - airmet
+- id: TAC.MISSING_CHANGE_PERIOD
+  code: MISSING_CHANGE_PERIOD
+  label: Missing Change Period
+  severity: error
+  message_template: This {product} change indicator is missing the time period (ddhh/ddhh). Add the period
+    after TEMPO, BECMG, or INTER.
+  product: taf
+  tags:
+  - change
+  - taf
+  - period
 - id: TAC.MISSING_DECODE_MATCH
   code: MISSING_DECODE_MATCH
   label: Missing Decode Match

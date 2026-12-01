@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AMD_PRESENT": {
@@ -248,6 +248,13 @@
       "note": "NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG",
       "source_attribution": "fmh-1 - https://aviationweather.gov/data/products/sigmet/ - NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
     },
+    "EMPTY_CHANGE_GROUP": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 / Table A5-1; change groups must state forecast conditions after the period",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; change groups must state forecast conditions after the period"
+    },
     "EMPTY_TAC": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -457,6 +464,13 @@
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
+    },
+    "MISSING_CHANGE_PERIOD": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 / Table A5-1; TEMPO/BECMG/INTER require ddhh/ddhh after the change indicator",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; TEMPO/BECMG/INTER require ddhh/ddhh after the change indicator"
     },
     "MISSING_DECODE_MATCH": {
       "source_id": null,

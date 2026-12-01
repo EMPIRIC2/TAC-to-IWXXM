@@ -419,4 +419,18 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         product="taf",
         tags=("change", "taf", "at"),
     ),
+    _row(
+        "MISSING_CHANGE_PERIOD",
+        "error",
+        "This {product} change indicator is missing the time period (ddhh/ddhh). Add the period after TEMPO, BECMG, or INTER.",
+        product="taf",
+        tags=("change", "taf", "period"),
+    ),
+    _row(
+        "EMPTY_CHANGE_GROUP",
+        "error",
+        "This {product} change group (TEMPO, BECMG, FM, or INTER) states no forecast conditions. Add wind, visibility, weather, and/or cloud after the period.",
+        product="taf",
+        tags=("change", "taf", "conditions"),
+    ),
 )

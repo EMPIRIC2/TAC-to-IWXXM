@@ -280,6 +280,47 @@ def _taf_valid_end_stamp(ir: dict[str, Any]) -> str:
     )
 
 
+def _taf_valid_begin_stamp(ir: dict[str, Any]) -> str:
+    """
+    Internal helper ``_taf_valid_begin_stamp``.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Argument ``ir``.
+
+    Returns
+    -------
+    str
+        Return value.
+    """
+    legacy = "2012-08" if ir.get("station") == "YUDO" else "2023-06"
+    return iso_stamp(
+        ir,
+        int(ir["valid_from_day"]),
+        int(ir["valid_from_hour"]),
+        0,
+        legacy=legacy,
+    )
+
+
+def _forecast_body_empty(body: str) -> bool:
+    """
+    Return whether a change-group forecast body has no condition tokens.
+
+    Parameters
+    ----------
+    body : str
+        Forecast body after the change indicator / period.
+
+    Returns
+    -------
+    bool
+        True when the body is blank after strip.
+    """
+    return not (body or "").strip()
+
+
 def _parse_change_groups(ir: dict[str, Any], body: str) -> list[dict[str, Any]]:
     """
     Internal helper ``_parse_change_groups``.
@@ -302,12 +343,19 @@ def _parse_change_groups(ir: dict[str, Any], body: str) -> list[dict[str, Any]]:
         chunk = raw.strip()
         becmg = _BECMG.match(chunk)
         if becmg is not None:
+            begin = becmg.group("from")
+            end = becmg.group("to")
+            forecast_body = (becmg.group("body") or "").strip()
             change = {
                 "change_indicator": "BECOMING",
-                "phenomenon_begin": _taf_day_hour_stamp(ir, becmg.group("from")),
-                "phenomenon_end": _taf_day_hour_stamp(ir, becmg.group("to")),
+                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
+                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
             }
-            change.update(_parse_forecast_body(becmg.group("body")))
+            if begin is None or end is None:
+                change["period_missing"] = True
+            if _forecast_body_empty(forecast_body):
+                change["conditions_missing"] = True
+            change.update(_parse_forecast_body(forecast_body))
             changes.append(change)
             continue
         probable = probability_tempo_parts(chunk)
@@ -315,9 +363,13 @@ def _parse_change_groups(ir: dict[str, Any], body: str) -> list[dict[str, Any]]:
             indicator, kind, begin, end, forecast_body = probable
             change = {
                 "change_indicator": indicator,
-                "phenomenon_begin": _taf_day_hour_stamp(ir, begin),
-                "phenomenon_end": _taf_day_hour_stamp(ir, end),
+                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
+                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
             }
+            if begin is None or end is None:
+                change["period_missing"] = True
+            if _forecast_body_empty(forecast_body):
+                change["conditions_missing"] = True
             if kind == "EMPO":
                 change["tac_change_indicator"] = "EMPO"
             change.update(_parse_forecast_body(forecast_body))
@@ -327,32 +379,47 @@ def _parse_change_groups(ir: dict[str, Any], body: str) -> list[dict[str, Any]]:
             continue
         tempo = _TEMPO.match(chunk)
         if tempo is not None:
+            begin = tempo.group("from")
+            end = tempo.group("to")
+            forecast_body = (tempo.group("body") or "").strip()
             change: dict[str, Any] = {
                 "change_indicator": "TEMPORARY_FLUCTUATIONS",
-                "phenomenon_begin": _taf_day_hour_stamp(ir, tempo.group("from")),
-                "phenomenon_end": _taf_day_hour_stamp(ir, tempo.group("to")),
+                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
+                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
             }
+            if begin is None or end is None:
+                change["period_missing"] = True
+            if _forecast_body_empty(forecast_body):
+                change["conditions_missing"] = True
             if chunk.upper().startswith("EMPO"):
                 change["tac_change_indicator"] = "EMPO"
-            change.update(_parse_forecast_body(tempo.group("body")))
+            change.update(_parse_forecast_body(forecast_body))
             changes.append(change)
             continue
         inter = _INTER.match(chunk)
         if inter is not None:
             # BoM INTER (<30 min). IWXXM has no INTER enum — emit TEMPORARY_FLUCTUATIONS
             # and retain TAC token for remarks/diagnostics (D-EV087-inter-emit).
+            begin = inter.group("from")
+            end = inter.group("to")
+            forecast_body = (inter.group("body") or "").strip()
             change = {
                 "change_indicator": "TEMPORARY_FLUCTUATIONS",
                 "tac_change_indicator": "INTER",
-                "phenomenon_begin": _taf_day_hour_stamp(ir, inter.group("from")),
-                "phenomenon_end": _taf_day_hour_stamp(ir, inter.group("to")),
+                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
+                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
             }
-            change.update(_parse_forecast_body(inter.group("body")))
+            if begin is None or end is None:
+                change["period_missing"] = True
+            if _forecast_body_empty(forecast_body):
+                change["conditions_missing"] = True
+            change.update(_parse_forecast_body(forecast_body))
             changes.append(change)
             continue
         fm = _FM.match(chunk)
         if fm is not None:
             stamp = fm.group("stamp")
+            forecast_body = (fm.group("body") or "").strip()
             legacy = "2012-08" if ir.get("station") == "YUDO" else "2023-06"
             change = {
                 "change_indicator": "FROM",
@@ -365,6 +432,8 @@ def _parse_change_groups(ir: dict[str, Any], body: str) -> list[dict[str, Any]]:
                 ),
                 "phenomenon_end": _taf_valid_end_stamp(ir),
             }
-            change.update(_parse_forecast_body(fm.group("body")))
+            if _forecast_body_empty(forecast_body):
+                change["conditions_missing"] = True
+            change.update(_parse_forecast_body(forecast_body))
             changes.append(change)
     return changes
