@@ -171,6 +171,7 @@ async def validate_comprehensive(
                     iwxxm_version=iwxxm_version,
                     validate=False,
                     profile=profile or "annex3",
+                    product=validate_product,
                 )
             except ConversionError as e:
                 raise HTTPException(status_code=400, detail=f"Failed to convert TAC to XML: {e!s}") from e
@@ -260,14 +261,39 @@ async def validate_comprehensive(
         # Full IWXXM validity requires both orchestrator layers and package XSD/SCH.
         combined_valid = bool(result.is_valid) and bool(pkg_report.ok)
 
+        # F11 skips orchestrator XSD/SCH after package SDK runs them; still report
+        # those requested layers in layers_* so UI does not show "not run".
+        layers_run = [layer.name for layer in result.layers_run]
+        layers_passed = [layer.name for layer in result.layers_passed]
+        layers_failed = [layer.name for layer in result.layers_failed]
+        selected_names = {layer.name for layer in selected_layers}
+        pkg_to_layer = {"xsd": "XML_SCHEMA", "schematron": "SCHEMATRON"}
+        for pkg_name, layer_name in pkg_to_layer.items():
+            if pkg_name not in pkg_levels or layer_name not in selected_names:
+                continue
+            if layer_name not in layers_run:
+                layers_run.append(layer_name)
+            stage_ok = True
+            stages_obj = getattr(pkg_report, "stages", None)
+            if isinstance(stages_obj, list):
+                for stage in stages_obj:
+                    if str(getattr(stage, "stage", "")).lower() == pkg_name:
+                        stage_ok = bool(getattr(stage, "ok", pkg_report.ok))
+                        break
+            else:
+                stage_ok = bool(pkg_report.ok)
+            target = layers_passed if stage_ok else layers_failed
+            if layer_name not in target:
+                target.append(layer_name)
+
         # Format response (HTTP shape unchanged; package metadata additive)
         payload: dict[str, Any] = {
             "is_valid": combined_valid,
             "version": result.version,
             "profile": profile or "annex3",
-            "layers_run": [layer.name for layer in result.layers_run],
-            "layers_passed": [layer.name for layer in result.layers_passed],
-            "layers_failed": [layer.name for layer in result.layers_failed],
+            "layers_run": layers_run,
+            "layers_passed": layers_passed,
+            "layers_failed": layers_failed,
             "total_issues": len(result.all_issues),
             "issues": [
                 {

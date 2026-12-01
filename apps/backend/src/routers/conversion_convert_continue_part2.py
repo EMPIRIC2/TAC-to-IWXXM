@@ -24,6 +24,7 @@ from src.utilities.ca_exchange_wire import (
     ca_eccc_output_spec_for_request,
 )
 from src.utilities.strict_raise import (
+    present_raised_severities,
     promote_convert_failure_severity,
 )
 
@@ -330,6 +331,8 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
             promoted_issues.append(issue)
         else:
             promoted_issues.append(issue.model_copy(update={"severity": ConversionIssueSeverity(promoted)}))
+    observed_raised = present_raised_severities(list(raised_severities), promoted_issues)
+    request_metadata["raised_severities"] = list(observed_raised)
     _record_convert_station_health(
         acc,
         product=product,
@@ -347,6 +350,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
             ok=envelope_ok,
             failed_spans=acc.preview_failed_spans if preview else [],
             group_trace=group_trace,
-            raised_severities=list(raised_severities),
+            raised_severities=list(observed_raised),
         )
     )
