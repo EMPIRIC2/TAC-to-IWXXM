@@ -110,11 +110,20 @@ describe('conversionLogEnrichment', () => {
     ).not.toMatch(new RegExp(`EV-048|${syntheticAdr}`));
   });
 
-  it('returns null for sparse uncatalogued codes without a fallback', () => {
+  it('returns remarks fallback for REMARKS_EXCLUDED without catalog', () => {
     expect(
       resolveConversionLogHint({
         code: 'REMARKS_EXCLUDED',
         message: 'METAR remarks excluded from IWXXM',
+      }),
+    ).toMatch(/National remarks after RMK\/RMKS were left out/i);
+  });
+
+  it('returns null for sparse uncatalogued codes without a fallback', () => {
+    expect(
+      resolveConversionLogHint({
+        code: 'UNCATALOGUED_SPARSE_CODE_XYZ',
+        message: 'No catalog entry for this synthetic code',
       }),
     ).toBeNull();
   });
