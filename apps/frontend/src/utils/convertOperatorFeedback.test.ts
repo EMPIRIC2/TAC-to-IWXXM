@@ -42,6 +42,17 @@ describe('convertOperatorFeedback', () => {
     expect(enrichConvertFailureMessage(once, 'INVALID_AHL')).toBe(once);
   });
 
+  it('treats missing issue lists and blank codes as no remarks outcome', () => {
+    expect(resolveRemarksOutcomeFeedback({})).toBeNull();
+    expect(resolveRemarksOutcomeFeedback({ issues: null })).toBeNull();
+    expect(
+      resolveRemarksOutcomeFeedback({
+        includeNationalRemarks: true,
+        issues: [{ code: null }, { code: '  ' }, {}],
+      }),
+    ).toBeNull();
+  });
+
   it('prefers toggle-off remarks outcome over REMARKS_EXCLUDED', () => {
     expect(
       resolveRemarksOutcomeFeedback({

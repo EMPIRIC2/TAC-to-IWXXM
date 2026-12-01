@@ -6713,6 +6713,16 @@ describe('FileConverter Component', () => {
         layers_passed: ['XML_WELLFORMED'],
         layers_failed: ['XML_SCHEMA'],
         package_ok: false,
+        issues: [
+          {
+            code: 'SCH_ONLY',
+            level: 'WARNING',
+            hint: 'Check schema version',
+            location: '/iwxxm:METAR',
+          },
+          { message: 'Element METAR unexpected' },
+          {},
+        ],
         package_issues: [{ message: 'Element METAR unexpected', code: 'XSD' }],
       });
 
@@ -6739,6 +6749,38 @@ describe('FileConverter Component', () => {
       );
       expect(screen.getByTestId('validate-iwxxm-issues')).toHaveTextContent(
         /Element METAR unexpected/i,
+      );
+      expect(screen.getByLabelText(/conversion error log/i)).toHaveTextContent(
+        /Validation issue|SCH_ONLY|Check schema version/i,
+      );
+    });
+
+    it('mirrors empty invalid validate reports into a generic log error', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockValidateIwxxm.mockResolvedValueOnce({
+        is_valid: false,
+        version: '2025-2',
+        layers_passed: [],
+        layers_failed: [],
+        package_ok: false,
+        issues: null,
+        package_issues: null,
+      });
+
+      render(<FileConverter {...defaultProps} />);
+      await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: '<empty-fail/>' },
+      });
+      await user.click(screen.getByRole('button', { name: /validate iwxxm xml/i }));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          'IWXXM validation failed. Fix the listed errors before you publish.',
+        );
+      });
+      expect(screen.getByLabelText(/conversion error log/i)).toHaveTextContent(
+        /IWXXM validation reported failures/i,
       );
     });
 
