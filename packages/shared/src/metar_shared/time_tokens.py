@@ -22,7 +22,19 @@ _TAF_HEADER_SKIP = frozenset({"TAF", "AMD", "COR"})
 
 
 class IncompleteTimeHit(NamedTuple):
-    """One incomplete or malformed ``ddhhmmZ``-shaped token."""
+    """One incomplete or malformed ``ddhhmmZ``-shaped token.
+
+    Attributes
+    ----------
+    token:
+        The raw TAC group that failed the complete clock shape.
+    kind:
+        Failure kind (``truncated``, ``missing_z``, ``overlong``, or ``invalid``).
+    start:
+        Absolute start offset of ``token`` in the original TAC string.
+    end:
+        Absolute end offset of ``token`` in the original TAC string.
+    """
 
     token: str
     kind: TimeTokenKind
@@ -69,6 +81,18 @@ def incomplete_issue_time_message(token: str, *, kind: TimeTokenKind) -> str:
 
     Does not suggest a repaired digit string as authoritative output — only the
     required ``ddhhmmZ`` shape.
+
+    Parameters
+    ----------
+    token:
+        The incomplete or malformed issue-time group.
+    kind:
+        Classification from :func:`classify_issue_time_token`.
+
+    Returns
+    -------
+    str
+        Operator-facing message that never embeds an invented corrected clock.
     """
     if kind == "missing_z":
         return (
@@ -143,6 +167,17 @@ def find_taf_issue_time_hit(
 
 
 def is_incomplete_issue_time_message(message: str) -> bool:
-    """True when ``message`` is an incomplete-issue-time operator string."""
+    """True when ``message`` is an incomplete-issue-time operator string.
+
+    Parameters
+    ----------
+    message:
+        Candidate diagnostic or convert message text.
+
+    Returns
+    -------
+    bool
+        ``True`` when the text names an incomplete issue time.
+    """
     lower = message.lower()
     return "incomplete" in lower and "issue time" in lower
