@@ -72,6 +72,7 @@ _DEFAULT_TAGS: dict[str, tuple[tuple[str, ...], tuple[str, ...], str | None]] = 
     "TCU": (_CORE_OBS, ("INTL",), "WMO No. 306"),
     "STNR": (_SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
     "WKN": (_SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
+    "DECR": (_SIGMET_FAMILY, ("INTL",), "WMO No. 306 / operational intensity"),
     "INTSF": (_SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
     "NC": (_SIGMET_FAMILY, ("INTL",), "WMO No. 306"),
     "MOV": (_SIGMET_FAMILY + _ADVISORY_VA[:1] + _ADVISORY_TC[:1], ("INTL",), "WMO No. 306"),

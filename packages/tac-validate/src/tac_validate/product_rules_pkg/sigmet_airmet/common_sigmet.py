@@ -69,12 +69,20 @@ def _check_sigmet_g1(*, start: int, end: int, upper: str) -> list[Issue]:
 
     if _SIGMET_CNL.search(core):
         # Cancel reports omit phenomenon/analysis (Guidance AIRMET/SIGMET CNL).
-        hit = _count_families(core, _SIGMET_FAMILIES)
+        # Remarks after RMK (e.g. ``RMK: TC LORENZO MOV TO KZWY FIR``) are not
+        # analysis body — ICAO / EUR Doc 014 allow free-text remarks on CNL.
+        analysis_core = core
+        remark = re.search(r"(?<![A-Z0-9])RMK(?![A-Z0-9])", core)
+        if remark is not None:
+            analysis_core = core[: remark.start()].rstrip()
+        hit = _count_families(analysis_core, _SIGMET_FAMILIES)
         if hit:
             _emit_token_info(
                 issues,
                 code="INVALID_SIGMET_CNL",
-                message="SIGMET CNL must omit phenomenon/analysis body - research G1",
+                message=(
+                    "SIGMET CNL must omit phenomenon/analysis body (RMK remarks are allowed) - research G1 / ICAO"
+                ),
                 core=core,
                 body_start=start,
                 body_end=end,
@@ -84,7 +92,7 @@ def _check_sigmet_g1(*, start: int, end: int, upper: str) -> list[Issue]:
             _emit_token_info(
                 issues,
                 code="SIGMET_CNL",
-                message="SIGMET CNL cancel report - research G1",
+                message="SIGMET CNL cancel report (RMK allowed) - research G1 / ICAO",
                 core=core,
                 body_start=start,
                 body_end=end,

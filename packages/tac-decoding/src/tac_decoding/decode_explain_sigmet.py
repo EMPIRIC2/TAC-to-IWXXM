@@ -88,8 +88,16 @@ def _explain_sigmet_airmet(token: str, *, product: str, seen: dict[str, int]) ->
         return f"Sequence number ({label})"
     if re.fullmatch(r"\d{6}", upper) and not seen.get("valid_period"):
         return f"Issue time day {int(upper[:2])} {upper[2:4]}:{upper[4:]} UTC"
-    if upper.isdigit() and seen.get("cnl"):
-        return f"Cancelled sequence number ({int(upper)})"
+    if seen.get("cnl") and not seen.get("cnl_seq") and (m := _SIG_SEQ.match(upper)):
+        # Lettered or numeric cancelled sequence (``CNL SIGMET A3 …`` / ``CNL SIGMET 2 …``).
+        seen["cnl_seq"] = 1
+        if m.group("letter_first"):
+            label = f"{m.group('letter_first')}{int(m.group('num_a'))}"
+        elif m.group("letter_last"):
+            label = f"{int(m.group('num_b'))}{m.group('letter_last')}"
+        else:
+            label = str(int(m.group("num_b")))
+        return f"Cancelled sequence number ({label})"
     if m := _SIG_VALID.match(upper):
         seen["valid_period"] = 1
         return _fmt_valid_period(

@@ -90,6 +90,7 @@ _OFFICIAL_TOKENS: dict[str, str] = {
     # Movement / intensity change
     "STNR": "stationary",
     "WKN": "weakening",
+    "DECR": "decreasing / weakening",
     "INTSF": "intensifying",
     "NC": "no change",
     "MOV": "moving",
