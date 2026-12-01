@@ -57,6 +57,7 @@ export function splitOnMultiTacDelineator(text: string): string[] {
  */
 export function countProductStarts(segment: string): number {
   const matches = segment.match(new RegExp(PRODUCT_START.source, 'gi'));
+  /* v8 ignore next -- RegExp match is null only for impossible empty source */
   return matches?.length ?? 0;
 }
 

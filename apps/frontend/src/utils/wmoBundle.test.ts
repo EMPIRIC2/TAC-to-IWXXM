@@ -44,6 +44,28 @@ describe('wmoBundle', () => {
   it('F: incomplete AHL falls back to xml name', () => {
     expect(wmoIwxxmFileName({ tt: 'SA' }, 'manual_input.xml')).toBe('manual_input.xml');
     expect(wmoIwxxmFileName({ tt: 'SA' }, 'manual_input')).toBe('manual_input.xml');
+    expect(wmoIwxxmFileName({}, '')).toBe('download.xml');
+  });
+
+  it('S: ready AHL without stamp pads yygggg; missing tt uses fallback', () => {
+    expect(
+      wmoIwxxmFileName(
+        {
+          tt: 'SA',
+          aa: 'US',
+          ii: '31',
+          cccc: 'TTPP',
+          yygggg: '081200',
+        },
+        'fallback.xml',
+      ),
+    ).toBe('A_LAUS31TTPP081200_C_TTPP_08120000000000.xml');
+    expect(
+      wmoIwxxmFileName(
+        { aa: 'US', ii: '31', cccc: 'TTPP', yygggg: '081200' },
+        'no-tt.xml',
+      ),
+    ).toBe('no-tt.xml');
   });
 
   it('V+: TAC T1T2 maps to IWXXM T1T2', () => {

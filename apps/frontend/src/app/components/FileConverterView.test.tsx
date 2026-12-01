@@ -137,4 +137,12 @@ describe('FileConverterView', () => {
     const next = applyUpdater(props.setConversionParams, props.conversionParams) as any;
     expect(next.profile).toBe('ICAO_2025');
   });
+
+  it('dismisses convert step prompts', () => {
+    localStorage.removeItem('tac-iwxxm.convert.step-prompts.dismissed');
+    render(<FileConverterView {...(buildProps({ inputMode: 'tac' }) as any)} />);
+    expect(screen.getByTestId('convert-step-prompts')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('convert-step-prompts-dismiss'));
+    expect(screen.queryByTestId('convert-step-prompts')).not.toBeInTheDocument();
+  });
 });

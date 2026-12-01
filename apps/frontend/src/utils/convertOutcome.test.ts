@@ -99,4 +99,41 @@ describe('convertOutcome', () => {
     });
     expect(log.timestamp).toMatch(/T/);
   });
+
+  it('F: needs-attention with notes only uses note as toast and log', () => {
+    const out = outcomeFromAssessment(
+      card({
+        status: 'needs-attention',
+        statusLabel: '',
+        notes: [{ message: 'Ambiguous bulletin', code: 'NOTE' }],
+      }),
+      { action: 'Validate' },
+    );
+    expect(out.toastMessage).toBe('Ambiguous bulletin');
+    expect(out.logErrors).toEqual(['Ambiguous bulletin']);
+    expect(out.statusLabel).toBe(RESULT_STATUS_ATTENTION);
+  });
+
+  it('F: needs-attention with empty errors/notes uses action fallback', () => {
+    const out = outcomeFromAssessment(
+      card({ status: 'needs-attention', statusLabel: RESULT_STATUS_ATTENTION }),
+      { action: 'Convert' },
+    );
+    expect(out.toastMessage).toBe('Convert needs attention');
+    expect(out.logErrors).toEqual(['Convert needs attention']);
+  });
+
+  it('V+: blank action falls back to Convert; notes without label', () => {
+    const out = outcomeFromAssessment(
+      card({
+        status: 'valid-with-notes',
+        statusLabel: '',
+        notes: [{ message: 'VCSH', code: 'VCSH' }],
+      }),
+      { action: '   ' },
+    );
+    expect(out.tone).toBe('notes');
+    expect(out.statusLabel).toBe(RESULT_STATUS_NOTES);
+    expect(out.toastMessage).toBe('Convert passed with notes');
+  });
 });

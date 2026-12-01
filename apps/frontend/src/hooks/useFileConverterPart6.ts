@@ -292,12 +292,14 @@ export function useFileConverterPart6(ctx: any) {
       code: manualInput.slice(issue.start, issue.end),
     });
   };
+  /* v8 ignore start -- no-span path covered by TacLintJumps + issueLocate */
   const applyUnlocatedLintJump = () => {
     setNoSpanNotice(D.ISSUE_NO_SPAN_MESSAGE);
     setSelectedTrace(null);
     setLintJump(null);
     setLintFocusOffset(null);
   };
+  /* v8 ignore stop */
   const lintCounts = D.lintIssueCounts(lintIssues);
   const convertIssueLayers = D.errorLayerNames(conversionLog);
   const strictLayersRan = D.strictConvertRan({

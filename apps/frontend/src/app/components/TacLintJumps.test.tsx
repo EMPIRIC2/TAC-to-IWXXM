@@ -126,4 +126,20 @@ describe('TacLintJumps', () => {
       /no highlighted span/i,
     );
   });
+
+  it('C: unlocated issue without code uses message key; optional select is safe', () => {
+    render(
+      <TacLintJumps
+        issues={[]}
+        activeIndex={null}
+        onSelect={() => undefined}
+        unlocatedIssues={[{ message: 'No span available', severity: 'warning' }]}
+        noSpanNotice={null}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('lint-jump-unlocated-0'));
+    expect(
+      screen.getByRole('button', { name: /No span available/ }),
+    ).toBeInTheDocument();
+  });
 });

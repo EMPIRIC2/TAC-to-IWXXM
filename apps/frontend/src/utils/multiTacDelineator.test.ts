@@ -72,4 +72,13 @@ describe('multiTacDelineator', () => {
     const text = `${METAR_A}\n${MULTI_TAC_DELINEATOR}\n${METAR_A}\n${METAR_B}`;
     expect(validateMultiTacInput(text, true)).toBe(MULTI_TAC_MISSING_DELINEATOR);
   });
+
+  it('S: blank text yields no bulletins for both modes', () => {
+    expect(multiTacBulletins('   \n', true)).toEqual([]);
+    expect(multiTacBulletins('   ', false)).toEqual([]);
+  });
+
+  it('S: segment without product starts validates as single empty-product buffer', () => {
+    expect(validateMultiTacInput('NOSIG=', true)).toBeNull();
+  });
 });

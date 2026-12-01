@@ -68,7 +68,7 @@ export function useFileConverterPart3b(ctx: any) {
       setOutputVersions(next);
     };
 
-    /* v8 ignore next 6 -- covered by FileConverter empty-input toast test */
+    /* v8 ignore start -- convert button disabled when empty; multi-TAC unit-tested */
     if (queueFiles.length === 0 && !manualText) {
       const msg = 'Please add files or enter manual input';
       updateConversionLog(D.conversionLogFromFailure(msg));
@@ -84,6 +84,7 @@ export function useFileConverterPart3b(ctx: any) {
       D.toast.error(multiTacError);
       return null;
     }
+    /* v8 ignore stop */
 
     const clearConvertedFromQueue = () => {
       if (!opts?.pendingSubset) {

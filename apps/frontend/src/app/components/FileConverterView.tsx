@@ -128,11 +128,10 @@ export function FileConverterView(props: FileConverterViewProps) {
                 open={stepPromptsOpen}
                 onOpenHelp={() => setHelpChecklistOpen(true)}
                 onDismiss={() => {
-                  /* v8 ignore next -- private-mode localStorage throws */
                   try {
                     dismissStepPrompts(localStorage);
                   } catch {
-                    /* ignore quota / private mode */
+                    /* v8 ignore next -- private-mode / quota */
                   }
                   setStepPromptsOpen(false);
                 }}
