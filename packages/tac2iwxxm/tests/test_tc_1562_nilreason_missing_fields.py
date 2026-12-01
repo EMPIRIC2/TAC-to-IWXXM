@@ -198,3 +198,13 @@ def test_slash_visibility_only_in_tempo_keeps_not_observable_without_missing() -
     ir = parse_metar_speci(tac, product="METAR")
     assert ir.get("visibility_not_observable") is True
     assert ir.get("visibility_missing") is not True
+    result = convert(tac, product="METAR", bulletin_date="2026-11-23")
+    assert result.ok is True
+    assert result.xml is not None
+    assert 'nilReason="http://codes.wmo.int/common/nil/notObservable"' in result.xml
+    assert f'<iwxxm:visibility xsi:nil="true" nilReason="{_NIL_MISSING}"/>' not in result.xml
+    soft = convert(tac, product="METAR", preview=True, bulletin_date="2026-11-23")
+    assert soft.ok is True
+    assert soft.xml is not None
+    assert 'nilReason="http://codes.wmo.int/common/nil/notObservable"' in soft.xml
+    assert not any(i.code == "MISSING_VISIBILITY" for i in soft.issues)

@@ -111,3 +111,26 @@ def test_api_soft_preview_t065_fails(smoke_client: TestClient) -> None:
     assert payload.get("ok") is False
     codes = {issue.get("code") for issue in payload.get("issues") or []}
     assert "MISSING_VISIBILITY" in codes
+
+
+def test_api_convert_tempo_slash_vis_not_observable(smoke_client: TestClient) -> None:
+    """Success (#1562): TEMPO-only //// keeps notObservable in convert XML."""
+    tac = "METAR KJFK 231751Z AUTO 18012KT FEW040 15/07 A3005 TEMPO ////="
+    response = _post(
+        smoke_client,
+        "/api/v1/convert",
+        {
+            "manual_text": tac,
+            "product": "METAR",
+            "iwxxm_version": "2025-2",
+            "bulletin_date": "2026-11-23",
+            "lint": "false",
+            "validate_output": "false",
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload.get("successful") == 1
+    xml = (payload.get("results") or [{}])[0].get("content") or ""
+    assert '<iwxxm:visibility xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/notObservable"/>' in xml
+    assert '<iwxxm:visibility xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/missing"/>' not in xml

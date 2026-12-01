@@ -148,3 +148,20 @@ def test_t065_hard_convert_still_emits_nil_observation() -> None:
     obs = _obs_block(hard.xml)
     assert 'nilReason="http://codes.wmo.int/common/nil/missing"' in obs
     assert _trend_blocks(hard.xml)
+
+
+_TEMPO_SLASH_VIS = "METAR KJFK 231751Z AUTO 18012KT FEW040 15/07 A3005 TEMPO ////="
+
+
+def test_tempo_only_slash_vis_keeps_not_observable() -> None:
+    """Success (#1562): TEMPO-only //// → notObservable; not MISSING_VISIBILITY soft-fail."""
+    ir = parse_metar_speci(_TEMPO_SLASH_VIS, product="METAR")
+    assert ir.get("visibility_not_observable") is True
+    assert ir.get("visibility_missing") is not True
+    result = convert(_TEMPO_SLASH_VIS, product="METAR", bulletin_date="2026-11-23")
+    assert result.ok is True
+    assert result.xml is not None
+    assert 'nilReason="http://codes.wmo.int/common/nil/notObservable"' in result.xml
+    soft = convert(_TEMPO_SLASH_VIS, product="METAR", preview=True, bulletin_date="2026-11-23")
+    assert soft.ok is True
+    assert not any(i.code == "MISSING_VISIBILITY" for i in soft.issues)
