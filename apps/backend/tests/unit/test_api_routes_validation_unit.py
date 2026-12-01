@@ -198,7 +198,8 @@ async def test_validate_comprehensive_json_body_maps_level_to_layers(monkeypatch
         # schema: package owns XSD; orchestrator keeps well-formed only (F11.4)
         ("schema", [ValidationLayer.XML_WELLFORMED]),
         ("icao_opmet", [ValidationLayer.WMO_CODELISTS, ValidationLayer.GML_REFERENCES]),
-        ("unexpected", [ValidationLayer.AIRPORT_ICAO, ValidationLayer.TAC_SYNTAX]),
+        # XML-only JSON body has empty manual_text → TAC layers skipped (CMO T002).
+        ("unexpected", []),
     ],
 )
 async def test_validate_comprehensive_json_level_mapping_variants(monkeypatch, level, expected):
@@ -428,6 +429,11 @@ async def test_validate_comprehensive_comprehensive_level_and_import_fallback(mo
 
     monkeypatch.setattr(builtins, "__import__", _import)
     monkeypatch.setattr(api_module, "get_validation_orchestrator", lambda: _Orchestrator())
+    monkeypatch.setattr(
+        api_module,
+        "iwxxm_validate_fn",
+        lambda *_a, **_k: SimpleNamespace(ok=True, issues=[]),
+    )
 
     response = await api_module.validate_comprehensive(
         request_body=api_module.ValidateRequest(
@@ -441,4 +447,7 @@ async def test_validate_comprehensive_comprehensive_level_and_import_fallback(mo
     payload = _json_payload(response)
     assert payload["is_valid"] is True
     assert captured["layers"]
-    assert ValidationLayer.AIRPORT_ICAO in captured["layers"]
+    # XML-only comprehensive validate must not run TAC airport/syntax layers.
+    assert ValidationLayer.AIRPORT_ICAO not in captured["layers"]
+    assert ValidationLayer.TAC_SYNTAX not in captured["layers"]
+    assert ValidationLayer.XML_WELLFORMED in captured["layers"]
