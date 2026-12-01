@@ -24,6 +24,8 @@ export function FileConverterConsolePanel(props: FileConverterViewProps) {
     onOpenCatalog,
     previewIncomplete,
     previewXml,
+    setSelectedTrace,
+    setLintFocusOffset,
   } = props;
   return (
     <div className="space-y-3" data-testid="convert-console-panel">
@@ -56,6 +58,19 @@ export function FileConverterConsolePanel(props: FileConverterViewProps) {
           minLogLevel={conversionParams.logLevel as ConvertLogLevel}
           catalogByCode={lintCatalogByCode}
           onOpenCatalog={onOpenCatalog}
+          onLocateSpan={
+            typeof setSelectedTrace === 'function'
+              ? (span) => {
+                  setSelectedTrace({
+                    start: span.start,
+                    end: span.end,
+                    code: '',
+                  });
+                  /* v8 ignore next -- optional focus offset setter */
+                  setLintFocusOffset?.(span.start);
+                }
+              : undefined
+          }
         />
       ) : null}
     </div>

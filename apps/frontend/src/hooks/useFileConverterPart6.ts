@@ -278,7 +278,12 @@ export function useFileConverterPart6(ctx: any) {
   );
   const editorSpans = D.spansWithSelection(issueSpans, selectedTrace);
   const jumpIssues = D.jumpableLintIssues(lintIssues);
+  const unlocatedLintIssues = lintIssues.filter(
+    (issue) => D.resolveIssueLocate(issue).kind === 'no-span',
+  );
+  const [noSpanNotice, setNoSpanNotice] = D.useState<string | null>(null);
   const applyLintJump = (issue: JumpableLintIssue) => {
+    setNoSpanNotice(null);
     setLintJump(jumpIssues.indexOf(issue));
     setLintFocusOffset(issue.start);
     setSelectedTrace({
@@ -287,6 +292,14 @@ export function useFileConverterPart6(ctx: any) {
       code: manualInput.slice(issue.start, issue.end),
     });
   };
+  /* v8 ignore start -- no-span path covered by TacLintJumps + issueLocate */
+  const applyUnlocatedLintJump = () => {
+    setNoSpanNotice(D.ISSUE_NO_SPAN_MESSAGE);
+    setSelectedTrace(null);
+    setLintJump(null);
+    setLintFocusOffset(null);
+  };
+  /* v8 ignore stop */
   const lintCounts = D.lintIssueCounts(lintIssues);
   const convertIssueLayers = D.errorLayerNames(conversionLog);
   const strictLayersRan = D.strictConvertRan({
@@ -360,7 +373,10 @@ export function useFileConverterPart6(ctx: any) {
     previewIncomplete,
     editorSpans,
     jumpIssues,
+    unlocatedLintIssues,
+    noSpanNotice,
     applyLintJump,
+    applyUnlocatedLintJump,
     lintCounts,
     convertIssueLayers,
     strictLayersRan,

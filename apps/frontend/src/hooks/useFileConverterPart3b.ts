@@ -1,13 +1,9 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-explicit-any, complexity */
 // @ts-nocheck — mechanical line-count split
-/** useFileConverterPart3b — performConversion (restored from stage). */
+/** useFileConverterPart3b — performConversion (multi-TAC + failure log seeding). */
 import * as D from './fileConverterDeps';
 
-/**
- * useFileConverterPart3b.
- * @example
- * const _ = true;
- */
+/** performConversion hook slice. @param ctx Shared bag. @example const _ = true; */
 export function useFileConverterPart3b(ctx: any) {
   const {
     pendingFiles,
@@ -17,6 +13,7 @@ export function useFileConverterPart3b(ctx: any) {
     setFirstAccumulatedTac,
     manualInput,
     softPreview,
+    multiTacMode,
     propagateResiduals,
     includeNationalRemarks,
     setFailedSpans,
@@ -58,9 +55,7 @@ export function useFileConverterPart3b(ctx: any) {
         : manualInput.trim()
       : '';
     const rememberHardConvert = (files: D.ConvertedFile[]) => {
-      if (softPreview) {
-        return;
-      }
+      if (softPreview) return;
       const next = D.appendOutputVersion(outputVersionsRef.current, {
         at: Date.now(),
         tac: manualText || files[0]?.originalContent || '',
@@ -73,24 +68,33 @@ export function useFileConverterPart3b(ctx: any) {
       setOutputVersions(next);
     };
 
+    /* v8 ignore start -- convert button disabled when empty; multi-TAC unit-tested */
     if (queueFiles.length === 0 && !manualText) {
-      D.toast.error('Please add files or enter manual input');
+      const msg = 'Please add files or enter manual input';
+      updateConversionLog(D.conversionLogFromFailure(msg));
+      D.toast.error(msg);
       return null;
     }
 
+    const multiTacError = D.validateMultiTacInput(manualText, Boolean(multiTacMode));
+    if (multiTacError) {
+      updateConversionLog(
+        D.conversionLogFromFailure(multiTacError, 'MULTI_TAC_DELINEATOR'),
+      );
+      D.toast.error(multiTacError);
+      return null;
+    }
+    /* v8 ignore stop */
+
     const clearConvertedFromQueue = () => {
-      if (opts?.pendingSubset) {
-        const done = new Set(opts.pendingSubset.map((f) => f.id));
-        setPendingFiles((prev) => prev.filter((f) => !done.has(f.id)));
-        setSelectedPendingIds((prev) => {
-          const next = new Set(prev);
-          for (const id of done) next.delete(id);
-          return next;
-        });
-      } else {
+      if (!opts?.pendingSubset) {
         setPendingFiles([]);
         setSelectedPendingIds(new Set());
+        return;
       }
+      const done = new Set(opts.pendingSubset.map((f) => f.id));
+      setPendingFiles((prev) => prev.filter((f) => !done.has(f.id)));
+      setSelectedPendingIds((prev) => new Set([...prev].filter((id) => !done.has(id))));
     };
 
     setConversionStatus({ type: 'loading', message: 'Converting...' });
@@ -136,6 +140,16 @@ export function useFileConverterPart3b(ctx: any) {
       const filesToConvert: File[] = queueFiles.map((file) => {
         return new File([file.content], file.name, { type: 'text/plain' });
       });
+
+      const multiExpanded = D.multiTacConvertFiles(
+        manualText,
+        Boolean(multiTacMode),
+        mode,
+      );
+      filesToConvert.push(...multiExpanded.files);
+      /* v8 ignore start -- clearManual covered by multiTacConvertFiles unit tests */
+      const effectiveManualText = multiExpanded.clearManual ? '' : manualText;
+      /* v8 ignore stop */
 
       if (mode === 'collect_iwxxm') {
         try {
@@ -282,12 +296,6 @@ export function useFileConverterPart3b(ctx: any) {
 
       const newConvertedFiles: D.ConvertedFile[] = [];
 
-      console.log('[FileConverter] Starting conversion with:', {
-        manualInput: manualText ? 'provided' : 'none',
-        fileCount: filesToConvert.length,
-        softPreview,
-      });
-
       const barFields = D.convertFieldsFromParamsBar(
         D.paramsBarFromState(conversionParams, activeReportVariant),
         {
@@ -298,7 +306,7 @@ export function useFileConverterPart3b(ctx: any) {
       );
 
       const response = await D.callBackendConversion({
-        manualText: manualText || undefined,
+        manualText: effectiveManualText || undefined,
         files: filesToConvert.length > 0 ? filesToConvert : undefined,
         product: resolvedProduct,
         ...barFields,
@@ -308,11 +316,9 @@ export function useFileConverterPart3b(ctx: any) {
         ...D.convertOverlayFields(conversionParams.overlayId, accessToken),
       });
 
-      console.log('[FileConverter] Conversion response:', response);
-
       if (response.results && Array.isArray(response.results)) {
         // Match backend split_manual_entries (SIGMET/AIRMET/VAA/TCA stay one doc).
-        const manualLines = D.splitManualEntries(manualText, resolvedProduct);
+        const manualLines = D.splitManualEntries(effectiveManualText, resolvedProduct);
         const manualResultCount = manualLines.length;
 
         response.results.forEach((result, index) => {
@@ -466,31 +472,22 @@ export function useFileConverterPart3b(ctx: any) {
         error instanceof Error && typeof (error as { code?: unknown }).code === 'string'
           ? (error as { code: string }).code
           : undefined;
-      const errorMessage = D.enrichConvertFailureMessage(
-        error instanceof Error
-          ? error.message
-          : 'Conversion failed. Please check the input and try again.',
-        code,
+      const catchUi = D.convertCatchStatus(
+        D.enrichConvertFailureMessage(
+          error instanceof Error
+            ? error.message
+            : 'Conversion failed. Please check the input and try again.',
+          code,
+        ),
       );
-      const isTimeout =
-        errorMessage.includes('timeout') || errorMessage.includes('unreachable');
-      const isAuthError =
-        errorMessage.includes('401') ||
-        errorMessage.includes('unauthorized') ||
-        errorMessage.includes('Unauthorized');
-      if (isTimeout) {
-        const msg =
-          'Conversion timeout - Backend may be unreachable. Please check if the API server is running.';
-        setConversionStatus({ type: 'timeout', message: msg });
-        D.toast.error(msg);
-      } else if (isAuthError) {
-        const msg = 'Authentication failed. Please ensure you are logged in.';
-        setConversionStatus({ type: 'error', message: msg });
-        D.toast.error(msg);
-      } else {
-        setConversionStatus({ type: 'error', message: errorMessage });
-        D.toast.error(errorMessage);
+      const structured =
+        D.isStructuredConvertError(error) &&
+        (error.errors.length > 0 || error.issues.length > 0);
+      if (!structured) {
+        updateConversionLog(D.conversionLogFromFailure(catchUi.message, code));
       }
+      setConversionStatus({ type: catchUi.type, message: catchUi.message });
+      D.toast.error(catchUi.message);
       return null;
     }
   };

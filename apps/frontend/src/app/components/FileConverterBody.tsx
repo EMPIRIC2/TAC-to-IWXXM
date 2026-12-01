@@ -17,6 +17,7 @@ export function FileConverterBody(props: FileConverterViewProps) {
     activeProfileExampleProducts,
     applyLintFix,
     applyLintJump,
+    applyUnlocatedLintJump,
     bulletinReports,
     bulletinSource,
     bulletinSummary,
@@ -32,6 +33,8 @@ export function FileConverterBody(props: FileConverterViewProps) {
     inputMode,
     isReadOnly,
     jumpIssues,
+    unlocatedLintIssues,
+    noSpanNotice,
     lintFocusOffset,
     lintJump,
     manualInput,
@@ -230,6 +233,9 @@ export function FileConverterBody(props: FileConverterViewProps) {
                 issues={jumpIssues}
                 activeIndex={lintJump}
                 onSelect={applyLintJump}
+                unlocatedIssues={unlocatedLintIssues}
+                onSelectUnlocated={applyUnlocatedLintJump}
+                noSpanNotice={noSpanNotice}
               />
             </>
           ) : null}

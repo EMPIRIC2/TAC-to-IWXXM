@@ -1,5 +1,6 @@
 /* eslint-disable complexity -- FileConverter split */
 /** Presentational FileConverter view composed from extracted regions. */
+import { useState } from 'react';
 import type { FileConverterViewProps } from './FileConverterViewProps';
 import * as S from './fileConverterViewScope';
 import { FileConverterHeader } from './FileConverterHeader';
@@ -16,10 +17,16 @@ import { FileConverterConsolePanel } from './FileConverterConsolePanel';
 import { FileConverterDownloads } from './FileConverterDownloads';
 import { FileConverterQueue } from './FileConverterQueue';
 import { FileConverterRecentAside } from './FileConverterRecentAside';
+import { ConvertStepPrompts } from './ConvertStepPrompts';
 import {
   conversionStatusHasMessage,
   conversionStatusTitle,
 } from './fileConverterStatusUi';
+import {
+  CONVERT_TUTORIAL_FALLBACK,
+  dismissStepPrompts,
+  shouldShowStepPrompts,
+} from '@/utils/convertTutorial';
 
 export type { FileConverterViewProps } from './FileConverterViewProps';
 
@@ -48,7 +55,20 @@ export function FileConverterView(props: FileConverterViewProps) {
     setHelpChecklistOpen,
     profileDrawerOpen,
     setProfileDrawerOpen,
+    inputMode,
   } = props;
+  const [stepPromptsOpen, setStepPromptsOpen] = useState(() =>
+    /* v8 ignore next -- private-mode localStorage throws */
+    (() => {
+      try {
+        return typeof localStorage !== 'undefined'
+          ? shouldShowStepPrompts(localStorage)
+          : true;
+      } catch {
+        return true;
+      }
+    })(),
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
@@ -102,6 +122,21 @@ export function FileConverterView(props: FileConverterViewProps) {
               </S.StatusBanner>
             ) : null}
             <FileConverterDropZone {...props} />
+            {inputMode !== 'validate_iwxxm' ? (
+              <ConvertStepPrompts
+                tutorial={CONVERT_TUTORIAL_FALLBACK}
+                open={stepPromptsOpen}
+                onOpenHelp={() => setHelpChecklistOpen(true)}
+                onDismiss={() => {
+                  try {
+                    dismissStepPrompts(localStorage);
+                  } catch {
+                    /* v8 ignore next -- private-mode / quota */
+                  }
+                  setStepPromptsOpen(false);
+                }}
+              />
+            ) : null}
             <div data-testid="live-convert-stage" className="flex flex-col gap-1">
               <div
                 className="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900"

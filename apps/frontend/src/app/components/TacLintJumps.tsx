@@ -7,6 +7,17 @@ import { lintJumpButtonClass } from '@/utils/lintSeverityStyle';
 import { lintSeverityLabel, type JumpableLintIssue } from '@/utils/lintIssueJump';
 
 /**
+ * Issue without a TAC character span.
+ * @example
+ * const _ = true;
+ */
+export interface UnlocatedLintIssue {
+  message: string;
+  severity: string;
+  code?: string;
+}
+
+/**
  * Type `TacLintJumpsProps`.
  * @example
  * const _ = true;
@@ -15,6 +26,9 @@ export interface TacLintJumpsProps {
   issues: JumpableLintIssue[];
   activeIndex: number | null;
   onSelect: (issue: JumpableLintIssue) => void;
+  unlocatedIssues?: UnlocatedLintIssue[];
+  onSelectUnlocated?: (issue: UnlocatedLintIssue) => void;
+  noSpanNotice?: string | null;
 }
 
 /**
@@ -61,11 +75,41 @@ function lintJumpItems(
  * @example
  * const _ = true;
  */
-export function TacLintJumps({ issues, activeIndex, onSelect }: TacLintJumpsProps) {
-  if (issues.length === 0) return null;
+export function TacLintJumps({
+  issues,
+  activeIndex,
+  onSelect,
+  unlocatedIssues = [],
+  onSelectUnlocated,
+  noSpanNotice = null,
+}: TacLintJumpsProps) {
+  if (issues.length === 0 && unlocatedIssues.length === 0) return null;
   return (
     <div className="mt-2" role="group" aria-label="notes on TAC input">
-      <ol className="space-y-1">{lintJumpItems(issues, activeIndex, onSelect)}</ol>
+      <ol className="space-y-1">
+        {lintJumpItems(issues, activeIndex, onSelect)}
+        {unlocatedIssues.map((issue, index) => (
+          <li key={`unlocated-${issue.code ?? issue.message}-${index}`}>
+            <button
+              type="button"
+              className={lintJumpButtonClass(issue.severity)}
+              data-testid={`lint-jump-unlocated-${index}`}
+              onClick={() => onSelectUnlocated?.(issue)}
+            >
+              {lintSeverityLabel(issue.severity)}: {scrubInternalDocRefs(issue.message)}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {noSpanNotice ? (
+        <p
+          className="mt-2 text-xs text-gray-700 dark:text-gray-200"
+          data-testid="lint-issue-no-span"
+          role="status"
+        >
+          {noSpanNotice}
+        </p>
+      ) : null}
     </div>
   );
 }

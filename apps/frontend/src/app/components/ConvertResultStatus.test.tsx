@@ -5,17 +5,16 @@ import { ConvertResultStatus } from './ConvertResultStatus';
 import { assessResultCard } from '@/utils/resultCard';
 
 describe('ConvertResultStatus', () => {
-  it('leads with Valid and hides publish and message sections', () => {
+  it('leads with Passed and hides publish and message sections', () => {
     render(
       <ConvertResultStatus
         assessment={assessResultCard({ xml: '<iwxxm>ok</iwxxm>', ok: true })}
       />,
     );
-    expect(screen.getByTestId('result-status-label')).toHaveTextContent('Valid');
+    expect(screen.getByTestId('result-status-label')).toHaveTextContent('Passed');
     expect(screen.queryByTestId('result-do-not-publish')).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Errors' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Notes' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Passed')).not.toBeInTheDocument();
   });
 
   it('separates notes from errors and keeps the code under the message', () => {
@@ -35,7 +34,7 @@ describe('ConvertResultStatus', () => {
       />,
     );
     expect(screen.getByTestId('result-status-label')).toHaveTextContent(
-      'Valid with notes',
+      'Passed with notes',
     );
     expect(screen.queryByTestId('result-do-not-publish')).not.toBeInTheDocument();
     const notes = screen.getByRole('region', { name: 'Notes' });
@@ -84,6 +83,5 @@ describe('ConvertResultStatus', () => {
     expect(errors).toHaveTextContent('Code: XML_SCHEMA');
     expect(notes).toHaveTextContent('A note stays with notes');
     expect(notes).not.toHaveTextContent('Schema check failed');
-    expect(screen.queryByText('Passed')).not.toBeInTheDocument();
   });
 });

@@ -4,6 +4,15 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 
 ## Unreleased
 
+### Added
+- Convert operator UX (TT feedback): explicit **Passed** status aligned across
+  result card, validity strip, toast helpers, and conversion log seeding;
+  version-pinned Convert tutorial (script, shot list, Help player) plus first-run
+  step prompts; live issue locate with honest no-span notice; Multiple TAC
+  reports mode with mandatory `====` delineators; single-download WMO-style
+  TAC+IWXXM(+meta) zip bundle; glossary tokens VCSH/CNL/MOV/SPECI/COR/AUTO
+  (`EV-tt-passfail-tutorial-highlight-multi`).
+
 ### Removed
 - Wire aliases `annex3` → `ICAO_2025` and `iwxxm_us` → `US_FAA_NWS` after the
   2026-10-31 cutover ([#1025](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1025)).

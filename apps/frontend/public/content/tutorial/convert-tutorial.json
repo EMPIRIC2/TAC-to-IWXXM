@@ -1,0 +1,30 @@
+{
+  "uiVersion": "0.0.1",
+  "title": "Convert walkthrough",
+  "videoSrc": "/content/tutorial/convert-v1.mp4",
+  "posterSrc": null,
+  "audioScriptPath": "/content/tutorial/convert-v1-audio-script.md",
+  "shotListPath": "/content/tutorial/convert-v1-shot-list.md",
+  "steps": [
+    {
+      "id": "paste",
+      "title": "Paste or open TAC",
+      "body": "Put one bulletin in the editor, or turn on Multiple TAC reports and separate bulletins with ====."
+    },
+    {
+      "id": "options",
+      "title": "Check conversion options",
+      "body": "Set soft-preview and remarks options, then click Convert in the middle of the action strip."
+    },
+    {
+      "id": "results",
+      "title": "Read the result",
+      "body": "Use the status label, validity strip, and conversion log together. Passed means the run is clean."
+    },
+    {
+      "id": "fix",
+      "title": "Fix highlighted issues",
+      "body": "Select an issue to jump to its TAC span. When there is no span, the detail says so plainly."
+    }
+  ]
+}

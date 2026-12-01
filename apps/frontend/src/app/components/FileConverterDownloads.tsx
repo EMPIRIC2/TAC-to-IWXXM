@@ -92,7 +92,7 @@ export function FileConverterDownloads(props: FileConverterViewProps) {
                           ? `Do not publish — download disabled for ${resolveDownloadXmlName(file)}`
                           : includeConversionMetadata
                             ? `Download ${resolveDownloadXmlName(file)} as ZIP with metadata`
-                            : `Download ${resolveDownloadXmlName(file)} as XML`
+                            : `Download ${resolveDownloadXmlName(file)} as ZIP with TAC`
                       }
                     >
                       <S.Download className="mr-1 h-4 w-4" aria-hidden="true" />

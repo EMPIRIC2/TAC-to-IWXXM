@@ -9,11 +9,14 @@ import { scrubInternalDocRefs } from '@/utils/internalDocRefGuard';
 /** Browser and page title for the converter. */
 export const PAGE_TITLE = 'TAC to IWXXM';
 
-/** Clean convert. */
-export const RESULT_STATUS_VALID = 'Valid';
+/** Clean convert / lint / validate (explicit Passed for operators). */
+export const RESULT_STATUS_VALID = 'Passed';
+
+/** Alias kept for callers that import RESULT_STATUS_PASSED. */
+export const RESULT_STATUS_PASSED = RESULT_STATUS_VALID;
 
 /** Convert succeeded and only informational notes were returned. */
-export const RESULT_STATUS_NOTES = 'Valid with notes';
+export const RESULT_STATUS_NOTES = 'Passed with notes';
 
 /** Errors or invalid XML. */
 export const RESULT_STATUS_ATTENTION = 'Needs attention';
@@ -201,7 +204,7 @@ export function assessResultCard(input: {
   }
   return {
     status: 'valid',
-    statusLabel: RESULT_STATUS_VALID,
+    statusLabel: RESULT_STATUS_PASSED,
     publishBlocked: false,
     errors,
     notes,
