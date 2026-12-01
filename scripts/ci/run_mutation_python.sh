@@ -5,8 +5,11 @@
 #   GREMLIN_EXTRA_ARGS — extra pytest-gremlins flags (optional)
 #   MUTATION_TIMEOUT_SEC — soft wall clock (default 1200); 0 disables
 # Notes:
-#   Nested package pyproject.toml files shift pytest rootdir; we force the workspace
-#   root via --rootdir / -c so --gremlin-targets paths resolve correctly.
+#   Nested package pyproject.toml files shift pytest rootdir; we force a rootdir
+#   via --rootdir / -c so --gremlin-targets paths resolve correctly.
+#   For monorepo ``packages/*/src/<pkg>``, pytest-gremlins only strips a *leading*
+#   ``src/`` when mapping file→module. Targets that need real ``<pkg>.…`` imports
+#   (tac2iwxxm, soft-preview-incomplete) set GREMLIN_ROOTDIR to the package root.
 # Exclusions (Rust / e2e / generated xsdata): [tool.pytest-gremlins] in root pyproject.toml
 set -euo pipefail
 
@@ -16,7 +19,7 @@ cd "$ROOT"
 TARGET="${1:-}"
 if [[ -z "${TARGET}" ]]; then
   echo "Usage: $0 <target>" >&2
-  echo "Targets: backend worker auth shared tac-validate tac2iwxxm iwxxm-validate dissemination poc-shared-env taf-issue-time" >&2
+  echo "Targets: backend worker auth shared tac-validate tac2iwxxm iwxxm-validate dissemination poc-shared-env taf-issue-time soft-preview-incomplete" >&2
   exit 2
 fi
 
@@ -24,6 +27,8 @@ UV="${UV:-uv}"
 TIMEOUT_SEC="${MUTATION_TIMEOUT_SEC:-1200}"
 REPORT_DIR="${MUTATION_REPORT_DIR:-coverage/gremlins}"
 mkdir -p "${REPORT_DIR}"
+
+GREMLIN_ROOTDIR="${ROOT}"
 
 case "${TARGET}" in
   backend)
@@ -47,8 +52,16 @@ case "${TARGET}" in
     PYTEST_PATHS=("${ROOT}/packages/tac-validate/tests")
     ;;
   tac2iwxxm)
-    GREMLIN_TARGETS="${ROOT}/packages/tac2iwxxm/src/tac2iwxxm"
+    # Package-local rootdir so instrumented module is ``tac2iwxxm.…`` not
+    # ``packages.tac2iwxxm.src.tac2iwxxm.…`` (pytest-gremlins leading-src strip only).
+    GREMLIN_ROOTDIR="${ROOT}/packages/tac2iwxxm"
+    GREMLIN_TARGETS="${GREMLIN_ROOTDIR}/src/tac2iwxxm"
     PYTEST_PATHS=("${ROOT}/packages/tac2iwxxm/tests")
+    ;;
+  soft-preview-incomplete)
+    GREMLIN_ROOTDIR="${ROOT}/packages/tac2iwxxm"
+    GREMLIN_TARGETS="${GREMLIN_ROOTDIR}/src/tac2iwxxm/soft_preview_incomplete.py"
+    PYTEST_PATHS=("${ROOT}/packages/tac2iwxxm/tests/test_soft_preview_incomplete_tokens.py")
     ;;
   iwxxm-validate)
     GREMLIN_TARGETS="${ROOT}/packages/iwxxm-validate/src/iwxxm_validate"
@@ -86,7 +99,7 @@ export COVERAGE_FILE="${COVERAGE_DIR}/coverage"
 CMD=(
   "${UV}" run pytest
   "${PYTEST_PATHS[@]}"
-  --rootdir="${ROOT}"
+  --rootdir="${GREMLIN_ROOTDIR}"
   -c "${ROOT}/pyproject.toml"
   --gremlins
   --gremlin-targets="${GREMLIN_TARGETS}"
@@ -108,7 +121,7 @@ if [[ -n "${GREMLIN_EXTRA_ARGS:-}" ]]; then
   CMD+=("${EXTRA[@]}")
 fi
 
-echo "mutation_python target=${TARGET} mutate=${GREMLIN_TARGETS} tests=${PYTEST_PATHS[*]} timeout_sec=${TIMEOUT_SEC} coverage_file=${COVERAGE_FILE}"
+echo "mutation_python target=${TARGET} mutate=${GREMLIN_TARGETS} tests=${PYTEST_PATHS[*]} rootdir=${GREMLIN_ROOTDIR} timeout_sec=${TIMEOUT_SEC} coverage_file=${COVERAGE_FILE}"
 
 TIMEOUT_BIN=""
 if [[ "${TIMEOUT_SEC}" != "0" ]]; then
@@ -133,6 +146,13 @@ set -e
 
 if [[ -f coverage/gremlins/gremlins-report.json ]]; then
   cp coverage/gremlins/gremlins-report.json "${JSON_REPORT}" || true
+fi
+# Package-local rootdir writes JSON under that tree; normalize to REPORT_DIR.
+if [[ -f "${GREMLIN_ROOTDIR}/coverage/gremlins/gremlins-report.json" ]]; then
+  cp "${GREMLIN_ROOTDIR}/coverage/gremlins/gremlins-report.json" "${JSON_REPORT}" || true
+fi
+if [[ -f "${GREMLIN_ROOTDIR}/coverage/gremlins/gremlins.json" ]]; then
+  cp "${GREMLIN_ROOTDIR}/coverage/gremlins/gremlins.json" "${JSON_REPORT}" || true
 fi
 
 if [[ ${rc} -eq 124 ]]; then
