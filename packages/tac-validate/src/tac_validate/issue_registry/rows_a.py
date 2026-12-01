@@ -419,7 +419,7 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         product="taf",
         tags=("change", "taf", "at"),
     ),
-    # EV-cmo-testlog-regressions stubs (emitters land with fix siblings).
+    # Catalog stubs + TAF emitter codes (lint uses MISSING_CHANGE_PERIOD / EMPTY_CHANGE_GROUP).
     _row(
         "CHANGE_GROUP_MISSING_PERIOD",
         "error",
@@ -431,6 +431,20 @@ ISSUES_A: tuple[IssueSpec, ...] = (
         "warning",
         "This {product} change group ({token}) has no forecast elements after the time period. Add at least one changed condition, or remove the empty group.",
         tags=("change", "taf", "tempo", "becmg", "cmo-testlog"),
+    ),
+    _row(
+        "MISSING_CHANGE_PERIOD",
+        "error",
+        "This {product} change indicator is missing the time period (ddhh/ddhh). Add the period after TEMPO, BECMG, or INTER.",
+        product="taf",
+        tags=("change", "taf", "period"),
+    ),
+    _row(
+        "EMPTY_CHANGE_GROUP",
+        "error",
+        "This {product} change group (TEMPO, BECMG, FM, or INTER) states no forecast conditions. Add wind, visibility, weather, and/or cloud after the period.",
+        product="taf",
+        tags=("change", "taf", "conditions"),
     ),
     _row(
         "TS_WITHOUT_CB",

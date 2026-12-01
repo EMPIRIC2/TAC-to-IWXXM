@@ -1166,6 +1166,26 @@
       "theme": "T1"
     },
     {
+      "id": "taf_missing_change_period",
+      "product": "TAF",
+      "depth": "full_checklist",
+      "cite": "A5-1 change group ddhh/ddhh (CMO TEMPO without period)",
+      "tac": "negative/taf/missing_change_period.tac",
+      "ok": false,
+      "expected_codes": ["MISSING_CHANGE_PERIOD"],
+      "require_spans": true
+    },
+    {
+      "id": "taf_empty_change_group",
+      "product": "TAF",
+      "depth": "full_checklist",
+      "cite": "A5-1 change group conditions (CMO empty TEMPO)",
+      "tac": "negative/taf/empty_change_group.tac",
+      "ok": false,
+      "expected_codes": ["EMPTY_CHANGE_GROUP"],
+      "require_spans": true
+    },
+    {
       "id": "sigmet_missing_valid",
       "product": "SIGMET",
       "depth": "template_gate",
@@ -2118,10 +2138,10 @@
       "product": "TAF",
       "theme": "T2",
       "depth": "full_checklist",
-      "cite": "PROB INTER without period stays INVALID_PROB (#1489)",
+      "cite": "PROB INTER without period → MISSING_CHANGE_PERIOD (App 5)",
       "tac": "negative/taf/prob_inter_no_period.tac",
       "ok": false,
-      "expected_codes": ["INVALID_PROB"],
+      "expected_codes": ["MISSING_CHANGE_PERIOD"],
       "require_spans": true
     }
   ],

@@ -1085,6 +1085,16 @@
       "note": "NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
     },
     {
+      "code": "EMPTY_CHANGE_GROUP",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "App 5 / Table A5-1; change groups must state forecast conditions after the period"
+    },
+    {
       "code": "EMPTY_TAC",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1397,6 +1407,16 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 5 / Table A5-1"
+    },
+    {
+      "code": "MISSING_CHANGE_PERIOD",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "App 5 / Table A5-1; TEMPO/BECMG/INTER require ddhh/ddhh after the change indicator"
     },
     {
       "code": "MISSING_DTG",

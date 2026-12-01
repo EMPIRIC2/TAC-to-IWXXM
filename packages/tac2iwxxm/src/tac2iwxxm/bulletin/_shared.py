@@ -76,8 +76,10 @@ _TAC_METAR_SPECI = re.compile(
     re.MULTILINE | re.DOTALL | re.IGNORECASE,
 )
 
+# Allow missing ``=`` terminator (Caribbean GTS paste often omits it). Stop at the
+# next TAF opener or end-of-text so multi-report bulletins still split.
 _TAC_TAF = re.compile(
-    r"^TAF\s+(?:(?:AMD|COR)\s+)?[A-Z][A-Z0-9]{3}\s.+?=",
+    r"^TAF\s+(?:(?:AMD|COR)\s+)?[A-Z][A-Z0-9]{3}\s.+?(?:=\s*$|(?=^TAF\s)|\Z)",
     re.MULTILINE | re.DOTALL,
 )
 

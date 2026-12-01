@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import re
+
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
 from tac_validate.product_rules_pkg.taf.core import *
@@ -72,6 +74,23 @@ def _check_taf_change_groups(
             token="TEMPO",
         )
 
+    _check_missing_change_periods(
+        issues,
+        tokens=tokens,
+        product=product,
+        core=core,
+        body_start=body_start,
+        body_end=body_end,
+    )
+    _check_empty_change_groups(
+        issues,
+        tokens=tokens,
+        product=product,
+        core=core,
+        body_start=body_start,
+        body_end=body_end,
+    )
+
     tl_tok = next((t for t in tokens if _TAF_TL.fullmatch(t)), None)
     if tl_tok is not None:
         _emit_token_info(
@@ -116,6 +135,19 @@ def _check_taf_change_groups(
                 body_end=body_end,
                 token=tok,
             )
+        elif kind == ProbGroupKind.MISSING_PERIOD:
+            _emit_token_info(
+                issues,
+                code="MISSING_CHANGE_PERIOD",
+                message=(
+                    f"{product} change indicator after {tok} is missing the time period "
+                    "(ddhh/ddhh) - App 5 / Table A5-1"
+                ),
+                core=core,
+                body_start=body_start,
+                body_end=body_end,
+                token=tok,
+            )
         else:
             _emit_token_info(
                 issues,
@@ -126,6 +158,123 @@ def _check_taf_change_groups(
                 body_end=body_end,
                 token=tok,
             )
+
+
+_PERIOD = re.compile(r"^\d{4}/\d{4}$")
+_CHANGE_OPENERS = frozenset({"TEMPO", "EMPO", "BECMG", "INTER"})
+
+
+def _is_change_opener(token: str) -> bool:
+    """Return whether ``token`` opens a TAF change group."""
+    return token in _CHANGE_OPENERS or _TAF_FM.fullmatch(token) is not None or _TAF_PROB.fullmatch(token) is not None
+
+
+def _has_change_time(token: str) -> bool:
+    """
+    Return whether ``token`` is a valid change-group time (period, AT, or TL).
+
+    App 5 / Table A5-1 allows ``ddhh/ddhh`` and the ``AT`` / ``TL`` qualifiers
+    after BECMG (and related change indicators).
+    """
+    return (
+        _PERIOD.fullmatch(token) is not None
+        or _TAF_AT.fullmatch(token) is not None
+        or _TAF_TL.fullmatch(token) is not None
+    )
+
+
+def _check_missing_change_periods(
+    issues: list[Issue],
+    *,
+    tokens: list[str],
+    product: str,
+    core: str,
+    body_start: int,
+    body_end: int,
+) -> None:
+    """Emit MISSING_CHANGE_PERIOD for TEMPO/BECMG/INTER without period/AT/TL."""
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok in _CHANGE_OPENERS:
+            # PROB TEMPO / PROB BECMG handled via classify_probability_group.
+            if i > 0 and _TAF_PROB.fullmatch(tokens[i - 1]) is not None:
+                i += 1
+                continue
+            nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+            if not _has_change_time(nxt):
+                _emit_token_info(
+                    issues,
+                    code="MISSING_CHANGE_PERIOD",
+                    message=(f"{product} {tok} is missing the time period (ddhh/ddhh) - App 5 / Table A5-1"),
+                    core=core,
+                    body_start=body_start,
+                    body_end=body_end,
+                    token=tok,
+                )
+        i += 1
+
+
+def _check_empty_change_groups(
+    issues: list[Issue],
+    *,
+    tokens: list[str],
+    product: str,
+    core: str,
+    body_start: int,
+    body_end: int,
+) -> None:
+    """Emit EMPTY_CHANGE_GROUP when a change opener has a period but no conditions."""
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        body_index = -1
+        marker = tok
+        if tok in _CHANGE_OPENERS:
+            if i > 0 and _TAF_PROB.fullmatch(tokens[i - 1]) is not None:
+                i += 1
+                continue
+            if i + 1 < len(tokens) and _has_change_time(tokens[i + 1]):
+                body_index = i + 2
+                marker = tok
+            else:
+                i += 1
+                continue
+        elif _TAF_FM.fullmatch(tok) is not None:
+            body_index = i + 1
+            marker = tok
+        elif _TAF_PROB.fullmatch(tok) is not None:
+            kind = classify_probability_group(tokens, i)
+            if kind == ProbGroupKind.TEMPO_OK:
+                # PROB TEMPO ddhh/ddhh [body...]
+                body_index = i + 3
+                marker = tokens[i + 1]
+            elif kind == ProbGroupKind.INTER:
+                body_index = i + 3
+                marker = "INTER"
+            else:
+                i += 1
+                continue
+        else:
+            i += 1
+            continue
+
+        conditions: list[str] = []
+        j = body_index
+        while j < len(tokens) and not _is_change_opener(tokens[j]):
+            conditions.append(tokens[j])
+            j += 1
+        if not conditions:
+            _emit_token_info(
+                issues,
+                code="EMPTY_CHANGE_GROUP",
+                message=(f"{product} {marker} change group states no forecast conditions - App 5 / Table A5-1"),
+                core=core,
+                body_start=body_start,
+                body_end=body_end,
+                token=marker,
+            )
+        i = max(j, i + 1)
 
 
 __all__ = [
