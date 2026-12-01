@@ -270,6 +270,33 @@ rules:
   - ca_eccc
   - manair
   - nclws
+- id: TAC.CHANGE_GROUP_EMPTY
+  code: CHANGE_GROUP_EMPTY
+  label: Change Group Empty
+  severity: warning
+  message_template: This {product} change group ({token}) has no forecast elements after the time period.
+    Add at least one changed condition, or remove the empty group.
+  product: null
+  tags:
+  - change
+  - taf
+  - tempo
+  - becmg
+  - cmo-testlog
+- id: TAC.CHANGE_GROUP_MISSING_PERIOD
+  code: CHANGE_GROUP_MISSING_PERIOD
+  label: Change Group Missing Period
+  severity: error
+  message_template: This {product} change indicator ({token}) is missing its time period. Add ddhh/ddhh
+    after TEMPO or BECMG, or FMddhhmm after FM.
+  product: null
+  tags:
+  - change
+  - taf
+  - tempo
+  - becmg
+  - fm
+  - cmo-testlog
 - id: TAC.CLOUD_CB_OR_TCU
   code: CLOUD_CB_OR_TCU
   label: Cloud Cb Or Tcu
@@ -1566,6 +1593,20 @@ rules:
   - speci
   - wmo782
   - wind
+- id: TAC.TS_WITHOUT_CB
+  code: TS_WITHOUT_CB
+  label: Ts Without Cb
+  severity: warning
+  message_template: This {product} reports thunderstorm (TS) without a CB cloud group in the same forecast
+    or observation segment. Add CB (or VVhhhCB) when thunderstorm is coded.
+  product: null
+  tags:
+  - weather
+  - cloud
+  - taf
+  - metar
+  - speci
+  - cmo-testlog
 - id: TAC.TX_TN_PRESENT
   code: TX_TN_PRESENT
   label: Tx Tn Present
@@ -1760,6 +1801,19 @@ rules:
   - va
   - volcano
   - sigmet
+- id: TAC.VCSH_PRESENT
+  code: VCSH_PRESENT
+  label: Vcsh Present
+  severity: info
+  message_template: This {product} includes VCSH (showers in the vicinity). VCSH is a valid Code table
+    4678 weather group. Conversion can continue.
+  product: null
+  tags:
+  - weather
+  - metar
+  - speci
+  - cmo-testlog
+  - vcsh
 - id: TAC.VISIBILITY_MISSING_AS_SOLIDUS
   code: VISIBILITY_MISSING_AS_SOLIDUS
   label: Visibility Missing As Solidus
