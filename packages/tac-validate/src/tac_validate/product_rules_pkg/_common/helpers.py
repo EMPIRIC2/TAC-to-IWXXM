@@ -199,7 +199,12 @@ def _consume_wx_descriptors(rest: str) -> str:
 
 def _is_valid_weather_token(token: str) -> bool:
     """
-    Internal helper ``_is_valid_weather_token``.
+    Return whether ``token`` is accepted present weather under Code table 4678.
+
+    ``VCSH`` (shower(s) in the vicinity) is a stable 4678 / 49-2 member and must
+    remain valid on ICAO/WMO baseline profiles. Bare ``SH`` is a descriptor, not a
+    standalone phenomenon, so ``VCSH`` is accepted explicitly before descriptor
+    stripping would leave an empty remainder.
 
     Parameters
     ----------
@@ -224,6 +229,7 @@ def _is_valid_weather_token(token: str) -> bool:
         rest = rest[1:]
     if not rest:
         return False
+    # Code table 4678 / 49-2: VCSH = Shower(s) in the vicinity (WMO-360 terminology).
     if rest == "VCSH":
         return True
     if rest.endswith(("+", "-")):

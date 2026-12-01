@@ -78,3 +78,66 @@ def test_code_name_dictionary_lists_vcsh(client: TestClient) -> None:
     vcsh = next(row for row in rows if row["code"] == "VCSH")
     assert "vicinity" in vcsh["meaning"].lower()
     assert "shower" in vcsh["meaning"].lower()
+
+
+def _lint(client: TestClient, tac: str, *, product: str = "METAR") -> dict[str, object]:
+    response = client.post(
+        "/api/v1/lint-tac",
+        files={
+            "manual_text": (None, tac),
+            "product": (None, product),
+        },
+    )
+    assert response.status_code == 200
+    return response.json()
+
+
+@pytest.mark.parametrize(
+    ("product", "tac"),
+    [
+        ("METAR", "METAR TTPP 080700Z 00000KT 9000 VCSH FEW015 27/24 Q1013 NOSIG="),
+        ("METAR", "METAR TGPY 072000Z 12014KT 9999 VCSH SCT020 32/25 Q1012 NOSIG="),
+        (
+            "SPECI",
+            "SPECI TBPB 251705Z 08013G26KT 9999 2000NE SHRA VCSH BKN010CB BKN012 28/26 Q1016 TEMPO TSRA=",
+        ),
+    ],
+)
+def test_lint_tac_cmo_vcsh_not_invalid_weather(client: TestClient, product: str, tac: str) -> None:
+    """V+: CMO TTPP/TGPY/TBPB VCSH must not surface INVALID_WEATHER via /lint-tac."""
+    payload = _lint(client, tac, product=product)
+    codes = {issue["code"] for issue in payload["issues"]}  # type: ignore[index]
+    assert "INVALID_WEATHER" not in codes
+
+
+def test_lint_tac_invalid_wx_control_failure(client: TestClient) -> None:
+    """V-: nonsense present weather still emits INVALID_WEATHER."""
+    payload = _lint(
+        client,
+        "METAR TTPP 080700Z 00000KT 9000 ZZWX FEW015 27/24 Q1013 NOSIG=",
+    )
+    codes = {issue["code"] for issue in payload["issues"]}  # type: ignore[index]
+    assert "INVALID_WEATHER" in codes
+
+
+def test_convert_cmo_vcsh_emits_present_weather(client: TestClient) -> None:
+    """S x V+: POST /convert body VCSH becomes IWXXM presentWeather (TTPP)."""
+    tac = "METAR TTPP 080700Z 00000KT 9000 VCSH FEW015 27/24 Q1013 NOSIG="
+    response = client.post(
+        "/api/v1/convert",
+        files={
+            "manual_text": (None, tac),
+            "product": (None, "METAR"),
+            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
+            "iwxxm_version": (None, "2025-2"),
+            "bulletin_date": (None, "2026-10-08"),
+            "lint": (None, "false"),
+        },
+    )
+    assert response.status_code == 200, response.text[:500]
+    payload = response.json()
+    xml = (payload.get("results") or [{}])[0].get("content") or ""
+    assert "4678/VCSH" in xml
+    issue_codes = {i.get("code") for i in (payload.get("issues") or [])}
+    assert "INVALID_WEATHER" not in issue_codes
+    assert "PARTIAL_DECODE" not in issue_codes

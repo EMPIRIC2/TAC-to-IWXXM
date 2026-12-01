@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AMD_PRESENT": {
@@ -397,10 +397,10 @@
     },
     "INVALID_WEATHER": {
       "source_id": "codes-wmo-int",
-      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "source_url": "https://codes.wmo.int/306/4678/VCSH",
       "status": "ok",
-      "note": "Prefer register landing + 306/4678 concept pattern over bare root",
-      "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Prefer register landing + 306/4678 concept pattern over bare root"
+      "note": "VCSH is a valid present-weather notation on ICAO/WMO baseline (not INVALID_WEATHER). Emit INVALID_WEATHER only for tokens outside Code table 4678 / 49-2 membership (e.g. ZZWX). Machine SoT: vendor CSV 306/4678 + 49-2 AerodromePresentOrForecastWeather.",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/306/4678/VCSH - VCSH is a valid present-weather notation on ICAO/WMO baseline (not INVALID_WEATHER). Emit INVALID_WEATHER only for tokens outside Code table 4678 / 49-2 membership (e.g. ZZWX). Machine SoT: vendor CSV 306/4678 + 49-2 AerodromePresentOrForecastWeather."
     },
     "INVALID_WIND": {
       "source_id": "codes-wmo-int",
