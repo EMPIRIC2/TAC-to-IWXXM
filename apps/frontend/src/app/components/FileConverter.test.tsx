@@ -6691,6 +6691,56 @@ describe('FileConverter Component', () => {
       );
     });
 
+    it('mirrors sparse validate issues and empty fail layers into the conversion log', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockValidateIwxxm.mockResolvedValueOnce({
+        is_valid: false,
+        version: '2025-2',
+        layers_passed: [],
+        // Non-arrays exercise the Array.isArray fallbacks in the mirror path.
+        layers_failed: null,
+        issues: null,
+        package_ok: false,
+        package_issues: [
+          { code: 'SCH_1', level: 'WARNING', hint: 'fix group', location: 'L1' },
+          { message: 'message only', severity: 'ERROR' },
+          {},
+        ],
+      });
+
+      render(<FileConverter {...defaultProps} />);
+      await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: '<iwxxm:METAR/>' },
+      });
+      await user.click(screen.getByRole('button', { name: /validate iwxxm xml/i }));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          'IWXXM validation failed. Fix the listed errors before you publish.',
+        );
+      });
+      expect(screen.getByTestId('conversion-error-log')).toHaveTextContent(
+        /SCH_1|message only/i,
+      );
+
+      mockValidateIwxxm.mockResolvedValueOnce({
+        is_valid: false,
+        version: '2025-2',
+        layers_passed: [],
+        layers_failed: [],
+        issues: [],
+        package_ok: false,
+        package_issues: [],
+      });
+      await user.click(screen.getByRole('button', { name: /validate iwxxm xml/i }));
+      await waitFor(() => {
+        expect(screen.getByTestId('conversion-error-log')).toHaveTextContent(
+          /IWXXM validation reported failures/i,
+        );
+      });
+    });
+
     it('prefills Validate IWXXM from converted XML (#1159 TC-F7-044)', async () => {
       const user = userEvent.setup({ delay: null });
       const convertedXml =
