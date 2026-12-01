@@ -21,6 +21,11 @@ entries:
   label: AREA
   explanation: area
   source: decode_tac
+- id: DEC.AUTO
+  token: AUTO
+  label: AUTO
+  explanation: automated observation
+  source: decode_tac
 - id: DEC.BLW
   token: BLW
   label: BLW
@@ -40,6 +45,11 @@ entries:
   token: CNL
   label: CNL
   explanation: cancel
+  source: decode_tac
+- id: DEC.COR
+  token: COR
+  label: COR
+  explanation: correction
   source: decode_tac
 - id: DEC.DECR
   token: DECR
@@ -195,6 +205,11 @@ entries:
   token: SHRA
   label: SHRA
   explanation: showers of rain
+  source: decode_tac
+- id: DEC.SPECI
+  token: SPECI
+  label: SPECI
+  explanation: special aerodrome report
   source: decode_tac
 - id: DEC.SQL
   token: SQL
