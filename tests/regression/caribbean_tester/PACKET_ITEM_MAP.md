@@ -29,7 +29,7 @@ See JSON `pct_with_tests` (**97.9%** with tests; 5 deferred walkthrough/auth/emp
 | Publish / download gate | Addressed (`OUTPUT_VALIDATION_WARNING`) |
 | Validate-on-TAC message | Addressed (wellformed TAC detect) |
 | New TAC mode reset / top bar | Addressed in FileConverter diff |
-| Operator instructions | One-pager updated |
+| Operator instructions | Expounded Convert Help + public `/help` one-pager (Convert vs Validate, soft preview, paste tips, bulletin date, pitfalls) |
 | Busy UI / results stacking | **In progress** — EV-calmer-convert-tutorial-caribbean (Calmer Convert) |
 | Empty validation pop-up | Deferred — no stable repro |
 | Walkthrough product | **In progress** — UJ-088 empty-state + Help checklist (not offline PPTX) |

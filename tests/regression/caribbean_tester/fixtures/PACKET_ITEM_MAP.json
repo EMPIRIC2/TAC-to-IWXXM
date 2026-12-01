@@ -40,7 +40,7 @@
       "packet_item_id": "Q03",
       "source_file": "questionnaire/NMHS User Evaluation (all Services)",
       "test_node_ids": [
-        "docs/guides/operator-one-pager.md"
+        "apps/frontend/public/help/operator-one-pager.md"
       ],
       "status": "PARTIAL",
       "notes": "",

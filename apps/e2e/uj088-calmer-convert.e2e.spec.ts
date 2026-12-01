@@ -96,12 +96,16 @@ test.describe('UJ-088 — Calmer Convert + Help checklist', () => {
     await page.getByTestId('convert-help-open').click();
     await expect(page.getByTestId('convert-help-checklist')).toBeVisible();
     await expect(page.getByTestId('operator-help-link')).toBeVisible();
+    await expect(
+      page.getByTestId('convert-help-section-convert-vs-validate'),
+    ).toBeVisible();
     await page.keyboard.press('Escape');
     // Opposite state: checklist visible before Escape.
     await expect(page.getByTestId('convert-help-checklist')).toHaveCount(0);
 
     await page.getByTestId('convert-help-open').click();
     await expect(page.getByTestId('convert-help-checklist')).toBeVisible();
+    await expect(page.getByTestId('convert-help-section-paste-tac')).toBeVisible();
     await page.keyboard.press('Escape');
     // Opposite state: checklist visible before the second Escape.
     await expect(page.getByTestId('convert-help-checklist')).toHaveCount(0);

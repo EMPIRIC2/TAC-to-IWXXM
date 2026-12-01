@@ -14,9 +14,9 @@ import { ConvertProfileDrawer } from './ConvertProfileDrawer';
 import { ConvertValidityStrip } from './ConvertValidityStrip';
 import { findInternalDocRefs } from '@/utils/internalDocRefGuard';
 
-vi.mock('/utils/operatorHelp', () => ({
-  OPERATOR_ONE_PAGER_URL: 'https://example.test/one-pager.md',
-  OPERATOR_HANDBOOK_URL: 'https://example.test/handbook.md',
+vi.mock('@/utils/operatorHelp', () => ({
+  OPERATOR_ONE_PAGER_URL: '/help/operator-one-pager.md',
+  OPERATOR_HANDBOOK_URL: '/help/operator-handbook.md',
 }));
 
 describe('TC-UX-CALM leaf components', () => {
@@ -108,8 +108,11 @@ describe('TC-UX-CALM leaf components', () => {
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByTestId('operator-help-link')).toHaveAttribute(
       'href',
-      'https://example.test/one-pager.md',
+      '/help/operator-one-pager.md',
     );
+    expect(
+      within(dialog).getByTestId('convert-help-section-convert-vs-validate'),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Got it' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     rerender(<ConvertHelpChecklist open={false} onOpenChange={onOpenChange} />);

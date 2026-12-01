@@ -14,6 +14,7 @@
       "entry": [
         "src/**/*.test.{ts,tsx}",
         "stryker*.config.mjs",
+        "vitest.operator-instructions.config.ts",
         "postcss.config.mjs",
         "vite.tunnel.config.ts"
       ],
