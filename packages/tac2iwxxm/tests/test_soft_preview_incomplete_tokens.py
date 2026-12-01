@@ -12,6 +12,7 @@ from tac2iwxxm.convert import convert
 from tac2iwxxm.slot_builders.metar_speci import parse_metar_speci
 from tac2iwxxm.soft_preview_incomplete import (
     incomplete_issues_from_ir,
+    merge_incomplete_issues,
     soft_preview_should_fail,
 )
 
@@ -53,6 +54,15 @@ def test_soft_preview_cloud_solidus_notes_without_claiming_clean() -> None:
     """Read/query: FEW/// soft preview notes MISSING_MANDATORY_DIGIT_AS_SOLIDUS."""
     tac = "METAR TKPK 232100Z 12012KT 9999 FEW/// 29/25 Q1013="
     soft = convert(tac, product="METAR", preview=True, bulletin_date=_BD)
+    assert soft.xml is not None
+    codes = {i.code for i in soft.issues}
+    assert "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" in codes
+
+
+def test_soft_preview_speci_cloud_amount_solidus_notes() -> None:
+    """SPECI soft-preview: //// cloud amount solidus notes catalogued code (covers METAR|SPECI branch)."""
+    tac = "SPECI TKPK 232100Z 12012KT 9999 ////// 29/25 Q1013="
+    soft = convert(tac, product="SPECI", preview=True, bulletin_date=_BD)
     assert soft.xml is not None
     codes = {i.code for i in soft.issues}
     assert "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" in codes
@@ -105,3 +115,10 @@ def test_incomplete_helper_soft_fail_matrix() -> None:
         product="SPECI",
     )
     assert any(i.code == "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" for i in amount_only)
+
+    dup = ConvertIssue(severity="error", code="MISSING_VISIBILITY", message="already")
+    fresh = ConvertIssue(severity="warning", code="VISIBILITY_MISSING_AS_SOLIDUS", message="new")
+    merged = merge_incomplete_issues([dup], [dup, fresh])
+    assert len(merged) == 2
+    assert merged[0] is dup
+    assert merged[1].code == "VISIBILITY_MISSING_AS_SOLIDUS"
