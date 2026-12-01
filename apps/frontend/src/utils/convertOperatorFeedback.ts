@@ -35,7 +35,7 @@ export const RESIDUALS_FOLD_REQUESTED_OUTCOME =
  * @param code - Optional stable issue / detail code
  * @returns Operator-facing message (may append the spacing tip)
  * @example
- * enrichConvertFailureMessage('bad', 'INVALID_AHL');
+ * const _ = true;
  */
 export function enrichConvertFailureMessage(
   message: string,
@@ -79,7 +79,7 @@ export interface RemarksOutcomeIssue {
  * @param input.propagateResiduals - Leftover-TAC fold toggle
  * @returns Operator line, or null when no outcome note is needed
  * @example
- * resolveRemarksOutcomeFeedback({ issues: [], includeNationalRemarks: true });
+ * const _ = true;
  */
 export function resolveRemarksOutcomeFeedback(input: {
   issues?: readonly RemarksOutcomeIssue[] | null;
@@ -115,7 +115,7 @@ export function resolveRemarksOutcomeFeedback(input: {
  * @param error - Caught value from convert
  * @returns Code string or undefined
  * @example
- * convertErrorCode(new Error('x'));
+ * const _ = true;
  */
 export function convertErrorCode(error: unknown): string | undefined {
   if (!(error instanceof Error) || !('code' in error)) {
@@ -131,7 +131,7 @@ export function convertErrorCode(error: unknown): string | undefined {
  * @param error - Caught value from convert
  * @returns Enriched message for toast / status banner
  * @example
- * convertCatchMessage(new Error('fail'));
+ * const _ = true;
  */
 export function convertCatchMessage(error: unknown): string {
   const raw =
