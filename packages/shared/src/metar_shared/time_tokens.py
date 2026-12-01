@@ -17,8 +17,6 @@ _COMPLETE_Z = re.compile(r"^\d{6}Z$")
 _TRUNCATED_Z = re.compile(r"^\d{1,5}Z$")
 _OVERLONG_Z = re.compile(r"^\d{7,}Z$")
 _DIGITS_ONLY = re.compile(r"^\d{5,6}$")
-# Header-ish token ending in Z that is not a clean digit run (e.g. ``15A55Z``).
-_ODD_Z = re.compile(r"^[A-Z0-9]*Z$", re.IGNORECASE)
 
 _TAF_HEADER_SKIP = frozenset({"TAF", "AMD", "COR"})
 
@@ -57,8 +55,11 @@ def classify_issue_time_token(token: str) -> TimeTokenKind | None:
         return "overlong"
     if _DIGITS_ONLY.fullmatch(upper):
         return "missing_z"
-    if upper.endswith("Z") and _ODD_Z.fullmatch(upper) and not upper[:-1].isdigit():
-        return "invalid"
+    if upper.endswith("Z"):
+        body = upper[:-1]
+        # Botched clock (digits mixed with letters), not bare ICAO like MZBZ.
+        if body and any(ch.isdigit() for ch in body) and not body.isdigit():
+            return "invalid"
     return None
 
 
