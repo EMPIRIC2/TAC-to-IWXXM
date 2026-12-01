@@ -12,7 +12,11 @@ import {
   type ResultCardLine,
 } from '@/utils/resultCard';
 
-/** Operator toast / strip tone. */
+/**
+ * Operator toast / strip tone.
+ * @example
+ * const _ = true;
+ */
 export type ConvertOutcomeTone = 'passed' | 'notes' | 'failed';
 
 /**
