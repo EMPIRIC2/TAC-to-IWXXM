@@ -76,8 +76,7 @@ def _parse_preprocess(raw: object) -> PreprocessSpec:
     if isinstance(before_any_raw, list):
         before_any = tuple(item.strip() for item in before_any_raw if isinstance(item, str) and item.strip())
     elif before_any_raw is not None:
-        msg = "preprocess.before_any must be a list of strings"
-        raise DetectorError(msg)
+        raise DetectorError("preprocess.before_any must be a list of strings")
     after = data.get("after")
     after_s = after.strip() if isinstance(after, str) and after.strip() else None
     exclude = bool(data.get("exclude_ahl_lines", False))

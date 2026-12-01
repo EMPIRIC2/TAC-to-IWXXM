@@ -68,6 +68,23 @@ test.describe('EV-cmo wind / TREND / visibility', () => {
     expect(xml).toContain('minimumVisibility');
   });
 
+  test('API success: TEMPO-only //// keeps notObservable', async ({ request }) => {
+    const convert = await request.post(`${playwrightApiBaseUrl()}/api/v1/convert`, {
+      multipart: {
+        manual_text: 'METAR KJFK 231751Z AUTO 18012KT FEW040 15/07 A3005 TEMPO ////=',
+        product: 'METAR',
+        iwxxm_version: '2025-2',
+        bulletin_date: '2026-11-23',
+        lint: 'false',
+      },
+    });
+    expect(convert.status()).toBe(200);
+    const payload = await convert.json();
+    expect(payload.successful).toBe(1);
+    const xml = payload.results?.[0]?.content || '';
+    expect(xml).toContain('nilReason="http://codes.wmo.int/common/nil/notObservable"');
+  });
+
   test('UI: T026 convert yields downloads', async ({ page }) => {
     await openPublicConverter(page);
     await openConvertSettings(page);
