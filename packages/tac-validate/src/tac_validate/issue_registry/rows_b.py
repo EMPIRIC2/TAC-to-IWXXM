@@ -145,7 +145,7 @@ ISSUES_B: tuple[IssueSpec, ...] = (
     _row(
         "TOP_ABV_OR_BLW",
         "info",
-        "This SIGMET/AIRMET uses TOP ABV or TOP BLW level wording. Conversion can continue.",
+        "Info only: TOP ABV or TOP BLW (cloud-top above/below a flight level) is present. That wording is normal. No change needed.",
         product="sigmet",
         tags=("altitude", "top", "sigmet", "airmet"),
     ),
@@ -194,14 +194,14 @@ ISSUES_B: tuple[IssueSpec, ...] = (
     _row(
         "OBS_OR_FCST",
         "info",
-        "This SIGMET/AIRMET includes OBS or FCST. Conversion can continue.",
+        "Info only: OBS or FCST (observed or forecast) is present. That token is expected. No change needed.",
         product="sigmet",
         tags=("obs", "fcst", "sigmet", "airmet"),
     ),
     _row(
         "INTENSITY_CHANGE",
         "info",
-        "This SIGMET/AIRMET includes intensity change (INTSF, WKN, or NC). Conversion can continue.",
+        "Info only: an intensity trend (INTSF intensifying, WKN weakening, or NC no change) is present. That token is expected. No change needed.",
         product="sigmet",
         tags=("intensity", "sigmet", "airmet"),
     ),

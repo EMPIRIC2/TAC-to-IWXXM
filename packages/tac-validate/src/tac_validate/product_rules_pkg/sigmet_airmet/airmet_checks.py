@@ -135,7 +135,7 @@ def _check_airmet_a2(*, start: int, end: int, upper: str) -> list[Issue]:
         _emit_token_info(
             issues,
             code="TOP_ABV_OR_BLW",
-            message="AIRMET TOP ABV/BLW level grammar",
+            message="AIRMET has TOP ABV/BLW (info)",
             core=core,
             body_start=start,
             body_end=end,
@@ -147,7 +147,7 @@ def _check_airmet_a2(*, start: int, end: int, upper: str) -> list[Issue]:
         _emit_token_info(
             issues,
             code="OBS_OR_FCST",
-            message="AIRMET OBS or FCST analysis",
+            message="AIRMET has OBS or FCST (info)",
             core=core,
             body_start=start,
             body_end=end,
@@ -169,7 +169,7 @@ def _check_airmet_a2(*, start: int, end: int, upper: str) -> list[Issue]:
         _emit_token_info(
             issues,
             code="INTENSITY_CHANGE",
-            message="AIRMET intensity change INTSF/WKN/NC",
+            message="AIRMET has intensity trend INTSF/WKN/NC (info)",
             core=core,
             body_start=start,
             body_end=end,
