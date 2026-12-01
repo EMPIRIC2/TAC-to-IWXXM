@@ -855,8 +855,8 @@
         "speci"
       ],
       "source_id": "codes-wmo-int",
-      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
-      "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Prefer register landing + 306/4678 concept pattern over bare root"
+      "source_url": "https://codes.wmo.int/306/4678/VCSH",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/306/4678/VCSH - VCSH is a valid present-weather notation on ICAO/WMO baseline (not INVALID_WEATHER). Emit INVALID_WEATHER only for tokens outside Code table 4678 / 49-2 membership (e.g. ZZWX). Machine SoT: vendor CSV 306/4678 + 49-2 AerodromePresentOrForecastWeather."
     },
     {
       "code": "INVALID_WIND",

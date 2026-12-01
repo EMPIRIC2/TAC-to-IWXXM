@@ -273,6 +273,7 @@ Canonical companions:
 - **Consumer:** `tac2iwxxm`, `tac-validate`
 - **Label:** normative-vocabulary
 - **Offline SoT:** `vendor/schemas/iwxxm-codelists/CSV/306/4678/4678_entity.csv` (**402** stable notations) + TTL entities under `TTL/306/4678/`
+- **VCSH:** `http://codes.wmo.int/306/4678/VCSH` — *Shower(s) in the vicinity* (also in `49-2/AerodromePresentOrForecastWeather`). Accept on ICAO/WMO baseline; do **not** map to `INVALID_WEATHER`. WMO-No. 360 (International Meteorological Vocabulary) supplies vicinity/shower terminology; coded TAC form is Code table 4678.
 - **Caveats:** Prefer vendor CSV/RDF for membership gates; Manual on Codes wins if CSV ≠ Manual (codelists README); do not gate CI on live HTML count ([codes dig](../mining/codes-wmo-int-aviation-mining-notes.md))
 
 ---

@@ -23,6 +23,26 @@ def test_lint_accepts_vicinity_showers_and_thunderstorms() -> None:
     )
 
 
+def test_lint_accepts_cmo_ttpp_tgpy_tbpb_vcsh() -> None:
+    """CMO T025/T027/T031: TTPP / TGPY / TBPB body VCSH is not INVALID_WEATHER.
+
+    [Corpus: product §F15] [Corpus: product §F20] [Corpus: domain]
+    """
+    fixtures = (
+        ("METAR", "METAR TTPP 080700Z 00000KT 9000 VCSH FEW015 27/24 Q1013 NOSIG RMK VCSH S="),
+        ("METAR", "METAR TGPY 072000Z 12014KT 9999 VCSH SCT020 32/25 Q1012 NOSIG RMK VCSH-NNE/NE/S="),
+        ("METAR", "METAR TBPB 081600Z 10020KT 9999 VCSH SCT012CB SCT016 28/25 Q1015 NOSIG="),
+        (
+            "SPECI",
+            "SPECI TBPB 251705Z 08013G26KT 9999 2000NE SHRA VCSH BKN010CB BKN012 28/26 Q1016 TEMPO TSRA=",
+        ),
+    )
+    for product, tac in fixtures:
+        codes = _codes(tac, product=product)
+        assert "INVALID_WEATHER" not in codes, tac
+        assert "UNKNOWN_WMO_MEMBERSHIP" not in codes, tac
+
+
 def test_mkjp_slash_visibility_is_not_missing() -> None:
     mkjp = "METAR MKJP 072300Z 12012KT //// ////// 30/26 Q1013 RMK CLD FROM CEILOMETER RWY 30 NCD="
     codes = _codes(mkjp)
