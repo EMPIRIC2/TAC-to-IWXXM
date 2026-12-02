@@ -12,6 +12,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -149,7 +150,7 @@ describe('TC-EV073-006..008: CA_ECCC Conversion library wiring (M1 ICAO-only)', 
   it('TC-EV073-006 does not send IWXXM_CA or exchange output on convert', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     writeWmoLibraryDefaultsSync({
       profile: 'ICAO_2025',

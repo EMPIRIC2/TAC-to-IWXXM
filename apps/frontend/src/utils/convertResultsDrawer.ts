@@ -27,12 +27,12 @@ export const CONVERT_RESULTS_TABS: readonly {
 /**
  * Tab to select when convert succeeds (auto-open).
  *
- * @returns IWXXM tab id
+ * @returns TAC Validation tab id
  * @example
  * const _ = true;
  */
 export function defaultTabAfterConvert(): ConvertResultsTab {
-  return 'iwxxm';
+  return 'console';
 }
 
 /**

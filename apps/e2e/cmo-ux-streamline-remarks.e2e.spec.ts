@@ -136,15 +136,16 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
     await openPublicConverter(page);
     await fillManualTac(page, METAR_TAC);
     await expect(page.getByTestId('conversion-options')).toBeVisible();
-    await expect(page.getByTestId('include-national-remarks-toggle')).toBeVisible();
+    await expect(page.getByTestId('keep-remarks-toggle')).toBeVisible();
     await page.getByTestId('convert-button').click();
     await openConvertDownloadsTab(page, 30_000);
   });
 
-  test('UI: remarks toggle off posts include_national_remarks=false', async ({
+  test('UI: Keep Remarks off posts both remarks wire flags false', async ({
     page,
   }) => {
     let postedInclude: string | null = null;
+    let postedPropagate: string | null = null;
     await page.route('**/api/v1/lint-tac', async (route) => {
       await route.fulfill({
         status: 200,
@@ -168,6 +169,9 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
       const body = route.request().postDataBuffer()?.toString('utf8') ?? '';
       postedInclude =
         /name="include_national_remarks"\r?\n\r?\n([^\r\n]+)/.exec(body)?.[1] ?? null;
+      postedPropagate =
+        /name="propagate_residuals_to_remarks"\r?\n\r?\n([^\r\n]+)/.exec(body)?.[1] ??
+        null;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -194,11 +198,12 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
 
     await openPublicConverter(page);
     await fillManualTac(page, METAR_TAC);
-    const toggle = page.getByTestId('include-national-remarks-toggle');
+    const toggle = page.getByTestId('keep-remarks-toggle');
     await expect(toggle).toBeVisible();
     await toggle.uncheck();
     await page.getByTestId('convert-button').click();
     await expect.poll(() => postedInclude).toBe('false');
+    await expect.poll(() => postedPropagate).toBe('false');
   });
 
   test('UI: validation fail path shows Invalid status (UJ-058)', async ({ page }) => {
@@ -238,7 +243,7 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
 
     await openPublicConverter(page);
     await fillManualTac(page, METAR_WITH_RESIDUAL);
-    await expect(page.getByTestId('propagate-residuals-toggle')).toBeVisible();
+    await expect(page.getByTestId('keep-remarks-toggle')).toBeVisible();
     await openConvertDecoderTab(page);
     await expect(page.getByTestId('decode-residuals')).toBeVisible({
       timeout: 30_000,

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
@@ -132,7 +133,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
   it('sends selected IWXXM version in conversion API payload', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await openExpandedParameters(user);
 
@@ -173,7 +174,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
   it('maps bulletin, issuing centre, and onError fail without soft-preview', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await openExpandedParameters(user);
 
@@ -302,7 +303,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
 
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await openExpandedParameters(user);
     const iwxxmVersion = container.querySelector(

@@ -163,42 +163,42 @@ export function FileConverterView(props: FileConverterViewProps) {
               decoder={<FileConverterDecodePane {...props} />}
               downloads={<FileConverterDownloads {...props} />}
             />
-            {props.conversionStatus?.type !== 'idle' ? (
+            {props.conversionStatus?.type === 'loading' ? (
               <div
-                className={`mb-8 p-4 rounded-lg border-2 flex items-start gap-3 ${
-                  props.conversionStatus.type === 'loading'
-                    ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-700'
-                    : props.conversionStatus.type === 'timeout'
-                      ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700'
-                      : 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700'
+                className="mb-8 flex items-center justify-center rounded-lg border-2 border-blue-300 bg-blue-50 p-6 dark:border-blue-700 dark:bg-blue-900/20"
+                data-testid="conversion-status-loading-only"
+                aria-busy="true"
+                role="status"
+              >
+                <S.Loader2
+                  className="h-8 w-8 flex-shrink-0 animate-spin text-blue-600 dark:text-blue-400"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">Processing</span>
+              </div>
+            ) : props.conversionStatus?.type !== 'idle' && props.conversionStatus ? (
+              <div
+                className={`mb-8 flex items-start gap-3 rounded-lg border-2 p-4 ${
+                  props.conversionStatus.type === 'timeout'
+                    ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-900/20'
+                    : 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-900/20'
                 }`}
               >
                 <div className="pt-1">
-                  {props.conversionStatus.type === 'loading' ? (
-                    <S.Loader2
-                      className="w-5 h-5 text-blue-600 dark:text-blue-400 animate-spin flex-shrink-0"
-                      aria-hidden="true"
-                    />
-                  ) : props.conversionStatus.type === 'timeout' ? (
+                  {props.conversionStatus.type === 'timeout' ? (
                     <S.AlertCircle
-                      className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0"
+                      className="h-5 w-5 flex-shrink-0 text-red-600 dark:text-red-400"
                       aria-hidden="true"
                     />
                   ) : (
                     <S.XCircle
-                      className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0"
+                      className="h-5 w-5 flex-shrink-0 text-red-600 dark:text-red-400"
                       aria-hidden="true"
                     />
                   )}
                 </div>
                 <div className="flex-1">
-                  <p
-                    className={`font-semibold ${
-                      props.conversionStatus.type === 'loading'
-                        ? 'text-blue-900 dark:text-blue-100'
-                        : 'text-red-900 dark:text-red-100'
-                    }`}
-                  >
+                  <p className="font-semibold text-red-900 dark:text-red-100">
                     {conversionStatusTitle(props.conversionStatus.type)}
                   </p>
                   {(() => {
@@ -208,11 +208,7 @@ export function FileConverterView(props: FileConverterViewProps) {
                     }
                     return (
                       <p
-                        className={`text-sm mt-1 ${
-                          props.conversionStatus.type === 'loading'
-                            ? 'text-blue-800 dark:text-blue-200'
-                            : 'text-red-800 dark:text-red-200'
-                        }`}
+                        className="mt-1 text-sm text-red-800 dark:text-red-200"
                         data-testid="conversion-status-message"
                       >
                         {props.conversionStatus.message}

@@ -169,12 +169,12 @@ export function useFileConverterPart4(ctx: any) {
           );
         } else if (result.files.length > 0) {
           D.toast.success(`Successfully converted ${result.files.length} file(s)`);
-          if (result.remarksOutcome) {
+          if (result.remarksOutcome && typeof D.toast.info === 'function') {
             D.toast.info(result.remarksOutcome);
           }
           setTacLockedAfterConvert(true);
         }
-        if (result.remarksOutcome) {
+        if (result.remarksOutcome && typeof D.toast.message === 'function') {
           D.toast.message(result.remarksOutcome, {
             id: 'remarks-outcome',
           });

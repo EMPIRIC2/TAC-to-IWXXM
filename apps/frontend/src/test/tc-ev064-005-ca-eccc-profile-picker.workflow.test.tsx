@@ -12,6 +12,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -136,7 +137,7 @@ describe('TC-EV064-005: CA_ECCC Conversion library picker (M1 ICAO-only)', () =>
   it('keeps ICAO profile + 2025-2 when CA LIB id is selected on convert', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     writeWmoLibraryDefaultsSync({
       profile: 'ICAO_2025',

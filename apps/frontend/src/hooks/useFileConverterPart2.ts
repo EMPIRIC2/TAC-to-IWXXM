@@ -35,6 +35,8 @@ export function useFileConverterPart2(ctx: any) {
     setIsLogoutMenuOpen,
     setCaExtensionBundleAvailable,
     setConversionParams,
+    setLiveValidation,
+    setLiveIwxxm,
     hydratedWorkSessionIdRef,
     outputVersionsRef,
     setOutputVersions,
@@ -98,6 +100,30 @@ export function useFileConverterPart2(ctx: any) {
     };
 
     loadPreferences();
+    try {
+      const live = D.readLiveWorkbenchPreferences();
+      setLiveValidation(live.liveValidation);
+      setLiveIwxxm(live.liveIwxxm);
+    } catch (error) {
+      /* v8 ignore start -- localStorage/prefs throw path */
+      console.error('Error loading live workbench preferences:', error);
+      /* v8 ignore stop */
+    }
+    const onLivePrefs = () => {
+      try {
+        const live = D.readLiveWorkbenchPreferences();
+        setLiveValidation(live.liveValidation);
+        setLiveIwxxm(live.liveIwxxm);
+      } catch {
+        /* v8 ignore start -- event handler fail-closed */
+        // ignore
+        /* v8 ignore stop */
+      }
+    };
+    window.addEventListener('tac-live-workbench-preferences', onLivePrefs);
+    return () => {
+      window.removeEventListener('tac-live-workbench-preferences', onLivePrefs);
+    };
   }, []);
 
   D.useEffect(() => {
@@ -313,6 +339,15 @@ export function useFileConverterPart2(ctx: any) {
       }
     } catch (error) {
       console.error('Error reloading preferences:', error);
+    }
+    try {
+      const live = D.readLiveWorkbenchPreferences();
+      setLiveValidation(live.liveValidation);
+      setLiveIwxxm(live.liveIwxxm);
+    } catch (error) {
+      /* v8 ignore start -- localStorage/prefs throw path */
+      console.error('Error reloading live workbench preferences:', error);
+      /* v8 ignore stop */
     }
   };
 

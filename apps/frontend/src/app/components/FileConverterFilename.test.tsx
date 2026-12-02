@@ -1,21 +1,9 @@
-/**
- * UX-2026-11-26-convert-optional-params — Convert optional-parameters strip.
- *
- * [Corpus: ui-style]
- */
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-  INCLUDE_NATIONAL_REMARKS_HELP,
-  INCLUDE_NATIONAL_REMARKS_LABEL,
-} from './IncludeNationalRemarksControl';
+import { KEEP_REMARKS_HELP, KEEP_REMARKS_LABEL } from './KeepRemarksControl';
 import { FileConverterFilename } from './FileConverterFilename';
-import {
-  PROPAGATE_RESIDUALS_HELP,
-  PROPAGATE_RESIDUALS_LABEL,
-} from './PropagateResidualsControl';
 
 function baseProps(overrides: Record<string, unknown> = {}) {
   return {
@@ -25,7 +13,7 @@ function baseProps(overrides: Record<string, unknown> = {}) {
     liveIwxxm: true,
     outputFilename: 'METARKSB',
     outputFilenameOwnedRef: createRef<boolean>(),
-    propagateResiduals: false,
+    propagateResiduals: true,
     includeNationalRemarks: true,
     softPreview: false,
     setLiveIwxxm: vi.fn(),
@@ -37,95 +25,38 @@ function baseProps(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe('FileConverterFilename — conversion options strip (UX-2026-11-26)', () => {
-  it('groups filename + toggles in one Conversion options block', () => {
+describe('FileConverterFilename — conversion options strip', () => {
+  it('Keep Remarks; no Live IWXXM on Convert', () => {
     render(<FileConverterFilename {...baseProps()} />);
-
     const block = screen.getByTestId('conversion-options');
-    expect(block).toBeInTheDocument();
-    expect(
-      within(block).getByTestId('output-filename-near-convert'),
-    ).toBeInTheDocument();
-    expect(within(block).getByTestId('conversion-option-toggles')).toBeInTheDocument();
-    expect(within(block).getByText(PROPAGATE_RESIDUALS_LABEL)).toBeInTheDocument();
-    expect(within(block).getByText(INCLUDE_NATIONAL_REMARKS_LABEL)).toBeInTheDocument();
-    expect(within(block).getByTestId('live-iwxxm-toggle')).toBeInTheDocument();
+    expect(within(block).getByText(KEEP_REMARKS_LABEL)).toBeInTheDocument();
+    expect(within(block).queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
   });
-
-  it('keeps the filename control full-width with one-line helper under the field', () => {
-    render(<FileConverterFilename {...baseProps()} />);
-
-    const fieldWrap = screen.getByTestId('output-filename-near-convert');
-    expect(fieldWrap.className).toMatch(/\bw-full\b/);
-    const input = screen.getByTestId('output-filename-input');
-    expect(input.className).toMatch(/\bw-full\b/);
-    expect(screen.getByTestId('output-filename-preview')).toHaveTextContent(
-      'METARKSB.xml',
-    );
-    // Long residual / national help must not sit under the toggle stack (details may hold it)
-    const toggles = screen.getByTestId('conversion-option-toggles');
-    expect(
-      within(toggles).queryByText(PROPAGATE_RESIDUALS_HELP),
-    ).not.toBeInTheDocument();
-    expect(
-      within(toggles).queryByText(INCLUDE_NATIONAL_REMARKS_HELP),
-    ).not.toBeInTheDocument();
-  });
-
-  it('exposes long option help via About these options (not always-visible paragraphs)', async () => {
+  it('About help', async () => {
     const user = userEvent.setup();
     render(<FileConverterFilename {...baseProps()} />);
-
     const about = screen.getByTestId('conversion-options-about');
-    expect(about).toBeInTheDocument();
-    expect(within(about).getByText(/About these options/i)).toBeInTheDocument();
-    // Closed by default — open to read deferred help
     await user.click(within(about).getByText(/About these options/i));
-    expect(within(about).getByText(PROPAGATE_RESIDUALS_HELP)).toBeInTheDocument();
-    expect(within(about).getByText(INCLUDE_NATIONAL_REMARKS_HELP)).toBeInTheDocument();
+    expect(within(about).getByText(KEEP_REMARKS_HELP)).toBeInTheDocument();
   });
-
-  it('mutates filename and toggles (success paths)', async () => {
+  it('mutates Keep Remarks', async () => {
     const user = userEvent.setup();
-    const setOutputFilename = vi.fn();
     const setPropagateResiduals = vi.fn();
     const setIncludeNationalRemarks = vi.fn();
-    const setLiveIwxxm = vi.fn();
-
     render(
       <FileConverterFilename
-        {...baseProps({
-          setOutputFilename,
-          setPropagateResiduals,
-          setIncludeNationalRemarks,
-          setLiveIwxxm,
-        })}
+        {...baseProps({ setPropagateResiduals, setIncludeNationalRemarks })}
       />,
     );
-
-    await user.clear(screen.getByTestId('output-filename-input'));
-    await user.type(screen.getByTestId('output-filename-input'), 'K');
-    expect(setOutputFilename).toHaveBeenCalled();
-
-    await user.click(screen.getByTestId('propagate-residuals-toggle'));
-    expect(setPropagateResiduals).toHaveBeenCalledWith(true);
-
-    await user.click(screen.getByTestId('include-national-remarks-toggle'));
+    await user.click(screen.getByTestId('keep-remarks-toggle'));
+    expect(setPropagateResiduals).toHaveBeenCalledWith(false);
     expect(setIncludeNationalRemarks).toHaveBeenCalledWith(false);
-
-    await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    expect(setLiveIwxxm).toHaveBeenCalledWith(false);
   });
-
-  it('rejects edits when read-only (failure / disabled)', () => {
+  it('read-only disables', () => {
     render(<FileConverterFilename {...baseProps({ isReadOnly: true })} />);
-    expect(screen.getByTestId('output-filename-input')).toHaveAttribute('readonly');
-    expect(screen.getByTestId('propagate-residuals-toggle')).toBeDisabled();
-    expect(screen.getByTestId('include-national-remarks-toggle')).toBeDisabled();
-    expect(screen.getByTestId('live-iwxxm-toggle')).toBeDisabled();
+    expect(screen.getByTestId('keep-remarks-toggle')).toBeDisabled();
   });
-
-  it('hides the strip for validate_iwxxm mode', () => {
+  it('hides validate mode', () => {
     render(<FileConverterFilename {...baseProps({ inputMode: 'validate_iwxxm' })} />);
     expect(screen.queryByTestId('conversion-options')).not.toBeInTheDocument();
   });

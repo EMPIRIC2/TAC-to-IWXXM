@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 const GOLDEN = `SAUS31 KZNY 121200
 METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
@@ -138,7 +139,7 @@ describe('TC-EV061-1012 FileConverter AHL parity', () => {
   it('convert-bulletin honors product and profile on golden AHL (TC-EV061-1012-003)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     await user.click(screen.getByTestId('input-mode-ahl_bulletin'));
     fireEvent.change(screen.getByTestId('tac-editor'), { target: { value: GOLDEN } });
     expect(screen.getByTestId('bulletin-id-input')).toBeInTheDocument();
@@ -168,7 +169,7 @@ describe('TC-EV061-1012 FileConverter AHL parity', () => {
     );
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     await user.click(screen.getByTestId('input-mode-ahl_bulletin'));
     fireEvent.change(screen.getByTestId('tac-editor'), {
       target: { value: 'NOTANAHL XXXX 999999\nMETAR KJFK=\n' },

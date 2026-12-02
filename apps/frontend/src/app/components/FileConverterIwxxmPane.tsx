@@ -13,10 +13,14 @@ export function FileConverterIwxxmPane(props: FileConverterViewProps) {
   const {
     liveLayout,
     conversionParams,
+    conversionStatus,
+    decodeLoading,
     failedSpans,
     focusedAssessment,
     groupTrace,
     inputMode,
+    isConverting,
+    liveIwxxm,
     lintCatalogByCode,
     previewIncomplete,
     previewMode,
@@ -26,8 +30,30 @@ export function FileConverterIwxxmPane(props: FileConverterViewProps) {
     selectedTrace,
     validateReport,
   } = props;
+  const processing =
+    isConverting === true ||
+    conversionStatus?.type === 'loading' ||
+    (Boolean(liveIwxxm) && Boolean(decodeLoading));
   return (
-    <div data-testid="iwxxm-resize-pane" className="flex h-full min-h-0 flex-col gap-3">
+    <div
+      data-testid="iwxxm-resize-pane"
+      className="relative flex h-full min-h-0 flex-col gap-3"
+    >
+      {processing && inputMode !== 'validate_iwxxm' ? (
+        <div
+          data-testid="iwxxm-processing-loading"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-md border border-blue-200 bg-blue-50/95 dark:border-blue-800 dark:bg-blue-950/95"
+          aria-busy="true"
+          aria-live="polite"
+          role="status"
+        >
+          <S.Loader2
+            className="h-8 w-8 animate-spin text-blue-600 dark:text-blue-400"
+            aria-hidden="true"
+          />
+          <span className="sr-only">Processing</span>
+        </div>
+      ) : null}
       {inputMode !== 'validate_iwxxm' && focusedAssessment ? (
         <>
           <S.ConvertValidityStrip

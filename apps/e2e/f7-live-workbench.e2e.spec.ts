@@ -79,7 +79,9 @@ test.describe('T4.4 / TC-F7-001 + TC-F7-004: live workbench', () => {
     await expect(page.getByTestId('convert-status-strip')).toBeVisible();
     await openConvertSettings(page);
     // Product default: live IWXXM assist is on.
+    await page.getByTestId('shell-nav-preferences').click();
     await expect(page.getByTestId('live-iwxxm-toggle')).toBeChecked();
+    await page.getByTestId('shell-nav-converter').click();
 
     const product = page.getByTestId('product-type-select');
     await expect(product).toBeVisible();
