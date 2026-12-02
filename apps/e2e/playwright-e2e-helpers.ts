@@ -389,7 +389,7 @@ export async function openConvertDecoderTab(page: Page): Promise<void> {
 export async function openConvertConsoleTab(page: Page): Promise<void> {
   await leaveCalmEmptyHero(page);
   await ensureConvertResultsDrawerOpen(page);
-  await page.getByRole('tab', { name: 'TAC Validation' }).click();
+  await page.getByRole('tab', { name: 'TAC Validation', exact: true }).click();
   await expect(page.getByTestId('convert-console-panel')).toBeVisible();
 }
 
