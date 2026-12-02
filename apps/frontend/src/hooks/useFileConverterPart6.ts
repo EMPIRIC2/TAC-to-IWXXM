@@ -181,10 +181,11 @@ export function useFileConverterPart6(ctx: any) {
           setPreviewXml(latestXml);
           setPreviewMode('live');
         }
-        // Same cue resolver as hard-convert (Part3b): live soft-preview + issue fallback.
+        // Prefer API failed_spans (even when ok is not false); else soft-fail cue path.
+        const hasApiFailedSpans = Boolean(response.failed_spans?.length);
         const cueSpans = D.resolveFailedTacCueSpans({
           softPreview: true,
-          ok: response.ok,
+          ok: hasApiFailedSpans ? false : response.ok,
           failedSpans: response.failed_spans,
           issues: Array.isArray(response.issues) ? response.issues : [],
           tacLength: posted.length,
