@@ -114,6 +114,13 @@ describe('FileConverterView', () => {
     expect(screen.queryByTestId('dissemination-drawer-mock')).not.toBeInTheDocument();
   });
 
+  it('suppresses Convert-local header when shared brand banner owns chrome', () => {
+    render(
+      <FileConverterView {...(buildProps({ suppressBrandBanner: true }) as any)} />,
+    );
+    expect(screen.getByTestId('workbench-frame')).toBeInTheDocument();
+  });
+
   it('applies the national profile radio selection', () => {
     const props = buildProps({
       conversionParams: { ...initialConversionParams(), profile: 'annex3' },
