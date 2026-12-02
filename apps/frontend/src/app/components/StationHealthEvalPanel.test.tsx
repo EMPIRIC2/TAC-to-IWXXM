@@ -142,4 +142,14 @@ describe('StationHealthEvalPanel', () => {
     expect(screen.getByTestId('station-health-eval-iwxxm-fail')).toHaveTextContent('0');
     expect(screen.getByTestId('station-health-eval-iwxxm-skip')).toHaveTextContent('0');
   });
+
+  it('renders heading only when the fetch resolves with a null body', async () => {
+    fetchStationHealthEvalBenchmark.mockResolvedValue(null);
+    render(<StationHealthEvalPanel />);
+    await waitFor(() => {
+      expect(screen.queryByTestId('station-health-eval-loading')).toBeNull();
+    });
+    expect(screen.getByText(STATION_HEALTH_EVAL_HEADING)).toBeInTheDocument();
+    expect(screen.queryByTestId('station-health-eval-stats')).toBeNull();
+  });
 });

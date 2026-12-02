@@ -63,6 +63,7 @@ vi.mock('./components/FileConverter', async () => {
   return {
     FileConverter: ({
       onOpenHistory,
+      onOpenPreferences,
       onRequestLogin,
       onLogout,
       onLoadWorkSession,
@@ -75,6 +76,7 @@ vi.mock('./components/FileConverter', async () => {
       isGuest,
     }: {
       onOpenHistory?: () => void;
+      onOpenPreferences?: () => void;
       onRequestLogin?: () => void;
       onLogout?: () => void | Promise<void>;
       onLoadWorkSession?: (s: WorkSession) => void;
@@ -100,6 +102,13 @@ vi.mock('./components/FileConverter', async () => {
             {pendingMapTac}
           </button>
         ) : null}
+        <button
+          type="button"
+          data-testid="workbench-open-preferences"
+          onClick={() => onOpenPreferences?.()}
+        >
+          Preferences
+        </button>
         <button
           type="button"
           data-testid="open-history"
@@ -407,19 +416,35 @@ vi.mock('./components/StationHealthPage', () => ({
 
 vi.mock('./components/PreferencesPage', () => ({
   PreferencesPage: ({
+    userEmail,
     onOpenConvert,
+    onOpenCatalog,
   }: {
     userEmail?: string;
     onOpenConvert?: () => void;
     onOpenCatalog?: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
   }) => (
-    <div data-testid="preferences-page">
+    <div data-testid="preferences-page" data-user-email={userEmail ?? ''}>
       <button
         type="button"
         data-testid="preferences-open-convert"
         onClick={() => onOpenConvert?.()}
       >
         Open Convert
+      </button>
+      <button
+        type="button"
+        data-testid="preferences-open-catalog-lint"
+        onClick={() => onOpenCatalog?.('lint')}
+      >
+        Catalog lint
+      </button>
+      <button
+        type="button"
+        data-testid="preferences-open-catalog-conversion"
+        onClick={() => onOpenCatalog?.('conversion')}
+      >
+        Catalog conversion
       </button>
     </div>
   ),
@@ -665,6 +690,34 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('shell-nav-stations')).toHaveAttribute(
       'aria-selected',
       'true',
+    );
+  });
+
+  it('opens Preferences from Convert header and catalog deep-links from Preferences', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByTestId('preferences-page')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(screen.getByTestId('preferences-page')).toHaveAttribute(
+      'data-user-email',
+      'Guest',
+    );
+    await user.click(screen.getByTestId('preferences-open-catalog-lint'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-nav-preferences'));
+    await user.click(screen.getByTestId('preferences-open-catalog-conversion'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+  });
+
+  it('passes signed-in email into Preferences', async () => {
+    const user = userEvent.setup();
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt-pref');
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-preferences'));
+    expect(screen.getByTestId('preferences-page')).toHaveAttribute(
+      'data-user-email',
+      'Operator',
     );
   });
 

@@ -24,11 +24,21 @@ const mockToast = vi.hoisted(() => ({
 }));
 
 const selectionOptionsMock = vi.hoisted(() => ({
-  fetchSelectionOptions: vi.fn().mockResolvedValue({
-    options: [
-      { id: 'LIB.DECODING.ICAO_2025', label: 'ICAO decoding' },
-      { id: 'LIB.DECODING.US_FAA_NWS', label: 'US decoding' },
-    ],
+  fetchSelectionOptions: vi.fn().mockImplementation(async (kind: string) => {
+    if (kind === 'conversion') {
+      return {
+        options: [
+          { id: 'LIB.CONVERSION.ICAO_2025', label: 'ICAO conversion' },
+          { id: 'LIB.CONVERSION.US_FAA_NWS', label: 'US conversion' },
+        ],
+      };
+    }
+    return {
+      options: [
+        { id: 'LIB.DECODING.ICAO_2025', label: 'ICAO decoding' },
+        { id: 'LIB.DECODING.US_FAA_NWS', label: 'US decoding' },
+      ],
+    };
   }),
 }));
 
@@ -38,6 +48,54 @@ vi.mock('sonner', () => ({
 
 vi.mock('../../utils/api', () => ({
   fetchSelectionOptions: selectionOptionsMock.fetchSelectionOptions,
+}));
+
+vi.mock('./LibraryPickersBar', () => ({
+  LibraryPickersBar: ({
+    onChange,
+  }: {
+    onChange: (
+      next: Record<string, string>,
+      conversionEngineProfileId?: string,
+    ) => void;
+  }) => (
+    <div data-testid="library-pickers-bar">
+      <button
+        type="button"
+        data-testid="decoding-library-select"
+        onClick={() =>
+          onChange({
+            decodingLibraryId: 'LIB.DECODING.US_FAA_NWS',
+            tacValidationLibraryId: 'LIB.TAC_VALIDATION.ICAO_2025',
+            iwxxmValidationLibraryId: 'LIB.IWXXM_VALIDATION.ICAO_2025',
+            conversionLibraryId: 'LIB.CONVERSION.ICAO_2025',
+            disseminationLibraryId: '',
+          })
+        }
+      >
+        Change decoding
+      </button>
+      <select data-testid="conversion-library-select" aria-label="Conversion" />
+      <button
+        type="button"
+        data-testid="force-conversion-profile-change"
+        onClick={() =>
+          onChange(
+            {
+              decodingLibraryId: 'LIB.DECODING.ICAO_2025',
+              tacValidationLibraryId: 'LIB.TAC_VALIDATION.ICAO_2025',
+              iwxxmValidationLibraryId: 'LIB.IWXXM_VALIDATION.ICAO_2025',
+              conversionLibraryId: 'LIB.CONVERSION.US_FAA_NWS',
+              disseminationLibraryId: '',
+            },
+            'US_FAA_NWS',
+          )
+        }
+      >
+        Change conversion profile
+      </button>
+    </div>
+  ),
 }));
 
 describe('PreferencesPage', () => {
@@ -167,19 +225,33 @@ describe('PreferencesPage', () => {
   it('persists Conversion step library changes (TC-PREF-TAB-004)', async () => {
     const user = userEvent.setup();
     render(<PreferencesPage userEmail="ops@example.com" />);
-    const decoding = await screen.findByTestId('decoding-library-select');
-    const usId = defaultLibraryId('decoding', 'US_FAA_NWS');
-    await user.selectOptions(decoding, usId);
+    await user.click(await screen.findByTestId('decoding-library-select'));
 
     await waitFor(() => {
       const sync = readWmoLibraryDefaultsSync();
-      expect(sync?.libraryIds.decodingLibraryId).toBe(usId);
+      expect(sync?.libraryIds.decodingLibraryId).toBe(
+        defaultLibraryId('decoding', 'US_FAA_NWS'),
+      );
     });
     const prefs = JSON.parse(
       localStorage.getItem(PREFERENCES_STORAGE_KEY) || '{}',
     ) as Record<string, unknown>;
-    expect(prefs.decodingLibraryId).toBe(usId);
+    expect(prefs.decodingLibraryId).toBe(defaultLibraryId('decoding', 'US_FAA_NWS'));
     expect(mockToast.success).toHaveBeenCalledWith('Conversion steps updated');
+  });
+
+  it('conversion library change coerces profile and fills dissemination', async () => {
+    const user = userEvent.setup();
+    render(<PreferencesPage userEmail="ops@example.com" />);
+    await user.click(await screen.findByTestId('force-conversion-profile-change'));
+    await waitFor(() => {
+      const sync = readWmoLibraryDefaultsSync();
+      expect(sync?.libraryIds.conversionLibraryId).toBe(
+        defaultLibraryId('conversion', 'US_FAA_NWS'),
+      );
+      expect(sync?.libraryIds.disseminationLibraryId).toBeTruthy();
+      expect(sync?.profile).toBeTruthy();
+    });
   });
 
   it('resets Conversion steps to WMO defaults (TC-PREF-TAB-005)', async () => {
@@ -220,5 +292,45 @@ describe('PreferencesPage', () => {
     );
     await user.click(screen.getByTestId('preferences-open-convert'));
     expect(onOpenConvert).toHaveBeenCalledTimes(1);
+  });
+
+  it('persistConversionStepLibraries tolerates invalid prefs JSON', () => {
+    localStorage.setItem(PREFERENCES_STORAGE_KEY, '{not-json');
+    persistConversionStepLibraries(defaultWmoLibraryDefaultsSync());
+    const stored = JSON.parse(
+      localStorage.getItem(PREFERENCES_STORAGE_KEY) || '{}',
+    ) as Record<string, unknown>;
+    expect(stored.profile).toBe('ICAO_2025');
+  });
+
+  it('surfaces conversion-step save failures', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(
+      await import('@/utils/wmoLibraryDefaultsSync'),
+      'writeWmoLibraryDefaultsSync',
+    ).mockImplementation(() => {
+      throw new Error('quota');
+    });
+    render(<PreferencesPage userEmail="ops@example.com" />);
+    await user.click(await screen.findByTestId('decoding-library-select'));
+    await waitFor(() => {
+      expect(mockToast.error).toHaveBeenCalledWith('Failed to save conversion steps');
+    });
+  });
+
+  it('surfaces conversion-step reset failures', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(
+      await import('@/utils/wmoLibraryDefaultsSync'),
+      'resetWmoLibraryDefaultsSync',
+    ).mockImplementation(() => {
+      throw new Error('reset failed');
+    });
+    render(<PreferencesPage userEmail="ops@example.com" />);
+    await screen.findByTestId('decoding-library-select');
+    await user.click(screen.getByTestId('reset-wmo-library-defaults'));
+    await waitFor(() => {
+      expect(mockToast.error).toHaveBeenCalledWith('Failed to reset conversion steps');
+    });
   });
 });
