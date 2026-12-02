@@ -129,4 +129,44 @@ describe('resolveFailedTacCueSpans', () => {
       }),
     ).toEqual([]);
   });
+
+  it('maps cue issues with nullish issues/tacLength and no message', () => {
+    expect(
+      resolveFailedTacCueSpans({
+        softPreview: false,
+        ok: true,
+        failedSpans: [],
+        issues: null,
+      }),
+    ).toEqual([]);
+
+    expect(
+      resolveFailedTacCueSpans({
+        softPreview: false,
+        ok: true,
+        failedSpans: [],
+        issues: [{ code: 'TRANSLATION_FAILED' }],
+      }),
+    ).toEqual([{ start: 0, end: 1, code: 'TRANSLATION_FAILED' }]);
+  });
+
+  it('normalizes soft-fail spans without code and null failedSpans', () => {
+    expect(
+      resolveFailedTacCueSpans({
+        softPreview: true,
+        ok: false,
+        failedSpans: undefined,
+        issues: [],
+      }),
+    ).toEqual([]);
+
+    expect(
+      resolveFailedTacCueSpans({
+        softPreview: true,
+        ok: false,
+        failedSpans: [{ start: 1, end: 4 }],
+        issues: [],
+      }),
+    ).toEqual([{ start: 1, end: 4 }]);
+  });
 });

@@ -123,7 +123,7 @@ function spansFromCueIssues(
     if (!isFailedTacCueIssueCode(issue.code)) {
       continue;
     }
-    const code = (issue.code ?? '').trim().toUpperCase();
+    const code = String(issue.code).trim().toUpperCase();
     const message = issue.message?.trim();
     const range = cueSpanRange(issue, fallbackEnd);
     out.push({
