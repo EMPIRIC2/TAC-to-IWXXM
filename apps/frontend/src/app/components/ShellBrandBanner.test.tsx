@@ -15,8 +15,10 @@ vi.mock('./ThemeToggle', () => ({
   ThemeToggle: () => <div data-testid="theme-toggle" />,
 }));
 
+const signOutWithScope = vi.fn().mockResolvedValue(true);
+
 vi.mock('@/utils/supabase/logout', () => ({
-  signOutWithScope: vi.fn().mockResolvedValue(true),
+  signOutWithScope: (...args: unknown[]) => signOutWithScope(...args),
 }));
 
 function renderBanner(props: Partial<ComponentProps<typeof ShellBrandBanner>> = {}) {
@@ -90,5 +92,44 @@ describe('ShellBrandBanner', () => {
     await vi.waitFor(() => {
       expect(onLogout).toHaveBeenCalled();
     });
+  });
+
+  it('M: All Devices and Other Devices scopes call signOutWithScope', async () => {
+    const user = userEvent.setup();
+    const { onLogout } = renderBanner({
+      isGuest: false,
+      onOpenPreferences: vi.fn(),
+    });
+    await user.click(screen.getByTestId('logout-button'));
+    await user.click(screen.getByRole('button', { name: 'Sign out from all devices' }));
+    await vi.waitFor(() => {
+      expect(signOutWithScope).toHaveBeenCalledWith('global');
+      expect(onLogout).toHaveBeenCalled();
+    });
+
+    signOutWithScope.mockClear();
+    onLogout.mockClear();
+    await user.click(screen.getByTestId('logout-button'));
+    await user.click(screen.getByRole('button', { name: 'Sign out other devices' }));
+    await vi.waitFor(() => {
+      expect(signOutWithScope).toHaveBeenCalledWith('others');
+      expect(onLogout).toHaveBeenCalled();
+    });
+  });
+
+  it('F: scope sign-out failure leaves session signed in', async () => {
+    const user = userEvent.setup();
+    signOutWithScope.mockResolvedValueOnce(false);
+    const { onLogout } = renderBanner({
+      isGuest: false,
+      onOpenPreferences: vi.fn(),
+    });
+    await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
+    await new Promise((r) => setTimeout(r, 600));
+    expect(onLogout).not.toHaveBeenCalled();
+    expect(screen.getByTestId('logout-button')).toBeInTheDocument();
   });
 });

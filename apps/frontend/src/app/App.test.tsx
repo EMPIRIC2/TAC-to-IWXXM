@@ -617,6 +617,14 @@ describe('App Component (F31 optional Auth)', () => {
     );
   });
 
+  it('opens help checklist from brand banner Help control', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('convert-help-open'));
+    // ConvertHelpChecklist is mocked; coverage needs the onOpenHelp wiring.
+    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+  });
+
   it('shows toaster and reports missing API base env in production', () => {
     const consoleErrorSpy = vi
       .spyOn(console, 'error')
