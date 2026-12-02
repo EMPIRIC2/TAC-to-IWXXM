@@ -1,17 +1,22 @@
 /**
  * FileConverterHeader Preferences open paths (page vs dialog).
- * Adapter around ShellBrandBanner for Convert-local embedding.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverterHeader } from './FileConverterHeader';
 import type { FileConverterViewProps } from './FileConverterViewProps';
-import { ThemeProvider } from './ThemeProvider';
 
-vi.mock('./ThemeToggle', () => ({
-  ThemeToggle: () => <div data-testid="theme-toggle" />,
-}));
+vi.mock('./fileConverterViewScope', async () => {
+  const actual = await vi.importActual<typeof import('./fileConverterViewScope')>(
+    './fileConverterViewScope',
+  );
+  return {
+    ...actual,
+    shellFrameClass: () => 'max-w-6xl',
+    ThemeToggle: () => <div data-testid="theme-toggle" />,
+  };
+});
 
 function baseProps(
   overrides: Partial<FileConverterViewProps> = {},
@@ -25,10 +30,12 @@ function baseProps(
     },
     inputMode: 'convert',
     isGuest: true,
+    isLogoutMenuOpen: false,
     onRequestLogin: vi.fn(),
-    onLogout: vi.fn(),
     setHelpChecklistOpen: vi.fn(),
+    setIsLogoutMenuOpen: vi.fn(),
     setIsPreferencesDialogOpen: vi.fn(),
+    handleLogoutWithScope: vi.fn(),
     ...overrides,
   } as FileConverterViewProps;
 }
@@ -37,11 +44,7 @@ describe('FileConverterHeader preferences', () => {
   it('navigates via onOpenPreferences when provided', async () => {
     const user = userEvent.setup();
     const onOpenPreferences = vi.fn();
-    render(
-      <ThemeProvider>
-        <FileConverterHeader {...baseProps({ onOpenPreferences })} />
-      </ThemeProvider>,
-    );
+    render(<FileConverterHeader {...baseProps({ onOpenPreferences })} />);
     await user.click(screen.getByTestId('workbench-open-preferences'));
     expect(onOpenPreferences).toHaveBeenCalledTimes(1);
   });
@@ -50,14 +53,12 @@ describe('FileConverterHeader preferences', () => {
     const user = userEvent.setup();
     const setIsPreferencesDialogOpen = vi.fn();
     render(
-      <ThemeProvider>
-        <FileConverterHeader
-          {...baseProps({
-            onOpenPreferences: undefined,
-            setIsPreferencesDialogOpen,
-          })}
-        />
-      </ThemeProvider>,
+      <FileConverterHeader
+        {...baseProps({
+          onOpenPreferences: undefined,
+          setIsPreferencesDialogOpen,
+        })}
+      />,
     );
     await user.click(screen.getByTestId('workbench-open-preferences'));
     expect(setIsPreferencesDialogOpen).toHaveBeenCalledWith(true);

@@ -24,7 +24,7 @@ test.describe('UJ-079 reference lookup', () => {
     await openConvertSettings(page);
     await expect(page.getByTestId('convert-setup')).toBeVisible();
     await page.locator('#param-product').selectOption('SIGMET');
-    await page.getByTestId('shell-nav-preferences').click();
+    await page.getByTestId('workbench-open-preferences').click();
     await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
     await page
       .getByTestId('conversion-library-select')

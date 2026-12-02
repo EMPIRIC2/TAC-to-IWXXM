@@ -254,7 +254,7 @@ export async function closeConvertSettings(page: Page): Promise<void> {
 
 /** Open Preferences → Conversion steps (library pickers). */
 export async function openConvertLibraryPickers(page: Page): Promise<void> {
-  await page.getByTestId('shell-nav-preferences').click();
+  await page.getByTestId('workbench-open-preferences').click();
   await expect(page.getByTestId('preferences-page')).toBeVisible();
   await expect(page.getByTestId('preferences-conversion-steps')).toBeVisible();
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();

@@ -46,21 +46,7 @@ vi.mock('sonner', () => ({
 }));
 
 vi.mock('@/app/components/FileConverter', () => ({
-  FileConverter: ({
-    isGuest,
-    onRequestLogin,
-  }: {
-    isGuest?: boolean;
-    onRequestLogin?: () => void;
-  }) => (
-    <div data-testid="file-converter">
-      {isGuest ? (
-        <button type="button" data-testid="sign-in-button" onClick={onRequestLogin}>
-          Sign in
-        </button>
-      ) : null}
-    </div>
-  ),
+  FileConverter: () => <div data-testid="file-converter" />,
 }));
 
 vi.mock('@/app/components/MyMetarsPage', () => ({
