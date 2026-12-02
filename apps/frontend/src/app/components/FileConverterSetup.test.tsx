@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
- * Focused tests for FileConverterSetup handlers that are hard to reach through the
- * full workbench after M1 (ICAO-only ship list): alias coerce, report variant,
+ * Focused tests for FileConverterSetup — Preferences link, report variant,
  * and the hidden country preset select.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { FileConverterSetup } from './FileConverterSetup';
 import { initialConversionParams } from '@/utils/fileConverterParams';
 import { libraryResetForProfile } from '@/utils/profileLibraryReset';
@@ -14,23 +14,12 @@ vi.mock('/utils/supabase/logout', () => ({
   signOutWithScope: vi.fn().mockResolvedValue(true),
 }));
 
-type LibraryBarProps = {
-  onChange: (next: Record<string, string>, engineProfileId?: string) => void;
-};
-let libraryBarProps: LibraryBarProps | null = null;
-
-vi.mock('./LibraryPickersBar', () => ({
-  LibraryPickersBar: (props: LibraryBarProps) => {
-    libraryBarProps = props;
-    return <div data-testid="library-pickers-bar-mock" />;
-  },
-}));
-
 /**
  *
  */
 function setup(overrides: Record<string, unknown> = {}) {
   const setConversionParams = vi.fn();
+  const onOpenPreferences = vi.fn();
   const props = {
     activeReportVariant: '',
     applyWmoLibraryDefaultsSync: vi.fn(),
@@ -40,13 +29,14 @@ function setup(overrides: Record<string, unknown> = {}) {
     inputMode: 'single',
     isReadOnly: false,
     onOpenCatalog: vi.fn(),
+    onOpenPreferences,
     reportVariantOptions: [],
     setConversionParams,
     setProfileDrawerOpen: vi.fn(),
     ...overrides,
   };
   render(<FileConverterSetup {...(props as any)} />);
-  return { props, setConversionParams };
+  return { props, setConversionParams, onOpenPreferences };
 }
 
 /** Run the functional updater passed to a ``setConversionParams`` spy. */
@@ -58,47 +48,23 @@ function applyUpdater(spy: ReturnType<typeof vi.fn>, prev: unknown) {
 describe('FileConverterSetup', () => {
   afterEach(() => {
     cleanup();
-    libraryBarProps = null;
     vi.restoreAllMocks();
   });
 
-  it('maps removed annex3 wire alias onto the ICAO line without reset confirm', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm');
-    const { props, setConversionParams } = setup();
-    libraryBarProps!.onChange({ decodingLibraryId: 'LIB.DECODING.Z' }, 'annex3');
-    const next = applyUpdater(setConversionParams, props.conversionParams) as any;
-    expect(next.profile).toBe('ICAO_2025');
-    expect(next.decodingLibraryId).toBe('LIB.DECODING.Z');
-    expect(confirmSpy).not.toHaveBeenCalled();
+  it('links to Preferences for conversion step libraries (TC-PREF-TAB-007)', async () => {
+    const user = userEvent.setup();
+    const { onOpenPreferences } = setup();
+    expect(screen.getByTestId('convert-advanced-engines')).toHaveTextContent(
+      /preferences/i,
+    );
+    expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('convert-open-preferences-steps'));
+    expect(onOpenPreferences).toHaveBeenCalledTimes(1);
   });
 
-  it('coerces legacy iwxxm_us engine id to ICAO_2025 on the same line', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm');
-    const { props, setConversionParams } = setup();
-    libraryBarProps!.onChange({}, 'iwxxm_us');
-    const next = applyUpdater(setConversionParams, props.conversionParams) as any;
-    expect(next.profile).toBe('ICAO_2025');
-    expect(next.reportVariant).toBe('');
-    expect(confirmSpy).not.toHaveBeenCalled();
-  });
-
-  it('merges library ids without confirm when no engine profile is reported', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm');
-    const { props, setConversionParams } = setup();
-    libraryBarProps!.onChange({ decodingLibraryId: 'LIB.DECODING.X' });
-    const next = applyUpdater(setConversionParams, props.conversionParams) as any;
-    expect(next.decodingLibraryId).toBe('LIB.DECODING.X');
-    expect(confirmSpy).not.toHaveBeenCalled();
-  });
-
-  it('merges library ids when the engine profile matches the current line', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm');
-    const { props, setConversionParams } = setup();
-    libraryBarProps!.onChange({ decodingLibraryId: 'LIB.DECODING.Y' }, 'ICAO_2025');
-    const next = applyUpdater(setConversionParams, props.conversionParams) as any;
-    expect(next.decodingLibraryId).toBe('LIB.DECODING.Y');
-    expect(next.profile).toBe('ICAO_2025');
-    expect(confirmSpy).not.toHaveBeenCalled();
+  it('disables the Preferences steps link when read-only', () => {
+    setup({ isReadOnly: true });
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeDisabled();
   });
 
   it('updates reportVariant from the Report variant select', () => {
@@ -113,7 +79,6 @@ describe('FileConverterSetup', () => {
         },
       ],
     });
-    // The handler reads ``e.target.value`` inside the updater, so run it synchronously.
     let next: any;
     setConversionParams.mockImplementation((updater: (p: unknown) => unknown) => {
       next = updater(props.conversionParams);
@@ -145,7 +110,6 @@ describe('FileConverterSetup', () => {
 
   it('does not change params when the country preset select picks Custom', () => {
     const { setConversionParams } = setup();
-    // Default libraries match ICAO, so switching to Custom (empty) is a change event.
     fireEvent.change(screen.getByTestId('country-preset-select'), {
       target: { value: '' },
     });

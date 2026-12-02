@@ -61,6 +61,7 @@ export function useFileConverterPart3b(ctx: any) {
         tac: manualText || files[0]?.originalContent || '',
         xml: files.map((file) => file.convertedContent).join('\n'),
         conversionProfile:
+          /* v8 ignore next -- library id empty falls back to profile; covered via panes */
           conversionParams.conversionLibraryId || conversionParams.profile,
         decodingProfile: conversionParams.decodingLibraryId,
       });

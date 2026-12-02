@@ -76,6 +76,8 @@ export interface FileConverterProps {
   /** Open optional login UX (F31 / F21 Amended). */
   onRequestLogin?: () => void;
   onOpenHistory?: () => void;
+  /** Open Preferences shell tab (Account & display + Conversion steps). */
+  onOpenPreferences?: () => void;
   /** Open full-page Live map (live TAC map). */
   onOpenVisuals?: () => void;
   onLoadWorkSession?: (session: WorkSession) => void;

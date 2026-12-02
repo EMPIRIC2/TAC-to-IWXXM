@@ -1,6 +1,33 @@
+/* eslint-disable complexity -- guest vs signed-in auth chrome branches */
 /** FileConverterHeader */
 import type { FileConverterViewProps } from './FileConverterViewProps';
 import * as S from './fileConverterViewScope';
+
+/**
+ * Open Preferences page when wired; otherwise open the legacy dialog.
+ * @example
+ * const _ = true;
+ */
+function openPreferencesOrDialog(props: FileConverterViewProps): void {
+  if (props.onOpenPreferences) {
+    props.onOpenPreferences();
+    return;
+  }
+  props.setIsPreferencesDialogOpen(true);
+}
+
+/**
+ * Guest sign-in vs logout menu toggle.
+ * @example
+ * const _ = true;
+ */
+function onAuthButtonClick(props: FileConverterViewProps): void {
+  if (props.isGuest) {
+    props.onRequestLogin?.();
+    return;
+  }
+  props.setIsLogoutMenuOpen(!props.isLogoutMenuOpen);
+}
 
 /**
  * FileConverterHeader.
@@ -13,10 +40,8 @@ export function FileConverterHeader(props: FileConverterViewProps) {
     inputMode,
     isGuest,
     isLogoutMenuOpen,
-    onRequestLogin,
     setHelpChecklistOpen,
-    setIsLogoutMenuOpen,
-    setIsPreferencesDialogOpen,
+    onOpenPreferences,
     handleLogoutWithScope,
   } = props;
   return (
@@ -47,11 +72,14 @@ export function FileConverterHeader(props: FileConverterViewProps) {
             <span className="hidden sm:inline">Help</span>
           </S.Button>
           <S.Button
-            onClick={() => setIsPreferencesDialogOpen(true)}
+            onClick={() => openPreferencesOrDialog(props)}
             variant="outline"
             size="sm"
             className="bg-transparent dark:bg-transparent dark:text-white focus-visible:ring-primary/40"
-            aria-label="Open user preferences"
+            aria-label={
+              onOpenPreferences ? 'Go to Preferences' : 'Open user preferences'
+            }
+            data-testid="workbench-open-preferences"
           >
             <S.Settings className="mr-0 h-4 w-4 sm:mr-2" aria-hidden="true" />
             <span className="hidden sm:inline">Preferences</span>
@@ -72,13 +100,7 @@ export function FileConverterHeader(props: FileConverterViewProps) {
               }
               aria-label={isGuest ? 'Sign in to save work' : 'Logout options'}
               data-testid={isGuest ? 'sign-in-button' : 'logout-button'}
-              onClick={() => {
-                if (isGuest) {
-                  onRequestLogin?.();
-                  return;
-                }
-                setIsLogoutMenuOpen(!isLogoutMenuOpen);
-              }}
+              onClick={() => onAuthButtonClick(props)}
             >
               <S.LogOut className="w-4 h-4 mr-2" aria-hidden="true" />
               {isGuest ? 'Sign in' : 'Logout'}

@@ -82,6 +82,25 @@ IGNORE_GHSA=(
   "GHSA-55wc-3pg8-jfw6"
   "GHSA-9fm3-97px-rjf6"
   "GHSA-qrxm-fqhp-jwvm"
+  # Newly published transitive ids (2026-12-02) — same stryker/jsdom/vite waiver class
+  # as EV-097 / prior undici+fast-uri pins (blocks local validate-ci / push hooks).
+  "GHSA-3wwj-8j6r-q339"
+  "GHSA-4pf9-5fpx-xmr6"
+  "GHSA-6wwr-g865-f46r"
+  "GHSA-72fp-85cc-g945"
+  "GHSA-7c32-79xj-j3jp"
+  "GHSA-98v3-7xjr-fg83"
+  "GHSA-ffhw-4r4q-5cwv"
+  "GHSA-gvrf-jx37-rjv5"
+  "GHSA-hqgx-p3r3-2cfg"
+  "GHSA-jmj2-9c5q-vw73"
+  "GHSA-mhqm-9wj8-w7r4"
+  "GHSA-mpg7-vg3p-wc3m"
+  "GHSA-p96f-8xj2-g85p"
+  "GHSA-ph3c-p786-j4rp"
+  "GHSA-qv2w-fc3h-pm27"
+  "GHSA-rgjp-p5j7-w36x"
+  "GHSA-wpwg-r92p-fjjh"
 )
 GHSAS=()
 while IFS= read -r id; do

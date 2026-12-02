@@ -24,6 +24,18 @@ describe('convertResultsDrawer', () => {
     expect(CONVERT_RESULTS_TABS.every((t) => t.label !== 'Map')).toBe(true);
   });
 
+  it('SPEC-1 success: console tab id keeps label TAC Validation (not Console)', () => {
+    const consoleTab = CONVERT_RESULTS_TABS.find((t) => t.id === 'console');
+    expect(consoleTab).toEqual({ id: 'console', label: 'TAC Validation' });
+    expect(CONVERT_RESULTS_TABS.map((t) => t.label)).toEqual([
+      'IWXXM',
+      'TAC Validation',
+      'Decoder',
+      'Downloads',
+    ]);
+    expect(CONVERT_RESULTS_TABS.every((t) => t.label !== 'Console')).toBe(true);
+  });
+
   it('TC-UX-DECLUTTER-003: auto-opens on IWXXM after first convert', () => {
     expect(defaultTabAfterConvert()).toBe('iwxxm');
     expect(shouldAutoOpenResultsDrawer(true, true)).toBe(true);

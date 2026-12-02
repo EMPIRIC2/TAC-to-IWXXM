@@ -72,7 +72,7 @@ export function ConvertProfileDrawer({
             className="rounded-md border border-gray-200 p-3 dark:border-gray-700"
           >
             <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">
-              Customize each step
+              Conversion steps
             </summary>
             <div className="mt-3 space-y-3" data-testid="convert-profile-customize">
               {customizeSection}

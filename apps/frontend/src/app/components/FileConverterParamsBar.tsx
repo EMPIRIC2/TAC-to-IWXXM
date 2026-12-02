@@ -189,8 +189,8 @@ export function FileConverterParamsBar(props: FileConverterViewProps) {
             <option value="CRITICAL">CRITICAL</option>
           </select>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Filters conversion / validation / lint process messages (Results → Console).
-            Sent as <code>log_level</code> on Convert.
+            Filters conversion / validation / lint process messages (Results → TAC
+            Validation). Sent as <code>log_level</code> on Convert.
           </p>
         </div>
         <div className={`flex flex-col gap-3 ${isParamsExpanded ? '' : 'hidden'}`}>

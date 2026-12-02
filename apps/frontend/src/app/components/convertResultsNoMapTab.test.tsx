@@ -66,9 +66,11 @@ describe('Results drawer without Map tab', () => {
     for (const id of TABS) {
       expect(screen.getByTestId(`convert-results-tab-${id}`)).toBeInTheDocument();
     }
+    expect(screen.getByRole('tab', { name: 'TAC Validation' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Console' })).not.toBeInTheDocument();
     assertNoMapInResults();
 
-    await user.click(screen.getByTestId('convert-results-tab-console'));
+    await user.click(screen.getByRole('tab', { name: 'TAC Validation' }));
     expect(onTabChange).toHaveBeenCalledWith('console');
     await user.click(screen.getByTestId('convert-results-tab-decoder'));
     expect(onTabChange).toHaveBeenCalledWith('decoder');

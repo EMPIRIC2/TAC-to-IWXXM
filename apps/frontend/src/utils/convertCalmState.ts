@@ -70,7 +70,7 @@ export function deriveCalmConvertUi(input: CalmConvertInputs): CalmConvertUi {
       phase: 'postSuccess',
       primaryKind: 'download',
       showEmptyHero: false,
-      // Validity notes live in the results Console tab (UJ-089).
+      // Validity notes live in the results TAC Validation tab (UJ-089).
       showValidityStrip: false,
       hideAdvancedSetup: false,
     };

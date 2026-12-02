@@ -12,6 +12,10 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import {
+  defaultWmoLibraryDefaultsSync,
+  writeWmoLibraryDefaultsSync,
+} from '../utils/wmoLibraryDefaultsSync';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
@@ -147,62 +151,47 @@ describe('T3.1 / TC-EV060-1002: Conversion library at converter top', () => {
     );
   });
 
-  it('shows Product + Conversion library in Settings without expanding parameters (TC-EV060-1002-001)', async () => {
+  it('shows Product and Preferences steps link in Settings without expanding parameters (TC-EV060-1002-001)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByTestId('convert-settings-cog'));
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
     const product = screen.getByTestId('product-type-select');
-    const conversion = screen.getByTestId(
-      'conversion-library-select',
-    ) as HTMLSelectElement;
+    const prefsLink = screen.getByTestId('convert-open-preferences-steps');
 
     expect(screen.getByTestId('convert-chrome-toolbar')).toContainElement(product);
     expect(product).toBeVisible();
-    expect(screen.getByTestId('library-pickers-bar')).toBeVisible();
-    expect(conversion).toBeVisible();
-    expect(conversion).toHaveAccessibleName(/^conversion$/i);
-    expect(screen.getByLabelText(/^conversion$/i)).toBe(conversion);
-
-    const values = Array.from(conversion.options).map((o) => o.value);
-    expect(values).toEqual(
-      expect.arrayContaining([
-        defaultLibraryId('conversion', 'ICAO_2025'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      ]),
-    );
-    expect(values).not.toContain(defaultLibraryId('conversion', 'AU_BOM'));
-    expect(conversion.value).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
+    expect(prefsLink).toBeVisible();
+    expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
     expect(screen.queryByTestId('profile-type-select')).not.toBeInTheDocument();
   });
 
-  it('exposes a keyboard-accessible Conversion name, not icon-only (TC-EV060-1002-002)', async () => {
+  it('exposes a keyboard-accessible Preferences steps link (TC-EV060-1002-002)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByTestId('convert-settings-cog'));
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
     const product = screen.getByTestId('product-type-select');
-    const conversion = screen.getByTestId('conversion-library-select');
-    expect(conversion).toHaveAccessibleName(/^conversion$/i);
-    expect(conversion.tagName).toBe('SELECT');
+    const prefsLink = screen.getByTestId('convert-open-preferences-steps');
+    expect(prefsLink.tagName).toBe('BUTTON');
     expect(screen.getByTestId('convert-chrome-toolbar-start')).toContainElement(
       product,
     );
-    expect(screen.getByTestId('convert-settings-dialog')).toContainElement(conversion);
+    expect(screen.getByTestId('convert-settings-dialog')).toContainElement(prefsLink);
   });
 
-  it('sends selected conversionLibraryId on convert without opening Conversion Parameters (TC-EV060-1002-001)', async () => {
+  it('sends conversionLibraryId from WMO sync on convert (TC-EV060-1002-001)', async () => {
     const user = userEvent.setup();
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+      },
+    });
     render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByTestId('convert-settings-cog'));
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
     fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
-
-    const conversion = screen.getByTestId('conversion-library-select');
-    await user.selectOptions(conversion, defaultLibraryId('conversion', 'US_FAA_NWS'));
 
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: TAC_SAMPLE },
@@ -220,16 +209,18 @@ describe('T3.1 / TC-EV060-1002: Conversion library at converter top', () => {
     );
   });
 
-  it('keeps ICAO_2025 on Validate IWXXM after Conversion library change (TC-EV060-1002-001)', async () => {
+  it('keeps ICAO_2025 on Validate IWXXM after WMO library sync (TC-EV060-1002-001)', async () => {
     const user = userEvent.setup();
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+      },
+    });
     render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByTestId('convert-settings-cog'));
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      defaultLibraryId('conversion', 'US_FAA_NWS'),
-    );
     await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
     fireEvent.change(screen.getByTestId('tac-editor'), {
       target: { value: XML_SAMPLE },
@@ -263,10 +254,9 @@ describe('T3.1 / TC-EV060-1002: Conversion library at converter top', () => {
       />,
     );
     await user.click(screen.getByTestId('convert-settings-cog'));
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
     expect(screen.getByTestId('product-type-select')).toHaveValue('TAF');
-    expect(screen.getByTestId('conversion-library-select')).toBeVisible();
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
     expect(screen.getByTestId('country-preset-select')).toHaveValue('ICAO_2025');
   });
 });

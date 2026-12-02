@@ -1,5 +1,6 @@
 /**
- * Primary operator shell navigation — Convert, Live map, History, Rule catalogs, Code names, Glossary, Station health.
+ * Primary operator shell navigation — Convert, Live map, History, Rule catalogs,
+ * Code names, Glossary, Preferences, Station health.
  *
  * Peer tabs for the operator shell; not a FileConverter panel.
  */
@@ -19,6 +20,7 @@ export type ShellPrimaryView =
   | 'catalog'
   | 'dictionary'
   | 'glossary'
+  | 'preferences'
   | 'stations';
 
 export const SHELL_NAV_LABELS = {
@@ -28,6 +30,7 @@ export const SHELL_NAV_LABELS = {
   catalog: 'Rule catalogs',
   dictionary: 'Code names',
   glossary: 'Glossary',
+  preferences: 'Preferences',
   stations: 'Station health',
 } as const;
 
@@ -45,11 +48,13 @@ const TABS: ShellPrimaryView[] = [
   'catalog',
   'dictionary',
   'glossary',
+  'preferences',
   'stations',
 ];
 
 /**
- * Render Convert, Live map, History, Rule catalogs, Code names, Glossary, and Station health.
+ * Render Convert, Live map, History, Rule catalogs, Code names, Glossary,
+ * Preferences, and Station health.
  *
  * @param props.activeView - Currently selected shell view
  * @param props.onNavigate - View change handler

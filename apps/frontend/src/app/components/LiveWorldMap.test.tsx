@@ -295,24 +295,7 @@ describe('LiveWorldMap', () => {
     expect(screen.getByTestId('live-map-status')).toBeInTheDocument();
   });
 
-  it('ignores AbortError from the live-map evaluation fetch', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockImplementation(async (url: string) => {
-        if (String(url).includes('/live-map/eval')) {
-          throw new DOMException('aborted', 'AbortError');
-        }
-        return { ok: true, json: async () => ({ places: [] }) };
-      }),
-    );
-    render(<LiveWorldMap />);
-    await waitFor(() => {
-      expect(screen.getByTestId('live-map-status')).toBeInTheDocument();
-    });
-    expect(screen.queryByTestId('live-map-eval-table')).toBeNull();
-  });
-
-  it('renders the live evaluation table with top lint codes', async () => {
+  it('does not render the Live evaluation table on Live map (SPEC-3 / FR-047 host)', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockImplementation(async (url: string) => {
@@ -337,12 +320,15 @@ describe('LiveWorldMap', () => {
     );
     render(<LiveWorldMap />);
     await waitFor(() => {
-      expect(screen.getByTestId('live-map-eval-table')).toBeInTheDocument();
+      expect(screen.getByTestId('live-map-status')).toBeInTheDocument();
     });
-    expect(screen.getByTestId('live-map-eval-top-codes')).toHaveTextContent(
-      'MISSING_VIS (2)',
-    );
-    expect(screen.getByTestId('live-map-eval-lint')).toHaveTextContent('2');
+    expect(screen.queryByTestId('live-map-eval-table')).toBeNull();
+    expect(screen.queryByText('Live evaluation')).toBeNull();
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.some((call) => String(call[0]).includes('/live-map/eval')),
+    ).toBe(false);
   });
 
   it('reads bounds from the map', () => {
@@ -705,15 +691,10 @@ describe('LiveWorldMap', () => {
       (() => 0) as unknown as typeof setInterval,
     );
     let placePayload: LivePlace[] = [place];
-    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
-      if (String(url).includes('/live-map/eval')) {
-        return {
-          ok: true,
-          json: async () => ({ computed_at: '2026-11-25T00:00:00Z' }),
-        };
-      }
-      return { ok: true, json: async () => ({ places: placePayload }) };
-    });
+    const fetchMock = vi.fn().mockImplementation(async () => ({
+      ok: true,
+      json: async () => ({ places: placePayload }),
+    }));
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<LiveWorldMap focusStation="KJFK" />);

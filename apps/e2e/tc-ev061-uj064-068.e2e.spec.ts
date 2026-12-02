@@ -197,12 +197,13 @@ test.describe('EV-061 T2 — UJ-066 / UJ-067 converter bars', () => {
     await expect(productBar).toBeVisible();
     await expect(paramsBar).toBeVisible();
     await expect(page.getByTestId('product-type-select')).toBeVisible();
-    await page.getByTestId('convert-advanced-engines').locator('summary').click();
-    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
-    await expect(page.getByTestId('conversion-library-select')).toBeVisible();
+    await expect(page.getByTestId('convert-open-preferences-steps')).toBeVisible();
     // Product bar is wrap-capable at ≥1024. Params bar stacks in Settings.
     await expect(productBar).toHaveCSS('flex-wrap', 'wrap');
     await expect(paramsBar).toHaveCSS('flex-wrap', 'nowrap');
+    await page.getByTestId('shell-nav-preferences').click();
+    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
+    await expect(page.getByTestId('conversion-library-select')).toBeVisible();
   });
 
   test('UJ-066: Settings bars remain usable below 1024px', async ({ page }) => {

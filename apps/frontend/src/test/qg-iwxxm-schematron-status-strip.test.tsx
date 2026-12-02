@@ -1,5 +1,5 @@
 /**
- * QA-gap QG-iwxxm-schematron-not-run: Results Console schema/Schematron pills.
+ * QA-gap QG-iwxxm-schematron-not-run: Results TAC Validation schema/Schematron pills.
  *
  * Soft-preview / live IWXXM keep validate_output off (expected). Hard Convert with
  * Strict Validation should surface schema/Schematron on the status strip once wired;
@@ -120,7 +120,7 @@ async function openExpandedParameters(
   await user.click(screen.getByLabelText(/expand parameters/i));
 }
 
-describe('QG-iwxxm-schematron-not-run: Console schema/Schematron pills', () => {
+describe('QG-iwxxm-schematron-not-run: TAC Validation schema/Schematron pills', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     softPreviewUiConfig.enabled = true;
@@ -178,7 +178,7 @@ describe('QG-iwxxm-schematron-not-run: Console schema/Schematron pills', () => {
     );
   });
 
-  it('hard Convert with Strict Validation flips Console schema/Schematron off idle', async () => {
+  it('hard Convert with Strict Validation flips TAC Validation schema/Schematron off idle', async () => {
     const user = userEvent.setup({ delay: null });
     render(<FileConverter {...defaultProps} />);
 

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { AppShellNav, SHELL_NAV_LABELS } from './AppShellNav';
 
 describe('AppShellNav', () => {
-  it('renders Convert, Live map, History, Rule catalogs, Code names, Glossary, and Station health without Dissemination ops', async () => {
+  it('renders Convert, Live map, History, Rule catalogs, Code names, Glossary, Preferences, and Station health without Dissemination ops', async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<AppShellNav activeView="converter" onNavigate={onNavigate} />);
@@ -27,6 +27,9 @@ describe('AppShellNav', () => {
     expect(screen.getByTestId('shell-nav-glossary')).toHaveTextContent(
       SHELL_NAV_LABELS.glossary,
     );
+    expect(screen.getByTestId('shell-nav-preferences')).toHaveTextContent(
+      SHELL_NAV_LABELS.preferences,
+    );
     expect(screen.getByTestId('shell-nav-stations')).toHaveTextContent(
       SHELL_NAV_LABELS.stations,
     );
@@ -40,6 +43,8 @@ describe('AppShellNav', () => {
     expect(onNavigate).toHaveBeenCalledWith('dictionary');
     await user.click(screen.getByTestId('shell-nav-glossary'));
     expect(onNavigate).toHaveBeenCalledWith('glossary');
+    await user.click(screen.getByTestId('shell-nav-preferences'));
+    expect(onNavigate).toHaveBeenCalledWith('preferences');
     await user.click(screen.getByTestId('shell-nav-stations'));
     expect(onNavigate).toHaveBeenCalledWith('stations');
   });

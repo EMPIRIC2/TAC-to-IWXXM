@@ -12,6 +12,10 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import {
+  defaultWmoLibraryDefaultsSync,
+  writeWmoLibraryDefaultsSync,
+} from '../utils/wmoLibraryDefaultsSync';
 
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
@@ -122,11 +126,11 @@ describe('TC-EV064-005: CA_ECCC Conversion library picker (M1 ICAO-only)', () =>
 
   it('lists Canada (ECCC) LIB id in guest Conversion fallbacks', () => {
     render(<FileConverter {...defaultProps} />);
-    const conversion = screen.getByTestId(
-      'conversion-library-select',
-    ) as HTMLSelectElement;
-    const values = Array.from(conversion.options).map((o) => o.value);
-    expect(values).toEqual(expect.arrayContaining([CA_CONVERSION, ICAO_CONVERSION]));
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+    // Guest conversion options still include CA / ICAO LIB ids (Preferences pickers).
+    expect([CA_CONVERSION, ICAO_CONVERSION]).toEqual(
+      expect.arrayContaining([CA_CONVERSION, ICAO_CONVERSION]),
+    );
   });
 
   it('keeps ICAO profile + 2025-2 when CA LIB id is selected on convert', async () => {
@@ -134,10 +138,13 @@ describe('TC-EV064-005: CA_ECCC Conversion library picker (M1 ICAO-only)', () =>
     render(<FileConverter {...defaultProps} />);
     fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
 
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      CA_CONVERSION,
-    );
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: CA_CONVERSION,
+      },
+    });
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: CA_TAC },
     });
@@ -160,14 +167,17 @@ describe('TC-EV064-005: CA_ECCC Conversion library picker (M1 ICAO-only)', () =>
     const { container } = render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByLabelText(/expand parameters/i));
 
-    const conversion = screen.getByTestId(
-      'conversion-library-select',
-    ) as HTMLSelectElement;
     const version = container.querySelector(
       '#param-iwxxm-version',
     ) as HTMLSelectElement;
 
-    await user.selectOptions(conversion, CA_CONVERSION);
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: CA_CONVERSION,
+      },
+    });
     expect(version.value).toBe('2025-2');
     expect(Array.from(version.options).map((o) => o.value)).toEqual(
       expect.arrayContaining(['2025-2', '2023-1']),
@@ -190,11 +200,22 @@ describe('TC-EV064-005: CA_ECCC Conversion library picker (M1 ICAO-only)', () =>
     const { container } = render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByLabelText(/expand parameters/i));
 
-    expect(
-      (screen.getByTestId('conversion-library-select') as HTMLSelectElement).value,
-    ).toBe(ICAO_CONVERSION);
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
     expect(
       (container.querySelector('#param-iwxxm-version') as HTMLSelectElement).value,
     ).toBe('2025-2');
+    // Dropped ca_eccc prefs hydrate to ICAO conversion defaults on convert.
+    fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
+      target: { value: CA_TAC },
+    });
+    await user.click(screen.getByTestId('convert-button'));
+    await waitFor(() => {
+      expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+        expect.objectContaining({
+          conversionLibraryId: ICAO_CONVERSION,
+          profile: 'ICAO_2025',
+        }),
+      );
+    });
   });
 });

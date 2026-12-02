@@ -7,6 +7,7 @@ import { CodeNameDictionaryPage } from './components/CodeNameDictionaryPage';
 import { Annex3GlossaryPage } from './components/Annex3GlossaryPage';
 import { GlossaryScope } from './components/glossary/GlossaryScope';
 import { StationHealthPage } from './components/StationHealthPage';
+import { PreferencesPage } from './components/PreferencesPage';
 import { AppShellNav, type ShellPrimaryView } from './components/AppShellNav';
 import type { LivePlace } from '@/utils/liveMap';
 import { Login } from './components/auth/Login';
@@ -69,6 +70,7 @@ function isPrimaryShellView(view: AppView): view is ShellPrimaryView {
     view === 'catalog' ||
     view === 'dictionary' ||
     view === 'glossary' ||
+    view === 'preferences' ||
     view === 'stations'
   );
 }
@@ -255,6 +257,10 @@ function App() {
     setCurrentView('history');
   };
 
+  const handleOpenPreferences = () => {
+    setCurrentView('preferences');
+  };
+
   const handleShellNavigate = (view: ShellPrimaryView) => {
     setCurrentView(view);
   };
@@ -350,6 +356,7 @@ function App() {
               currentView === 'catalog' ||
               currentView === 'dictionary' ||
               currentView === 'glossary' ||
+              currentView === 'preferences' ||
               currentView === 'stations') && (
               <div hidden={currentView !== 'converter'}>
                 <FileConverter
@@ -359,6 +366,7 @@ function App() {
                   isGuest={isGuest}
                   onRequestLogin={handleRequestLogin}
                   onOpenHistory={handleOpenHistory}
+                  onOpenPreferences={handleOpenPreferences}
                   onLoadWorkSession={handleLoadWorkSession}
                   onNewMetar={handleNewMetar}
                   onSessionUpdated={handleSessionUpdated}
@@ -418,6 +426,22 @@ function App() {
             )}
 
             {currentView === 'stations' && <StationHealthPage />}
+
+            {currentView === 'preferences' && (
+              <PreferencesPage
+                userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
+                onOpenConvert={handleSwitchToConverter}
+                onOpenCatalog={(family) => {
+                  if (family === 'lint' || family === 'iwxxm') {
+                    setCatalogFocusFamily(family);
+                  } else {
+                    setCatalogFocusFamily(null);
+                  }
+                  setCatalogFocusCode(null);
+                  setCurrentView('catalog');
+                }}
+              />
+            )}
 
             {currentView === 'callback' && (
               <AuthCallback

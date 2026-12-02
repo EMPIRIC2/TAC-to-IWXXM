@@ -19,7 +19,7 @@ export const CONVERT_RESULTS_TABS: readonly {
   label: string;
 }[] = [
   { id: 'iwxxm', label: 'IWXXM' },
-  { id: 'console', label: 'Console' },
+  { id: 'console', label: 'TAC Validation' },
   { id: 'decoder', label: 'Decoder' },
   { id: 'downloads', label: 'Downloads' },
 ] as const;

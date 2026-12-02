@@ -281,10 +281,10 @@ export function FileConverterView(props: FileConverterViewProps) {
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Only needed when one step must follow a different rule set. Open{' '}
             <span className="font-medium text-gray-800 dark:text-gray-200">
-              Settings
+              Preferences
             </span>{' '}
-            and expand Customize each step to override Decoding, TAC checks, IWXXM
-            mapping, or IWXXM checks.
+            and edit Conversion steps to override Decoding, TAC checks, IWXXM mapping,
+            or IWXXM checks.
           </p>
         }
         outputSection={

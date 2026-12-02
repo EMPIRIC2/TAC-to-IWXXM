@@ -36,13 +36,23 @@ export const STATION_HEALTH_SCORE_HELP =
 export const STATION_HEALTH_INSUFFICIENT = 'Insufficient data';
 export const STATION_HEALTH_NONE = 'None';
 export const STATION_HEALTH_NA = '-';
-export const STATION_HEALTH_EVAL_HEADING = 'Live evaluation benchmark';
+export const STATION_HEALTH_EVAL_HEADING = 'Live evaluation';
 export const STATION_HEALTH_EVAL_INTRO =
-  'Latest live-map evaluation snapshot (about every 15 minutes). Counts cover the live cache, not the grade table time window. Open the Live map tab for failure locations on the map.';
+  'Latest live evaluation snapshot (about every 15 minutes). Counts cover the live cache, not the grade table time window.';
 export const STATION_HEALTH_EVAL_LOADING = 'Loading live evaluation…';
 export const STATION_HEALTH_EVAL_ERROR =
   'Live evaluation could not be loaded. Try again later.';
 export const STATION_HEALTH_EVAL_EMPTY = 'No snapshot yet';
+export const STATION_HEALTH_EVAL_PARTIAL = 'Partial decode';
+export const STATION_HEALTH_EVAL_LINT = 'Lint';
+export const STATION_HEALTH_EVAL_CONVERT_FAIL = 'Convert fail';
+export const STATION_HEALTH_EVAL_IWXXM_PASS = 'IWXXM pass';
+export const STATION_HEALTH_EVAL_IWXXM_FAIL = 'IWXXM fail';
+export const STATION_HEALTH_EVAL_IWXXM_SKIP = 'IWXXM skip';
+export const STATION_HEALTH_EVAL_TOP_CODES = 'Top lint codes';
+export const STATION_HEALTH_EVAL_PRODUCTS = 'Products';
+export const STATION_HEALTH_EVAL_COMPUTED_AT = 'Computed at';
+export const STATION_HEALTH_EVAL_BREAKDOWN = 'Product failure breakdown';
 
 /** Operator labels for WMO Regional Association ids. */
 export const STATION_HEALTH_REGION_OPTIONS: ReadonlyArray<{

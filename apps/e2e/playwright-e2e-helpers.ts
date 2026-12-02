@@ -252,14 +252,11 @@ export async function closeConvertSettings(page: Page): Promise<void> {
   await expect(settings).not.toHaveAttribute('open');
 }
 
-/** Open Settings → Customize each step (library pickers). */
+/** Open Preferences → Conversion steps (library pickers). */
 export async function openConvertLibraryPickers(page: Page): Promise<void> {
-  await openConvertSettings(page);
-  const engines = page.getByTestId('convert-advanced-engines');
-  if ((await engines.getAttribute('open')) === null) {
-    await engines.locator('summary').click();
-  }
-  await expect(engines).toHaveAttribute('open', '');
+  await page.getByTestId('shell-nav-preferences').click();
+  await expect(page.getByTestId('preferences-page')).toBeVisible();
+  await expect(page.getByTestId('preferences-conversion-steps')).toBeVisible();
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
 }
 
@@ -381,17 +378,19 @@ export async function openConvertDecoderTab(page: Page): Promise<void> {
 }
 
 /**
- * Open Results → Console (status strip + conversion error log when present).
+ * Open Results → TAC Validation (status strip + conversion error log when present).
  *
- * Post-F37 / calm Convert: WorkbenchConsole was removed from this tab; the shell
- * is `convert-console-panel` (LiveConvertStatusStrip + optional ErrorLogPanel).
+ * Internal tab id remains `console` (`convert-results-tab-console`). Post-F37 /
+ * calm Convert: WorkbenchConsole was removed from this tab; the shell is
+ * `convert-console-panel` (LiveConvertStatusStrip + optional ErrorLogPanel).
  *
  * @param page - Playwright page hosting the converter.
  */
 export async function openConvertConsoleTab(page: Page): Promise<void> {
+  // CI retrigger marker for PR check suite (EV-ui-nav-prefs-eval).
   await leaveCalmEmptyHero(page);
   await ensureConvertResultsDrawerOpen(page);
-  await page.getByTestId('convert-results-tab-console').click();
+  await page.getByRole('tab', { name: 'TAC Validation', exact: true }).click();
   await expect(page.getByTestId('convert-console-panel')).toBeVisible();
 }
 
