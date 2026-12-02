@@ -42,6 +42,30 @@ describe('ConvertResultsDrawer', () => {
     expect(onTabChange).toHaveBeenCalledWith('console');
   });
 
+  it('SPEC-1 success: TAC Validation tab accessible name; mutation selects console id', async () => {
+    const user = userEvent.setup();
+    const onTabChange = vi.fn();
+    render(
+      <ConvertResultsDrawer
+        open
+        onOpenChange={() => undefined}
+        tab="iwxxm"
+        onTabChange={onTabChange}
+        height={320}
+        onHeightChange={() => undefined}
+        {...body}
+      />,
+    );
+
+    const tacTab = screen.getByRole('tab', { name: 'TAC Validation' });
+    expect(tacTab).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Console' })).not.toBeInTheDocument();
+    expect(tacTab).toHaveAttribute('data-testid', 'convert-results-tab-console');
+
+    await user.click(tacTab);
+    expect(onTabChange).toHaveBeenCalledWith('console');
+  });
+
   it('collapses tab chrome when closed', () => {
     render(
       <ConvertResultsDrawer

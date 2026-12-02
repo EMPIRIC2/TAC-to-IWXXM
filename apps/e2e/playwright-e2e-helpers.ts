@@ -381,17 +381,18 @@ export async function openConvertDecoderTab(page: Page): Promise<void> {
 }
 
 /**
- * Open Results → Console (status strip + conversion error log when present).
+ * Open Results → TAC Validation (status strip + conversion error log when present).
  *
- * Post-F37 / calm Convert: WorkbenchConsole was removed from this tab; the shell
- * is `convert-console-panel` (LiveConvertStatusStrip + optional ErrorLogPanel).
+ * Internal tab id remains `console` (`convert-results-tab-console`). Post-F37 /
+ * calm Convert: WorkbenchConsole was removed from this tab; the shell is
+ * `convert-console-panel` (LiveConvertStatusStrip + optional ErrorLogPanel).
  *
  * @param page - Playwright page hosting the converter.
  */
 export async function openConvertConsoleTab(page: Page): Promise<void> {
   await leaveCalmEmptyHero(page);
   await ensureConvertResultsDrawerOpen(page);
-  await page.getByTestId('convert-results-tab-console').click();
+  await page.getByRole('tab', { name: 'TAC Validation' }).click();
   await expect(page.getByTestId('convert-console-panel')).toBeVisible();
 }
 

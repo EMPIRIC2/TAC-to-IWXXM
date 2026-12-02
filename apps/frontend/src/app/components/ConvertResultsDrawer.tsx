@@ -44,7 +44,7 @@ const PANEL: Record<ConvertResultsTab, 'iwxxm' | 'console' | 'decoder' | 'downlo
   };
 
 /**
- * Collapsible results host with IWXXM / Console / Decoder / Downloads tabs.
+ * Collapsible results host with IWXXM / TAC Validation / Decoder / Downloads tabs.
  *
  * Title + Hide and the tab strip stay outside the scrolling tab body so chrome
  * remains visible while panel content scrolls.

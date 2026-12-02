@@ -1470,7 +1470,7 @@ describe('FileConverter Component', () => {
           await vi.advanceTimersByTimeAsync(350);
           await Promise.resolve();
         });
-        // Status strip lives in Results → Console (force-mounted; not under converter).
+        // Status strip lives in Results → TAC Validation (force-mounted; not under converter).
         fireEvent.click(screen.getByTestId('convert-results-tab-console'));
         expect(screen.getByTestId('convert-status-strip')).toHaveTextContent(
           'Report: entered in the text area below',
