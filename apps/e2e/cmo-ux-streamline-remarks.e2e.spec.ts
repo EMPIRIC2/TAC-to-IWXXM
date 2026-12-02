@@ -141,10 +141,11 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
     await openConvertDownloadsTab(page, 30_000);
   });
 
-  test('UI: remarks toggle off posts include_national_remarks=false', async ({
+  test('UI: Keep Remarks off posts both remarks wire flags false', async ({
     page,
   }) => {
     let postedInclude: string | null = null;
+    let postedPropagate: string | null = null;
     await page.route('**/api/v1/lint-tac', async (route) => {
       await route.fulfill({
         status: 200,
@@ -168,6 +169,9 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
       const body = route.request().postDataBuffer()?.toString('utf8') ?? '';
       postedInclude =
         /name="include_national_remarks"\r?\n\r?\n([^\r\n]+)/.exec(body)?.[1] ?? null;
+      postedPropagate =
+        /name="propagate_residuals_to_remarks"\r?\n\r?\n([^\r\n]+)/.exec(body)?.[1] ??
+        null;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -199,6 +203,7 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
     await toggle.uncheck();
     await page.getByTestId('convert-button').click();
     await expect.poll(() => postedInclude).toBe('false');
+    await expect.poll(() => postedPropagate).toBe('false');
   });
 
   test('UI: validation fail path shows Invalid status (UJ-058)', async ({ page }) => {

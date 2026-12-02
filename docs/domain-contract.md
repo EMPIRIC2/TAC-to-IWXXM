@@ -154,7 +154,9 @@ aerodrome report handbook code format. Key behaviors:
    limits, weather pairing, cloud height order, TREND limits, and wind calm /
    gust / high-speed forms emit registry codes.
 7. A remarks section after RMK is national. Convert may omit it from IWXXM when
-   the operator turns off national remarks.
+   the operator turns off **Keep Remarks** (Convert options). That single control
+   clears both leftover-TAC residuals (`propagate_residuals_to_remarks`) and
+   national remarks (`include_national_remarks`) together.
 
 Operator catalog examples for each code live in the frontend rule-catalog
 example map. Session extraction notes are not a substitute for this contract.

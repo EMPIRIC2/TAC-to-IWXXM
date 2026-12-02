@@ -1774,3 +1774,8 @@ The committed OpenAPI snapshot `apps/frontend/openapi/openapi.json` is compared 
 ## Convert: include_national_remarks
 
 Operators may send `include_national_remarks` on convert forms. When false, national RMK content is omitted from IWXXM. Default is true when omitted.
+
+Operator Convert UI exposes one **Keep Remarks** checkbox that posts
+`include_national_remarks` and `propagate_residuals_to_remarks` in lockstep
+(both true when on; both false when off). API callers may still set the fields
+independently.

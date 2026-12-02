@@ -11,11 +11,12 @@ import {
   openPublicConverter,
 } from './playwright-e2e-helpers';
 
-test.describe('EV-981 — UJ-070 propagate residuals toggle', () => {
-  test('TC-EV981-003: workbench toggle posts propagate_residuals_to_remarks', async ({
+test.describe('EV-981 — UJ-070 Keep Remarks (residuals + national)', () => {
+  test('TC-EV981-003: Keep Remarks posts both residual and national flags', async ({
     page,
   }) => {
     let postedPropagate: string | null = null;
+    let postedNational: string | null = null;
     await page.route('**/api/v1/convert', async (route) => {
       const body = route.request().postDataBuffer();
       if (body) {
@@ -23,6 +24,8 @@ test.describe('EV-981 — UJ-070 propagate residuals toggle', () => {
         postedPropagate =
           /name="propagate_residuals_to_remarks"\r?\n\r?\n([^\r\n]+)/.exec(text)?.[1] ??
           null;
+        postedNational =
+          /name="include_national_remarks"\r?\n\r?\n([^\r\n]+)/.exec(text)?.[1] ?? null;
       }
       await route.fulfill({
         status: 200,
@@ -43,11 +46,12 @@ test.describe('EV-981 — UJ-070 propagate residuals toggle', () => {
 
     await openPublicConverter(page);
     await openConvertSettings(page);
-    const toggle = page.getByTestId('propagate-residuals-toggle');
+    const toggle = page.getByTestId('keep-remarks-toggle');
     await expect(toggle).toBeVisible();
     await toggle.check();
     await fillManualTac(page, 'METAR KJFK 251451Z 18005KT 10SM FEW050 22/12 A2992=');
     await page.getByTestId('convert-button').click();
     await expect.poll(() => postedPropagate).toBe('true');
+    await expect.poll(() => postedNational).toBe('true');
   });
 });
