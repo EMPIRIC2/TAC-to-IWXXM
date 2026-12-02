@@ -387,6 +387,7 @@ export async function openConvertDecoderTab(page: Page): Promise<void> {
  * @param page - Playwright page hosting the converter.
  */
 export async function openConvertConsoleTab(page: Page): Promise<void> {
+  // CI retrigger marker for PR check suite (EV-ui-nav-prefs-eval).
   await leaveCalmEmptyHero(page);
   await ensureConvertResultsDrawerOpen(page);
   await page.getByRole('tab', { name: 'TAC Validation', exact: true }).click();
