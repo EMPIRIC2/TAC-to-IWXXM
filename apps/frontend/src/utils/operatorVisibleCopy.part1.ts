@@ -26,6 +26,7 @@ export const OPERATOR_VISIBLE_COPY_PART1: OperatorVisibleCopyEntry[] = [
   { id: 'shell.nav.history', text: C.SHELL_NAV_LABELS.history },
   { id: 'shell.nav.catalog', text: C.SHELL_NAV_LABELS.catalog },
   { id: 'shell.nav.dictionary', text: C.SHELL_NAV_LABELS.dictionary },
+  { id: 'shell.nav.preferences', text: C.SHELL_NAV_LABELS.preferences },
   { id: 'code-names.title', text: C.CODE_NAME_DICTIONARY_PAGE_TITLE },
   { id: 'code-names.intro', text: C.CODE_NAME_DICTIONARY_INTRO },
   { id: 'code-names.search', text: C.CODE_NAME_DICTIONARY_SEARCH_LABEL },

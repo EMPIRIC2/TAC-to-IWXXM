@@ -252,14 +252,11 @@ export async function closeConvertSettings(page: Page): Promise<void> {
   await expect(settings).not.toHaveAttribute('open');
 }
 
-/** Open Settings → Customize each step (library pickers). */
+/** Open Preferences → Conversion steps (library pickers). */
 export async function openConvertLibraryPickers(page: Page): Promise<void> {
-  await openConvertSettings(page);
-  const engines = page.getByTestId('convert-advanced-engines');
-  if ((await engines.getAttribute('open')) === null) {
-    await engines.locator('summary').click();
-  }
-  await expect(engines).toHaveAttribute('open', '');
+  await page.getByTestId('shell-nav-preferences').click();
+  await expect(page.getByTestId('preferences-page')).toBeVisible();
+  await expect(page.getByTestId('preferences-conversion-steps')).toBeVisible();
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
 }
 

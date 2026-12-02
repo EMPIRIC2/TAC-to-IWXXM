@@ -163,6 +163,7 @@ test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
     await page
       .getByTestId('conversion-library-select')
       .selectOption('LIB.CONVERSION.US_FAA_NWS');
+    await page.getByTestId('shell-nav-converter').click();
 
     const editor = page.getByTestId('tac-editor');
     await editor.click();

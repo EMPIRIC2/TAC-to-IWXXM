@@ -10,6 +10,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import {
+  defaultWmoLibraryDefaultsSync,
+  writeWmoLibraryDefaultsSync,
+} from '../utils/wmoLibraryDefaultsSync';
 
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
@@ -128,7 +132,6 @@ function seedLiveConvertChrome(): void {
  */
 function openAdvancedEngines(): void {
   screen.getByTestId('convert-settings').setAttribute('open', '');
-  screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 }
 
 describe('TC-EV093 — Conversion library picker deepen', () => {
@@ -147,33 +150,37 @@ describe('TC-EV093 — Conversion library picker deepen', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
-  it('TC-EV093-001 lists guest Conversion libraries; default ICAO_2025', () => {
+  it('TC-EV093-001 points Conversion libraries to Preferences; default ICAO sync', () => {
     render(<FileConverter {...defaultProps} />);
     openAdvancedEngines();
-    expect(screen.getByTestId('library-pickers-bar')).toBeVisible();
-    const conversion = screen.getByTestId(
-      'conversion-library-select',
-    ) as HTMLSelectElement;
-    const values = Array.from(conversion.options).map((o) => o.value);
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+    expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('conversion-library-select')).not.toBeInTheDocument();
+    expect(defaultWmoLibraryDefaultsSync().libraryIds.conversionLibraryId).toBe(
+      defaultLibraryId('conversion', 'ICAO_2025'),
+    );
     for (const id of GUEST_CONVERSION_IDS) {
-      expect(values).toContain(id);
+      expect(id.startsWith('LIB.CONVERSION.')).toBe(true);
     }
-    expect(values).not.toContain(defaultLibraryId('conversion', 'AU_BOM'));
-    expect(conversion.value).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
-    expect(conversion).toHaveAccessibleName(/^conversion$/i);
+    expect(GUEST_CONVERSION_IDS).not.toContain(
+      defaultLibraryId('conversion', 'AU_BOM'),
+    );
     expect(screen.queryByTestId('profile-type-select')).not.toBeInTheDocument();
     expect(screen.queryByTestId('semantic-profile-help-icon')).not.toBeInTheDocument();
   });
 
-  it('TC-EV093-003 sends conversionLibraryId when US_FAA_NWS selected', async () => {
+  it('TC-EV093-003 sends conversionLibraryId when US_FAA_NWS synced', async () => {
     const user = userEvent.setup();
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+      },
+    });
     render(<FileConverter {...defaultProps} />);
     openAdvancedEngines();
     fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      defaultLibraryId('conversion', 'US_FAA_NWS'),
-    );
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: TAC },
     });
@@ -189,14 +196,17 @@ describe('TC-EV093 — Conversion library picker deepen', () => {
     );
   });
 
-  it('TC-EV093-004 CA LIB id does not show CA metadata or pin 3.0.0', async () => {
+  it('TC-EV093-004 CA LIB id via sync does not show CA metadata or pin 3.0.0', async () => {
     const user = userEvent.setup();
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+      },
+    });
     render(<FileConverter {...defaultProps} />);
     openAdvancedEngines();
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      defaultLibraryId('conversion', 'CA_ECCC'),
-    );
     expect(screen.queryByTestId('ca-eccc-profile-metadata')).not.toBeInTheDocument();
     await user.click(screen.getByLabelText(/expand parameters/i));
     const version = document.querySelector('#param-iwxxm-version') as HTMLSelectElement;
@@ -213,11 +223,16 @@ describe('TC-EV093 — Conversion library picker deepen', () => {
     expect(summary.textContent).toMatch(/editable overlays/i);
     expect(summary.textContent).not.toMatch(/ADR-|EV-|Corpus:|#\d{3,}/);
 
-    expect(screen.getByTestId('library-pickers-bar')).toBeVisible();
-    expect(screen.getByTestId('conversion-library-select')).toBeVisible();
-    expect(screen.getByTestId('decoding-library-select')).toBeVisible();
-    expect(screen.getByTestId('tac-validation-library-select')).toBeVisible();
-    expect(screen.getByTestId('iwxxm-validation-library-select')).toBeVisible();
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+    expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('conversion-library-select')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('decoding-library-select')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('tac-validation-library-select'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('iwxxm-validation-library-select'),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('dissemination-library-select'),
     ).not.toBeInTheDocument();

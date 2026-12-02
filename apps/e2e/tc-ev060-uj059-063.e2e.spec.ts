@@ -171,6 +171,7 @@ test.describe('EV-060 T2 — UJ-061 Conversion library at converter top', () => 
     page.once('dialog', (dialog) => dialog.accept());
     await conversionLib.selectOption('LIB.CONVERSION.US_FAA_NWS');
     await expect(conversionLib).toHaveValue('LIB.CONVERSION.US_FAA_NWS');
+    await page.getByTestId('shell-nav-converter').click();
 
     const convertReq = page.waitForRequest(
       (req) => req.url().includes('/api/v1/convert') && req.method() === 'POST',

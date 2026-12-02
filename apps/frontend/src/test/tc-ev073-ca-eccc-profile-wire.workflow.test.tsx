@@ -12,6 +12,10 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import {
+  defaultWmoLibraryDefaultsSync,
+  writeWmoLibraryDefaultsSync,
+} from '../utils/wmoLibraryDefaultsSync';
 
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
@@ -147,10 +151,13 @@ describe('TC-EV073-006..008: CA_ECCC Conversion library wiring (M1 ICAO-only)', 
     render(<FileConverter {...defaultProps} />);
     fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
 
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      CA_CONVERSION,
-    );
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: CA_CONVERSION,
+      },
+    });
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: CA_TAC },
     });
@@ -173,10 +180,13 @@ describe('TC-EV073-006..008: CA_ECCC Conversion library wiring (M1 ICAO-only)', 
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
 
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      CA_CONVERSION,
-    );
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: CA_CONVERSION,
+      },
+    });
     await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
     fireEvent.change(screen.getByTestId('tac-editor'), {
       target: { value: '<iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2025-2"/>' },
@@ -195,29 +205,35 @@ describe('TC-EV073-006..008: CA_ECCC Conversion library wiring (M1 ICAO-only)', 
   });
 
   it('TC-EV073-007 does not surface CA_ECCC operator profile metadata', async () => {
-    const user = userEvent.setup();
+    const _user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
 
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      CA_CONVERSION,
-    );
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: CA_CONVERSION,
+      },
+    });
 
     expect(screen.queryByTestId('ca-eccc-profile-metadata')).not.toBeInTheDocument();
   });
 
   it('TC-EV073-008 does not block convert when CA extension bundle unavailable', async () => {
-    const user = userEvent.setup();
+    const _user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
 
     await waitFor(() => {
       expect(mockFetchSchemaStatus).toHaveBeenCalled();
     });
 
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      CA_CONVERSION,
-    );
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: CA_CONVERSION,
+      },
+    });
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: CA_TAC },
     });

@@ -5,7 +5,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StationHealthPage } from './StationHealthPage';
-import { STATION_HEALTH_PAGE_TITLE } from '@/utils/stationHealthCopy';
+import {
+  STATION_HEALTH_EVAL_HEADING,
+  STATION_HEALTH_PAGE_TITLE,
+} from '@/utils/stationHealthCopy';
 
 const fetchStationHealthList = vi.fn();
 const fetchStationHealthMetrics = vi.fn();
@@ -93,9 +96,15 @@ describe('StationHealthPage', () => {
     render(<StationHealthPage />);
     expect(screen.getByTestId('station-health-page')).toBeInTheDocument();
     expect(screen.getByText(STATION_HEALTH_PAGE_TITLE)).toBeInTheDocument();
+    expect(screen.getByTestId('station-health-eval-panel')).toBeInTheDocument();
+    expect(screen.getByText(STATION_HEALTH_EVAL_HEADING)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId('station-health-row-KJFK')).toBeInTheDocument();
     });
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-eval-stats')).toBeInTheDocument();
+    });
+    expect(fetchStationHealthEvalBenchmark).toHaveBeenCalled();
     expect(screen.getByTestId('station-health-region-KJFK')).toHaveTextContent(
       /Region IV/,
     );

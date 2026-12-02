@@ -143,12 +143,13 @@ describe('TC-EV090: Dissemination library picker (Convert chrome)', () => {
       <FileConverter accessToken="tok" isGuest={false} userEmail="op@example.com" />,
     );
     screen.getByTestId('convert-settings').setAttribute('open', '');
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    expect(screen.getByTestId('library-pickers-bar')).toBeVisible();
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+    expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('dissemination-library-select'),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId('conversion-library-select')).toBeVisible();
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+    expect(screen.queryByTestId('conversion-library-select')).not.toBeInTheDocument();
     expect(screen.queryByTestId('exchange-profile-select')).not.toBeInTheDocument();
     expect(screen.queryByTestId('profile-type-select')).not.toBeInTheDocument();
   });
@@ -159,7 +160,6 @@ describe('TC-EV090: Dissemination library picker (Convert chrome)', () => {
       <FileConverter accessToken="tok" isGuest={false} userEmail="op@example.com" />,
     );
     screen.getByTestId('convert-settings').setAttribute('open', '');
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
     await user.click(screen.getByTestId('input-mode-ahl_bulletin'));
     fireEvent.change(screen.getByTestId('tac-editor'), {
@@ -227,8 +227,8 @@ describe('TC-EV090: Dissemination library picker (Convert chrome)', () => {
       />,
     );
     screen.getByTestId('convert-settings').setAttribute('open', '');
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    expect(screen.getByTestId('conversion-library-select')).toBeVisible();
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+    expect(screen.queryByTestId('conversion-library-select')).not.toBeInTheDocument();
     expect(screen.queryByTestId('exchange-profile-select')).not.toBeInTheDocument();
   });
 });

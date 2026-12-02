@@ -61,6 +61,7 @@ test.describe('EV-090 / EV-bridge — UJ-069 Dissemination library picker', () =
     await page
       .getByTestId('conversion-library-select')
       .selectOption('LIB.CONVERSION.US_FAA_NWS');
+    await page.getByTestId('shell-nav-converter').click();
 
     await selectInputMode(page, 'ahl_bulletin');
     const editor = page.getByTestId('tac-editor');

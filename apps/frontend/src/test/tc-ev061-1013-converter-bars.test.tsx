@@ -126,17 +126,15 @@ describe('T4.1 / TC-EV061-1013: converter chrome bars', () => {
     );
   });
 
-  it('keeps library pickers in Settings; Product Type stays on the toolbar (TC-EV061-1013-001)', async () => {
+  it('keeps Preferences steps link in Settings; Product Type stays on the toolbar (TC-EV061-1013-001)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
     await user.click(screen.getByTestId('convert-settings-cog'));
     const settings = screen.getByTestId('convert-settings-dialog');
     const bar = screen.getByTestId('product-profile-bar');
     const product = screen.getByTestId('product-type-select');
-    const conversion = screen.getByTestId('conversion-library-select');
-    const libraries = screen.getByTestId('library-pickers-bar');
+    const prefsLink = screen.getByTestId('convert-open-preferences-steps');
 
     expect(settings).toContainElement(bar);
     expect(settings).toContainElement(screen.getByTestId('convert-setup'));
@@ -145,9 +143,8 @@ describe('T4.1 / TC-EV061-1013: converter chrome bars', () => {
       product,
     );
     expect(bar).not.toContainElement(product);
-    expect(bar).toContainElement(libraries);
-    expect(bar).toContainElement(conversion);
-    expect(bar).toContainElement(screen.getByTestId('decoding-library-select'));
+    expect(bar).toContainElement(prefsLink);
+    expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('dissemination-library-select'),
     ).not.toBeInTheDocument();
@@ -155,19 +152,15 @@ describe('T4.1 / TC-EV061-1013: converter chrome bars', () => {
     expect(bar).not.toContainElement(screen.getByTestId('product-profile-bar-summary'));
     expect(bar).not.toContainElement(screen.getByTestId('semantic-profile-help'));
     expect(screen.queryByTestId('profile-type-select')).not.toBeInTheDocument();
-    // Wrap so library pickers are not painted under Recent work (TC-UX-RW-001).
     desktopRowContract(bar, 'wrap');
 
     expect(product).toHaveAccessibleName(/^product$/i);
-    expect(conversion).toHaveAccessibleName(/^conversion$/i);
     expect(screen.getByLabelText(/^product$/i)).toBe(product);
-    expect(screen.getByLabelText(/^conversion$/i)).toBe(conversion);
   });
 
   it('keeps mode selects in Settings (not chrome toolbar) (TC-EV061-1013-002)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
     expect(screen.queryByTestId('input-mode-bar')).not.toBeInTheDocument();
 
@@ -179,7 +172,7 @@ describe('T4.1 / TC-EV061-1013: converter chrome bars', () => {
     expect(settings).toContainElement(modeGroup);
     expect(modeGroup).not.toContainElement(screen.getByTestId('product-type-select'));
     expect(modeGroup).not.toContainElement(
-      screen.getByTestId('conversion-library-select'),
+      screen.getByTestId('convert-open-preferences-steps'),
     );
 
     expect(modeGroup).toHaveAccessibleName(/^input mode$/i);

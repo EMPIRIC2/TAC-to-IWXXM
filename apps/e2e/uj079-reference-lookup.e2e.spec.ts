@@ -24,10 +24,13 @@ test.describe('UJ-079 reference lookup', () => {
     await openConvertSettings(page);
     await expect(page.getByTestId('convert-setup')).toBeVisible();
     await page.locator('#param-product').selectOption('SIGMET');
-    await page.getByTestId('convert-advanced-engines').locator('summary').click();
+    await page.getByTestId('shell-nav-preferences').click();
+    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
     await page
       .getByTestId('conversion-library-select')
       .selectOption('LIB.CONVERSION.ICAO_2025');
+    await page.getByTestId('shell-nav-converter').click();
+    await openConvertSettings(page);
     await page.getByLabel('Expand parameters', { exact: true }).click();
     await page.locator('#param-iwxxm-version').selectOption('2025-2');
 

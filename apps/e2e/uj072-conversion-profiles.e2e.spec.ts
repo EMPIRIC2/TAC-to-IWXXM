@@ -560,6 +560,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
     await expect(page.getByTestId('conversion-library-select')).toHaveValue(
       'LIB.CONVERSION.US_FAA_NWS',
     );
+    await page.getByTestId('shell-nav-converter').click();
     await closeConvertSettings(page);
 
     await page.getByTestId('examples-select').click();

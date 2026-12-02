@@ -12,13 +12,12 @@ import * as S from './fileConverterViewScope';
 export function FileConverterSetup(props: FileConverterViewProps) {
   const {
     activeReportVariant,
-    applyWmoLibraryDefaultsSync,
     caProfileBlocked,
     calmProfileLabel,
     conversionParams,
     inputMode,
     isReadOnly,
-    onOpenCatalog,
+    onOpenPreferences,
     reportVariantOptions,
     setConversionParams,
     setProfileDrawerOpen,
@@ -54,79 +53,24 @@ export function FileConverterSetup(props: FileConverterViewProps) {
           </div>
           {inputMode !== 'validate_iwxxm' ? (
             <>
-              <details
+              <div
                 className="order-2 w-full rounded-md border border-gray-200 bg-white px-2 py-1.5 dark:border-gray-700 dark:bg-gray-800"
                 data-testid="convert-advanced-engines"
               >
-                <summary className="cursor-pointer select-none text-sm font-medium text-gray-700 dark:text-gray-200">
-                  Customize each step
-                </summary>
-                <div className="mt-2 space-y-2 border-t border-gray-100 pt-2 dark:border-gray-700">
-                  <S.LibraryPickersBar
-                    disabled={isReadOnly}
-                    values={{
-                      conversionLibraryId: conversionParams.conversionLibraryId,
-                      tacValidationLibraryId: conversionParams.tacValidationLibraryId,
-                      iwxxmValidationLibraryId:
-                        conversionParams.iwxxmValidationLibraryId,
-                      disseminationLibraryId: conversionParams.disseminationLibraryId,
-                      decodingLibraryId: conversionParams.decodingLibraryId,
-                    }}
-                    onOpenCatalog={onOpenCatalog}
-                    onChange={(next, conversionEngineProfileId) => {
-                      setConversionParams((prev) => {
-                        if (!conversionEngineProfileId) {
-                          return { ...prev, ...next };
-                        }
-                        // M1 / #1025: every wire id coerces to ICAO_2025, so the
-                        // former line-change confirm path is unreachable.
-                        const profile = S.coerceIwxxmProfile(conversionEngineProfileId);
-                        return {
-                          ...prev,
-                          ...next,
-                          profile,
-                          reportVariant: '',
-                          iwxxmVersion: S.coerceIwxxmVersionForProfile(
-                            profile,
-                            prev.iwxxmVersion,
-                          ),
-                        };
-                      });
-                    }}
-                  />
-                  <div className="flex shrink-0 items-center gap-1">
-                    <S.Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={isReadOnly}
-                      data-testid="reset-wmo-library-defaults"
-                      className="text-xs text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                      onClick={() => {
-                        const sync = S.resetWmoLibraryDefaultsSync();
-                        applyWmoLibraryDefaultsSync(sync);
-                      }}
-                    >
-                      {S.CONVERT_RESET_WMO_LIBRARY_DEFAULTS}
-                    </S.Button>
-                    <S.Tooltip>
-                      <S.TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          className="inline-flex h-6 w-6 items-center justify-center rounded text-gray-500 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-400 dark:hover:text-gray-100"
-                          aria-label="About reset to WMO defaults"
-                          data-testid="reset-wmo-library-defaults-help"
-                        >
-                          <S.CircleHelp className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                      </S.TooltipTrigger>
-                      <S.TooltipContent side="bottom" className="max-w-xs text-balance">
-                        {S.CONVERT_RESET_WMO_LIBRARY_DEFAULTS_HELP}
-                      </S.TooltipContent>
-                    </S.Tooltip>
-                  </div>
-                </div>
-              </details>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Decoding, TAC checks, IWXXM checks, and conversion libraries live on
+                  Preferences.
+                </p>
+                <button
+                  type="button"
+                  className="mt-1 text-sm font-medium text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
+                  data-testid="convert-open-preferences-steps"
+                  disabled={isReadOnly || !onOpenPreferences}
+                  onClick={() => onOpenPreferences?.()}
+                >
+                  Change conversion steps in Preferences
+                </button>
+              </div>
               {reportVariantOptions.length > 0 && inputMode !== 'ahl_bulletin' && (
                 <>
                   <div className="order-1 flex shrink-0 items-center gap-1">

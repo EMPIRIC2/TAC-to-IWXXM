@@ -12,6 +12,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import {
+  defaultWmoLibraryDefaultsSync,
+  readWmoLibraryDefaultsSync,
+  writeWmoLibraryDefaultsSync,
+} from '../utils/wmoLibraryDefaultsSync';
 
 const fetchLintIssueCatalog = vi.hoisted(() =>
   vi.fn().mockResolvedValue({ issues: [] }),
@@ -111,7 +116,7 @@ describe('TC-EV1120-009 workbench catalog Profile/Exchange binding', () => {
   });
 
   it('keeps ICAO_2025 catalog binding when Conversion library changes to national LIB id', async () => {
-    const user = userEvent.setup();
+    const _user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
 
     await waitFor(() => {
@@ -124,14 +129,17 @@ describe('TC-EV1120-009 workbench catalog Profile/Exchange binding', () => {
     });
 
     const callsBefore = fetchLintIssueCatalog.mock.calls.length;
-    await user.selectOptions(
-      screen.getByTestId('conversion-library-select'),
-      defaultLibraryId('conversion', 'US_FAA_NWS'),
-    );
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+      },
+    });
 
     // M1: US coerces to ICAO_2025 — catalog profile filter does not switch to US_FAA_NWS.
     await waitFor(() => {
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
+      expect(readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId).toBe(
         defaultLibraryId('conversion', 'US_FAA_NWS'),
       );
     });

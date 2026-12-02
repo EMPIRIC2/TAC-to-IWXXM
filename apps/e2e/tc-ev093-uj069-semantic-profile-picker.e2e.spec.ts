@@ -65,6 +65,7 @@ test.describe('EV-bridge — Convert library pickers (AHL)', () => {
     await page
       .getByTestId('conversion-library-select')
       .selectOption('LIB.CONVERSION.US_FAA_NWS');
+    await page.getByTestId('shell-nav-converter').click();
 
     await selectInputMode(page, 'ahl_bulletin');
     const editor = page.getByTestId('tac-editor');

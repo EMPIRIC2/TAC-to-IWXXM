@@ -405,6 +405,26 @@ vi.mock('./components/StationHealthPage', () => ({
   StationHealthPage: () => <div data-testid="station-health-page">Station health</div>,
 }));
 
+vi.mock('./components/PreferencesPage', () => ({
+  PreferencesPage: ({
+    onOpenConvert,
+  }: {
+    userEmail?: string;
+    onOpenConvert?: () => void;
+    onOpenCatalog?: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
+  }) => (
+    <div data-testid="preferences-page">
+      <button
+        type="button"
+        data-testid="preferences-open-convert"
+        onClick={() => onOpenConvert?.()}
+      >
+        Open Convert
+      </button>
+    </div>
+  ),
+}));
+
 vi.mock('./components/ThemeProvider', () => ({
   ThemeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
@@ -629,6 +649,13 @@ describe('App Component (F31 optional Auth)', () => {
     await user.click(screen.getByTestId('shell-nav-glossary'));
     expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-glossary')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    await user.click(screen.getByTestId('shell-nav-preferences'));
+    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-preferences')).toHaveAttribute(
       'aria-selected',
       'true',
     );

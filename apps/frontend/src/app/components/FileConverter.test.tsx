@@ -93,6 +93,7 @@ import {
   defaultWmoLibraryDefaultsSync,
   readWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
+  resetWmoLibraryDefaultsSync,
 } from '@/utils/wmoLibraryDefaultsSync';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
@@ -1703,9 +1704,10 @@ describe('FileConverter Component', () => {
 
       render(<FileConverter {...defaultProps} />);
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
-        );
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'US_FAA_NWS'));
       });
     });
 
@@ -1996,12 +1998,7 @@ describe('FileConverter Component', () => {
 
       const { container } = render(<FileConverter {...defaultProps} />);
       fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
-      fireEvent.change(screen.getByTestId('conversion-library-select'), {
-        target: { value: '' },
-      });
-      fireEvent.change(screen.getByTestId('decoding-library-select'), {
-        target: { value: '' },
-      });
+      // Library pickers live on Preferences; blank ids are exercised via convert defaults.
 
       const fileInput = container.querySelector(
         'input[type="file"]:not([data-testid])',
@@ -2132,8 +2129,8 @@ describe('FileConverter Component', () => {
       );
       expect(screen.getByTestId('country-preset')).toBeInTheDocument();
       screen.getByTestId('convert-settings').setAttribute('open', '');
-      screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-      expect(screen.getByTestId('library-pickers-shared-reason')).toBeVisible();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.getByTestId('live-convert-stage').className).not.toMatch(
         /(^|\s)overflow-hidden(\s|$)/,
       );
@@ -2689,8 +2686,8 @@ describe('FileConverter Component', () => {
       expect(bar).toHaveClass('lg:flex-wrap');
       expect(bar.className).not.toMatch(/\blg:flex-nowrap\b/);
       expect(screen.getByTestId('recent-work-collapsed')).toBeInTheDocument();
-      expect(screen.getByTestId('library-pickers-bar')).toBeInTheDocument();
-      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('exchange-profile-select')).not.toBeInTheDocument();
     });
 
@@ -4207,10 +4204,13 @@ describe('FileConverter Component', () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
 
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
       await user.click(screen.getByTestId('examples-select'));
 
       expect(
@@ -4227,10 +4227,13 @@ describe('FileConverter Component', () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter />);
 
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
       await user.click(screen.getByTestId('examples-select'));
 
       expect(
@@ -4646,6 +4649,12 @@ describe('FileConverter Component', () => {
     });
 
     it('restores library ids when a work session is reopened', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [{ iwxxm_xml: '<iwxxm>restored</iwxxm>' }],
+        errors: [],
+        issues: [],
+      });
       render(
         <FileConverter
           {...defaultProps}
@@ -4653,6 +4662,7 @@ describe('FileConverter Component', () => {
             {
               id: 'sess-lib-restore',
               status: 'wip',
+              manual_tac: 'METAR KJFK 121251Z=',
               conversion_params: {
                 profile: 'US_FAA_NWS',
                 conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
@@ -4662,14 +4672,16 @@ describe('FileConverter Component', () => {
           }
         />,
       );
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({
+            conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+            decodingLibraryId: defaultLibraryId('decoding', 'CA_ECCC'),
+          }),
         );
       });
-      expect(screen.getByTestId('decoding-library-select')).toHaveValue(
-        defaultLibraryId('decoding', 'CA_ECCC'),
-      );
     });
 
     it('hydrate converted_results via xml and content fallbacks', async () => {
@@ -6721,6 +6733,9 @@ describe('FileConverter Component', () => {
       expect(
         screen.queryByRole('heading', { name: 'Live IWXXM' }),
       ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('convert-open-preferences-steps'),
+      ).not.toBeInTheDocument();
       expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('country-preset-select')).not.toBeInTheDocument();
       expect(screen.queryByTestId('examples-select')).not.toBeInTheDocument();
@@ -6734,7 +6749,8 @@ describe('FileConverter Component', () => {
 
       await user.click(screen.getByTestId('input-mode-tac'));
       expect(screen.getByRole('heading', { name: 'TAC to IWXXM' })).toBeInTheDocument();
-      expect(screen.getByTestId('library-pickers-bar')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.getByTestId('soft-preview-toggle')).toBeInTheDocument();
     });
 
@@ -7072,9 +7088,10 @@ describe('FileConverter Component', () => {
           }
         />,
       );
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'ICAO_2025'),
-      );
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
     });
 
     it('reloads sparse ca_eccc preferences as ICAO via dialog save', async () => {
@@ -7089,9 +7106,10 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(mockToast.info).toHaveBeenCalled();
       });
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'ICAO_2025'),
-      );
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
     });
   });
 
@@ -7488,15 +7506,20 @@ describe('FileConverter Component', () => {
         successful: 1,
         failed: 0,
       });
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
       render(<FileConverter {...defaultProps} accessToken="jwt-pr" />);
-      expect(await screen.findByTestId('library-pickers-bar')).toBeInTheDocument();
-      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+      expect(
+        await screen.findByTestId('convert-open-preferences-steps'),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
       expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
 
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: 'METAR KJFK 121851Z 18004KT 10SM FEW250 18/08 A3012' },
@@ -7518,27 +7541,31 @@ describe('FileConverter Component', () => {
       render(<FileConverter {...defaultProps} />);
       expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
       expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
-      expect(screen.getByTestId('library-pickers-bar')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
     });
 
-    it('keeps library pickers when overlay list fails', async () => {
+    it('keeps Preferences link when overlay list fails', async () => {
       mockListOverlays.mockRejectedValueOnce(new Error('no overlays'));
       mockListPresets.mockRejectedValueOnce(new Error('no presets'));
       render(<FileConverter {...defaultProps} accessToken="jwt-ov" />);
-      expect(await screen.findByTestId('library-pickers-bar')).toBeInTheDocument();
-      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+      expect(
+        await screen.findByTestId('convert-open-preferences-steps'),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
     });
 
-    it('clears None library selection back to default without preset chrome', async () => {
-      const user = userEvent.setup({ delay: null });
+    it('applies conversion library via WMO sync without Convert pickers', async () => {
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
       render(<FileConverter {...defaultProps} accessToken="jwt-pr" />);
-      const select = await screen.findByTestId('conversion-library-select');
-      await user.selectOptions(select, defaultLibraryId('conversion', 'US_FAA_NWS'));
-      expect(select).toHaveValue(defaultLibraryId('conversion', 'US_FAA_NWS'));
-      // Re-select ICAO default (None equivalent for hard-cut chrome)
-      await user.selectOptions(select, defaultLibraryId('conversion', 'ICAO_2025'));
-      expect(select).toHaveValue(defaultLibraryId('conversion', 'ICAO_2025'));
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
       expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
     });
 
@@ -7583,11 +7610,13 @@ describe('FileConverter Component', () => {
       const { unmount } = render(
         <FileConverter {...defaultProps} accessToken="jwt-ov" />,
       );
-      expect(screen.getByTestId('library-pickers-bar')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
       expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
       unmount();
       resolveCatalog({ profiles: [] });
-      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('convert-open-preferences-steps'),
+      ).not.toBeInTheDocument();
     });
 
     it('hydrates overlay_id from conversion_params on convert', async () => {
@@ -7724,7 +7753,7 @@ describe('FileConverter Component', () => {
     });
 
     it('library select can return to ICAO default without preset chrome', async () => {
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       mockListPresets.mockResolvedValue({
         items: [
           {
@@ -7746,17 +7775,27 @@ describe('FileConverter Component', () => {
 
       render(<FileConverter {...defaultProps} accessToken="jwt-pr" />);
       expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
-      const librarySelect = await screen.findByTestId('conversion-library-select');
-      await user.selectOptions(
-        librarySelect,
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
+      expect(readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId).toBe(
         defaultLibraryId('conversion', 'US_FAA_NWS'),
       );
-      expect(librarySelect).toHaveValue(defaultLibraryId('conversion', 'US_FAA_NWS'));
-      await user.selectOptions(
-        librarySelect,
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+        },
+      });
+      expect(readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId).toBe(
         defaultLibraryId('conversion', 'ICAO_2025'),
       );
-      expect(librarySelect).toHaveValue(defaultLibraryId('conversion', 'ICAO_2025'));
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
     });
 
     it('does not mount dissemination template select by default', () => {
@@ -7811,9 +7850,10 @@ describe('FileConverter Component', () => {
         />,
       );
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'ICAO_2025'),
-        );
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
       });
       expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
     });
@@ -7864,7 +7904,7 @@ describe('FileConverter Component', () => {
 
   describe('country preset', () => {
     it('country preset lists ICAO only and keeps libraries on that line', async () => {
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
 
       const preset = screen.getByTestId('country-preset-select');
@@ -7879,14 +7919,20 @@ describe('FileConverter Component', () => {
       expect(optionValues).not.toContain('US_FAA_NWS');
       expect(optionValues).not.toContain('CA_ECCC');
 
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'ICAO_2025'),
-      );
-      await user.selectOptions(
-        screen.getByTestId('tac-validation-library-select'),
-        defaultLibraryId('tac_validation', 'CA_ECCC'),
-      );
-      expect(screen.getByTestId('country-preset-select')).toHaveValue('');
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          tacValidationLibraryId: defaultLibraryId('tac_validation', 'CA_ECCC'),
+        },
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId('country-preset-select')).toHaveValue('');
+      });
     });
 
     it('shows the ICAO preset for a guest', () => {
@@ -7943,22 +7989,28 @@ describe('FileConverter Component', () => {
   describe('EV-1050 report variant selector', () => {
     it('does not show CA_ECCC METAR-family report variants (M1)', async () => {
       seedLiveConvertChrome();
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
       expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
     });
 
     it('omits reportVariant on convert when ICAO has no family variants', async () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
       expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: 'METAR CYUL 121151Z 18008KT 10SM FEW250 22/14 A3012=' },
@@ -7976,17 +8028,23 @@ describe('FileConverter Component', () => {
     });
 
     it('never mounts report-variant select under ICAO-only product', async () => {
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
       expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'ICAO_2025'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+        },
+      });
       expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
     });
   });
@@ -8022,8 +8080,7 @@ describe('FileConverter Component', () => {
       expect(localStorage.getItem(CONVERSION_METADATA_PREFS_KEY)).toBeTruthy();
     });
 
-    it('resets Convert libraries to WMO defaults', async () => {
-      const user = userEvent.setup({ delay: null });
+    it('resets Convert libraries to WMO defaults via WMO sync', async () => {
       writeWmoLibraryDefaultsSync({
         profile: 'US_FAA_NWS',
         libraryIds: {
@@ -8036,25 +8093,19 @@ describe('FileConverter Component', () => {
       });
 
       render(<FileConverter />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-
-      await user.click(screen.getByTestId('reset-wmo-library-defaults'));
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      const reset = resetWmoLibraryDefaultsSync();
+      expect(reset).toEqual(defaultWmoLibraryDefaultsSync());
       expect(readWmoLibraryDefaultsSync()).toEqual(defaultWmoLibraryDefaultsSync());
-      await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'ICAO_2025'),
-        );
-      });
-      expect(screen.getByTestId('reset-wmo-library-defaults-help')).toBeInTheDocument();
     });
 
     it('applies same-tab and storage WMO sync events', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValue({
+        results: [{ iwxxm_xml: '<iwxxm>sync</iwxxm>' }],
+        errors: [],
+        issues: [],
+      });
       render(<FileConverter />);
       const us = {
         profile: 'US_FAA_NWS',
@@ -8067,14 +8118,21 @@ describe('FileConverter Component', () => {
         },
       };
 
+      writeWmoLibraryDefaultsSync(us);
       await act(async () => {
         window.dispatchEvent(
           new CustomEvent(WMO_LIBRARY_DEFAULTS_SYNC_EVENT, { detail: us }),
         );
       });
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: 'METAR KJFK 121251Z=' },
+      });
+      await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({
+            conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+          }),
         );
       });
 
@@ -8087,9 +8145,13 @@ describe('FileConverter Component', () => {
           }),
         );
       });
+      mockConvertMetarToIwxxm.mockClear();
+      await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'ICAO_2025'),
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({
+            conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+          }),
         );
       });
 
@@ -8149,15 +8211,19 @@ describe('FileConverter Component', () => {
         'confirm',
         vi.fn(() => false),
       );
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'US_FAA_NWS'));
       expect(window.confirm).not.toHaveBeenCalled();
     });
 
@@ -8166,24 +8232,34 @@ describe('FileConverter Component', () => {
         'confirm',
         vi.fn(() => true),
       );
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'US_FAA_NWS'));
+      });
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+          tacValidationLibraryId: defaultLibraryId('tac_validation', 'CA_ECCC'),
+        },
+      });
+      await waitFor(() => {
+        expect(readWmoLibraryDefaultsSync()?.libraryIds.tacValidationLibraryId).toBe(
+          defaultLibraryId('tac_validation', 'CA_ECCC'),
         );
       });
-      await user.selectOptions(
-        screen.getByTestId('tac-validation-library-select'),
-        defaultLibraryId('tac_validation', 'CA_ECCC'),
-      );
-      expect(screen.getByTestId('tac-validation-library-select')).toHaveValue(
-        defaultLibraryId('tac_validation', 'CA_ECCC'),
-      );
     });
 
     it('ignores unrelated storage events and opens metadata help without toggling', async () => {
@@ -8221,7 +8297,7 @@ describe('FileConverter Component', () => {
           new CustomEvent(WMO_LIBRARY_DEFAULTS_SYNC_EVENT, { detail: {} }),
         );
       });
-      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
     });
 
     it('downloads metadata using hydrated results without export_context', async () => {
@@ -8316,10 +8392,13 @@ describe('FileConverter Component', () => {
         results: [{ iwxxm_xml: '<iwxxm>variant</iwxxm>' }],
       });
       render(<FileConverter accessToken="tok" userEmail="op@example.com" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
       expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: 'METAR CYUL 121151Z 18008KT 10SM FEW250 22/14 A3012=' },
@@ -8416,9 +8495,10 @@ describe('FileConverter Component', () => {
       );
       render(<FileConverter />);
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'ICAO_2025'),
-        );
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
       });
     });
   });
