@@ -38,6 +38,8 @@ describe('FileConverterFilename — conversion options strip', () => {
     const about = screen.getByTestId('conversion-options-about');
     await user.click(within(about).getByText(/About these options/i));
     expect(within(about).getByText(KEEP_REMARKS_HELP)).toBeInTheDocument();
+    expect(about).not.toHaveTextContent(/Soft-preview is guidance only/i);
+    expect(about).not.toHaveTextContent(/Soft-preview:/i);
   });
   it('mutates Keep Remarks', async () => {
     const user = userEvent.setup();
