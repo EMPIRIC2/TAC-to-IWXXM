@@ -33,8 +33,9 @@ describe('LiveConvertStatusStrip', () => {
       />,
     );
     const strip = screen.getByTestId('convert-status-strip');
-    expect(strip).toHaveTextContent(/Preview is guidance only/i);
-    expect(strip).toHaveTextContent(/Validate/i);
+    expect(strip).not.toHaveTextContent(/Preview is guidance only/i);
+    expect(strip).not.toHaveTextContent(/Enter the report below/i);
+    expect(strip).not.toHaveTextContent(/soft preview alone/i);
     expect(strip).toHaveTextContent('Report: entered in the text area below');
     expect(strip).toHaveTextContent('TAC input: failed');
     expect(strip).toHaveTextContent('Decode: running');

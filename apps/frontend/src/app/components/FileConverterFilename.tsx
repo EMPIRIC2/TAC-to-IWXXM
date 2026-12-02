@@ -7,6 +7,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { sanitizeOutputFilename } from '@/utils/outputFilename';
 import { MULTI_TAC_MODE_HELP } from '@/utils/multiTacDelineator';
+import { softPreviewUiConfig } from '@/utils/softPreviewUi';
 
 /**
  * Convert optional-parameters strip (filename + Keep Remarks + soft-preview).
@@ -106,13 +107,14 @@ export function FileConverterFilename(props: FileConverterViewProps) {
           About these options
         </summary>
         <ul className="mt-2 list-disc space-y-1.5 pl-4">
-          <li>
-            <span className="font-medium text-gray-700 dark:text-gray-200">
-              Soft-preview:{' '}
-            </span>
-            {SOFT_PREVIEW_HELP} Soft-preview is guidance only. Convert produces the file
-            you archive; Validate IWXXM checks existing XML.
-          </li>
+          {softPreviewUiConfig.enabled ? (
+            <li>
+              <span className="font-medium text-gray-700 dark:text-gray-200">
+                Soft-preview:{' '}
+              </span>
+              {SOFT_PREVIEW_HELP}
+            </li>
+          ) : null}
           <li>
             <span className="font-medium text-gray-700 dark:text-gray-200">
               Keep Remarks:{' '}
