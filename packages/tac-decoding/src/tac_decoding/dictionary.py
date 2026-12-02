@@ -96,6 +96,13 @@ _DEFAULT_TAGS: dict[str, tuple[tuple[str, ...], tuple[str, ...], str | None]] = 
     "SUMMIT": (_ADVISORY_VA[:1] + _ADVISORY_VONA, ("INTL",), "Amd 77"),
     "VAAC": (_ADVISORY_VA[:1], ("INTL",), "Amd 77"),
     "TCAC": (_ADVISORY_TC[:1], ("INTL",), "Amd 77"),
+    "SA": (_CORE_OBS, ("INTL",), "WMO No. 306"),
+    "SP": (_CORE_OBS, ("INTL",), "WMO No. 306"),
+    "METAR": (_CORE_OBS, ("INTL",), "WMO No. 306"),
+    "SPECI": (_CORE_OBS, ("INTL",), "WMO No. 306"),
+    "UNKNOWN_ICAO": (_ALL_COMMON, ("INTL",), "WMO No. 306"),
+    "INVALID_AHL": (_ALL_COMMON, ("INTL",), "WMO No. 306"),
+    "TRANSLATION_FAILED": (_ALL_COMMON, ("INTL",), "WMO No. 306"),
 }
 
 

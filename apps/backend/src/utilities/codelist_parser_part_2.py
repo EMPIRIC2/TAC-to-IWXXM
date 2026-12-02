@@ -303,9 +303,16 @@ class CodeListParser(_CodeListParserMethodsMixin):
             invalid_count = 0
 
             # Validate each reference
+            # IWXXM emits codes.wmo.int/306/4678/{TOKEN}; bundled RDF is keyed as
+            # AerodromePresentOrForecastWeather (49-2), not bare "4678".
+            _CODELIST_ALIASES = {
+                "4678": "AerodromePresentOrForecastWeather",
+                "306-4678": "AerodromePresentOrForecastWeather",
+            }
             for href, codelist_name, xpath in references:
+                resolve_name = _CODELIST_ALIASES.get(codelist_name, codelist_name)
                 # Check if we have this codelist loaded
-                if codelist_name not in self._cache:
+                if resolve_name not in self._cache and codelist_name not in self._cache:
                     # Try online validation if enabled
                     if self.settings.wmo_online_validation and REQUESTS_AVAILABLE:
                         issue = self._validate_online(href, xpath)
@@ -336,10 +343,11 @@ class CodeListParser(_CodeListParserMethodsMixin):
                     if potential_code == codelist_name and len(url_parts) > 2:
                         potential_code = url_parts[-2]
 
-                    # Validate the code
-                    if not self.validate_code(codelist_name, potential_code):
+                    # Validate the code (prefer aliased RDF key when present)
+                    lookup = resolve_name if resolve_name in self._cache else codelist_name
+                    if not self.validate_code(lookup, potential_code):
                         invalid_count += 1
-                        valid_codes = sorted(list(self.get_codes(codelist_name)))[:20]
+                        valid_codes = sorted(list(self.get_codes(lookup)))[:20]
                         issue = ValidationIssue(
                             layer=ValidationLayer.WMO_CODELISTS,
                             level=ValidationSeverity.ERROR,

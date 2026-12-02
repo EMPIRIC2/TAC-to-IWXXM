@@ -115,6 +115,14 @@ _OFFICIAL_TOKENS: dict[str, str] = {
     "SUMMIT": "summit",
     "VAAC": "volcanic ash advisory centre",
     "TCAC": "tropical cyclone advisory centre",
+    # WMO abbreviated-heading TT + operator issue codes (code-names / live tips)
+    "SA": "METAR abbreviated heading (TT=SA)",
+    "SP": "SPECI abbreviated heading (TT=SP)",
+    "METAR": "routine aerodrome report",
+    "SPECI": "special aerodrome report",
+    "UNKNOWN_ICAO": "ICAO location indicator not found in the airport catalog",
+    "INVALID_AHL": "malformed WMO abbreviated heading (TTAAii CCCC YYGGgg)",
+    "TRANSLATION_FAILED": "convert emitted quarantine IWXXM; not an operational product",
 }
 
 _ENV_PATH = "TAC_DECODING_GLOSSARY_PATH"

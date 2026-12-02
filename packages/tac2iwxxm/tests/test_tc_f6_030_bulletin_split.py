@@ -102,6 +102,18 @@ def test_split_speci_product_uses_sp_ahl() -> None:
     assert result.reports[0].startswith("SPECI KJFK")
 
 
+def test_split_speci_product_accepts_sa_ahl_guyana() -> None:
+    """PAR-01: regional SA* AHL + SPECI body is valid under product=SPECI."""
+    from tac2iwxxm import split_bulletin
+
+    text = "SAGY31 SYCJ 261029\nSPECI SYCJ 261029Z VRB02KT 3000 BR FEW014 25/24 Q1012 NOSIG=\n"
+    result = split_bulletin(text, product="SPECI")
+    assert result.meta.tt == "SA"
+    assert result.meta.aa == "GY"
+    assert result.meta.report_count == 1
+    assert result.reports[0].startswith("SPECI SYCJ")
+
+
 def test_split_unsupported_product_raises() -> None:
     from tac2iwxxm import BulletinSplitError, split_bulletin
 

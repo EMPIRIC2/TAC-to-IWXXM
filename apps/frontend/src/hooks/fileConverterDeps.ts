@@ -344,6 +344,7 @@ export {
   enrichConvertFailureMessage,
   resolveRemarksOutcomeFeedback,
 } from '@/utils/convertOperatorFeedback';
+export { resolveFailedTacCueSpans } from '@/utils/failedTacCueSpans';
 export {
   validateMultiTacInput,
   multiTacBulletins,

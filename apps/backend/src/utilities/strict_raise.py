@@ -7,10 +7,12 @@ client should treat as raised given Strict and step flags.
 
 from __future__ import annotations
 
-from typing import Final
+from collections.abc import Iterable, Mapping
+from typing import Final, cast
 
 RAISED_OFF: Final[tuple[str, ...]] = ("critical", "error")
 RAISED_ON: Final[tuple[str, ...]] = ("critical", "error", "warning", "info")
+SEVERITY_ORDER: Final[tuple[str, ...]] = ("critical", "error", "warning", "info")
 
 
 def apply_strict_validate_flags(
@@ -93,6 +95,43 @@ def compute_raised_severities(
     if not (strict_lint or strict_convert or strict_validate):
         return list(RAISED_OFF)
     return list(RAISED_ON)
+
+
+def present_raised_severities(
+    policy: list[str],
+    issues: Iterable[object] | None,
+) -> list[str]:
+    """
+    Intersect Strict policy severities with severities present on ``issues``.
+
+    Keeps ``raised_severities`` honest for clients that read the response field
+    as “what fired,” while preserving policy computation upstream.
+
+
+    Parameters
+    ----------
+    policy :
+        Policy list from :func:`compute_raised_severities`.
+    issues :
+        Iterable of issue objects with a ``severity`` attribute (or mapping).
+
+    Returns
+    -------
+    list[str]
+        Ordered severity tokens that both appear in ``issues`` and the policy.
+    """
+    present: set[str] = set()
+    for issue in issues or ():
+        raw: object | None
+        if isinstance(issue, Mapping):
+            raw = cast(Mapping[str, object], issue).get("severity")
+        else:
+            raw = getattr(issue, "severity", None)
+        token = str(raw if raw is not None else "").strip().lower()
+        if token:
+            present.add(token)
+    policy_set = {str(s).strip().lower() for s in policy}
+    return [s for s in SEVERITY_ORDER if s in present and s in policy_set]
 
 
 def promote_convert_failure_severity(severity: str, *, layer: str | None, code: str | None) -> str:

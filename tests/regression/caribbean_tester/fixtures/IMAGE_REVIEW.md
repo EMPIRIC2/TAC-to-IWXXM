@@ -20,7 +20,7 @@ Recurring themes across T012–T049 A/B pairs:
 
 - VCSH / VCTS / TS flagged INVALID_WEATHER (fixed by lint locks)
 - Soft preview Passed with residuals (fixed by soft honesty)
-- AHL `SAGY31` with SPECI product → invalid heading (TT mismatch)
+- AHL `SAGY31` with SPECI product → accepted (regional SA under SPECI)
 - SIGMET AHL “No TAC reports found after heading” on CNL/VA pastes
 - TAF change groups PROB/TEMPO/BECMG; AMD NOT SKED / missing validity
 - GTS peel + VRB knots on SYCJ METARs

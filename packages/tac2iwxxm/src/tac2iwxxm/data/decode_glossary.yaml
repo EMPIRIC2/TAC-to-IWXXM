@@ -15,6 +15,12 @@ tokens:
   CNL: cancel
   VCSH: showers in the vicinity
   SPECI: special aerodrome report
+  METAR: routine aerodrome report
+  SA: METAR abbreviated heading (TT=SA)
+  SP: SPECI abbreviated heading (TT=SP)
+  UNKNOWN_ICAO: ICAO location indicator not found in the airport catalog
+  INVALID_AHL: malformed WMO abbreviated heading (TTAAii CCCC YYGGgg)
+  TRANSLATION_FAILED: convert emitted quarantine IWXXM; not an operational product
   COR: correction
   AUTO: automated observation
   WKN: weakening

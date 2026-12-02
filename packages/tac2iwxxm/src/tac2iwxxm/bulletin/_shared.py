@@ -150,7 +150,9 @@ _TAC_VONA = re.compile(
 
 _PRODUCT_TT: dict[str, frozenset[str]] = {
     "METAR": frozenset({"SA"}),
-    "SPECI": frozenset({"SP"}),
+    # SP is the SPECI designator; SA is also accepted because regional GTS
+    # pastes (e.g. Guyana SAGY31) commonly carry SPECI under a surface AHL.
+    "SPECI": frozenset({"SP", "SA"}),
     "TAF": frozenset({"FC", "FT"}),
     # WS general + WV volcanic ash + WC tropical cyclone (content-selected root;
     # E19-13 / EV-029 M5-M7).

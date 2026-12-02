@@ -5,6 +5,7 @@ from __future__ import annotations
 from src.utilities.strict_raise import (
     apply_strict_validate_flags,
     compute_raised_severities,
+    present_raised_severities,
     promote_convert_failure_severity,
 )
 
@@ -12,6 +13,53 @@ from src.utilities.strict_raise import (
 def test_strict_off_raises_critical_and_error_only() -> None:
     """Strict OFF raises only critical and error."""
     assert compute_raised_severities(strict=False) == ["critical", "error"]
+
+
+def test_present_raised_empty_when_only_info_issues() -> None:
+    """Policy critical/error ∩ info-only issues → empty raised list (UX-01)."""
+    policy = compute_raised_severities(strict=False)
+    issues = [type("I", (), {"severity": "info"})(), type("I", (), {"severity": "info"})()]
+    assert present_raised_severities(policy, issues) == []
+
+
+def test_present_raised_keeps_error_when_present() -> None:
+    """Intersected list retains error when an error issue exists."""
+    policy = compute_raised_severities(strict=False)
+    issues = [
+        {"severity": "info"},
+        {"severity": "error"},
+    ]
+    assert present_raised_severities(policy, issues) == ["error"]
+
+
+def test_present_raised_strict_includes_warning_and_info() -> None:
+    """Strict ON policy ∩ mixed issues returns ordered ladder tokens that fired (UX-01)."""
+    policy = compute_raised_severities(strict=True)
+    issues = [
+        {"severity": "warning"},
+        type("I", (), {"severity": "INFO"})(),
+        {"severity": "error"},
+    ]
+    assert present_raised_severities(policy, issues) == ["error", "warning", "info"]
+
+
+def test_present_raised_empty_issues_is_empty() -> None:
+    """No issues → empty raised list even when policy is full ladder."""
+    policy = compute_raised_severities(strict=True)
+    assert present_raised_severities(policy, []) == []
+    assert present_raised_severities(policy, None) == []
+
+
+def test_present_raised_skips_blank_severity_tokens() -> None:
+    """Blank / whitespace severity does not enter the present set (UX-01)."""
+    policy = compute_raised_severities(strict=False)
+    issues = [
+        {"severity": ""},
+        {"severity": "   "},
+        {"severity": None},
+        type("I", (), {"severity": None})(),
+    ]
+    assert present_raised_severities(policy, issues) == []
 
 
 def test_strict_on_raises_full_ladder() -> None:

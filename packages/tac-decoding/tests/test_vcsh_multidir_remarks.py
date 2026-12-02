@@ -76,6 +76,16 @@ def test_code_name_glossary_includes_vcsh_family() -> None:
     assert "thunderstorm" in glossary["VCTS"].lower()
 
 
+def test_code_name_glossary_includes_ahl_and_quarantine_tokens() -> None:
+    """SA/SP AHL + UNKNOWN_ICAO / INVALID_AHL / TRANSLATION_FAILED stay in glossary."""
+    glossary = load_glossary()
+    assert "metar" in glossary["SA"].lower()
+    assert "speci" in glossary["SP"].lower()
+    assert "icao" in glossary["UNKNOWN_ICAO"].lower()
+    assert "heading" in glossary["INVALID_AHL"].lower()
+    assert "quarantine" in glossary["TRANSLATION_FAILED"].lower()
+
+
 def test_invalid_multidir_remains_residual_failure_mode() -> None:
     """F: unknown VCSH-* remark stays residual (partial decode cue)."""
     tac = "METAR TGPY 080800Z 11010KT 9999 FEW017 27/25 Q1014 NOSIG RMK VCSH-FOO="

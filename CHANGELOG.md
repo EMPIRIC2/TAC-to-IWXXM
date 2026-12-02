@@ -4,6 +4,17 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 
 ## Unreleased
 
+### Fixed
+- Guyana stage closeout (`EV-guyana-stage-closeout`): SPECI bulletin split
+  accepts regional SA* AHL (e.g. SAGY31); `/validate` convert-first forwards
+  `product=` for TAF/SIGMET; `layers_run` reports package XSD/Schematron when
+  requested; convert `raised_severities` intersects policy with present issue
+  severities; offline codelist alias maps `306/4678` →
+  `AerodromePresentOrForecastWeather` (no false `CODELIST_NOT_FOUND`);
+  hard-convert `TRANSLATION_FAILED` surfaces the Failed-TAC cue; decoding
+  library entries include INVALID_AHL / SA / SP / TRANSLATION_FAILED /
+  UNKNOWN_ICAO / METAR tokens.
+
 ### Added
 - Convert operator UX (TT feedback): explicit **Passed** status aligned across
   result card, validity strip, toast helpers, and conversion log seeding;
