@@ -63,9 +63,9 @@ vi.mock('./components/FileConverter', async () => {
   return {
     FileConverter: ({
       onOpenHistory,
-      onOpenPreferences,
-      onRequestLogin,
-      onLogout,
+      onOpenPreferences: _onOpenPreferences,
+      onRequestLogin: _onRequestLogin,
+      onLogout: _onLogout,
       onLoadWorkSession,
       onNewMetar,
       onSessionUpdated,
@@ -73,7 +73,7 @@ vi.mock('./components/FileConverter', async () => {
       onOpenCatalog,
       pendingMapTac,
       onPendingMapTacConsumed,
-      isGuest,
+      isGuest: _isGuest,
     }: {
       onOpenHistory?: () => void;
       onOpenPreferences?: () => void;
@@ -104,31 +104,12 @@ vi.mock('./components/FileConverter', async () => {
         ) : null}
         <button
           type="button"
-          data-testid="workbench-open-preferences"
-          onClick={() => onOpenPreferences?.()}
-        >
-          Preferences
-        </button>
-        <button
-          type="button"
           data-testid="open-history"
           onClick={() => onOpenHistory?.()}
         >
           History
         </button>
-        {isGuest ? (
-          <button type="button" data-testid="sign-in-button" onClick={onRequestLogin}>
-            Sign in
-          </button>
-        ) : (
-          <button
-            type="button"
-            data-testid="logout-button"
-            onClick={() => void onLogout?.()}
-          >
-            Logout
-          </button>
-        )}
+        {/* Brand banner (ShellBrandBanner) owns Preferences + Sign in / Logout. */}
         <button type="button" data-testid="new-metar" onClick={() => onNewMetar?.()}>
           New
         </button>
@@ -454,6 +435,18 @@ vi.mock('./components/ThemeProvider', () => ({
   ThemeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+vi.mock('./components/ThemeToggle', () => ({
+  ThemeToggle: () => <div data-testid="theme-toggle" />,
+}));
+
+vi.mock('./components/ConvertHelpChecklist', () => ({
+  ConvertHelpChecklist: () => null,
+}));
+
+vi.mock('@/utils/supabase/logout', () => ({
+  signOutWithScope: vi.fn().mockResolvedValue(true),
+}));
+
 vi.mock('./components/ui/sonner', () => ({
   Toaster: () => <div data-testid="toaster" />,
 }));
@@ -590,10 +583,46 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('sign-in-button'));
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
+    expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
+    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+    expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
     await user.click(
       screen.getByRole('button', { name: /continue without signing in/i }),
     );
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+  });
+
+  it('keeps brand banner under tabs on Preferences with Preferences dark-selected', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+    expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
+    const bar = screen.getByTestId('workbench-top-bar');
+    expect(bar).toBeInTheDocument();
+    expect(bar.compareDocumentPosition(screen.getByTestId('app-shell-nav'))).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    );
+    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+  });
+
+  it('opens help checklist from brand banner Help control', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('convert-help-open'));
+    // ConvertHelpChecklist is mocked; coverage needs the onOpenHelp wiring.
+    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
   });
 
   it('shows toaster and reports missing API base env in production', () => {
@@ -678,10 +707,11 @@ describe('App Component (F31 optional Auth)', () => {
       'true',
     );
 
-    await user.click(screen.getByTestId('shell-nav-preferences'));
+    await user.click(screen.getByTestId('workbench-open-preferences'));
     expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
-    expect(screen.getByTestId('shell-nav-preferences')).toHaveAttribute(
-      'aria-selected',
+    expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
+    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+      'data-selected',
       'true',
     );
 
@@ -704,7 +734,7 @@ describe('App Component (F31 optional Auth)', () => {
     );
     await user.click(screen.getByTestId('preferences-open-catalog-lint'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
-    await user.click(screen.getByTestId('shell-nav-preferences'));
+    await user.click(screen.getByTestId('workbench-open-preferences'));
     await user.click(screen.getByTestId('preferences-open-catalog-conversion'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
   });
@@ -714,7 +744,7 @@ describe('App Component (F31 optional Auth)', () => {
     authMocks.isLoggedIn.mockReturnValue(true);
     authMocks.getAccessToken.mockReturnValue('jwt-pref');
     render(<App />);
-    await user.click(screen.getByTestId('shell-nav-preferences'));
+    await user.click(screen.getByTestId('workbench-open-preferences'));
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
       'data-user-email',
       'Operator',
@@ -1031,6 +1061,9 @@ describe('App Component (F31 optional Auth)', () => {
       expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     });
     await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
     await waitFor(() => {
       expect(authMocks.logout).toHaveBeenCalled();
     });
@@ -1050,6 +1083,9 @@ describe('App Component (F31 optional Auth)', () => {
       expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     });
     await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalled();
     });

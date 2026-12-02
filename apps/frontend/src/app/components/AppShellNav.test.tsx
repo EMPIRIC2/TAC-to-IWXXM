@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { AppShellNav, SHELL_NAV_LABELS } from './AppShellNav';
 
 describe('AppShellNav', () => {
-  it('renders Convert, Live map, History, Rule catalogs, Code names, Glossary, Preferences, and Station health without Dissemination ops', async () => {
+  it('renders Convert, Live map, History, Rule catalogs, Code names, Glossary, and Station health without Preferences tab', async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<AppShellNav activeView="converter" onNavigate={onNavigate} />);
@@ -27,9 +27,7 @@ describe('AppShellNav', () => {
     expect(screen.getByTestId('shell-nav-glossary')).toHaveTextContent(
       SHELL_NAV_LABELS.glossary,
     );
-    expect(screen.getByTestId('shell-nav-preferences')).toHaveTextContent(
-      SHELL_NAV_LABELS.preferences,
-    );
+    expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-stations')).toHaveTextContent(
       SHELL_NAV_LABELS.stations,
     );
@@ -43,8 +41,6 @@ describe('AppShellNav', () => {
     expect(onNavigate).toHaveBeenCalledWith('dictionary');
     await user.click(screen.getByTestId('shell-nav-glossary'));
     expect(onNavigate).toHaveBeenCalledWith('glossary');
-    await user.click(screen.getByTestId('shell-nav-preferences'));
-    expect(onNavigate).toHaveBeenCalledWith('preferences');
     await user.click(screen.getByTestId('shell-nav-stations'));
     expect(onNavigate).toHaveBeenCalledWith('stations');
   });
@@ -66,8 +62,10 @@ describe('AppShellNav', () => {
     window.localStorage.clear();
   });
 
-  it('marks the active tab as selected', () => {
-    render(<AppShellNav activeView="catalog" onNavigate={() => undefined} />);
+  it('marks the active tab as selected and none when Preferences is active', () => {
+    const { rerender } = render(
+      <AppShellNav activeView="catalog" onNavigate={() => undefined} />,
+    );
     expect(screen.getByTestId('shell-nav-catalog')).toHaveAttribute(
       'aria-selected',
       'true',
@@ -76,5 +74,15 @@ describe('AppShellNav', () => {
       'aria-selected',
       'false',
     );
+    rerender(<AppShellNav activeView="preferences" onNavigate={() => undefined} />);
+    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    expect(screen.getByTestId('shell-nav-catalog')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
   });
 });

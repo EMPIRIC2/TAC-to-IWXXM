@@ -9,6 +9,8 @@ import { GlossaryScope } from './components/glossary/GlossaryScope';
 import { StationHealthPage } from './components/StationHealthPage';
 import { PreferencesPage } from './components/PreferencesPage';
 import { AppShellNav, type ShellPrimaryView } from './components/AppShellNav';
+import { ShellBrandBanner } from './components/ShellBrandBanner';
+import { ConvertHelpChecklist } from './components/ConvertHelpChecklist';
 import type { LivePlace } from '@/utils/liveMap';
 import { Login } from './components/auth/Login';
 import { Register } from './components/auth/Register';
@@ -97,6 +99,7 @@ function App() {
   const [loadedWorkSession, setLoadedWorkSession] = useState<WorkSession | null>(null);
   /** TAC handed off from Live map / Map Send → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
+  const [helpChecklistOpen, setHelpChecklistOpen] = useState(false);
   const sessionInitRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -305,6 +308,17 @@ function App() {
 
   const isGuest = !isAuthenticated;
   const showTermsGate = isPrimaryShellView(currentView) && !termsAcknowledged;
+  const showShellNav =
+    isPrimaryShellView(currentView) ||
+    currentView === 'login' ||
+    currentView === 'register' ||
+    currentView === 'reset' ||
+    currentView === 'verify';
+  const showBrandBanner = showShellNav;
+  /** Preferences and auth views leave every peer tab unselected. */
+  const shellNavActiveView: ShellPrimaryView | null = isPrimaryShellView(currentView)
+    ? currentView
+    : null;
 
   return (
     <ThemeProvider>
@@ -318,9 +332,28 @@ function App() {
           />
         ) : (
           <>
-            {isPrimaryShellView(currentView) && (
-              <AppShellNav activeView={currentView} onNavigate={handleShellNavigate} />
+            {showShellNav && (
+              <AppShellNav
+                activeView={shellNavActiveView}
+                onNavigate={handleShellNavigate}
+              />
             )}
+
+            {showBrandBanner && (
+              <ShellBrandBanner
+                preferencesSelected={currentView === 'preferences'}
+                onOpenPreferences={handleOpenPreferences}
+                onOpenHelp={() => setHelpChecklistOpen(true)}
+                isGuest={isGuest}
+                onRequestLogin={handleRequestLogin}
+                onLogout={handleLogout}
+              />
+            )}
+
+            <ConvertHelpChecklist
+              open={helpChecklistOpen}
+              onOpenChange={setHelpChecklistOpen}
+            />
 
             {currentView === 'login' && (
               <Login
@@ -364,6 +397,7 @@ function App() {
                   userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
                   accessToken={isAuthenticated ? accessToken : undefined}
                   isGuest={isGuest}
+                  suppressBrandBanner
                   onRequestLogin={handleRequestLogin}
                   onOpenHistory={handleOpenHistory}
                   onOpenPreferences={handleOpenPreferences}

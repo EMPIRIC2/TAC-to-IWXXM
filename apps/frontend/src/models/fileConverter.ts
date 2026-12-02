@@ -76,8 +76,10 @@ export interface FileConverterProps {
   /** Open optional login UX (F31 / F21 Amended). */
   onRequestLogin?: () => void;
   onOpenHistory?: () => void;
-  /** Open Preferences shell tab (Account & display + Conversion steps). */
+  /** Open Preferences page via brand banner (Account & display + Conversion steps). */
   onOpenPreferences?: () => void;
+  /** When true, omit Convert-local brand header (shell owns ShellBrandBanner). */
+  suppressBrandBanner?: boolean;
   /** Open full-page Live map (live TAC map). */
   onOpenVisuals?: () => void;
   onLoadWorkSession?: (session: WorkSession) => void;

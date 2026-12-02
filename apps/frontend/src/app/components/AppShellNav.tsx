@@ -1,8 +1,9 @@
 /**
  * Primary operator shell navigation — Convert, Live map, History, Rule catalogs,
- * Code names, Glossary, Preferences, Station health.
+ * Code names, Glossary, Station health.
  *
- * Peer tabs for the operator shell; not a FileConverter panel.
+ * Preferences is a brand-banner page entry, not a peer tab.
+ * [Corpus: ui-style UX-2026-12-02-prefs-banner-cog]
  */
 
 import { DECODE_VISUALS_TITLE } from '@/utils/decodeVisualsCopy';
@@ -35,12 +36,16 @@ export const SHELL_NAV_LABELS = {
 } as const;
 
 interface AppShellNavProps {
-  /** Active primary view. */
-  activeView: ShellPrimaryView;
+  /**
+   * Active primary view. Preferences yields no selected tab (not in the strip).
+   * Null/non-tab views also leave every tab unselected.
+   */
+  activeView: ShellPrimaryView | null;
   /** Navigate to another primary shell view. */
   onNavigate: (view: ShellPrimaryView) => void;
 }
 
+/** Peer tabs only — Preferences is not listed (brand-banner entry). */
 const TABS: ShellPrimaryView[] = [
   'converter',
   'visuals',
@@ -48,13 +53,12 @@ const TABS: ShellPrimaryView[] = [
   'catalog',
   'dictionary',
   'glossary',
-  'preferences',
   'stations',
 ];
 
 /**
  * Render Convert, Live map, History, Rule catalogs, Code names, Glossary,
- * Preferences, and Station health.
+ * and Station health. Preferences is not a tab.
  *
  * @param props.activeView - Currently selected shell view
  * @param props.onNavigate - View change handler

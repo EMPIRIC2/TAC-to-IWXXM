@@ -56,7 +56,7 @@ test.describe('UJ-026: METAR REMARKS retain / exclusion', () => {
     await openPublicConverter(page);
     await openConvertSettings(page);
     await page.locator('#param-product').selectOption('METAR');
-    await page.getByTestId('shell-nav-preferences').click();
+    await page.getByTestId('workbench-open-preferences').click();
     await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
     const conversionLib = page.getByTestId('conversion-library-select');
     if (await conversionLib.isVisible().catch(() => false)) {

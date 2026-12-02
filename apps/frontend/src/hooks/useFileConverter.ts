@@ -169,6 +169,7 @@ export function useFileConverter(props: FileConverterProps) {
     onOpenCatalog: ctx.onOpenCatalog,
     onOpenHistory: ctx.onOpenHistory,
     onOpenPreferences: ctx.onOpenPreferences,
+    suppressBrandBanner: ctx.suppressBrandBanner,
     onOpenVisuals: ctx.onOpenVisuals,
     onPendingMapTacConsumed: ctx.onPendingMapTacConsumed,
     onRequestLogin: ctx.onRequestLogin,
