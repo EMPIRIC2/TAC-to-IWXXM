@@ -5,6 +5,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Fixed
+- Guyana residual: catalog `UNKNOWN_ICAO` (F3 soft-warn) in ISSUE_CATALOG /
+  Code names examples; live IWXXM path uses the same Failed-TAC cue resolver
+  as hard convert (`EV-guyana-residual-catalog-cue`).
 - Guyana stage closeout (`EV-guyana-stage-closeout`): SPECI bulletin split
   accepts regional SA* AHL (e.g. SAGY31); `/validate` convert-first forwards
   `product=` for TAF/SIGMET; `layers_run` reports package XSD/Schematron when

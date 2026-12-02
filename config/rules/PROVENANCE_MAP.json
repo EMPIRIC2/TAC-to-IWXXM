@@ -2379,6 +2379,16 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "UNKNOWN_ICAO",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "iwxxm-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-guyana-stage-closeout",
+      "note": "Soft-warn when CCCC is absent from the airport catalog; convert continues"
+    },
+    {
       "code": "UNKNOWN_PRODUCT",
       "status": "N/A",
       "source_id": "codes-wmo-int",

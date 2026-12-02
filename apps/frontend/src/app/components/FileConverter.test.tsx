@@ -7329,7 +7329,7 @@ describe('FileConverter Component', () => {
       expect(clickSpy).toHaveBeenCalled();
     });
 
-    it('live IWXXM ok:false without failed_spans skips soft-fail path', async () => {
+    it('live IWXXM ok:false without failed_spans still marks soft-fail', async () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
@@ -7346,6 +7346,8 @@ describe('FileConverter Component', () => {
           await vi.advanceTimersByTimeAsync(350);
           await Promise.resolve();
         });
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalled();
+        expect(screen.getByTestId('iwxxm-preview-soft-fail')).toBeInTheDocument();
       } finally {
         vi.useRealTimers();
       }

@@ -181,22 +181,32 @@ export function useFileConverterPart6(ctx: any) {
           setPreviewXml(latestXml);
           setPreviewMode('live');
         }
-        if (response.failed_spans?.length) {
-          setFailedSpans(
-            response.failed_spans.map((span) => ({
-              ...D.formFieldSpanInEditor(manualInput, posted, span.start, span.end),
-              code: span.code ?? undefined,
-              message: span.message ?? undefined,
-            })),
-          );
+        // Same cue resolver as hard-convert (Part3b): live soft-preview + issue fallback.
+        const cueSpans = D.resolveFailedTacCueSpans({
+          softPreview: true,
+          ok: response.ok,
+          failedSpans: response.failed_spans,
+          issues: Array.isArray(response.issues) ? response.issues : [],
+          tacLength: posted.length,
+        }).map((span) => ({
+          ...D.formFieldSpanInEditor(manualInput, posted, span.start, span.end),
+          code: span.code,
+          message: span.message,
+        }));
+        setFailedSpans(cueSpans);
+        if (cueSpans.length) {
           setPreviewStatus('soft-fail');
           setPreviewSoftFailDetail(
             'Some groups could not be converted. Fix the highlighted spans in the editor, then retry. This preview is not for publishing.',
           );
         } else if (response.ok !== false) {
-          setFailedSpans([]);
           setPreviewStatus(latestXml ? 'passed' : 'empty');
           setPreviewSoftFailDetail(undefined);
+        } else {
+          setPreviewStatus(latestXml ? 'soft-fail' : 'empty');
+          setPreviewSoftFailDetail(
+            'Some groups could not be converted. Fix the highlighted spans in the editor, then retry. This preview is not for publishing.',
+          );
         }
       } catch (err) {
         if (D.isAbortError(err) || signal.aborted) {
