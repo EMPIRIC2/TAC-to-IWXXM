@@ -15,6 +15,10 @@ vi.mock('./ThemeToggle', () => ({
   ThemeToggle: () => <div data-testid="theme-toggle" />,
 }));
 
+vi.mock('@/utils/supabase/logout', () => ({
+  signOutWithScope: vi.fn().mockResolvedValue(true),
+}));
+
 function renderBanner(props: Partial<ComponentProps<typeof ShellBrandBanner>> = {}) {
   const onOpenHelp = vi.fn();
   const onLogout = vi.fn();
@@ -71,5 +75,20 @@ describe('ShellBrandBanner', () => {
       'data-selected',
       'false',
     );
+  });
+
+  it('M: signed-in Logout opens scoped sign-out menu', async () => {
+    const user = userEvent.setup();
+    const { onLogout } = renderBanner({
+      isGuest: false,
+      onOpenPreferences: vi.fn(),
+    });
+    await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
+    await vi.waitFor(() => {
+      expect(onLogout).toHaveBeenCalled();
+    });
   });
 });

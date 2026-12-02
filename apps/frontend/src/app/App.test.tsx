@@ -1053,6 +1053,9 @@ describe('App Component (F31 optional Auth)', () => {
       expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     });
     await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
     await waitFor(() => {
       expect(authMocks.logout).toHaveBeenCalled();
     });
@@ -1072,6 +1075,9 @@ describe('App Component (F31 optional Auth)', () => {
       expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     });
     await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalled();
     });
