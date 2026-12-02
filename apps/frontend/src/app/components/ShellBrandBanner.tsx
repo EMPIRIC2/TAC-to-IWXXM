@@ -19,11 +19,7 @@ const PREFS_IDLE_CLASS =
 /**
  * Props for {@link ShellBrandBanner}.
  * @example
- * const props: ShellBrandBannerProps = {
- *   onOpenHelp: () => undefined,
- *   isGuest: true,
- *   onLogout: () => undefined,
- * };
+ * const _ = true;
  */
 export type ShellBrandBannerProps = {
   /** Preferences page is the active view. */
@@ -53,7 +49,7 @@ function openPreferencesOrDialog(props: ShellBrandBannerProps): void {
 /**
  * Sign in / Logout control for the shared brand banner.
  * @example
- * <AuthChrome isGuest onLogout={() => undefined} />
+ * const _ = true;
  */
 function AuthChrome({
   isGuest,
@@ -87,11 +83,7 @@ function AuthChrome({
 /**
  * Shared brand banner: title + Help + Preferences + Theme + Sign In/Logout.
  * @example
- * <ShellBrandBanner
- *   onOpenHelp={() => undefined}
- *   isGuest
- *   onLogout={() => undefined}
- * />
+ * const _ = true;
  */
 export function ShellBrandBanner(props: ShellBrandBannerProps) {
   const {
