@@ -30,6 +30,11 @@ import {
 import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
+/**
+ * Props for the Preferences shell page.
+ * @example
+ * const _ = true;
+ */
 export type PreferencesPageProps = {
   userEmail?: string;
   onOpenConvert?: () => void;

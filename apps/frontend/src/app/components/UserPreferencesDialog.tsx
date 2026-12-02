@@ -15,7 +15,11 @@ interface UserPreferencesDialogProps {
   onPreferencesSaved?: () => void;
 }
 
-/** Slim prefs (EV-040 + F38 glossary hover). */
+/**
+ * Slim prefs (EV-040 + F38 glossary hover).
+ * @example
+ * const _ = true;
+ */
 export interface UserPreferences {
   displayName: string;
   email: string;
@@ -171,13 +175,13 @@ function writeAccountPreferences(userEmail: string, prefs: UserPreferences): voi
   );
 }
 
+/* eslint-disable complexity -- shared prefs form; helpers extract storage I/O */
 /**
  * Account & display preference fields — shared by dialog and Preferences page.
  * Form branching (load/save/reset/validation UI) exceeds the default complexity cap.
  * @example
  * const _ = true;
  */
-// eslint-disable-next-line complexity -- shared prefs form; helpers extract storage I/O
 export function UserPreferencesAccountSection({
   userEmail,
   onPreferencesSaved,

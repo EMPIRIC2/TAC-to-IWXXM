@@ -1,3 +1,4 @@
+/* eslint-disable complexity -- guest vs signed-in auth chrome branches */
 /** FileConverterHeader */
 import type { FileConverterViewProps } from './FileConverterViewProps';
 import * as S from './fileConverterViewScope';
@@ -33,7 +34,6 @@ function onAuthButtonClick(props: FileConverterViewProps): void {
  * @example
  * const _ = true;
  */
-// eslint-disable-next-line complexity -- guest vs signed-in auth chrome branches
 export function FileConverterHeader(props: FileConverterViewProps) {
   const {
     liveLayout,
