@@ -28,6 +28,12 @@ import {
   type WmoLibraryDefaultsSync,
 } from '@/utils/wmoLibraryDefaultsSync';
 import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
+import {
+  readLiveWorkbenchPreferences,
+  writeLiveWorkbenchPreferences,
+  type LiveWorkbenchPreferences,
+} from '@/utils/liveWorkbenchPreferences';
+import { LiveIwxxmToggle } from './LiveIwxxmToggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 /**
@@ -98,6 +104,18 @@ export function PreferencesPage({
   onOpenCatalog,
   onPreferencesSaved,
 }: PreferencesPageProps) {
+  const [livePrefs, setLivePrefs] = useState<LiveWorkbenchPreferences>(() =>
+    readLiveWorkbenchPreferences(),
+  );
+  const persistLivePrefs = useCallback(
+    (patch: Partial<LiveWorkbenchPreferences>) => {
+      const next = writeLiveWorkbenchPreferences(patch);
+      setLivePrefs(next);
+      onPreferencesSaved?.();
+      toast.success('Live workbench preferences saved');
+    },
+    [onPreferencesSaved],
+  );
   const { layout } = useLiveConvertLayout();
   const frame = shellFrameClass(layout.span);
   const seeded = initialLibraryValuesFromStorage();
@@ -183,6 +201,48 @@ export function PreferencesPage({
           intro="Adjust your display name, output file extension, and glossary tips."
           resetPlacement="actions"
         />
+      </section>
+
+      <section
+        className="space-y-3 rounded-md border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+        data-testid="preferences-live-workbench"
+        aria-labelledby="preferences-live-workbench-heading"
+      >
+        <h2
+          id="preferences-live-workbench-heading"
+          className="text-lg font-medium text-gray-900 dark:text-gray-50"
+        >
+          Live workbench
+        </h2>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Control live TAC checks and Live IWXXM while you type on Convert.
+        </p>
+        <div className="flex flex-col gap-3">
+          <label
+            className="mb-0 flex cursor-pointer items-center gap-2 text-sm text-gray-800 dark:text-gray-200"
+            data-testid="live-validation-toggle-label"
+            title="When off, Convert does not run live lint or decode while you type. Hard Convert still works."
+          >
+            <input
+              type="checkbox"
+              data-testid="live-validation-toggle"
+              className="h-4 w-4 rounded border-gray-300"
+              checked={livePrefs.liveValidation}
+              onChange={(e) => persistLivePrefs({ liveValidation: e.target.checked })}
+            />
+            <span>
+              <span className="font-medium">Live validation</span>
+              <span className="ml-1 text-gray-500 dark:text-gray-400">
+                (lint and decode as you type)
+              </span>
+            </span>
+          </label>
+          <LiveIwxxmToggle
+            checked={livePrefs.liveIwxxm}
+            disabled={!livePrefs.liveValidation}
+            onChange={(checked) => persistLivePrefs({ liveIwxxm: checked })}
+          />
+        </div>
       </section>
 
       <section

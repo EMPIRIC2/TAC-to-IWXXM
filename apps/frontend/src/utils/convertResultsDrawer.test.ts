@@ -37,7 +37,7 @@ describe('convertResultsDrawer', () => {
   });
 
   it('TC-UX-DECLUTTER-003: auto-opens on IWXXM after first convert', () => {
-    expect(defaultTabAfterConvert()).toBe('iwxxm');
+    expect(defaultTabAfterConvert()).toBe('console');
     expect(shouldAutoOpenResultsDrawer(true, true)).toBe(true);
     expect(shouldAutoOpenResultsDrawer(true, false)).toBe(false);
     expect(shouldAutoOpenResultsDrawer(false, true)).toBe(false);

@@ -42,6 +42,10 @@ export {
   type ConvertResultsTab,
 } from '@/utils/convertResultsDrawer';
 export {
+  readLiveWorkbenchPreferences,
+  writeLiveWorkbenchPreferences,
+} from '@/utils/liveWorkbenchPreferences';
+export {
   lintHighlightTokens,
   readLintHighlightPreset,
   writeLintHighlightPreset,

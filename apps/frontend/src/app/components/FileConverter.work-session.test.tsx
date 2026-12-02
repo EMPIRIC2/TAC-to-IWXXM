@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import { FileConverter } from './FileConverter';
 import { convertMetarToIwxxm } from '@/utils/api';
 import { uploadConvertedFiles } from '@/utils/databaseUpload';
@@ -273,6 +274,8 @@ describe('FileConverter F5 workflow', () => {
   });
 
   it('hydrates converter from loaded work session including converted results', async () => {
+    const user = userEvent.setup();
+    writeLiveWorkbenchPreferences({ liveValidation: false });
     render(
       <FileConverter
         loadedWorkSession={
@@ -306,6 +309,8 @@ describe('FileConverter F5 workflow', () => {
     expect(
       screen.getByDisplayValue('METAR KJFK 121251Z 18012KT 10SM'),
     ).toBeInTheDocument();
+    // Results default to TAC Validation (Issue B); open IWXXM to assert hydrated XML.
+    await user.click(screen.getByRole('tab', { name: 'IWXXM' }));
     expect(screen.getByText('<iwxxm>hydrated</iwxxm>')).toBeInTheDocument();
   });
 

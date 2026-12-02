@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from './FileConverter';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 vi.mock('./LiveWorldMap', () => ({
   LiveWorldMap: ({
@@ -530,6 +531,12 @@ vi.mock('./ThemeToggle', () => ({
 vi.mock('./ui/sonner', () => ({
   Toaster: () => <div data-testid="toaster" />,
 }));
+
+async function openIwxxmResultsTab(user: {
+  click: (element: Element) => Promise<void>;
+}) {
+  await user.click(screen.getByRole('tab', { name: 'IWXXM' }));
+}
 
 describe('FileConverter Component', () => {
   /**
@@ -1388,7 +1395,8 @@ describe('FileConverter Component', () => {
         mockDecodeTac.mockClear();
         render(<FileConverter {...defaultProps} />);
 
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         expect(screen.queryByTestId('workbench-console')).not.toBeInTheDocument();
 
         const textarea = screen.getByTestId('tac-editor') as HTMLTextAreaElement;
@@ -1399,7 +1407,8 @@ describe('FileConverter Component', () => {
         expect(mockLintTac).toHaveBeenCalled();
         expect(mockDecodeTac).toHaveBeenCalled();
 
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         // live IWXXM is on — soft-preview convert with failed spans
         mockConvertMetarToIwxxm.mockClear();
@@ -1926,7 +1935,7 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(screen.getByTestId('convert-button')).toBeEnabled();
       });
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       const convertBtn = screen.getByTestId('convert-button');
       expect(convertBtn).toBeEnabled();
 
@@ -1971,7 +1980,7 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(screen.getByTestId('convert-button')).toBeEnabled();
       });
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.click(screen.getByTestId('convert-button'));
 
       await waitFor(() => {
@@ -1997,7 +2006,7 @@ describe('FileConverter Component', () => {
       });
 
       const { container } = render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       // Library pickers live on Preferences; blank ids are exercised via convert defaults.
 
       const fileInput = container.querySelector(
@@ -2294,7 +2303,7 @@ describe('FileConverter Component', () => {
           ],
         });
       const { container } = render(<FileConverter {...defaultProps} />);
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       fireEvent.change(textarea, { target: { value: 'METAR TTPP 301400Z' } });
       await user.click(screen.getByTestId('convert-button'));
@@ -4308,7 +4317,7 @@ describe('FileConverter Component', () => {
       });
 
       render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.click(screen.getByTestId('input-mode-ahl_bulletin'));
       await user.type(screen.getByTestId('tac-editor'), ahlSample);
       await user.click(screen.getByTestId('convert-button'));
@@ -4363,7 +4372,7 @@ describe('FileConverter Component', () => {
       });
 
       render(<FileConverter {...defaultProps} />);
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.click(screen.getByTestId('input-mode-ahl_bulletin'));
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: bulletin },
@@ -4610,7 +4619,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         const { container } = render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
@@ -5403,9 +5413,7 @@ describe('FileConverter Component', () => {
       });
       render(<FileConverter {...defaultProps} />);
       // Keep live IWXXM from racing a second convert that clears cue spans.
-      if ((screen.getByTestId('live-iwxxm-toggle') as HTMLInputElement).checked) {
-        await user.click(screen.getByTestId('live-iwxxm-toggle'));
-      }
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: quarantineTac },
@@ -5699,7 +5707,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{ iwxxm_xml: '<live-iwxxm/>' }],
@@ -5735,7 +5744,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{ xml: '<live/>' }],
@@ -5761,7 +5771,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{ xml: '<soft-fail-preview/>' }],
@@ -5789,7 +5800,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{}],
@@ -5815,7 +5827,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockRejectedValueOnce('live offline');
         fireEvent.change(screen.getByTestId('tac-editor'), {
@@ -6458,7 +6471,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{}],
@@ -6512,7 +6526,7 @@ describe('FileConverter Component', () => {
         });
 
       render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.type(screen.getByTestId('tac-editor'), tacA);
       await user.click(screen.getByTestId('convert-button'));
 
@@ -6555,7 +6569,7 @@ describe('FileConverter Component', () => {
         .mockRejectedValueOnce(new Error('network down'));
 
       render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.type(screen.getByTestId('tac-editor'), tacA);
       await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
@@ -7154,7 +7168,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         const textarea = screen.getByTestId('tac-editor');
 
         let resolveFirst: ((v: unknown) => void) | undefined;
@@ -7241,7 +7256,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         const textarea = screen.getByTestId('tac-editor');
 
         mockConvertMetarToIwxxm.mockImplementationOnce(
@@ -7405,7 +7421,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{ iwxxm_xml: '<x/>' }],
           ok: false,
@@ -8731,6 +8748,7 @@ describe('FileConverter Component', () => {
       fireEvent.change(textarea, { target: { value: 'METAR A=\nMETAR B=' } });
       await user.click(screen.getByTestId('convert-button'));
 
+      await openIwxxmResultsTab(user);
       await waitFor(() => {
         expect(screen.getByTestId('convert-results-panel-iwxxm')).not.toHaveAttribute(
           'hidden',
@@ -8756,6 +8774,7 @@ describe('FileConverter Component', () => {
       expect(selectButtons.length).toBe(2);
       await user.click(selectButtons[0] as HTMLElement);
 
+      await openIwxxmResultsTab(user);
       await waitFor(() => {
         expect(screen.getByTestId('convert-results-panel-iwxxm')).not.toHaveAttribute(
           'hidden',

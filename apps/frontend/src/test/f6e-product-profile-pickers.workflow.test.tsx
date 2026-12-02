@@ -10,6 +10,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -212,7 +213,7 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
       },
     });
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 
@@ -258,7 +259,7 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
       },
     });
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 
@@ -291,7 +292,7 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
   it('auto product resolves to detected keyword before API call', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 
@@ -322,7 +323,7 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
   it('warns when explicit product differs from auto-detect but still converts', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 

@@ -59,7 +59,7 @@ test.describe('T025: RMKS remarks enablement', () => {
     await openPublicConverter(page);
     await openConvertSettings(page);
     await page.locator('#param-product').selectOption('METAR');
-    const toggle = page.getByTestId('include-national-remarks-toggle');
+    const toggle = page.getByTestId('keep-remarks-toggle');
     if (await toggle.isVisible().catch(() => false)) {
       if (!(await toggle.isChecked())) {
         await toggle.check();

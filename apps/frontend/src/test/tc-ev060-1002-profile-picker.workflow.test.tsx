@@ -12,6 +12,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -191,7 +192,7 @@ describe('T3.1 / TC-EV060-1002: Conversion library at converter top', () => {
     });
     render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByTestId('convert-settings-cog'));
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: TAC_SAMPLE },

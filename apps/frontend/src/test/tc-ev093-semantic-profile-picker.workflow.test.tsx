@@ -10,6 +10,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -180,7 +181,7 @@ describe('TC-EV093 — Conversion library picker deepen', () => {
     });
     render(<FileConverter {...defaultProps} />);
     openAdvancedEngines();
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: TAC },
     });

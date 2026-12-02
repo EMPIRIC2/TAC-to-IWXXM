@@ -3,7 +3,6 @@
 /** Part 1 of useFileConverter. */
 import * as D from './fileConverterDeps';
 import { useWorkbenchBusyFlags } from './workbenchBusyFlags';
-
 /**
  * useFileConverterPart1.
  * @example
@@ -49,8 +48,9 @@ export function useFileConverterPart1(props: any) {
   const [decodeError, setDecodeError] = D.useState<string | null>(null);
   const [softPreview, setSoftPreview] = D.useState(false);
   const [multiTacMode, setMultiTacMode] = D.useState(false);
-  const [propagateResiduals, setPropagateResiduals] = D.useState(false);
+  const [propagateResiduals, setPropagateResiduals] = D.useState(true);
   const [includeNationalRemarks, setIncludeNationalRemarks] = D.useState(true);
+  const [liveValidation, setLiveValidation] = D.useState(true);
   const [liveIwxxm, setLiveIwxxm] = D.useState(true);
   const [selectedTrace, setSelectedTrace] = D.useState<LiveTraceTarget | null>(null);
   const [lintJump, setLintJump] = D.useState<number | null>(null);
@@ -153,12 +153,10 @@ export function useFileConverterPart1(props: any) {
   );
   const convertedFilesRef = D.useRef<D.ConvertedFile[]>([]);
   const conversionLogRef = D.useRef<ConversionLog | null>(null);
-
   const updateConversionLog = D.useCallback((next: ConversionLog | null) => {
     conversionLogRef.current = next;
     setConversionLog(next);
   }, []);
-
   D.useEffect(() => {
     document.title = D.PAGE_TITLE;
   }, []);
@@ -363,6 +361,8 @@ export function useFileConverterPart1(props: any) {
     setPropagateResiduals,
     includeNationalRemarks,
     setIncludeNationalRemarks,
+    liveValidation,
+    setLiveValidation,
     liveIwxxm,
     setLiveIwxxm,
     selectedTrace,

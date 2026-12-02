@@ -32,6 +32,7 @@ export function useFileConverterPart6(ctx: any) {
     softPreview,
     propagateResiduals,
     includeNationalRemarks,
+    liveValidation,
     liveIwxxm,
     selectedTrace,
     setSelectedTrace,
@@ -239,8 +240,8 @@ export function useFileConverterPart6(ctx: any) {
   } = D.useLiveWorkbenchAssist({
     text: manualInput,
     product: liveAssistProduct,
-    enabled: !isReadOnly && inputMode !== 'validate_iwxxm',
-    liveIwxxm,
+    enabled: Boolean(liveValidation) && !isReadOnly && inputMode !== 'validate_iwxxm',
+    liveIwxxm: Boolean(liveValidation) && Boolean(liveIwxxm),
     liveIwxxmRunner,
   });
 

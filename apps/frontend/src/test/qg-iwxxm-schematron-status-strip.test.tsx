@@ -11,6 +11,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { softPreviewUiConfig } from '@/utils/softPreviewUi';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
@@ -90,6 +91,7 @@ vi.mock('sonner', () => ({
     promise: vi.fn(),
     info: vi.fn(),
     warning: vi.fn(),
+    message: vi.fn(),
   },
 }));
 
@@ -147,9 +149,7 @@ describe('QG-iwxxm-schematron-not-run: TAC Validation schema/Schematron pills', 
     render(<FileConverter {...defaultProps} />);
 
     // Avoid live debounce convert; exercise soft-preview hard-button path.
-    if ((screen.getByTestId('live-iwxxm-toggle') as HTMLInputElement).checked) {
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    }
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     await user.click(screen.getByTestId('soft-preview-toggle'));
     expect(screen.getByTestId('soft-preview-toggle')).toBeChecked();
 
@@ -182,9 +182,7 @@ describe('QG-iwxxm-schematron-not-run: TAC Validation schema/Schematron pills', 
     const user = userEvent.setup({ delay: null });
     render(<FileConverter {...defaultProps} />);
 
-    if ((screen.getByTestId('live-iwxxm-toggle') as HTMLInputElement).checked) {
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    }
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     expect(screen.getByTestId('soft-preview-toggle')).not.toBeChecked();
 
     await openExpandedParameters(user);

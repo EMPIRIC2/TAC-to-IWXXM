@@ -136,7 +136,7 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
     await openPublicConverter(page);
     await fillManualTac(page, METAR_TAC);
     await expect(page.getByTestId('conversion-options')).toBeVisible();
-    await expect(page.getByTestId('include-national-remarks-toggle')).toBeVisible();
+    await expect(page.getByTestId('keep-remarks-toggle')).toBeVisible();
     await page.getByTestId('convert-button').click();
     await openConvertDownloadsTab(page, 30_000);
   });
@@ -194,7 +194,7 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
 
     await openPublicConverter(page);
     await fillManualTac(page, METAR_TAC);
-    const toggle = page.getByTestId('include-national-remarks-toggle');
+    const toggle = page.getByTestId('keep-remarks-toggle');
     await expect(toggle).toBeVisible();
     await toggle.uncheck();
     await page.getByTestId('convert-button').click();
@@ -238,7 +238,7 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
 
     await openPublicConverter(page);
     await fillManualTac(page, METAR_WITH_RESIDUAL);
-    await expect(page.getByTestId('propagate-residuals-toggle')).toBeVisible();
+    await expect(page.getByTestId('keep-remarks-toggle')).toBeVisible();
     await openConvertDecoderTab(page);
     await expect(page.getByTestId('decode-residuals')).toBeVisible({
       timeout: 30_000,

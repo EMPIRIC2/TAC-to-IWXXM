@@ -1,14 +1,6 @@
 /** FileConverterFilename — Convert optional parameters strip. */
 import type { FileConverterViewProps } from './FileConverterViewProps';
-import {
-  IncludeNationalRemarksControl,
-  INCLUDE_NATIONAL_REMARKS_HELP,
-} from './IncludeNationalRemarksControl';
-import { LiveIwxxmToggle } from './LiveIwxxmToggle';
-import {
-  PropagateResidualsControl,
-  PROPAGATE_RESIDUALS_HELP,
-} from './PropagateResidualsControl';
+import { KeepRemarksControl, KEEP_REMARKS_HELP } from './KeepRemarksControl';
 import { SoftPreviewControl, SOFT_PREVIEW_HELP } from './SoftPreviewControl';
 import { MultiTacModeControl } from './MultiTacModeControl';
 import { Input } from './ui/input';
@@ -17,7 +9,7 @@ import { sanitizeOutputFilename } from '@/utils/outputFilename';
 import { MULTI_TAC_MODE_HELP } from '@/utils/multiTacDelineator';
 
 /**
- * FileConverterFilename.
+ * Convert optional-parameters strip (filename + Keep Remarks + soft-preview).
  * @example
  * const _ = true;
  */
@@ -26,12 +18,10 @@ export function FileConverterFilename(props: FileConverterViewProps) {
     inputMode,
     isBusy,
     isReadOnly,
-    liveIwxxm,
     outputFilename,
     outputFilenameOwnedRef,
     propagateResiduals,
     includeNationalRemarks,
-    setLiveIwxxm,
     setOutputFilename,
     setPropagateResiduals,
     setIncludeNationalRemarks,
@@ -44,6 +34,11 @@ export function FileConverterFilename(props: FileConverterViewProps) {
     return null;
   }
   const controlsDisabled = isReadOnly || isBusy;
+  const keepRemarks = propagateResiduals && includeNationalRemarks;
+  const setKeepRemarks = (checked: boolean) => {
+    setPropagateResiduals(checked);
+    setIncludeNationalRemarks(checked);
+  };
   return (
     <div
       data-testid="conversion-options"
@@ -89,19 +84,9 @@ export function FileConverterFilename(props: FileConverterViewProps) {
           onChange={setSoftPreview}
           disabled={controlsDisabled}
         />
-        <PropagateResidualsControl
-          checked={propagateResiduals}
-          onChange={setPropagateResiduals}
-          disabled={controlsDisabled}
-        />
-        <IncludeNationalRemarksControl
-          checked={includeNationalRemarks}
-          onChange={setIncludeNationalRemarks}
-          disabled={controlsDisabled}
-        />
-        <LiveIwxxmToggle
-          checked={liveIwxxm}
-          onChange={setLiveIwxxm}
+        <KeepRemarksControl
+          checked={keepRemarks}
+          onChange={setKeepRemarks}
           disabled={controlsDisabled}
         />
         {typeof setMultiTacMode === 'function' ? (
@@ -130,21 +115,9 @@ export function FileConverterFilename(props: FileConverterViewProps) {
           </li>
           <li>
             <span className="font-medium text-gray-700 dark:text-gray-200">
-              Keep leftover TAC in remarks:{' '}
+              Keep Remarks:{' '}
             </span>
-            {PROPAGATE_RESIDUALS_HELP}
-          </li>
-          <li>
-            <span className="font-medium text-gray-700 dark:text-gray-200">
-              Include national remarks in IWXXM:{' '}
-            </span>
-            {INCLUDE_NATIONAL_REMARKS_HELP}
-          </li>
-          <li>
-            <span className="font-medium text-gray-700 dark:text-gray-200">
-              Live IWXXM:{' '}
-            </span>
-            When on, the IWXXM preview rebuilds as you edit the TAC text.
+            {KEEP_REMARKS_HELP}
           </li>
           <li>
             <span className="font-medium text-gray-700 dark:text-gray-200">

@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
@@ -147,7 +148,7 @@ describe('T3.3 / TC-EV060-1005: Bulletin ID and Issuing Center', () => {
   it('sends filled Bulletin ID and Issuing Center on convert (TC-EV060-1005-001)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     screen.getByTestId('convert-settings').setAttribute('open', '');
 
     await user.type(screen.getByTestId('bulletin-id-input'), 'saaa00');
@@ -168,7 +169,7 @@ describe('T3.3 / TC-EV060-1005: Bulletin ID and Issuing Center', () => {
   it('omits empty Bulletin ID and Issuing Center so AHL/defaults apply (TC-EV060-1005-002)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: { value: TAC_SAMPLE },
@@ -189,7 +190,7 @@ describe('T3.3 / TC-EV060-1005: Bulletin ID and Issuing Center', () => {
   it('shows one field error for invalid Issuing Center and does not convert (TC-EV060-1005-003)', async () => {
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     screen.getByTestId('convert-settings').setAttribute('open', '');
 
     await user.type(screen.getByTestId('issuing-center-input'), 'KW1C');
