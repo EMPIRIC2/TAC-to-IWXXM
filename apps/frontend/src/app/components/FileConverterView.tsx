@@ -70,9 +70,11 @@ export function FileConverterView(props: FileConverterViewProps) {
     })(),
   );
 
+  const suppressBrandBanner = Boolean(props.suppressBrandBanner);
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
-      <FileConverterHeader {...props} />
+      {suppressBrandBanner ? null : <FileConverterHeader {...props} />}
       <div
         data-testid="workbench-frame"
         className={`mx-auto w-full px-4 py-4 pb-28 ${S.shellFrameClass(

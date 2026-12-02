@@ -18,6 +18,7 @@ export function FileConverter({
   onRequestLogin,
   onOpenHistory,
   onOpenPreferences,
+  suppressBrandBanner = false,
   onOpenVisuals,
   onLoadWorkSession,
   onNewMetar,
@@ -37,6 +38,7 @@ export function FileConverter({
     onRequestLogin,
     onOpenHistory,
     onOpenPreferences,
+    suppressBrandBanner,
     onOpenVisuals,
     onLoadWorkSession,
     onNewMetar,
@@ -48,5 +50,5 @@ export function FileConverter({
     onPendingMapTacConsumed,
     onOpenCatalog,
   });
-  return <FileConverterView {...vm} />;
+  return <FileConverterView {...vm} suppressBrandBanner={suppressBrandBanner} />;
 }

@@ -1,0 +1,75 @@
+/**
+ * ShellBrandBanner — prefs navigate / selected / dialog fallback matrix.
+ *
+ * [Corpus: ui-style UX-2026-12-02-prefs-banner-cog] [Corpus: product F7]
+ */
+
+import type { ComponentProps } from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ShellBrandBanner } from './ShellBrandBanner';
+import { ThemeProvider } from './ThemeProvider';
+
+vi.mock('./ThemeToggle', () => ({
+  ThemeToggle: () => <div data-testid="theme-toggle" />,
+}));
+
+function renderBanner(props: Partial<ComponentProps<typeof ShellBrandBanner>> = {}) {
+  const onOpenHelp = vi.fn();
+  const onLogout = vi.fn();
+  render(
+    <ThemeProvider>
+      <ShellBrandBanner
+        isGuest
+        onOpenHelp={onOpenHelp}
+        onLogout={onLogout}
+        {...props}
+      />
+    </ThemeProvider>,
+  );
+  return { onOpenHelp, onLogout };
+}
+
+describe('ShellBrandBanner', () => {
+  it('S: navigates to Preferences when onOpenPreferences is wired', async () => {
+    const user = userEvent.setup();
+    const onOpenPreferences = vi.fn();
+    renderBanner({ onOpenPreferences });
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(onOpenPreferences).toHaveBeenCalledTimes(1);
+  });
+
+  it('F: opens dialog fallback when onOpenPreferences is missing', async () => {
+    const user = userEvent.setup();
+    const onOpenPreferencesDialog = vi.fn();
+    renderBanner({ onOpenPreferencesDialog });
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(onOpenPreferencesDialog).toHaveBeenCalledTimes(1);
+  });
+
+  it('M: dark-selected Preferences when preferencesSelected', () => {
+    renderBanner({ preferencesSelected: true, onOpenPreferences: vi.fn() });
+    const prefs = screen.getByTestId('workbench-open-preferences');
+    expect(prefs).toHaveAttribute('data-selected', 'true');
+    expect(prefs).toHaveAttribute('aria-pressed', 'true');
+    expect(prefs.className).toMatch(/bg-gray-900/);
+  });
+
+  it('V+: Help and Sign in controls are present', async () => {
+    const user = userEvent.setup();
+    const { onOpenHelp } = renderBanner({ onOpenPreferences: vi.fn() });
+    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+    await user.click(screen.getByTestId('convert-help-open'));
+    expect(onOpenHelp).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
+  });
+
+  it('V−: idle Preferences is not selected', () => {
+    renderBanner({ preferencesSelected: false, onOpenPreferences: vi.fn() });
+    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+      'data-selected',
+      'false',
+    );
+  });
+});

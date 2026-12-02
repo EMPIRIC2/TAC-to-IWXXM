@@ -11,7 +11,7 @@ UJ-009,US profile without iwxxm-us pin,UI / API,general TAC conversion,T2,,,acti
 UJ-010,Malformed US REMARKS,UI / API,general TAC conversion,T0 / T2,,,active,
 UJ-011,Bulletin split → convert → Schematron (API),HTTP API,general TAC conversion,T2,"TC-general TAC conversion-030, TAC conversion-030",bulletin split API (T2),active,live_e2e=**H7** live
 UJ-012,TAC lint failure (`tac-validate`) via API,HTTP API,general TAC conversion,T2,TC-general TAC conversion-031,tac-validate fail API (T2),active,live_e2e=H3 optional smoke
-UJ-013,Multi-product operator entry / workbench shell (operator workbench),apps/frontend,operator workbench,T2 / T3,TC-operator workbench-001,workbench shell Playwright,active,live_e2e=H6′
+UJ-013,Multi-product operator entry / workbench shell (operator workbench),apps/frontend,operator workbench,T2 / T3,TC-operator workbench-001,workbench shell Playwright,active,live_e2e=H6′; brand banner below tabs (Help/Preferences/Sign In); Preferences not a peer tab
 UJ-014,Near-RT ingest + quarantine (ingest worker),Worker / API,ingest worker,T2 / T3 (staging),(ingest worker plan),worker unit + T7.4 staging,active,live_e2e=staging
 UJ-015,TAC decode panel (Code \,Explanation),apps/frontend,operator workbench,TC-operator workbench-002,decode-tac API + decode panel,active,live_e2e=H6′
 UJ-016,Failed-TAC cue + soft-preview / partial,apps/frontend,operator workbench,T2 / T3,TC-operator workbench-003,Failed-TAC + soft-preview,active,live_e2e=H6′
