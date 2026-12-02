@@ -372,6 +372,29 @@
       "source_locator": "Validation layer AIRPORT_ICAO in comprehensive validate API"
     },
     {
+      "code": "UNKNOWN_ICAO",
+      "severity": "warning",
+      "message_template": "Station {icao} is not in the aerodrome registry. Conversion continues, but coordinates and airport name may be incomplete.",
+      "product": null,
+      "tags": [
+        "validate",
+        "airport",
+        "soft-warn"
+      ],
+      "family": "iwxxm",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - aerodrome location indicators (CCCC); soft-warn not hard-gate",
+      "source_type": "tier1",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-01",
+      "replacement_url": null,
+      "issue_type": "validation_layer",
+      "source_access": "paywall",
+      "source_locator": "AIRPORT_ICAO layer emits UNKNOWN_ICAO warning when CCCC is absent from the airport catalog"
+    },
+    {
       "code": "TAF_CHANGE_INDICATOR_MISSING",
       "severity": "error",
       "message_template": "Converted TAF IWXXM is missing change-indicator structure for TEMPO, BECMG, or FM that is present in TAC. Change-group weather must not be folded into the prevailing base forecast.",

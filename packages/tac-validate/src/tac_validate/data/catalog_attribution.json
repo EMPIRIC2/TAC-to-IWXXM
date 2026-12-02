@@ -1207,6 +1207,13 @@
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
+    "UNKNOWN_ICAO": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "Soft-warn when CCCC is absent from the airport catalog; convert continues",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Soft-warn when CCCC is absent from the airport catalog; convert continues"
+    },
     "UNKNOWN_PRODUCT": {
       "source_id": "codes-wmo-int",
       "source_url": "https://codes.wmo.int/",

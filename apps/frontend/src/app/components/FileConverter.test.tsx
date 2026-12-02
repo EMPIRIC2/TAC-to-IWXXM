@@ -5745,6 +5745,60 @@ describe('FileConverter Component', () => {
       }
     });
 
+    it('live IWXXM soft-fails preview when ok is false without failed_spans', async () => {
+      vi.useFakeTimers();
+      try {
+        render(<FileConverter {...defaultProps} />);
+        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+
+        mockConvertMetarToIwxxm.mockResolvedValueOnce({
+          results: [{ xml: '<soft-fail-preview/>' }],
+          ok: false,
+          failed_spans: [],
+          issues: [{ code: 'OTHER', message: 'not a cue code', start: 0, end: 1 }],
+        });
+        fireEvent.change(screen.getByTestId('tac-editor'), {
+          target: { value: 'METAR KJFK 121251Z' },
+        });
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(350);
+          await Promise.resolve();
+        });
+
+        expect(screen.queryByTestId('failed-tac-cue')).toBeNull();
+        expect(screen.getByTestId('iwxxm-preview-soft-fail')).toBeInTheDocument();
+        expect(screen.getByText('<soft-fail-preview/>')).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('live IWXXM marks empty preview when ok is false without XML or failed_spans', async () => {
+      vi.useFakeTimers();
+      try {
+        render(<FileConverter {...defaultProps} />);
+        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+
+        mockConvertMetarToIwxxm.mockResolvedValueOnce({
+          results: [{}],
+          ok: false,
+          failed_spans: [],
+        });
+        fireEvent.change(screen.getByTestId('tac-editor'), {
+          target: { value: 'METAR KJFK 121251Z' },
+        });
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(350);
+          await Promise.resolve();
+        });
+
+        expect(screen.queryByTestId('failed-tac-cue')).toBeNull();
+        expect(screen.getByTestId('iwxxm-preview-empty')).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('live IWXXM reports generic failure for non-Error throws', async () => {
       vi.useFakeTimers();
       try {
@@ -7329,7 +7383,7 @@ describe('FileConverter Component', () => {
       expect(clickSpy).toHaveBeenCalled();
     });
 
-    it('live IWXXM ok:false without failed_spans skips soft-fail path', async () => {
+    it('live IWXXM ok:false without failed_spans still marks soft-fail', async () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
@@ -7346,6 +7400,8 @@ describe('FileConverter Component', () => {
           await vi.advanceTimersByTimeAsync(350);
           await Promise.resolve();
         });
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalled();
+        expect(screen.getByTestId('iwxxm-preview-soft-fail')).toBeInTheDocument();
       } finally {
         vi.useRealTimers();
       }
