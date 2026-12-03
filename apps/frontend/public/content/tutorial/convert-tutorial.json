@@ -19,12 +19,12 @@
     {
       "id": "results",
       "title": "Read the result",
-      "body": "Use the status label, validity strip, and conversion log together. Passed means the run is clean."
+      "body": "Open Results → TAC Validation. Use the status strip and TAC Validation log together. Passed means the run is clean."
     },
     {
       "id": "fix",
-      "title": "Fix highlighted issues",
-      "body": "Select an issue to jump to its TAC span. When there is no span, the detail says so plainly."
+      "title": "Fix findings in TAC Validation",
+      "body": "In Results → TAC Validation, select a finding to jump to its TAC span. When there is no span, the detail says so plainly."
     }
   ]
 }

@@ -297,7 +297,7 @@ export function ErrorLogPanel({
       >
         <span className={titleClass}>
           <AlertCircle className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
-          Conversion / validation log ({totalCount}
+          TAC Validation log ({totalCount}
           {levelHiddenCount > 0 ? ` · ${levelHiddenCount} hidden by log level` : ''})
         </span>
         {expanded ? (

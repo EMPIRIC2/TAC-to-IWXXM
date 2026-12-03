@@ -137,9 +137,9 @@ async function expectConvertValidationHidden(page: Page): Promise<void> {
   await expect(page.getByTestId('convert-status-strip')).not.toBeVisible();
   await expect(page.getByTestId('convert-console-panel')).not.toBeVisible();
   await expect(page.getByTestId('failed-tac-cue')).not.toBeVisible();
-  // Lint issue-jump group (role=group aria-label "notes on TAC input").
+  // Lint finding jumps (Results → TAC Validation host).
   await expect(
-    page.getByRole('group', { name: 'notes on TAC input', exact: true }),
+    page.getByRole('group', { name: 'TAC Validation findings', exact: true }),
   ).not.toBeVisible();
 }
 
@@ -262,8 +262,10 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
   }) => {
     await stubConvertApis(page, true);
     await openConvertWithTac(page, BAD_METAR);
+    await openConvertConsoleTab(page);
     await expect(page.getByTestId('tac-lint-summary')).toBeVisible();
     await expect(page.getByTestId('tac-lint-summary')).toContainText(/error/i);
+    await expect(page.getByTestId('tac-validation-findings')).toBeVisible();
 
     await page.getByTestId('shell-nav-visuals').click();
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
@@ -290,6 +292,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
   test('TC-EV-TABCLR-012: clearing TAC idles the live validation', async ({ page }) => {
     await stubConvertApis(page, true);
     await openConvertWithTac(page, BAD_METAR);
+    await openConvertConsoleTab(page);
     await expect(page.getByTestId('tac-lint-summary')).toContainText(/error/i);
     await expect(page.getByTestId('tac-editor')).toHaveAttribute(
       'data-issue-span-count',
@@ -297,6 +300,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
     );
 
     await clearConvertWorkbench(page);
+    await openConvertConsoleTab(page);
 
     await expect(page.getByTestId('tac-editor')).toHaveAttribute(
       'data-issue-span-count',
@@ -321,6 +325,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
       .toBeGreaterThan(0);
 
     await clearConvertWorkbench(page);
+    await openConvertConsoleTab(page);
 
     // Opposite state: result-item-* matched above before Clear workbench.
     await expect(page.locator('[data-testid^="result-item-"]')).toHaveCount(0);
@@ -336,10 +341,16 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
     await openConvertConsoleTab(page);
     await expect(page.getByTestId('convert-console-panel')).toBeVisible();
     await expect(page.getByTestId('convert-status-strip')).toBeVisible();
+    await expect(page.getByTestId('tac-validation-findings')).toBeVisible();
+    await expect(page.getByTestId('tac-lint-summary')).toBeVisible();
     // Status PILLS list — never the soft-preview guidance paragraph.
     await expect(
       page.getByRole('list', { name: 'Convert progress', exact: true }),
     ).toBeVisible();
+    // Opposite state: tac-lint-summary matched above under Results → TAC Validation.
+    await expect(
+      page.getByTestId('live-convert-panes').getByTestId('tac-lint-summary'),
+    ).toHaveCount(0);
     // Opposite state: convert-results-tab-map can match if Map returns to Results.
     await expect(page.getByTestId('convert-results-tab-map')).toHaveCount(0);
   });
@@ -401,9 +412,11 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
   }) => {
     await stubConvertApis(page, true);
     await openConvertWithTac(page, BAD_METAR);
+    await openConvertConsoleTab(page);
     await expect(page.getByTestId('tac-lint-summary')).toContainText(/error/i);
 
     await page.getByTestId('new-tac-button').click();
+    await openConvertConsoleTab(page);
 
     await expect(page.getByTestId('tac-editor')).toHaveAttribute(
       'data-issue-span-count',
