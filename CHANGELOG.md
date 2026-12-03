@@ -5,6 +5,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Fixed
+- Live map (`GET /api/v1/live-map`) was missing the API-key exemption prefix match
+  when `API_KEY_REQUIRED=true`, so markers failed with 401; exempt
+  `/api/v1/live-map` (and eval subpaths). Playwright F37 green/red smoke plus
+  push+schedule map-guard workflow (`HF-live-map-not-working`).
 - Guyana residual: catalog `UNKNOWN_ICAO` (F3 soft-warn) in ISSUE_CATALOG /
   Code names examples; live IWXXM path uses the same Failed-TAC cue resolver
   as hard convert (`EV-guyana-residual-catalog-cue`).

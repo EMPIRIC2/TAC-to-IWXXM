@@ -56,10 +56,40 @@ def test_exempt_paths() -> None:
     assert path_is_api_key_exempt("OPTIONS", "/api/v1/convert")
     assert path_is_api_key_exempt("GET", "/docs/oauth2-redirect")
     assert path_is_api_key_exempt("GET", "/docs/index.html")
+    # F37 map read path (no trailing slash) must be public when keys are required.
+    assert path_is_api_key_exempt("GET", "/api/v1/live-map")
     assert path_is_api_key_exempt("GET", "/api/v1/live-map/eval")
+    assert path_is_api_key_exempt("POST", "/api/v1/live-map/eval/refresh")
     assert path_is_api_key_exempt("GET", "/api/v1/station-health/eval-benchmark")
     assert path_is_api_key_exempt("GET", "/api/v1/station-health")
     assert not path_is_api_key_exempt("POST", "/api/v1/convert")
+
+
+def test_live_map_read_exempt_without_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Red→green: GET /api/v1/live-map must not 401 when API_KEY_REQUIRED=true."""
+    monkeypatch.setenv("API_KEY_REQUIRED", "true")
+    monkeypatch.setenv("DEMO_API_KEY", "demo-secret-key")
+    import src.utilities.abuse_controls as abuse
+
+    abuse._limiter = None
+    app = FastAPI()
+    install_abuse_controls(app, limiter=create_limiter())
+    install_api_key_auth(app)
+
+    @app.get("/api/v1/live-map")
+    async def live_map() -> dict[str, list[object]]:
+        return {"places": []}
+
+    @app.get("/api/v1/convert")
+    async def convert() -> dict[str, str]:
+        return {"ok": "true"}
+
+    client = TestClient(app)
+    response = client.get("/api/v1/live-map")
+    assert response.status_code == 200
+    assert response.json() == {"places": []}
+    # Protected convert-shaped route still requires a key (must-not-break auth).
+    assert client.get("/api/v1/convert").status_code == 401
 
 
 def test_non_api_paths_skip_key_check(monkeypatch: pytest.MonkeyPatch) -> None:

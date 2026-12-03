@@ -36,7 +36,8 @@ _EXEMPT_PREFIXES = (
     "/docs/",
     "/redoc/",
     # Public operator dashboards (FR-045 / FR-047 / FR-064) — not convert/lint/validate.
-    "/api/v1/live-map/",
+    # Prefix without trailing slash so GET /api/v1/live-map matches (F37 read path).
+    "/api/v1/live-map",
     "/api/v1/station-health",
 )
 
