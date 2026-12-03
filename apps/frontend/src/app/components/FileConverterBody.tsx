@@ -17,7 +17,6 @@ export function FileConverterBody(props: FileConverterViewProps) {
     activeProfileExampleProducts,
     applyLintFix,
     applyLintJump,
-    applyUnlocatedLintJump,
     bulletinReports,
     bulletinSource,
     bulletinSummary,
@@ -33,14 +32,10 @@ export function FileConverterBody(props: FileConverterViewProps) {
     inputMode,
     isReadOnly,
     jumpIssues,
-    unlocatedLintIssues,
-    noSpanNotice,
     lintFocusOffset,
     lintJump,
     manualInput,
     placeholderNotice,
-    previewSoftFailDetail,
-    previewStatus,
     setBulletinSource,
     setConverterPaneHeight,
     setFocusedBulletinReport,
@@ -50,7 +45,6 @@ export function FileConverterBody(props: FileConverterViewProps) {
     setRecentWorkCollapsed,
     setSelectedTrace,
     setTacLockedAfterConvert,
-    tacLintSummary,
   } = props;
   return (
     <div hidden={!converterOpen} data-testid="convert-body" className="p-2">
@@ -221,24 +215,7 @@ export function FileConverterBody(props: FileConverterViewProps) {
               focusOffset={lintFocusOffset}
             />
           </div>
-          {inputMode !== 'validate_iwxxm' ? (
-            <>
-              <p
-                className="mt-2 text-xs text-gray-700 dark:text-gray-200"
-                data-testid="tac-lint-summary"
-              >
-                {tacLintSummary}
-              </p>
-              <S.TacLintJumps
-                issues={jumpIssues}
-                activeIndex={lintJump}
-                onSelect={applyLintJump}
-                unlocatedIssues={unlocatedLintIssues}
-                onSelectUnlocated={applyUnlocatedLintJump}
-                noSpanNotice={noSpanNotice}
-              />
-            </>
-          ) : null}
+          {/* Lint summary, jumps, and Failed-TAC live in Results → TAC Validation. */}
         </div>
         <S.VerticalResizeHandle
           height={converterPaneHeight}
@@ -246,22 +223,6 @@ export function FileConverterBody(props: FileConverterViewProps) {
           label="Resize converter box"
           testId="converter-vertical-resize"
         />
-      </div>
-      <div className="mt-2 space-y-2" data-testid="convert-error-cues">
-        {inputMode !== 'validate_iwxxm' ? (
-          <>
-            <S.FailedTacCue failedSpans={failedSpans} />
-            {previewStatus === 'soft-fail' && previewSoftFailDetail ? (
-              <S.StatusBanner
-                tone="caution"
-                className="text-xs"
-                data-testid="convert-soft-fail-cue"
-              >
-                {previewSoftFailDetail}
-              </S.StatusBanner>
-            ) : null}
-          </>
-        ) : null}
       </div>
     </div>
   );

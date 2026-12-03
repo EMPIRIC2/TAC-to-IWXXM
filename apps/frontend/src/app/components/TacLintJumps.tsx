@@ -85,7 +85,7 @@ export function TacLintJumps({
 }: TacLintJumpsProps) {
   if (issues.length === 0 && unlocatedIssues.length === 0) return null;
   return (
-    <div className="mt-2" role="group" aria-label="notes on TAC input">
+    <div className="mt-2" role="group" aria-label="TAC Validation findings">
       <ol className="space-y-1">
         {lintJumpItems(issues, activeIndex, onSelect)}
         {unlocatedIssues.map((issue, index) => (

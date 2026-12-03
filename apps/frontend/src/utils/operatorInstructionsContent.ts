@@ -95,7 +95,7 @@ export const OPERATOR_INSTRUCTION_SECTIONS: readonly OperatorInstructionSection[
     body: [
       'Convert turns TAC into IWXXM XML and runs checks on that path.',
       'Validate IWXXM checks existing IWXXM XML. Do not paste TAC into Validate — convert first, then validate the XML output.',
-      'A soft or live preview Pass is not the same as Validate Valid. When Validate reports failures, the Conversion / validation log shows them in red.',
+      'A soft or live preview Pass is not the same as Validate Valid. When Validate reports failures, the TAC Validation log shows them in red.',
       'Status Needs attention or Do not publish means do not distribute that file until you fix the listed problems.',
     ],
   },

@@ -378,11 +378,11 @@ export async function openConvertDecoderTab(page: Page): Promise<void> {
 }
 
 /**
- * Open Results → TAC Validation (status strip + conversion error log when present).
+ * Open Results → TAC Validation (status strip, findings, TAC Validation log).
  *
  * Internal tab id remains `console` (`convert-results-tab-console`). Post-F37 /
  * calm Convert: WorkbenchConsole was removed from this tab; the shell is
- * `convert-console-panel` (LiveConvertStatusStrip + optional ErrorLogPanel).
+ * `convert-console-panel` (status strip + lint findings + optional ErrorLogPanel).
  *
  * @param page - Playwright page hosting the converter.
  */

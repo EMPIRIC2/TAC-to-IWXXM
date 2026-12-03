@@ -1429,11 +1429,15 @@ describe('FileConverter Component', () => {
         expect(screen.getByTestId('convert-error-cues')).toContainElement(
           screen.getByTestId('failed-tac-cue'),
         );
+        // Failed-TAC lives in Results → TAC Validation, not under the TAC panes.
+        expect(screen.getByTestId('convert-console-panel')).toContainElement(
+          screen.getByTestId('failed-tac-cue'),
+        );
         expect(
           screen
             .getByTestId('live-convert-panes')
-            .compareDocumentPosition(screen.getByTestId('failed-tac-cue')),
-        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+            .contains(screen.getByTestId('failed-tac-cue')),
+        ).toBe(false);
 
         // Error path (non-abort) is exercised without hanging fake timers
         mockConvertMetarToIwxxm.mockRejectedValueOnce(new Error('Live IWXXM failed'));
@@ -1543,12 +1547,22 @@ describe('FileConverter Component', () => {
           await vi.advanceTimersByTimeAsync(350);
           await Promise.resolve();
         });
+        // Findings list hosts under Results → TAC Validation (force-mounted).
+        expect(screen.getByTestId('convert-console-panel')).toContainElement(
+          screen.getByTestId('tac-validation-findings'),
+        );
         fireEvent.keyDown(tac, { key: 'ArrowDown' });
         fireEvent.click(
-          screen.getByRole('button', { name: 'Error: Wind group is incomplete' }),
+          screen.getByRole('button', {
+            name: 'Error: Wind group is incomplete',
+            hidden: true,
+          }),
         );
         expect(
-          screen.getByRole('button', { name: 'Error: Wind group is incomplete' }),
+          screen.getByRole('button', {
+            name: 'Error: Wind group is incomplete',
+            hidden: true,
+          }),
         ).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByTestId('tac-editor')).toHaveAttribute(
           'data-focus-offset',
@@ -1556,7 +1570,10 @@ describe('FileConverter Component', () => {
         );
         fireEvent.keyDown(tac, { key: 'ArrowDown', altKey: true });
         expect(
-          screen.getByRole('button', { name: 'Warning: Unknown group' }),
+          screen.getByRole('button', {
+            name: 'Warning: Unknown group',
+            hidden: true,
+          }),
         ).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByTestId('tac-editor')).toHaveAttribute(
           'data-focus-offset',

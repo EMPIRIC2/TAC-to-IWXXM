@@ -6,6 +6,7 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import {
   fillManualTac,
+  openConvertConsoleTab,
   openConvertDownloadsTab,
   openPublicConverter,
 } from './playwright-e2e-helpers';
@@ -102,6 +103,7 @@ test.describe('CMO TAF heading + change groups', () => {
     await page.getByTestId('product-type-select').selectOption('TAF');
     await fillManualTac(page, HEADING_ONLY);
     await page.getByTestId('convert-button').click();
+    await openConvertConsoleTab(page);
     await expect(page.getByTestId('convert-error-cues')).toBeVisible();
     await expect(page.getByTestId('convert-error-cues')).toContainText(
       /abbreviated heading/i,
