@@ -347,7 +347,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
     await expect(
       page.getByRole('list', { name: 'Convert progress', exact: true }),
     ).toBeVisible();
-    // Findings are not a second host under the TAC region.
+    // Opposite state: tac-lint-summary matched above under Results → TAC Validation.
     await expect(
       page.getByTestId('live-convert-panes').getByTestId('tac-lint-summary'),
     ).toHaveCount(0);
