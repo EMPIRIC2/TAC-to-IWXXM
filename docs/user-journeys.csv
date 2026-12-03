@@ -11,7 +11,7 @@ UJ-009,US profile without iwxxm-us pin,UI / API,general TAC conversion,T2,,,acti
 UJ-010,Malformed US REMARKS,UI / API,general TAC conversion,T0 / T2,,,active,
 UJ-011,Bulletin split → convert → Schematron (API),HTTP API,general TAC conversion,T2,"TC-general TAC conversion-030, TAC conversion-030",bulletin split API (T2),active,live_e2e=**H7** live
 UJ-012,TAC lint failure (`tac-validate`) via API,HTTP API,general TAC conversion,T2,TC-general TAC conversion-031,tac-validate fail API (T2),active,live_e2e=H3 optional smoke
-UJ-013,Multi-product operator entry / workbench shell (operator workbench),apps/frontend,operator workbench,T2 / T3,TC-operator workbench-001,workbench shell Playwright,active,live_e2e=H6′; brand banner below tabs (Help/Preferences/Sign In); Preferences not a peer tab
+UJ-013,Multi-product operator entry / workbench shell (operator workbench),apps/frontend,operator workbench,T2 / T3,"TC-operator workbench-001, TC-EV-TABCLR-001..005, TC-EV-TABCLR-020..023",workbench shell Playwright,active,live_e2e=H6′; brand banner below tabs (Help/Preferences/Sign In); Preferences not a peer tab; shell round-trip TAC remains editable (TABCLR)
 UJ-014,Near-RT ingest + quarantine (ingest worker),Worker / API,ingest worker,T2 / T3 (staging),(ingest worker plan),worker unit + T7.4 staging,active,live_e2e=staging
 UJ-015,TAC decode panel (Code \,Explanation),apps/frontend,operator workbench,TC-operator workbench-002,decode-tac API + decode panel,active,live_e2e=H6′
 UJ-016,Failed-TAC cue + soft-preview / partial,apps/frontend,operator workbench,T2 / T3,TC-operator workbench-003,Failed-TAC + soft-preview,active,live_e2e=H6′
@@ -101,7 +101,7 @@ UJ-087,"Open the live weather map, zoom, and read a report",apps/frontend / API,
 UJ-087a,Read live evaluation snapshot (cron),apps/frontend / API,Station health / FR-045 / FR-047,T0 / T2 / T3 / H4–H5,"TC-F37-014, TC-SH-013, TC-SH-014",Station health Live evaluation section shows decode/lint/convert/IWXXM counts from eval-benchmark (FR-045 snapshot); Live map does not host the table,active,live_e2e=H4–H5 when FE ships
 
 UJ-088,Calmer Convert empty → convert → download + Help checklist,apps/frontend,operator workbench deepen,T0 / T2 / T3 / H4–H5,,,active,
-UJ-089,Convert declutter — results drawer + spine + Settings,apps/frontend,operator workbench deepen,T0 / T2 / T3 / H4–H5,,,active,
+UJ-089,Convert declutter — results drawer + spine + Settings,apps/frontend,operator workbench deepen,T0 / T2 / T3 / H4–H5,"TC-UX-DECLUTTER, TC-EV-TABCLR-010..015",Convert validation chrome not operator-visible on non-Convert shell views (keep-mount: assert visibility); Settings cog asserts on Convert only,active,
 UJ-090,Staging residual decode + typo lint warnings (libraries),apps/frontend / API / CI,live decode/METAR and SPECI quality bar deepen,T0 / T2 / T3 / H4–H5,TC-EVDR-001..007,Staging residual families decode + per-typo lint warnings; Decoding library / lint catalog e2e,active,live_e2e=**H4–H5** (catalog/library)
 UJ-076,Five package-owned trust catalogs (tabbed),apps/frontend / API,operator workbench.v,T0 / T2 / T3 / H4–H5,TC-EVRPC-001..005,Five package-owned trust catalogs,active,live_e2e=**H4–H5 when FE ships**
 UJ-076a,Convert four-engine light selects + Send-drawer dissem,apps/frontend / API,operator workbench / live decode / dissemination drawer + AMHS SWIM AFS adapters,T0 / T2 / T3 / H4–H5,+ -*,Convert four-engine light selects + Send-drawer dissem; Profile Builder deleted,active,live_e2e=**H4–H5**

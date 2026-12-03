@@ -141,9 +141,7 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
     await openConvertDownloadsTab(page, 30_000);
   });
 
-  test('UI: Keep Remarks off posts both remarks wire flags false', async ({
-    page,
-  }) => {
+  test('UI: Keep Remarks off posts both remarks wire flags false', async ({ page }) => {
     let postedInclude: string | null = null;
     let postedPropagate: string | null = null;
     await page.route('**/api/v1/lint-tac', async (route) => {
