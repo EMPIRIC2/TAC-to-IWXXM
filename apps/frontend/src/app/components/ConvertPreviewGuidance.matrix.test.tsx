@@ -126,8 +126,8 @@ describe('Drop preview guidance matrix (EV-drop-preview-notes)', () => {
       render(
         <div data-testid="convert-body-fixture">
           <p data-testid="convert-preview-guidance">
-            Enter the report below. Preview is guidance only. XML schema and Schematron run
-            when you Validate — they do not run on soft preview alone.
+            Enter the report below. Preview is guidance only. XML schema and Schematron
+            run when you Validate — they do not run on soft preview alone.
           </p>
           <LiveConvertStatusStrip {...stripProps()} />
         </div>,
@@ -151,7 +151,9 @@ describe('Drop preview guidance matrix (EV-drop-preview-notes)', () => {
         </div>,
       );
       expect(screen.queryByTestId('convert-preview-guidance')).not.toBeInTheDocument();
-      expect(screen.getByTestId('convert-body')).not.toHaveTextContent(DROPPED_GUIDANCE_RE);
+      expect(screen.getByTestId('convert-body')).not.toHaveTextContent(
+        DROPPED_GUIDANCE_RE,
+      );
     });
 
     it('F×validate mode: Conversion options (and soft-preview About) stay hidden', () => {
@@ -215,7 +217,9 @@ describe('Drop preview guidance matrix (EV-drop-preview-notes)', () => {
       const dropped =
         'Enter the report below. Preview is guidance only. XML schema and Schematron run when you Validate — they do not run on soft preview alone.';
       render(<LiveConvertStatusStrip {...stripProps()} />);
-      expect(screen.getByTestId('convert-status-strip').textContent).not.toContain(dropped);
+      expect(screen.getByTestId('convert-status-strip').textContent).not.toContain(
+        dropped,
+      );
     });
   });
 
@@ -261,7 +265,9 @@ describe('Drop preview guidance matrix (EV-drop-preview-notes)', () => {
       rerender(<div data-testid="empty-results" />);
       expect(screen.queryByTestId('convert-status-strip')).not.toBeInTheDocument();
       expect(screen.queryByTestId('convert-preview-guidance')).not.toBeInTheDocument();
-      expect(screen.getByTestId('empty-results')).not.toHaveTextContent(DROPPED_GUIDANCE_RE);
+      expect(screen.getByTestId('empty-results')).not.toHaveTextContent(
+        DROPPED_GUIDANCE_RE,
+      );
     });
   });
 });

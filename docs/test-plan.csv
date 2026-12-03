@@ -705,6 +705,9 @@ TC-EV048,(operator workbench / public operator app) — strip internal doc refs 
 TC-CARIB,Caribbean Met Services tester regression,,,UJ-088,,test_source_inventory.py,,,documented,heading_level=3
 TC-UX-CALM,Calmer Convert UX principles,,,UJ-089,,,,,documented,heading_level=3
 TC-UX-DECLUTTER,Convert results drawer,,,UJ-089,,,,,documented,heading_level=3
+TC-EV-TABCLR-001..005,Shell round-trip: TAC entries stay adjustable,,,UJ-013,,apps/e2e/ev-tab-clear-validation.e2e.spec.ts,,,active,EV-e2e-tab-clear-validation; visibility not mere DOM presence; Stage green
+TC-EV-TABCLR-010..015,Convert validation chrome not visible outside Convert,,,UJ-089,,apps/e2e/ev-tab-clear-validation.e2e.spec.ts,,,active,never assert soft-preview guidance paragraph; keep-mount visibility; Stage green
+TC-EV-TABCLR-020..023,Reload / new session / History restore validation consistency,,,UJ-013,,apps/e2e/ev-tab-clear-validation.e2e.spec.ts,,,active,F7/F31 session restore consistency; Stage green
 TC-EV-beta,Beta UX + export/auth,,,,,,,,documented,heading_level=3
 TC-EV-verify,Post-merge verify (–),,,,,*.py,,,documented,heading_level=3
 TC-EV908,IWXXM cross-version conversion,,,UJ-076,,*.py,,,documented,heading_level=3

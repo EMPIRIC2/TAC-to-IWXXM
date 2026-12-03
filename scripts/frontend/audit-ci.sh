@@ -54,6 +54,10 @@ IGNORE_GHSA=(
   "GHSA-c859-jr93-m5j4"
   # tar UnpackSync hang via @tailwindcss/oxide (7.5.22); floor is 8.0.0 — 2026-12-01
   "GHSA-25mm-r35j-6hgm"
+  # tar via @tailwindcss/vite oxide (symlink depth OOM + decompress buffer) — 2026-12-02
+  # same waiver class as GHSA-25mm-r35j-6hgm; floor remains 8.0.0
+  "GHSA-9hmx-4f52-v64x"
+  "GHSA-xm6h-2993-3ch9"
   # fast-uri via stryker ajv — dev-only, same waiver class as EV-097 (2026-09-30)
   "GHSA-hrr3-gc8f-f4qj"
   # Newly published transitive ids on the same dev/test lines (2026-10-24):
