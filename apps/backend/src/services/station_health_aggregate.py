@@ -121,6 +121,7 @@ def grade_products_from_records(rows: list[StationRecord], window_key: str) -> l
         by_product.setdefault(row.product, []).append(row)
     graded: list[dict[str, Any]] = []
     for product, product_rows in sorted(by_product.items()):
+        ingest_count = sum(1 for row in product_rows if (row.source or "").strip().lower() == "ingest")
         grade = grade_product_window(
             product=product,
             window_key=window_key,
@@ -130,6 +131,7 @@ def grade_products_from_records(rows: list[StationRecord], window_key: str) -> l
             missing_digit_count=sum(row.missing_digit_count for row in product_rows),
             lint_error_count=sum(row.lint_error_count for row in product_rows),
             lint_warning_count=sum(row.lint_warning_count for row in product_rows),
+            ingest_count=ingest_count,
         )
         graded.append(
             {

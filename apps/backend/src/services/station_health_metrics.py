@@ -23,6 +23,12 @@ EXPECTED_PER_HOUR: Final[dict[str, float]] = {
     "taf": 1.0 / 6.0,
 }
 
+# Cadence availability needs enough ingest-sourced rows to compare against the
+# fixed METAR/TAF schedule. Below this share of expected, treat the window as
+# sampled (convert / sparse ingest) and use irregular presence bands so quality
+# grades are not crushed to ~0%. [Corpus: product §F39] [Corpus: api]
+CONTINUOUS_COVERAGE_FLOOR: Final[float] = 0.25
+
 _MISSING_DIGIT_RE = re.compile(r"/{2,}")
 _GRADE_THRESHOLDS: Final[tuple[tuple[float, str], ...]] = (
     (90.0, "A"),
@@ -141,6 +147,38 @@ def expected_count_for_window(product: str, window_key: str) -> int:
         return 0
     hours = seconds / 3600.0
     return max(0, round(rate * hours))
+
+
+def cadence_availability_eligible(
+    *,
+    expected_count: int,
+    ingest_count: int,
+) -> bool:
+    """
+    Return True when cadence-based availability should apply.
+
+    Convert-only or sparse ingest windows are not eligible: the station health
+    store records opportunistic convert/ingest samples, not a complete
+    operational archive.
+
+    Parameters
+    ----------
+    expected_count : int
+        Cadence expected count for the product/window.
+    ingest_count : int
+        Rows in the window whose ``source`` is ingest.
+
+    Returns
+    -------
+    bool
+        Whether ``actual/expected`` cadence scoring applies.
+    """
+    if expected_count <= 0:
+        return False
+    if ingest_count <= 0:
+        return False
+    floor = max(1, round(expected_count * CONTINUOUS_COVERAGE_FLOOR))
+    return ingest_count >= floor
 
 
 def availability_score(actual_count: int, expected_count: int, *, irregular: bool) -> float:
@@ -293,6 +331,7 @@ def grade_product_window(
     missing_digit_count: int,
     lint_error_count: int,
     lint_warning_count: int,
+    ingest_count: int = 0,
 ) -> ProductWindowGrade:
     """
     Compute one product-window grade from aggregate counters.
@@ -315,6 +354,8 @@ def grade_product_window(
         Argument ``lint_error_count``.
     lint_warning_count : object
         Argument ``lint_warning_count``.
+    ingest_count : int
+        Ingest-sourced row count used for cadence eligibility.
 
     Returns
     -------
@@ -323,7 +364,11 @@ def grade_product_window(
     """
     product_l = product.strip().lower() or "unknown"
     expected = expected_count_for_window(product_l, window_key)
-    irregular = expected == 0
+    use_cadence = cadence_availability_eligible(
+        expected_count=expected,
+        ingest_count=max(0, int(ingest_count)),
+    )
+    irregular = not use_cadence
     avail = availability_score(actual_count, expected, irregular=irregular)
     solidus_rate = (solidus_count / character_count) if character_count > 0 else 0.0
     missing_rate = (missing_digit_count / actual_count) if actual_count > 0 else 0.0
@@ -367,6 +412,7 @@ def window_timedelta(window_key: str) -> timedelta:
 
 
 __all__ = [
+    "CONTINUOUS_COVERAGE_FLOOR",
     "EXPECTED_PER_HOUR",
     "RETENTION_SECONDS",
     "RETENTION_WINDOW_KEY",
@@ -374,6 +420,7 @@ __all__ = [
     "ProductWindowGrade",
     "TacQualitySignals",
     "availability_score",
+    "cadence_availability_eligible",
     "count_solidus_signals",
     "expected_count_for_window",
     "grade_product_window",

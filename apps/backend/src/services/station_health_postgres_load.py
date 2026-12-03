@@ -52,7 +52,14 @@ def load_window_rows(
             station_rows = conn.execute(
                 text("SELECT icao, name, country FROM station_registry ORDER BY icao ASC")
             ).mappings()
-            stations = {str(row["icao"]): dict(row) for row in station_rows}
+            # Uppercase ICAO keys so registry joins match record_to_station_record.
+            stations = {
+                str(row["icao"]).strip().upper(): {
+                    **dict(row),
+                    "icao": str(row["icao"]).strip().upper(),
+                }
+                for row in station_rows
+            }
             if product_filter:
                 record_rows = conn.execute(
                     text(_RECORD_SELECT + "WHERE observed_at >= :cutoff AND product = :product"),

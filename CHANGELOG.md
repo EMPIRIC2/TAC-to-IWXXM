@@ -5,6 +5,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Fixed
+- Station health list omitted false F / 0% rows for stations with no observations
+  in the selected window; cadence availability applies only when ingest coverage
+  is dense enough so convert samples are not crushed to ~0%
+  (`EV-station-health-loading`). [Corpus: product §F39]
 - Live map (`GET /api/v1/live-map`) was missing the API-key exemption prefix match
   when `API_KEY_REQUIRED=true`, so markers failed with 401; exempt
   `/api/v1/live-map` (and eval subpaths). Playwright F37 green/red smoke plus

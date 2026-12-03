@@ -920,6 +920,7 @@ TC-SH-011,Station health windowxproductxregion permutations,,,UJ-096,,test_stati
 TC-SH-012,Station health maintenance formats issues retention centennial matrix,,,UJ-096,,test_station_health_signals_matrix.py,,,documented,parametrized
 TC-SH-013,Station health eval-benchmark API from FR-045,,,UJ-096,,test_station_health_eval_benchmark.py,,,documented,FR-047
 TC-SH-014,Station health eval-benchmark panel UI,,,UJ-096,,StationHealthEvalPanel.test.tsx,,,documented,FR-047
+TC-SH-015,Station health loading omit empty window and cadence eligibility,,,UJ-096,,test_station_health_loading_matrix.py,,,documented,EV-station-health-loading
 
 TC-FR064-001,Staging smoke probes station-health eval-benchmark,,,UJ-036,,scripts/deploy/staging_smoke.sh,bash scripts/deploy/staging_smoke.sh,,documented,FR-064 NFR-028
 TC-FR064-002,Staging smoke rejects invalid eval-benchmark ICAO,,,UJ-036,,scripts/deploy/staging_smoke.sh,bash scripts/deploy/staging_smoke.sh,,documented,FR-064 validation

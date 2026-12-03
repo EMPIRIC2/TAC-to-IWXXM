@@ -54,6 +54,44 @@ def test_tc_sh_004_perfect_metar_window_is_grade_a() -> None:
         missing_digit_count=0,
         lint_error_count=0,
         lint_warning_count=0,
+        ingest_count=6,
     )
     assert grade.overall_grade == "A"
     assert grade.expected_count == 6
+    assert grade.availability_score == 100.0
+
+
+def test_tc_sh_004_convert_only_uses_presence_bands_not_zero_avail() -> None:
+    """Sparse convert samples must not score ~0% against full cadence."""
+    grade = grade_product_window(
+        product="metar",
+        window_key="90d",
+        actual_count=41,
+        solidus_count=10,
+        character_count=4000,
+        missing_digit_count=0,
+        lint_error_count=0,
+        lint_warning_count=0,
+        ingest_count=0,
+    )
+    assert grade.expected_count == 2160
+    assert grade.availability_score == 100.0
+    assert grade.overall_grade in {"A", "B"}
+
+
+def test_tc_sh_004_dense_ingest_keeps_cadence_availability() -> None:
+    grade = grade_product_window(
+        product="metar",
+        window_key="6h",
+        actual_count=3,
+        solidus_count=0,
+        character_count=300,
+        missing_digit_count=0,
+        lint_error_count=0,
+        lint_warning_count=0,
+        ingest_count=3,
+    )
+    assert grade.availability_score == 50.0
+    # Quality arms stay high; overall lands mid-band (not A).
+    assert grade.overall_grade == "C"
+    assert grade.overall_score == 75.0
