@@ -73,6 +73,10 @@ def station_list_row(
         Public list row, or ``None`` when filtered out.
 
     """
+    # Registry rows with no observations in the selected window must not appear
+    # as F / 0% phantoms on the public list. [Corpus: product §F39]
+    if not icao_rows:
+        return None
     wmo_region = wmo_region_for_icao(icao, country=meta.country)
     enriched = enrich_station_window(
         meta=meta,

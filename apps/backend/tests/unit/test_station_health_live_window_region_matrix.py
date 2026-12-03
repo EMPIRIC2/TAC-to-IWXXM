@@ -118,10 +118,9 @@ def test_success_90d_returns_grades_and_regions(live_store_client: TestClient) -
     assert by_icao["KJFK"]["overall_grade"] in {"A", "B", "C", "D", "F"}
     assert "EGLL" in by_icao
     assert by_icao["EGLL"]["wmo_region"] == "VI"
-    # RJTT only has a 120-day-old observation; it remains in the registry but
-    # has no in-window products → overall F unless filtered out by product.
-    if "RJTT" in by_icao:
-        assert by_icao["RJTT"]["wmo_region"] == "II"
+    # RJTT observation is older than retention (rejected on write) or outside
+    # the window → omitted from the list (no phantom F / 0% rows).
+    assert "RJTT" not in by_icao
 
 
 def test_success_region_filter_loads_matching_stations(

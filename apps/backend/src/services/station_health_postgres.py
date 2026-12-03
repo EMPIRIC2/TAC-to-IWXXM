@@ -24,6 +24,7 @@ from src.services.station_health_signals import (
     extract_maintenance_tags,
     normalize_issue_codes,
 )
+from src.services.station_health_store_rows import station_list_row
 from src.services.station_health_types import DEFAULT_METRICS, StationMeta, StationRecord
 from src.services.station_health_wmo_region import wmo_region_for_icao
 
@@ -290,47 +291,25 @@ class PostgresStationHealthStore:
             wmo_region = wmo_region_for_icao(icao, country=country_s)
             if region_key is not None and wmo_region != region_key:
                 continue
-            icao_rows = by_icao.get(icao, [])
             station_meta = StationMeta(
                 icao=icao,
                 name=str(meta["name"]) if meta.get("name") is not None else None,
                 country=country_s,
             )
-            enriched = enrich_station_window(
+            row = station_list_row(
+                icao=icao,
                 meta=station_meta,
-                rows=icao_rows,
+                icao_rows=by_icao.get(icao, []),
                 window_key=window_key,
+                product_filter=product_filter,
+                grade_filter=grade_filter,
             )
-            products = enriched["products"]
-            if product_filter:
-                products = [item for item in products if item["product"] == product_filter]
-                if not products:
-                    continue
-                enriched = enrich_station_window(
-                    meta=station_meta,
-                    rows=icao_rows,
-                    window_key=window_key,
-                    products=products,
-                )
-            if grade_filter and enriched["overall_grade"] != grade_filter:
+            if row is None:
                 continue
-            grade_counts[enriched["overall_grade"]] = grade_counts.get(enriched["overall_grade"], 0) + 1
-            station_rows.append(
-                {
-                    "icao": icao,
-                    "name": meta.get("name"),
-                    "wmo_region": wmo_region,
-                    "overall_grade": enriched["overall_grade"],
-                    "overall_score": enriched["overall_score"],
-                    "products": enriched["products"],
-                    "maintenance_tag_counts": enriched["maintenance_tag_counts"],
-                    "file_format_counts": enriched["file_format_counts"],
-                    "issue_code_counts": enriched["issue_code_counts"],
-                    "centennial_metrics": enriched["centennial_metrics"],
-                }
-            )
+            grade_counts[row["overall_grade"]] = grade_counts.get(row["overall_grade"], 0) + 1
+            station_rows.append(row)
 
-        station_rows.sort(key=lambda row: (-float(row["overall_score"]), row["icao"]))
+        station_rows.sort(key=lambda item: (-float(item["overall_score"]), item["icao"]))
         truncated = station_rows[:limit]
         return {
             "window": window_key,

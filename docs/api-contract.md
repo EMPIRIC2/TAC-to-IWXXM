@@ -1756,9 +1756,14 @@ latest FR-045 live-map evaluation snapshot. Reuses the same store as
 
 Grade rules (server-side, plain language for operators):
 
-- Availability score = `min(100, 100 * actual / expected)` when expected > 0.
-  METAR expects one report per hour. TAF expects one report per six hours. SPECI
-  and irregular products score presence bands instead of a fixed cadence.
+- Availability score = `min(100, 100 * actual / expected)` when the window has
+  enough **ingest**-sourced rows to compare against the fixed cadence (at least
+  25% of expected). METAR expects one report per hour. TAF expects one report
+  per six hours. SPECI, convert-only samples, and sparse ingest windows score
+  presence bands instead of a fixed cadence so quality grades are not crushed
+  to near 0%.
+- List responses omit stations with **no observations** in the selected window
+  (no phantom F / 0% registry rows).
 - Solidus rate = solidus characters (`/`) per TAC character in the window.
 - Missing-digit rate = counts of `//` and longer solidus runs per record.
 - Overall score weights availability 50%, solidus quality 25%, missing-digit
