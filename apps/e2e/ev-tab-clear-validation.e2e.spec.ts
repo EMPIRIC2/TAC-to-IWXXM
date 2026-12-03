@@ -124,6 +124,7 @@ function editableEditor(page: Page) {
 /** Assert the Convert editor is in editable mode (not post-convert readonly). */
 async function expectEditorEditable(page: Page): Promise<void> {
   await expect(page.getByTestId('convert-tac-editable')).toBeVisible();
+  // Opposite state: convert-tac-readonly can match after a hard Convert lock.
   await expect(page.getByTestId('convert-tac-readonly')).toHaveCount(0);
   await expect(
     page.getByTestId('tac-editor').last().locator('.cm-content'),
@@ -138,7 +139,7 @@ async function expectConvertValidationHidden(page: Page): Promise<void> {
   await expect(page.getByTestId('failed-tac-cue')).not.toBeVisible();
   // Lint issue-jump group (role=group aria-label "notes on TAC input").
   await expect(
-    page.getByRole('group', { name: 'notes on TAC input' }),
+    page.getByRole('group', { name: 'notes on TAC input', exact: true }),
   ).not.toBeVisible();
 }
 
@@ -195,7 +196,7 @@ test.describe('EV-e2e-tab-clear-validation — A: entries stay adjustable', () =
     await stubConvertApis(page, true);
     await openConvertWithTac(page, BAD_METAR);
 
-    // Preferences is a banner entry, not a peer tab.
+    // Opposite state: shell-nav-preferences can match if prefs returns as a peer tab.
     await expect(page.getByTestId('shell-nav-preferences')).toHaveCount(0);
 
     await page.getByTestId('workbench-open-preferences').click();
@@ -302,6 +303,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
       '0',
     );
     await expect(page.getByTestId('tac-lint-summary')).toContainText('not checked yet');
+    // Opposite state: failed-tac-cue can match while lint errors are active.
     await expect(page.getByTestId('failed-tac-cue')).toHaveCount(0);
   });
 
@@ -320,6 +322,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
 
     await clearConvertWorkbench(page);
 
+    // Opposite state: result-item-* matched above before Clear workbench.
     await expect(page.locator('[data-testid^="result-item-"]')).toHaveCount(0);
     await expect(page.getByTestId('tac-lint-summary')).toContainText('not checked yet');
   });
@@ -334,8 +337,10 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
     await expect(page.getByTestId('convert-console-panel')).toBeVisible();
     await expect(page.getByTestId('convert-status-strip')).toBeVisible();
     // Status PILLS list — never the soft-preview guidance paragraph.
-    await expect(page.getByRole('list', { name: 'Convert progress' })).toBeVisible();
-    // Map lives on the dedicated Live map page, not a results tab.
+    await expect(
+      page.getByRole('list', { name: 'Convert progress', exact: true }),
+    ).toBeVisible();
+    // Opposite state: convert-results-tab-map can match if Map returns to Results.
     await expect(page.getByTestId('convert-results-tab-map')).toHaveCount(0);
   });
 
@@ -365,11 +370,12 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
 
     await page.reload({ waitUntil: 'domcontentloaded' });
 
+    // targets: brand H1 on the Convert shell after reload
     await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 15_000 });
-    // Single primary context — Live map must not be mounted alongside Convert.
+    // Opposite state: decode-visuals-page can match when Live map is the primary view.
     await expect(page.getByTestId('decode-visuals-page')).toHaveCount(0);
   });
 
@@ -386,7 +392,7 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
     await page.reload({ waitUntil: 'domcontentloaded' });
 
     await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 15_000 });
-    // Convert validation must not paint over a lingering Live map.
+    // Opposite state: decode-visuals-page matched above before reload.
     await expect(page.getByTestId('decode-visuals-page')).toHaveCount(0);
   });
 
@@ -404,6 +410,7 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
       '0',
     );
     await expect(page.getByTestId('tac-lint-summary')).toContainText('not checked yet');
+    // Opposite state: failed-tac-cue can match while lint errors are active.
     await expect(page.getByTestId('failed-tac-cue')).toHaveCount(0);
     await expectEditorEditable(page);
   });
