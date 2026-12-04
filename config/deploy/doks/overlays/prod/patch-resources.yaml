@@ -1,0 +1,18 @@
+# HF-live-map-still-broken — prod map translator must run (staging already does).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metar-map-translator
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: translator
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

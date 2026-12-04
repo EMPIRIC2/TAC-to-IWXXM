@@ -1,4 +1,5 @@
-# Map translator. Not a public Service. Staging scales this to 1 replica.
+# Map translator. Not a public Service. Staging and prod overlays scale this
+# to 1 replica (HF-live-map-still-broken). Base stays 0 for local kustomize.
 # The ingest poller (metar-worker) stays at 0 replicas.
 apiVersion: apps/v1
 kind: Deployment
