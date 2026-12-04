@@ -138,7 +138,8 @@ def test_repo_fixture_and_workflow_wiring(monkeypatch: pytest.MonkeyPatch) -> No
     workflow = (REPO_ROOT / ".github" / "workflows" / "ci-cd.yml").read_text(
         encoding="utf-8"
     )
-    assert workflow.count("E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json") == 2
-    assert workflow.count("python3 scripts/ci/check_e2e_logout_fixture.py") == 2
+    # e2e-smoke, e2e-cmo, and e2e-full each set the stub and run the guard.
+    assert workflow.count("E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json") == 3
+    assert workflow.count("python3 scripts/ci/check_e2e_logout_fixture.py") == 3
     assert guard.FIXTURE_SENTINEL not in workflow
     assert "@example.invalid" not in workflow
