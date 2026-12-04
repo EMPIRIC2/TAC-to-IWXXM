@@ -40,7 +40,8 @@ def test_rollout_enables_map_translator_for_all_namespaces() -> None:
     assert 'if [[ "${NS}" == *staging* ]]' not in text
     # Must not kubectl-apply Deployment YAML (prod SA has no create).
     assert "deployment-map-translator.yaml" not in text
-    assert "--replicas=1" in text
+    assert '"replicas":1' in text
+    assert "deployments/scale" not in text
     assert "rollout status" in text
 
 
