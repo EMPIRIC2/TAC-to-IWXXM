@@ -52,6 +52,7 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
     ).toBeVisible();
 
     await page.getByTestId('shell-nav-converter').click();
+    // Opposite state: preferences-page was visible after save (above).
     await expect(page.getByTestId('preferences-page')).toHaveCount(0);
 
     await page.getByTestId('workbench-open-preferences').click();

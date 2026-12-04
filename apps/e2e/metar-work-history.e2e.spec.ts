@@ -65,7 +65,7 @@ test.describe('UJ-004 — METAR work history (IndexedDB)', () => {
       .click();
 
     await expect(page.getByTestId('convert-button')).toBeDisabled({ timeout: 10_000 });
-    // DI-008 / F16 drop: Convert&Send removed; finished sessions stay read-only.
+    // Opposite state: convert-button (disabled) proves shell; Convert&Send retired (DI-008/F16).
     await expect(page.getByTestId('convert-and-send-button')).toHaveCount(0);
     await expect(
       page.getByRole('status').filter({ hasText: /read-only/i }),
