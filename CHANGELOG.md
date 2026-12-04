@@ -4,6 +4,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 
 ## Unreleased
 
+### Changed
+- Shell primary nav: **Live map** and **Station health** sit rightmost and show
+  a compact **Beta** badge; other primary tabs have no nav beta
+  (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
+
 ### Fixed
 - Prod Live map showed tiles but **No reports in this view** because CD enabled
   `metar-map-translator` only for staging namespaces; prod cache stayed empty

@@ -1,13 +1,18 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
- * Primary operator shell navigation — Convert, Live map, History, Rule catalogs,
- * Code names, Glossary, Station health.
+ * Primary operator shell navigation — Convert, History, Rule catalogs,
+ * Code names, Glossary, Live map (beta), Station health (beta).
  *
  * Preferences is a brand-banner page entry, not a peer tab.
+ * Live map and Station health sit rightmost with Beta badges.
  * [Corpus: ui-style UX-2026-12-02-prefs-banner-cog]
+ * [Corpus: ui-style UX-2026-12-04-beta-nav-live-map-station-health]
+ * [Corpus: product §F37/F39]
  */
 
 import { DECODE_VISUALS_TITLE } from '@/utils/decodeVisualsCopy';
 import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
+import { BetaBadge } from './BetaBadge';
 
 /**
  * Type `ShellPrimaryView`.
@@ -35,6 +40,9 @@ export const SHELL_NAV_LABELS = {
   stations: 'Station health',
 } as const;
 
+/** Views that show a Beta badge on the primary tab. */
+export const SHELL_NAV_BETA_VIEWS = new Set<ShellPrimaryView>(['visuals', 'stations']);
+
 interface AppShellNavProps {
   /**
    * Active primary view. Preferences yields no selected tab (not in the strip).
@@ -45,20 +53,23 @@ interface AppShellNavProps {
   onNavigate: (view: ShellPrimaryView) => void;
 }
 
-/** Peer tabs only — Preferences is not listed (brand-banner entry). */
-const TABS: ShellPrimaryView[] = [
+/**
+ * Peer tabs only — Preferences is not listed (brand-banner entry).
+ * Live map + Station health are rightmost (beta surfaces).
+ */
+export const SHELL_NAV_TABS: ShellPrimaryView[] = [
   'converter',
-  'visuals',
   'history',
   'catalog',
   'dictionary',
   'glossary',
+  'visuals',
   'stations',
 ];
 
 /**
- * Render Convert, Live map, History, Rule catalogs, Code names, Glossary,
- * and Station health. Preferences is not a tab.
+ * Render Convert, History, Rule catalogs, Code names, Glossary, Live map,
+ * and Station health. Preferences is not a tab. Beta tabs sit rightmost.
  *
  * @param props.activeView - Currently selected shell view
  * @param props.onNavigate - View change handler
@@ -75,8 +86,9 @@ export function AppShellNav({ activeView, onNavigate }: AppShellNavProps) {
       data-testid="app-shell-nav"
     >
       <div className={`mx-auto flex w-full flex-wrap gap-1 px-4 py-2 ${frame}`}>
-        {TABS.map((view) => {
+        {SHELL_NAV_TABS.map((view) => {
           const selected = activeView === view;
+          const showBeta = SHELL_NAV_BETA_VIEWS.has(view);
           return (
             <button
               key={view}
@@ -92,6 +104,11 @@ export function AppShellNav({ activeView, onNavigate }: AppShellNavProps) {
               onClick={() => onNavigate(view)}
             >
               {SHELL_NAV_LABELS[view]}
+              {showBeta ? (
+                <span data-testid={`shell-nav-${view}-beta`}>
+                  <BetaBadge className="inline-flex shrink-0" />
+                </span>
+              ) : null}
             </button>
           );
         })}
