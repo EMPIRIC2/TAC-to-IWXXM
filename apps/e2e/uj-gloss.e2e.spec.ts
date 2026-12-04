@@ -41,9 +41,8 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
   }) => {
     await openPublicConverter(page);
     await dismissPrivacyNoticeIfPresent(page);
-    await page
-      .getByRole('button', { name: 'Open user preferences', exact: true })
-      .click();
+    await page.getByTestId('workbench-open-preferences').click();
+    await expect(page.getByTestId('preferences-page')).toBeVisible();
     await expect(page.getByTestId('glossary-hover-enabled')).toBeVisible();
     await expect(page.getByTestId('glossary-hover-enabled')).toBeChecked();
   });

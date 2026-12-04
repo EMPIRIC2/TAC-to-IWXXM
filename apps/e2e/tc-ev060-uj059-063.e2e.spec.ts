@@ -167,10 +167,9 @@ test.describe('EV-060 T2 — UJ-061 Conversion library at converter top', () => 
     await openConvertLibraryPickers(page);
     const conversionLib = page.getByTestId('conversion-library-select');
     await expect(conversionLib).toBeVisible();
-    // National-line change prompts confirmLibraryResetForProfile (window.confirm).
-    page.once('dialog', (dialog) => dialog.accept());
-    await conversionLib.selectOption('LIB.CONVERSION.US_FAA_NWS');
-    await expect(conversionLib).toHaveValue('LIB.CONVERSION.US_FAA_NWS');
+    // ICAO baseline only after F36 national-profile drop (M1).
+    await conversionLib.selectOption('LIB.CONVERSION.ICAO_2025');
+    await expect(conversionLib).toHaveValue('LIB.CONVERSION.ICAO_2025');
     await page.getByTestId('shell-nav-converter').click();
 
     const convertReq = page.waitForRequest(
@@ -179,7 +178,7 @@ test.describe('EV-060 T2 — UJ-061 Conversion library at converter top', () => 
     );
     await convertManualMetar(page, METAR_TAC);
     const captured = await convertReq;
-    expect(postBody(captured)).toContain('LIB.CONVERSION.US_FAA_NWS');
+    expect(postBody(captured)).toContain('LIB.CONVERSION.ICAO_2025');
     expect(postBody(captured)).not.toContain('name="semantic_profile"');
     await openConvertDownloadsTab(page, 60_000);
   });

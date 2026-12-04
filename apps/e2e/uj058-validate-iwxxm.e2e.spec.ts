@@ -2,8 +2,9 @@
  * UJ-058 / TC-EV057-838-005 — Validate existing IWXXM without TAC convert.
  *
  * Local T2 smoke. Live H4–H5 remains stage 13 after staging deploy.
+ * Stubs POST /api/v1/validate so CI does not depend on Schematron/XSD bring-up.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   dismissPrivacyNoticeIfPresent,
   openPublicConverter,
@@ -23,10 +24,39 @@ const GOOD_XML = `<?xml version="1.0" encoding="UTF-8"?>
 
 const BROKEN_XML = '<not-a-valid-iwxxm>broken</not-a-valid-iwxxm>';
 
+async function stubValidate(
+  page: Page,
+  report: Record<string, unknown>,
+): Promise<void> {
+  await page.route('**/api/v1/validate**', async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.fallback();
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(report),
+    });
+  });
+}
+
 test.describe('UJ-058: Validate existing IWXXM (TC-EV057-838)', () => {
   test('Validate mode paste broken XML shows structured fail; no convert required', async ({
     page,
   }) => {
+    await stubValidate(page, {
+      is_valid: false,
+      package_ok: false,
+      profile: 'ICAO_2025',
+      layers_run: ['xsd'],
+      layers_passed: [],
+      layers_failed: ['xsd'],
+      issues: [
+        { code: 'NOT_IWXXM', message: 'Not a valid IWXXM document', severity: 'error' },
+      ],
+      package_issues: [],
+    });
     await openPublicConverter(page);
     await dismissPrivacyNoticeIfPresent(page);
 
@@ -47,6 +77,16 @@ test.describe('UJ-058: Validate existing IWXXM (TC-EV057-838)', () => {
   });
 
   test('Validate mode paste minimal IWXXM returns a report panel', async ({ page }) => {
+    await stubValidate(page, {
+      is_valid: true,
+      package_ok: true,
+      profile: 'ICAO_2025',
+      layers_run: ['xsd'],
+      layers_passed: ['xsd'],
+      layers_failed: [],
+      issues: [],
+      package_issues: [],
+    });
     await openPublicConverter(page);
     await dismissPrivacyNoticeIfPresent(page);
 

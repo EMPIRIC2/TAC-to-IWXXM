@@ -1,5 +1,5 @@
 /**
- * Conversion parameters + slim user preferences (EV-040 / EV-061).
+ * Conversion parameters + Preferences page (EV-040 / EV-061 / EV-ui-nav-prefs-eval).
  */
 import { expect, test } from '@playwright/test';
 import {
@@ -32,43 +32,34 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
   test('preferences save display name and output extension', async ({ page }) => {
     await openConverterForE2e(page);
 
-    await page
-      .getByRole('button', { name: 'Open user preferences', exact: true })
-      .click();
+    await page.getByTestId('workbench-open-preferences').click();
+    await expect(page.getByTestId('preferences-page')).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: 'User Preferences', exact: true }),
+      page.getByRole('heading', { name: 'Preferences', exact: true }),
     ).toBeVisible();
 
-    await page.locator('#display-name').fill('E2E Operator');
-    await page.locator('#output-extension').selectOption('.iwxxm');
-    // Privacy settings uses the same button name, so this stays inside the dialog.
-    await page
-      .getByRole('dialog', { name: 'User Preferences', exact: true })
-      .getByRole('button', { name: 'Save preferences', exact: true })
-      .click();
+    await page.getByTestId('preferences-display-name').fill('E2E Operator');
+    await page.getByTestId('preferences-output-extension').selectOption('.iwxxm');
+    await page.getByTestId('preferences-save').click();
 
-    await expect(
-      page
-        .getByRole('dialog', { name: 'User Preferences', exact: true })
-        .getByText('Preferences saved successfully', { exact: true }),
-    ).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('preferences-save-success')).toBeVisible({
+      timeout: 5000,
+    });
     await expect(
       page.locator('[data-sonner-toast] [data-title]', {
-        hasText: /^Preferences saved successfully$/,
+        hasText: /Preferences saved/i,
       }),
     ).toBeVisible();
-    // Dialog stays open after save — close before reopening.
-    // targets the Cancel button in preferences
-    await page.getByRole('button', { name: /^Cancel$/i }).click();
-    // Opposite state: the User Preferences heading is visible before Cancel.
-    await expect(
-      page.getByRole('heading', { name: 'User Preferences', exact: true }),
-    ).toHaveCount(0);
 
-    await page
-      .getByRole('button', { name: 'Open user preferences', exact: true })
-      .click();
-    await expect(page.locator('#display-name')).toHaveValue('E2E Operator');
-    await expect(page.locator('#output-extension')).toHaveValue('.iwxxm');
+    await page.getByTestId('shell-nav-converter').click();
+    await expect(page.getByTestId('preferences-page')).toHaveCount(0);
+
+    await page.getByTestId('workbench-open-preferences').click();
+    await expect(page.getByTestId('preferences-display-name')).toHaveValue(
+      'E2E Operator',
+    );
+    await expect(page.getByTestId('preferences-output-extension')).toHaveValue(
+      '.iwxxm',
+    );
   });
 });

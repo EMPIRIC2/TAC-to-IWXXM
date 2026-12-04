@@ -65,9 +65,8 @@ test.describe('UJ-004 — METAR work history (IndexedDB)', () => {
       .click();
 
     await expect(page.getByTestId('convert-button')).toBeDisabled({ timeout: 10_000 });
-    // EV-091: Convert&Send stays mounted when destinations are enabled, but disabled
-    // for finished / read-only sessions (matches FileConverter.work-session Vitest).
-    await expect(page.getByTestId('convert-and-send-button')).toBeDisabled();
+    // DI-008 / F16 drop: Convert&Send removed; finished sessions stay read-only.
+    await expect(page.getByTestId('convert-and-send-button')).toHaveCount(0);
     await expect(
       page.getByRole('status').filter({ hasText: /read-only/i }),
     ).toBeVisible();

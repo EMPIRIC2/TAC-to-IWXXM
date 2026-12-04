@@ -61,10 +61,9 @@ test.describe('EV-bridge — Convert library pickers (AHL)', () => {
     await openPublicConverter(page);
     await openConvertLibraryPickers(page);
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page
       .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.US_FAA_NWS');
+      .selectOption('LIB.CONVERSION.ICAO_2025');
     await page.getByTestId('shell-nav-converter').click();
 
     await selectInputMode(page, 'ahl_bulletin');
@@ -74,8 +73,8 @@ test.describe('EV-bridge — Convert library pickers (AHL)', () => {
     await page.keyboard.insertText(AHL_WELL_FORMED);
     await page.getByTestId('convert-button').click();
     await expect(page.getByText(/bulletin:/i)).toBeVisible({ timeout: 60_000 });
-    expect(postedConversion).toBe('LIB.CONVERSION.US_FAA_NWS');
-    expect(postedDissem).toBe('LIB.DISSEMINATION.US_FAA_NWS');
+    expect(postedConversion).toBe('LIB.CONVERSION.ICAO_2025');
+    expect(postedDissem).toBe('LIB.DISSEMINATION.ICAO_2025');
     expect(postedSemantic).toBeNull();
   });
 });

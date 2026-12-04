@@ -149,6 +149,7 @@ test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
       });
     });
 
+    await stubLibraryNoise(page);
     await openPublicConverter(page);
     await openConvertLibraryPickers(page);
     await expect(page.getByTestId('conversion-library-select')).toBeVisible();
@@ -159,10 +160,9 @@ test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
       page.getByTestId('library-pickers-bar').getByTestId('beta-badge'),
     ).toBeVisible();
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page
       .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.US_FAA_NWS');
+      .selectOption('LIB.CONVERSION.ICAO_2025');
     await page.getByTestId('shell-nav-converter').click();
 
     const editor = page.getByTestId('tac-editor');
@@ -171,7 +171,7 @@ test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
     await page.keyboard.insertText(METAR_TAC);
     await page.getByTestId('convert-button').click();
     await openConvertDownloadsTab(page, 30_000);
-    expect(postedConversionLibrary).toBe('LIB.CONVERSION.US_FAA_NWS');
+    expect(postedConversionLibrary).toBe('LIB.CONVERSION.ICAO_2025');
     expect(postedSemantic).toBeNull();
   });
 
