@@ -34,10 +34,14 @@ def test_rollout_enables_map_translator_for_all_namespaces() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     assert "metar-map-translator" in text
     assert "LIVE_MAP_REFRESH=0" in text
+    assert "LIVE_MAP_REFRESH=1" in text  # fallback when Deployment missing
     assert "LIVE_MAP_CACHE_URL" in text
     # Must not gate translator bring-up on staging-only namespace match.
     assert 'if [[ "${NS}" == *staging* ]]' not in text
-    assert "replicas: 1" in text or "replicas: 1/" in text
+    # Must not kubectl-apply Deployment YAML (prod SA has no create).
+    assert "deployment-map-translator.yaml" not in text
+    assert '"replicas":1' in text
+    assert "deployments/scale" not in text
     assert "rollout status" in text
 
 
