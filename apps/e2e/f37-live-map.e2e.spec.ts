@@ -57,4 +57,46 @@ test.describe('F37 Live map', () => {
     // Canvas host still mounts (tiles layer); failure is operator-visible chrome.
     await expect(page.getByTestId('live-map-canvas')).toBeVisible();
   });
+
+  test('TC-F37-MAP-003 success: cached places clear empty-status chrome', async ({
+    page,
+  }) => {
+    // TAF with a wide validity window so Active reports (when on) keeps the place.
+    const tac = 'TAF KJFK 040400Z 0404/0504 27010KT P6SM FEW050';
+    await page.route('**/api/v1/live-map?**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          places: [
+            {
+              place_key: 'KJFK',
+              product: 'taf',
+              latitude: 40.64,
+              longitude: -73.78,
+              geometry: { kind: 'point' },
+              reports: [
+                {
+                  observed_at: new Date().toISOString(),
+                  tac,
+                },
+              ],
+            },
+          ],
+          space_weather: [],
+        }),
+      });
+    });
+
+    await openPublicConverter(page);
+    await page.getByTestId('shell-nav-visuals').click();
+    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('live-map-canvas')).toBeVisible();
+    await expect(page.getByTestId('live-map-status')).not.toHaveText(
+      /No reports in this view/i,
+      { timeout: 15_000 },
+    );
+  });
 });

@@ -76,7 +76,7 @@ docs.
 | Default semantic profile (semantic and exchange profiles) | `DEFAULT_SEMANTIC_PROFILE` | API / `.env`, default `ICAO_2025` |
 | Default exchange profile (semantic and exchange profiles) | `DEFAULT_EXCHANGE_PROFILE` | API / `.env`, default `GLOBAL_AFS` when packaging invoked |
 | Profile wire v2 cutover (semantic and exchange profiles) | `PROFILE_WIRE_V2` | API / `.env`, `true` prefers nested semantic/exchange fields |
-| Live map timer (live TAC map) | `LIVE_MAP_REFRESH` | Staging API is `0` when `metar-map-translator` owns the loop |
+| Live map timer (live TAC map) | `LIVE_MAP_REFRESH` | Staging and prod API are `0` when `metar-map-translator` owns the loop |
 | Live map refresh (live TAC map) | `LIVE_MAP_REFRESH_SECONDS` | Translator API, default `300` |
 | Live map import cap (live TAC map) | `LIVE_MAP_IMPORT_LIMIT` | API timer only, default `40` |
 | Live map cache (live TAC map) | `LIVE_MAP_CACHE_URL` | Same product database as `DATABASE_URL` |

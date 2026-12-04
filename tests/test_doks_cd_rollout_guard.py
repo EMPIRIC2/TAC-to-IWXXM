@@ -19,6 +19,8 @@ def test_doks_rollout_script_exists_and_targets_three_deploys() -> None:
     assert "LIVE_MAP_CACHE_URL" in text
     assert "metar-api-secrets" in text
     assert "rollout status" in text
+    # HF-live-map-still-broken: translator bring-up is not staging-only.
+    assert 'if [[ "${NS}" == *staging* ]]' not in text
 
 
 def test_ci_cd_deploy_rolls_doks_with_kube_config() -> None:
