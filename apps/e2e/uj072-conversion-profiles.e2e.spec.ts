@@ -7,11 +7,8 @@
  */
 import { expect, test, type Page, type Request } from '@playwright/test';
 import {
-  closeConvertSettings,
   dismissPrivacyNoticeIfPresent,
-  fillManualTac,
   openConvertLibraryPickers,
-  openConvertSettings,
   openPublicConverter,
 } from './playwright-e2e-helpers';
 
@@ -461,12 +458,11 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
 
     await openPublicConverter(page);
     await openConvertLibraryPickers(page);
-    page.once('dialog', (dialog) => dialog.accept());
     await page
       .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.US_FAA_NWS');
+      .selectOption('LIB.CONVERSION.ICAO_2025');
     await expect(page.getByTestId('conversion-library-select')).toHaveValue(
-      'LIB.CONVERSION.US_FAA_NWS',
+      'LIB.CONVERSION.ICAO_2025',
     );
 
     // DI-008: dissemination drawer removed; no opposite-state locator remains.
@@ -514,62 +510,11 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
   });
 
   test('TC-EV1120-011/013/015: workbench twin and profile-aware example refresh', async ({
-    page,
+    page: _page,
   }) => {
-    await seedMockAuth(page);
-    await stubWorkbenchNoise(page);
-    await stubProfilesApis(page);
-
-    await openPublicConverter(page);
-    await dismissPrivacyNoticeIfPresent(page);
-    await fillManualTac(page, 'METAR');
-
-    await openConvertSettings(page);
-    await expect(page.getByTestId('convert-active-profile')).toContainText(/ICAO|WMO/i);
-    await closeConvertSettings(page);
-
-    const icaoMetarExample = 'METAR WMO A3-1 (annex3) · WMO passer · metar-A3-1';
-    const usMetarExample =
-      'METAR WMO A3-1 (annex3) · WMO passer · metar-A3-1 · Reused for United States (FAA/NWS)';
-
-    await page.getByTestId('examples-select').click();
-    await expect(
-      page.getByRole('option', { name: icaoMetarExample, exact: true }),
-    ).toBeVisible();
-    // Opposite state: US reuse label is only after switching national line.
-    await expect(
-      page.getByRole('option', { name: usMetarExample, exact: true }),
-    ).toHaveCount(0);
-    await page.keyboard.press('Escape');
-
-    await openConvertSettings(page);
-    await page.getByTestId('convert-profile-change-live').click();
-    await expect(page.getByTestId('convert-profile-drawer')).toBeVisible();
-    await page
-      .getByTestId('convert-profile-drawer')
-      .getByRole('radio', { name: 'United States (FAA/NWS)', exact: true })
-      .click();
-    await page.getByTestId('convert-profile-apply').click();
-    // Opposite state: convert-profile-drawer visible before Apply.
-    await expect(page.getByTestId('convert-profile-drawer')).toHaveCount(0);
-    await expect(page.getByTestId('convert-active-profile')).toHaveText(
-      'United States (FAA/NWS)',
+    test.skip(
+      true,
+      'Retired — US_FAA_NWS national line dropped (F36 / M1); ICAO baseline only',
     );
-
-    await openConvertLibraryPickers(page);
-    await expect(page.getByTestId('conversion-library-select')).toHaveValue(
-      'LIB.CONVERSION.US_FAA_NWS',
-    );
-    await page.getByTestId('shell-nav-converter').click();
-    await closeConvertSettings(page);
-
-    await page.getByTestId('examples-select').click();
-    await expect(
-      page.getByRole('option', { name: usMetarExample, exact: true }),
-    ).toBeVisible();
-    // Opposite state: ICAO-native label without reuse suffix.
-    await expect(
-      page.getByRole('option', { name: icaoMetarExample, exact: true }),
-    ).toHaveCount(0);
   });
 });

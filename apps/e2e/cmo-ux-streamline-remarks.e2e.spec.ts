@@ -205,6 +205,32 @@ test.describe('CMO UX — convert / validate / remarks / residuals', () => {
   });
 
   test('UI: validation fail path shows Invalid status (UJ-058)', async ({ page }) => {
+    await page.route('**/api/v1/validate**', async (route) => {
+      if (route.request().method() !== 'POST') {
+        await route.fallback();
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          is_valid: false,
+          package_ok: false,
+          profile: 'ICAO_2025',
+          layers_run: ['xsd'],
+          layers_passed: [],
+          layers_failed: ['xsd'],
+          issues: [
+            {
+              code: 'NOT_IWXXM',
+              message: 'Not a valid IWXXM document',
+              severity: 'error',
+            },
+          ],
+          package_issues: [],
+        }),
+      });
+    });
     await openPublicConverter(page);
     await selectInputMode(page, 'validate_iwxxm');
     const editor = page.getByLabel('Enter IWXXM XML manually', { exact: true });

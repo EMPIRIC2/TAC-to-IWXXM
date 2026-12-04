@@ -241,17 +241,6 @@ export async function openConvertSettings(page: Page): Promise<void> {
   await expect(settings).toHaveAttribute('open', '');
 }
 
-/** Collapse Settings via details API (cog click is blocked under overlays). */
-export async function closeConvertSettings(page: Page): Promise<void> {
-  const settings = page.getByTestId('convert-settings');
-  if ((await settings.getAttribute('open')) !== null) {
-    await settings.evaluate((el) => {
-      (el as HTMLDetailsElement).open = false;
-    });
-  }
-  await expect(settings).not.toHaveAttribute('open');
-}
-
 /** Open Preferences → Conversion steps (library pickers). */
 export async function openConvertLibraryPickers(page: Page): Promise<void> {
   await page.getByTestId('workbench-open-preferences').click();

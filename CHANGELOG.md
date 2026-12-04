@@ -5,6 +5,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Fixed
+- E2E Map Guard lacked Auth bootstrap secrets that `ci-cd` e2e-smoke inherits, so
+  TC-EV060-1006 register/logout stubs failed while F37 Live map specs still passed;
+  map-guard now injects the same Supabase publishable/URL env as smoke, and Full
+  Playwright locators track Preferences-page / ICAO-baseline UI
+  (`HF-e2e-map-smoke-promote-1771`). [Corpus: product §F37/F39] [Corpus: tests]
 - Station health list omitted false F / 0% rows for stations with no observations
   in the selected window; cadence availability applies only when ingest coverage
   is dense enough so convert samples are not crushed to ~0%

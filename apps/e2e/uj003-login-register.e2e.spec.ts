@@ -49,6 +49,10 @@ test.describe('UJ-003 — Register and login', () => {
   test('register validation rejects empty / mismatched inputs', async ({ page }) => {
     await gotoRegister(page);
 
+    // HTML5 ``required`` on Terms blocks submit until checked; accept first so
+    // react-hook-form field errors can surface.
+    await page.getByLabel('Accept terms and conditions', { exact: true }).check();
+
     // targets the Create account submit control (aria-label on Register form)
     await page.getByRole('button', { name: 'Create account', exact: true }).click();
     await expect(page.getByText('Email is required')).toBeVisible();

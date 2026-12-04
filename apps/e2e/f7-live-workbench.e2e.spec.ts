@@ -78,8 +78,9 @@ test.describe('T4.4 / TC-F7-001 + TC-F7-004: live workbench', () => {
     await expect(page.getByTestId('convert-console-panel')).toBeVisible();
     await expect(page.getByTestId('convert-status-strip')).toBeVisible();
     await openConvertSettings(page);
-    // Product default: live IWXXM assist is on.
-    await page.getByTestId('shell-nav-preferences').click();
+    // Product default: live IWXXM assist is on (Preferences page, not a nav tab).
+    await page.getByTestId('workbench-open-preferences').click();
+    await expect(page.getByTestId('preferences-page')).toBeVisible();
     await expect(page.getByTestId('live-iwxxm-toggle')).toBeChecked();
     await page.getByTestId('shell-nav-converter').click();
 

@@ -16,6 +16,11 @@ on:
 env:
   METAR_CONFIG_ENV: local
   E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
+  # Parity with ci-cd.yml e2e-smoke Auth bootstrap (F31). Without these,
+  # prepare-config omits publishableKey and TC-EV060-1006 stubs never fire.
+  SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+  FRONTEND_VITE_SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
+  FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
 
 jobs:
   e2e-map-smoke:

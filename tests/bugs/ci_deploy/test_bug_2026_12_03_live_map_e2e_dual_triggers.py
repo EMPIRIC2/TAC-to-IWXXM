@@ -59,6 +59,13 @@ def test_map_guard_has_schedule_and_push_fail_closed() -> None:
     assert "main" in branches
     assert "stage" in branches
 
+    # HF-e2e-map-smoke-promote-1771: Auth bootstrap parity with ci-cd e2e-smoke.
+    env = doc.get("env") or {}
+    assert isinstance(env, dict)
+    assert "SUPABASE_PUBLISHABLE_KEY" in env
+    assert "FRONTEND_VITE_SUPABASE_URL" in env
+    assert "FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY" in env
+
     job = (doc.get("jobs") or {}).get("e2e-map-smoke")
     assert isinstance(job, dict)
     step_blob = "\n".join(
