@@ -11,7 +11,9 @@
 #   ROLLOUT_TIMEOUT  default: 180s
 #
 # Traces: F30 AC7 / TC-F30-007 / S042 / EV-034 / E34-1..2
-# HF-live-map-still-broken: map translator owns feed loop on staging AND prod.
+# HF-live-map-still-broken: fill live-map cache on staging AND prod.
+# github-actions-deploy Role has patch/update on Deployments, not create —
+# never kubectl-apply a missing Deployment (prod 2026-12-04 Forbidden).
 set -euo pipefail
 
 TAG="${1:-${IMAGE_TAG:-}}"
@@ -33,7 +35,7 @@ echo "DOKS rollout ns=${NS} tag=${TAG}"
 echo "  metar-api      -> ${API_IMG}"
 echo "  metar-frontend -> ${FE_IMG}"
 echo "  metar-worker   -> ${WORKER_IMG}"
-echo "  metar-map-translator -> ${API_IMG}"
+echo "  metar-map-translator -> ${API_IMG} (scale/update if present)"
 
 # Keep alembic initContainer on the same backend tag as api (EV-933: otherwise
 # new revisions never apply because init stayed on a stale pin like ev031-doks).
@@ -42,15 +44,21 @@ kubectl -n "${NS}" set image "deploy/metar-api" \
 kubectl -n "${NS}" set image "deploy/metar-frontend" "frontend=${FE_IMG}"
 kubectl -n "${NS}" set image "deploy/metar-worker" "worker=${WORKER_IMG}"
 
-# Map translator owns the AWC → cache loop. API sets LIVE_MAP_REFRESH=0 so it
-# does not double-fetch. Apply on staging and prod (HF-live-map-still-broken:
-# prod was left at replicas 0 → empty GET /api/v1/live-map).
-sed 's/replicas: 0/replicas: 1/' config/deploy/doks/base/deployment-map-translator.yaml \
-  | kubectl -n "${NS}" apply -f -
-kubectl -n "${NS}" set image "deploy/metar-map-translator" "translator=${API_IMG}"
-kubectl -n "${NS}" set env "deploy/metar-api" "LIVE_MAP_REFRESH=0"
+# Live-map cache fill. Prefer translator when the Deployment already exists
+# (staging). If missing (prod never bootstrapped), turn on API refresh instead
+# of kubectl apply/create (SA Forbidden on create).
+if kubectl -n "${NS}" get "deploy/metar-map-translator" >/dev/null 2>&1; then
+  kubectl -n "${NS}" scale "deploy/metar-map-translator" --replicas=1
+  kubectl -n "${NS}" set image "deploy/metar-map-translator" "translator=${API_IMG}"
+  kubectl -n "${NS}" set env "deploy/metar-api" "LIVE_MAP_REFRESH=0"
+  kubectl -n "${NS}" rollout status "deploy/metar-map-translator" --timeout="${TIMEOUT}"
+else
+  echo "metar-map-translator missing in ${NS}; enabling API LIVE_MAP_REFRESH=1 (no Deployment create)"
+  kubectl -n "${NS}" set env "deploy/metar-api" "LIVE_MAP_REFRESH=1"
+fi
+
 # Image updates do not add env from the API manifest. Without this, the API
-# keeps an empty in-memory cache while the translator writes DATABASE_URL.
+# can keep an empty in-memory cache while Postgres holds (or should hold) rows.
 kubectl -n "${NS}" patch "deploy/metar-api" --type strategic --patch "$(cat <<'EOF'
 spec:
   template:
@@ -65,12 +73,15 @@ spec:
                   key: DATABASE_URL
 EOF
 )"
-kubectl -n "${NS}" rollout status "deploy/metar-map-translator" --timeout="${TIMEOUT}"
 
 kubectl -n "${NS}" rollout status "deploy/metar-api" --timeout="${TIMEOUT}"
 kubectl -n "${NS}" rollout status "deploy/metar-frontend" --timeout="${TIMEOUT}"
 kubectl -n "${NS}" rollout status "deploy/metar-worker" --timeout="${TIMEOUT}"
 
 echo "DOKS rollout complete:"
-kubectl -n "${NS}" get deploy metar-api metar-frontend metar-worker metar-map-translator \
+kubectl -n "${NS}" get deploy metar-api metar-frontend metar-worker \
   -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{range .spec.template.spec.containers[*]}{.name}={.image}{" "}{end}{"\n"}{end}'
+if kubectl -n "${NS}" get "deploy/metar-map-translator" >/dev/null 2>&1; then
+  kubectl -n "${NS}" get deploy metar-map-translator \
+    -o jsonpath='{.metadata.name}{"\t"}{range .spec.template.spec.containers[*]}{.name}={.image}{" "}{end}{"\n"}'
+fi
