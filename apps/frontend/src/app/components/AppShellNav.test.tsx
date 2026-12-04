@@ -1,13 +1,28 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AppShellNav, SHELL_NAV_LABELS } from './AppShellNav';
+import { AppShellNav, SHELL_NAV_LABELS, SHELL_NAV_TABS } from './AppShellNav';
 
 describe('AppShellNav', () => {
-  it('renders Convert, Live map, History, Rule catalogs, Code names, Glossary, and Station health without Preferences tab', async () => {
+  it('renders Convert, History, catalogs, Code names, Glossary, then beta Live map + Station health rightmost', async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<AppShellNav activeView="converter" onNavigate={onNavigate} />);
+
+    expect(SHELL_NAV_TABS).toEqual([
+      'converter',
+      'history',
+      'catalog',
+      'dictionary',
+      'glossary',
+      'visuals',
+      'stations',
+    ]);
+    expect(
+      within(screen.getByTestId('app-shell-nav'))
+        .getAllByRole('tab')
+        .map((el) => el.getAttribute('data-testid')),
+    ).toEqual(SHELL_NAV_TABS.map((view) => `shell-nav-${view}`));
 
     expect(screen.getByTestId('shell-nav-converter')).toHaveTextContent(
       SHELL_NAV_LABELS.converter,
@@ -31,6 +46,15 @@ describe('AppShellNav', () => {
     expect(screen.getByTestId('shell-nav-stations')).toHaveTextContent(
       SHELL_NAV_LABELS.stations,
     );
+    expect(
+      within(screen.getByTestId('shell-nav-visuals')).getByTestId('beta-badge'),
+    ).toHaveTextContent('Beta');
+    expect(
+      within(screen.getByTestId('shell-nav-stations')).getByTestId('beta-badge'),
+    ).toHaveTextContent('Beta');
+    expect(
+      within(screen.getByTestId('shell-nav-converter')).queryByTestId('beta-badge'),
+    ).not.toBeInTheDocument();
     expect(screen.queryByTestId('shell-nav-dissemination-ops')).not.toBeInTheDocument();
     expect(screen.queryByTestId('shell-nav-profiles')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('shell-nav-visuals'));
