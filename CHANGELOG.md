@@ -8,9 +8,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 - Prod Live map showed tiles but **No reports in this view** because CD enabled
   `metar-map-translator` only for staging namespaces; prod cache stayed empty
   (`places: []`). Rollout fills the cache on all namespaces: scale the translator
-  when it exists, otherwise set API `LIVE_MAP_REFRESH=1` (prod SA cannot create
-  Deployments). Prod overlay pins kept (`HF-live-map-still-broken`).
+  when it exists (replicas via Deployment patch, not `kubectl scale`), otherwise
+  set API `LIVE_MAP_REFRESH=1` (SA cannot create Deployments or patch
+  `deployments/scale`). Prod overlay pins kept (`HF-live-map-still-broken`).
   [Corpus: product §F37] [Corpus: ops]
+
 
 - E2E Map Guard lacked Auth bootstrap secrets that `ci-cd` e2e-smoke inherits, so
   TC-EV060-1006 register/logout stubs failed while F37 Live map specs still passed;

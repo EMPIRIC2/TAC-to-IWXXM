@@ -48,7 +48,8 @@ kubectl -n "${NS}" set image "deploy/metar-worker" "worker=${WORKER_IMG}"
 # (staging). If missing (prod never bootstrapped), turn on API refresh instead
 # of kubectl apply/create (SA Forbidden on create).
 if kubectl -n "${NS}" get "deploy/metar-map-translator" >/dev/null 2>&1; then
-  kubectl -n "${NS}" scale "deploy/metar-map-translator" --replicas=1
+  kubectl -n "${NS}" patch "deploy/metar-map-translator" --type strategic --patch '{"spec":{"replicas":1}}'
+
   kubectl -n "${NS}" set image "deploy/metar-map-translator" "translator=${API_IMG}"
   kubectl -n "${NS}" set env "deploy/metar-api" "LIVE_MAP_REFRESH=0"
   kubectl -n "${NS}" rollout status "deploy/metar-map-translator" --timeout="${TIMEOUT}"
