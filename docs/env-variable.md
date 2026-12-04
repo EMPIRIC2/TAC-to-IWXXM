@@ -16,8 +16,9 @@ docs.
 
 ## Model
 
-- Convert, lint, validate, and disseminate routes stay **public**. Those routes
- need no JWT.
+- Convert, lint, validate, and decode routes stay **public without user JWT**
+ but **require** an API key (`X-API-Key`, NFR-007). Keys are hashed in DO
+ Postgres; a demo key may come from env (A-007).
 - Optional Supabase Auth covers long-term work sessions only. A JWT is required
  for `/api/v1/work-sessions*`.
 - Guests use browser IndexedDB and see a persistent loss-of-progress notice.
@@ -52,7 +53,10 @@ docs.
 | FE Auth publishable key | `SUPABASE_PUBLISHABLE_KEY` → `/config.json` | Static deploy inject |
 | Auth JWKS URL (server) | `SUPABASE_JWKS_URL` or default `{SUPABASE_URL}/auth/v1/.well-known/jwks.json` | API only, never FE |
 | Auth JWT verify (server) | JWKS-only (PyJWT + fetched JWKS); cache keys with TTL | API only; `SUPABASE_JWT_SECRET` retired for product verify |
-| Public rate limit | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **60**) |
+| Public API key (demo) | `DEMO_API_KEY` | API / `.env`; plaintext demo key accepted without DB row (A-007); FE may mirror as `api.demoApiKey` |
+| API key enforcement | `API_KEY_REQUIRED` | API / `.env` (default **false** until set); staging/prod set **true** (NFR-007) |
+| API key issue rate limit | `RATE_LIMIT_API_KEY_ISSUE_PER_MIN` | API / `.env` (default **5** per IP) |
+| Public rate limit (per key+IP) | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **60**) |
 | mass file ingest rate limit | `RATE_LIMIT_MASS_INGEST_PER_MIN` | API / `.env` (default **10**) |
 | Dissemination rate limit | `RATE_LIMIT_DISSEMINATION_PER_MIN` | API / `.env` (default **10**) |
 | Shared rate-limit store (Upstash) | `REDIS_URL` | API DOKS secret, Upstash `rediss://…`; unset → in-memory slowapi + warning |
@@ -76,6 +80,13 @@ docs.
 | Live map refresh (live TAC map) | `LIVE_MAP_REFRESH_SECONDS` | Translator API, default `300` |
 | Live map import cap (live TAC map) | `LIVE_MAP_IMPORT_LIMIT` | API timer only, default `40` |
 | Live map cache (live TAC map) | `LIVE_MAP_CACHE_URL` | Same product database as `DATABASE_URL` |
+| Live map eval cron interval (FR-045) | `LIVE_MAP_EVAL_INTERVAL_SEC` | API or worker schedule; default **900** (15 minutes); staging and prod |
+| Live map eval refresh route (FR-045) | `LIVE_MAP_EVAL_REFRESH_ENABLED` | API; default **false** (public POST refresh off; cron owns writes) |
+| Live check egress allowlist | `LIVE_CHECK_EGRESS_ALLOWLIST` | API / `.env`; default `aviationweather.gov,api.met.no,api.dataplatform.knmi.nl` |
+| KNMI Open Data API key (live check) | `KNMI_OPEN_DATA_API_KEY` | API / `.env` only; never frontend; optional until `provider=knmi` |
+| Official IWXXM schema cache root (FR-077) | `IWXXM_SCHEMA_CACHE` | Build/CI/local; default `.cache/iwxxm-schemas/` under repo root |
+| iwxxm-validate repo root override | `IWXXM_VALIDATE_REPO_ROOT` | Package path resolution; optional |
+| iwxxm-validate schemas root override | `IWXXM_SCHEMAS_ROOT` | Points at an `iwxxm` tree when set; optional |
 
 Profile ids are not secrets. An exchange profile must not imply dissemination
 credentials.
@@ -97,7 +108,7 @@ Validate: `python3 scripts/deploy/validate_ingest_poller_url.py --probe "$INGEST
 
 | Retired | Notes |
 |---------|-------|
-| `DISABLE_AUTH` dual path | Public convert is default; Auth is additive for sessions only |
+| `DISABLE_AUTH` dual path | Public convert requires API key (NFR-007); Auth JWT additive for sessions only |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Already retired |
 | In-app paste of Supabase auth keys | Dest BYOC paste remains multi-database dissemination–AMHS/SWIM/AFS dissemination only |
 
@@ -107,16 +118,30 @@ Validate: `python3 scripts/deploy/validate_ingest_poller_url.py --probe "$INGEST
 
 | Setting | API | Static | Worker |
 |---------|-----|--------|--------|
-| `DATABASE_URL` | required |, | required |
-| `SUPABASE_URL` + JWKS verify | required for Auth |, |, |
-| Publishable key inject |, | `/config.json` |, |
-| Rate limits / body / allowlist | env |, |, |
-| `METAR_CONFIG_ENV=prod` | yes | copy → `public/config.json` |, |
-| ingest worker poller |, |, | env |
-| `OPENAIP_API_KEY` | required for station names |, |, |
+| `DATABASE_URL` | required | — | required |
+| `SUPABASE_URL` + JWKS verify | required for Auth (project `ktvxijislbtgqapllmuk`) | — | — |
+| Publishable key inject | — | `/config.json` | — |
+| Rate limits / body / allowlist | env | — | — |
+| `METAR_CONFIG_ENV=prod` | yes | copy → `public/config.json` | — |
+| ingest worker poller | — | — | env |
+| `OPENAIP_API_KEY` | required for station names | — | — |
 
-Staging (`metar-iwxxm-staging`) uses the same `OPENAIP_API_KEY` entry on
-`metar-api-secrets`.
+### Staging (DOKS)
+
+| Setting | API | Static | Worker |
+|---------|-----|--------|--------|
+| `DATABASE_URL` | required (DO Postgres `metar-iwxxm-staging`) | — | required |
+| `SUPABASE_URL` + JWKS verify | required for Auth (project `zvfhtcxjopwuesrozpvu` only) | — | — |
+| `config.*.supabase.url` | — | `https://zvfhtcxjopwuesrozpvu.supabase.co` | — |
+| Publishable key inject | — | `/config.json` from staging publishable key | — |
+| `METAR_CONFIG_ENV=staging` | yes | staging profile / ConfigMap | — |
+| `OPENAIP_API_KEY` | same secret key name on `metar-api-secrets` | — | — |
+
+Do not point staging `SUPABASE_URL` or frontend `supabase.url` at production
+project `ktvxijislbtgqapllmuk`. GitHub Environment **staging** must hold
+staging-only `FRONTEND_VITE_SUPABASE_URL` /
+`FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY` for Deploy bake-time fallback.
+See [ops-contract.md](ops-contract.md) §Supabase Auth isolation.
 
 ### Local (`METAR_CONFIG_ENV=local`)
 

@@ -35,6 +35,7 @@ _KIT_PATHS = (
     "packages/tac2iwxxm/tests/test_tc_f6_055_lowercase_keyword.py",
     "packages/tac2iwxxm/tests/test_tc_f6_056_regional_packet.py",
     "packages/tac2iwxxm/tests/test_weather_grammar.py",
+    "packages/tac2iwxxm/tests/test_present_recent_remarks_matrix.py",
     "packages/tac2iwxxm/tests/test_caribbean_tester_round2.py",
     "packages/tac-decoding/tests/test_caribbean_present_recent_decode.py",
     "packages/tac-validate/tests/test_caribbean_weather_lint.py",
@@ -42,7 +43,9 @@ _KIT_PATHS = (
     "tests/regression/caribbean_tester",
     "packages/tac2iwxxm/tests/test_time_anchor.py",
     "packages/tac2iwxxm/tests/test_taf_variable_wind_knots.py",
+    "packages/tac2iwxxm/tests/test_tac_wind_uom_preserve_matrix.py",
     "packages/tac2iwxxm/tests/test_taf_continuation_lines.py",
+    "apps/backend/tests/integration/test_belize_taf_multiline_convert.py",
     "packages/tac2iwxxm/tests/test_taf_probability.py",
     "packages/tac2iwxxm/tests/test_recent_weather.py",
     "packages/tac2iwxxm/tests/test_default_remarks.py",
@@ -113,16 +116,25 @@ def test_truncated_sigmet_header_still_fails() -> None:
 
 
 def test_incomplete_tac_from_the_packet_still_fails_closed() -> None:
+    # Malformed wind / partial temp stay fail-closed. Clean visibility omission
+    # converts with nilReason missing (#1562) — covered in test_tc_1562_*.
     cases = {
         _TAF_NO_PERIOD: ("TAF", "unable to parse TAF header"),
         _METAR_TYPO_WIND: ("METAR", "missing wind group"),
         _METAR_BAD_WIND: ("METAR", "missing wind group"),
         _METAR_NO_DEWPOINT: ("METAR", "missing temperature/dewpoint group"),
-        _METAR_NO_VIS: ("METAR", "missing visibility (SM/m/CAVOK) group"),
     }
     for tac, (product, message) in cases.items():
         result = convert(tac, product=product)
         assert any(issue.message == message for issue in result.issues), (product, message, result.issues)
+
+
+def test_omitted_visibility_from_the_packet_emits_nilreason() -> None:
+    result = convert(_METAR_NO_VIS, product="METAR", bulletin_date="2026-10-26")
+    assert result.ok is True
+    assert result.xml is not None
+    assert 'nilReason="http://codes.wmo.int/common/nil/missing"' in result.xml
+    assert not any(issue.code == "TRANSLATION_FAILED" for issue in result.issues)
 
 
 def test_tester_regression_workflow_runs_the_feedback_suite() -> None:

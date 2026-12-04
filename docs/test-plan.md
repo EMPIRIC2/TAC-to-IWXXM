@@ -2,7 +2,7 @@
 
 > Matrix: [test-plan.csv](test-plan.csv) 
 > Journeys: [user-journeys.csv](user-journeys.csv) 
-> Last updated: 2026-11-12
+> Last updated: 2026-11-26
 
 The CSV matrix is the source of truth for test-case and coverage rows.
 This file defines columns, test tiers, and linkage rules.
@@ -29,10 +29,21 @@ This file defines columns, test tiers, and linkage rules.
 |------|-------|-----------------|
 | Local unit and package CI | Libraries and backend without live hosts | `make test-unit` |
 | Live API | Health, convert, and validate against a live API | `make test-live-api` |
+| Staging→prod live gate | Staging smoke curl + eval-benchmark + live API (FR-064 / NFR-028) | stage Deploy → Staging smoke (`scripts/deploy/staging_smoke.sh` + `make test-live-api`) |
 | Live connectivity | CORS preflight and frontend bundle URLs | `make test-live-connectivity` |
 | Live browser | Playwright operator journeys | `make test-live-e2e` |
 | Live bulletin | Multi-report bulletin split, convert, and Schematron | `make test-live-bulletin` |
 | Full live sequence | Connectivity, then API, then browser, then bulletin | `make test-live` |
+
+## METAR and SPECI handbook quality
+
+Unit coverage for WMO handbook combination emitters lives in:
+
+- `packages/tac-validate/tests/test_wmo_782_metar_speci_quality.py`
+- `packages/tac-validate/tests/test_wmo_782_extended_emitters.py`
+- `packages/tac-validate/tests/test_wmo_782_permutation_shards.py` (optional local session shards)
+
+See [wmo-782-metar-speci-quality.md](wmo-782-metar-speci-quality.md).
 
 ## Quality tooling checks
 
@@ -62,5 +73,5 @@ job exist. Run `make check-fast` for the local subset.
 
 CI enforces **100%** line+branch coverage on the inventoried Python, Vitest, and
 `scripts/` surfaces (`fail_under = 100`). Standing gate docs:
-TC-EV080-009 and ADR-007 (local architecture decision copy when present).
+TC-EV080-009 and (local architecture decision copy when present).
 

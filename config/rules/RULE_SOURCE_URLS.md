@@ -175,6 +175,18 @@ Canonical companions:
 - **Label:** historical (SARPs moved to Annex 3)
 - **Caveat:** Linked Data register path **`49-2`** on codes.wmo.int remains the **vocabulary** namespace, distinct from the discontinued regulation text
 
+
+### WMO-No. 782 — Aerodrome Reports and Forecasts (METAR/SPECI/TAF) Users' Handbook
+
+- **Publisher:** WMO
+- **URL:** https://library.wmo.int/idurl/4/35728
+- **Access:** WMO e-Library (captcha); **do not commit PDF**
+- **Applies to:** products=[METAR,SPECI]; profiles=[annex3]; role=[validation,conversion]
+- **Gap vs GIFTs:** Operator handbook for FM 15/16 field order, weather-group grammar (Code table 4678), SPECI trigger form, CAVOK
+- **Consumer:** `tac-validate`, `tac2iwxxm` (WMO-782 METAR/SPECI quality pack)
+- **Label:** guidance (handbook; Annex 3 / WMO-No. 306 remain normative)
+- **Tests:** `packages/tac2iwxxm/tests/test_tc_wmo782_metar_speci_quality.py`
+
 ### WMO aviation resource hub
 
 - **URL:** https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/aviation/aviation-resources-technical-regulations-guidance-and-other-reference-materials
@@ -261,6 +273,7 @@ Canonical companions:
 - **Consumer:** `tac2iwxxm`, `tac-validate`
 - **Label:** normative-vocabulary
 - **Offline SoT:** `vendor/schemas/iwxxm-codelists/CSV/306/4678/4678_entity.csv` (**402** stable notations) + TTL entities under `TTL/306/4678/`
+- **VCSH:** `http://codes.wmo.int/306/4678/VCSH` — *Shower(s) in the vicinity* (also in `49-2/AerodromePresentOrForecastWeather`). Accept on ICAO/WMO baseline; do **not** map to `INVALID_WEATHER`. WMO-No. 360 (International Meteorological Vocabulary) supplies vicinity/shower terminology; coded TAC form is Code table 4678.
 - **Caveats:** Prefer vendor CSV/RDF for membership gates; Manual on Codes wins if CSV ≠ Manual (codelists README); do not gate CI on live HTML count ([codes dig](../mining/codes-wmo-int-aviation-mining-notes.md))
 
 ---
@@ -607,8 +620,19 @@ Full ranking: [mining/wmo-im-org-mining-notes.md](../mining/wmo-im-org-mining-no
 - **Gap vs GIFTs:** LWIS/SAWR/Addendum, Canadian RMK, GFA AIRMET phenomena, NCLWS TAF; not in historical GIFTs
 - **Consumer:** `tac2iwxxm`, `iwxxm-validate`, bulletin/exchange naming
 - **Label:** normative-schema (national) + normative-exchange (datamart readme)
-- **Caveats:** Canada pins **IWXXM package 3.0.0** on WMO landing `https://schemas.wmo.int/iwxxm/3.0/`, not app default 2025-2 (ADR-036). Observed CA XSDs: `iwxxm-ca.xsd`, `common-ca.xsd`, `metar-speci-ca.xsd`, `taf-ca.xsd`, `airmet-ca.xsd` (no dedicated `sigmet-ca` / `vaa-ca`). Vendor: `vendor/schemas/iwxxm-ca` + `vendor/schemas/iwxxm/3.0.0`. Dig: [mining/eccc-iwxxm-ca-mining-notes.md](../mining/eccc-iwxxm-ca-mining-notes.md), [mining/manobs-manair-ca-mining-notes.md](../mining/manobs-manair-ca-mining-notes.md). **EV-098 / #1028** triage: mined `schema/`, `code-ca/`, ops TAF/AIRMET/SIGMET; redirected METAR/SPECI/VAA/`doc/`/QVACI; dead=none.
+- **Caveats:** Canada pins **IWXXM package 3.0.0** on WMO landing `https://schemas.wmo.int/iwxxm/3.0/`, not app default 2025-2 (). Observed CA XSDs: `iwxxm-ca.xsd`, `common-ca.xsd`, `metar-speci-ca.xsd`, `taf-ca.xsd`, `airmet-ca.xsd` (no dedicated `sigmet-ca` `vaa-ca`). Vendor: `vendor/schemas/iwxxm-ca` + `vendor/schemas/iwxxm/3.0.0`. Dig: [mining/eccc-iwxxm-ca-mining-notes.md](../mining/eccc-iwxxm-ca-mining-notes.md), [mining/manobs-manair-ca-mining-notes.md](../mining/manobs-manair-ca-mining-notes.md). **EV-098 #1028** triage: mined `schema/`, `code-ca/`, ops TAF/AIRMET/SIGMET; redirected METAR/SPECI/VAA/`doc/`/QVACI; dead=none.
 - **Mined:** 2026-08-22 (EV-064 / #916) · deepen 2026-09-02 (EV-098 / #1028 Gate C)
+
+### CA_ECCC code-list deviations from global WMO (#1034)
+
+- **Publisher:** ECCC / MSC · WMO (global peers)
+- **URL:** https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/ · `…/doc/Canadian_Code_Registry_1A_En.pdf`
+- **Access:** public
+- **Applies to:** products=[METAR,SPECI,TAF,AIRMET,SIGMET]; profiles=[**ca_eccc**]; role=[conversion, iwxxm-validation, tac-validation]
+- **Consumer:** `iwxxm-validate` (`CODE_LIST_GLOBAL_DISALLOWED`), `tac2iwxxm` emit resolve, `tac-validate` national-required check
+- **Label:** normative-national (deviation policy)
+- **Caveats:** Matrix [`CA_ECCC.code-list-deviations.yaml`](../profiles/semantic/CA_ECCC.code-list-deviations.yaml); § in [`CA_ECCC.md`](../profiles/semantic/CA_ECCC.md). Selective `disallow_global` (e.g. `4678/IC`, FMH `AO*`) keeps non-GFA WMO AIRMET valid.
+- **Mined:** 2026-11-13 (#1034)
 
 ### MSC IWXXM exchange filename + product AHL families (Canada)
 
@@ -705,7 +729,7 @@ Full ranking: [mining/wmo-im-org-mining-notes.md](../mining/wmo-im-org-mining-no
 
 - **Label:** historical-GIFTs
 - **Role:** baseline of what was **not** covered (non-METAR F6, REMARKS, iwxxm-us, deep TAF CNL/NIL)
-- **Do not** use as ongoing rule SoT (ADR-014 / F6 cutover)
+- **Do not** use as ongoing rule SoT (F6 cutover)
 - **Consumer:** gap columns in [COVERAGE_MATRIX.md](./COVERAGE_MATRIX.md) only
 
 ---
@@ -714,7 +738,8 @@ Full ranking: [mining/wmo-im-org-mining-notes.md](../mining/wmo-im-org-mining-no
 
 | Need | Still elsewhere |
 |------|-----------------|
-| Full Annex 3 / Doc 8896 prose | Paywalled ICAO PDFs (cite only) |
+| Full Annex 3 / Doc 8896 / PANS-MET (Doc 10157) prose | Paywalled ICAO PDFs (cite only) |
+| Public machine-readable TAC grammar or Annex 3 / PANS-MET API | **None known** — see [docs/domain-contract.md §Automation gaps](../../docs/domain-contract.md#automation-gaps-outside-live-feed-refresh) ([#884](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/884)) |
 | Active machine validation for pin | `vendor/schemas/iwxxm` + [IWXXM_VALIDATION.md](../IWXXM_VALIDATION.md) |
 | Package API design | #698 / #699 |
 | Converter implementation | #693 / `packages/tac2iwxxm` |
@@ -727,6 +752,7 @@ Full ranking: [mining/wmo-im-org-mining-notes.md](../mining/wmo-im-org-mining-no
 | [#699](https://github.com/joseph-c-mcguire/metar-to-IWXXM/issues/699) | IWXXM validation package — schema release pointers |
 | [#693](https://github.com/joseph-c-mcguire/metar-to-IWXXM/issues/693) | Converter — conversion citations |
 | [#702](https://github.com/joseph-c-mcguire/metar-to-IWXXM/issues/702) / [#714](https://github.com/joseph-c-mcguire/metar-to-IWXXM/issues/714) | Decode / F7 UX provenance |
+| [#884](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/884) | Docs: non-automatable TAC grammar + Annex 3 / PANS-MET gaps (parent [#876](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/876)) |
 
 
 ---

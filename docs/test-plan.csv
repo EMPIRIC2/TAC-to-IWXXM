@@ -21,6 +21,7 @@ TC-F7-007,Manual TAC Input modes,,,UJ-011,,test_ev040_rvr_ahl_false_positives.py
 TC-EV040-001,Workbench lint UX + catalog source,,,UJ-032,,test_ev040_rvr_ahl_false_positives.py,,,documented,heading_level=3
 TC-F7-008,Golden examples load,,,UJ-032,,,,,documented,heading_level=3
 TC-F7-044,Soft OUTPUT_VALIDATION_WARNING visibility ( deepen),,,UJ-032,,,,,documented,heading_level=3
+TC-F7-045,OUTPUT_VALIDATION_WARNING listed in ISSUE_CATALOG with when-it-fires copy,,,UJ-068,TC-F7-045,"apps/backend/tests/unit/test_output_validation_warning_catalog_matrix.py; tests/regression/caribbean_tester/test_output_validation_warning_catalog.py",,,documented,heading_level=3
 TC-F7-1411,Convert result card,,,,,apps/backend/tests/api/test_f7_ui_connection_integration.py,,,documented,heading_level=3
 TC-F9-001,Value-aware decode explanations,,,UJ-020,,,,,documented,heading_level=3
 TC-F9-002,Plain-language summary live render,,,UJ-020,,,,,documented,heading_level=3
@@ -34,13 +35,16 @@ TC-F14-001,Tag → trusted publish,,,UJ-DEV-005,,,,,documented,heading_level=3
 TC-F14-002,tac2iwxxm[validate] extras (UJ-DEV-005),,,UJ-022,,,,,documented,heading_level=3
 TC-EV028-001,Codecov removed from product CI,,,UJ-023,,,,,documented,heading_level=4
 TC-EV028-002,Trusted Publisher → EMPIRIC2,,,UJ-023,,,,,documented,heading_level=4
-TC-EV028-003,Tag publish `0.1.1` ×3,,,UJ-024,,,,,documented,heading_level=4
+TC-EV028-003,Tag publish `0.1.1` x3,,,UJ-024,,,,,documented,heading_level=4
 TC-F15-001,Issue registry completeness,,,UJ-024,,,,,documented,heading_level=3
 TC-F15-002,METAR/SPECI accept → convert → XSD+Schematron,,,UJ-024,,,,,documented,heading_level=3
 TC-F15-003,METAR/SPECI negative fixtures → registry diagnostics,,,UJ-024,,,,,documented,heading_level=3
 TC-F15-004,Workbench METAR/SPECI lint+convert smoke,,,UJ-024,,packages/tac-validate/tests/test_tc_f20_001_registry_completeness.py,,,documented,heading_level=3
 TC-F15-005,METAR↔SPECI adjacency,,,UJ-031,,packages/tac-validate/tests/test_tc_f20_001_registry_completeness.py,,,documented,heading_level=3
-TC-F15-006,Unobserved visibility is not a missing group,,,UJ-031,,packages/tac-validate/tests/test_tc_f20_001_registry_completeness.py,,,documented,heading_level=3
+TC-F15-006,Unobserved visibility is not a missing group
+TC-WMO782-001,WMO-782 METAR/SPECI handbook success shapes,,,UJ-024,,packages/tac-validate/tests/test_wmo782_metar_speci_quality.py,,,documented,heading_level=3
+TC-WMO782-002,WMO-782 METAR/SPECI handbook failure shapes,,,UJ-024,,packages/tac-validate/tests/test_wmo782_metar_speci_quality.py,,,documented,heading_level=3
+TC-WMO782-003,WMO-782 CAVOK mutual-exclusion validation,,,UJ-024,,packages/tac-validate/tests/test_wmo782_metar_speci_quality.py,,,documented,heading_level=3,,,UJ-031,,packages/tac-validate/tests/test_tc_f20_001_registry_completeness.py,,,documented,heading_level=3
 TC-F20-001,TAF/SPECI registry completeness,,,UJ-031,,packages/tac-validate/tests/test_tc_f20_001_registry_completeness.py,,,documented,heading_level=3
 TC-F20-002,TAF accept → convert → XSD+Schematron,,,UJ-031,,apps/backend/tests/integration/test_tc_f20_005_taf_speci_catalog_smoke.py,,,documented,heading_level=3
 TC-F20-003,SPECI accept → convert → XSD+Schematron,,,UJ-031,,apps/backend/tests/integration/test_tc_f20_005_taf_speci_catalog_smoke.py,,,documented,heading_level=3
@@ -83,13 +87,14 @@ TC-F27-006,TCA / TC SIGMET adjacency guards,,,UJ-001,,,,,documented,heading_leve
 TC-EV023-001,NSC without layered cloud (P0),,,UJ-016,,,,,documented,heading_level=3
 TC-EV023-002,Missing WX / Guidance nils (P0),,,UJ-016,,,,,documented,heading_level=3
 TC-EV023-003,translationFailedTAC quarantine (P0),,,UJ-016,,,,,documented,heading_level=3
+TC-1563-001,translation-fail emit TAC quarantine (#1563),,,UJ-016,,,,,documented,packages/tac2iwxxm/tests/test_tc_1563_translation_failed_emit_tac.py
 TC-EV023-004,Dual-register colour + nil encode policy (P1),,,,,,,,documented,heading_level=3
 TC-EV023-005,iwxxm-translation informative suite (P1),,,,,,,,documented,heading_level=3
 TC-EV023-006,translationCentre\* gate (P1),,,,,,,,documented,heading_level=3
 TC-EV023-007,SIGMET FIR / “S OF” polygon helpers (P2),,,,,,,,documented,heading_level=3
 TC-EV023-008,COLLECT / multi-version namespaces (P2),,,UJ-039,,,,,documented,heading_level=3
 TC-EV023-009,Optional encode QA + coverage matrix (P2),,,UJ-039,,,,,documented,heading_level=3
-TC-EV024-001,folder×relevancy + examples matrix,,,UJ-039,,,,,documented,heading_level=3
+TC-EV024-001,folderxrelevancy + examples matrix,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-002,org / sibling refresh,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-003,IWXXM-US / MDL coverage checklist,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-004,Sample menu lists official WMO stems,,,UJ-039,,,,,documented,heading_level=3
@@ -112,7 +117,7 @@ TC-EV027-002,Catalog ∪ FIXTURE_GAPS completeness (deepen),,,UJ-039,,examplesCa
 TC-EV027-003,Decode residual matrix — empty or allowlisted,,,UJ-042,,examplesCatalog.ts,,,documented,heading_level=3
 TC-EV027-004,Load path for registered official stems,,,UJ-042,,examplesCatalog.ts,,,documented,heading_level=3
 TC-EV027-005,Optional H4–H5 residual chrome smoke,,,UJ-043,,,,,documented,heading_level=3
-TC-EV029-001,Coverage matrix eight-family × roles,,,UJ-043,,,,,documented,heading_level=3
+TC-EV029-001,Coverage matrix eight-family x roles,,,UJ-043,,,,,documented,heading_level=3
 TC-EV029-002,TAC input-shape + IWXXM example inventory,,,UJ-043,,,,,documented,heading_level=3
 TC-EV029-003,Shared AHL / BBB / T1T2 map,,,UJ-043,,,,,documented,heading_level=3
 TC-EV029-004,TC SIGMET root + quality path,,,UJ-043,,,,,documented,heading_level=3
@@ -672,8 +677,9 @@ TC-F6-041,Failed-shell minimum identity fields,,,,,test_tc_f6_042_selectable_pro
 TC-F6-042,Selectable profiles for uncovered formats,,,,,test_tc_f6_042_selectable_profiles.py,,,documented,heading_level=3
 TC-F6-043,Operational TAC profile coverage delta (docs),,,,,,,,documented,heading_level=3
 TC-F6-044,Bulletin month rejects an impossible day,,,,,,,,documented,heading_level=3
-TC-F6-045,TAF variable wind keeps knots,,,,,,,,documented,heading_level=3
-TC-F6-046,Multi-line TAF stays one forecast,,,,,,,,documented,heading_level=3
+TC-F6-045,TAF variable wind keeps knots,,,UJ-CONVERT,,packages/tac2iwxxm/tests/test_taf_variable_wind_knots.py; packages/tac2iwxxm/tests/test_tac_wind_uom_preserve_matrix.py,,,documented,heading_level=3; METAR/SPECI/TAF/SIGMET KT|MPS UOM preserve matrix
+TC-F6-046,Multi-line TAF stays one forecast,,,UJ-031,,packages/tac2iwxxm/tests/test_taf_continuation_lines.py,,,documented,heading_level=3
+TC-F6-046a,Belize MANUAL_INPUT_2_2 multiline TAF convert,,,UJ-031,,packages/tac2iwxxm/tests/test_taf_continuation_lines.py;apps/backend/tests/integration/test_belize_taf_multiline_convert.py;apps/e2e/belize-taf-multiline.e2e.spec.ts,,,documented,Belize TAFMZBZ1 harvest id 0003; frontend joinTafLines parity
 TC-F6-047,Probability stays on the temporary group,,,,,,,,documented,heading_level=3
 TC-F6-048,Recent weather keeps showers and thunderstorms,,,,,,,,documented,heading_level=3
 TC-F6-049,Default remarks stay out of the international report,,,,,,,,documented,heading_level=3
@@ -699,6 +705,9 @@ TC-EV048,(operator workbench / public operator app) — strip internal doc refs 
 TC-CARIB,Caribbean Met Services tester regression,,,UJ-088,,test_source_inventory.py,,,documented,heading_level=3
 TC-UX-CALM,Calmer Convert UX principles,,,UJ-089,,,,,documented,heading_level=3
 TC-UX-DECLUTTER,Convert results drawer,,,UJ-089,,,,,documented,heading_level=3
+TC-EV-TABCLR-001..005,Shell round-trip: TAC entries stay adjustable,,,UJ-013,,apps/e2e/ev-tab-clear-validation.e2e.spec.ts,,,active,EV-e2e-tab-clear-validation; visibility not mere DOM presence; Stage green
+TC-EV-TABCLR-010..015,Convert validation chrome not visible outside Convert,,,UJ-089,,apps/e2e/ev-tab-clear-validation.e2e.spec.ts,,,active,never assert soft-preview guidance paragraph; keep-mount visibility; Stage green
+TC-EV-TABCLR-020..023,Reload / new session / History restore validation consistency,,,UJ-013,,apps/e2e/ev-tab-clear-validation.e2e.spec.ts,,,active,F7/F31 session restore consistency; Stage green
 TC-EV-beta,Beta UX + export/auth,,,,,,,,documented,heading_level=3
 TC-EV-verify,Post-merge verify (–),,,,,*.py,,,documented,heading_level=3
 TC-EV908,IWXXM cross-version conversion,,,UJ-076,,*.py,,,documented,heading_level=3
@@ -712,7 +721,7 @@ TC-EVPVD-003,NZ_CAA_MET catalog implemented + convert goldens,,,UJ-020,,,,,docum
 TC-EVPVD-004,Station name on decode hit,,,UJ-020,,,,,documented,heading_level=3
 TC-EVPVD-005,Station name soft-fail,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVPVD-006,residual catalog follow,,,UJ-DEV-010,,,,,documented,heading_level=3
-TC-EVYEC-001,Product × engine honesty matrix present,,,UJ-DEV-010,,,,,documented,heading_level=3
+TC-EVYEC-001,Product x engine honesty matrix present,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVYEC-002,Package READMEs document overlays,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVYEC-003,Overlay preflight fail-closed,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVYEC-004,No HTTP policy/pack YAML injection,,,UJ-DEV-011,,,,,documented,heading_level=3
@@ -726,9 +735,9 @@ TC-EVYFC-006,auth in API TAF matrix row lock,,,UJ-DEV-011,,,,,documented,heading
 TC-EVYFC-007,auth in API SIGMET matrix row lock,,,UJ-DEV-011,,,,,documented,heading_level=3
 TC-EVYFC-008,auth in API AIRMET/VAA/TCA matrix row lock,,,UJ-DEV-011,,,,,documented,heading_level=3
 TC-EVDOC-001,Presence gate (PY/TS/Rust),,,UJ-DEV-012,,,,,documented,heading_level=3
-TC-EVDOC-002,Required Examples / `@example` / `# Examples`,,,UJ-DEV-012,,,,,documented,heading_level=3
+TC-EVDOC-002,Meaningful Examples when present (ban >>> 1+1 smoke) / `@example` / `# Examples`,,,UJ-DEV-012,,,,,documented,heading_level=3
 TC-EVDOC-003,NumPy / TSDoc / rustdoc shape,,,UJ-DEV-012,,,,,documented,heading_level=3
-TC-EVDOC-004,Python doctest Examples,,,UJ-DEV-012,,,,,documented,heading_level=3
+TC-EVDOC-004,Python doctest Examples (real only; no placeholder smoke),,,UJ-DEV-012,,,,,documented,heading_level=3
 TC-EVDOC-005,TypeScript executable `@example`,,,UJ-DEV-012,,,,,documented,heading_level=3
 TC-EVDOC-006,Rust rustdoc + doctest,,,UJ-DEV-006,,,,,documented,heading_level=3
 TC-EVDOC-007,Monorepo warn/info-clean quality pass,,,UJ-DEV-012,,apps/backend/tests/unit/test_tc_1271_reference_lookup_http.py,,,documented,heading_level=3
@@ -752,6 +761,9 @@ TC-F37-010,Shared airport and missing station,,,,,,,,documented,heading_level=3
 TC-F37-011,"Country, region, time, and hazard phenomenon",,,,,,,,documented,heading_level=3
 TC-F37-012,"Twenty-four-hour pull, store, and share",,,,,uv run pytest tests/bugs/qa_gap/test_qa_gap_2026_10_18_e2e_coverage_report.py,,,documented,heading_level=3
 TC-F37-013,Cross-product map results inventory,,,,,uv run pytest tests/bugs/qa_gap/test_qa_gap_2026_10_18_e2e_coverage_report.py,,,documented,heading_level=3
+TC-F37-014,Live-map eval GET returns latest snapshot,,,UJ-087a,,apps/backend/tests/unit (planned),,,documented,heading_level=3
+TC-F37-015,Live-map eval Results table renders counts,,,UJ-087a,,apps/frontend (planned),,,documented,heading_level=3
+TC-F37-016,Active reports filter still covers now only,,,UJ-087,,apps/frontend/src/utils/liveMapValidity.test.ts,,,documented,heading_level=3
 TC-EV101-001,Playwright coverage report,,,,,uv run pytest tests/bugs/qa_gap/test_qa_gap_2026_10_18_e2e_coverage_report.py,,,documented,heading_level=3
 TC-EV101-002,Package coverage comments,,,,,scripts/ci/format_coverage_pr_comment.py,,,documented,heading_level=3
 TC-EV101-003,Named Playwright targets,,,UJ-090,,uv run python scripts/ci/check_openapi_contract.py,,,documented,heading_level=3
@@ -890,3 +902,37 @@ TC-QV-009,Pytest strict config and strict xfail,unit,F34,,Pytest runs with --str
 TC-QV-010,OSV-Scanner lockfile vulnerability scan,coverage,F34,,No unwaived known vulnerabilities in lockfiles,scripts/security/install-tools.sh,,quality-tooling,documented,TR-Q08; Wave 2; command and CI job planned
 TC-QV-011,Gitleaks secret scan,coverage,F34,,No secrets found using config/tooling/gitleaks.toml,config/tooling/gitleaks.toml,,quality-tooling,documented,TR-Q08; Wave 2; command and CI job planned
 TC-QV-012,Actionlint workflow lint,coverage,F34,,No errors in .github/workflows,scripts/security/install-tools.sh,,quality-tooling,documented,TR-Q08; Wave 2; command and CI job planned
+TC-F37-TAC-001,Live map TAC weather layers + station cluster picker,,,UJ-MAP,,apps/frontend/src/utils/liveMapTacLayers.test.ts,,,documented,heading_level=3
+TC-WIS2-ADMIN-001,Public WIS2 preflight/send wired (no 501),,,UJ-DISS,,apps/backend/tests/unit/test_dissemination_api.py,,,documented,heading_level=3
+TC-WIS2-ADMIN-002,Exchange-admin allowlist read-only + role gate,,,UJ-DISS,,apps/backend/tests/unit/test_exchange_admin.py,,,documented,heading_level=3
+TC-WIS2-ADMIN-003,Invitation groups + national remarks toggle,,,UJ-DISS,,apps/backend/tests/unit/test_exchange_admin.py,,,documented,heading_level=3
+TC-SH-001,Station health list API returns grades,,,UJ-096,,test_station_health_api.py,,,documented,window=6h
+TC-SH-002,Station health detail and unknown ICAO,,,UJ-096,,test_station_health_api.py,,,documented,
+TC-SH-003,Solidus and missing-digit counters,,,UJ-096,,test_station_health_metrics.py,,,documented,
+TC-SH-004,Grade letter thresholds and availability,,,UJ-096,,test_station_health_metrics.py,,,documented,
+TC-SH-005,Station health shell tab and empty state,,,UJ-096,,StationHealthPage.test.tsx,,,documented,heading_level=3
+TC-SH-006,Station health API success/failure/validation matrix,,,UJ-096,,test_station_health_api.py,,,documented,parametrized
+TC-SH-007,Station health Postgres store routing,,,UJ-096,,test_station_health_postgres.py,,,documented,
+TC-SH-008,Convert path station health recorder wire,,,UJ-096,,test_station_health_convert_wire.py,,,documented,
+TC-SH-009,Station health 90d window and WMO region grades,,,UJ-096,,test_station_health_live_window_region_matrix.py,,,documented,window=90d
+TC-SH-010,Station health WMO region map and unknown fail-closed,,,UJ-096,,test_station_health_wmo_region.py,,,documented,
+TC-SH-011,Station health windowxproductxregion permutations,,,UJ-096,,test_station_health_live_window_region_matrix.py,,,documented,parametrized
+TC-SH-012,Station health maintenance formats issues retention centennial matrix,,,UJ-096,,test_station_health_signals_matrix.py,,,documented,parametrized
+TC-SH-013,Station health eval-benchmark API from FR-045,,,UJ-096,,test_station_health_eval_benchmark.py,,,documented,FR-047
+TC-SH-014,Station health eval-benchmark panel UI,,,UJ-096,,StationHealthEvalPanel.test.tsx,,,documented,FR-047
+TC-SH-015,Station health loading omit empty window and cadence eligibility,,,UJ-096,,test_station_health_loading_matrix.py,,,documented,EV-station-health-loading
+
+TC-FR064-001,Staging smoke probes station-health eval-benchmark,,,UJ-036,,scripts/deploy/staging_smoke.sh,bash scripts/deploy/staging_smoke.sh,,documented,FR-064 NFR-028
+TC-FR064-002,Staging smoke rejects invalid eval-benchmark ICAO,,,UJ-036,,scripts/deploy/staging_smoke.sh,bash scripts/deploy/staging_smoke.sh,,documented,FR-064 validation
+TC-NFR028-001,Staging smoke job runs make test-live-api after Deploy,,,UJ-036,,.github/workflows/ci-cd.yml,make test-live-api,,documented,NFR-028 staging-to-prod
+TC-NFR028-002,Offline contract for FR-064/NFR-028 CI wiring,,,UJ-036,,tests/unit/test_fr064_nfr028_staging_to_prod_ci.py,uv run pytest tests/unit/test_fr064_nfr028_staging_to_prod_ci.py,,documented,benchmark_ci
+TC-EV-PWX-REWX-RMK-001,Present/recent weather and remarks combinatorial matrix,,,UJ-026,,packages/tac2iwxxm/tests/test_present_recent_remarks_matrix.py,uv run pytest packages/tac2iwxxm/tests/test_present_recent_remarks_matrix.py packages/tac-decoding/tests/test_caribbean_present_recent_decode.py packages/tac-validate/tests/test_caribbean_weather_lint.py,,documented,F6/F9/F15 Caribbean CMO #1
+TC-EV-SOFT-PREV-INCOMPLETE-001,Soft preview notes incomplete time/vis/cloud tokens,,,UJ-016,,packages/tac2iwxxm/tests/test_soft_preview_incomplete_tokens.py;apps/backend/tests/unit/test_soft_preview_incomplete_tokens.py;packages/tac-validate/tests/test_soft_preview_cloud_solidus_lint.py,uv run pytest packages/tac2iwxxm/tests/test_soft_preview_incomplete_tokens.py apps/backend/tests/unit/test_soft_preview_incomplete_tokens.py packages/tac-validate/tests/test_soft_preview_cloud_solidus_lint.py tests/regression/caribbean_tester/test_interop_policies.py,,documented,F7/F10/F15 Caribbean soft-preview honesty
+TC-UX-INSTR-001,Convert Help required instruction sections catalog,,,UJ-054,,apps/frontend/src/utils/operatorInstructionsContent.test.ts,pnpm --dir apps/frontend exec vitest run src/utils/operatorInstructionsContent.test.ts,,documented,content UX success+validation
+TC-UX-INSTR-002,Convert Help dialog open/close and section visibility,,,UJ-088,,apps/frontend/src/app/components/ConvertHelpChecklist.test.tsx,pnpm --dir apps/frontend exec vitest run src/app/components/ConvertHelpChecklist.test.tsx,,documented,content UX mutation+failure
+TC-UX-INSTR-003,Operator Help e2e asserts instruction sections,,,UJ-054,,apps/e2e/uj054-operator-help.e2e.spec.ts,pnpm --dir apps/e2e exec playwright test uj054-operator-help.e2e.spec.ts,,documented,content UX e2e
+TC-UX-INSTR-004,Public help one-pager covers required topics,,,UJ-054,,tests/unit/test_operator_docs_ev047.py,uv run pytest tests/unit/test_operator_docs_ev047.py,,documented,API/docs unit for served instructions
+TC-BELIZE-TAF-ISSUE-TIME-001,Belize incomplete TAF issue time 15055Z detect-only matrix,,,UJ-016,,packages/tac-validate/tests/test_taf_incomplete_issue_time.py;packages/tac2iwxxm/tests/test_belize_taf_incomplete_issue_time.py;apps/backend/tests/integration/test_belize_taf_incomplete_issue_time_api.py;tests/regression/caribbean_tester/test_belize_taf_incomplete_issue_time.py,uv run pytest packages/tac-validate/tests/test_taf_incomplete_issue_time.py packages/tac2iwxxm/tests/test_belize_taf_incomplete_issue_time.py apps/backend/tests/integration/test_belize_taf_incomplete_issue_time_api.py tests/regression/caribbean_tester/test_belize_taf_incomplete_issue_time.py,,documented,F6/F10/F15/F20 Belize MANUAL_INPUT_5 detect-only
+TC-EV-CMO-CAT-001,CMO testlog issue map + catalog stubs (18 failure modes),,,UJ-024,,config/rules/cmo-testlog-issue-map.md;config/rules/ISSUE_CATALOG.json,make catalog-check,,documented,EV-cmo-testlog-regressions catalog
+TC-EV-CMO-CAT-002,CMO ruleCatalogExamples pass/fail for CMO issue ids,,,UJ-024,,apps/frontend/src/data/ruleCatalogExamples.json;apps/frontend/src/utils/ruleCatalogExamples.test.ts,pnpm --dir apps/frontend exec vitest run src/utils/ruleCatalogExamples.test.ts,,documented,operator examples
+TC-EV-CMO-CAT-003,CMO provenance map rows for new CMO issue ids,,,UJ-024,,config/rules/PROVENANCE_MAP.json,make catalog-check,,documented,provenance EV-cmo

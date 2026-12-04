@@ -57,10 +57,6 @@ export function LiveConvertStatusStrip({
 
   return (
     <div data-testid="convert-status-strip" className="mb-3">
-      <p className="mb-2 text-sm text-gray-700 dark:text-gray-200">
-        Enter the report in the text area below. Each note says whether that check has
-        run.
-      </p>
       <ol aria-label="Convert progress" className="flex flex-wrap gap-2 text-xs">
         {items.map((item) => (
           <li

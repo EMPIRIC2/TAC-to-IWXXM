@@ -1,7 +1,7 @@
 /**
- * In-app Convert Help checklist (UJ-088 / TC-UX-CALM-008).
+ * In-app Convert Help instructions (UJ-088 / UJ-054 deepen).
  *
- * [Corpus: product §F7] [Corpus: journeys §UJ-088]
+ * [Corpus: product §F7] [Corpus: journeys §UJ-088] [Corpus: ui-style]
  */
 
 import {
@@ -13,14 +13,16 @@ import {
   DialogTitle,
 } from './ui/dialog';
 import { Button } from './ui/button';
-import { OPERATOR_ONE_PAGER_URL } from '/utils/operatorHelp';
-
-const STEPS = [
-  'Paste a TAC report (or drop a file).',
-  'Optional: try an example chip for METAR, TAF, SIGMET, or volcanic ash.',
-  'Select Convert when the preview looks right.',
-  'Download latest when the bulletin is valid.',
-] as const;
+import { ConvertTutorialPlayer } from './ConvertTutorialPlayer';
+import { OPERATOR_ONE_PAGER_URL } from '@/utils/operatorHelp';
+import {
+  OPERATOR_HELP_DIALOG_INTRO,
+  OPERATOR_HELP_DIALOG_TITLE,
+  OPERATOR_HELP_GOT_IT_LABEL,
+  OPERATOR_HELP_ONE_PAGER_LINK_LABEL,
+  OPERATOR_INSTRUCTION_SECTIONS,
+} from '@/utils/operatorInstructionsContent';
+import { CONVERT_TUTORIAL_FALLBACK } from '@/utils/convertTutorial';
 
 /**
  * Props for the Convert Help checklist dialog.
@@ -33,7 +35,7 @@ export interface ConvertHelpChecklistProps {
 }
 
 /**
- * Short operator checklist dialog; depth link to the one-pager.
+ * Operator instructions dialog; depth link to the one-pager.
  *
  * @param props.open - Whether the dialog is visible
  * @param props.onOpenChange - Open-state setter
@@ -47,22 +49,40 @@ export function ConvertHelpChecklist({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-md"
+        className="max-h-[85vh] max-w-lg overflow-y-auto"
         data-testid="convert-help-checklist"
         aria-describedby="convert-help-checklist-desc"
       >
         <DialogHeader>
-          <DialogTitle>Convert checklist</DialogTitle>
+          <DialogTitle>{OPERATOR_HELP_DIALOG_TITLE}</DialogTitle>
           <DialogDescription id="convert-help-checklist-desc">
-            A short path from TAC to downloadable IWXXM. Open Help anytime to replay
-            this list.
+            {OPERATOR_HELP_DIALOG_INTRO}
           </DialogDescription>
         </DialogHeader>
-        <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-800 dark:text-gray-200">
-          {STEPS.map((step) => (
-            <li key={step}>{step}</li>
+        <div className="space-y-4 text-sm text-gray-800 dark:text-gray-200">
+          <div data-testid="convert-help-section-tutorial">
+            <ConvertTutorialPlayer tutorial={CONVERT_TUTORIAL_FALLBACK} />
+          </div>
+          {OPERATOR_INSTRUCTION_SECTIONS.map((section) => (
+            <section
+              key={section.id}
+              data-testid={`convert-help-section-${section.id}`}
+              aria-labelledby={`convert-help-heading-${section.id}`}
+            >
+              <h3
+                id={`convert-help-heading-${section.id}`}
+                className="mb-1 text-sm font-semibold text-gray-900 dark:text-gray-100"
+              >
+                {section.title}
+              </h3>
+              <ul className="list-disc space-y-1.5 pl-5">
+                {section.body.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ol>
+        </div>
         <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-between">
           <a
             href={OPERATOR_ONE_PAGER_URL}
@@ -71,10 +91,10 @@ export function ConvertHelpChecklist({
             className="text-sm text-blue-700 underline underline-offset-2 dark:text-blue-300"
             data-testid="operator-help-link"
           >
-            Open full one-pager
+            {OPERATOR_HELP_ONE_PAGER_LINK_LABEL}
           </a>
           <Button type="button" onClick={() => onOpenChange(false)}>
-            Got it
+            {OPERATOR_HELP_GOT_IT_LABEL}
           </Button>
         </DialogFooter>
       </DialogContent>

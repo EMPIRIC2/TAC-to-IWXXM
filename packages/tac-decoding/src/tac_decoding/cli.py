@@ -24,11 +24,6 @@ def main(argv: list[str] | None = None) -> int:
     -------
     int
         Process exit code (0 on success).
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (main)
-    2
     """
     parser = argparse.ArgumentParser(prog="tac-decoding", description="Decode TAC to natural language")
     parser.add_argument(
@@ -74,6 +69,17 @@ def main(argv: list[str] | None = None) -> int:
                 for s in result.segments
             ],
             "residuals": [{"text": r.text, "start": r.start, "end": r.end} for r in result.residuals],
+            "remarks": [
+                {
+                    "code": group.code,
+                    "family": group.family,
+                    "explanation": group.explanation,
+                    "valid": group.valid,
+                    "start": group.start,
+                    "end": group.end,
+                }
+                for group in result.remarks
+            ],
         }
         print(json.dumps(payload, indent=2))
     else:

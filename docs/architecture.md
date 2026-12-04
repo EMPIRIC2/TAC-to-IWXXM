@@ -3,7 +3,7 @@
 > **Project**: TAC to IWXXM 
 > **Repository**: https://github.com/EMPIRIC2/TAC-to-IWXXM 
 > **Version**: monorepo + `tac2iwxxm` + operator UI (Quality metrics on stage) 
-> **Last updated**: 2026-11-10
+> **Last updated**: 2026-11-13
 
 ## Overview
 
@@ -23,7 +23,8 @@ AIRMET, METAR, SIGMET, SPECI, TAF, VAA, TCA, and related forms.
 | Convert TAC → IWXXM | `packages/tac2iwxxm` |
 | Lint TAC | `packages/tac-validate` |
 | Validate IWXXM (XSD + Schematron) | `packages/iwxxm-validate` |
-| Schema snapshots (read-only) | `vendor/schemas/` (WMO and optional NOAA IWXXM-US) |
+| Official IWXXM XSD + Schematron | Fetched at build/runtime into schema cache (`IWXXM_SCHEMA_CACHE` or `.cache/iwxxm-schemas/`); pin catalog `config/schemas/iwxxm-official-pins.json` |
+| Schema materialization (optional) | `vendor/schemas/` may hold a cache copy; not the source of truth (FR-077 / NFR-016) |
 
 **Repository shape**
 
@@ -31,7 +32,8 @@ The codebase is one Git monorepo:
 
 - `apps/`: deployable services (API, frontend, worker, e2e)
 - `packages/`: libraries
-- `vendor/`: read-only upstream schema snapshots
+- `vendor/`: optional schema cache / materialization (layout required; content may be empty)
+- `config/schemas/`: official IWXXM pin acquisition catalog
 
 **Runtime facts (platform independence / hybrid operator sessions)**
 
@@ -66,7 +68,7 @@ apps/backend (FastAPI — DOKS)
  ├── public /api/v1/* (convert/validate/lint/decode/preview/dissemination) + abuse controls
  ├── /api/v1/work-sessions* → DigitalOcean Postgres (owner = Supabase user id)
  ├── packages/tac-validate | tac2iwxxm | iwxxm-validate | dissemination
- └── vendor/schemas/* (read-only)
+ └── schema cache (official pins) → optional vendor/schemas materialization
 
 apps/worker (DOKS — ingest worker)
  └── DATABASE_URL → DigitalOcean Postgres (store/quarantine; no Supabase DB)
@@ -126,10 +128,11 @@ dependencies. Later sections (**Component Details**) expand each row.
 | reference-lookup | Station and navaid coordinates for convert (general TAC conversion) | `packages/reference-lookup/` | OurAirports public-domain files; checked-in table remains the fallback |
 | tac-decoding | TAC → natural-language decode + glossary + Decoding catalog (live decode) | `packages/tac-decoding/` | , (no FastAPI/Supabase); MIT; PyPI `tac-decoding` |
 | tac-validate | TAC lint / shared rule pack | `packages/tac-validate/` | , (no FastAPI/Supabase) |
-| iwxxm-validate | XSD + Schematron (IWXXM validation engine) | `packages/iwxxm-validate/` | vendor schemas (read-only) |
-| Dissemination | Sink adapters, writer-contract DDL, SSRF helpers (dissemination drawer through AMHS SWIM AFS adapters) | `packages/dissemination/` | SQLAlchemy async + dialect drivers; aiosmtplib |
+| iwxxm-validate | XSD + Schematron (IWXXM validation engine) | `packages/iwxxm-validate/` | official pin cache; optional vendor materialization |
+| Dissemination | Sink adapters, writer-contract DDL, SSRF helpers (dissemination drawer through AMHS SWIM AFS adapters); PyPI `iwxxm-dissemination` (import `dissemination`) | `packages/dissemination/` | SQLAlchemy async + dialect drivers; aiosmtplib; depends on `tac2iwxxm` |
 | Shared | Cross-cutting utils/types | `packages/shared/` | — |
-| Vendor schemas | Authoritative IWXXM SoT | `vendor/schemas/*` | wmo-im + iwxxm-us snapshots |
+| Official schema pins | Acquisition SoT for IWXXM XSD+Schematron | `config/schemas/iwxxm-official-pins.json` + fetch script | wmo-im release tags; hash-verified cache |
+| Vendor schemas | Optional materialization cache (not SoT) | `vendor/schemas/*` | may be empty; NFR-019 keeps the folder |
 | Work history (work history/hybrid operator sessions) | Guest IndexedDB + logged-in DO Postgres sessions | FE IndexedDB + `tac_work_sessions` on DO | operator workbench / hybrid operator sessions; Auth JWT |
 | Worker (ingest worker) | Near-RT ingest poller → store/quarantine | `apps/worker/` | `DATABASE_URL` → DO Postgres (platform independence) |
 | Workflows | YAML executor `execute(message, workflow)` | `packages/workflows/` | tac2iwxxm, tac-validate, iwxxm-validate, pyyaml |
@@ -218,7 +221,8 @@ Context: epic-922-synthesis (archived. see session-store `~/.cursor/workflow/EMP
 - **delta (VAA quality bar/TCA quality bar)**: Deepen **VAA (general TAC conversion)** + **TCA (general TAC conversion)** WMO golden bar:
  `canonicalize_xml` under defaults. see product-requirements VAA quality bar/TCA quality bar (**Done**).
 - **delta **: Cross-product encode correctness deepen: NSC vs layered
- cloud; Guidance nils (`common/nil` vs `iwxxm/nil`); `translationFailedTAC` quarantine;
+ cloud; Guidance nils (`common/nil` vs `iwxxm/nil`); `translationFailedTAC` quarantine
+ (product-shaped structural convert fails also emit the shell — #1563 / D-031);
  dual-register colour href policy (offline vendor RDF/CSV). iwxxm-translation Amd79-80-2023
  TAC → 2025-2 as **informative** (no 2023-1 XML byte-match). default omit `translationCentre*`
  (optional config/request gate for Translation Centre). FIR/“S OF” polygon helpers (
@@ -323,37 +327,42 @@ module and symbol names. See . Pilot: Canonical XML helpers
 for Quality Metrics compare use a clear primary path (not jargon-only `c14n`),
 with aliases during one CalVer window. DX tests: ``…``.
 
-- **Purpose**: IWXXM validation engine: XSD + Schematron validation of IWXXM XML against vendored schemas.
+- **Purpose**: IWXXM validation engine: XSD + Schematron against official release pins.
 - **Inputs**: IWXXM XML; `iwxxm_version`; optional `profile` (US catalogs when `iwxxm_us`).
 - **Outputs**: Validation report (pass/fail + messages).
 - **delta (IWXXM validate package)**: **Rust core** (well-formed + XSD + native Schematron/SVRL)
  via PyO3. Python SDK. pinned schemas **bundled** in the wheel. PyPI `iwxxm-validate` `0.1.0`.
  Parity suite vs historical lxml isoschematron. Optional **XSD-derived** typed models
  (codegen. validation performance). UML modelling is provenance only. TAC has no official model.
-- **delta **: SCH/XSD **negative** fixtures for NSC+layers. dual-register
- colour / dual nil RDF policy tests under offline vendor SoT (v2025-2 pin).
-- **SoC**: **No** FastAPI or Supabase imports. **read-only** consumption of `vendor/schemas/*`
- (and bundled copies in published wheels).
-- **Source**: product-requirements IWXXM validation/IWXXM validate package. context/realtime-tac-ingest.md (archived. see session-store `~/.cursor/workflow/EMPIRIC2/TAC-to-IWXXM/sessions/` or orphan branch `docs-archive`. not a design document set design gate).
- context/package-publish-validation.md (archived. see session-store `~/.cursor/workflow/EMPIRIC2/TAC-to-IWXXM/sessions/` or orphan branch `docs-archive`. not a design document set design gate).
- evolve-decisions 
-- : Assert inventory + IWXXM output policy
- runtime (enable/disable by assert id. Schematron bundle refs). XSD/well-formed always error.
- Vendor `.sch` remains SoT.
+- **delta (official Schematron + matching XSD)**: Shared quality-bar regression uses official
+ Schematron and matching XSD for pins `3.0`, `2021-2`, `2023-1`, `2025-2` (FR-032 / NFR-017).
+ Acquisition is fetch-at-build/runtime with hash verify (FR-077 / NFR-016); vendored trees are
+ not the source of truth.
+- **SoC**: **No** FastAPI or Supabase imports. Resolves schemas from cache / packaged wheel /
+ optional `vendor/schemas` materialization (read-only).
+- **Source**: product-requirements IWXXM validation/IWXXM validate package; FR-032; FR-077.
+- Assert inventory + IWXXM output policy runtime (enable/disable by assert id). XSD/well-formed
+ always error. Official release `.sch` + matching XSD are the quality-bar SoT.
 
 ### packages/gifts
 
 - **Status**: Deleted in the first PR that wires tac2iwxxm to `/api/v1/convert` .
 - **Historical**: Fork of mgoberfield/GIFTs. REQ-014 / / GIFTs package deprecated.
 
+### config/schemas (official pins)
+
+- **Purpose**: Acquisition source of truth for official IWXXM release pins (tag, commit, subset hash).
+- **Inputs**: Maintainer updates to `iwxxm-official-pins.json` when WMO publishes a new line.
+- **Outputs**: Inputs to `scripts/schemas/fetch_official_iwxxm_pins.py` → schema cache.
+- **Source**: FR-077, NFR-016, D-019.
+
 ### vendor/schemas
 
-- **Purpose**: Read-only copies of upstream schema repositories at pinned tags.
-- **Inputs**: `vendor/manifest.json` pins. sync script/Action fetches release artifacts
- (wmo-im iwxxm-* and IWXXM-US. URL/tag TBD in 04).
-- **Outputs**: XSD, Schematron, codelist files consumed by `iwxxm-validate` and tac2iwxxm.
-- **Constraints**: **No direct edits** in monorepo except manifest version bumps via sync PRs.
-- **Source**: REQ-002, REQ-012. /014.
+- **Purpose**: Optional materialization cache of upstream schema trees (layout required by NFR-019).
+- **Inputs**: Official pin fetch and/or maintainer sync; not a long-lived SoT.
+- **Outputs**: XSD, Schematron, and related files when present for offline/dev convenience.
+- **Constraints**: **No hand edits**. Prefer fetch + hash verify. Missing required pin fails closed.
+- **Source**: FR-077, NFR-016, NFR-019, D-019.
 
 ### packages/shared
 
@@ -426,12 +435,12 @@ with aliases during one CalVer window. DX tests: ``…``.
 
 ### live TAC map
 
-- **Purpose**: Guest-visible Leaflet map of current aviation weather on Decode visuals. The API timer pulls Aviation Weather Center feeds, stores every fetched location, translates at most 40 reports per tick, and serves the cache. 
-- **Home**: `apps/frontend` shell **Decode visuals** full page (primary) and Convert Results → Map tab (embedded twin). Backend: live-map router plus the existing database. The ingest worker stays at 0 replicas.
+- **Purpose**: Guest-visible Leaflet map of current aviation weather on the Live map page. The API timer pulls Aviation Weather Center feeds, stores every fetched location, translates at most 40 reports per tick, and serves the cache. 
+- **Home**: `apps/frontend` shell **Live map** full page (only map surface). Convert Results has IWXXM / TAC Validation / Decoder / Downloads — no Map tab. Live evaluation counts (FR-045 snapshot) surface on **Station health**, not on the Live map page. Brand banner (below primary tabs) includes **Preferences** for user prefs and Customize-each-step library pickers — Preferences is a page entered from that control, not a primary nav tab. Backend: live-map router plus the existing database. The ingest worker stays at 0 replicas.
 - **Read path**: `GET /api/v1/live-map` is public. It returns places already in the cache for the requested box and families. It does not call a feed.
 - **Write path**: About every 5 minutes the API process stores every fetched location and text. It translates and lints at most 40 reports. A stored place is drawn before IWXXM exists. Three reports per place, newest first.
 - **Map**: Leaflet with the current tiles. World zoom draws one marker per continent that has reports. The next zoom draws sub-region markers. A closer zoom draws each station and shape on its own product layer. Colors are fixed: METAR `#1d4ed8`, SPECI `#0369a1`, TAF `#0f766e`, AIRMET `#c2410c`, G-AIRMET `#a16207`, SIGMET `#b91c1c`, volcanic ash `#6d28d9`, tropical cyclone `#be185d`, volcano notice `#4338ca`. Fills and outlines differ. The newest report is solid. The two earlier reports are faded. Hover highlights the shape. Co-located airport reports are offset and each has a type chip. 
-- **Hover**: The card shows the product, issue time, and station, or Area when there is no airport. Scrollable TAC sits to the right on a wide screen and below the metadata on a narrow screen. The card opens on the newest stored report. A control selects an earlier copy. Send loads that copy into Convert (from Decode visuals or the Results Map tab). Stored IWXXM stays off the map list.
+- **Hover**: The card shows the product, issue time, and station, or Area when there is no airport. Scrollable TAC sits to the right on a wide screen and below the metadata on a narrow screen. The card opens on the newest stored report. A control selects an earlier copy. Send loads that copy into Convert from Live map. Stored IWXXM stays off the map list.
 - **Filters**: Group headings stay. Each product is its own checkbox and layer, including `gairmet` under Hazards. Space weather is a list, never a pin. The list uses `#0e7490` when it has rows. This cycle does not add a space-weather feed. Country, region, issue time, and hazard phenomenon filter the loaded view in the browser. They are not `GET /api/v1/live-map` parameters. Country defaults to all countries and uses the existing airport country for ICAO stations. Area reports stay. Region defaults to all regions and uses the existing continent and sub-region names. Time defaults to all reports, with presets for the last hour, last 6 hours, and last 24 hours, judged from the newest report. Phenomenon checkboxes start off. IFR, Turbulence, Icing, and Thunderstorms apply only to AIRMET, G-AIRMET, and SIGMET. A hazard stays when its newest TAC matches any checked phenomenon. 
 - **Must not change**: Convert and validate response bodies, guest access, station search, continent and sub-region zoom, the tile source, and the live-map query parameters.
 
@@ -513,6 +522,45 @@ with aliases during one CalVer window. DX tests: ``…``.
 - **Source**: . **platform independence**. [AGENTS.md](../AGENTS.md) ingest worker.
 - : Cut over to `packages/workflows.execute` + `workflows/f8-metar-ingest-default.yaml`
  . See Context: workflows-runtime-1132 (archived. see session-store `~/.cursor/workflow/EMPIRIC2/TAC-to-IWXXM/sessions/` or orphan branch `docs-archive`. not a design document set design gate).
+
+
+### Station health dashboard
+
+- **Purpose**: Track station TAC issuance over time. Grade availability and quality for
+ operators on a public shell tab. Deepens airport data services, near-realtime ingest,
+ TAC quality bars, and the multi-product operator shell.
+- **Design choice**: Dedicated product-Postgres tables, not a derive-only view of
+ `tac_work_sessions`. Work sessions are operator drafts. They are not a station
+ issuance clock and they omit guest and ingest traffic. Ingest store rows alone also
+ lack station ICAO and quality signals. The pipeline and convert path write observation
+ rows; the API reads grades from product Postgres (`DATABASE_URL`), computing window
+ grades from `station_tac_records` (in-memory store remains for unit tests only).
+- **Tables**: `station_registry`, `station_tac_records`, `station_metric_definitions`,
+ `station_health_grades` (Alembic on `DATABASE_URL`).
+- **Windows**: last 6 hours, last 1 day, last 1 month (30 days), last 3 months
+ (90 days). Grades are computed from live `station_tac_records` (or the in-memory
+ store in unit tests), not from static example fixtures.
+- **Products**: METAR, SPECI, TAF, and other station-scoped products when the ICAO
+ can be parsed.
+- **WMO regions**: each station is assigned a WMO Regional Association (I–VI) from
+ its ISO country (airport catalog / `station_registry.country`). Unmapped countries
+ fail closed as **Unknown region**. List queries accept an optional `region` filter
+ and raise the row cap when a region is selected so operators can load all stations
+ in that association.
+- **Retention**: rolling 90-day purge; aggregates ignore older observation rows.
+- **Quality signals**: solidus (`/`) counts, missing-digit patterns, lint severity
+ counts when stored. Overall letter grade blends availability and quality.
+- **Maintenance tags**: `$` and sensor-outage tokens (for example FZRANO, TSNO)
+ counted per station window.
+- **File formats**: counts of stored payload formats (`tac`, `bulletin`, `iwxxm_xml`).
+- **Issue ids**: lint and validation catalog codes counted per station window.
+- **Centennial proxies**: continuity, metadata completeness, and observation-quality
+ proxies from live aggregates; other recognition criteria return insufficient data.
+- **Metrics registry**: `station_metric_definitions` lists dashboard cards so new
+ metrics can ship without a new API shape.
+- **Auth**: public GET for aggregates and grades. Writes come only from ingest or
+ convert services (no public write route).
+- **UI**: shell tab **Station health** (plain language; no planning ids).
 
 ### packages/workflows
 

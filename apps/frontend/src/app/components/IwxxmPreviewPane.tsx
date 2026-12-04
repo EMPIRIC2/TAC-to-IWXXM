@@ -5,13 +5,13 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
-import { prettyPrintXml } from '/utils/prettyXml';
-import { xmlLinesForSelection, type GroupTrace } from '/utils/liveConvertTrace';
+import { prettyPrintXml } from '@/utils/prettyXml';
+import { xmlLinesForSelection, type GroupTrace } from '@/utils/liveConvertTrace';
 import {
   DO_NOT_PUBLISH_LABEL,
   RESULT_STATUS_ATTENTION,
   RESULT_STATUS_VALID,
-} from '/utils/resultCard';
+} from '@/utils/resultCard';
 import { Button } from './ui/button';
 
 /** Operator-facing expand control label (drawer fill → grow taller). */
@@ -114,6 +114,7 @@ export function IwxxmPreviewPane({
     <section
       data-testid="iwxxm-preview-pane"
       data-expanded={expanded ? 'true' : 'false'}
+      data-glossary-exclude="true"
       aria-label="IWXXM preview"
       className={`flex min-h-0 flex-col overflow-hidden rounded-md border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 ${heightClass} ${className}`}
     >
@@ -121,12 +122,21 @@ export function IwxxmPreviewPane({
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Live IWXXM
         </h3>
-        {status === 'passed' && !incomplete && mode !== 'soft-preview' ? (
+        {/* Soft/live preview never claim full IWXXM Valid (F10 parity vs F2 Validate). */}
+        {status === 'passed' && !incomplete && mode === 'hard' ? (
           <span
             data-testid="iwxxm-preview-badge"
             className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
           >
             {RESULT_STATUS_VALID}
+          </span>
+        ) : null}
+        {mode === 'live' && status === 'passed' && !incomplete ? (
+          <span
+            data-testid="iwxxm-preview-badge"
+            className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-950 dark:bg-sky-950 dark:text-sky-100"
+          >
+            Live preview — not full validate
           </span>
         ) : null}
         {showSoftBadge ? (

@@ -2,594 +2,36 @@
   "kind": "openapi-status-and-required-field-interactions",
   "interactions": [
     {
+      "method": "POST",
+      "path": "/api/v1/api-keys",
+      "status": 201,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-keys",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
       "method": "DELETE",
-      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "path": "/api/v1/api-keys/{key_id}",
       "status": 204,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
     },
     {
       "method": "DELETE",
-      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "path": "/api/v1/api-keys/{key_id}",
       "status": 422,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/library-assets/{asset_id}",
-      "status": 204,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/library-assets/{asset_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/overlays/{overlay_id}",
-      "status": 204,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/overlays/{overlay_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/presets/{preset_id}",
-      "status": 204,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/presets/{preset_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/rule-packs/{pack_id}",
-      "status": 204,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/rule-packs/{pack_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/templates/{template_id}",
-      "status": 204,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/profiles/templates/{template_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/audit",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items",
-        "limit",
-        "page",
-        "total"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_ops_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/audit",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_ops_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/audit/{audit_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "gateway",
-        "id",
-        "status",
-        "user_id"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_ops_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/audit/{audit_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_ops_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/gateways/health",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_ops_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/mappings/{mapping_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "config",
-        "created_at",
-        "id",
-        "mode",
-        "name",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/mappings/{mapping_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/plans/{plan_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "destination_refs",
-        "id",
-        "slug",
-        "transforms",
-        "updated_at",
-        "user_id",
-        "validity_policy"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/dissemination/plans/{plan_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/eval/jobs",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "jobs",
-        "page",
-        "per_page",
-        "total"
-      ],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/eval/jobs",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/eval/jobs/{job_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "job_id",
-        "progress",
-        "status",
-        "total"
-      ],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/eval/jobs/{job_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/eval/jobs/{job_id}/results",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "job_id",
-        "page",
-        "per_page",
-        "results",
-        "total_pages",
-        "total_results"
-      ],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/eval/jobs/{job_id}/results",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/lint-issue-catalog",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_td3b_router_extraction_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/lint-issue-catalog",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_td3b_router_extraction_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/live-map",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/live-map",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/catalog",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "profiles"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/conversion-templates",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev080_conversion_templates_api.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/conversion-templates/{template_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "access",
-        "id",
-        "iwxxmBlock",
-        "name",
-        "slug"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/conversion-templates/{template_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/library-assets",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/library-assets",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/library-assets/{asset_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "access",
-        "attachedNationalLine",
-        "engineProfileId",
-        "id",
-        "kind",
-        "name"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/library-assets/{asset_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/overlays",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/overlays/{overlay_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "baseProfileId",
-        "body",
-        "created_at",
-        "id",
-        "shared",
-        "signature",
-        "slug",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/overlays/{overlay_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/presets",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/presets/{preset_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "iwxxmVersion",
-        "name",
-        "semanticProfile",
-        "shared",
-        "slug",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/presets/{preset_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/rule-packs",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/rule-packs/{pack_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "message",
-        "product",
-        "profile",
-        "severity",
-        "slug",
-        "stage",
-        "standardReference",
-        "updated_at",
-        "user_id",
-        "when"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/rule-packs/{pack_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/templates",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/templates/{template_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "ddl",
-        "id",
-        "name",
-        "shared",
-        "sinkType",
-        "slug",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/profiles/templates/{template_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/quality-metrics",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "generated_at",
-        "iwxxm_pin"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev054_008_quality_metrics_api.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/quality-metrics",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev054_008_quality_metrics_api.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/quality-metrics/{stem}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "match_status",
-        "product",
-        "stem",
-        "tier"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/quality-metrics/{stem}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
     },
     {
       "method": "GET",
@@ -609,442 +51,6 @@
       "request_fields": [],
       "response_fields": [],
       "covered_by": "apps/backend/tests/unit/test_code_name_dictionary_integration.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/rule-catalogs",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "family",
-        "items"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/rule-catalogs",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/schema-status",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_api_routes_validation_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/selection-options",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "kind",
-        "options"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/selection-options",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/stations/{icao}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/stations/{icao}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/airport-region/{airport_code}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/airport-region/{airport_code}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/centre-info",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "supported_iwxxm_versions"
-      ],
-      "covered_by": "tests/bugs/tac/test_bug_2026_06_25_icao_centre_info_crlf_env.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/health",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/statistics/by-region",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/statistics/by-region",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/statistics/recent",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "average_duration_ms",
-        "failed_translations",
-        "period_end",
-        "period_start",
-        "success_rate",
-        "successful_translations",
-        "total_translations"
-      ],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/translation/statistics/recent",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/validation/layers",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "layers"
-      ],
-      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/versions",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_api_routes_validation_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/work-sessions",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items",
-        "limit",
-        "page",
-        "total"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/work-sessions",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/health",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "status",
-        "tac2iwxxm_available",
-        "version"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_ops_router.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/dissemination/mappings/{mapping_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "config",
-        "created_at",
-        "id",
-        "mode",
-        "name",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/dissemination/mappings/{mapping_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/dissemination/plans/{plan_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "destination_refs",
-        "id",
-        "slug",
-        "transforms",
-        "updated_at",
-        "user_id",
-        "validity_policy"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/dissemination/plans/{plan_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/conversion-templates/{template_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "access",
-        "id",
-        "iwxxmBlock",
-        "name",
-        "slug"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/conversion-templates/{template_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/library-assets/{asset_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "access",
-        "attachedNationalLine",
-        "engineProfileId",
-        "id",
-        "kind",
-        "name"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/library-assets/{asset_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/overlays/{overlay_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "baseProfileId",
-        "body",
-        "created_at",
-        "id",
-        "shared",
-        "signature",
-        "slug",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/overlays/{overlay_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/presets/{preset_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "iwxxmVersion",
-        "name",
-        "semanticProfile",
-        "shared",
-        "slug",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/presets/{preset_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/rule-packs/{pack_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "message",
-        "product",
-        "profile",
-        "severity",
-        "slug",
-        "stage",
-        "standardReference",
-        "updated_at",
-        "user_id",
-        "when"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/rule-packs/{pack_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/templates/{template_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "ddl",
-        "id",
-        "name",
-        "shared",
-        "sinkType",
-        "slug",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/profiles/templates/{template_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
     },
     {
       "method": "POST",
@@ -1143,39 +149,25 @@
       "covered_by": "apps/backend/tests/unit/test_ev080_m2b_coverage_gaps.py"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/dissemination/plans/{plan_id}/execute",
+      "method": "GET",
+      "path": "/api/v1/eval/jobs",
       "status": 200,
       "request_fields": [],
       "response_fields": [
-        "plan_id",
-        "receipts"
+        "jobs",
+        "page",
+        "per_page",
+        "total"
       ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/dissemination/plans/{plan_id}/execute",
+      "method": "GET",
+      "path": "/api/v1/eval/jobs",
       "status": 422,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/dissemination/preflight",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_api.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/dissemination/send",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_api.py"
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
     },
     {
       "method": "POST",
@@ -1203,6 +195,131 @@
       "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
     },
     {
+      "method": "GET",
+      "path": "/api/v1/eval/jobs/{job_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "job_id",
+        "progress",
+        "status",
+        "total"
+      ],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/eval/jobs/{job_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/eval/jobs/{job_id}/results",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "job_id",
+        "page",
+        "per_page",
+        "results",
+        "total_pages",
+        "total_results"
+      ],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/eval/jobs/{job_id}/results",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/exchange-admin/allowlist",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/exchange-admin/invitation-group",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/exchange-admin/invitation-group",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/exchange-admin/invitation-groups",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/exchange-admin/prefs",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/exchange-admin/prefs/national-remarks",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/exchange-admin/prefs/national-remarks",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/exchange-admin/templates",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/exchange-admin/templates",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/exchange-admin/templates",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_exchange_admin.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/ingest-collect",
       "status": 200,
@@ -1233,6 +350,22 @@
       "request_fields": [],
       "response_fields": [],
       "covered_by": "apps/backend/tests/unit/test_ev080_m2b_coverage_gaps.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/lint-issue-catalog",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_td3b_router_extraction_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/lint-issue-catalog",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_td3b_router_extraction_unit.py"
     },
     {
       "method": "POST",
@@ -1259,6 +392,82 @@
       "request_fields": [],
       "response_fields": [],
       "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-check",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "cached",
+        "convert_ok",
+        "icao",
+        "product",
+        "profile",
+        "provider",
+        "source_tac"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_live_check_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-check",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_live_check_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/eval",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_live_map_eval.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/live-map/eval/refresh",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_live_map_eval.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/catalog",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "profiles"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/conversion-templates",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_ev080_conversion_templates_api.py"
     },
     {
       "method": "POST",
@@ -1313,6 +522,84 @@
       ],
       "response_fields": [],
       "covered_by": "apps/backend/tests/unit/test_tc_ev080_conversion_templates_api.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "access",
+        "id",
+        "iwxxmBlock",
+        "name",
+        "slug"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "access",
+        "id",
+        "iwxxmBlock",
+        "name",
+        "slug"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/conversion-templates/{template_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/library-assets",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/library-assets",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
     },
     {
       "method": "POST",
@@ -1401,6 +688,78 @@
       "covered_by": "apps/backend/tests/unit/test_tc_evbridge_library_assets_api.py"
     },
     {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/library-assets/{asset_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/library-assets/{asset_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/library-assets/{asset_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "access",
+        "attachedNationalLine",
+        "engineProfileId",
+        "id",
+        "kind",
+        "name"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/library-assets/{asset_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/library-assets/{asset_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "access",
+        "attachedNationalLine",
+        "engineProfileId",
+        "id",
+        "kind",
+        "name"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/library-assets/{asset_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/overlays",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/profiles/overlays",
       "status": 201,
@@ -1433,6 +792,84 @@
       "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
     },
     {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/overlays/{overlay_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/overlays/{overlay_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/overlays/{overlay_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "baseProfileId",
+        "body",
+        "created_at",
+        "id",
+        "shared",
+        "signature",
+        "slug",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/overlays/{overlay_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/overlays/{overlay_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "baseProfileId",
+        "body",
+        "created_at",
+        "id",
+        "shared",
+        "signature",
+        "slug",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/overlays/{overlay_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/presets",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/profiles/presets",
       "status": 201,
@@ -1466,6 +903,84 @@
         "slug"
       ],
       "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/presets/{preset_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/presets/{preset_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/presets/{preset_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "iwxxmVersion",
+        "name",
+        "semanticProfile",
+        "shared",
+        "slug",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/presets/{preset_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/presets/{preset_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "iwxxmVersion",
+        "name",
+        "semanticProfile",
+        "shared",
+        "slug",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/presets/{preset_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/rule-packs",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items"
+      ],
       "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
     },
     {
@@ -1510,6 +1025,90 @@
       "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
     },
     {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/rule-packs/{pack_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/rule-packs/{pack_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/rule-packs/{pack_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "message",
+        "product",
+        "profile",
+        "severity",
+        "slug",
+        "stage",
+        "standardReference",
+        "updated_at",
+        "user_id",
+        "when"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/rule-packs/{pack_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/rule-packs/{pack_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "message",
+        "product",
+        "profile",
+        "severity",
+        "slug",
+        "stage",
+        "standardReference",
+        "updated_at",
+        "user_id",
+        "when"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/rule-packs/{pack_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/templates",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/profiles/templates",
       "status": 201,
@@ -1544,6 +1143,312 @@
       "covered_by": "apps/backend/tests/unit/test_conversion_profiles_router.py"
     },
     {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/templates/{template_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/templates/{template_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/templates/{template_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "ddl",
+        "id",
+        "name",
+        "shared",
+        "sinkType",
+        "slug",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/templates/{template_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/templates/{template_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "ddl",
+        "id",
+        "name",
+        "shared",
+        "sinkType",
+        "slug",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profiles/templates/{template_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/quality-metrics",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "generated_at",
+        "iwxxm_pin"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_ev054_008_quality_metrics_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/quality-metrics",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_tc_ev054_008_quality_metrics_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/quality-metrics/{stem}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "match_status",
+        "product",
+        "stem",
+        "tier"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/quality-metrics/{stem}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/rule-catalogs",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "family",
+        "items"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/rule-catalogs",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/schema-status",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_api_routes_validation_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/selection-options",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "kind",
+        "options"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/selection-options",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "window",
+        "computed_at",
+        "stations",
+        "summary"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/eval-benchmark",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "computed_at",
+        "window_hours",
+        "products",
+        "partial_decode_count",
+        "lint_count",
+        "top_lint_codes",
+        "convert_failure_count",
+        "iwxxm_validation",
+        "failure_locations",
+        "product_breakdown"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/eval-benchmark",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/eval-benchmark",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/metrics",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "metrics"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "icao",
+        "windows",
+        "record_count"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}",
+      "status": 404,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/stations/{icao}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/stations/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/translation/airport-region/{airport_code}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/translation/airport-region/{airport_code}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/translation/centre-info",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "supported_iwxxm_versions"
+      ],
+      "covered_by": "tests/bugs/tac/test_bug_2026_06_25_icao_centre_info_crlf_env.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/translation/health",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/translation/statistics",
       "status": 200,
@@ -1574,6 +1479,46 @@
       "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
     },
     {
+      "method": "GET",
+      "path": "/api/v1/translation/statistics/by-region",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/translation/statistics/by-region",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/translation/statistics/recent",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "average_duration_ms",
+        "failed_translations",
+        "period_end",
+        "period_start",
+        "success_rate",
+        "successful_translations",
+        "total_translations"
+      ],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/translation/statistics/recent",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/validate",
       "status": 200,
@@ -1591,6 +1536,16 @@
       "request_fields": [],
       "response_fields": [],
       "covered_by": "apps/backend/tests/unit/test_tc_ev063_profile_wire.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/validation/layers",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "layers"
+      ],
+      "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
     },
     {
       "method": "POST",
@@ -1642,6 +1597,35 @@
       "covered_by": "apps/backend/tests/integration/test_e2e_full_stack.py"
     },
     {
+      "method": "GET",
+      "path": "/api/v1/versions",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_api_routes_validation_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items",
+        "limit",
+        "page",
+        "total"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/work-sessions",
       "status": 201,
@@ -1670,6 +1654,78 @@
       "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
     },
     {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+    },
+    {
       "method": "POST",
       "path": "/api/v1/work-sessions/{session_id}/restore",
       "status": 200,
@@ -1694,63 +1750,16 @@
       "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
     },
     {
-      "method": "PUT",
-      "path": "/api/v1/dissemination/mappings/{name}",
+      "method": "GET",
+      "path": "/health",
       "status": 200,
-      "request_fields": [
-        "mode",
-        "name"
-      ],
+      "request_fields": [],
       "response_fields": [
-        "config",
-        "created_at",
-        "id",
-        "mode",
-        "name",
-        "updated_at",
-        "user_id"
+        "status",
+        "tac2iwxxm_available",
+        "version"
       ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/dissemination/mappings/{name}",
-      "status": 422,
-      "request_fields": [
-        "mode",
-        "name"
-      ],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/dissemination/plans/{slug}",
-      "status": 200,
-      "request_fields": [
-        "slug"
-      ],
-      "response_fields": [
-        "created_at",
-        "destination_refs",
-        "id",
-        "slug",
-        "transforms",
-        "updated_at",
-        "user_id",
-        "validity_policy"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/dissemination/plans/{slug}",
-      "status": 422,
-      "request_fields": [
-        "slug"
-      ],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
+      "covered_by": "apps/backend/tests/unit/test_api_helpers_middleware_unit.py"
     }
   ],
   "source": "consumer-tests"

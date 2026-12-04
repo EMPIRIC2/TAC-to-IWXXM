@@ -1,4 +1,4 @@
-"""HTTP profile wire resolution (F35 / EV-063 / ADR-036).
+"""HTTP profile wire resolution (F35 EV-063).
 
 Resolves multipart ``semantic_profile`` / ``exchange_profile`` and legacy ``profile``
 into tac2iwxxm emit keys. Unknown ids fail closed with HTTP 400.
@@ -14,9 +14,12 @@ from dissemination.exchange_registry import (
     resolve_exchange_profile,
 )
 from fastapi import HTTPException
-from tac2iwxxm.profile_registry import resolve_semantic_profile
+from tac2iwxxm.profile_registry import (
+    is_shipped_product_semantic_profile,
+    resolve_semantic_profile,
+)
 
-_LEGACY_DEFAULT_PROFILE = "annex3"
+_LEGACY_DEFAULT_PROFILE = "ICAO_2025"
 _WIRE_V2_DEFAULT_SEMANTIC = "ICAO_2025"
 
 
@@ -41,10 +44,6 @@ def profile_wire_v2_enabled() -> bool:
     """
     Return whether nested semantic/exchange wire defaults are active.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (profile_wire_v2_enabled)
-    2
 
     Returns
     -------
@@ -58,10 +57,6 @@ def default_semantic_profile() -> str:
     """
     Default semantic profile id for the active wire mode.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (default_semantic_profile)
-    2
 
     Returns
     -------
@@ -77,10 +72,6 @@ def default_exchange_profile() -> str:
     """
     Default exchange profile id when packaging paths run.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (default_exchange_profile)
-    2
 
     Returns
     -------
@@ -172,9 +163,9 @@ def resolve_route_profiles(
     Parameters
     ----------
     profile :
-        Legacy flat profile field (deprecated alias path).
+        Legacy flat profile field (deprecated; must be a canonical id when provided).
     semantic_profile :
-        Canonical or alias semantic profile id.
+        Canonical semantic profile id (aliases removed).
     exchange_profile :
         Exchange packaging profile id (validated when provided).
     for_packaging :
@@ -189,11 +180,6 @@ def resolve_route_profiles(
     ------
     HTTPException
         HTTP 400 when semantic or exchange profile id is unknown.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (resolve_route_profiles)
-    2
     """
     semantic_raw = _clean(semantic_profile)
     legacy_raw = _clean(profile)
@@ -206,7 +192,7 @@ def resolve_route_profiles(
         chosen = default_semantic_profile()
 
     resolved = resolve_semantic_profile(chosen)
-    if resolved is None:
+    if resolved is None or not is_shipped_product_semantic_profile(chosen):
         raise HTTPException(
             status_code=400,
             detail={

@@ -1,4 +1,4 @@
-# Decode glossary YAML overrides (F9 deepen / ADR-032 / E20-E2).
+# Decode glossary YAML overrides (F9 deepen / E20-E2).
 # Official/near-official meanings live in code; this file overlays / adds tokens only.
 # Optional operator path: TAC2IWXXM_DECODE_GLOSSARY_PATH
 #
@@ -11,5 +11,18 @@ tokens:
   OBSC: obscured
   ISOL: isolated
   STNR: stationary
+  MOV: moving
+  CNL: cancel
+  VCSH: showers in the vicinity
+  SPECI: special aerodrome report
+  METAR: routine aerodrome report
+  SA: METAR abbreviated heading (TT=SA)
+  SP: SPECI abbreviated heading (TT=SP)
+  UNKNOWN_ICAO: ICAO location indicator not found in the airport catalog
+  INVALID_AHL: malformed WMO abbreviated heading (TTAAii CCCC YYGGgg)
+  TRANSLATION_FAILED: convert emitted quarantine IWXXM; not an operational product
+  COR: correction
+  AUTO: automated observation
   WKN: weakening
+  DECR: decreasing / weakening
   TS: thunderstorm

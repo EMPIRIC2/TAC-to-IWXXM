@@ -47,7 +47,7 @@ Schema: https://schemas.wmo.int/iwxxm/2025-2/metarSpeci.xsd
 - Paste multi-page excerpts from Annex 3 / Doc 8896 / Manual on Codes into git
 - Scrape ICAO Store PDFs into `docs/` or fixtures
 - Treat unofficial mirror PDFs (third-party sites) as normative SoT
-- Treat GIFTs sources as ongoing SoT (ADR-014)
+- Treat GIFTs sources as ongoing SoT ()
 - Leave two conflicting statements as equal SoT in standing catalogs after a refresh pass
 
 ---
@@ -75,6 +75,13 @@ When a rule needs Annex 3 prose and only a store URL exists:
 4. Operator-facing errors (#702) may say “per ICAO Annex 3” without quoting long passages
 
 ---
+
+## Automation gaps (cite-only boundary)
+
+There is no known public TAC grammar API and no Annex 3 / PANS-MET API. Live
+feed and WMO pin refresh do not close that gap. Standing note:
+[docs/domain-contract.md §Automation gaps](../../docs/domain-contract.md#automation-gaps-outside-live-feed-refresh)
+([#884](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/884)).
 
 ## License notes (non-legal summary)
 

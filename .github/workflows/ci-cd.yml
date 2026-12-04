@@ -194,6 +194,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           submodules: false
+          # Full history so test-file-naming-guard can merge-base against stage.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -228,6 +230,15 @@ jobs:
 
       - name: Validation catalog drift
         run: make validation-catalog-check
+
+      - name: Test file naming (no planning-id stems on new files)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin stage:refs/remotes/origin/stage || true
+          make test-file-naming-guard
+
+      - name: TOML session ids (no S### planning ids)
+        run: make toml-session-ids-guard
 
       - name: Documentation bar (checkers)
         run: |
@@ -410,6 +421,23 @@ jobs:
           # on GML/ISO imports for WMO examples (F13 / T3.9).
           uv run maturin develop --manifest-path rust/Cargo.toml --uv
 
+      # FR-077 / NFR-016 — acquisition SoT is the official pin catalog; fetch if cache/vendor incomplete.
+      - name: Ensure official IWXXM schema pins
+        if: matrix.package == 'iwxxm-validate'
+        run: |
+          if ! make verify-iwxxm-official-pins; then
+            make fetch-iwxxm-schemas
+            make verify-iwxxm-official-pins
+          fi
+
+      - name: Sync iwxxm-validate runtime schemas (incl. official pins)
+        if: matrix.package == 'iwxxm-validate'
+        run: make sync-iwxxm-validate-schemas
+
+      - name: Official Schematron + XSD quality bar
+        if: matrix.package == 'iwxxm-validate'
+        run: make test-official-schema-quality
+
       - name: Run iwxxm-validate unit tests with coverage
         if: matrix.package == 'iwxxm-validate'
         run: |
@@ -440,7 +468,7 @@ jobs:
         if: matrix.package == 'dissemination'
         run: make test-integration-dissemination
 
-      # ADR-042 / EV-1132 — workflows executor unit + 100% coverage.
+      # EV-1132 — workflows executor unit + 100% coverage.
       - name: Run workflows unit tests with coverage
         if: matrix.package == 'workflows'
         run: make test-unit-workflows
@@ -468,7 +496,15 @@ jobs:
 
       - name: Collect Playwright suite coverage
         if: matrix.package == 'bugs'
-        run: node scripts/ci/collect_e2e_coverage.mjs
+        run: make collect-e2e-coverage
+
+      - name: Upload Playwright e2e coverage artifact
+        if: matrix.package == 'bugs'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-coverage-report
+          path: apps/e2e/coverage/coverage-final.json
+          if-no-files-found: error
 
       - name: Check OpenAPI status and required-field contracts
         if: matrix.package == 'bugs'
@@ -614,6 +650,13 @@ jobs:
         with:
           name: frontend-coverage-report
           path: coverage-artifacts/frontend
+
+      - name: Download Playwright e2e coverage artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: e2e-coverage-report
+          path: coverage-artifacts/e2e
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -877,7 +920,7 @@ jobs:
           test "${result}" = "success"
 
   # ============================================================================
-  # NATIVE — PyO3 / maturin smokes (ADR-017 / T4.3; EV-045 extends iwxxm-validate)
+  # NATIVE — PyO3 maturin smokes (T4.3; EV-045 extends iwxxm-validate)
   # Job id stays tac2iwxxm-native for EV-036 contract tests; display names are locked.
   # ============================================================================
   tac2iwxxm-native:
@@ -1099,7 +1142,7 @@ jobs:
   # DEPLOY — build/push GHCR images, then roll DOKS (F30 / EV-034 / EV-043 / EV-044 / EV-051).
   # stage push → staging (auto). main push → CI only (no Deploy).
   # Prod Deploy: tag v*-*-deploy or workflow_dispatch → production (solo gate).
-  # Promote to main only via PR stage→main after Staging smoke + staging-gate (ADR-034).
+  # Promote to main only via PR stage→main after Staging smoke + staging-gate ().
   # Render hooks optional (prod Deploy only).
   # ============================================================================
   deploy:
@@ -1122,6 +1165,13 @@ jobs:
       RENDER_WORKER_DEPLOY_HOOK: ${{ secrets.RENDER_WORKER_DEPLOY_HOOK }}
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
       KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+      # Re-bind under the selected GitHub Environment so staging can hold
+      # staging-only Supabase bake secrets (issue #949). Workflow-level env
+      # resolves before Environment scope; job-level secrets.* prefer Environment.
+      FRONTEND_VITE_SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
+      FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
 
     steps:
       - uses: actions/checkout@v5
@@ -1344,9 +1394,29 @@ jobs:
       # Host-header fallback until Porkbun A records → staging LB (EV-044).
       STAGING_LB_IP: "143.244.202.13"
       DOKS_LB_IP: "143.244.202.13"
+      # Optional auth for authenticated live_api cases (public probes always run).
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      # NFR-007 — convert/lint/validate live_api cases need X-API-Key when required.
+      DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install uv and workspace
+        run: |
+          python -m pip install --upgrade pip uv
+          uv sync
       - name: Wait briefly for ingress/TLS
         run: sleep 20
-      - name: Run staging smoke
+      - name: Run staging smoke (connectivity + eval benchmark)
+        # FR-064 / NFR-028 — curl probes include station-health/eval-benchmark.
         run: bash scripts/deploy/staging_smoke.sh
+      - name: Live API tests (FR-064 / NFR-028)
+        # Public live_api cases required; authenticated cases skip without ADMIN_*.
+        run: make test-live-api

@@ -270,7 +270,8 @@ describe('API Utils', () => {
       const [, options] = (global.fetch as any).mock.calls[0];
       const body = options.body as FormData;
       expect(body.get('product')).toBe('TAF');
-      expect(body.get('conversion_library_id')).toBe('LIB.CONVERSION.US_FAA_NWS');
+      // FR-019 / M1: dropped nationals coerce to ICAO ship list.
+      expect(body.get('conversion_library_id')).toBe('LIB.CONVERSION.ICAO_2025');
       expect(body.get('semantic_profile')).toBeNull();
       expect(body.get('profile')).toBeNull();
       expect(body.get('iwxxm_version')).toBe('2025-2');
@@ -306,6 +307,38 @@ describe('API Utils', () => {
       });
       body = (global.fetch as any).mock.calls[0][1].body as FormData;
       expect(body.get('propagate_residuals_to_remarks')).toBe('false');
+    });
+
+    it('appends include_national_remarks when explicitly set (WMO-782)', async () => {
+      mockFetchResponse({
+        results: [],
+        errors: [],
+        total_processed: 0,
+        successful: 0,
+        failed: 0,
+      });
+
+      await convertMetarToIwxxm({
+        manualText: 'METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012 RMK AO2=',
+        includeNationalRemarks: true,
+      });
+      let body = (global.fetch as any).mock.calls[0][1].body as FormData;
+      expect(body.get('include_national_remarks')).toBe('true');
+
+      (global.fetch as any).mockClear();
+      mockFetchResponse({
+        results: [],
+        errors: [],
+        total_processed: 0,
+        successful: 0,
+        failed: 0,
+      });
+      await convertMetarToIwxxm({
+        manualText: 'METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012 RMK AO2=',
+        includeNationalRemarks: false,
+      });
+      body = (global.fetch as any).mock.calls[0][1].body as FormData;
+      expect(body.get('include_national_remarks')).toBe('false');
     });
 
     it('appends conversion_library_id for canonical profile ids (EV-bridge hard cut)', async () => {
@@ -360,7 +393,7 @@ describe('API Utils', () => {
       expect(body.get('decoding_library_id')).toBe('LIB.DECODING.ICAO_2025');
     });
 
-    it('appends validation, stop_on_error, bulletin, and issuing centre (ADR-023)', async () => {
+    it('appends validation, stop_on_error, bulletin, and issuing centre ()', async () => {
       mockFetchResponse({
         results: [],
         errors: [],
@@ -396,7 +429,7 @@ describe('API Utils', () => {
       expect(body.get('strict_validate')).toBe('true');
     });
 
-    it('appends Strict ADR-054 flags as false when toggles are off', async () => {
+    it('appends Strict flags as false when toggles are off', async () => {
       mockFetchResponse({
         results: [],
         errors: [],
@@ -514,6 +547,59 @@ describe('API Utils', () => {
       await expect(convertMetarToIwxxm({ manualText: 'TEST' })).rejects.toThrow(
         ConvertApiError,
       );
+    });
+
+    it('stores a trimmed ConvertApiError code and ignores blank codes', () => {
+      const withCode = new ConvertApiError('blocked', {
+        status: 400,
+        code: '  INVALID_AHL  ',
+      });
+      expect(withCode.code).toBe('INVALID_AHL');
+      const blankCode = new ConvertApiError('blocked', {
+        status: 400,
+        code: '   ',
+      });
+      expect(blankCode.code).toBeUndefined();
+    });
+
+    it('reads detail.code on hard convert failure for heading tip enrichment', async () => {
+      mockFetchResponse(
+        {
+          detail: {
+            message: 'The abbreviated heading is not valid.',
+            code: 'INVALID_AHL',
+            errors: [],
+            issues: [],
+          },
+        },
+        false,
+        400,
+      );
+
+      await expect(convertMetarToIwxxm({ manualText: 'TEST' })).rejects.toMatchObject({
+        name: 'ConvertApiError',
+        code: 'INVALID_AHL',
+        message: expect.stringContaining('single spaces between TTAAii'),
+      });
+    });
+
+    it('reads top-level code when detail is absent on convert failure', async () => {
+      mockFetchResponse(
+        {
+          message: 'The abbreviated heading is not valid.',
+          code: 'BULLETIN_SPLIT_FAILED',
+          errors: [],
+          issues: [],
+        },
+        false,
+        400,
+      );
+
+      await expect(convertMetarToIwxxm({ manualText: 'TEST' })).rejects.toMatchObject({
+        name: 'ConvertApiError',
+        code: 'BULLETIN_SPLIT_FAILED',
+        message: expect.stringContaining('single spaces between TTAAii'),
+      });
     });
 
     it('preserves structured errors and issues on hard convert failure', async () => {
@@ -847,10 +933,10 @@ describe('API Utils', () => {
   });
 
   /**
-   * T5.4 / TC-F11-001 / ADR-026 — msgspec HTTP shape parity guards.
+   * T5.4 TC-F11-001 — msgspec HTTP shape parity guards.
    * Keys match backend contract smoke; OpenAPI→TS types live in openapiTypes (EV-052).
    */
-  describe('msgspec HTTP shape parity (ADR-026 / T5.4)', () => {
+  describe('msgspec HTTP shape parity (T5.4)', () => {
     const requiredKeys = (obj: Record<string, unknown>, keys: string[]) => {
       for (const key of keys) {
         expect(obj).toHaveProperty(key);
@@ -1104,6 +1190,7 @@ describe('API Utils', () => {
       const result = await validateIwxxm({
         manualText: 'METAR KJFK 010000Z 18010KT 10SM SKC 20/10 A2992',
         xmlContent: '<iwxxm:METAR/>',
+        product: ' METAR ',
       });
       expect(result.is_valid).toBe(true);
       expect(result.version).toBe('2025-2');
@@ -1115,6 +1202,7 @@ describe('API Utils', () => {
       const body = init.body as FormData;
       expect(body.get('manual_text')).toContain('METAR KJFK');
       expect(body.get('xml_content')).toContain('iwxxm:METAR');
+      expect(body.get('product')).toBe('METAR');
       expect(body.getAll('layers')).toEqual(['ALL']);
     });
 
@@ -1427,7 +1515,7 @@ describe('API Utils', () => {
     });
   });
 
-  describe('convertBulletin / ingestCollect (ADR-023/024)', () => {
+  describe('convertBulletin ingestCollect (/024)', () => {
     it('posts convert-bulletin with manual text and files', async () => {
       const body = {
         bulletin_meta: {
@@ -1515,6 +1603,47 @@ describe('API Utils', () => {
       });
       body = (global.fetch as any).mock.calls[0][1].body as FormData;
       expect(body.get('propagate_residuals_to_remarks')).toBe('false');
+    });
+
+    it('appends include_national_remarks on convert-bulletin (WMO-782)', async () => {
+      mockFetchResponse({
+        bulletin_meta: {
+          ahl: 'SAUS31 KZNY 121200',
+          report_count: 0,
+          tt: 'SA',
+          aa: 'US',
+          cccc: 'KZNY',
+          yygggg: '121200',
+        },
+        results: [],
+      });
+      await convertBulletin({
+        product: 'METAR',
+        manualText: 'SAUS31',
+        includeNationalRemarks: true,
+      });
+      let body = (global.fetch as any).mock.calls[0][1].body as FormData;
+      expect(body.get('include_national_remarks')).toBe('true');
+
+      (global.fetch as any).mockClear();
+      mockFetchResponse({
+        bulletin_meta: {
+          ahl: 'SAUS31 KZNY 121200',
+          report_count: 0,
+          tt: 'SA',
+          aa: 'US',
+          cccc: 'KZNY',
+          yygggg: '121200',
+        },
+        results: [],
+      });
+      await convertBulletin({
+        product: 'METAR',
+        manualText: 'SAUS31',
+        includeNationalRemarks: false,
+      });
+      body = (global.fetch as any).mock.calls[0][1].body as FormData;
+      expect(body.get('include_national_remarks')).toBe('false');
     });
 
     it('sends extensions and bearer on convert-bulletin', async () => {

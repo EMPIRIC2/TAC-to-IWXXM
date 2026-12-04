@@ -9,7 +9,7 @@ export {
 } from './playwright-supabase-auth';
 
 /**
- * E2E helpers for the public app (F21 Amended / F22 / F31 / ADR-031).
+ * E2E helpers for the public app (F21 Amended F22 F31).
  *
  * Guest convert remains public ({@link openPublicConverter}). Optional Auth login
  * fixtures are restored for UJ-046 / TC-F31-003..004 (E2E_USER_* or ADMIN_*).
@@ -206,11 +206,6 @@ export async function loginAsE2EUser(page: Page): Promise<void> {
   await expect(guestNotice).toHaveCount(0);
 }
 
-/** @deprecated F21 — use {@link openPublicConverter}. */
-export async function loginAndOpenConverter(page: Page): Promise<void> {
-  await openPublicConverter(page);
-}
-
 /** Open the public converter (F21 — no login / mock JWT). */
 export async function openConverterWithMockSession(page: Page): Promise<void> {
   await openPublicConverter(page);
@@ -257,14 +252,11 @@ export async function closeConvertSettings(page: Page): Promise<void> {
   await expect(settings).not.toHaveAttribute('open');
 }
 
-/** Open Settings → Customize each step (library pickers). */
+/** Open Preferences → Conversion steps (library pickers). */
 export async function openConvertLibraryPickers(page: Page): Promise<void> {
-  await openConvertSettings(page);
-  const engines = page.getByTestId('convert-advanced-engines');
-  if ((await engines.getAttribute('open')) === null) {
-    await engines.locator('summary').click();
-  }
-  await expect(engines).toHaveAttribute('open', '');
+  await page.getByTestId('workbench-open-preferences').click();
+  await expect(page.getByTestId('preferences-page')).toBeVisible();
+  await expect(page.getByTestId('preferences-conversion-steps')).toBeVisible();
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
 }
 
@@ -386,33 +378,20 @@ export async function openConvertDecoderTab(page: Page): Promise<void> {
 }
 
 /**
- * Open Results → Console (status strip + conversion error log when present).
+ * Open Results → TAC Validation (status strip, findings, TAC Validation log).
  *
- * Post-F37 / calm Convert: WorkbenchConsole was removed from this tab; the shell
- * is `convert-console-panel` (LiveConvertStatusStrip + optional ErrorLogPanel).
+ * Internal tab id remains `console` (`convert-results-tab-console`). Post-F37 /
+ * calm Convert: WorkbenchConsole was removed from this tab; the shell is
+ * `convert-console-panel` (status strip + lint findings + optional ErrorLogPanel).
  *
  * @param page - Playwright page hosting the converter.
  */
 export async function openConvertConsoleTab(page: Page): Promise<void> {
+  // CI retrigger marker for PR check suite (EV-ui-nav-prefs-eval).
   await leaveCalmEmptyHero(page);
   await ensureConvertResultsDrawerOpen(page);
-  await page.getByTestId('convert-results-tab-console').click();
+  await page.getByRole('tab', { name: 'TAC Validation', exact: true }).click();
   await expect(page.getByTestId('convert-console-panel')).toBeVisible();
-}
-
-/**
- * Open Settings and click Disseminate / open-dissemination-drawer.
- *
- * @param page - Playwright page hosting the converter.
- */
-export async function openDisseminationDrawerFromSettings(page: Page): Promise<void> {
-  await openConvertSettings(page);
-  const openBtn = page.getByTestId('open-dissemination-drawer');
-  await expect(openBtn).toBeEnabled({ timeout: 15_000 });
-  await openBtn.click();
-  await expect(page.getByTestId('dissemination-drawer')).toBeVisible();
-  // Drawer backdrop intercepts cog clicks — collapse Settings via the details API.
-  await closeConvertSettings(page);
 }
 
 /**

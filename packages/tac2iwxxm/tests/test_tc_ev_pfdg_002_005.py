@@ -1,6 +1,6 @@
 """TC-EV-PFDG-001..005 — pack fill, mapper independence, flip, selective delete.
 
-[Corpus: tests] [Corpus: adr/ADR-045]
+[Corpus: tests]
 """
 
 from __future__ import annotations
@@ -96,10 +96,10 @@ def test_pack_ir_emit_byte_identical_to_legacy(stem: str, product: str, iwxxm_ve
     if iwxxm_version not in pins:
         pytest.skip(f"{stem} missing on {iwxxm_version}")
     tac = _tac_for(stem)
-    legacy = convert(tac, product=product, profile="annex3", iwxxm_version=iwxxm_version, ir_source="legacy")
+    legacy = convert(tac, product=product, profile="ICAO_2025", iwxxm_version=iwxxm_version, ir_source="legacy")
     if not legacy.ok:
         pytest.skip(f"legacy convert skipped for {stem}@{iwxxm_version}")
-    pack = convert(tac, product=product, profile="annex3", iwxxm_version=iwxxm_version, ir_source="pack")
+    pack = convert(tac, product=product, profile="ICAO_2025", iwxxm_version=iwxxm_version, ir_source="pack")
     assert pack.ok
     assert pack.xml == legacy.xml
 
@@ -116,8 +116,8 @@ def test_swxa_alternate_inventory_present() -> None:
     assert (base / "spacewx-A7-3.xml").is_file()
     assert (base / "spacewx-A7-3_alternate.xml").is_file()
     tac = (base / "spacewx-A7-3.tac").read_text(encoding="utf-8")
-    legacy = convert(tac, product="SWXA", profile="annex3", iwxxm_version="2025-2", ir_source="legacy")
-    pack = convert(tac, product="SWXA", profile="annex3", iwxxm_version="2025-2", ir_source="pack")
+    legacy = convert(tac, product="SWXA", profile="ICAO_2025", iwxxm_version="2025-2", ir_source="legacy")
+    pack = convert(tac, product="SWXA", profile="ICAO_2025", iwxxm_version="2025-2", ir_source="pack")
     assert legacy.ok
     assert pack.ok
     assert pack.xml == legacy.xml
@@ -127,7 +127,10 @@ def test_swxa_alternate_inventory_present() -> None:
 def test_selective_delete_removed_product_modules(name: str) -> None:
     """TC-EV-PFDG-004 all-or-nothing deletes after goldens passed."""
     assert not (_PRODUCTS / name).is_file()
-    assert (_SLOT / name).is_file()
+    stem = name.removesuffix(".py")
+    slot_file = _SLOT / name
+    slot_pkg = _SLOT / stem
+    assert slot_file.is_file() or (slot_pkg.is_dir() and (slot_pkg / "__init__.py").is_file())
 
 
 def test_fir_geometry_remains_under_products() -> None:

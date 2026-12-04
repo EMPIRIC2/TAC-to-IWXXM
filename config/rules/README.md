@@ -1,5 +1,9 @@
 # Rule-source catalog (index)
 
+## IWXXM validation catalog
+
+`iwxxm_validation_catalog.json` holds IWXXM validation / convert-output codes (including `OUTPUT_VALIDATION_WARNING`). `make catalog-regen` merges those rows into `ISSUE_CATALOG.{md,json}` so operators can look them up beside TAC lint codes. The API loads the same JSON for `GET /api/v1/lint-issue-catalog?family=iwxxm`.
+
 Index for URL inventory and coverage. **Functional SoT** lives at domain root:
 
 | Canonical | Path | Strategy section |
@@ -14,6 +18,7 @@ Index for URL inventory and coverage. **Functional SoT** lives at domain root:
 | [RULE_SOURCE_URLS.md](./RULE_SOURCE_URLS.md) | Master URL catalog |
 | [COVERAGE_MATRIX.md](./COVERAGE_MATRIX.md) | F6 product × profile × role · **pipeline gates** |
 | [ACCESS_AND_CITATION.md](./ACCESS_AND_CITATION.md) | Paywall / citation policy |
+| [cmo-testlog-issue-map.md](./cmo-testlog-issue-map.md) | CMO T00x failure modes → issue ids (EV-cmo-testlog-regressions) |
 | [PROVENANCE_MAP.md](./PROVENANCE_MAP.md) (+ [JSON twin](./PROVENANCE_MAP.json)) | **S043 / EV-035** dig ↔ rule ↔ source (path-cite; TC-EV035-*) |
 
 **How to use:** pick product × role from [COVERAGE_MATRIX.md](./COVERAGE_MATRIX.md) → open
@@ -58,7 +63,7 @@ Gates: [COVERAGE_MATRIX.md](./COVERAGE_MATRIX.md) **G1–G7**. Hub E2E: [../READ
 | **normative-examples** | Official paired TAC/XML examples |
 | **normative-exchange** | OPMET exchange / AMHS / Translation Centre guidelines |
 | **informative** | Fixtures / community — not binding |
-| **historical-GIFTs** | Gap baseline only (ADR-014) |
+| **historical-GIFTs** | Gap baseline only () |
 
 ## Vendor pin
 

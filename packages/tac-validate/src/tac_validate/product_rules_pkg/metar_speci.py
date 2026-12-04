@@ -1,6 +1,6 @@
 """Product rules - metar_speci."""
 
-# pyright: reportWildcardImportFromLibrary=false, reportUnusedFunction=false
+# pyright: reportUndefinedVariable=false, reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportPrivateUsage=false, reportWildcardImportFromLibrary=false, reportUnusedFunction=false
 
 from __future__ import annotations
 
@@ -8,6 +8,10 @@ import re
 
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
+from tac_validate.product_rules_pkg.wmo782.quality_core import (
+    _check_wmo782_first_groups_and_modifiers,
+    _check_wmo782_metar_speci_quality,
+)
 from tac_validate.theme_checks import (
     lint_profile,
     r1_identity_order,
@@ -58,6 +62,16 @@ def _check_metar_speci(tac: str, product: str, *, profile: str = "annex3") -> li
             else:
                 nil_issues = r8_nil_gate(tac, product) or []
                 issues.extend(nil_issues)
+            # Still apply WMO-782 identification matrix (NIL/AUTO conflict, placement).
+            issues.extend(
+                _check_wmo782_first_groups_and_modifiers(
+                    tokens,
+                    product=product,
+                    core=core,
+                    body_start=start,
+                    body_end=end,
+                )
+            )
             return issues
 
         if use_detectors:
@@ -78,12 +92,16 @@ def _check_metar_speci(tac: str, product: str, *, profile: str = "annex3") -> li
                 )
             )
 
-        # ADR-046 M2/M3: R2 via detector pack by default; legacy keeps inline path for compares.
+        # M2/M3: R2 via detector pack by default; legacy keeps inline path for compares.
         if use_detectors:
             issues.extend(run_r2_visibility_detectors(tac, product))
         else:
             rmk_at = core.find("RMK")
             vis_core = core[:rmk_at] if rmk_at >= 0 else core
+            # Observation only — trend TEMPO/BECMG/NOSIG vis must not satisfy A3-2 #6 (T065).
+            trend_cut = re.search(r"\b(?:TEMPO|BECMG|NOSIG)\b", vis_core)
+            if trend_cut is not None:
+                vis_core = vis_core[: trend_cut.start()]
             vis_core = "\n".join(line for line in vis_core.splitlines() if not _AHL_HEADING_LINE.match(line.strip()))
             bad_vis = list(_VIS_BAD.finditer(vis_core))
             if bad_vis:
@@ -167,6 +185,15 @@ def _check_metar_speci(tac: str, product: str, *, profile: str = "annex3") -> li
         )
         issues.extend(
             _check_s1_exceptional(
+                tokens,
+                product=product,
+                core=core,
+                body_start=start,
+                body_end=end,
+            )
+        )
+        issues.extend(
+            _check_wmo782_metar_speci_quality(
                 tokens,
                 product=product,
                 core=core,

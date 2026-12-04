@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import { FileConverter } from './FileConverter';
-import { convertMetarToIwxxm } from '/utils/api';
-import { uploadConvertedFiles } from '/utils/databaseUpload';
+import { convertMetarToIwxxm } from '@/utils/api';
+import { uploadConvertedFiles } from '@/utils/databaseUpload';
 import { toast } from 'sonner';
 
 const mockScheduleAutoSave = vi.fn();
@@ -185,9 +186,8 @@ describe('FileConverter F5 workflow', () => {
     );
 
     expect(screen.getByTestId('convert-button')).toBeDisabled();
-    // EV-091: Convert&Send is visible again when destinations are enabled, but still
-    // disabled for finished / read-only sessions (F5-R35).
-    expect(screen.getByTestId('convert-and-send-button')).toBeDisabled();
+    // M1: Convert&Send / dissemination controls are hidden when destinations UI is off.
+    expect(screen.queryByTestId('convert-and-send-button')).not.toBeInTheDocument();
     expect(screen.getByText(/read-only/i)).toBeInTheDocument();
   });
 
@@ -231,15 +231,11 @@ describe('FileConverter F5 workflow', () => {
     };
 
     const convertBtn = screen.getByTestId('convert-button');
-    const convertSendBtn = screen.getByTestId('convert-and-send-button');
     convertBtn.removeAttribute('disabled');
-    convertSendBtn.removeAttribute('disabled');
-
     invokeReactClick(convertBtn);
-    invokeReactClick(convertSendBtn);
 
     expect(mockConvert).not.toHaveBeenCalled();
-    expect(mockUpload).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('convert-and-send-button')).not.toBeInTheDocument();
   });
 
   it('starts a new METAR draft from the toolbar', async () => {
@@ -254,7 +250,6 @@ describe('FileConverter F5 workflow', () => {
   });
 
   it('persists failed status when convert returns partial errors', async () => {
-    const user = userEvent.setup();
     mockConvert.mockResolvedValueOnce({
       results: [{ iwxxm_xml: '<iwxxm/>', name: 'manual.txt' }],
       errors: ['partial failure'],
@@ -263,99 +258,24 @@ describe('FileConverter F5 workflow', () => {
 
     const { container } = render(<FileConverter />);
 
+    // Guest state already seeds TAC; avoid slow per-key user.type under load.
     const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-    await user.type(textarea, 'METAR KJFK 121251Z 18012KT 10SM');
-    await user.click(screen.getByTestId('convert-button'));
+    fireEvent.change(textarea, {
+      target: { value: 'METAR KJFK 121251Z 18012KT 10SM' },
+    });
+    fireEvent.click(screen.getByTestId('convert-button'));
 
     await waitFor(() => {
       expect(mockPersistSession).toHaveBeenCalledWith(
         expect.any(Object),
         expect.objectContaining({ status: 'failed' }),
-      );
-    });
-  });
-
-  it.skip('skips upload when Convert&Send gets partial conversion errors — restore #898', async () => {
-    const user = userEvent.setup();
-    mockConvert.mockResolvedValueOnce({
-      results: [{ iwxxm_xml: '<iwxxm/>', name: 'manual.txt' }],
-      errors: ['partial failure'],
-      issues: [],
-    } as any);
-
-    const { container } = render(<FileConverter />);
-
-    const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-    await user.type(textarea, 'METAR KJFK 121251Z 18012KT 10SM');
-    await user.click(screen.getByTestId('convert-and-send-button'));
-
-    await waitFor(() => {
-      expect(mockUpload).not.toHaveBeenCalled();
-      expect(mockPersistSession).toHaveBeenCalledWith(
-        expect.any(Object),
-        expect.objectContaining({ status: 'failed' }),
-      );
-    });
-  });
-
-  it.skip('persists failed status when Convert&Send conversion returns no files — restore #898', async () => {
-    const user = userEvent.setup();
-    mockConvert.mockResolvedValueOnce({
-      results: [],
-      errors: ['Invalid METAR'],
-      issues: [],
-    } as any);
-
-    const { container } = render(<FileConverter />);
-
-    const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-    await user.type(textarea, 'NOT VALID');
-    await user.click(screen.getByTestId('convert-and-send-button'));
-
-    await waitFor(() => {
-      expect(mockPersistSession).toHaveBeenCalledWith(
-        expect.any(Object),
-        expect.objectContaining({ status: 'failed' }),
-      );
-    });
-  });
-
-  it.skip('persists WIP after successful Convert&Send — restore #898', async () => {
-    const user = userEvent.setup();
-    const { container } = render(<FileConverter />);
-
-    const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-    await user.type(textarea, 'METAR KJFK 121251Z 18012KT 10SM');
-    await user.click(screen.getByTestId('convert-and-send-button'));
-
-    await waitFor(() => {
-      expect(mockUpload).toHaveBeenCalled();
-      expect(mockPersistSession).toHaveBeenCalledWith(
-        expect.any(Object),
-        expect.objectContaining({ status: 'finished' }),
-      );
-    });
-  });
-
-  it.skip('keeps WIP when Convert&Send upload fails — restore #898', async () => {
-    const user = userEvent.setup();
-    mockUpload.mockRejectedValueOnce(new Error('upload failed'));
-
-    const { container } = render(<FileConverter />);
-
-    const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-    await user.type(textarea, 'METAR KJFK 121251Z 18012KT 10SM');
-    await user.click(screen.getByTestId('convert-and-send-button'));
-
-    await waitFor(() => {
-      expect(mockPersistSession).toHaveBeenCalledWith(
-        expect.any(Object),
-        expect.objectContaining({ status: 'wip' }),
       );
     });
   });
 
   it('hydrates converter from loaded work session including converted results', async () => {
+    const user = userEvent.setup();
+    writeLiveWorkbenchPreferences({ liveValidation: false });
     render(
       <FileConverter
         loadedWorkSession={
@@ -389,6 +309,8 @@ describe('FileConverter F5 workflow', () => {
     expect(
       screen.getByDisplayValue('METAR KJFK 121251Z 18012KT 10SM'),
     ).toBeInTheDocument();
+    // Results default to TAC Validation (Issue B); open IWXXM to assert hydrated XML.
+    await user.click(screen.getByRole('tab', { name: 'IWXXM' }));
     expect(screen.getByText('<iwxxm>hydrated</iwxxm>')).toBeInTheDocument();
   });
 

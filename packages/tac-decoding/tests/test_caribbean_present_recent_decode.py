@@ -81,6 +81,16 @@ def test_compound_remark_vicinity_showers_with_direction() -> None:
     assert _explanations(tac)["VCSH-N"] == "Showers in the vicinity, North"
 
 
+def test_compound_remark_vicinity_showers_multidir_caribbean() -> None:
+    """TGPY-style slash / range remarks must not remain residuals."""
+    token = "VCSH-NE/E/SE/WNW"
+    assert explain_remark_plain(token) == "Showers in the vicinity, Northeast, East, Southeast, West-northwest"
+    tac = f"METAR TGPY 080800Z 11010KT 9999 VCSH FEW017 27/25 Q1014 NOSIG RMK {token}="
+    assert _explanations(tac)[token].startswith("Showers in the vicinity")
+    assert token not in _residual_texts(tac)
+    assert "Showers in the vicinity" in decode_tac(tac, product="METAR").summary
+
+
 def test_speci_body_vcsh_and_ts_are_explained() -> None:
     tac = "SPECI TKPK 231928Z 06011KT 9999 TS VCSH SCT015CB 30/26 Q1013="
     explanations = _explanations(tac, product="SPECI")
@@ -101,3 +111,18 @@ def test_taf_base_vicinity_weather_tokens_are_explained() -> None:
     assert _explanations(vcsh, product="TAF")["VCSH"] == "Forecast weather: Showers in the vicinity"
     vcts = "TAF TNCM 081200Z 0812/0912 14006KT 9999 VCTS FEW018CB="
     assert _explanations(vcts, product="TAF")["VCTS"] == "Forecast weather: Thunderstorm in the vicinity"
+
+
+def test_present_times_recent_decode_permutations() -> None:
+    """TC-EV-PWX-REWX-RMK-001 S x V+: body PWX x REWX are explained, not residuals."""
+    presents = ("TS", "VCSH", "VCTS")
+    recents = ("RETS", "RESH")
+    for present in presents:
+        for recent in recents:
+            tac = f"METAR TNCM 081200Z 14006KT 9999 {present} FEW020 28/24 Q1013 {recent} RMK VCSH-N="
+            explanations = _explanations(tac)
+            residuals = _residual_texts(tac)
+            assert present in explanations, tac
+            assert recent in explanations, tac
+            assert present not in residuals, tac
+            assert recent not in residuals, tac

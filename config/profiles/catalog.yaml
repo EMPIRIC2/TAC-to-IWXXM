@@ -1,5 +1,5 @@
 # Profile source catalog — machine index (EV-063 / #913)
-# Corpus: domain-profiles · ADR-036 §7
+# Corpus: domain-profiles · §7
 # Human stubs: semantic/*.md · exchange/*.md
 schema_version: 2
 cycle: EV-M1-five-remaining
@@ -22,7 +22,7 @@ profiles:
     kind: semantic
     priority: P0
     status: implemented
-    legacy_alias: annex3
+    legacy_alias: null  # removed after 2026-10-31 (#1025); was annex3
     emit_key: annex3
     implementation:
       package: packages/tac2iwxxm
@@ -59,7 +59,7 @@ profiles:
     kind: semantic
     priority: P0
     status: implemented
-    legacy_alias: iwxxm_us
+    legacy_alias: null  # removed after 2026-10-31 (#1025); was iwxxm_us
     emit_key: iwxxm_us
     implementation:
       package: packages/tac2iwxxm
@@ -243,6 +243,7 @@ profiles:
       - AerodromeVariableRVR / ObservedLightning (P2 / #1039)
       - Layered ca_eccc validation stack — EV-068 / #1035 (+ #1027 bundle wire) **done**
       - code-ca vocabulary membership stage — #1033 **done (EV-069)**
+      - code-list deviation matrix / override policy — #1034 **done**
       - SIGMET/VAA TAC convert overlay — out of EV-074; validate-first SIGMET ops in EV-074 / #1043; VAA harvest deferred (D-EV074-vaa-follow, no MSC VAA tree at pin)
     validation_stages:
       - id: wellformed
@@ -266,6 +267,13 @@ profiles:
         label: Exchange packaging checks
         optional: true
         issue: "#1032"
+    code_list_policy:
+      issue: "#1034"
+      status: implemented
+      deviations: semantic/CA_ECCC.code-list-deviations.yaml
+      notes: >-
+        Global→CA deviation matrix (replace/override/extend/none). Fail-closed on
+        disallow_global URIs in iwxxm-validate (CODE_LIST_GLOBAL_DISALLOWED).
     exchange_output:
       issue: "#1032"
       status: implemented
@@ -295,8 +303,15 @@ profiles:
         status: implemented
         ev_cycle: EV-072
         pin_date: "2026-08-24"
-        harvest_script: scripts/iwxxm/harvest_ca_eccc_ops.py
+        harvest_script: scripts/iwxxm/harvest_ops_corpus.py
+        harvest_script_ca_alias: scripts/iwxxm/harvest_ca_eccc_ops.py
+        datamart_probe: packages/tac2iwxxm/tests/fixtures/profiles/CA_ECCC/ops_datamart_probe.json
+        drift_workflow: .github/workflows/msc-datamart-drift.yml
         manifest: packages/tac2iwxxm/tests/fixtures/profiles/CA_ECCC/ops_manifest.json
+        metar_speci_datamart: blocked_http_404
+        note: >
+          METAR/SPECI IWXXM trees absent on MSC datamart; paired encoder_reference
+          TAC+IWXXM under ops/; TAF/AIRMET/SIGMET from recorded COLLECT samples.
       translation_metadata:
         issue: "#1040"
         required_when_profile: true

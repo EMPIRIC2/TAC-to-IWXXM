@@ -6,8 +6,10 @@ import {
   coerceIwxxmProfile,
   detectTacProduct,
   isConvertProductSelection,
+  joinTafLines,
   resolveConvertProduct,
   splitManualEntries,
+  startsTafReport,
 } from './tacProduct';
 
 describe('detectTacProduct', () => {
@@ -92,11 +94,12 @@ describe('isConvertProductSelection', () => {
 });
 
 describe('coerceIwxxmProfile', () => {
-  it('accepts supported profiles including CA_ECCC (EV-064 / EV-093)', () => {
-    expect(coerceIwxxmProfile('annex3')).toBe('annex3');
-    expect(coerceIwxxmProfile('iwxxm_us')).toBe('iwxxm_us');
-    expect(coerceIwxxmProfile('ca_eccc')).toBe('CA_ECCC');
-    expect(coerceIwxxmProfile('CA_ECCC')).toBe('CA_ECCC');
+  it('maps removed aliases and dropped nationals to ICAO_2025 (M1 / #1025)', () => {
+    expect(coerceIwxxmProfile('annex3')).toBe('ICAO_2025');
+    expect(coerceIwxxmProfile('ICAO_2025')).toBe('ICAO_2025');
+    expect(coerceIwxxmProfile('iwxxm_us')).toBe('ICAO_2025');
+    expect(coerceIwxxmProfile('ca_eccc')).toBe('ICAO_2025');
+    expect(coerceIwxxmProfile('CA_ECCC')).toBe('ICAO_2025');
   });
 
   it('falls back to ICAO_2025 for unknown values', () => {
@@ -169,5 +172,53 @@ describe('splitManualEntries', () => {
     const xml =
       '<iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2025-2">\n<ok/>\n</iwxxm:METAR>';
     expect(splitManualEntries(xml, 'IWXXM')).toEqual([xml.trim()]);
+  });
+
+  it('joins Belize-shaped multiline TAF continuation lines into one entry', () => {
+    const belize = [
+      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
+      'PROB30 TEMPO 3018/3021 TS FEW012CB',
+      'PROB30 TEMPO 0106/0115 5000 SHRA BKN015=',
+    ].join('\n');
+    expect(startsTafReport('TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023')).toBe(
+      true,
+    );
+    expect(startsTafReport('PROB30 TEMPO 3018/3021 TS FEW012CB')).toBe(false);
+    expect(joinTafLines(belize.split('\n'))).toEqual([
+      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 PROB30 TEMPO 3018/3021 TS FEW012CB PROB30 TEMPO 0106/0115 5000 SHRA BKN015=',
+    ]);
+    expect(splitManualEntries(belize, 'TAF')).toEqual([
+      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 PROB30 TEMPO 3018/3021 TS FEW012CB PROB30 TEMPO 0106/0115 5000 SHRA BKN015=',
+    ]);
+  });
+
+  it('skips blank lines inside joinTafLines (direct helper path)', () => {
+    // splitManualEntries filters blanks first; cover joinTafLines empty-line continue.
+    expect(
+      joinTafLines([
+        '',
+        'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
+        '   ',
+        '',
+        'PROB30 TEMPO 3018/3021 TS FEW012CB=',
+      ]),
+    ).toEqual([
+      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 PROB30 TEMPO 3018/3021 TS FEW012CB=',
+    ]);
+  });
+
+  it('keeps a second TAF station separate after joining continuations', () => {
+    const two = [
+      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
+      'PROB30 TEMPO 3018/3021 TS FEW012CB=',
+      'TAF MKJP 081700Z 0818/0918 09012KT 9999 SCT018',
+      'BECMG 0902/0904 14008KT=',
+    ].join('\n');
+    const joined = splitManualEntries(two, 'taf');
+    expect(joined).toHaveLength(2);
+    expect(joined[0]).toContain('MZBZ');
+    expect(joined[0]).toContain('PROB30 TEMPO');
+    expect(joined[1]).toContain('MKJP');
+    expect(joined[1]).toContain('BECMG');
   });
 });

@@ -52,6 +52,17 @@ def test_convert_metar_uses_reference_time_as_the_bulletin_month() -> None:
     assert "2023-06-08" not in xml
 
 
+def test_convert_metar_rolls_future_day_to_previous_month() -> None:
+    """API as-of early in the month must not stamp a future observation day."""
+    xml, _ = convert_metar_tac_with_metadata(
+        "METAR KJFK 081200Z 18012KT 10SM FEW040 15/07 A3005=",
+        reference_time="2026-12-01T00:00:00Z",
+        validate=False,
+    )
+    assert "2026-11-08T12:00:00Z" in xml
+    assert "2026-12-08" not in xml
+
+
 def test_convert_metar_tac_deprecated() -> None:
     with pytest.warns(DeprecationWarning, match=r"."):
         xml = convert_metar_tac("METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=")
@@ -67,7 +78,7 @@ def test_convert_iwxxm_us_profile() -> None:
     xml, _ = convert_metar_tac_with_metadata(
         "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2 SLP149=",
         validate=False,
-        profile="iwxxm_us",
+        profile="US_FAA_NWS",
     )
     assert "iwxxm-us" in xml or "www.weather.gov/iwxxm-us" in xml
 

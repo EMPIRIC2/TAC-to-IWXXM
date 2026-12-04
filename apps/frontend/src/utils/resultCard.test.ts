@@ -31,7 +31,7 @@ describe('result card status', () => {
     expect(isErrorSeverity('note')).toBe(false);
   });
 
-  it('codeBlocksPublish stays empty under ADR-054 (no code alone blocks download)', () => {
+  it('codeBlocksPublish stays empty under (no code alone blocks download)', () => {
     expect(codeBlocksPublish(undefined)).toBe(false);
     expect(codeBlocksPublish(null)).toBe(false);
     expect(codeBlocksPublish('OUTPUT_VALIDATION_WARNING')).toBe(false);
@@ -143,6 +143,21 @@ describe('result card status', () => {
     });
     expect(critical.publishBlocked).toBe(true);
     expect(critical.statusLabel).toBe(RESULT_STATUS_ATTENTION);
+
+    const missingVis = assessResultCard({
+      xml: '<iwxxm>ok</iwxxm>',
+      ok: false,
+      issues: [
+        {
+          severity: 'critical',
+          code: 'MISSING_VISIBILITY',
+          message: 'This METAR is missing visibility or CAVOK.',
+        },
+      ],
+    });
+    expect(missingVis.status).toBe('needs-attention');
+    expect(missingVis.publishBlocked).toBe(true);
+    expect(missingVis.errors.some((e) => e.code === 'MISSING_VISIBILITY')).toBe(true);
 
     const fromFlag = assessResultCard({ xml: '<iwxxm>ok</iwxxm>', ok: false });
     expect(fromFlag.publishBlocked).toBe(true);

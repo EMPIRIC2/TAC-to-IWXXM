@@ -1,5 +1,6 @@
 /**
- * Distinct Failed-TAC visual cue for soft-preview / partial convert (UJ-016 / #665).
+ * Distinct Failed-TAC visual cue for soft-preview soft-fail or hard-convert
+ * quarantine / incomplete TAC (UJ-016 / #665 / UX-02).
  * @example
  * const _ = true;
  */
@@ -21,9 +22,10 @@ export interface FailedTacCueProps {
 }
 
 /**
- * Surface soft-preview failed spans as a status cue distinct from toast errors.
+ * Surface failed / quarantine spans as a status cue distinct from toast errors.
  *
- * @param props.failedSpans - Character spans from convert ``failed_spans``
+ * @param props.failedSpans - Character spans from convert ``failed_spans`` or
+ *   hard-convert cue issue codes (for example ``TRANSLATION_FAILED``)
  * @example
  * const _ = true;
  */
@@ -57,7 +59,7 @@ export function FailedTacCue({ failedSpans }: FailedTacCueProps) {
         <p className="mt-0.5 text-xs opacity-90">{primary.message}</p>
       ) : null}
       <p className="mt-1 text-xs opacity-80">
-        Preview only. This result is not checked for publishing.
+        Do not publish as an operational product until Failed-TAC is cleared.
       </p>
     </div>
   );

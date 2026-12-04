@@ -1,4 +1,4 @@
-"""Map a conversion profile to TAC quality and IWXXM output policy ids (ADR-046 / #1216 M5).
+"""Map a conversion profile to TAC quality and IWXXM output policy ids (#1216 M5).
 
 Validators stay dumb loaders. This module only resolves document ids.
 An optional ``TAC2IWXXM_PROFILE_DIR`` overlay layers policy ids onto one builtin
@@ -267,13 +267,8 @@ def resolve_validation_policies(
     -------
     ResolvedValidationPolicies
         ``profile`` to TAC quality and IWXXM output policy ids.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (resolve_validation_policies)
-    2
     """
-    resolved = resolve_semantic_profile(profile)
+    resolved = resolve_semantic_profile(profile, allow_emit_key=True)
     if resolved is None:
         msg = f"unknown conversion profile {profile!r}"
         raise ProfileResolveError(msg)

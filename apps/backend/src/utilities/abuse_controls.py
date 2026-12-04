@@ -1,5 +1,5 @@
 """
-F21 / ADR-031 abuse controls - rate limits (slowapi) + max request body.
+F21 abuse controls - rate limits (slowapi) + max request body.
 
 Env knobs (env-contract):
 - ``RATE_LIMIT_PUBLIC_PER_MIN`` (default 60)
@@ -11,6 +11,7 @@ Env knobs (env-contract):
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 from collections.abc import Callable
@@ -21,6 +22,7 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, ExceptionHandler, Receive, Scope, Send
 
@@ -29,6 +31,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_PUBLIC_PER_MIN = 60
 DEFAULT_DISSEMINATION_PER_MIN = 10
 DEFAULT_MASS_INGEST_PER_MIN = 10
+DEFAULT_API_KEY_ISSUE_PER_MIN = 5
 DEFAULT_MAX_BODY_BYTES = 2_097_152
 DEFAULT_MASS_INGEST_MAX_FILES = 200
 DEFAULT_MASS_INGEST_MAX_FILE_BYTES = 5_242_880
@@ -66,10 +69,6 @@ def get_rate_limit_public_per_min() -> int:
     """
     Return public convert/lint/decode rate limit (requests/minute/IP).
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_rate_limit_public_per_min)
-    2
 
     Returns
     -------
@@ -83,10 +82,6 @@ def get_rate_limit_dissemination_per_min() -> int:
     """
     Return dissemination preflight/send rate limit (requests/minute/IP).
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_rate_limit_dissemination_per_min)
-    2
 
     Returns
     -------
@@ -100,10 +95,6 @@ def get_rate_limit_mass_ingest_per_min() -> int:
     """
     Return mass-ingest rate limit (requests/minute/IP).
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_rate_limit_mass_ingest_per_min)
-    2
 
     Returns
     -------
@@ -113,14 +104,48 @@ def get_rate_limit_mass_ingest_per_min() -> int:
     return _positive_int("RATE_LIMIT_MASS_INGEST_PER_MIN", DEFAULT_MASS_INGEST_PER_MIN)
 
 
+def get_rate_limit_api_key_issue_per_min() -> int:
+    """
+    Return public API-key issue rate limit (requests/minute/IP).
+
+    Returns
+    -------
+    int
+        Limit.
+    """
+    return _positive_int(
+        "RATE_LIMIT_API_KEY_ISSUE_PER_MIN",
+        DEFAULT_API_KEY_ISSUE_PER_MIN,
+    )
+
+
+def rate_limit_key(request: Request) -> str:
+    """
+    Slowapi key: API key identity + client IP (NFR-007 / TP3).
+
+    Parameters
+    ----------
+    request : Request
+        Incoming request.
+
+    Returns
+    -------
+    str
+        Composite rate-limit bucket.
+    """
+    ip = get_remote_address(request)
+    raw = (request.headers.get("x-api-key") or "").strip()
+    if not raw:
+        return f"anon:{ip}"
+    # Do not store raw secrets in Redis keys; use a short digest.
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+    return f"key:{digest}:{ip}"
+
+
 def get_max_request_body_bytes() -> int:
     """
     Return max request Content-Length / body size in bytes.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_max_request_body_bytes)
-    2
 
     Returns
     -------
@@ -134,10 +159,6 @@ def get_mass_ingest_max_files() -> int:
     """
     Return max files per mass-ingest request.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_mass_ingest_max_files)
-    2
 
     Returns
     -------
@@ -151,10 +172,6 @@ def get_mass_ingest_max_file_bytes() -> int:
     """
     Return max bytes per file in mass-ingest.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_mass_ingest_max_file_bytes)
-    2
 
     Returns
     -------
@@ -168,10 +185,6 @@ def get_mass_ingest_max_total_bytes() -> int:
     """
     Return max total uncompressed bytes for mass-ingest (also mass-route body cap).
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_mass_ingest_max_total_bytes)
-    2
 
     Returns
     -------
@@ -185,10 +198,6 @@ def public_limit_string() -> str:
     """
     Slowapi limit string for public API routes.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (public_limit_string)
-    2
 
     Returns
     -------
@@ -202,10 +211,6 @@ def dissemination_limit_string() -> str:
     """
     Slowapi limit string for dissemination routes.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (dissemination_limit_string)
-    2
 
     Returns
     -------
@@ -219,10 +224,6 @@ def mass_ingest_limit_string() -> str:
     """
     Slowapi limit string for mass-ingest routes.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (mass_ingest_limit_string)
-    2
 
     Returns
     -------
@@ -239,10 +240,6 @@ def get_limiter() -> Limiter:
     """
     Return the process-wide Limiter (created once).
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (get_limiter)
-    2
 
     Returns
     -------
@@ -260,23 +257,19 @@ def create_limiter() -> Limiter:
     Create a slowapi Limiter.
 
     When ``REDIS_URL`` is set (Upstash ``rediss://…``), uses that as the shared
-    storage backend so multi-replica pods share counters (EV-052 / ADR-031 amend).
+    storage backend so multi-replica pods share counters (EV-052 amend).
     When unset, falls back to in-memory storage and logs a warning.
 
     Returns
     -------
     Limiter
         Shared limiter; attach to ``app.state.limiter``.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (create_limiter)
-    2
     """
     redis_url = os.environ.get("REDIS_URL", "").strip()
     kwargs: dict[str, Any] = {
-        "key_func": get_remote_address,
+        "key_func": rate_limit_key,
         "default_limits": [public_limit_string()],
+        # Keep false: enabled mode requires every limited handler to inject Response.
         "headers_enabled": False,
     }
     if redis_url:
@@ -394,11 +387,6 @@ def install_abuse_controls(app: FastAPI, limiter: Limiter | None = None) -> Limi
     -------
     Limiter
         The limiter stored on ``app.state.limiter``.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (install_abuse_controls)
-    2
     """
     global _limiter
     lim = limiter or get_limiter()
@@ -417,10 +405,6 @@ def dissemination_limit(limiter: Limiter) -> Callable[..., Any]:
     """
     Decorator factory for stricter dissemination rate limits.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (dissemination_limit)
-    2
 
     Parameters
     ----------
@@ -440,10 +424,6 @@ def mass_ingest_limit(limiter: Limiter) -> Callable[..., Any]:
     """
     Decorator factory for mass-ingest rate limits.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (mass_ingest_limit)
-    2
 
     Parameters
     ----------

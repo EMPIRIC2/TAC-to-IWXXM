@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+    "/api/v1/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Api Key
+         * @description Issue an API key to anyone (hash stored; plaintext returned once).
+         */
+        post: operations["create_api_key_api_v1_api_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Api Key
+         * @description Soft-revoke a key when the caller presents that key.
+         */
+        delete: operations["delete_api_key_api_v1_api_keys__key_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/code-name-dictionary": {
         parameters: {
             query?: never;
@@ -107,221 +147,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dissemination/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Audit
-         * @description List redacted delivery audit rows for the caller.
-         */
-        get: operations["list_audit_api_v1_dissemination_audit_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dissemination/audit/{audit_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Audit
-         * @description Fetch one audit row (owner-scoped).
-         */
-        get: operations["get_audit_api_v1_dissemination_audit__audit_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dissemination/gateways/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Gateway connectivity
-         * @description Connectivity checks for known gateway kinds.
-         *
-         *     AMHS, SWIM, and AFS stay unsuccessful until a live pathway is configured.
-         *     Other kinds report that no live probe is configured.
-         */
-        get: operations["gateways_health_api_v1_dissemination_gateways_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dissemination/mappings/{mapping_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Mapping
-         * @description Fetch MappingConfig by id.
-         */
-        get: operations["get_mapping_api_v1_dissemination_mappings__mapping_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Patch Mapping
-         * @description Update MappingConfig fields.
-         */
-        patch: operations["patch_mapping_api_v1_dissemination_mappings__mapping_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/dissemination/mappings/{name}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Upsert Mapping
-         * @description Create MappingConfig by name (unique per user).
-         */
-        put: operations["upsert_mapping_api_v1_dissemination_mappings__name__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dissemination/plans/{plan_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Plan
-         * @description Fetch one plan by id (owner-scoped).
-         */
-        get: operations["get_plan_api_v1_dissemination_plans__plan_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Patch Plan
-         * @description Update plan fields (no secrets).
-         */
-        patch: operations["patch_plan_api_v1_dissemination_plans__plan_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/dissemination/plans/{plan_id}/execute": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Execute or dry-run a plan
-         * @description Execute or dry-run a plan; persist redacted audit rows per receipt.
-         *
-         *     Default ``dry_run=true`` so operators can exercise audit without egress.
-         */
-        post: operations["execute_plan_route_api_v1_dissemination_plans__plan_id__execute_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dissemination/plans/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Create a dissemination plan
-         * @description Create a plan under ``slug`` (unique per user).
-         *
-         *     Path slug wins over body.slug when they differ.
-         */
-        put: operations["upsert_plan_by_slug_api_v1_dissemination_plans__slug__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dissemination/preflight": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Dissemination Preflight
-         * @description Run sink preflight; return schema diffs and optional memory-only handle.
-         */
-        post: operations["dissemination_preflight_api_v1_dissemination_preflight_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dissemination/send": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Dissemination Send
-         * @description Send IWXXM via a green preflight handle or inline sink params.
-         */
-        post: operations["dissemination_send_api_v1_dissemination_send_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/eval/jobs": {
         parameters: {
             query?: never;
@@ -379,6 +204,130 @@ export interface paths {
          */
         get: operations["get_job_results_api_v1_eval_jobs__job_id__results_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/allowlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read-only egress allowlist (GitOps)
+         * @description Return the configured egress allowlist. Editing is GitOps-only.
+         */
+        get: operations["get_allowlist_api_v1_exchange_admin_allowlist_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/invitation-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Select invitation group at login
+         * @description Bind the signed-in operator to one invitation group.
+         */
+        put: operations["put_invitation_group_api_v1_exchange_admin_invitation_group_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/invitation-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Invitation groups for login
+         * @description List multi-tenant invitation groups offered at login.
+         */
+        get: operations["get_invitation_groups_api_v1_exchange_admin_invitation_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Operator exchange preferences
+         * @description Return national-remarks toggle and selected invitation group.
+         */
+        get: operations["get_operator_prefs_api_v1_exchange_admin_prefs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/prefs/national-remarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Toggle national remarks on WIS2 publish
+         * @description Operator toggle: include national remarks when publishing to WIS2.
+         */
+        put: operations["put_national_remarks_api_v1_exchange_admin_prefs_national_remarks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List non-secret WIS2 templates
+         * @description List memory-only non-secret destination templates (no vault).
+         */
+        get: operations["get_templates_api_v1_exchange_admin_templates_get"];
+        /**
+         * Upsert non-secret WIS2 template
+         * @description Create or replace a non-secret template. Secrets must be pasted at send time.
+         */
+        put: operations["put_template_api_v1_exchange_admin_templates_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -468,6 +417,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/live-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live check for one airport and product
+         * @description Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.
+         */
+        get: operations["live_check_api_v1_live_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/live-map": {
         parameters: {
             query?: never;
@@ -488,6 +457,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/live-map/eval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest live-map evaluation snapshot
+         * @description Aggregate decode/lint/convert/IWXXM counts from the last cron refresh (about every 15 minutes). Empty cache returns zeros.
+         */
+        get: operations["read_live_map_eval_api_v1_live_map_eval_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map/eval/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh live-map evaluation snapshot
+         * @description Same work as the cron job. Disabled unless LIVE_MAP_EVAL_REFRESH_ENABLED is set.
+         */
+        post: operations["refresh_live_map_eval_api_v1_live_map_eval_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/catalog": {
         parameters: {
             query?: never;
@@ -498,8 +507,6 @@ export interface paths {
         /**
          * Get Catalog
          * @description Read-only ConversionProfile catalog for the authenticated Profiles inspector.
-         *
-         *     Requires JWT so the inspector stays on the authenticated Profiles surface.
          */
         get: operations["get_catalog_api_v1_profiles_catalog_get"];
         put?: never;
@@ -982,6 +989,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/station-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station health grades
+         * @description Serve station report cards for one availability window.
+         */
+        get: operations["list_station_health_api_v1_station_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/eval-benchmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live eval benchmark for Station health
+         * @description Serve the latest FR-045 live-map eval snapshot for Station health.
+         */
+        get: operations["get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station health metric definitions
+         * @description Serve the extensible metrics registry for dashboard cards.
+         */
+        get: operations["list_station_health_metrics_api_v1_station_health_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station health detail
+         * @description Serve one station report card across windows and products.
+         */
+        get: operations["get_station_health_api_v1_station_health__icao__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stations/{icao}": {
         parameters: {
             query?: never;
@@ -1389,7 +1476,7 @@ export interface components {
              * Layers Validated
              * @description Layers validated
              */
-            layers_validated: components["schemas"]["src__schemas__validation__ValidationLayer"][];
+            layers_validated: components["schemas"]["src__models__validation_part_1__ValidationLayer"][];
             /**
              * Passed
              * @description Whether all layers passed
@@ -1408,61 +1495,6 @@ export interface components {
              * Format: date-time
              */
             validated_at?: string;
-        };
-        /**
-         * AuditListResponse
-         * @description Paginated audit list.
-         */
-        AuditListResponse: {
-            /** Items */
-            items: components["schemas"]["AuditRecordOut"][];
-            /** Limit */
-            limit: number;
-            /** Page */
-            page: number;
-            /** Total */
-            total: number;
-        };
-        /**
-         * AuditRecordOut
-         * @description Persisted delivery audit row. BYOC secrets and URIs are omitted.
-         */
-        AuditRecordOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Destinations */
-            destinations?: {
-                [key: string]: unknown;
-            };
-            /** Detail */
-            detail?: string | null;
-            /** Gateway */
-            gateway: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Iwxxm Version */
-            iwxxm_version?: string | null;
-            /** Message Id */
-            message_id?: string | null;
-            /** Product */
-            product?: string | null;
-            /** Profile */
-            profile?: string | null;
-            /** Station */
-            station?: string | null;
-            /** Status */
-            status: string;
-            /**
-             * User Id
-             * Format: uuid
-             */
-            user_id: string;
         };
         /**
          * BatchValidationRequest
@@ -1549,7 +1581,7 @@ export interface components {
         Body_convert_api_v1_convert_post: {
             /**
              * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
              * @default
              */
             bulletin_date: string;
@@ -1607,6 +1639,12 @@ export interface components {
              * @default []
              */
             extensions: string[];
+            /**
+             * Include National Remarks
+             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
+             * @default true
+             */
+            include_national_remarks: boolean;
             /**
              * Include Nil Reasons
              * @description When false, prefer omitting nilReason attributes (engine may still emit NIL report shells)
@@ -1761,7 +1799,7 @@ export interface components {
         Body_convert_bulletin_api_v1_convert_bulletin_post: {
             /**
              * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
              * @default
              */
             bulletin_date: string;
@@ -1792,6 +1830,12 @@ export interface components {
             /** Files */
             files?: string[] | null;
             /**
+             * Include National Remarks
+             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
+             * @default true
+             */
+            include_national_remarks: boolean;
+            /**
              * Iwxxm Version
              * @description Target IWXXM version
              * @default
@@ -1816,7 +1860,7 @@ export interface components {
             product: string;
             /**
              * Profile
-             * @description Deprecated - use conversion_library_id (legacy alias: annex3 or iwxxm_us)
+             * @description Deprecated - use conversion_library_id (use canonical ids; annex3/iwxxm_us aliases removed)
              * @default
              */
             profile: string;
@@ -1836,10 +1880,16 @@ export interface components {
         Body_convert_zip_api_v1_convert_zip_post: {
             /**
              * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
              * @default
              */
             bulletin_date: string;
+            /**
+             * Include National Remarks
+             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
+             * @default true
+             */
+            include_national_remarks: boolean;
             /**
              * Iwxxm Version
              * @description Target IWXXM version: 2025-2 (latest), 2023-1 (previous), or 2025-1 (auto-remaps to 2025-2)
@@ -1891,7 +1941,7 @@ export interface components {
             manual_text: string;
             /**
              * Profile
-             * @default annex3
+             * @default ICAO_2025
              */
             profile: string;
         };
@@ -1919,8 +1969,8 @@ export interface components {
             product: string;
             /**
              * Semantic Profile
-             * @description Semantic / lint profile id (default annex3)
-             * @default annex3
+             * @description Semantic / lint profile id (default ICAO_2025)
+             * @default ICAO_2025
              */
             semantic_profile: string;
         };
@@ -1971,14 +2021,14 @@ export interface components {
             product: string;
             /**
              * Profile
-             * @description Deprecated - use semantic_profile (legacy alias: annex3 or iwxxm_us)
+             * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
              * @default
              */
             profile: string;
             request_body?: components["schemas"]["ValidateRequest"] | null;
             /**
              * Semantic Profile
-             * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; aliases annex3 / iwxxm_us accepted)
+             * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; canonical ids only; annex3/iwxxm_us aliases removed)
              * @default
              */
             semantic_profile: string;
@@ -2252,13 +2302,8 @@ export interface components {
              * @description Structured issues (errors/warnings/info) for failed or partial conversions
              */
             issues?: components["schemas"]["ConversionIssue"][];
-            /**
-             * Metadata
-             * @description Echoed request metadata such as bulletin_id, issuing_center, and validation options
-             */
-            metadata?: {
-                [key: string]: unknown;
-            };
+            /** @description Echoed request metadata such as bulletin_id, issuing_center, and validation options */
+            metadata?: components["schemas"]["ConversionResponseMetadata"];
             /**
              * Ok
              * @description Soft-preview envelope flag; set when preview=true
@@ -2288,6 +2333,24 @@ export interface components {
              * @example 5
              */
             total_processed: number;
+        };
+        /**
+         * ConversionResponseMetadata
+         * @description Nested convert response metadata (extra keys allowed for wire stability).
+         */
+        ConversionResponseMetadata: {
+            /**
+             * Bulletin Id
+             * @description Optional bulletin identifier
+             */
+            bulletin_id?: string | null;
+            /**
+             * Product
+             * @description Optional product family
+             */
+            product?: string | null;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * ConversionResult
@@ -2573,104 +2636,6 @@ export interface components {
              * @default
              */
             summary: string;
-        };
-        /**
-         * DeliveryReceiptOut
-         * @description Redacted delivery receipt (API).
-         */
-        DeliveryReceiptOut: {
-            /**
-             * Attempt
-             * @default 1
-             */
-            attempt: number;
-            /** Completed At */
-            completed_at?: string | null;
-            /** Detail */
-            detail?: string | null;
-            /** Gateway */
-            gateway: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "DELIVERED" | "FAILED" | "SKIPPED";
-        };
-        /**
-         * DisseminationPlanCreate
-         * @description Body to create a DisseminationPlan (no secrets).
-         */
-        DisseminationPlanCreate: {
-            /** Destination Refs */
-            destination_refs?: string[];
-            /** Retry */
-            retry?: {
-                [key: string]: unknown;
-            } | null;
-            /** Slug */
-            slug: string;
-            /** Transforms */
-            transforms?: string[];
-            /**
-             * Validity Policy
-             * @default valid-only
-             * @enum {string}
-             */
-            validity_policy: "valid-only" | "warn-ok";
-        };
-        /**
-         * DisseminationPlanOut
-         * @description Persisted plan row.
-         */
-        DisseminationPlanOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Destination Refs */
-            destination_refs: string[];
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Retry */
-            retry?: {
-                [key: string]: unknown;
-            } | null;
-            /** Slug */
-            slug: string;
-            /** Transforms */
-            transforms: string[];
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /**
-             * User Id
-             * Format: uuid
-             */
-            user_id: string;
-            /** Validity Policy */
-            validity_policy: string;
-        };
-        /**
-         * DisseminationPlanUpdate
-         * @description Partial update for a DisseminationPlan.
-         */
-        DisseminationPlanUpdate: {
-            /** Destination Refs */
-            destination_refs?: string[] | null;
-            /** Retry */
-            retry?: {
-                [key: string]: unknown;
-            } | null;
-            /** Transforms */
-            transforms?: string[] | null;
-            /** Validity Policy */
-            validity_policy?: ("valid-only" | "warn-ok") | null;
         };
         /**
          * DisseminationTemplateCreate
@@ -3046,28 +3011,6 @@ export interface components {
             start: number;
         };
         /**
-         * GatewayHealthListResponse
-         * @description Health for registered gateway kinds.
-         */
-        GatewayHealthListResponse: {
-            /** Items */
-            items: components["schemas"]["GatewayHealthOut"][];
-        };
-        /**
-         * GatewayHealthOut
-         * @description Operator-safe gateway health row.
-         */
-        GatewayHealthOut: {
-            /** Connectivity Ok */
-            connectivity_ok: boolean;
-            /** Detail */
-            detail?: string | null;
-            /** Gateway */
-            gateway: string;
-            /** Ok */
-            ok: boolean;
-        };
-        /**
          * GroupTrace
          * @description TAC group that produced one IWXXM element in a preview.
          */
@@ -3137,6 +3080,17 @@ export interface components {
          * @enum {string}
          */
         ICAORegion: "AFI" | "APAC" | "ESAF" | "EUR" | "MID" | "NAM" | "NAT" | "SAM" | "WAFR";
+        /**
+         * IssueApiKeyRequest
+         * @description Optional label for a newly issued key.
+         */
+        IssueApiKeyRequest: {
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+        };
         /**
          * JobListItem
          * @description Summary item for job list.
@@ -3636,67 +3590,65 @@ export interface components {
             product?: string | null;
         };
         /**
-         * MappingConfigCreate
-         * @description Create a field mapping. Connection secrets are not stored.
+         * LiveCheckResponse
+         * @description GET /api/v1/live-check payload.
          */
-        MappingConfigCreate: {
-            /** Config */
-            config?: {
-                [key: string]: unknown;
-            };
+        LiveCheckResponse: {
             /**
-             * Mode
-             * @enum {string}
+             * Attribution
+             * @description License attribution for CC BY sources.
              */
-            mode: "source" | "sink";
-            /** Name */
-            name: string;
-        };
-        /**
-         * MappingConfigOut
-         * @description Persisted MappingConfig row.
-         */
-        MappingConfigOut: {
-            /** Config */
-            config: {
-                [key: string]: unknown;
-            };
+            attribution?: string | null;
             /**
-             * Created At
-             * Format: date-time
+             * Cached
+             * @description True when served from the short server cache.
              */
-            created_at: string;
+            cached: boolean;
             /**
-             * Id
-             * Format: uuid
+             * Convert Issues
+             * @description Non-fatal or fatal convert issue messages.
              */
-            id: string;
-            /** Mode */
-            mode: string;
-            /** Name */
-            name: string;
+            convert_issues?: string[];
             /**
-             * Updated At
-             * Format: date-time
+             * Convert Ok
+             * @description True when conversion produced IWXXM.
              */
-            updated_at: string;
+            convert_ok: boolean;
             /**
-             * User Id
-             * Format: uuid
+             * Icao
+             * @description ICAO airport code.
              */
-            user_id: string;
-        };
-        /**
-         * MappingConfigUpdate
-         * @description Partial MappingConfig update.
-         */
-        MappingConfigUpdate: {
-            /** Config */
-            config?: {
-                [key: string]: unknown;
-            } | null;
-            /** Mode */
-            mode?: ("source" | "sink") | null;
+            icao: string;
+            /**
+             * Our Iwxxm
+             * @description IWXXM produced by this service from source_tac.
+             */
+            our_iwxxm?: string | null;
+            /**
+             * Product
+             * @description Product id: METAR or TAF.
+             */
+            product: string;
+            /**
+             * Profile
+             * @description Conversion profile used for this station.
+             */
+            profile: string;
+            /**
+             * Provider
+             * @description Allowlisted feed id: noaa, met_no, or knmi.
+             */
+            provider: string;
+            /**
+             * Provider Iwxxm
+             * @description Provider IWXXM when the feed returned a pair.
+             */
+            provider_iwxxm?: string | null;
+            /**
+             * Source Tac
+             * @description Traditional alphanumeric report from the feed.
+             */
+            source_tac: string;
         };
         /**
          * MetarFamilyVariant
@@ -3853,44 +3805,6 @@ export interface components {
             content: string;
             /** Name */
             name: string;
-        };
-        /**
-         * PlanExecuteRequest
-         * @description Execute or dry-run a plan for a sample message.
-         */
-        PlanExecuteRequest: {
-            /**
-             * Dry Run
-             * @default true
-             */
-            dry_run: boolean;
-            /** Iwxxm Version */
-            iwxxm_version?: string | null;
-            /** Iwxxm Xml */
-            iwxxm_xml?: string | null;
-            /** Message Id */
-            message_id?: string | null;
-            /** Product */
-            product?: string | null;
-            /** Profile */
-            profile?: string | null;
-            /** Station */
-            station?: string | null;
-            /** Tac Text */
-            tac_text?: string | null;
-        };
-        /**
-         * PlanExecuteResponse
-         * @description Execute outcome with receipts.
-         */
-        PlanExecuteResponse: {
-            /**
-             * Plan Id
-             * Format: uuid
-             */
-            plan_id: string;
-            /** Receipts */
-            receipts: components["schemas"]["DeliveryReceiptOut"][];
         };
         /**
          * PresetCreate
@@ -4359,6 +4273,343 @@ export interface components {
             options: components["schemas"]["SelectionOption"][];
         };
         /**
+         * StationCentennialMetricModel
+         * @description One Centennial recognition-criteria proxy or insufficient-data row.
+         */
+        StationCentennialMetricModel: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Score */
+            score?: number | null;
+            /**
+             * Status
+             * @description available or insufficient_data
+             */
+            status: string;
+        };
+        /**
+         * StationEvalFailureModel
+         * @description One failure location from the FR-045 live-eval snapshot.
+         */
+        StationEvalFailureModel: {
+            /** Code */
+            code: string;
+            /** Place Key */
+            place_key: string;
+            /** Product */
+            product: string;
+            /** Stage */
+            stage: string;
+        };
+        /**
+         * StationEvalIwxxmModel
+         * @description IWXXM validation rollup from the FR-045 snapshot.
+         */
+        StationEvalIwxxmModel: {
+            /**
+             * Fail
+             * @default 0
+             */
+            fail: number;
+            /**
+             * Pass
+             * @default 0
+             */
+            pass: number;
+            /**
+             * Skip
+             * @default 0
+             */
+            skip: number;
+        };
+        /**
+         * StationEvalLintCodeModel
+         * @description One top lint code from the FR-045 live-eval snapshot.
+         */
+        StationEvalLintCodeModel: {
+            /** Code */
+            code: string;
+            /**
+             * Count
+             * @default 0
+             */
+            count: number;
+        };
+        /**
+         * StationEvalProductBreakdownModel
+         * @description Failure counts for one product in the eval-benchmark panel.
+         */
+        StationEvalProductBreakdownModel: {
+            /**
+             * Failure Count
+             * @default 0
+             */
+            failure_count: number;
+            /** Product */
+            product: string;
+        };
+        /**
+         * StationHealthDetailResponse
+         * @description Response for GET /api/v1/station-health/{icao}.
+         */
+        StationHealthDetailResponse: {
+            /** Centennial Metrics */
+            centennial_metrics?: components["schemas"]["StationCentennialMetricModel"][];
+            /** File Format Counts */
+            file_format_counts?: {
+                [key: string]: number;
+            };
+            /** Icao */
+            icao: string;
+            /** Issue Code Counts */
+            issue_code_counts?: {
+                [key: string]: number;
+            };
+            /** Maintenance Tag Counts */
+            maintenance_tag_counts?: {
+                [key: string]: number;
+            };
+            /** Name */
+            name?: string | null;
+            /**
+             * Record Count
+             * @default 0
+             */
+            record_count: number;
+            /** Windows */
+            windows?: {
+                [key: string]: components["schemas"]["StationWindowModel"];
+            };
+            /**
+             * Wmo Region
+             * @description WMO Regional Association id (I-VI) or unknown
+             * @default unknown
+             */
+            wmo_region: string;
+        };
+        /**
+         * StationHealthEvalBenchmarkResponse
+         * @description Response for GET /api/v1/station-health/eval-benchmark (FR-047 / FR-072).
+         *
+         *     Surfaces the latest live-map evaluation snapshot for Station health, with
+         *     optional ICAO-filtered failure locations and a product failure breakdown.
+         */
+        StationHealthEvalBenchmarkResponse: {
+            /** Computed At */
+            computed_at: string;
+            /**
+             * Convert Failure Count
+             * @default 0
+             */
+            convert_failure_count: number;
+            /** Failure Locations */
+            failure_locations?: components["schemas"]["StationEvalFailureModel"][];
+            /** Icao Filter */
+            icao_filter?: string | null;
+            iwxxm_validation?: components["schemas"]["StationEvalIwxxmModel"];
+            /**
+             * Lint Count
+             * @default 0
+             */
+            lint_count: number;
+            /**
+             * Partial Decode Count
+             * @default 0
+             */
+            partial_decode_count: number;
+            /** Product Breakdown */
+            product_breakdown?: components["schemas"]["StationEvalProductBreakdownModel"][];
+            /** Products */
+            products?: string[];
+            /** Top Lint Codes */
+            top_lint_codes?: components["schemas"]["StationEvalLintCodeModel"][];
+            /**
+             * Window Hours
+             * @default 24
+             */
+            window_hours: number;
+        };
+        /**
+         * StationHealthListResponse
+         * @description Response for GET /api/v1/station-health.
+         */
+        StationHealthListResponse: {
+            /** Computed At */
+            computed_at: string;
+            /** Stations */
+            stations?: components["schemas"]["StationListItemModel"][];
+            summary?: components["schemas"]["StationHealthSummaryModel"];
+            /** Window */
+            window: string;
+        };
+        /**
+         * StationHealthMetricsResponse
+         * @description Response for GET /api/v1/station-health/metrics.
+         */
+        StationHealthMetricsResponse: {
+            /** Metrics */
+            metrics?: components["schemas"]["StationMetricDefinitionModel"][];
+        };
+        /**
+         * StationHealthSummaryModel
+         * @description Rollup counts for the list response.
+         */
+        StationHealthSummaryModel: {
+            /** Grade Counts */
+            grade_counts?: {
+                [key: string]: number;
+            };
+            /**
+             * Station Count
+             * @default 0
+             */
+            station_count: number;
+        };
+        /**
+         * StationListItemModel
+         * @description One station row on the dashboard list.
+         */
+        StationListItemModel: {
+            /** Centennial Metrics */
+            centennial_metrics?: components["schemas"]["StationCentennialMetricModel"][];
+            /** File Format Counts */
+            file_format_counts?: {
+                [key: string]: number;
+            };
+            /** Icao */
+            icao: string;
+            /** Issue Code Counts */
+            issue_code_counts?: {
+                [key: string]: number;
+            };
+            /** Maintenance Tag Counts */
+            maintenance_tag_counts?: {
+                [key: string]: number;
+            };
+            /** Name */
+            name?: string | null;
+            /** Overall Grade */
+            overall_grade: string;
+            /**
+             * Overall Score
+             * @default 0
+             */
+            overall_score: number;
+            /** Products */
+            products?: components["schemas"]["StationProductGradeModel"][];
+            /**
+             * Wmo Region
+             * @description WMO Regional Association id (I-VI) or unknown
+             * @default unknown
+             */
+            wmo_region: string;
+        };
+        /**
+         * StationMetricDefinitionModel
+         * @description One extensible dashboard metric card.
+         */
+        StationMetricDefinitionModel: {
+            /** Description */
+            description: string;
+            /**
+             * Higher Is Better
+             * @default true
+             */
+            higher_is_better: boolean;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * StationProductGradeModel
+         * @description One product grade inside a station window.
+         */
+        StationProductGradeModel: {
+            /**
+             * Actual Count
+             * @default 0
+             */
+            actual_count: number;
+            /**
+             * Availability Score
+             * @default 0
+             */
+            availability_score: number;
+            /**
+             * Expected Count
+             * @default 0
+             */
+            expected_count: number;
+            /** Grade */
+            grade: string;
+            /**
+             * Lint Error Count
+             * @default 0
+             */
+            lint_error_count: number;
+            /**
+             * Lint Severity Score
+             * @default 100
+             */
+            lint_severity_score: number;
+            /**
+             * Missing Digit Rate
+             * @default 0
+             */
+            missing_digit_rate: number;
+            /**
+             * Overall Score
+             * @default 0
+             */
+            overall_score: number;
+            /** Product */
+            product: string;
+            /**
+             * Solidus Rate
+             * @default 0
+             */
+            solidus_rate: number;
+        };
+        /**
+         * StationWindowModel
+         * @description One window block on the station detail page.
+         */
+        StationWindowModel: {
+            /** Centennial Metrics */
+            centennial_metrics?: components["schemas"]["StationCentennialMetricModel"][];
+            /** File Format Counts */
+            file_format_counts?: {
+                [key: string]: number;
+            };
+            /** Issue Code Counts */
+            issue_code_counts?: {
+                [key: string]: number;
+            };
+            /** Maintenance Tag Counts */
+            maintenance_tag_counts?: {
+                [key: string]: number;
+            };
+            /** Overall Grade */
+            overall_grade: string;
+            /**
+             * Overall Score
+             * @default 0
+             */
+            overall_score: number;
+            /** Products */
+            products?: components["schemas"]["StationProductGradeModel"][];
+        };
+        /**
          * TranslationCentreInfo
          * @description Translation Centre identification metadata.
          * @example {
@@ -4655,10 +4906,10 @@ export interface components {
             product?: string | null;
             /**
              * Profile
-             * @description Deprecated - use semantic_profile (legacy alias: annex3 or iwxxm_us)
+             * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
              * @default
-             * @example annex3
-             * @example iwxxm_us
+             * @example ICAO_2025
+             * @example US_FAA_NWS
              */
             profile: string;
             /**
@@ -4784,7 +5035,7 @@ export interface components {
              */
             code?: string | null;
             /** @description Validation layer that found this issue */
-            layer: components["schemas"]["src__schemas__validation__ValidationLayer"];
+            layer: components["schemas"]["src__models__validation_part_1__ValidationLayer"];
             /** @description Severity level */
             level: components["schemas"]["ValidationLevel"];
             /**
@@ -4833,7 +5084,7 @@ export interface components {
              */
             description: string;
             /** @description Layer identifier */
-            layer: components["schemas"]["src__schemas__validation__ValidationLayer"];
+            layer: components["schemas"]["src__models__validation_part_1__ValidationLayer"];
             /**
              * Supported Content Types
              * @description Content types this layer supports (tac/xml)
@@ -4940,7 +5191,7 @@ export interface components {
              */
             issues?: components["schemas"]["ValidationIssue"][];
             /** @description Validation layer */
-            layer: components["schemas"]["src__schemas__validation__ValidationLayer"];
+            layer: components["schemas"]["src__models__validation_part_1__ValidationLayer"];
             /**
              * Metadata
              * @description Layer-specific metadata
@@ -5111,13 +5362,13 @@ export interface components {
          * @description 7-layer IWXXM validation stages.
          * @enum {string}
          */
-        src__schemas__icao_opmet__ValidationLayer: "AIRPORT_ICAO" | "TAC_SYNTAX" | "XML_WELLFORMED" | "XML_SCHEMA" | "SCHEMATRON" | "GML_REFERENCES" | "WMO_CODELISTS";
+        src__models__icao_opmet__ValidationLayer: "AIRPORT_ICAO" | "TAC_SYNTAX" | "XML_WELLFORMED" | "XML_SCHEMA" | "SCHEMATRON" | "GML_REFERENCES" | "WMO_CODELISTS";
         /**
          * ValidationLayer
          * @description Validation layer identifiers.
          * @enum {string}
          */
-        src__schemas__validation__ValidationLayer: "airport_icao" | "tac_syntax" | "xml_wellformed" | "xml_schema" | "schematron" | "gml_references" | "wmo_codelists";
+        src__models__validation_part_1__ValidationLayer: "airport_icao" | "tac_syntax" | "xml_wellformed" | "xml_schema" | "schematron" | "gml_references" | "wmo_codelists";
     };
     responses: never;
     parameters: never;
@@ -5127,6 +5378,72 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    create_api_key_api_v1_api_keys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueApiKeyRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_api_key_api_v1_api_keys__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_code_name_dictionary_api_v1_code_name_dictionary_get: {
         parameters: {
             query?: {
@@ -5312,370 +5629,6 @@ export interface operations {
             };
         };
     };
-    list_audit_api_v1_dissemination_audit_get: {
-        parameters: {
-            query?: {
-                product?: string | null;
-                station?: string | null;
-                profile?: string | null;
-                status?: string | null;
-                page?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_audit_api_v1_dissemination_audit__audit_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                audit_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditRecordOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    gateways_health_api_v1_dissemination_gateways_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GatewayHealthListResponse"];
-                };
-            };
-        };
-    };
-    get_mapping_api_v1_dissemination_mappings__mapping_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                mapping_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MappingConfigOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_mapping_api_v1_dissemination_mappings__mapping_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                mapping_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MappingConfigUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MappingConfigOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upsert_mapping_api_v1_dissemination_mappings__name__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MappingConfigCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MappingConfigOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_plan_api_v1_dissemination_plans__plan_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plan_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DisseminationPlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_plan_api_v1_dissemination_plans__plan_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plan_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DisseminationPlanUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DisseminationPlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    execute_plan_route_api_v1_dissemination_plans__plan_id__execute_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plan_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PlanExecuteRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlanExecuteResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upsert_plan_by_slug_api_v1_dissemination_plans__slug__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DisseminationPlanCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DisseminationPlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    dissemination_preflight_api_v1_dissemination_preflight_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    dissemination_send_api_v1_dissemination_send_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
     list_user_jobs_api_v1_eval_jobs_get: {
         parameters: {
             query?: {
@@ -5794,6 +5747,205 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvaluationResultsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_allowlist_api_v1_exchange_admin_allowlist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_invitation_group_api_v1_exchange_admin_invitation_group_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_invitation_groups_api_v1_exchange_admin_invitation_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    get_operator_prefs_api_v1_exchange_admin_prefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_national_remarks_api_v1_exchange_admin_prefs_national_remarks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_templates_api_v1_exchange_admin_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_template_api_v1_exchange_admin_templates_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -5958,6 +6110,42 @@ export interface operations {
             };
         };
     };
+    live_check_api_v1_live_check_get: {
+        parameters: {
+            query: {
+                /** @description ICAO airport code. */
+                icao: string;
+                /** @description METAR or TAF. */
+                product?: string;
+                /** @description Allowlisted feed: noaa, met_no, or knmi. */
+                provider?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_live_map_api_v1_live_map_get: {
         parameters: {
             query: {
@@ -5996,6 +6184,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_live_map_eval_api_v1_live_map_eval_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    refresh_live_map_eval_api_v1_live_map_eval_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -7154,6 +7386,150 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SelectionOptionsResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_station_health_api_v1_station_health_get: {
+        parameters: {
+            query?: {
+                /** @description Time window: 6h, 1d, 30d, or 90d */
+                window?: string;
+                /** @description Optional product filter */
+                product?: string | null;
+                /** @description Optional letter grade filter */
+                grade?: string | null;
+                /** @description Optional WMO region filter: I, II, III, IV, V, VI, or unknown */
+                region?: string | null;
+                /** @description Max stations to return (higher when filtering by region) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthListResponse"];
+                };
+            };
+            /** @description Invalid window */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get: {
+        parameters: {
+            query?: {
+                /** @description Optional four-letter ICAO; filters failure_locations by place_key */
+                icao?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthEvalBenchmarkResponse"];
+                };
+            };
+            /** @description Invalid icao filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_station_health_metrics_api_v1_station_health_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthMetricsResponse"];
+                };
+            };
+        };
+    };
+    get_station_health_api_v1_station_health__icao__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthDetailResponse"];
+                };
+            };
+            /** @description Unknown station */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -7,10 +7,11 @@ from typing import Any
 
 from fastapi import APIRouter, Form, HTTPException
 
-from src import api as api_surface
 from src.schemas.validation import ValidateRequest, ValidateResponse, ValidationLayer
 from src.utilities.conversion import ConversionError
 from src.utilities.iwxxm_readable_decode import decode_for_validate
+
+from .conversion_api_surface import api_surface
 
 logger = logging.getLogger(__name__)
 
@@ -36,10 +37,13 @@ async def validate_comprehensive(
         description="Validation layers to run (ALL, or specific: AIRPORT_ICAO, TAC_SYNTAX, XML_WELLFORMED, XML_SCHEMA, SCHEMATRON, GML_REFERENCES, WMO_CODELISTS)",
     ),
     stop_on_error: bool = Form(default=True, description="Stop at first blocking layer failure"),
-    profile: str = Form(default="", description="Deprecated - use semantic_profile (legacy alias: annex3 or iwxxm_us)"),
+    profile: str = Form(
+        default="",
+        description="Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)",
+    ),
     semantic_profile: str = Form(
         default="",
-        description="Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; aliases annex3 / iwxxm_us accepted)",
+        description="Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; canonical ids only; annex3/iwxxm_us aliases removed)",
     ),
     exchange_profile: str = Form(
         default="",
@@ -91,11 +95,6 @@ async def validate_comprehensive(
     -------
     object
         Return value.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (validate_comprehensive)
-    2
     """
     try:
         json_profile = None
@@ -172,11 +171,12 @@ async def validate_comprehensive(
                     iwxxm_version=iwxxm_version,
                     validate=False,
                     profile=profile or "annex3",
+                    product=validate_product,
                 )
             except ConversionError as e:
                 raise HTTPException(status_code=400, detail=f"Failed to convert TAC to XML: {e!s}") from e
 
-        # Thin wrapper: always invoke packages/iwxxm-validate (TC-F6-033 / ADR-015)
+        # Thin wrapper: always invoke packages/iwxxm-validate (TC-F6-033)
         validation_level_name = ""
         if request_body is not None:
             validation_level_name = request_body.validation_level or "comprehensive"
@@ -214,6 +214,32 @@ async def validate_comprehensive(
                         f"Valid options: {[l.name for l in ValidationLayer]}",
                     ) from KeyError
 
+        # Product-aware TAC layers (parity with convert pre-gates). METAR/SPECI get
+        # ICAO + TAC_SYNTAX; TAF gets ICAO only; other products skip TAC layers.
+        # XML-only requests (empty manual_text) drop TAC layers entirely.
+        tac_present = bool((manual_text or "").strip())
+        if not tac_present:
+            selected_layers = [
+                layer
+                for layer in selected_layers
+                if layer
+                not in (
+                    ValidationLayer.AIRPORT_ICAO,
+                    ValidationLayer.TAC_SYNTAX,
+                )
+            ]
+        else:
+            allowed_tac: set[ValidationLayer] = set()
+            if api_surface._product_uses_metar_tac_layers(validate_product):
+                allowed_tac.update({ValidationLayer.AIRPORT_ICAO, ValidationLayer.TAC_SYNTAX})
+            elif api_surface._product_uses_aerodrome_icao_layer(validate_product):
+                allowed_tac.add(ValidationLayer.AIRPORT_ICAO)
+            selected_layers = [
+                layer
+                for layer in selected_layers
+                if layer not in (ValidationLayer.AIRPORT_ICAO, ValidationLayer.TAC_SYNTAX) or layer in allowed_tac
+            ]
+
         # F11.4 / T3.8: skip orchestrator XSD+Schematron when the package SDK already ran them.
         skip_heavy: set[ValidationLayer] = set()
         if "xsd" in pkg_levels:
@@ -232,14 +258,42 @@ async def validate_comprehensive(
             stop_on_error=stop_on_error,
         )
 
+        # Full IWXXM validity requires both orchestrator layers and package XSD/SCH.
+        combined_valid = bool(result.is_valid) and bool(pkg_report.ok)
+
+        # F11 skips orchestrator XSD/SCH after package SDK runs them; still report
+        # those requested layers in layers_* so UI does not show "not run".
+        layers_run = [layer.name for layer in result.layers_run]
+        layers_passed = [layer.name for layer in result.layers_passed]
+        layers_failed = [layer.name for layer in result.layers_failed]
+        selected_names = {layer.name for layer in selected_layers}
+        pkg_to_layer = {"xsd": "XML_SCHEMA", "schematron": "SCHEMATRON"}
+        for pkg_name, layer_name in pkg_to_layer.items():
+            if pkg_name not in pkg_levels or layer_name not in selected_names:
+                continue
+            if layer_name not in layers_run:
+                layers_run.append(layer_name)
+            stage_ok = True
+            stages_obj = getattr(pkg_report, "stages", None)
+            if isinstance(stages_obj, list):
+                for stage in stages_obj:
+                    if str(getattr(stage, "stage", "")).lower() == pkg_name:
+                        stage_ok = bool(getattr(stage, "ok", pkg_report.ok))
+                        break
+            else:
+                stage_ok = bool(pkg_report.ok)
+            target = layers_passed if stage_ok else layers_failed
+            if layer_name not in target:
+                target.append(layer_name)
+
         # Format response (HTTP shape unchanged; package metadata additive)
         payload: dict[str, Any] = {
-            "is_valid": result.is_valid,
+            "is_valid": combined_valid,
             "version": result.version,
             "profile": profile or "annex3",
-            "layers_run": [layer.name for layer in result.layers_run],
-            "layers_passed": [layer.name for layer in result.layers_passed],
-            "layers_failed": [layer.name for layer in result.layers_failed],
+            "layers_run": layers_run,
+            "layers_passed": layers_passed,
+            "layers_failed": layers_failed,
             "total_issues": len(result.all_issues),
             "issues": [
                 {

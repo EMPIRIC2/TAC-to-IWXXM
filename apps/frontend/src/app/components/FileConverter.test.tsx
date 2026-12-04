@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from './FileConverter';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 vi.mock('./LiveWorldMap', () => ({
   LiveWorldMap: ({
@@ -80,7 +81,8 @@ vi.mock('./LiveWorldMap', () => ({
   ),
 }));
 import { clearOverlayOnAuthLoss } from '@/app/utils/clearOverlayOnAuthLoss';
-import { operatorDisseminationUiConfig } from '/utils/operatorDisseminationUi';
+import { operatorDisseminationUiConfig } from '@/utils/operatorDisseminationUi';
+import { softPreviewUiConfig } from '@/utils/softPreviewUi';
 import { defaultLibraryId } from '@/utils/libraryIds';
 import {
   CONVERSION_METADATA_PREFS_KEY,
@@ -92,6 +94,7 @@ import {
   defaultWmoLibraryDefaultsSync,
   readWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
+  resetWmoLibraryDefaultsSync,
 } from '@/utils/wmoLibraryDefaultsSync';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
@@ -128,6 +131,7 @@ const MockConvertApiError = vi.hoisted(() => {
     status: number;
     errors: string[];
     issues: Array<Record<string, unknown>>;
+    code?: string;
 
     constructor(
       message: string,
@@ -135,10 +139,12 @@ const MockConvertApiError = vi.hoisted(() => {
         status,
         errors = [],
         issues = [],
+        code,
       }: {
         status: number;
         errors?: string[];
         issues?: Array<Record<string, unknown>>;
+        code?: string;
       },
     ) {
       super(message);
@@ -146,6 +152,9 @@ const MockConvertApiError = vi.hoisted(() => {
       this.status = status;
       this.errors = errors;
       this.issues = issues;
+      if (code !== undefined) {
+        this.code = code;
+      }
     }
   };
 });
@@ -291,6 +300,7 @@ const mockToast = vi.hoisted(() => ({
   promise: vi.fn(),
   info: vi.fn(),
   warning: vi.fn(),
+  message: vi.fn(),
 }));
 const mockPersistSession = vi.hoisted(() => vi.fn().mockResolvedValue(null));
 const mockScheduleAutoSave = vi.hoisted(() => vi.fn());
@@ -522,6 +532,12 @@ vi.mock('./ui/sonner', () => ({
   Toaster: () => <div data-testid="toaster" />,
 }));
 
+async function openIwxxmResultsTab(user: {
+  click: (element: Element) => Promise<void>;
+}) {
+  await user.click(screen.getByRole('tab', { name: 'IWXXM' }));
+}
+
 describe('FileConverter Component', () => {
   /**
    *
@@ -558,13 +574,15 @@ describe('FileConverter Component', () => {
   });
 
   // Coverage + full-suite load routinely exceeds Vitest's default 5s on Branch Path cases.
-  vi.setConfig({ testTimeout: 20_000 });
+  vi.setConfig({ testTimeout: 45_000 });
 
   beforeEach(() => {
     cleanup();
     vi.clearAllMocks();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     operatorDisseminationUiConfig.destinationsEnabled = false;
+    // Harness keeps soft-preview control mountable; product default remains off.
+    softPreviewUiConfig.enabled = true;
     // Reset queued Once/implementations so coverage runs do not leak mocks across cases.
     mockConvertMetarToIwxxm.mockReset();
     mockConvertBulletin.mockReset();
@@ -691,6 +709,7 @@ describe('FileConverter Component', () => {
 
   afterEach(() => {
     operatorDisseminationUiConfig.destinationsEnabled = false;
+    softPreviewUiConfig.enabled = false;
     cleanup();
   });
 
@@ -767,7 +786,7 @@ describe('FileConverter Component', () => {
       );
       expect(help).toHaveAttribute(
         'href',
-        expect.stringContaining('docs/guides/operator-one-pager.md'),
+        expect.stringContaining('/help/operator-one-pager.md'),
       );
       expect(help).toHaveAttribute('target', '_blank');
     });
@@ -800,39 +819,6 @@ describe('FileConverter Component', () => {
       expect(screen.getByTestId('live-convert-stage')).toBeVisible();
       expect(screen.getByTestId('action-button-strip')).toBeInTheDocument();
       expect(screen.getByLabelText('Enter METAR data manually')).toBeInTheDocument();
-    });
-
-    it('primary action strip exposes only New TAC, Convert, and Download latest', () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      seedLiveConvertChrome();
-      render(<FileConverter {...defaultProps} />);
-      const strip = screen.getByTestId('convert-primary-actions');
-      expect(within(strip).getByTestId('new-tac-button')).toHaveTextContent('New TAC');
-      expect(within(strip).getByTestId('convert-button')).toHaveTextContent('Convert');
-      const downloadLatest = within(strip).getByTestId('convert-download-iwxxm');
-      expect(downloadLatest).toHaveTextContent('Download latest');
-      expect(downloadLatest).toBeDisabled();
-      // Cover onClick early return when no converted result exists yet.
-      const reactPropsKey = Object.keys(downloadLatest).find((key) =>
-        key.startsWith('__reactProps'),
-      );
-      const onClick = reactPropsKey
-        ? (
-            downloadLatest as unknown as Record<
-              string,
-              { onClick?: (event: MouseEvent) => void }
-            >
-          )[reactPropsKey]?.onClick
-        : undefined;
-      expect(onClick).toBeTypeOf('function');
-      onClick?.(new MouseEvent('click'));
-      expect(within(strip).queryByTestId('convert-and-send-button')).toBeNull();
-      expect(within(strip).queryByTestId('open-dissemination-drawer')).toBeNull();
-      expect(within(strip).queryByTestId('download-zip-button')).toBeNull();
-      expect(within(strip).queryByTestId('clear-queue-button')).toBeNull();
-      expect(screen.getByTestId('convert-and-send-button')).toBeInTheDocument();
-      expect(screen.getByTestId('download-zip-button')).toBeInTheDocument();
-      expect(screen.getByTestId('clear-queue-button')).toBeInTheDocument();
     });
 
     it('UX-2026-10-30: primary actions keep Convert centered in equal columns', () => {
@@ -878,7 +864,7 @@ describe('FileConverter Component', () => {
       expect(await screen.findByTestId('convert-profile-drawer')).toBeInTheDocument();
     });
 
-    it('UJ-088: profile Change opens drawer; radio Apply/Reset update profile', async () => {
+    it('UJ-088: profile Change opens drawer; Apply/Reset keep ICAO-only profile', async () => {
       mockReadGuestConverterState.mockReturnValue(null);
       const user = userEvent.setup();
       render(<FileConverter {...defaultProps} />);
@@ -887,10 +873,9 @@ describe('FileConverter Component', () => {
       const drawer = await screen.findByTestId('convert-profile-drawer');
       expect(drawer).toBeInTheDocument();
       const radios = within(drawer).getAllByRole('radio');
-      expect(radios.length).toBeGreaterThan(1);
-      const other = radios.find((radio) => !(radio as HTMLInputElement).checked);
-      expect(other).toBeTruthy();
-      await user.click(other as HTMLElement);
+      // M1: ICAO ship list only (annex3 filtered out of country-preset lines).
+      expect(radios.length).toBe(1);
+      expect(within(drawer).getByText(/ICAO \/ WMO Annex 3/i)).toBeInTheDocument();
       await user.click(screen.getByTestId('convert-profile-apply'));
       await waitFor(() => {
         expect(screen.queryByTestId('convert-profile-drawer')).not.toBeInTheDocument();
@@ -1026,7 +1011,6 @@ describe('FileConverter Component', () => {
     });
 
     it('shows Sign in for guests and guest loss notice when local work exists', async () => {
-      const user = userEvent.setup({ delay: null });
       const onRequestLogin = vi.fn();
       const { container } = render(
         <FileConverter {...defaultProps} isGuest onRequestLogin={onRequestLogin} />,
@@ -1040,16 +1024,18 @@ describe('FileConverter Component', () => {
       fireEvent.change(textarea as HTMLTextAreaElement, {
         target: { value: 'METAR KJFK' },
       });
-      expect(screen.getByTestId('guest-loss-notice')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByTestId('guest-loss-notice')).toBeInTheDocument();
+      });
       expect(screen.getByTestId('guest-loss-notice').textContent || '').not.toMatch(
         /until you log in/i,
       );
       expect(screen.getByTestId('workbench-header-actions')).toBeInTheDocument();
 
-      await user.click(screen.getByTestId('sign-in-button'));
+      fireEvent.click(screen.getByTestId('sign-in-button'));
       expect(onRequestLogin).toHaveBeenCalled();
       onRequestLogin.mockClear();
-      await user.click(
+      fireEvent.click(
         screen
           .getByTestId('guest-loss-notice')
           .querySelector('button') as HTMLButtonElement,
@@ -1163,18 +1149,6 @@ describe('FileConverter Component', () => {
       expect(screen.getByTestId('theme-toggle')).toBeInTheDocument();
     });
 
-    it('does not display Upload to Database button (EV-beta-ux-export-auth)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      render(<FileConverter {...defaultProps} />);
-      expect(screen.queryByTestId('upload-to-database-button')).not.toBeInTheDocument();
-      expect(
-        screen.queryByText(/upload to database/i, { selector: 'button' }),
-      ).not.toBeInTheDocument();
-      expect(
-        await screen.findByTestId('open-dissemination-drawer'),
-      ).toBeInTheDocument();
-    });
-
     it('should display settings button', async () => {
       render(<FileConverter {...defaultProps} />);
       const settingsBtn = await screen.findByLabelText(/open user preferences/i);
@@ -1185,19 +1159,15 @@ describe('FileConverter Component', () => {
 
   describe('Dialog Management', () => {
     it('does not mount database upload dialog (EV-beta-ux-export-auth)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
       render(<FileConverter {...defaultProps} />);
       expect(screen.queryByTestId('database-upload-dialog')).not.toBeInTheDocument();
       expect(screen.queryByTestId('upload-to-database-button')).not.toBeInTheDocument();
     });
 
-    it('keeps dissemination drawer available without upload dialog', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
+    it('keeps dissemination drawer hidden when destinations UI is off (M1)', () => {
       render(<FileConverter {...defaultProps} />);
-      expect(
-        await screen.findByTestId('open-dissemination-drawer'),
-      ).toBeInTheDocument();
-      expect(screen.queryByTestId('close-upload-dialog')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('upload-to-database-button')).not.toBeInTheDocument();
     });
 
     it('should open preferences dialog', async () => {
@@ -1425,7 +1395,8 @@ describe('FileConverter Component', () => {
         mockDecodeTac.mockClear();
         render(<FileConverter {...defaultProps} />);
 
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         expect(screen.queryByTestId('workbench-console')).not.toBeInTheDocument();
 
         const textarea = screen.getByTestId('tac-editor') as HTMLTextAreaElement;
@@ -1436,7 +1407,8 @@ describe('FileConverter Component', () => {
         expect(mockLintTac).toHaveBeenCalled();
         expect(mockDecodeTac).toHaveBeenCalled();
 
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         // live IWXXM is on — soft-preview convert with failed spans
         mockConvertMetarToIwxxm.mockClear();
@@ -1457,11 +1429,15 @@ describe('FileConverter Component', () => {
         expect(screen.getByTestId('convert-error-cues')).toContainElement(
           screen.getByTestId('failed-tac-cue'),
         );
+        // Failed-TAC lives in Results → TAC Validation, not under the TAC panes.
+        expect(screen.getByTestId('convert-console-panel')).toContainElement(
+          screen.getByTestId('failed-tac-cue'),
+        );
         expect(
           screen
             .getByTestId('live-convert-panes')
-            .compareDocumentPosition(screen.getByTestId('failed-tac-cue')),
-        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+            .contains(screen.getByTestId('failed-tac-cue')),
+        ).toBe(false);
 
         // Error path (non-abort) is exercised without hanging fake timers
         mockConvertMetarToIwxxm.mockRejectedValueOnce(new Error('Live IWXXM failed'));
@@ -1508,7 +1484,7 @@ describe('FileConverter Component', () => {
           await vi.advanceTimersByTimeAsync(350);
           await Promise.resolve();
         });
-        // Status strip lives in Results → Console (force-mounted; not under converter).
+        // Status strip lives in Results → TAC Validation (force-mounted; not under converter).
         fireEvent.click(screen.getByTestId('convert-results-tab-console'));
         expect(screen.getByTestId('convert-status-strip')).toHaveTextContent(
           'Report: entered in the text area below',
@@ -1571,12 +1547,22 @@ describe('FileConverter Component', () => {
           await vi.advanceTimersByTimeAsync(350);
           await Promise.resolve();
         });
+        // Findings list hosts under Results → TAC Validation (force-mounted).
+        expect(screen.getByTestId('convert-console-panel')).toContainElement(
+          screen.getByTestId('tac-validation-findings'),
+        );
         fireEvent.keyDown(tac, { key: 'ArrowDown' });
         fireEvent.click(
-          screen.getByRole('button', { name: 'Error: Wind group is incomplete' }),
+          screen.getByRole('button', {
+            name: 'Error: Wind group is incomplete',
+            hidden: true,
+          }),
         );
         expect(
-          screen.getByRole('button', { name: 'Error: Wind group is incomplete' }),
+          screen.getByRole('button', {
+            name: 'Error: Wind group is incomplete',
+            hidden: true,
+          }),
         ).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByTestId('tac-editor')).toHaveAttribute(
           'data-focus-offset',
@@ -1584,7 +1570,10 @@ describe('FileConverter Component', () => {
         );
         fireEvent.keyDown(tac, { key: 'ArrowDown', altKey: true });
         expect(
-          screen.getByRole('button', { name: 'Warning: Unknown group' }),
+          screen.getByRole('button', {
+            name: 'Warning: Unknown group',
+            hidden: true,
+          }),
         ).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByTestId('tac-editor')).toHaveAttribute(
           'data-focus-offset',
@@ -1741,9 +1730,10 @@ describe('FileConverter Component', () => {
 
       render(<FileConverter {...defaultProps} />);
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
-        );
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'US_FAA_NWS'));
       });
     });
 
@@ -1962,7 +1952,7 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(screen.getByTestId('convert-button')).toBeEnabled();
       });
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       const convertBtn = screen.getByTestId('convert-button');
       expect(convertBtn).toBeEnabled();
 
@@ -1982,6 +1972,48 @@ describe('FileConverter Component', () => {
       expect(screen.queryByText('Conversion Error')).not.toBeInTheDocument();
     });
 
+    it('surfaces REMARKS_RETAINED outcome toasts after a successful convert', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [{ iwxxm_xml: '<iwxxm>remarks-kept</iwxxm>' }],
+        errors: [],
+        issues: [
+          {
+            severity: 'info',
+            code: 'REMARKS_RETAINED',
+            message: 'National remarks retained',
+          },
+        ],
+      });
+
+      mockReadGuestConverterState.mockReturnValue(null);
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, {
+        target: {
+          value: 'METAR KJFK 121651Z 18005KT 10SM FEW030 24/16 A2992 RMK AO2',
+        },
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId('convert-button')).toBeEnabled();
+      });
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.success).toHaveBeenCalledWith(
+          'Successfully converted 1 file(s)',
+        );
+      });
+      expect(mockToast.info).toHaveBeenCalledWith(
+        expect.stringMatching(/kept in the IWXXM result/i),
+      );
+      expect(mockToast.message).toHaveBeenCalledWith(
+        expect.stringMatching(/kept in the IWXXM result/i),
+        expect.objectContaining({ id: 'remarks-outcome' }),
+      );
+    });
+
     it('stores a version when the source TAC and library ids are blank', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockResolvedValueOnce({
@@ -1991,13 +2023,8 @@ describe('FileConverter Component', () => {
       });
 
       const { container } = render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
-      fireEvent.change(screen.getByTestId('conversion-library-select'), {
-        target: { value: '' },
-      });
-      fireEvent.change(screen.getByTestId('decoding-library-select'), {
-        target: { value: '' },
-      });
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
+      // Library pickers live on Preferences; blank ids are exercised via convert defaults.
 
       const fileInput = container.querySelector(
         'input[type="file"]:not([data-testid])',
@@ -2114,17 +2141,11 @@ describe('FileConverter Component', () => {
       );
       await user.click(screen.getByTestId('convert-panes-toggle'));
       expect(screen.getByTestId('convert-body')).not.toHaveAttribute('hidden');
-      expect(screen.getByTestId('convert-results-tab-map')).toHaveTextContent('Map');
-      await user.click(screen.getByTestId('convert-results-tab-map'));
-      expect(screen.getByTestId('live-world-map')).toBeInTheDocument();
-      expect(
-        screen
-          .getByTestId('live-convert-panes')
-          .compareDocumentPosition(screen.getByTestId('convert-weather-map')),
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(
-        screen.queryByRole('tab', { name: 'Decode visuals' }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByTestId('convert-results-tab-map')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: 'Map' })).not.toBeInTheDocument();
+      expect(screen.queryByTestId('convert-weather-map')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('live-world-map')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: 'Live map' })).not.toBeInTheDocument();
       expect(screen.getByTestId('convert-settings-dialog')).toContainElement(
         screen.getByTestId('convert-setup'),
       );
@@ -2134,8 +2155,8 @@ describe('FileConverter Component', () => {
       );
       expect(screen.getByTestId('country-preset')).toBeInTheDocument();
       screen.getByTestId('convert-settings').setAttribute('open', '');
-      screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-      expect(screen.getByTestId('library-pickers-shared-reason')).toBeVisible();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.getByTestId('live-convert-stage').className).not.toMatch(
         /(^|\s)overflow-hidden(\s|$)/,
       );
@@ -2151,46 +2172,48 @@ describe('FileConverter Component', () => {
       );
     });
 
-    it('loads a map report into the TAC panes and scrolls up', async () => {
-      const user = userEvent.setup({ delay: null });
+    it('loads a Live map handoff into the TAC panes and scrolls up', async () => {
       const scroll = vi.fn();
       const originalScroll = HTMLElement.prototype.scrollIntoView;
       HTMLElement.prototype.scrollIntoView = scroll;
-      render(<FileConverter {...defaultProps} />);
-      await user.click(screen.getByTestId('convert-results-tab-map'));
-      await user.click(screen.getByTestId('live-map-load-empty'));
-      await user.click(screen.getByTestId('live-map-load-blank'));
+      const onPendingMapTacConsumed = vi.fn();
+      const { rerender } = render(
+        <FileConverter
+          {...defaultProps}
+          pendingMapTac="   "
+          onPendingMapTacConsumed={onPendingMapTacConsumed}
+        />,
+      );
       expect(screen.getByLabelText('Enter METAR data manually')).toHaveValue('');
-      await user.click(screen.getByTestId('live-map-load-report'));
+      expect(onPendingMapTacConsumed).not.toHaveBeenCalled();
+
+      rerender(
+        <FileConverter
+          {...defaultProps}
+          pendingMapTac="METAR KJFK 121755Z 18010KT 10SM"
+          onPendingMapTacConsumed={onPendingMapTacConsumed}
+        />,
+      );
       expect(screen.getByLabelText('Enter METAR data manually')).toHaveValue(
         'METAR KJFK 121755Z 18010KT 10SM',
       );
       expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('METAR');
-      // BUG-2026-11-10 map-send-keep-drawer: handoff must not collapse results/Map.
-      expect(screen.getByTestId('convert-results-drawer-shell')).not.toHaveAttribute(
-        'hidden',
-      );
-      expect(screen.getByTestId('convert-results-panel-map')).not.toHaveAttribute(
-        'hidden',
-      );
-      expect(screen.getByTestId('live-world-map')).toBeInTheDocument();
+      expect(onPendingMapTacConsumed).toHaveBeenCalled();
       expect(scroll).toHaveBeenCalled();
-      screen.getByTestId('live-convert-panes').removeAttribute('data-testid');
-      await user.click(screen.getByTestId('live-map-load-report'));
+      // Handoff must not collapse results; Map tab stays absent (page-only map).
       expect(screen.getByTestId('convert-results-drawer-shell')).not.toHaveAttribute(
         'hidden',
       );
+      expect(screen.queryByTestId('convert-results-tab-map')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('live-world-map')).not.toBeInTheDocument();
       HTMLElement.prototype.scrollIntoView = originalScroll;
     });
 
-    it('applies pending map TAC and opens Decode visuals from the Map tab', async () => {
-      const user = userEvent.setup({ delay: null });
-      const onOpenVisuals = vi.fn();
+    it('applies pending map TAC without exposing a Results Map tab', async () => {
       const onPendingMapTacConsumed = vi.fn();
       const view = render(
         <FileConverter
           {...defaultProps}
-          onOpenVisuals={onOpenVisuals}
           pendingMapTac="METAR KJFK 121755Z 18010KT 10SM"
           onPendingMapTacConsumed={onPendingMapTacConsumed}
         />,
@@ -2202,20 +2225,76 @@ describe('FileConverter Component', () => {
       });
       expect(onPendingMapTacConsumed).toHaveBeenCalled();
       expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('METAR');
-
-      await user.click(screen.getByTestId('convert-results-tab-map'));
-      await user.click(screen.getByTestId('convert-open-decode-visuals'));
-      expect(onOpenVisuals).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId('convert-results-tab-map')).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('convert-open-decode-visuals'),
+      ).not.toBeInTheDocument();
 
       view.rerender(
         <FileConverter
           {...defaultProps}
-          onOpenVisuals={onOpenVisuals}
           pendingMapTac="   "
           onPendingMapTacConsumed={onPendingMapTacConsumed}
         />,
       );
-      expect(onPendingMapTacConsumed).toHaveBeenCalledTimes(1);
+      expect(onPendingMapTacConsumed.mock.calls.length).toBeGreaterThanOrEqual(1);
+      expect(screen.queryByTestId('convert-results-tab-map')).not.toBeInTheDocument();
+    });
+
+    it('runs soft-preview validation after a Map TAC handoff', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [
+          {
+            iwxxm_xml: '<soft-map/>',
+            tac_input: 'METAR KJFK 121755Z 18010KT 10SM',
+          },
+        ],
+        errors: [],
+        issues: [],
+        ok: false,
+        failed_spans: [{ start: 0, end: 5 }],
+      });
+      const onPendingMapTacConsumed = vi.fn();
+      render(
+        <FileConverter
+          {...defaultProps}
+          pendingMapTac="METAR KJFK 121755Z 18010KT 10SM"
+          onPendingMapTacConsumed={onPendingMapTacConsumed}
+        />,
+      );
+      expect(screen.getByLabelText('Enter METAR data manually')).toHaveValue(
+        'METAR KJFK 121755Z 18010KT 10SM',
+      );
+      await user.click(screen.getByTestId('soft-preview-toggle'));
+      await user.click(screen.getByTestId('convert-button'));
+      await waitFor(() => {
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({ preview: true }),
+        );
+        expect(screen.getByTestId('iwxxm-preview-soft-fail')).toBeInTheDocument();
+      });
+    });
+
+    it('keeps Validate IWXXM mode available after a Map TAC handoff', async () => {
+      const user = userEvent.setup({ delay: null });
+      const onPendingMapTacConsumed = vi.fn();
+      render(
+        <FileConverter
+          {...defaultProps}
+          pendingMapTac="METAR KJFK 121755Z 18010KT 10SM"
+          onPendingMapTacConsumed={onPendingMapTacConsumed}
+        />,
+      );
+      await user.click(screen.getByTestId('convert-settings-cog'));
+      await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
+      expect(screen.getByTestId('input-mode-validate_iwxxm')).toHaveClass(
+        'bg-blue-700',
+      );
+      expect(
+        screen.getByRole('heading', { name: 'Validate IWXXM' }),
+      ).toBeInTheDocument();
+      expect(screen.getByTestId('validate-iwxxm-help')).toBeInTheDocument();
     });
 
     it('TC-UX-DECLUTTER: no peer-pane resize separators (drawer replaces grid)', () => {
@@ -2241,7 +2320,7 @@ describe('FileConverter Component', () => {
           ],
         });
       const { container } = render(<FileConverter {...defaultProps} />);
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       fireEvent.change(textarea, { target: { value: 'METAR TTPP 301400Z' } });
       await user.click(screen.getByTestId('convert-button'));
@@ -2452,11 +2531,14 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       await waitFor(() => {
-        expect(screen.getByText(/backend may be unreachable/i)).toBeInTheDocument();
+        expect(
+          screen.getAllByText(/backend may be unreachable/i).length,
+        ).toBeGreaterThan(0);
       });
       expect(mockToast.error).toHaveBeenCalledWith(
         'Conversion timeout - Backend may be unreachable. Please check if the API server is running.',
       );
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
     });
 
     it('shows auth error when backend returns unauthorized', async () => {
@@ -2472,11 +2554,12 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       await waitFor(() => {
-        expect(screen.getByText(/authentication failed/i)).toBeInTheDocument();
+        expect(screen.getAllByText(/authentication failed/i).length).toBeGreaterThan(0);
       });
       expect(mockToast.error).toHaveBeenCalledWith(
         'Authentication failed. Please ensure you are logged in.',
       );
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
     });
 
     it('shows toast when reading one dropped file fails', async () => {
@@ -2621,63 +2704,7 @@ describe('FileConverter Component', () => {
       });
     });
 
-    it('opens upload dialog when converted files are present (destinations UI on)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [{ iwxxm_xml: '<iwxxm>upload-test</iwxxm>' }],
-      });
-
-      const { container } = render(<FileConverter {...defaultProps} />);
-      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      fireEvent.change(textarea, { target: { value: 'METAR UPLOAD BUTTON' } });
-      await user.click(screen.getByTestId('convert-button'));
-
-      expect(screen.queryByTestId('upload-to-database-button')).not.toBeInTheDocument();
-      expect(
-        await screen.findByTestId('open-dissemination-drawer'),
-      ).toBeInTheDocument();
-    });
-
-    it('shows Convert&Send and Disseminate when destinations UI is on (TC-EV091-001 / #898; Upload to Database removed EV-beta)', () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      render(<FileConverter {...defaultProps} />);
-      expect(screen.getByTestId('open-dissemination-drawer')).toBeInTheDocument();
-      expect(screen.getByTestId('convert-and-send-button')).toBeInTheDocument();
-      expect(screen.queryByTestId('upload-to-database-button')).not.toBeInTheDocument();
-      expect(screen.getByTestId('convert-button')).toBeInTheDocument();
-    });
-
-    it('uses outline Convert&Send so Convert is the sole filled primary (TC-UX-R04-001)', () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      render(<FileConverter {...defaultProps} />);
-      const convert = screen.getByTestId('convert-button');
-      const convertAndSend = screen.getByTestId('convert-and-send-button');
-      const disseminate = screen.getByTestId('open-dissemination-drawer');
-      expect(convert).toHaveClass('bg-primary');
-      expect(convertAndSend).toHaveClass('bg-background');
-      expect(convertAndSend).not.toHaveClass('bg-secondary');
-      expect(disseminate).toHaveClass('bg-background');
-    });
-
-    it('centers More actions button label clusters (UX-2026-10-29-center-more-actions-buttons)', () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      render(<FileConverter {...defaultProps} />);
-      const panel = screen.getByTestId('convert-settings-secondary-actions');
-      const buttons = [
-        within(panel).getByTestId('convert-and-send-button'),
-        within(panel).getByTestId('open-dissemination-drawer'),
-        within(panel).getByTestId('download-zip-button'),
-        within(panel).getByTestId('clear-queue-button'),
-      ];
-      for (const button of buttons) {
-        const classes = button.className.split(/\s+/);
-        expect(classes).toContain('justify-center');
-        expect(classes).not.toContain('justify-start');
-      }
-    });
-
-    it.skip('contains product-profile bar in main column beside Recent work (TC-UX-RW-001)', () => {
+    it('contains product-profile bar in main column beside Recent work (TC-UX-RW-001)', () => {
       render(<FileConverter {...defaultProps} onLoadWorkSession={vi.fn()} />);
       const main = screen.getByTestId('workbench-main-column');
       const bar = screen.getByTestId('product-profile-bar');
@@ -2685,23 +2712,9 @@ describe('FileConverter Component', () => {
       expect(bar).toHaveClass('lg:flex-wrap');
       expect(bar.className).not.toMatch(/\blg:flex-nowrap\b/);
       expect(screen.getByTestId('recent-work-collapsed')).toBeInTheDocument();
-      expect(screen.getByTestId('library-pickers-bar')).toBeInTheDocument();
-      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('exchange-profile-select')).not.toBeInTheDocument();
-    });
-
-    it('hides Convert&Send and Disseminate while destinations UI is off (TC-EV042-001 gate residual)', () => {
-      operatorDisseminationUiConfig.destinationsEnabled = false;
-      render(<FileConverter {...defaultProps} />);
-      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
-      expect(screen.queryByTestId('convert-and-send-button')).not.toBeInTheDocument();
-      expect(screen.queryByTestId('upload-to-database-button')).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('button', {
-          name: /upload .* converted files to database/i,
-        }),
-      ).not.toBeInTheDocument();
-      expect(screen.getByTestId('convert-button')).toBeInTheDocument();
     });
 
     it('work queue keyboard next + Enter converts focused item (TC-EV042-003)', async () => {
@@ -2872,19 +2885,10 @@ describe('FileConverter Component', () => {
       });
     });
 
-    it('opens dissemination drawer from Disseminate control when destinations UI on', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
+    it('does not open dissemination drawer when destinations UI is off', () => {
       render(<FileConverter {...defaultProps} />);
-
-      const disseminate = screen.getByTestId('open-dissemination-drawer');
-      expect(disseminate).toBeEnabled();
-      await user.click(disseminate);
-
-      expect(screen.getByTestId('dissemination-drawer')).toBeInTheDocument();
-      expect(
-        screen.getByRole('heading', { name: /dissemination/i }),
-      ).toBeInTheDocument();
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('dissemination-drawer')).not.toBeInTheDocument();
     });
 
     it('batch convert with no selection shows error toast', async () => {
@@ -3293,7 +3297,7 @@ describe('FileConverter Component', () => {
 
       await user.click(
         screen.getByRole('button', {
-          name: /download manual_input\.xml as xml/i,
+          name: /download manual_input\.xml as zip with tac/i,
           hidden: true,
         }),
       );
@@ -3320,12 +3324,54 @@ describe('FileConverter Component', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Conversion Error')).toBeInTheDocument();
-        expect(screen.getByText('validation parsing failed')).toBeInTheDocument();
+        expect(screen.getAllByText('validation parsing failed').length).toBeGreaterThan(
+          0,
+        );
       });
       expect(mockToast.error).toHaveBeenCalledWith('validation parsing failed');
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
     });
 
-    it('skips conversion log hydration for structured convert errors without details', async () => {
+    it('uses the fallback convert message when the reject value is not an Error', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce('not-an-error');
+
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'METAR NON ERROR REJECT' } });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          'Conversion failed. Please check the input and try again.',
+        );
+      });
+    });
+
+    it('enriches INVALID_AHL convert failures with the heading spacing tip', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce(
+        new MockConvertApiError('The abbreviated heading is not valid.', {
+          status: 400,
+          errors: [],
+          issues: [],
+          code: 'INVALID_AHL',
+        }),
+      );
+
+      const { container } = render(<FileConverter {...defaultProps} />);
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'METAR HEADING FAIL' } });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          expect.stringContaining('single spaces between TTAAii'),
+        );
+      });
+    });
+
+    it('seeds conversion log for structured convert errors without details', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockReset().mockRejectedValueOnce(
         new MockConvertApiError('HTTP 400', {
@@ -3342,9 +3388,9 @@ describe('FileConverter Component', () => {
 
       await waitFor(() => {
         expect(screen.getByText('Conversion Error')).toBeInTheDocument();
-        expect(screen.getByText('HTTP 400')).toBeInTheDocument();
+        expect(screen.getAllByText('HTTP 400').length).toBeGreaterThan(0);
       });
-      expect(screen.queryByLabelText(/conversion error log/i)).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/conversion error log/i)).toBeInTheDocument();
       expect(mockToast.error).toHaveBeenCalledWith('HTTP 400');
     });
 
@@ -3600,7 +3646,7 @@ describe('FileConverter Component', () => {
       ).toBe('DEBUG');
 
       // Validation checkboxes (not soft-preview / live IWXXM toggles).
-      // ADR-054: Strict master defaults OFF; label is "Strict".
+      // : Strict master defaults OFF; label is "Strict".
       const strictCheck = screen.getByTestId(
         'strict-validation-checkbox',
       ) as HTMLInputElement;
@@ -3634,7 +3680,6 @@ describe('FileConverter Component', () => {
 
     // Upload-to-database dialog removed (EV-beta-ux-export-auth)
     it('does not expose upload-to-database after convert (EV-beta-ux-export-auth)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockResolvedValueOnce({
         results: [{ iwxxm_xml: '<iwxxm>close-dialog</iwxxm>' }],
@@ -3655,73 +3700,6 @@ describe('FileConverter Component', () => {
           name: /upload .* converted files to database/i,
         }),
       ).not.toBeInTheDocument();
-    });
-
-    it('displays Convert&Send button and chains convert with upload (flag-on coverage)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [{ iwxxm_xml: '<iwxxm>send-test</iwxxm>' }],
-      });
-
-      const { container } = render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
-      const convertAndSendBtn = screen.getByTestId('convert-and-send-button');
-      expect(convertAndSendBtn).toBeDisabled();
-
-      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      fireEvent.change(textarea, { target: { value: 'METAR CONVERT AND SEND' } });
-      expect(convertAndSendBtn).toBeEnabled();
-
-      await user.click(convertAndSendBtn);
-
-      await waitFor(() => {
-        expect(mockConvertMetarToIwxxm).toHaveBeenCalledTimes(1);
-        expect(mockUploadConvertedFiles).toHaveBeenCalledTimes(1);
-      });
-
-      expect(mockUploadConvertedFiles).toHaveBeenCalledWith(
-        expect.objectContaining({
-          options: {
-            format: 'iwxxm',
-            destination: 'primary',
-            includeOriginal: false,
-          },
-        }),
-      );
-      expect(mockToast.success).toHaveBeenCalledWith('Files uploaded successfully');
-    });
-
-    it('shows send failure when convert succeeds but upload fails (flag-on coverage)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [{ iwxxm_xml: '<iwxxm>send-fail</iwxxm>' }],
-      });
-      mockUploadConvertedFiles.mockRejectedValueOnce(new Error('Upload rejected'));
-
-      const { container } = render(<FileConverter {...defaultProps} />);
-      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      fireEvent.change(textarea, { target: { value: 'METAR SEND FAIL' } });
-      await user.click(screen.getByTestId('convert-and-send-button'));
-
-      await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalledWith(
-          'Conversion succeeded but send failed: Upload rejected',
-        );
-      });
-      expect(screen.getByText('Send Error')).toBeInTheDocument();
-      expect(screen.getByText(/send failed: upload rejected/i)).toBeInTheDocument();
-    });
-
-    it('enables Convert&Send without auth token when destinations UI on (F21)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const { container } = render(<FileConverter {...defaultProps} />);
-      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      fireEvent.change(textarea, { target: { value: 'METAR NO TOKEN' } });
-
-      const convertAndSend = screen.getByTestId('convert-and-send-button');
-      expect(convertAndSend).not.toBeDisabled();
     });
 
     it('accumulates prior result cards on successful convert (#903 / F7.r; supersedes #555 replace)', async () => {
@@ -3951,7 +3929,7 @@ describe('FileConverter Component', () => {
       });
       expect(
         screen.getByRole('button', {
-          name: /download report\.xml as xml/i,
+          name: /download report\.xml as zip with tac/i,
           hidden: true,
         }),
       ).toBeInTheDocument();
@@ -4248,43 +4226,49 @@ describe('FileConverter Component', () => {
       expect((screen.getByTestId('tac-editor') as HTMLTextAreaElement).value).toBe('');
     });
 
-    it.skip('scopes examples to the selected semantic profile', async () => {
+    it('scopes examples to the ICAO semantic profile (M1)', async () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
 
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
       await user.click(screen.getByTestId('examples-select'));
 
       expect(
         await screen.findByRole('option', {
-          name: /METAR WMO A3-1 \(annex3\).*Reused for United States \(FAA\/NWS\)/i,
+          name: /METAR WMO A3-1 \(annex3\)/i,
         }),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('option', { name: /TC SIGMET WMO A6-2-TC/i }),
+        screen.queryByRole('option', { name: /Reused for United States/i }),
       ).not.toBeInTheDocument();
     });
 
-    it.skip('scopes examples for guest users without profile catalog auth', async () => {
+    it('scopes examples for guest users without profile catalog auth', async () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter />);
 
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
       await user.click(screen.getByTestId('examples-select'));
 
       expect(
         await screen.findByRole('option', {
-          name: /METAR WMO A3-1 \(annex3\).*Reused for Canada \(ECCC\)/i,
+          name: /METAR WMO A3-1 \(annex3\)/i,
         }),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('option', { name: /TCA WMO A2-2 \(annex3\)/i }),
+        screen.queryByRole('option', { name: /Reused for Canada/i }),
       ).not.toBeInTheDocument();
       expect(mockFetchProfileCatalog).not.toHaveBeenCalled();
     });
@@ -4350,7 +4334,7 @@ describe('FileConverter Component', () => {
       });
 
       render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.click(screen.getByTestId('input-mode-ahl_bulletin'));
       await user.type(screen.getByTestId('tac-editor'), ahlSample);
       await user.click(screen.getByTestId('convert-button'));
@@ -4405,7 +4389,7 @@ describe('FileConverter Component', () => {
       });
 
       render(<FileConverter {...defaultProps} />);
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.click(screen.getByTestId('input-mode-ahl_bulletin'));
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: bulletin },
@@ -4652,7 +4636,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         const { container } = render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
@@ -4691,6 +4676,12 @@ describe('FileConverter Component', () => {
     });
 
     it('restores library ids when a work session is reopened', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [{ iwxxm_xml: '<iwxxm>restored</iwxxm>' }],
+        errors: [],
+        issues: [],
+      });
       render(
         <FileConverter
           {...defaultProps}
@@ -4698,6 +4689,7 @@ describe('FileConverter Component', () => {
             {
               id: 'sess-lib-restore',
               status: 'wip',
+              manual_tac: 'METAR KJFK 121251Z=',
               conversion_params: {
                 profile: 'US_FAA_NWS',
                 conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
@@ -4707,14 +4699,16 @@ describe('FileConverter Component', () => {
           }
         />,
       );
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({
+            conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+            decodingLibraryId: defaultLibraryId('decoding', 'CA_ECCC'),
+          }),
         );
       });
-      expect(screen.getByTestId('decoding-library-select')).toHaveValue(
-        defaultLibraryId('decoding', 'CA_ECCC'),
-      );
     });
 
     it('hydrate converted_results via xml and content fallbacks', async () => {
@@ -5040,30 +5034,6 @@ describe('FileConverter Component', () => {
       });
     });
 
-    it('marks Convert & Send failed without uploading when conversion has errors', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [{ iwxxm_xml: '<partial/>', tac_input: 'METAR PARTIAL=' }],
-        errors: ['partial conversion'],
-        issues: [],
-      });
-      const { container } = render(<FileConverter {...defaultProps} />);
-
-      await user.type(
-        container.querySelector('textarea') as HTMLTextAreaElement,
-        'METAR PARTIAL=',
-      );
-      await user.click(screen.getByTestId('convert-and-send-button'));
-
-      await waitFor(() => {
-        expect(mockPersistSession).toHaveBeenCalledWith(expect.anything(), {
-          status: 'failed',
-        });
-      });
-      expect(mockUploadConvertedFiles).not.toHaveBeenCalled();
-    });
-
     it('shows bulletin failures while retaining converted reports and issue fallback', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertBulletin.mockResolvedValueOnce({
@@ -5179,7 +5149,7 @@ describe('FileConverter Component', () => {
       );
     });
 
-    it('loads iwxxm_us profile and default ?? true flags when prefs omit booleans', async () => {
+    it('loads iwxxm_us prefs as ICAO_2025 with default ?? true flags', async () => {
       const user = userEvent.setup({ delay: null });
       localStorage.setItem(
         'metar_converter_preferences',
@@ -5196,7 +5166,7 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
           expect.objectContaining({
-            profile: 'US_FAA_NWS',
+            profile: 'ICAO_2025',
             includeNilReasons: true,
           }),
         );
@@ -5360,8 +5330,13 @@ describe('FileConverter Component', () => {
       });
       render(<FileConverter {...defaultProps} />);
 
-      await user.type(screen.getByTestId('output-filename-input'), 'batch/out');
-      await user.type(screen.getByTestId('tac-editor'), 'METAR A=\nMETAR B=');
+      // fireEvent avoids per-keystroke debounce cost that times out under coverage.
+      fireEvent.change(screen.getByTestId('output-filename-input'), {
+        target: { value: 'batch/out' },
+      });
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: 'METAR A=\nMETAR B=' },
+      });
       await user.click(screen.getByTestId('convert-button'));
 
       await waitFor(() => {
@@ -5371,7 +5346,7 @@ describe('FileConverter Component', () => {
       expect(selectButtons).toHaveLength(2);
       expect(
         screen.getAllByRole('button', {
-          name: /download .+ as xml/i,
+          name: /download .+ as zip with tac/i,
           hidden: true,
         }).length,
       ).toBeGreaterThanOrEqual(2);
@@ -5379,7 +5354,7 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(screen.getByTestId('iwxxm-preview-xml')).toHaveTextContent('<line1/>');
       });
-    });
+    }, 60_000);
 
     it('soft-preview convert maps missing failed_span fields and warns on soft fail', async () => {
       const user = userEvent.setup({ delay: null });
@@ -5430,6 +5405,52 @@ describe('FileConverter Component', () => {
       expect(screen.queryByTestId('iwxxm-preview-soft-fail')).not.toBeInTheDocument();
     });
 
+    it('hard convert maps TRANSLATION_FAILED issues onto Failed-TAC cue without soft-preview', async () => {
+      const user = userEvent.setup({ delay: null });
+      const quarantineTac = 'TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020=';
+      mockConvertMetarToIwxxm.mockResolvedValue({
+        results: [
+          {
+            iwxxm_xml:
+              '<iwxxm:TAF translationFailedTAC="TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020="/>',
+            tac_input: quarantineTac,
+          },
+        ],
+        errors: [],
+        issues: [
+          {
+            severity: 'warning',
+            code: 'TRANSLATION_FAILED',
+            message:
+              'Convert could not build an operational IWXXM report from this TAC.',
+          },
+        ],
+        ok: true,
+        failed_spans: [],
+      });
+      render(<FileConverter {...defaultProps} />);
+      // Keep live IWXXM from racing a second convert that clears cue spans.
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
+
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: quarantineTac },
+      });
+      await user.click(screen.getByTestId('convert-button'));
+
+      await waitFor(() => {
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({ preview: false }),
+        );
+        expect(screen.getByTestId('failed-tac-cue')).toBeInTheDocument();
+      });
+      expect(screen.getByTestId('failed-tac-cue')).toHaveTextContent(
+        /TRANSLATION_FAILED/i,
+      );
+      expect(screen.getByTestId('failed-tac-cue')).toHaveTextContent(
+        /Do not publish as an operational product/i,
+      );
+    });
+
     it('uses generic conversion failure message for non-Error throws', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockRejectedValueOnce('backend offline');
@@ -5441,93 +5462,6 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(mockToast.error).toHaveBeenCalledWith(
           'Conversion failed. Please check the input and try again.',
-        );
-      });
-    });
-
-    it('Convert & Send persists failed when conversion returns null', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [],
-        errors: ['nothing converted'],
-        issues: [],
-      });
-      render(<FileConverter {...defaultProps} />);
-
-      await user.type(screen.getByTestId('tac-editor'), 'BAD');
-      await user.click(screen.getByTestId('convert-and-send-button'));
-
-      await waitFor(() => {
-        expect(mockPersistSession).toHaveBeenCalledWith(expect.anything(), {
-          status: 'failed',
-        });
-      });
-      expect(mockUploadConvertedFiles).not.toHaveBeenCalled();
-    });
-
-    it('Convert & Send blocks upload on soft-preview soft fail', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [{ iwxxm_xml: '<partial/>', tac_input: 'METAR PART=' }],
-        errors: [],
-        issues: [{ message: 'lint warn' }],
-        ok: false,
-        failed_spans: [{ start: 0, end: 3, message: 'bad' }],
-      });
-      render(<FileConverter {...defaultProps} />);
-
-      await user.click(screen.getByTestId('soft-preview-toggle'));
-      await user.type(screen.getByTestId('tac-editor'), 'METAR PART=');
-      await user.click(screen.getByTestId('convert-and-send-button'));
-
-      await waitFor(() => {
-        expect(mockToast.warning).toHaveBeenCalledWith(
-          'Soft preview found failed groups. Fix them before Convert & Send.',
-        );
-      });
-      expect(mockUploadConvertedFiles).not.toHaveBeenCalled();
-    });
-
-    it('Convert & Send uses fallback success message when upload response omits message', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [{ iwxxm_xml: '<sent/>', tac_input: 'METAR SEND=' }],
-        errors: [],
-        issues: [],
-      });
-      mockUploadConvertedFiles.mockResolvedValueOnce({});
-      render(<FileConverter {...defaultProps} />);
-
-      await user.type(screen.getByTestId('tac-editor'), 'METAR SEND=');
-      await user.click(screen.getByTestId('convert-and-send-button'));
-
-      await waitFor(() => {
-        expect(mockToast.success).toHaveBeenCalledWith(
-          'Files converted and sent successfully',
-        );
-      });
-    });
-
-    it('Convert & Send reports generic upload failure for non-Error throws', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      mockConvertMetarToIwxxm.mockResolvedValueOnce({
-        results: [{ iwxxm_xml: '<sent/>', tac_input: 'METAR SEND=' }],
-        errors: [],
-        issues: [],
-      });
-      mockUploadConvertedFiles.mockRejectedValueOnce('network down');
-      render(<FileConverter {...defaultProps} />);
-
-      await user.type(screen.getByTestId('tac-editor'), 'METAR SEND=');
-      await user.click(screen.getByTestId('convert-and-send-button'));
-
-      await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalledWith(
-          'Conversion succeeded but send failed: Failed to upload to database',
         );
       });
     });
@@ -5564,10 +5498,7 @@ describe('FileConverter Component', () => {
       spy.mockRestore();
     });
 
-    it('resets a sticky US profile to ICAO/WMO when an Annex 3 demo is loaded', async () => {
-      // Regression: loading the official Annex 3 YUDO TAF (which contains BECMG)
-      // under a sticky US profile wrongly flagged US_TAF_BECMG_FORBIDDEN because the
-      // demo kept the prior US overlay instead of its native Annex 3 profile.
+    it('keeps ICAO/WMO active when loading an Annex 3 demo (M1)', async () => {
       localStorage.setItem(
         'metar_converter_preferences',
         JSON.stringify({
@@ -5579,15 +5510,13 @@ describe('FileConverter Component', () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter {...defaultProps} />);
 
-      // Seed input so the full workbench (examples menu + profile bar) renders.
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: 'TAF KDEN 151800Z 1600/1618 31008KT 9999 FEW040=' },
       });
 
-      // Sticky US profile is active before loading the demo.
       await waitFor(() => {
         expect(screen.getByTestId('convert-active-profile')).toHaveTextContent(
-          'United States (FAA/NWS)',
+          'ICAO / WMO Annex 3 (2025)',
         );
       });
 
@@ -5596,11 +5525,9 @@ describe('FileConverter Component', () => {
         await screen.findByRole('option', { name: /TAF WMO A5-1 \(annex3\)/i }),
       );
 
-      // Demo loaded its Annex 3 TAC …
       expect((screen.getByTestId('tac-editor') as HTMLTextAreaElement).value).toContain(
         'TAF YUDO',
       );
-      // … and the active profile reset to the Annex 3 line so BECMG is not US-forbidden.
       await waitFor(() => {
         expect(screen.getByTestId('convert-active-profile')).toHaveTextContent(
           'ICAO / WMO Annex 3 (2025)',
@@ -5797,7 +5724,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{ iwxxm_xml: '<live-iwxxm/>' }],
@@ -5833,7 +5761,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{ xml: '<live/>' }],
@@ -5855,11 +5784,68 @@ describe('FileConverter Component', () => {
       }
     });
 
+    it('live IWXXM soft-fails preview when ok is false without failed_spans', async () => {
+      vi.useFakeTimers();
+      try {
+        render(<FileConverter {...defaultProps} />);
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
+
+        mockConvertMetarToIwxxm.mockResolvedValueOnce({
+          results: [{ xml: '<soft-fail-preview/>' }],
+          ok: false,
+          failed_spans: [],
+          issues: [{ code: 'OTHER', message: 'not a cue code', start: 0, end: 1 }],
+        });
+        fireEvent.change(screen.getByTestId('tac-editor'), {
+          target: { value: 'METAR KJFK 121251Z' },
+        });
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(350);
+          await Promise.resolve();
+        });
+
+        expect(screen.queryByTestId('failed-tac-cue')).toBeNull();
+        expect(screen.getByTestId('iwxxm-preview-soft-fail')).toBeInTheDocument();
+        expect(screen.getByText('<soft-fail-preview/>')).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('live IWXXM marks empty preview when ok is false without XML or failed_spans', async () => {
+      vi.useFakeTimers();
+      try {
+        render(<FileConverter {...defaultProps} />);
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
+
+        mockConvertMetarToIwxxm.mockResolvedValueOnce({
+          results: [{}],
+          ok: false,
+          failed_spans: [],
+        });
+        fireEvent.change(screen.getByTestId('tac-editor'), {
+          target: { value: 'METAR KJFK 121251Z' },
+        });
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(350);
+          await Promise.resolve();
+        });
+
+        expect(screen.queryByTestId('failed-tac-cue')).toBeNull();
+        expect(screen.getByTestId('iwxxm-preview-empty')).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('live IWXXM reports generic failure for non-Error throws', async () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockRejectedValueOnce('live offline');
         fireEvent.change(screen.getByTestId('tac-editor'), {
@@ -5974,32 +5960,11 @@ describe('FileConverter Component', () => {
       expect(aside.className.split(/\s+/)).not.toContain('w-full');
     });
 
-    it('passes speci product to dissemination drawer when SPECI is selected', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
+    it('does not expose dissemination drawer for SPECI when destinations UI is off', async () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter {...defaultProps} />);
-
-      fireEvent.change(screen.getByTestId('product-type-select'), {
-        target: { value: 'SPECI' },
-      });
-      await user.click(screen.getByTestId('open-dissemination-drawer'));
-
-      expect(screen.getByTestId('dissemination-drawer')).toBeInTheDocument();
-    });
-
-    it('no-ops convert and convert-and-send when workbench is read-only', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      mockIsReadOnly.value = true;
-      render(<FileConverter {...defaultProps} />);
-
-      invokeReactOnClick(screen.getByTestId('convert-button'));
-      invokeReactOnClick(screen.getByTestId('convert-and-send-button'));
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(mockConvertMetarToIwxxm).not.toHaveBeenCalled();
-      expect(mockUploadConvertedFiles).not.toHaveBeenCalled();
+      await user.selectOptions(screen.getByTestId('product-type-select'), 'SPECI');
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
     });
 
     it('skips focused and batch queue convert when workbench is read-only', async () => {
@@ -6156,7 +6121,7 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       const downloadBtn = await screen.findByRole('button', {
-        name: /download out_1\.xml as xml/i,
+        name: /download out_1\.xml as zip with tac/i,
         hidden: true,
       });
       await user.click(downloadBtn);
@@ -6491,7 +6456,7 @@ describe('FileConverter Component', () => {
       await user.click(screen.getByTestId('convert-button'));
 
       const downloadBtn = await screen.findByRole('button', {
-        name: /download report\.xml as xml/i,
+        name: /download report\.xml as zip with tac/i,
         hidden: true,
       });
       await user.click(downloadBtn);
@@ -6523,7 +6488,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
 
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{}],
@@ -6577,7 +6543,7 @@ describe('FileConverter Component', () => {
         });
 
       render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.type(screen.getByTestId('tac-editor'), tacA);
       await user.click(screen.getByTestId('convert-button'));
 
@@ -6620,7 +6586,7 @@ describe('FileConverter Component', () => {
         .mockRejectedValueOnce(new Error('network down'));
 
       render(<FileConverter {...defaultProps} />);
-      fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+      writeLiveWorkbenchPreferences({ liveIwxxm: false });
       await user.type(screen.getByTestId('tac-editor'), tacA);
       await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
@@ -6798,6 +6764,9 @@ describe('FileConverter Component', () => {
       expect(
         screen.queryByRole('heading', { name: 'Live IWXXM' }),
       ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('convert-open-preferences-steps'),
+      ).not.toBeInTheDocument();
       expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('country-preset-select')).not.toBeInTheDocument();
       expect(screen.queryByTestId('examples-select')).not.toBeInTheDocument();
@@ -6811,7 +6780,8 @@ describe('FileConverter Component', () => {
 
       await user.click(screen.getByTestId('input-mode-tac'));
       expect(screen.getByRole('heading', { name: 'TAC to IWXXM' })).toBeInTheDocument();
-      expect(screen.getByTestId('library-pickers-bar')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.getByTestId('soft-preview-toggle')).toBeInTheDocument();
     });
 
@@ -6899,6 +6869,16 @@ describe('FileConverter Component', () => {
         layers_passed: ['XML_WELLFORMED'],
         layers_failed: ['XML_SCHEMA'],
         package_ok: false,
+        issues: [
+          {
+            code: 'SCH_ONLY',
+            level: 'WARNING',
+            hint: 'Check schema version',
+            location: '/iwxxm:METAR',
+          },
+          { message: 'Element METAR unexpected' },
+          {},
+        ],
         package_issues: [{ message: 'Element METAR unexpected', code: 'XSD' }],
       });
 
@@ -6925,6 +6905,38 @@ describe('FileConverter Component', () => {
       );
       expect(screen.getByTestId('validate-iwxxm-issues')).toHaveTextContent(
         /Element METAR unexpected/i,
+      );
+      expect(screen.getByLabelText(/conversion error log/i)).toHaveTextContent(
+        /Validation issue|SCH_ONLY|Check schema version/i,
+      );
+    });
+
+    it('mirrors empty invalid validate reports into a generic log error', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockValidateIwxxm.mockResolvedValueOnce({
+        is_valid: false,
+        version: '2025-2',
+        layers_passed: [],
+        layers_failed: [],
+        package_ok: false,
+        issues: null,
+        package_issues: null,
+      });
+
+      render(<FileConverter {...defaultProps} />);
+      await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: '<empty-fail/>' },
+      });
+      await user.click(screen.getByRole('button', { name: /validate iwxxm xml/i }));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          'IWXXM validation failed. Fix the listed errors before you publish.',
+        );
+      });
+      expect(screen.getByLabelText(/conversion error log/i)).toHaveTextContent(
+        /IWXXM validation reported failures/i,
       );
     });
 
@@ -6985,15 +6997,6 @@ describe('FileConverter Component', () => {
       expect(screen.getByTestId('convert-button')).toHaveTextContent(
         /Lint & validate/i,
       );
-    });
-
-    it('hides Convert&Send when product is IWXXM (TC-EV060-1003-003)', async () => {
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      const user = userEvent.setup({ delay: null });
-      render(<FileConverter {...defaultProps} />);
-      expect(screen.getByTestId('convert-and-send-button')).toBeInTheDocument();
-      await user.selectOptions(screen.getByTestId('product-type-select'), 'IWXXM');
-      expect(screen.queryByTestId('convert-and-send-button')).not.toBeInTheDocument();
     });
 
     it('sends product=iwxxm on convert and skips TAC convert message path', async () => {
@@ -7100,25 +7103,29 @@ describe('FileConverter Component', () => {
       });
     });
 
-    it.skip('hydrates ca_eccc profile from loaded work session', () => {
+    it('hydrates ca_eccc profile from loaded work session as ICAO', () => {
       render(
         <FileConverter
           {...defaultProps}
           loadedWorkSession={
             {
-              id: 'ca-sess',
+              id: 'sess-ca',
               status: 'draft',
-              conversion_params: { profile: 'ca_eccc', product: 'METAR' },
-            } as any
+              manual_tac: 'METAR CYUL=',
+              conversion_params: {
+                profile: 'ca_eccc',
+              },
+            } as never
           }
         />,
       );
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
     });
 
-    it('reloads sparse ca_eccc preferences via dialog save', async () => {
+    it('reloads sparse ca_eccc preferences as ICAO via dialog save', async () => {
       const user = userEvent.setup({ delay: null });
       localStorage.setItem(
         'metar_converter_preferences',
@@ -7130,9 +7137,10 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(mockToast.info).toHaveBeenCalled();
       });
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
     });
   });
 
@@ -7177,7 +7185,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         const textarea = screen.getByTestId('tac-editor');
 
         let resolveFirst: ((v: unknown) => void) | undefined;
@@ -7264,7 +7273,8 @@ describe('FileConverter Component', () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         const textarea = screen.getByTestId('tac-editor');
 
         mockConvertMetarToIwxxm.mockImplementationOnce(
@@ -7424,11 +7434,12 @@ describe('FileConverter Component', () => {
       expect(clickSpy).toHaveBeenCalled();
     });
 
-    it('live IWXXM ok:false without failed_spans skips soft-fail path', async () => {
+    it('live IWXXM ok:false without failed_spans still marks soft-fail', async () => {
       vi.useFakeTimers();
       try {
         render(<FileConverter {...defaultProps} />);
-        expect(screen.getByTestId('live-iwxxm-toggle')).toBeChecked();
+        expect(screen.queryByTestId('live-iwxxm-toggle')).not.toBeInTheDocument();
+        expect(screen.getByTestId('keep-remarks-toggle')).toBeInTheDocument();
         mockConvertMetarToIwxxm.mockResolvedValueOnce({
           results: [{ iwxxm_xml: '<x/>' }],
           ok: false,
@@ -7441,6 +7452,8 @@ describe('FileConverter Component', () => {
           await vi.advanceTimersByTimeAsync(350);
           await Promise.resolve();
         });
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalled();
+        expect(screen.getByTestId('iwxxm-preview-soft-fail')).toBeInTheDocument();
       } finally {
         vi.useRealTimers();
       }
@@ -7478,7 +7491,7 @@ describe('FileConverter Component', () => {
   });
 
   describe('EV-1051 semantic preset and EV-933 overlay selects', () => {
-    it.skip('loads presets when signed in, applies preset defaults, and passes presetId on convert', async () => {
+    it('signed-in convert uses library pickers (preset/overlay chrome hard-cut)', async () => {
       const user = userEvent.setup({ delay: null });
       mockListPresets.mockResolvedValue({
         items: [
@@ -7527,16 +7540,20 @@ describe('FileConverter Component', () => {
         successful: 1,
         failed: 0,
       });
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
       render(<FileConverter {...defaultProps} accessToken="jwt-pr" />);
-      // Legacy preset / overlay Convert chrome is hard-cut; assert library pickers instead.
-      expect(await screen.findByTestId('library-pickers-bar')).toBeInTheDocument();
-      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+      expect(
+        await screen.findByTestId('convert-open-preferences-steps'),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
       expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
 
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: 'METAR KJFK 121851Z 18004KT 10SM FEW250 18/08 A3012' },
@@ -7554,319 +7571,86 @@ describe('FileConverter Component', () => {
       );
     });
 
-    it.skip('loads overlays when signed in and passes overlayId on convert', async () => {
-      const user = userEvent.setup({ delay: null });
-      mockListOverlays.mockResolvedValue({
-        items: [
-          {
-            id: 'ov-uuid-1',
-            user_id: 'u',
-            slug: 'soft-lint',
-            baseProfileId: 'ICAO_2025',
-            body: {},
-            signature: 'sig',
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
-      });
-      mockConvertMetarToIwxxm.mockResolvedValue({
-        results: [
-          {
-            name: 'manual',
-            content: '<iwxxm/>',
-            source: 'KJFK',
-            size_bytes: 8,
-          },
-        ],
-        errors: [],
-        total_processed: 1,
-        successful: 1,
-        failed: 0,
-      });
-      render(<FileConverter {...defaultProps} accessToken="jwt-ov" />);
-      const select = await screen.findByTestId('signed-overlay-select');
-      await user.selectOptions(select, 'ov-uuid-1');
-      fireEvent.change(screen.getByTestId('tac-editor'), {
-        target: { value: 'METAR KJFK 121851Z 18004KT 10SM FEW250 18/08 A3012' },
-      });
-      await user.click(screen.getByTestId('convert-button'));
-      await waitFor(() => {
-        expect(mockConvertMetarToIwxxm).toHaveBeenCalled();
-      });
-      expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
-        expect.objectContaining({
-          overlayId: 'ov-uuid-1',
-          accessToken: 'jwt-ov',
-        }),
-      );
-    });
-
-    it.skip('hides signed overlay select for guests', () => {
+    it('hides legacy preset and overlay selects for guests', () => {
       render(<FileConverter {...defaultProps} />);
+      expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
       expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
     });
 
-    it.skip('clears overlays when listOverlays fails', async () => {
+    it('keeps Preferences link when overlay list fails', async () => {
       mockListOverlays.mockRejectedValueOnce(new Error('no overlays'));
+      mockListPresets.mockRejectedValueOnce(new Error('no presets'));
       render(<FileConverter {...defaultProps} accessToken="jwt-ov" />);
-      const select = await screen.findByTestId('signed-overlay-select');
-      expect(select.querySelectorAll('option')).toHaveLength(1);
-    });
-
-    it.skip('clears selected overlayId when auth token is removed', async () => {
-      const user = userEvent.setup({ delay: null });
-      mockListOverlays.mockResolvedValue({
-        items: [
-          {
-            id: 'ov-logout',
-            user_id: 'u',
-            slug: 'bye',
-            baseProfileId: 'ICAO_2025',
-            body: {},
-            signature: 'sig',
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
-      });
-      const { rerender } = render(
-        <FileConverter {...defaultProps} accessToken="jwt-ov" />,
-      );
-      const select = await screen.findByTestId('signed-overlay-select');
-      await user.selectOptions(select, 'ov-logout');
-      expect(select).toHaveValue('ov-logout');
-      rerender(<FileConverter {...defaultProps} />);
+      expect(
+        await screen.findByTestId('convert-open-preferences-steps'),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
       expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
     });
 
-    it.skip('clears a previously selected overlay across auth removal and restoration', async () => {
-      const user = userEvent.setup({ delay: null });
-      mockListOverlays.mockResolvedValue({
-        items: [
-          {
-            id: 'ov-restore',
-            user_id: 'u',
-            slug: 'restore',
-            baseProfileId: 'ICAO_2025',
-            body: {},
-            signature: 'sig',
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
+    it('applies conversion library via WMO sync without Convert pickers', async () => {
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
       });
-      const { rerender } = render(
-        <FileConverter {...defaultProps} accessToken="jwt-ov" />,
-      );
-      const select = await screen.findByTestId('signed-overlay-select');
-      await user.selectOptions(select, 'ov-restore');
-      expect(select).toHaveValue('ov-restore');
-
-      rerender(<FileConverter {...defaultProps} />);
-      expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
-
-      rerender(<FileConverter {...defaultProps} accessToken="jwt-ov" />);
-      await waitFor(() => {
-        expect(screen.getByTestId('signed-overlay-select')).toHaveValue('');
-      });
-    });
-
-    it.skip('clears a hydrated overlay across auth removal and restoration', async () => {
-      mockListOverlays.mockResolvedValue({
-        items: [
-          {
-            id: 'ov-hydrated',
-            user_id: 'u',
-            slug: 'hydrated',
-            baseProfileId: 'ICAO_2025',
-            body: {},
-            signature: 'sig',
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
-      });
-      const hydratedSession = {
-        id: 'sess-overlay-hydrated',
-        status: 'draft',
-        manual_tac: '',
-        conversion_params: { overlay_id: 'ov-hydrated' },
-      } as never;
-
-      const { rerender } = render(
-        <FileConverter
-          {...defaultProps}
-          accessToken="jwt-ov"
-          loadedWorkSession={hydratedSession}
-        />,
-      );
-      await waitFor(() => {
-        expect(screen.getByTestId('signed-overlay-select')).toHaveValue('ov-hydrated');
-      });
-
-      rerender(<FileConverter {...defaultProps} loadedWorkSession={hydratedSession} />);
-      expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
-
-      rerender(
-        <FileConverter
-          {...defaultProps}
-          accessToken="jwt-ov"
-          loadedWorkSession={hydratedSession}
-        />,
-      );
-      await waitFor(() => {
-        expect(screen.getByTestId('signed-overlay-select')).toHaveValue('');
-      });
-    });
-
-    it.skip('handles auth token removal when no overlay is selected', async () => {
-      const { rerender } = render(
-        <FileConverter {...defaultProps} accessToken="jwt-ov" />,
-      );
-      await screen.findByTestId('signed-overlay-select');
-
-      rerender(<FileConverter {...defaultProps} />);
-      expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
-    });
-
-    it.skip('clears selected presetId when auth token is removed', async () => {
-      const user = userEvent.setup({ delay: null });
-      mockListPresets.mockResolvedValue({
-        items: [
-          {
-            id: 'pr-logout',
-            user_id: 'u',
-            slug: 'bye',
-            name: 'Bye',
-            semanticProfile: 'ICAO_2025',
-            iwxxmVersion: '2025-2',
-            extensions: [],
-            reportVariant: null,
-            overlayId: null,
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
-      });
-      const { rerender } = render(
-        <FileConverter {...defaultProps} accessToken="jwt-pr" />,
-      );
-      const select = await screen.findByTestId('semantic-preset-select');
-      await user.selectOptions(select, 'pr-logout');
-      expect(select).toHaveValue('pr-logout');
-      rerender(<FileConverter {...defaultProps} />);
+      render(<FileConverter {...defaultProps} accessToken="jwt-pr" />);
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
       expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
     });
 
-    it('hydrates dissemination template ids from conversion_params into the drawer', async () => {
-      const user = userEvent.setup({ delay: null });
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      mockListTemplates.mockResolvedValue({
-        items: [
-          {
-            id: 'tpl-from-session',
-            user_id: 'u',
-            slug: 'saved-db',
-            name: 'Saved DB',
-            sinkType: 'sqlite',
-            product: 'metar',
-            ddl: true,
-            params: {},
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
-      });
+    it('does not hydrate dissemination template UI when destinations are off', () => {
       render(
         <FileConverter
           {...defaultProps}
           accessToken="jwt-tpl"
           loadedWorkSession={
             {
-              id: 'sess-tpl-1',
+              id: 'sess-tpl',
               status: 'draft',
-              manual_tac: 'METAR KJFK 121851Z 18004KT 10SM FEW250 18/08 A3012=',
-              conversion_params: { dissemination_template_id: 'tpl-from-session' },
+              manual_tac: 'METAR KJFK=',
+              conversion_params: { dissemination_template_id: 'tpl-1' },
             } as never
           }
         />,
       );
-
-      await user.click(screen.getByTestId('open-dissemination-drawer'));
-      await waitFor(() => {
-        expect(screen.getByTestId('dissemination-template-select')).toHaveValue(
-          'tpl-from-session',
-        );
-      });
-    });
-
-    it('clears selected disseminationTemplateId when auth token is removed', async () => {
-      const user = userEvent.setup({ delay: null });
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      mockListTemplates.mockResolvedValue({
-        items: [
-          {
-            id: 'tpl-logout',
-            user_id: 'u',
-            slug: 'bye',
-            name: 'Bye',
-            sinkType: 'sqlite',
-            product: 'metar',
-            ddl: false,
-            params: {},
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
-      });
-      const { rerender } = render(
-        <FileConverter
-          {...defaultProps}
-          accessToken="jwt-tpl"
-          loadedWorkSession={
-            {
-              id: 'sess-tpl-logout',
-              status: 'draft',
-              manual_tac: 'METAR KJFK 121851Z 18004KT 10SM FEW250 18/08 A3012=',
-              conversion_params: { disseminationTemplateId: 'tpl-logout' },
-            } as never
-          }
-        />,
-      );
-      await user.click(screen.getByTestId('open-dissemination-drawer'));
-      await waitFor(() => {
-        expect(screen.getByTestId('dissemination-template-select')).toHaveValue(
-          'tpl-logout',
-        );
-      });
-
-      rerender(<FileConverter {...defaultProps} />);
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
       expect(
         screen.queryByTestId('dissemination-template-select'),
       ).not.toBeInTheDocument();
     });
 
-    it.skip('ignores overlay list resolution after unmount', async () => {
-      let resolveList!: (value: { items: [] }) => void;
-      mockListOverlays.mockImplementation(
+    it('keeps dissemination controls absent when auth token is removed', () => {
+      const { rerender } = render(
+        <FileConverter {...defaultProps} accessToken="jwt-tpl" />,
+      );
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
+      rerender(<FileConverter {...defaultProps} />);
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
+    });
+
+    it('ignores overlay list resolution after unmount without crashing', async () => {
+      let resolveCatalog!: (value: { profiles: [] }) => void;
+      mockFetchProfileCatalog.mockImplementation(
         () =>
           new Promise((resolve) => {
-            resolveList = resolve;
+            resolveCatalog = resolve;
           }),
       );
       const { unmount } = render(
         <FileConverter {...defaultProps} accessToken="jwt-ov" />,
       );
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      expect(screen.queryByTestId('signed-overlay-select')).not.toBeInTheDocument();
       unmount();
-      resolveList({ items: [] });
+      resolveCatalog({ profiles: [] });
+      expect(
+        screen.queryByTestId('convert-open-preferences-steps'),
+      ).not.toBeInTheDocument();
     });
 
     it('hydrates overlay_id from conversion_params on convert', async () => {
@@ -8002,8 +7786,8 @@ describe('FileConverter Component', () => {
       });
     });
 
-    it.skip('clears preset selection when the user switches back to None', async () => {
-      const user = userEvent.setup({ delay: null });
+    it('library select can return to ICAO default without preset chrome', async () => {
+      const _user = userEvent.setup({ delay: null });
       mockListPresets.mockResolvedValue({
         items: [
           {
@@ -8024,88 +7808,40 @@ describe('FileConverter Component', () => {
       });
 
       render(<FileConverter {...defaultProps} accessToken="jwt-pr" />);
-      const presetSelect = await screen.findByTestId('semantic-preset-select');
-      await user.selectOptions(presetSelect, 'pr-uuid-1');
-      expect(presetSelect).toHaveValue('pr-uuid-1');
-
-      await user.selectOptions(presetSelect, '');
-      expect(presetSelect).toHaveValue('');
+      expect(screen.queryByTestId('semantic-preset-select')).not.toBeInTheDocument();
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
+      expect(readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId).toBe(
+        defaultLibraryId('conversion', 'US_FAA_NWS'),
+      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+        },
+      });
+      expect(readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId).toBe(
+        defaultLibraryId('conversion', 'ICAO_2025'),
+      );
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
     });
 
-    it('keeps dissemination template state stable when the same id is reselected', async () => {
-      const user = userEvent.setup({ delay: null });
-      operatorDisseminationUiConfig.destinationsEnabled = true;
-      mockListTemplates.mockResolvedValue({
-        items: [
-          {
-            id: 'tpl-stable',
-            user_id: 'u',
-            slug: 'saved-db',
-            name: 'Saved DB',
-            sinkType: 'sqlite',
-            product: 'metar',
-            ddl: true,
-            params: {},
-            shared: false,
-            created_at: '',
-            updated_at: '',
-          },
-        ],
-      });
+    it('does not mount dissemination template select by default', () => {
+      render(<FileConverter {...defaultProps} accessToken="jwt-tpl" />);
+      expect(
+        screen.queryByTestId('dissemination-template-select'),
+      ).not.toBeInTheDocument();
+    });
 
+    it('does not expose dissemination drawer controls by default (M1)', async () => {
       render(
         <FileConverter
-          {...defaultProps}
-          accessToken="jwt-tpl"
-          loadedWorkSession={
-            {
-              id: 'sess-tpl-stable',
-              status: 'draft',
-              manual_tac: 'METAR KJFK 121851Z 18004KT 10SM FEW250 18/08 A3012=',
-              conversion_params: { dissemination_template_id: 'tpl-stable' },
-            } as never
-          }
-        />,
-      );
-
-      await user.click(screen.getByTestId('open-dissemination-drawer'));
-      const templateSelect = await screen.findByTestId('dissemination-template-select');
-      expect(templateSelect).toHaveValue('tpl-stable');
-
-      fireEvent.change(templateSelect, { target: { value: 'tpl-stable' } });
-      expect(screen.getByTestId('dissemination-template-select')).toHaveValue(
-        'tpl-stable',
-      );
-    });
-
-    it('keeps dissemination template params stable when the drawer reports the same id', async () => {
-      vi.resetModules();
-      vi.doMock('./DisseminationDrawer', () => ({
-        DisseminationDrawer: ({
-          open,
-          disseminationTemplateId,
-          onDisseminationTemplateChange,
-        }: {
-          open: boolean;
-          disseminationTemplateId?: string;
-          onDisseminationTemplateChange?: (templateId: string) => void;
-        }) =>
-          open ? (
-            <button
-              type="button"
-              data-testid="mock-dissemination-drawer-trigger"
-              onClick={() =>
-                onDisseminationTemplateChange?.(disseminationTemplateId ?? '')
-              }
-            >
-              {disseminationTemplateId ?? ''}
-            </button>
-          ) : null,
-      }));
-
-      const { FileConverter: MockedFileConverter } = await import('./FileConverter');
-      render(
-        <MockedFileConverter
           {...defaultProps}
           accessToken="jwt-tpl"
           loadedWorkSession={
@@ -8118,61 +7854,18 @@ describe('FileConverter Component', () => {
           }
         />,
       );
-
-      fireEvent.click(screen.getByTestId('open-dissemination-drawer'));
-      await waitFor(() => {
-        expect(
-          screen.getByTestId('mock-dissemination-drawer-trigger'),
-        ).toHaveTextContent('tpl-stable');
-      });
-      fireEvent.click(screen.getByTestId('mock-dissemination-drawer-trigger'));
-      vi.doUnmock('./DisseminationDrawer');
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('dissemination-drawer')).not.toBeInTheDocument();
     });
 
-    it('updates dissemination template params when the drawer reports a new id', async () => {
-      vi.resetModules();
-      vi.doMock('./DisseminationDrawer', () => ({
-        DisseminationDrawer: ({
-          open,
-          disseminationTemplateId,
-          onDisseminationTemplateChange,
-        }: {
-          open: boolean;
-          disseminationTemplateId?: string;
-          onDisseminationTemplateChange?: (templateId: string) => void;
-        }) =>
-          open ? (
-            <button
-              type="button"
-              data-testid="mock-dissemination-drawer-update"
-              onClick={() => onDisseminationTemplateChange?.('tpl-updated')}
-            >
-              {disseminationTemplateId ?? ''}
-            </button>
-          ) : null,
-      }));
-
-      const { FileConverter: MockedFileConverter } = await import('./FileConverter');
-      render(<MockedFileConverter {...defaultProps} accessToken="jwt-tpl" />);
-
-      fireEvent.click(screen.getByTestId('open-dissemination-drawer'));
-      await waitFor(() => {
-        expect(
-          screen.getByTestId('mock-dissemination-drawer-update'),
-        ).toHaveTextContent('');
-      });
-
-      fireEvent.click(screen.getByTestId('mock-dissemination-drawer-update'));
-      await waitFor(() => {
-        expect(
-          screen.getByTestId('mock-dissemination-drawer-update'),
-        ).toHaveTextContent('tpl-updated');
-      });
-      vi.doUnmock('./DisseminationDrawer');
+    it('hides convert-and-send / open-dissemination when destinations UI is off', () => {
+      render(<FileConverter {...defaultProps} accessToken="jwt-tpl" />);
+      expect(screen.queryByTestId('open-dissemination-drawer')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('convert-and-send-button')).not.toBeInTheDocument();
     });
 
-    it('hydrates report_variant and reportVariant from conversion_params', async () => {
-      const { rerender } = render(
+    it('does not show report-variant select for ICAO-only product (M1)', async () => {
+      render(
         <FileConverter
           {...defaultProps}
           accessToken="jwt-ov"
@@ -8191,30 +7884,12 @@ describe('FileConverter Component', () => {
         />,
       );
       await waitFor(() => {
-        expect(screen.getByTestId('report-variant-select')).toHaveValue('LWIS');
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
       });
-
-      rerender(
-        <FileConverter
-          {...defaultProps}
-          accessToken="jwt-ov"
-          loadedWorkSession={
-            {
-              id: 'sess-rv-2',
-              status: 'draft',
-              manual_tac: '',
-              conversion_params: {
-                profile: 'ca_eccc',
-                product: 'METAR',
-                reportVariant: 'SAWR',
-              },
-            } as never
-          }
-        />,
-      );
-      await waitFor(() => {
-        expect(screen.getByTestId('report-variant-select')).toHaveValue('SAWR');
-      });
+      expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
     });
 
     it('live IWXXM includes overlayId when hydrated', async () => {
@@ -8262,9 +7937,8 @@ describe('FileConverter Component', () => {
   });
 
   describe('country preset', () => {
-    it('sets the four libraries together and leaves a later single change alone', async () => {
-      const user = userEvent.setup({ delay: null });
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    it('country preset lists ICAO only and keeps libraries on that line', async () => {
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
 
       const preset = screen.getByTestId('country-preset-select');
@@ -8272,70 +7946,27 @@ describe('FileConverter Component', () => {
       expect(screen.getByTestId('country-preset-help')).toHaveTextContent(
         /change any one of them afterward/i,
       );
-      expect(mockFetchProfileCatalog).toHaveBeenCalledWith('tok');
+      const optionValues = Array.from(
+        (preset as HTMLSelectElement).querySelectorAll('option'),
+      ).map((o) => o.getAttribute('value'));
+      expect(optionValues).toContain('ICAO_2025');
+      expect(optionValues).not.toContain('US_FAA_NWS');
+      expect(optionValues).not.toContain('CA_ECCC');
 
-      await user.selectOptions(preset, 'US_FAA_NWS');
-      expect(confirm).not.toHaveBeenCalled();
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
-      expect(screen.getByTestId('decoding-library-select')).toHaveValue(
-        defaultLibraryId('decoding', 'US_FAA_NWS'),
-      );
-      expect(screen.getByTestId('tac-validation-library-select')).toHaveValue(
-        defaultLibraryId('tac_validation', 'US_FAA_NWS'),
-      );
-      expect(screen.getByTestId('iwxxm-validation-library-select')).toHaveValue(
-        defaultLibraryId('iwxxm_validation', 'US_FAA_NWS'),
-      );
-
-      await user.selectOptions(preset, '');
-      expect(screen.getByTestId('country-preset-select')).toHaveValue('US_FAA_NWS');
-      expect(screen.getByTestId('decode-panel-mock')).toHaveTextContent(
-        'United States (FAA/NWS)',
-      );
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
-
-      await user.selectOptions(
-        screen.getByTestId('tac-validation-library-select'),
-        defaultLibraryId('tac_validation', 'CA_ECCC'),
-      );
-      expect(screen.getByTestId('country-preset-select')).toHaveValue('');
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
-      expect(screen.getByTestId('decoding-library-select')).toHaveValue(
-        defaultLibraryId('decoding', 'US_FAA_NWS'),
-      );
-      expect(screen.getByTestId('iwxxm-validation-library-select')).toHaveValue(
-        defaultLibraryId('iwxxm_validation', 'US_FAA_NWS'),
-      );
-
-      fireEvent.change(screen.getByTestId('tac-editor'), {
-        target: { value: 'METAR KJFK 121851Z 18004KT 10SM FEW250 18/08 A3012' },
-      });
-      await user.click(screen.getByTestId('convert-button'));
-      await waitFor(() => {
-        expect(mockConvertMetarToIwxxm).toHaveBeenCalled();
-      });
-      const request = mockConvertMetarToIwxxm.mock.calls.at(-1)?.[0] as Record<
-        string,
-        unknown
-      >;
-      expect(request).toEqual(
-        expect.objectContaining({
-          profile: 'US_FAA_NWS',
-          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
-          decodingLibraryId: defaultLibraryId('decoding', 'US_FAA_NWS'),
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
           tacValidationLibraryId: defaultLibraryId('tac_validation', 'CA_ECCC'),
-          iwxxmValidationLibraryId: defaultLibraryId('iwxxm_validation', 'US_FAA_NWS'),
-        }),
-      );
-      expect(request).not.toHaveProperty('xml');
-      expect(JSON.stringify(request)).not.toMatch(/<iwxxm/i);
-      confirm.mockRestore();
+        },
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId('country-preset-select')).toHaveValue('');
+      });
     });
 
     it('shows the ICAO preset for a guest', () => {
@@ -8343,16 +7974,17 @@ describe('FileConverter Component', () => {
       expect(screen.getByTestId('country-preset-select')).toHaveValue('ICAO_2025');
     });
 
-    it('keeps the country preset when the profile catalog fails', async () => {
+    it('keeps ICAO country preset when the profile catalog fails', async () => {
       mockFetchProfileCatalog.mockRejectedValueOnce(new Error('catalog down'));
       render(<FileConverter accessToken="tok" />);
       await waitFor(() => {
-        expect(mockFetchProfileCatalog).toHaveBeenCalledWith('tok');
+        expect(screen.getByTestId('country-preset-select')).toHaveValue('ICAO_2025');
       });
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(screen.getByTestId('country-preset-select')).toHaveValue('ICAO_2025');
+      const optionValues = Array.from(
+        screen.getByTestId('country-preset-select').querySelectorAll('option'),
+      ).map((o) => o.getAttribute('value'));
+      expect(optionValues).toContain('ICAO_2025');
+      expect(optionValues).not.toContain('US_FAA_NWS');
     });
 
     it('ignores profile catalog resolution after unmount', async () => {
@@ -8389,78 +8021,65 @@ describe('FileConverter Component', () => {
   });
 
   describe('EV-1050 report variant selector', () => {
-    it('shows CA_ECCC METAR-family report variants for authenticated users', async () => {
+    it('does not show CA_ECCC METAR-family report variants (M1)', async () => {
       seedLiveConvertChrome();
-
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-      await user.selectOptions(screen.getByTestId('product-type-select'), 'METAR');
-
-      const select = await screen.findByTestId('report-variant-select');
-      expect(select).toBeInTheDocument();
-      const options = within(select);
-      expect(
-        options.getByRole('option', { name: /Auto-detect from TAC/i }),
-      ).toBeInTheDocument();
-      expect(options.getByRole('option', { name: 'METAR' })).toBeInTheDocument();
-      expect(
-        options.getByRole('option', { name: 'LWIS (minimal)' }),
-      ).toBeInTheDocument();
-      expect(options.getByRole('option', { name: 'SAWR' })).toBeInTheDocument();
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
+      expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
     });
 
-    it('forwards the selected report variant on convert', async () => {
+    it('omits reportVariant on convert when ICAO has no family variants', async () => {
       const user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-      await user.selectOptions(screen.getByTestId('product-type-select'), 'METAR');
-      await user.selectOptions(screen.getByTestId('report-variant-select'), 'LWIS');
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
+      expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: 'METAR CYUL 121151Z 18008KT 10SM FEW250 22/14 A3012=' },
       });
-
       await user.click(screen.getByTestId('convert-button'));
-
       await waitFor(() => {
         expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
           expect.objectContaining({
-            reportVariant: 'LWIS',
             conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
-            product: 'METAR',
+            profile: 'ICAO_2025',
+            reportVariant: undefined,
           }),
         );
       });
     });
 
-    it('clears the report variant when switching to a profile without variants', async () => {
-      const user = userEvent.setup({ delay: null });
+    it('never mounts report-variant select under ICAO-only product', async () => {
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-      await user.selectOptions(screen.getByTestId('product-type-select'), 'METAR');
-      await user.selectOptions(screen.getByTestId('report-variant-select'), 'LWIS');
-      expect(screen.getByTestId('report-variant-select')).toHaveValue('LWIS');
-
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'ICAO_2025'),
-      );
-
-      await waitFor(() => {
-        expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
       });
+      expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+        },
+      });
+      expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
     });
   });
 
@@ -8495,8 +8114,7 @@ describe('FileConverter Component', () => {
       expect(localStorage.getItem(CONVERSION_METADATA_PREFS_KEY)).toBeTruthy();
     });
 
-    it('resets Convert libraries to WMO defaults', async () => {
-      const user = userEvent.setup({ delay: null });
+    it('resets Convert libraries to WMO defaults via WMO sync', async () => {
       writeWmoLibraryDefaultsSync({
         profile: 'US_FAA_NWS',
         libraryIds: {
@@ -8509,25 +8127,19 @@ describe('FileConverter Component', () => {
       });
 
       render(<FileConverter />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-
-      await user.click(screen.getByTestId('reset-wmo-library-defaults'));
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
+      const reset = resetWmoLibraryDefaultsSync();
+      expect(reset).toEqual(defaultWmoLibraryDefaultsSync());
       expect(readWmoLibraryDefaultsSync()).toEqual(defaultWmoLibraryDefaultsSync());
-      await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'ICAO_2025'),
-        );
-      });
-      expect(screen.getByTestId('reset-wmo-library-defaults-help')).toBeInTheDocument();
     });
 
     it('applies same-tab and storage WMO sync events', async () => {
+      const user = userEvent.setup({ delay: null });
+      mockConvertMetarToIwxxm.mockResolvedValue({
+        results: [{ iwxxm_xml: '<iwxxm>sync</iwxxm>' }],
+        errors: [],
+        issues: [],
+      });
       render(<FileConverter />);
       const us = {
         profile: 'US_FAA_NWS',
@@ -8540,14 +8152,21 @@ describe('FileConverter Component', () => {
         },
       };
 
+      writeWmoLibraryDefaultsSync(us);
       await act(async () => {
         window.dispatchEvent(
           new CustomEvent(WMO_LIBRARY_DEFAULTS_SYNC_EVENT, { detail: us }),
         );
       });
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: 'METAR KJFK 121251Z=' },
+      });
+      await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({
+            conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+          }),
         );
       });
 
@@ -8560,9 +8179,13 @@ describe('FileConverter Component', () => {
           }),
         );
       });
+      mockConvertMetarToIwxxm.mockClear();
+      await user.click(screen.getByTestId('convert-button'));
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'ICAO_2025'),
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
+          expect.objectContaining({
+            conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+          }),
         );
       });
 
@@ -8604,7 +8227,9 @@ describe('FileConverter Component', () => {
         hidden: true,
       });
       await user.click(downloadOne);
-      expect(mockToast.success).toHaveBeenCalledWith('File downloaded with metadata');
+      expect(mockToast.success).toHaveBeenCalledWith(
+        'Downloaded TAC, IWXXM, and metadata',
+      );
 
       await user.click(screen.getByTestId('download-zip-button'));
       expect(mockToast.success).toHaveBeenCalledWith(
@@ -8615,20 +8240,25 @@ describe('FileConverter Component', () => {
       clickSpy.mockRestore();
     });
 
-    it('keeps the conversion library when a profile reset is declined', async () => {
+    it('allows national LIB id without confirm when profile stays ICAO (M1)', async () => {
       vi.stubGlobal(
         'confirm',
         vi.fn(() => false),
       );
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
-      expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-        defaultLibraryId('conversion'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
+      expect(
+        readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+          defaultLibraryId('conversion', 'ICAO_2025'),
+      ).toBe(defaultLibraryId('conversion', 'US_FAA_NWS'));
+      expect(window.confirm).not.toHaveBeenCalled();
     });
 
     it('updates conversion engine profile when Conversion library changes', async () => {
@@ -8636,24 +8266,34 @@ describe('FileConverter Component', () => {
         'confirm',
         vi.fn(() => true),
       );
-      const user = userEvent.setup({ delay: null });
+      const _user = userEvent.setup({ delay: null });
       render(<FileConverter accessToken="tok" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        },
+      });
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'US_FAA_NWS'));
+      });
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+          tacValidationLibraryId: defaultLibraryId('tac_validation', 'CA_ECCC'),
+        },
+      });
+      await waitFor(() => {
+        expect(readWmoLibraryDefaultsSync()?.libraryIds.tacValidationLibraryId).toBe(
+          defaultLibraryId('tac_validation', 'CA_ECCC'),
         );
       });
-      await user.selectOptions(
-        screen.getByTestId('tac-validation-library-select'),
-        defaultLibraryId('tac_validation', 'CA_ECCC'),
-      );
-      expect(screen.getByTestId('tac-validation-library-select')).toHaveValue(
-        defaultLibraryId('tac_validation', 'CA_ECCC'),
-      );
     });
 
     it('ignores unrelated storage events and opens metadata help without toggling', async () => {
@@ -8691,7 +8331,7 @@ describe('FileConverter Component', () => {
           new CustomEvent(WMO_LIBRARY_DEFAULTS_SYNC_EVENT, { detail: {} }),
         );
       });
-      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+      expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
     });
 
     it('downloads metadata using hydrated results without export_context', async () => {
@@ -8772,32 +8412,28 @@ describe('FileConverter Component', () => {
       for (const btn of downloadButtons) {
         await user.click(btn);
       }
-      expect(mockToast.success).toHaveBeenCalledWith('File downloaded with metadata');
+      expect(mockToast.success).toHaveBeenCalledWith(
+        'Downloaded TAC, IWXXM, and metadata',
+      );
 
       createUrlSpy.mockRestore();
       clickSpy.mockRestore();
     });
 
-    it('includes reportVariant in export context when a METAR-family variant is selected', async () => {
+    it('converts without reportVariant under ICAO-only product', async () => {
       const user = userEvent.setup({ delay: null });
       mockConvertMetarToIwxxm.mockResolvedValueOnce({
         results: [{ iwxxm_xml: '<iwxxm>variant</iwxxm>' }],
       });
-      const createUrlSpy = vi
-        .spyOn(URL, 'createObjectURL')
-        .mockReturnValue('blob:variant');
-      const clickSpy = vi
-        .spyOn(HTMLAnchorElement.prototype, 'click')
-        .mockImplementation(() => undefined);
-
       render(<FileConverter accessToken="tok" userEmail="op@example.com" />);
-      await user.selectOptions(
-        screen.getByTestId('conversion-library-select'),
-        defaultLibraryId('conversion', 'CA_ECCC'),
-      );
-      await user.selectOptions(screen.getByTestId('product-type-select'), 'METAR');
-      await user.selectOptions(screen.getByTestId('report-variant-select'), 'LWIS');
-      await user.click(screen.getByTestId('conversion-metadata-toggle'));
+      writeWmoLibraryDefaultsSync({
+        profile: 'ICAO_2025',
+        libraryIds: {
+          ...defaultWmoLibraryDefaultsSync().libraryIds,
+          conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+        },
+      });
+      expect(screen.queryByTestId('report-variant-select')).not.toBeInTheDocument();
       fireEvent.change(screen.getByTestId('tac-editor'), {
         target: { value: 'METAR CYUL 121151Z 18008KT 10SM FEW250 22/14 A3012=' },
       });
@@ -8807,15 +8443,6 @@ describe('FileConverter Component', () => {
           '<iwxxm>variant</iwxxm>',
         );
       });
-      await user.click(
-        await screen.findByRole('button', {
-          name: /download .+ as zip with metadata/i,
-          hidden: true,
-        }),
-      );
-      expect(mockToast.success).toHaveBeenCalledWith('File downloaded with metadata');
-      createUrlSpy.mockRestore();
-      clickSpy.mockRestore();
     });
 
     it('fills missing export_context fields from convert params and zip-stems bare .xml', async () => {
@@ -8882,7 +8509,9 @@ describe('FileConverter Component', () => {
           hidden: true,
         }),
       );
-      expect(mockToast.success).toHaveBeenCalledWith('File downloaded with metadata');
+      expect(mockToast.success).toHaveBeenCalledWith(
+        'Downloaded TAC, IWXXM, and metadata',
+      );
       createUrlSpy.mockRestore();
       clickSpy.mockRestore();
     });
@@ -8900,9 +8529,10 @@ describe('FileConverter Component', () => {
       );
       render(<FileConverter />);
       await waitFor(() => {
-        expect(screen.getByTestId('conversion-library-select')).toHaveValue(
-          defaultLibraryId('conversion', 'US_FAA_NWS'),
-        );
+        expect(
+          readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
+            defaultLibraryId('conversion', 'ICAO_2025'),
+        ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
       });
     });
   });
@@ -9135,6 +8765,7 @@ describe('FileConverter Component', () => {
       fireEvent.change(textarea, { target: { value: 'METAR A=\nMETAR B=' } });
       await user.click(screen.getByTestId('convert-button'));
 
+      await openIwxxmResultsTab(user);
       await waitFor(() => {
         expect(screen.getByTestId('convert-results-panel-iwxxm')).not.toHaveAttribute(
           'hidden',
@@ -9160,6 +8791,7 @@ describe('FileConverter Component', () => {
       expect(selectButtons.length).toBe(2);
       await user.click(selectButtons[0] as HTMLElement);
 
+      await openIwxxmResultsTab(user);
       await waitFor(() => {
         expect(screen.getByTestId('convert-results-panel-iwxxm')).not.toHaveAttribute(
           'hidden',

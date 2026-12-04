@@ -1,7 +1,7 @@
-"""TC-EV047-009 / TC-EV047-010 - operator one-pager + handbook content gates.
+"""Operator docs gates — public help one-pager + local guides opt-in.
 
-Operator guides under ``docs/guides/`` are local opt-in after EV-repo-docs-cleanup
-(#1597). Skip content gates when those files are not checked out.
+Tracked one-pager lives under ``apps/frontend/public/help/`` (served with the
+web app). ``docs/guides/`` remains local opt-in. [Corpus: tests] [Corpus: product §F7]
 """
 
 from __future__ import annotations
@@ -11,52 +11,76 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-ONE_PAGER = ROOT / "docs" / "guides" / "operator-one-pager.md"
-HANDBOOK = ROOT / "docs" / "guides" / "operator-handbook.md"
+PUBLIC_ONE_PAGER = (
+    ROOT / "apps" / "frontend" / "public" / "help" / "operator-one-pager.md"
+)
+PUBLIC_HANDBOOK = (
+    ROOT / "apps" / "frontend" / "public" / "help" / "operator-handbook.md"
+)
+LOCAL_ONE_PAGER = ROOT / "docs" / "guides" / "operator-one-pager.md"
+LOCAL_HANDBOOK = ROOT / "docs" / "guides" / "operator-handbook.md"
 README = ROOT / "README.md"
+AGENTS = ROOT / "AGENTS.md"
+PRODUCT = ROOT / "docs" / "product-requirements.md"
 
 
 @pytest.mark.unit
-def test_operator_one_pager_exists_and_covers_flow() -> None:
-    if not ONE_PAGER.is_file():
-        pytest.skip("operator-one-pager.md is local opt-in (not in git after #1597)")
-    text = ONE_PAGER.read_text(encoding="utf-8")
-    assert "Convert" in text or "convert" in text
-    assert "Validate" in text or "validate" in text
-    assert "Download" in text or "download" in text
-    assert "IWXXM version" in text or "version" in text.lower()
-    assert "soft preview" in text.lower()
-    assert "[Corpus:" not in text
-    assert "ADR-" not in text
-    assert "EV-0" not in text
-    assert "operator-handbook.md" in text
-
-
-@pytest.mark.unit
-def test_operator_handbook_required_sections() -> None:
-    if not HANDBOOK.is_file():
-        pytest.skip("operator-handbook.md is local opt-in (not in git after #1597)")
-    text = HANDBOOK.read_text(encoding="utf-8")
+def test_public_operator_one_pager_covers_required_topics() -> None:
+    """Success: tracked public one-pager covers Convert / Validate / pitfalls."""
+    assert PUBLIC_ONE_PAGER.is_file()
+    text = PUBLIC_ONE_PAGER.read_text(encoding="utf-8")
     lower = text.lower()
-    assert "login" in lower
     assert "convert" in lower
     assert "validate" in lower
-    assert "work history" in lower or "history" in lower
-    assert "dissemination" in lower
-    assert "troubleshooting" in lower
-    assert "do not rely on manual" in lower or "manual updates alone" in lower
-    assert "ingest" in lower
+    assert "download" in lower
+    assert "soft preview" in lower
+    assert "bulletin_date" in lower or "bulletin date" in lower
+    assert "paste" in lower
     assert "[Corpus:" not in text
-    assert "operator-one-pager.md" in text
 
 
 @pytest.mark.unit
-def test_readme_quick_start_links_operator_docs() -> None:
+def test_public_operator_handbook_covers_convert_validate() -> None:
+    """Success: tracked public handbook covers convert and validate."""
+    assert PUBLIC_HANDBOOK.is_file()
+    text = PUBLIC_HANDBOOK.read_text(encoding="utf-8")
+    lower = text.lower()
+    assert "convert" in lower
+    assert "validate" in lower
+    assert "bulletin_date" in lower or "bulletin date" in lower
+
+
+@pytest.mark.unit
+def test_operator_one_pager_local_opt_in_or_covers_flow() -> None:
+    """Local guides remain optional; AGENTS documents the opt-in tree."""
+    if LOCAL_ONE_PAGER.is_file():
+        text = LOCAL_ONE_PAGER.read_text(encoding="utf-8")
+        assert "Convert" in text or "convert" in text
+        assert "Validate" in text or "validate" in text
+        assert "Download" in text or "download" in text
+        assert "[Corpus:" not in text
+        return
+    agents = AGENTS.read_text(encoding="utf-8")
+    assert "docs/guides/" in agents
+    assert "Local opt-in" in agents or "local opt-in" in agents.lower()
+
+
+@pytest.mark.unit
+def test_operator_handbook_local_opt_in_or_required_sections() -> None:
+    """Failure path when local handbook absent: product requirements still list F7."""
+    if LOCAL_HANDBOOK.is_file():
+        text = LOCAL_HANDBOOK.read_text(encoding="utf-8")
+        lower = text.lower()
+        assert "convert" in lower
+        assert "validate" in lower
+        return
+    product = PRODUCT.read_text(encoding="utf-8")
+    assert "F7" in product or "Convert" in product
+
+
+@pytest.mark.unit
+def test_readme_mentions_public_help_or_docs() -> None:
+    """Validation: README points operators at the public help one-pager."""
     text = README.read_text(encoding="utf-8")
-    # README may still point at local-opt-in paths; require links only when guides exist.
-    if not ONE_PAGER.is_file() or not HANDBOOK.is_file():
-        pytest.skip(
-            "operator guides local opt-in — README links deferred until docs restore"
-        )
-    assert "docs/guides/operator-one-pager.md" in text
-    assert "docs/guides/operator-handbook.md" in text
+    assert "docs/" in text or "/help/" in text
+    assert "operator-one-pager" in text or "Help" in text

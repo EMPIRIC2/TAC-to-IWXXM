@@ -132,6 +132,26 @@ def test_codelists_offline_validation(tmp_path: Path) -> None:
     assert any(i.code == "CODELIST_NOT_FOUND" for i in short)
 
 
+def test_codelist_4678_alias_avoids_not_found_when_aerodrome_rdf_present(tmp_path: Path) -> None:
+    """NFR-01: /306/4678/{TOKEN} resolves via AerodromePresentOrForecastWeather RDF."""
+    _write_skos_rdf(
+        tmp_path / "codes.wmo.int-49-2-AerodromePresentOrForecastWeather.rdf",
+        codelist_suffix="AerodromePresentOrForecastWeather",
+        code="VCSH",
+    )
+    xml = _minimal_gml_doc(body='<gml:Point xlink:href="http://codes.wmo.int/306/4678/VCSH"/>')
+    issues = validate_codelist_references(xml, codelists_dir=tmp_path)
+    assert not any(i.code == "CODELIST_NOT_FOUND" for i in issues)
+    assert issues == []
+
+    # Red: unknown mid-path list still CODELIST_NOT_FOUND even with Aerodrome RDF present.
+    red = validate_codelist_references(
+        _minimal_gml_doc(body='<gml:Point xlink:href="http://codes.wmo.int/49-2/UnknownList/VCSH"/>'),
+        codelists_dir=tmp_path,
+    )
+    assert any(i.code == "CODELIST_NOT_FOUND" for i in red)
+
+
 def test_codelists_skips_unparseable_rdf(tmp_path: Path) -> None:
     (tmp_path / "codes.wmo.int-49-2-Broken.rdf").write_text("<<bad", encoding="utf-8")
     xml = _minimal_gml_doc(body='<gml:Point xlink:href="http://codes.wmo.int/49-2/Broken/X"/>')

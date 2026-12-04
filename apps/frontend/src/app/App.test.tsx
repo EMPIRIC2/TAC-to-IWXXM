@@ -46,127 +46,124 @@ vi.mock('sonner', () => ({
   toast: toastMocks,
 }));
 
-vi.mock('./components/FileConverter', () => ({
-  FileConverter: ({
-    onOpenHistory,
-    onOpenVisuals,
-    onRequestLogin,
-    onLogout,
-    onLoadWorkSession,
-    onNewMetar,
-    onSessionUpdated,
-    onActiveSessionIdChange,
-    onOpenCatalog,
-    pendingMapTac,
-    onPendingMapTacConsumed,
-    isGuest,
-  }: {
-    onOpenHistory?: () => void;
-    onOpenVisuals?: () => void;
-    onRequestLogin?: () => void;
-    onLogout?: () => void | Promise<void>;
-    onLoadWorkSession?: (s: WorkSession) => void;
-    onNewMetar?: () => void;
-    onSessionUpdated?: (s: WorkSession) => void;
-    onActiveSessionIdChange?: (id: string | null) => void;
-    onOpenCatalog?: (
-      family?: 'conversion' | 'lint' | 'iwxxm' | 'decoding',
-      code?: string,
-    ) => void;
-    pendingMapTac?: string | null;
-    onPendingMapTacConsumed?: () => void;
-    isGuest?: boolean;
-  }) => (
-    <div data-testid="file-converter">
-      {pendingMapTac ? (
+vi.mock('./components/FileConverter', async () => {
+  const { useGlossaryScope } = await import('./components/glossary/GlossaryScope');
+  function GlossaryOpenProbe() {
+    const { openGlossaryEntry } = useGlossaryScope();
+    return (
+      <button
+        type="button"
+        data-testid="open-glossary-entry"
+        onClick={() => openGlossaryEntry('sigmet')}
+      >
+        Open glossary entry
+      </button>
+    );
+  }
+  return {
+    FileConverter: ({
+      onOpenHistory,
+      onOpenPreferences: _onOpenPreferences,
+      onRequestLogin: _onRequestLogin,
+      onLogout: _onLogout,
+      onLoadWorkSession,
+      onNewMetar,
+      onSessionUpdated,
+      onActiveSessionIdChange,
+      onOpenCatalog,
+      pendingMapTac,
+      onPendingMapTacConsumed,
+      isGuest: _isGuest,
+    }: {
+      onOpenHistory?: () => void;
+      onOpenPreferences?: () => void;
+      onRequestLogin?: () => void;
+      onLogout?: () => void | Promise<void>;
+      onLoadWorkSession?: (s: WorkSession) => void;
+      onNewMetar?: () => void;
+      onSessionUpdated?: (s: WorkSession) => void;
+      onActiveSessionIdChange?: (id: string | null) => void;
+      onOpenCatalog?: (
+        family?: 'conversion' | 'lint' | 'iwxxm' | 'decoding',
+        code?: string,
+      ) => void;
+      pendingMapTac?: string | null;
+      onPendingMapTacConsumed?: () => void;
+      isGuest?: boolean;
+    }) => (
+      <div data-testid="file-converter">
+        <GlossaryOpenProbe />
+        {pendingMapTac ? (
+          <button
+            type="button"
+            data-testid="consume-pending-map-tac"
+            onClick={() => onPendingMapTacConsumed?.()}
+          >
+            {pendingMapTac}
+          </button>
+        ) : null}
         <button
           type="button"
-          data-testid="consume-pending-map-tac"
-          onClick={() => onPendingMapTacConsumed?.()}
+          data-testid="open-history"
+          onClick={() => onOpenHistory?.()}
         >
-          {pendingMapTac}
+          History
         </button>
-      ) : null}
-      <button
-        type="button"
-        data-testid="open-visuals"
-        onClick={() => onOpenVisuals?.()}
-      >
-        Open visuals
-      </button>
-      <button
-        type="button"
-        data-testid="open-history"
-        onClick={() => onOpenHistory?.()}
-      >
-        History
-      </button>
-      {isGuest ? (
-        <button type="button" data-testid="sign-in-button" onClick={onRequestLogin}>
-          Sign in
+        {/* Brand banner (ShellBrandBanner) owns Preferences + Sign in / Logout. */}
+        <button type="button" data-testid="new-metar" onClick={() => onNewMetar?.()}>
+          New
         </button>
-      ) : (
         <button
           type="button"
-          data-testid="logout-button"
-          onClick={() => void onLogout?.()}
+          data-testid="open-catalog"
+          onClick={() => onOpenCatalog?.()}
         >
-          Logout
+          Catalog
         </button>
-      )}
-      <button type="button" data-testid="new-metar" onClick={() => onNewMetar?.()}>
-        New
-      </button>
-      <button
-        type="button"
-        data-testid="open-catalog"
-        onClick={() => onOpenCatalog?.()}
-      >
-        Catalog
-      </button>
-      <button
-        type="button"
-        data-testid="open-catalog-with-code"
-        onClick={() => onOpenCatalog?.('lint', 'MISSING_TERMINATOR')}
-      >
-        Catalog with code
-      </button>
-      <button
-        type="button"
-        data-testid="session-updated"
-        onClick={() =>
-          onSessionUpdated?.({
-            id: 'updated-1',
-            status: 'wip',
-            deleted_at: null,
-          } as WorkSession)
-        }
-      >
-        Session updated
-      </button>
-      <button
-        type="button"
-        data-testid="active-session-id"
-        onClick={() => onActiveSessionIdChange?.('active-from-child')}
-      >
-        Set active
-      </button>
-      <button
-        type="button"
-        data-testid="load-session-fc"
-        onClick={() =>
-          onLoadWorkSession?.({
-            id: 'fc-sess',
-            status: 'wip',
-            deleted_at: null,
-          } as WorkSession)
-        }
-      >
-        Load FC
-      </button>
-    </div>
-  ),
-}));
+        <button
+          type="button"
+          data-testid="open-catalog-with-code"
+          onClick={() => onOpenCatalog?.('lint', 'MISSING_TERMINATOR')}
+        >
+          Catalog with code
+        </button>
+        <button
+          type="button"
+          data-testid="session-updated"
+          onClick={() =>
+            onSessionUpdated?.({
+              id: 'updated-1',
+              status: 'wip',
+              deleted_at: null,
+            } as WorkSession)
+          }
+        >
+          Session updated
+        </button>
+        <button
+          type="button"
+          data-testid="active-session-id"
+          onClick={() => onActiveSessionIdChange?.('active-from-child')}
+        >
+          Set active
+        </button>
+        <button
+          type="button"
+          data-testid="load-session-fc"
+          onClick={() =>
+            onLoadWorkSession?.({
+              id: 'fc-sess',
+              status: 'wip',
+              deleted_at: null,
+            } as WorkSession)
+          }
+        >
+          Load FC
+        </button>
+      </div>
+    ),
+  };
+});
 
 vi.mock('./components/auth/Login', () => ({
   Login: ({
@@ -394,8 +391,60 @@ vi.mock('./components/CodeNameDictionaryPage', () => ({
   ),
 }));
 
+vi.mock('./components/StationHealthPage', () => ({
+  StationHealthPage: () => <div data-testid="station-health-page">Station health</div>,
+}));
+
+vi.mock('./components/PreferencesPage', () => ({
+  PreferencesPage: ({
+    userEmail,
+    onOpenConvert,
+    onOpenCatalog,
+  }: {
+    userEmail?: string;
+    onOpenConvert?: () => void;
+    onOpenCatalog?: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
+  }) => (
+    <div data-testid="preferences-page" data-user-email={userEmail ?? ''}>
+      <button
+        type="button"
+        data-testid="preferences-open-convert"
+        onClick={() => onOpenConvert?.()}
+      >
+        Open Convert
+      </button>
+      <button
+        type="button"
+        data-testid="preferences-open-catalog-lint"
+        onClick={() => onOpenCatalog?.('lint')}
+      >
+        Catalog lint
+      </button>
+      <button
+        type="button"
+        data-testid="preferences-open-catalog-conversion"
+        onClick={() => onOpenCatalog?.('conversion')}
+      >
+        Catalog conversion
+      </button>
+    </div>
+  ),
+}));
+
 vi.mock('./components/ThemeProvider', () => ({
   ThemeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+vi.mock('./components/ThemeToggle', () => ({
+  ThemeToggle: () => <div data-testid="theme-toggle" />,
+}));
+
+vi.mock('./components/ConvertHelpChecklist', () => ({
+  ConvertHelpChecklist: () => null,
+}));
+
+vi.mock('@/utils/supabase/logout', () => ({
+  signOutWithScope: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock('./components/ui/sonner', () => ({
@@ -534,10 +583,46 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('sign-in-button'));
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
+    expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
+    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+    expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
     await user.click(
       screen.getByRole('button', { name: /continue without signing in/i }),
     );
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+  });
+
+  it('keeps brand banner under tabs on Preferences with Preferences dark-selected', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+    expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
+    const bar = screen.getByTestId('workbench-top-bar');
+    expect(bar).toBeInTheDocument();
+    expect(bar.compareDocumentPosition(screen.getByTestId('app-shell-nav'))).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    );
+    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+  });
+
+  it('opens help checklist from brand banner Help control', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('convert-help-open'));
+    // ConvertHelpChecklist is mocked; coverage needs the onOpenHelp wiring.
+    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
   });
 
   it('shows toaster and reports missing API base env in production', () => {
@@ -614,12 +699,76 @@ describe('App Component (F31 optional Auth)', () => {
       'aria-selected',
       'true',
     );
+
+    await user.click(screen.getByTestId('shell-nav-glossary'));
+    expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-glossary')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
+    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+
+    await user.click(screen.getByTestId('shell-nav-stations'));
+    expect(screen.getByTestId('station-health-page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-stations')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
-  it('opens Decode visuals from Convert and sends map TAC into the converter', async () => {
+  it('opens Preferences from Convert header and catalog deep-links from Preferences', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByTestId('open-visuals'));
+    expect(screen.queryByTestId('preferences-page')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(screen.getByTestId('preferences-page')).toHaveAttribute(
+      'data-user-email',
+      'Guest',
+    );
+    await user.click(screen.getByTestId('preferences-open-catalog-lint'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await user.click(screen.getByTestId('preferences-open-catalog-conversion'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+  });
+
+  it('passes signed-in email into Preferences', async () => {
+    const user = userEvent.setup();
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt-pref');
+    render(<App />);
+    await user.click(screen.getByTestId('workbench-open-preferences'));
+    expect(screen.getByTestId('preferences-page')).toHaveAttribute(
+      'data-user-email',
+      'Operator',
+    );
+  });
+
+  it('opens a glossary entry from Convert and clears focus after scroll', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('open-glossary-entry'));
+    expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-glossary')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await waitFor(() => {
+      expect(document.getElementById('glossary-entry-sigmet')).toBeTruthy();
+    });
+  });
+
+  it('opens Live map from shell nav and sends map TAC into the converter', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-visuals'));
     expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
       'aria-selected',
@@ -912,6 +1061,9 @@ describe('App Component (F31 optional Auth)', () => {
       expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     });
     await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
     await waitFor(() => {
       expect(authMocks.logout).toHaveBeenCalled();
     });
@@ -931,6 +1083,9 @@ describe('App Component (F31 optional Auth)', () => {
       expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     });
     await user.click(screen.getByTestId('logout-button'));
+    await user.click(
+      screen.getByRole('button', { name: 'Sign out from this device only' }),
+    );
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalled();
     });

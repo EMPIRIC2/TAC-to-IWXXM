@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
@@ -132,7 +133,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
   it('sends selected IWXXM version in conversion API payload', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await openExpandedParameters(user);
 
@@ -159,7 +160,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
         manualText:
           'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990',
         iwxxmVersion: '2023-1',
-        // ADR-054: Strict defaults OFF → no post-convert validate_output.
+        // : Strict defaults OFF → no post-convert validate_output.
         strict: false,
         validateOutput: false,
         validationLevel: 'basic',
@@ -170,10 +171,10 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
     );
   });
 
-  it('maps bulletin, issuing centre, onError fail, and soft-preview validation off', async () => {
+  it('maps bulletin, issuing centre, and onError fail without soft-preview', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await openExpandedParameters(user);
 
@@ -186,7 +187,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
     const onError = container.querySelector('#param-on-error') as HTMLSelectElement;
     await user.selectOptions(onError, 'fail');
 
-    fireEvent.click(screen.getByTestId('soft-preview-toggle'));
+    expect(screen.queryByTestId('soft-preview-toggle')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/enter metar data manually/i), {
       target: {
@@ -204,13 +205,10 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
       expect.objectContaining({
         bulletinId: 'SAAA00',
         stopOnError: true,
-        preview: true,
-        validateOutput: false,
-        validationLevel: 'basic',
+        preview: false,
       }),
     );
   });
-
   it('sends the same bar fields on live preview convert', async () => {
     vi.useFakeTimers();
     try {
@@ -305,7 +303,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
 
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await openExpandedParameters(user);
     const iwxxmVersion = container.querySelector(
@@ -356,7 +354,7 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
     expect(iwxxmVersion.value).toBe('2023-1');
   });
 
-  it('normalizes stored session IWXXM line to the profile matrix', async () => {
+  it('coerces dropped national session profiles to the ICAO IWXXM matrix', async () => {
     const user = userEvent.setup();
     const { container } = render(
       <FileConverter
@@ -379,7 +377,8 @@ describe('UI Workflow: Conversion Parameter Mapping', () => {
     const iwxxmVersion = container.querySelector(
       '#param-iwxxm-version',
     ) as HTMLSelectElement;
-    expect(iwxxmVersion.value).toBe('3.0.0');
+    // FR-020 / M1: CA_ECCC dropped; session falls back to ICAO pin options.
+    expect(iwxxmVersion.value).toBe('2025-2');
   });
 
   it('hydrates camelCase stored session IWXXM line for non-CA profiles', async () => {

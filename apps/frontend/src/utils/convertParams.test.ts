@@ -1,5 +1,5 @@
 /**
- * Unit tests for convert parameter mapping (ADR-023 / ADR-024).
+ * Unit tests for convert parameter mapping ().
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -106,6 +106,7 @@ describe('convertParams', () => {
       logLevel: 'WARNING',
       preview: false,
       propagateResidualsToRemarks: true,
+      includeNationalRemarks: true,
     });
     expect(
       convertFieldsFromParamsBar(bar, {

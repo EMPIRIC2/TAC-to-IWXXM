@@ -1,6 +1,6 @@
 """Per-file 100% line+branch fill for EV-080 M2b T2.2 (fill-before-flip).
 
-[Corpus: adr/ADR-007] [Corpus: tests]
+[Corpus: tests]
 """
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def test_convert_unknown_product_lead_and_guards() -> None:
     bad_status = convert(
         "METAR KJFK 010000Z NIL=",
         product="METAR",
-        profile="annex3",
+        profile="ICAO_2025",
         report_status="WEIRD",
     )
     assert bad_status.ok is False

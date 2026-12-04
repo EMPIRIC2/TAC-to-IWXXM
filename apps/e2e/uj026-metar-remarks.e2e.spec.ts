@@ -36,7 +36,9 @@ test.describe('UJ-026: METAR REMARKS retain / exclusion', () => {
     expect(xml).not.toContain('iwxxm-us:Addendum');
   });
 
-  test('API: iwxxm_us convert retains humanReadableText', async ({ request }) => {
+  test('API: US_FAA_NWS library is fail-closed on product convert (FR-019)', async ({
+    request,
+  }) => {
     const convert = await request.post(`${playwrightApiBaseUrl()}/api/v1/convert`, {
       multipart: {
         manual_text: TAC_FREE,
@@ -46,22 +48,21 @@ test.describe('UJ-026: METAR REMARKS retain / exclusion', () => {
         lint: 'false',
       },
     });
-    expect(convert.status()).toBe(200);
-    const payload = await convert.json();
-    const xml = payload.results?.[0]?.content || '';
-    expect(xml).toContain('iwxxm-us:humanReadableText');
-    expect(xml).toContain('WND DATA ESTMD');
+    expect([400, 422]).toContain(convert.status());
+    expect(await convert.text()).toContain('US_FAA_NWS');
   });
 
   test('UI: annex3 convert with RMK still yields results', async ({ page }) => {
     await openPublicConverter(page);
     await openConvertSettings(page);
     await page.locator('#param-product').selectOption('METAR');
-    await page.getByTestId('convert-advanced-engines').locator('summary').click();
+    await page.getByTestId('workbench-open-preferences').click();
+    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
     const conversionLib = page.getByTestId('conversion-library-select');
     if (await conversionLib.isVisible().catch(() => false)) {
       await conversionLib.selectOption('LIB.CONVERSION.ICAO_2025');
     }
+    await page.getByTestId('shell-nav-converter').click();
     await convertManualMetar(page, TAC_RMK);
     await openConvertDownloadsTab(page, 30_000);
   });

@@ -1,8 +1,15 @@
 {
   "schema_version": 1,
-  "generated": "2026-11-04",
+  "generated": "2026-12-01",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
+    "AIRPORT_ICAO": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "Validation layer for aerodrome CCCC",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Validation layer for aerodrome CCCC"
+    },
     "AMD_PRESENT": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -17,6 +24,13 @@
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
+    "AUTO_MISPLACED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 identification: AUTO must follow the date/time group.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 identification: AUTO must follow the date/time group."
+    },
     "AUTO_PRESENT": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -24,12 +38,40 @@
       "note": "Table A3-2 / App 3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
     },
+    "AUTO_VISIBILITY_NOT_OBSERVABLE": {
+      "source_id": null,
+      "source_url": null,
+      "status": null,
+      "note": null,
+      "source_attribution": null
+    },
     "BECMG_PRESENT": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
+    },
+    "CAVOK_CONDITIONS_NOT_MET": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 Part A: CAVOK requires visibility, cloud, and weather conditions at the same time.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 Part A: CAVOK requires visibility, cloud, and weather conditions at the same time."
+    },
+    "CAVOK_EXCLUDES_RVR": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "CAVOK_NSC_BOUNDARY": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14,33)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (13-14,33)"
     },
     "CAVOK_PRESENT": {
       "source_id": "icao-annex-3",
@@ -129,12 +171,47 @@
       "note": "MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)",
       "source_attribution": "manair-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html - MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)"
     },
+    "CHANGE_GROUP_EMPTY": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 change groups must carry forecast elements",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 change groups must carry forecast elements"
+    },
+    "CHANGE_GROUP_MISSING_PERIOD": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 / Table A5-1 change-group time periods",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 change-group time periods"
+    },
     "CLOUD_CB_OR_TCU": {
       "source_id": "codes-wmo-int",
       "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
       "status": "ok",
       "note": "CB/TCU convective type register",
       "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - CB/TCU convective type register"
+    },
+    "CLOUD_COMMON_BASE_CB_TCU": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (13-14)"
+    },
+    "CLOUD_HEIGHT_NOT_ASCENDING": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (13-14)"
+    },
+    "CLOUD_LAYER_COUNT_EXCEEDED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (13-14)"
     },
     "CLOUD_TYPE_NOT_OBSERVABLE": {
       "source_id": "codes-wmo-int",
@@ -143,12 +220,47 @@
       "note": "AUTO cloud group solidi /// means convective cloud type was not observed",
       "source_attribution": "codes-wmo-int - https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt - AUTO cloud group solidi /// means convective cloud type was not observed"
     },
+    "CLOUD_TYPE_SUFFIX_ONLY_CB_TCU": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
     "CNL_REPORT": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
+    },
+    "CONVERT_MISSING_MIN_VIS_DIRECTION": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "Encode min vis + direction",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Encode min vis + direction"
+    },
+    "CONVERT_RESIDUAL_TREND": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "Encode METAR/SPECI TREND",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Encode METAR/SPECI TREND"
+    },
+    "CONVERT_RESIDUAL_WIND_VARIATION": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "Encode dddVddd wind variation",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Encode dddVddd wind variation"
+    },
+    "COR_MISPLACED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 identification: COR must follow the code name before CCCC and time.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 identification: COR must follow the code name before CCCC and time."
     },
     "COR_PRESENT": {
       "source_id": "icao-annex-3",
@@ -164,6 +276,20 @@
       "note": null,
       "source_attribution": null
     },
+    "DIRECTIONAL_VISIBILITY_FORMAT": {
+      "source_id": null,
+      "source_url": null,
+      "status": null,
+      "note": null,
+      "source_attribution": null
+    },
+    "DUAL_PREVAILING_VISIBILITY": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "Single prevailing visibility per observation",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Single prevailing visibility per observation"
+    },
     "DVLPG_AREA_QUALIFIER": {
       "source_id": "fmh-1",
       "source_url": "https://aviationweather.gov/data/products/sigmet/",
@@ -171,12 +297,26 @@
       "note": "NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG",
       "source_attribution": "fmh-1 - https://aviationweather.gov/data/products/sigmet/ - NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
     },
+    "EMPTY_CHANGE_GROUP": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 / Table A5-1; change groups must state forecast conditions after the period",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; change groups must state forecast conditions after the period"
+    },
     "EMPTY_TAC": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
       "note": "Table A3-2 / App 3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
+    },
+    "FIRST_GROUPS_FORMAT": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 identification: accepted METAR/SPECI header shapes for the first groups.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 identification: accepted METAR/SPECI header shapes for the first groups."
     },
     "FIR_OR_CTA": {
       "source_id": "icao-eur-doc-014",
@@ -191,6 +331,34 @@
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
+    },
+    "GML_REFERENCES": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "GML id/href integrity in converted IWXXM",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - GML id/href integrity in converted IWXXM"
+    },
+    "INCOMPLETE_ISSUE_TIME": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected"
+    },
+    "INFERRED_BULLETIN_MONTH": {
+      "source_id": "wmo-306-i3-2023",
+      "source_url": "https://library.wmo.int/idurl/4/35769",
+      "status": "ok",
+      "note": "Day-only TAC timestamps need month/year; no future",
+      "source_attribution": "wmo-306-i3-2023 - https://library.wmo.int/idurl/4/35769 - Day-only TAC timestamps need month/year; no future"
+    },
+    "INFERRED_TAC_MONTH": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "ok",
+      "note": "Table A3-2 / App 5 day-group clocks omit month/year; conversion anchors from bulletin_date and rolls to the previous month when the TAC day would be after the as-of date (never future issue/obs)",
+      "source_attribution": "icao-annex-3 - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 5 day-group clocks omit month/year; conversion anchors from bulletin_date and rolls to the previous month when the TAC day would be after the as-of date (never future issue/obs)"
     },
     "INTENSITY_CHANGE": {
       "source_id": "icao-eur-doc-014",
@@ -299,10 +467,10 @@
     },
     "INVALID_WEATHER": {
       "source_id": "codes-wmo-int",
-      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "source_url": "https://codes.wmo.int/306/4678/VCSH",
       "status": "ok",
-      "note": "Prefer register landing + 306/4678 concept pattern over bare root",
-      "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Prefer register landing + 306/4678 concept pattern over bare root"
+      "note": "VCSH is a valid present-weather notation on ICAO/WMO baseline (not INVALID_WEATHER). Emit INVALID_WEATHER only for tokens outside Code table 4678 / 49-2 membership (e.g. ZZWX). Machine SoT: vendor CSV 306/4678 + 49-2 AerodromePresentOrForecastWeather.",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/306/4678/VCSH - VCSH is a valid present-weather notation on ICAO/WMO baseline (not INVALID_WEATHER). Emit INVALID_WEATHER only for tokens outside Code table 4678 / 49-2 membership (e.g. ZZWX). Machine SoT: vendor CSV 306/4678 + 49-2 AerodromePresentOrForecastWeather."
     },
     "INVALID_WIND": {
       "source_id": "codes-wmo-int",
@@ -318,6 +486,34 @@
       "note": "India IMD TAF often omits TX/TN temperature extremes",
       "source_attribution": "imd-mausam - https://mausam.imd.gov.in/ - India IMD TAF often omits TX/TN temperature extremes"
     },
+    "IWXXM_CA_CODE_REGISTRY": {
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/",
+      "status": "ok",
+      "note": "Canadian code-ca registry landings",
+      "source_attribution": "eccc-iwxxm-ca - https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/ - Canadian code-ca registry landings"
+    },
+    "IWXXM_CA_EXTENSION": {
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
+      "status": "ok",
+      "note": "Canadian IWXXM extension elements",
+      "source_attribution": "eccc-iwxxm-ca - https://dd.weather.gc.ca/today/aviation/iwxxm/schema/ - Canadian IWXXM extension elements"
+    },
+    "IWXXM_US_ADDENDUM_REMARKS": {
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf",
+      "status": "ok",
+      "note": "US remarks addendum encoding",
+      "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf - US remarks addendum encoding"
+    },
+    "IWXXM_US_EXTENSION": {
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
+      "status": "ok",
+      "note": "NWS iwxxm-us extension elements",
+      "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/ - NWS iwxxm-us extension elements"
+    },
     "MALFORMED_SOURCE_TOKEN": {
       "source_id": "live-eval",
       "source_url": "https://www.icao.int/",
@@ -331,6 +527,13 @@
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
+    },
+    "MISSING_CHANGE_PERIOD": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "App 5 / Table A5-1; TEMPO/BECMG/INTER require ddhh/ddhh after the change indicator",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; TEMPO/BECMG/INTER require ddhh/ddhh after the change indicator"
     },
     "MISSING_DECODE_MATCH": {
       "source_id": null,
@@ -359,6 +562,13 @@
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
+    },
+    "MISSING_MANDATORY_DIGIT_AS_SOLIDUS": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 Part A: solidus replaces each missing mandatory digit; warn for non-AUTO reports.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 Part A: solidus replaces each missing mandatory digit; warn for non-AUTO reports."
     },
     "MISSING_MAX_WIND": {
       "source_id": "icao-annex-3",
@@ -476,8 +686,8 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
-      "note": "Table A3-2 / App 3",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
+      "note": "Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group"
     },
     "MISSING_VOLCANO": {
       "source_id": "icao-annex-3",
@@ -514,12 +724,47 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
+    "NATIONAL_RMK_NOT_INTERNATIONAL": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (4,19)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (4,19)"
+    },
     "NCD_PRESENT": {
       "source_id": "codes-wmo-int",
       "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
       "status": "ok",
       "note": "NCD cloud amount notation family",
       "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - NCD cloud amount notation family"
+    },
+    "NCD_REQUIRES_AUTO": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "NDV_REQUIRES_AUTO": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "NIL_AUTO_CONFLICT": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 identification: NIL and AUTO must not appear together.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 identification: NIL and AUTO must not appear together."
+    },
+    "NIL_MISPLACED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 identification: NIL placement and standalone missing-report body rules.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 identification: NIL placement and standalone missing-report body rules."
     },
     "NIL_REPORT": {
       "source_id": "icao-annex-3",
@@ -571,11 +816,18 @@
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
     "ODD_FIELD_ORDER": {
-      "source_id": "icao-annex-3",
+      "source_id": "wmo-782",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
-      "note": "Table A3-2 / App 3",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
+      "note": "WMO-No. 782 METAR/SPECI group order; wrong order is an error.",
+      "source_attribution": "wmo-782 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - WMO-No. 782 METAR/SPECI group order; wrong order is an error."
+    },
+    "OUTPUT_VALIDATION_WARNING": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "Convert produced IWXXM; soft schema/Schematron output validation reported issues",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - Convert produced IWXXM; soft schema/Schematron output validation reported issues"
     },
     "PARTIAL_DECODE": {
       "source_id": null,
@@ -598,12 +850,19 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
+    "PRECIP_INTENSITY_VIS_PLAUSIBILITY": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (42)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42)"
+    },
     "PROB_PERIOD_WITHOUT_TEMPO": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
-      "note": "App 5 / Table A5-1; standalone PROB+period emission retired \u2014 engines emit PROB_PRESENT; code kept for catalog continuity",
-      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; standalone PROB+period emission retired \u2014 engines emit PROB_PRESENT; code kept for catalog continuity"
+      "note": "App 5 / Table A5-1; catalog default info; engines emit PROB_PRESENT (no Europe blanket); INVALID_PROB stays error; code kept for catalog continuity",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1; catalog default info; engines emit PROB_PRESENT (no Europe blanket); INVALID_PROB stays error; code kept for catalog continuity"
     },
     "PROB_PRESENT": {
       "source_id": "icao-annex-3",
@@ -612,12 +871,82 @@
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
+    "QNH_MISSING_AS_SOLIDUS": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (16)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (16)"
+    },
+    "QNH_PREFIX_UNIT_MISMATCH": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "RECENT_WEATHER_LIMITS": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-18)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    "RECENT_WEATHER_NO_INTENSITY": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "REMARKS_EXCLUDED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "National RMK omitted when remarks disabled",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK omitted when remarks disabled"
+    },
+    "REMARKS_MARKER_RESIDUAL": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)"
+    },
+    "REMARKS_RETAINED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "National RMK/RMKS kept for US/CA emit when include_national_remarks",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK/RMKS kept for US/CA emit when include_national_remarks"
+    },
     "REMARK_US_EXTENSION": {
       "source_id": "fmh-1",
       "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
       "status": "ok",
       "note": null,
       "source_attribution": "fmh-1 - https://nws.weather.gov/schemas/iwxxm-us/3.0/"
+    },
+    "REUP_REQUIRES_AUTO": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-18)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    "RVR_MAX_GROUPS": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    "RVR_MISSING_AS_SOLIDUS": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (9-10)"
     },
     "RVR_PRESENT": {
       "source_id": "icao-annex-3",
@@ -626,12 +955,47 @@
       "note": "Table A3-2 / App 3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
     },
+    "RVR_SCALE_STEP": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    "RVR_TENDENCY_FORMAT": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    "SCHEMATRON": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt",
+      "status": "ok",
+      "note": "Schematron business-rule validation of converted IWXXM",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt - Schematron business-rule validation of converted IWXXM"
+    },
+    "SEA_SURFACE_GROUP_FORMAT": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
     "SIGMET_CNL": {
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
       "status": "ok",
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
+    },
+    "SIGMET_CONVERT_INCOMPLETE": {
+      "source_id": "icao-eur-doc-014",
+      "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
+      "status": "ok",
+      "note": "Thin SIGMET convert / CNL / sequence residuals",
+      "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - Thin SIGMET convert / CNL / sequence residuals"
     },
     "SIGMET_SEQUENCE": {
       "source_id": "icao-eur-doc-014",
@@ -646,6 +1010,13 @@
       "status": "ok",
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
+    },
+    "SOFT_PREVIEW_NOT_AUTHORITATIVE": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "Operator policy: soft preview \u2260 validate",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - Operator policy: soft preview \u2260 validate"
     },
     "STNR_MOVEMENT": {
       "source_id": "icao-eur-doc-014",
@@ -674,6 +1045,13 @@
       "status": "paywall",
       "note": "App 2 Table A2-3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 Table A2-3"
+    },
+    "TAF_CHANGE_INDICATOR_MISSING": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "TEMPO/BECMG/FM must map to IWXXM change indicators",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - TEMPO/BECMG/FM must map to IWXXM change indicators"
     },
     "TCA_CB_NIL": {
       "source_id": "icao-annex-3",
@@ -724,6 +1102,13 @@
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
+    "TEMP_DEWPOINT_INVERSION": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (15)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (15)"
+    },
     "TL_PRESENT": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -738,12 +1123,96 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
+    "TRANSLATION_FAILED": {
+      "source_id": "wmo-306-i3-2023",
+      "source_url": "https://library.wmo.int/idurl/4/35769",
+      "status": "ok",
+      "note": "translationFailedTAC quarantine shell",
+      "source_attribution": "wmo-306-i3-2023 - https://library.wmo.int/idurl/4/35769 - translationFailedTAC quarantine shell"
+    },
+    "TREND_CLOUD_LAYERS_INCOMPLETE": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TREND_FM_FORMAT": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TREND_NCD_OR_SOLIDUS_FORBIDDEN": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TREND_NOSIG_EXCLUSIVITY": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "TREND_NSW_ONLY_IN_CHANGE": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TREND_PROB_FORBIDDEN": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TREND_UNIT_MISMATCH": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TREND_VIS_AS_PREVAILING": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "status": "ok",
+      "note": "TREND visibility must not become prevailing",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - TREND visibility must not become prevailing"
+    },
+    "TREND_WIND_V_GROUP_FORBIDDEN": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    "TS_WITHOUT_CB": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
+    },
     "TX_TN_PRESENT": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
+    },
+    "UNKNOWN_ICAO": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "Soft-warn when CCCC is absent from the airport catalog; convert continues",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Soft-warn when CCCC is absent from the airport catalog; convert continues"
     },
     "UNKNOWN_PRODUCT": {
       "source_id": "codes-wmo-int",
@@ -864,6 +1333,27 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
+    "VCSH_PRESENT": {
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/306/4678/VCSH",
+      "status": "ok",
+      "note": "Code table 4678 VCSH showers in the vicinity (not WMO-No. 360)",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/306/4678/VCSH - Code table 4678 VCSH showers in the vicinity (not WMO-No. 360)"
+    },
+    "VISIBILITY_MISSING_AS_SOLIDUS": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (8)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (8)"
+    },
+    "VISIBILITY_SCALE_STEP": {
+      "source_id": null,
+      "source_url": null,
+      "status": null,
+      "note": null,
+      "source_attribution": null
+    },
     "VONA_DUR_NIL": {
       "source_id": "vona-ahl-fm205",
       "source_url": "vendor:documentation/webpages/AHL.asciidoc",
@@ -877,6 +1367,13 @@
       "status": "ok",
       "note": "Guidance silent residual; AHL/FM205/XSD cites ok",
       "source_attribution": "vona-ahl-fm205 - vendor:documentation/webpages/AHL.asciidoc - Guidance silent residual; AHL/FM205/XSD cites ok"
+    },
+    "VV_EXCLUDES_CLOUD_LAYERS": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
     },
     "VV_NOT_OBSERVABLE": {
       "source_id": "codes-wmo-int",
@@ -892,12 +1389,124 @@
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
+    "WEATHER_AUTO_UP_OR_SH": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (11-12)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (11-12)"
+    },
+    "WEATHER_BR_VIS_BAND": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (40-41)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (40-41)"
+    },
+    "WEATHER_DESCRIPTOR_PAIRING": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (40-42)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (40-42)"
+    },
+    "WEATHER_FG_VIS_THRESHOLD": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (40-41)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (40-41)"
+    },
+    "WEATHER_FZ_REQUIRES_SUBZERO": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (42)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42)"
+    },
+    "WEATHER_SHPL_FORBIDDEN": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (11-12)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (11-12)"
+    },
+    "WEATHER_SQ_MIN_SPEED": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (41)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (41)"
+    },
+    "WEATHER_VC_COMBINATION": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "WEATHER_VIS_OBSCURATION_THRESHOLD": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (11-12)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (11-12)"
+    },
+    "WIND_CALM_MISENCODE": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (7)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (7)"
+    },
     "WIND_DIR_VARIATION": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "status": "paywall",
       "note": "Table A3-2 / App 3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
+    },
+    "WIND_GUST_BELOW_THRESHOLD": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (6-7)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (6-7)"
+    },
+    "WIND_HIGH_SPEED_P_INDICATOR": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (7)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (7)"
+    },
+    "WIND_PHYSICAL_RANGE": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "Product warning for hurricane-force METAR mean wind or unusually large gust spread.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - Product warning for hurricane-force METAR mean wind or unusually large gust spread."
+    },
+    "WIND_SHEAR_FORMAT": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-18)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    "WIND_VARIATION_SPAN": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (6)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (6)"
+    },
+    "WIND_VRB_MISUSE": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 surface wind special cases: VRB must not appear with a directed variation group.",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 surface wind special cases: VRB must not appear with a directed variation group."
     },
     "WIND_VRB_OR_GUST": {
       "source_id": "icao-annex-3",
@@ -906,12 +1515,47 @@
       "note": "Table A3-2 / App 3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
     },
+    "WMO_CODELISTS": {
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "status": "ok",
+      "note": "WMO codes registry landings used by IWXXM",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - WMO codes registry landings used by IWXXM"
+    },
+    "WS_ALL_RWY_EXCLUSIVE": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "WX_COLUMN_SEQUENCE": {
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "status": "paywall",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)",
+      "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
     "WX_NOT_OBSERVABLE": {
       "source_id": "codes-wmo-int",
       "source_url": "https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt",
       "status": "ok",
       "note": "nilReason notObservable; prefer iwxxm/nil when pin policy says so",
       "source_attribution": "codes-wmo-int - https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt - nilReason notObservable; prefer iwxxm/nil when pin policy says so"
+    },
+    "XML_SCHEMA": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "XSD schema validation of converted IWXXM",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - XSD schema validation of converted IWXXM"
+    },
+    "XML_WELLFORMED": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "Well-formedness gate before XSD/Schematron",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - Well-formedness gate before XSD/Schematron"
     }
   }
 }

@@ -1,15 +1,17 @@
 /**
- * QA-gap QG-iwxxm-schematron-not-run: Results Console schema/Schematron pills.
+ * QA-gap QG-iwxxm-schematron-not-run: Results TAC Validation schema/Schematron pills.
  *
  * Soft-preview / live IWXXM keep validate_output off (expected). Hard Convert with
  * Strict Validation should surface schema/Schematron on the status strip once wired;
  * FileConverter currently hardcodes both to "not run".
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
+import { softPreviewUiConfig } from '@/utils/softPreviewUi';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
@@ -89,6 +91,7 @@ vi.mock('sonner', () => ({
     promise: vi.fn(),
     info: vi.fn(),
     warning: vi.fn(),
+    message: vi.fn(),
   },
 }));
 
@@ -119,9 +122,10 @@ async function openExpandedParameters(
   await user.click(screen.getByLabelText(/expand parameters/i));
 }
 
-describe('QG-iwxxm-schematron-not-run: Console schema/Schematron pills', () => {
+describe('QG-iwxxm-schematron-not-run: TAC Validation schema/Schematron pills', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    softPreviewUiConfig.enabled = true;
     localStorage.clear();
     sessionStorage.clear();
     sessionStorage.setItem(
@@ -136,14 +140,16 @@ describe('QG-iwxxm-schematron-not-run: Console schema/Schematron pills', () => {
     );
   });
 
+  afterEach(() => {
+    softPreviewUiConfig.enabled = false;
+  });
+
   it('soft-preview Convert leaves schema/Schematron idle (validate_output off)', async () => {
     const user = userEvent.setup({ delay: null });
     render(<FileConverter {...defaultProps} />);
 
     // Avoid live debounce convert; exercise soft-preview hard-button path.
-    if ((screen.getByTestId('live-iwxxm-toggle') as HTMLInputElement).checked) {
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    }
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     await user.click(screen.getByTestId('soft-preview-toggle'));
     expect(screen.getByTestId('soft-preview-toggle')).toBeChecked();
 
@@ -172,13 +178,11 @@ describe('QG-iwxxm-schematron-not-run: Console schema/Schematron pills', () => {
     );
   });
 
-  it('hard Convert with Strict Validation flips Console schema/Schematron off idle', async () => {
+  it('hard Convert with Strict Validation flips TAC Validation schema/Schematron off idle', async () => {
     const user = userEvent.setup({ delay: null });
     render(<FileConverter {...defaultProps} />);
 
-    if ((screen.getByTestId('live-iwxxm-toggle') as HTMLInputElement).checked) {
-      await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    }
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
     expect(screen.getByTestId('soft-preview-toggle')).not.toBeChecked();
 
     await openExpandedParameters(user);

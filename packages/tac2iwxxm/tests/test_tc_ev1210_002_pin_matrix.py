@@ -2,7 +2,7 @@
 
 Compare every vendor example that is already on disk. Shadow must not change
 convert XML. Do not fetch missing older copies. Do not delete legacy parsers
-or the version matrix. [Corpus: tests] [Corpus: adr/ADR-045]
+or the version matrix. [Corpus: tests]
 """
 
 from __future__ import annotations
@@ -76,13 +76,18 @@ def test_shadow_xml_byte_identical_on_every_existing_pin(
     if iwxxm_version not in pins:
         pytest.skip(f"{stem} has no {iwxxm_version} vendor copy")
     tac = _tac_for(stem)
-    legacy = convert(tac, product=product, profile="annex3", iwxxm_version=iwxxm_version)
-    shadow = convert_shadow(tac, product=product, profile="annex3", iwxxm_version=iwxxm_version)
+    legacy = convert(tac, product=product, profile="ICAO_2025", iwxxm_version=iwxxm_version)
+    shadow = convert_shadow(tac, product=product, profile="ICAO_2025", iwxxm_version=iwxxm_version)
     assert shadow.ok is legacy.ok
     # Exact convert bytes — not a semantic / soft compare.
     assert shadow.xml == legacy.xml
     assert shadow.iwxxm_version == legacy.iwxxm_version
     assert shadow.profile == legacy.profile
+
+
+def _slot_module_present(slot: Path, name: str) -> bool:
+    stem = name[:-3] if name.endswith(".py") else name
+    return (slot / name).is_file() or (slot / stem / "__init__.py").is_file()
 
 
 def test_legacy_parsers_remain() -> None:
@@ -95,7 +100,7 @@ def test_legacy_parsers_remain() -> None:
         "swxa.py",
         "vona.py",
     ):
-        assert (slot / name).is_file(), name
+        assert _slot_module_present(slot, name), name
         assert not (_PRODUCTS / name).is_file(), name
 
 

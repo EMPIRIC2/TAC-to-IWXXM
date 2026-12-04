@@ -117,11 +117,6 @@ def validate_codelist_references(
     -------
     list[Issue]
         Findings for unresolved or invalid codelist references.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (validate_codelist_references)
-    2
     """
     issues: list[Issue] = []
     cache = _load_codelist_cache(codelists_dir)
@@ -149,7 +144,14 @@ def validate_codelist_references(
         else:
             codelist_name = url_parts[-1]
             potential_code = url_parts[-1]
-        if codelist_name not in cache:
+        # IWXXM uses /306/4678/{TOKEN}; bundled RDF key is 49-2 weather name.
+        _aliases = {
+            "4678": "AerodromePresentOrForecastWeather",
+            "306-4678": "AerodromePresentOrForecastWeather",
+        }
+        aliased = _aliases.get(codelist_name)
+        lookup = aliased if aliased is not None else codelist_name
+        if lookup not in cache and codelist_name not in cache:
             issues.append(
                 _issue(
                     severity="warning",
@@ -159,8 +161,9 @@ def validate_codelist_references(
                 )
             )
             continue
-        if potential_code not in cache[codelist_name]:
-            sample = ", ".join(sorted(cache[codelist_name])[:20])
+        codes = cache.get(lookup) or cache.get(codelist_name) or set()
+        if potential_code not in codes:
+            sample = ", ".join(sorted(codes)[:20])
             issues.append(
                 _issue(
                     severity="error",

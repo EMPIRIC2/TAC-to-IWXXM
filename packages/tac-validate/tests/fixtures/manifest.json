@@ -129,6 +129,14 @@
       "ok": true
     },
     {
+      "id": "accept_taf_t2_prob30_inter",
+      "product": "TAF",
+      "theme": "T2",
+      "cite": "PROB30 INTER period; national INTER qualifier (#1489)",
+      "tac": "accept/taf_t2_prob30_inter.tac",
+      "ok": true
+    },
+    {
       "id": "accept_taf_t2_tempo",
       "product": "TAF",
       "theme": "T2",
@@ -1006,8 +1014,19 @@
       "id": "metar_missing_visibility",
       "product": "METAR",
       "depth": "full_checklist",
-      "cite": "A3-2 #6 visibility",
+      "cite": "A3-2 #6 visibility (trend TEMPO vis must not satisfy observation prevailing)",
       "tac": "negative/metar/missing_visibility.tac",
+      "ok": false,
+      "expected_codes": ["MISSING_VISIBILITY"],
+      "require_spans": true
+    },
+    {
+      "id": "metar_missing_visibility_trend_masked",
+      "product": "METAR",
+      "depth": "full_checklist",
+      "theme": "R2",
+      "cite": "A3-2 #6 / CMO T065 — TEMPO-only vis is not prevailing",
+      "tac": "negative/metar/missing_visibility_trend_masked.tac",
       "ok": false,
       "expected_codes": ["MISSING_VISIBILITY"],
       "require_spans": true
@@ -1116,6 +1135,16 @@
       "require_spans": true
     },
     {
+      "id": "taf_incomplete_issue_time",
+      "product": "TAF",
+      "depth": "full_checklist",
+      "cite": "A5-1 #3 ddhhmmZ truncated (Belize 15055Z)",
+      "tac": "negative/taf/incomplete_issue_time.tac",
+      "ok": false,
+      "expected_codes": ["INCOMPLETE_ISSUE_TIME"],
+      "require_spans": true
+    },
+    {
       "id": "taf_missing_validity",
       "product": "TAF",
       "depth": "full_checklist",
@@ -1135,6 +1164,26 @@
       "expected_codes": ["INVALID_CNL_SHAPE"],
       "require_spans": true,
       "theme": "T1"
+    },
+    {
+      "id": "taf_missing_change_period",
+      "product": "TAF",
+      "depth": "full_checklist",
+      "cite": "A5-1 change group ddhh/ddhh (CMO TEMPO without period)",
+      "tac": "negative/taf/missing_change_period.tac",
+      "ok": false,
+      "expected_codes": ["MISSING_CHANGE_PERIOD"],
+      "require_spans": true
+    },
+    {
+      "id": "taf_empty_change_group",
+      "product": "TAF",
+      "depth": "full_checklist",
+      "cite": "A5-1 change group conditions (CMO empty TEMPO)",
+      "tac": "negative/taf/empty_change_group.tac",
+      "ok": false,
+      "expected_codes": ["EMPTY_CHANGE_GROUP"],
+      "require_spans": true
     },
     {
       "id": "sigmet_missing_valid",
@@ -1444,11 +1493,11 @@
       "product": "METAR",
       "theme": "R1",
       "depth": "full_checklist",
-      "cite": "A3-2 body order CCCC\u2192ddhhmmZ; research R1",
+      "cite": "WMO-782 METAR/SPECI group order CCCC\u2192ddhhmmZ",
       "tac": "negative/metar/odd_order_time_before_cccc.tac",
-      "ok": true,
+      "ok": false,
       "expected_codes": ["ODD_FIELD_ORDER"],
-      "expected_severity": "warning",
+      "expected_severity": "error",
       "require_spans": true
     },
     {
@@ -1456,11 +1505,11 @@
       "product": "METAR",
       "theme": "R1",
       "depth": "full_checklist",
-      "cite": "A3-2 body order ddhhmmZ\u2192wind; research R1",
+      "cite": "WMO-782 METAR/SPECI group order ddhhmmZ\u2192wind",
       "tac": "negative/metar/odd_order_wind_before_time.tac",
-      "ok": true,
+      "ok": false,
       "expected_codes": ["ODD_FIELD_ORDER"],
-      "expected_severity": "warning",
+      "expected_severity": "error",
       "require_spans": true
     },
     {
@@ -1468,11 +1517,11 @@
       "product": "SPECI",
       "theme": "R1",
       "depth": "full_checklist",
-      "cite": "A3-2 body order CCCC\u2192ddhhmmZ; research R1",
+      "cite": "WMO-782 METAR/SPECI group order CCCC\u2192ddhhmmZ",
       "tac": "negative/speci/odd_order_time_before_cccc.tac",
-      "ok": true,
+      "ok": false,
       "expected_codes": ["ODD_FIELD_ORDER"],
-      "expected_severity": "warning",
+      "expected_severity": "error",
       "require_spans": true
     }
   ],
@@ -1500,15 +1549,23 @@
       "cite": "US M1/4SM less-than prefix; research R2",
       "tac": "accept/metar_r2_vis_m_prefix.tac",
       "ok": true
+    },
+    {
+      "id": "accept_metar_r2_vis_km",
+      "product": "METAR",
+      "theme": "R2",
+      "cite": "kilometre visibility 10KM; #1477",
+      "tac": "accept/metar_r2_vis_km.tac",
+      "ok": true
     }
   ],
   "visibility_errors": [
     {
-      "id": "metar_invalid_vis_km",
+      "id": "metar_invalid_vis_miles_word",
       "product": "METAR",
       "theme": "R2",
       "depth": "full_checklist",
-      "cite": "visibility not KM; research R2",
+      "cite": "visibility not MILES word; research R2 / #1477",
       "tac": "negative/metar/invalid_vis_km.tac",
       "ok": false,
       "expected_codes": ["INVALID_VISIBILITY"],
@@ -2017,6 +2074,17 @@
       "expected_codes": ["PROB_PRESENT"],
       "expected_severity": "info",
       "require_spans": true
+    },
+    {
+      "id": "taf_t2_prob_inter_info",
+      "product": "TAF",
+      "theme": "T2",
+      "cite": "PROB+INTER period \u2192 PROB_PRESENT info (national INTER; #1489)",
+      "tac": "accept/taf_t2_prob30_inter.tac",
+      "ok": true,
+      "expected_codes": ["PROB_PRESENT"],
+      "expected_severity": "info",
+      "require_spans": true
     }
   ],
   "t2_modifier_warnings": [],
@@ -2063,6 +2131,17 @@
       "tac": "negative/taf/prob_on_fm.tac",
       "ok": false,
       "expected_codes": ["INVALID_PROB"],
+      "require_spans": true
+    },
+    {
+      "id": "taf_prob_inter_no_period",
+      "product": "TAF",
+      "theme": "T2",
+      "depth": "full_checklist",
+      "cite": "PROB INTER without period → MISSING_CHANGE_PERIOD (App 5)",
+      "tac": "negative/taf/prob_inter_no_period.tac",
+      "ok": false,
+      "expected_codes": ["MISSING_CHANGE_PERIOD"],
       "require_spans": true
     }
   ],

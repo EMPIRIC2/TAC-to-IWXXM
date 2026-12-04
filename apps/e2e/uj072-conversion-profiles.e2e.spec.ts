@@ -388,7 +388,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
   test('guest: Conversion profiles prompts for sign-in', async ({ page }) => {
     test.skip(
       true,
-      'Retired ADR-044 — Conversion profiles shell nav removed (EV-RPC / TC-EVPVD-001)',
+      'Retired — Conversion profiles shell nav removed (EV-RPC TC-EVPVD-001)',
     );
     await openProfiles(page);
     await expect(page.getByTestId('conversion-profiles-sign-in')).toBeVisible();
@@ -402,7 +402,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
   }) => {
     test.skip(
       true,
-      'Retired ADR-044 — Profile Builder authoring UI removed; convert pickers covered elsewhere',
+      'Retired — Profile Builder authoring UI removed; convert pickers covered elsewhere',
     );
     await seedMockAuth(page);
     await stubWorkbenchNoise(page);
@@ -469,10 +469,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
       'LIB.CONVERSION.US_FAA_NWS',
     );
 
-    const openBtn = page.getByTestId('open-dissemination-drawer');
-    await expect(openBtn).toBeEnabled({ timeout: 15_000 });
-    await openBtn.click();
-    await expect(page.getByTestId('dissemination-drawer')).toBeVisible();
+    // DI-008: dissemination drawer removed; no opposite-state locator remains.
   });
 
   test('TC-EV1120-010/012/014/017: summary, compare, blocks, and starter sync', async ({
@@ -480,7 +477,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
   }) => {
     test.skip(
       true,
-      'Retired ADR-044 — Conversion profiles page unmounted; glanceable summary lives on Convert',
+      'Retired — Conversion profiles page unmounted; glanceable summary lives on Convert',
     );
     await seedMockAuth(page);
     await stubWorkbenchNoise(page);
@@ -563,6 +560,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
     await expect(page.getByTestId('conversion-library-select')).toHaveValue(
       'LIB.CONVERSION.US_FAA_NWS',
     );
+    await page.getByTestId('shell-nav-converter').click();
     await closeConvertSettings(page);
 
     await page.getByTestId('examples-select').click();

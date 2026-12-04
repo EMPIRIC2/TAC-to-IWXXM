@@ -1,13 +1,19 @@
 # Technical requirements
 
 > Index: [README.md](README.md) 
-> Last updated: 2026-11-12
+> Last updated: 2026-11-24
 
 This document states functional and technical requirements, required decisions,
 and pass criteria. Behavioral product scope lives in
 [product-requirements.md](product-requirements.md). Component layout lives in
 [architecture.md](architecture.md). Environment names live in
 [env-variable.md](env-variable.md).
+
+**Authoritative NFR matrix for the open rebaseline:**
+[non-functional-requirements.csv](non-functional-requirements.csv)
+(epic [#1688](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1688)).
+Where TR rows below disagree with that CSV, the CSV wins until Build updates
+this table.
 
 ## How to use this document
 
@@ -34,10 +40,12 @@ and pass criteria. Behavioral product scope lives in
 | ID | Requirement | Pass criterion |
 |----|-------------|----------------|
 | TR-P01 | Host API, frontend, and worker on DigitalOcean Kubernetes Service (DOKS) | Staging and prod manifests under `config/deploy/doks/` match running services |
-| TR-P02 | Store product data in DigitalOcean Postgres via `DATABASE_URL` | Work sessions and worker writes use DO Postgres, not Supabase DB |
-| TR-P03 | Use Supabase only to verify Auth JWTs | Auth routes verify JWT; no product PostgREST dependency |
-| TR-P04 | Keep public convert, lint, validate, and disseminate routes free of JWT | Live and unit tests call those routes without Bearer tokens |
+| TR-P02 | Store shared/public and live-eval data in DigitalOcean Postgres via `DATABASE_URL` | Worker and live-eval writes use DO Postgres (NFR-002 / FR-065) |
+| TR-P06 | Refresh live-map evaluation snapshot on a ~15 minute schedule (staging and prod); serve via public `GET /api/v1/live-map/eval` | Cron/job interval matches env; GET returns latest `computed_at` without recomputing on pan (FR-045 / D-027) |
+| TR-P03 | Use Supabase for Auth and user/history (PostgREST allowed for user data) | Auth + user history on Supabase; shared data on DO Postgres (C1 / NFR-003) |
+| TR-P04 | Keep public convert, lint, validate, and decode reachable with API keys (no user JWT); dissemination routes removed in rebaseline | Live and unit tests call public routes with API key policy (NFR-007); no disseminate surface |
 | TR-P05 | Gate long-term work sessions on Auth JWT | `/api/v1/work-sessions*` rejects anonymous writes |
+| TR-P07 | Enforce `X-API-Key` on public convert/lint/validate/decode; rate-limit per key+IP; store hashes in DO Postgres; demo key from env | Missing/invalid key → 401; over limit → 429; issue returns plaintext once (NFR-007 / D-029) |
 
 ## Quality gates
 
@@ -83,9 +91,10 @@ requirement id.
 |----|-------------|----------------|
 | TR-C01 | Convert TAC through `packages/tac2iwxxm` only for HTTP convert | Backend convert path does not reintroduce GIFTs |
 | TR-C02 | Lint TAC through `packages/tac-validate` | Lint responses use the issue catalog |
-| TR-C03 | Validate IWXXM through `packages/iwxxm-validate` | XSD and Schematron run for supported pins |
-| TR-C04 | Consume vendor schemas read-only | No hand edits under `vendor/schemas/` |
-| TR-C05 | Pin IWXXM lines through `vendor/manifest.json` | Convert and validate select an existing pin |
+| TR-C03 | Validate IWXXM through `packages/iwxxm-validate` with official Schematron + matching XSD | Shared quality-bar regression covers pins `3.0`, `2021-2`, `2023-1`, `2025-2` (FR-032 / NFR-017) |
+| TR-C04 | Do not hand-edit schema trees; treat `vendor/schemas/` as optional materialization only | No hand edits; acquisition SoT is `config/schemas/iwxxm-official-pins.json` (FR-077 / NFR-016) |
+| TR-C05 | Fetch official IWXXM pins at build or runtime with hash verify | `make fetch-iwxxm-schemas` (or CI equivalent) populates cache; missing pin fails closed |
+| TR-C06 | Keep `vendor/manifest.json` for optional materialization / legacy sync | When vendor trees are present, integrity checks still apply; they are not acquisition SoT |
 
 ## Dissemination and security
 

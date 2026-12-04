@@ -149,7 +149,10 @@ test.describe('TAC File Conversion', () => {
     await expect(page.getByText('Download: report_1.xml')).toBeVisible();
     await expect(page.getByText('Download: report_2.xml')).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Download report_1.xml as XML', exact: true }),
+      page.getByRole('button', {
+        name: 'Download report_1.xml as ZIP with TAC',
+        exact: true,
+      }),
     ).toBeVisible();
   });
 
@@ -210,11 +213,10 @@ test.describe('TAC File Conversion', () => {
     await expect(page.getByText('Conversion Error', { exact: true })).toBeVisible({
       timeout: 10000,
     });
-    await expect(
-      page.locator('p', {
-        hasText: /^Authentication failed\. Please ensure you are logged in\.$/,
-      }),
-    ).toBeVisible();
+    // Toast + status banner parity (Workstream A).
+    await expect(page.getByTestId('conversion-status-message')).toHaveText(
+      'Authentication failed. Please ensure you are logged in.',
+    );
     await expect(
       page.locator('[data-sonner-toast] [data-title]', {
         hasText: /^Authentication failed\. Please ensure you are logged in\.$/,

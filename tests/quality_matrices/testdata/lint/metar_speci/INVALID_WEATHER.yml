@@ -24,35 +24,33 @@ cases:
 - bucket: happy
   case_id: '03'
   status: ready
-  tac: METAR KJFK 231852Z 18010KT 10SM FEW040 15/07 A3005=
+  tac: METAR TTPP 080700Z 00000KT 9000 VCSH FEW015 27/24 Q1013 NOSIG=
   expect:
     accept: true
   meta:
     product: METAR
     profile: annex3
-    cite: EV-970-S2 INVALID_WEATHER/happy
+    cite: EV-cmo-vcsh-accept CMO T025 VCSH pass (4678/VCSH)
 - bucket: happy
   case_id: '04'
   status: ready
-  tac: SPECI KJFK 232045Z 20015G25KT 8SM -SN BKN020 OVC040 12/06 A3001=
+  tac: METAR TGPY 072000Z 12014KT 9999 VCSH SCT020 32/25 Q1012 NOSIG=
+  expect:
+    accept: true
+  meta:
+    product: METAR
+    profile: annex3
+    cite: EV-cmo-vcsh-accept CMO T027 VCSH pass (4678/VCSH)
+- bucket: happy
+  case_id: '05'
+  status: ready
+  tac: SPECI TBPB 251705Z 08013G26KT 9999 2000NE SHRA VCSH BKN010CB BKN012 28/26 Q1016 TEMPO TSRA=
   expect:
     accept: true
   meta:
     product: SPECI
     profile: annex3
-    cite: EV-970-S2 INVALID_WEATHER/happy
-- bucket: happy
-  case_id: '05'
-  status: ready
-  tac: METAR KJFK 231751Z 18012KT CAVOK 15/07 Q1013=
-  expect:
-    accept: true
-    codes:
-    - CAVOK_PRESENT
-  meta:
-    product: METAR
-    profile: annex3
-    cite: EV-970-S2 INVALID_WEATHER/happy
+    cite: EV-cmo-vcsh-accept CMO T031 VCSH pass (4678/VCSH)
 - bucket: sad
   case_id: '01'
   status: ready
@@ -104,7 +102,7 @@ cases:
 - bucket: sad
   case_id: '05'
   status: ready
-  tac: METAR KJFK 231751Z 18012KT 10SM WW FEW040 15/07 A3005=
+  tac: METAR TTPP 080700Z 00000KT 9000 ZZWX FEW015 27/24 Q1013 NOSIG=
   expect:
     accept: false
     codes:
@@ -112,7 +110,7 @@ cases:
   meta:
     product: METAR
     profile: annex3
-    cite: EV-970-S2 INVALID_WEATHER/sad
+    cite: EV-cmo-vcsh-accept invalid-wx control (ZZWX)
 - bucket: edge_pass
   case_id: '01'
   status: ready
@@ -168,7 +166,7 @@ cases:
 - bucket: edge_fail
   case_id: '01'
   status: ready
-  tac: METAR KJFK 231751Z 18012KT 10KM FEW250 22/12 A3012=
+  tac: METAR KJFK 231751Z 18012KT 10MILES FEW250 22/12 A3012=
   expect:
     accept: false
     codes:

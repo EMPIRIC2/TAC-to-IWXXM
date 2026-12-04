@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { TacLintJumps } from './TacLintJumps';
-import type { JumpableLintIssue } from '/utils/lintIssueJump';
+import type { JumpableLintIssue } from '@/utils/lintIssueJump';
 
 const issues: JumpableLintIssue[] = [
   { start: 0, end: 5, message: 'Wind group is incomplete', severity: 'error' },
@@ -103,6 +103,43 @@ describe('TacLintJumps', () => {
     );
     expect(
       screen.getByRole('button', { name: 'Error: Missing terminator' }),
+    ).toBeInTheDocument();
+  });
+
+  it('C: shows unlocated issues and no-span notice', () => {
+    const onSelectUnlocated = vi.fn();
+    render(
+      <TacLintJumps
+        issues={[]}
+        activeIndex={null}
+        onSelect={() => undefined}
+        unlocatedIssues={[
+          { message: 'Catalog note only', severity: 'info', code: 'NOTE' },
+        ]}
+        onSelectUnlocated={onSelectUnlocated}
+        noSpanNotice="This issue has no highlighted span in the TAC text. Open the issue detail for the message."
+      />,
+    );
+    fireEvent.click(screen.getByTestId('lint-jump-unlocated-0'));
+    expect(onSelectUnlocated).toHaveBeenCalled();
+    expect(screen.getByTestId('lint-issue-no-span')).toHaveTextContent(
+      /no highlighted span/i,
+    );
+  });
+
+  it('C: unlocated issue without code uses message key; optional select is safe', () => {
+    render(
+      <TacLintJumps
+        issues={[]}
+        activeIndex={null}
+        onSelect={() => undefined}
+        unlocatedIssues={[{ message: 'No span available', severity: 'warning' }]}
+        noSpanNotice={null}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('lint-jump-unlocated-0'));
+    expect(
+      screen.getByRole('button', { name: /No span available/ }),
     ).toBeInTheDocument();
   });
 });

@@ -205,7 +205,7 @@ describe('BUG-2026-08-07 output filename download stale (#904)', () => {
     await waitFor(() => {
       expect(
         screen.getByRole('button', {
-          name: /download first_name\.xml as xml/i,
+          name: /download first_name\.xml as zip with tac/i,
         }),
       ).toBeInTheDocument();
     });
@@ -218,12 +218,12 @@ describe('BUG-2026-08-07 output filename download stale (#904)', () => {
     // Aria-label and download attribute both use the live Output filename field.
     await user.click(
       screen.getByRole('button', {
-        name: /download second_name\.xml as xml/i,
+        name: /download second_name\.xml as zip with tac/i,
       }),
     );
 
     await waitFor(() => {
-      expect(downloadedName).toBe('second_name.xml');
+      expect(downloadedName).toBe('second_name-wmo-bundle.zip');
     });
 
     createUrlSpy.mockRestore();

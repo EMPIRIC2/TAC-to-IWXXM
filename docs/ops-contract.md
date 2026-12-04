@@ -2,7 +2,7 @@
 
 > Index: [README.md](README.md) 
 > Env names: [env-variable.md](env-variable.md) 
-> Last updated: 2026-11-10
+> Last updated: 2026-11-26
 
 This document states operational requirements for local run, staging, and
 production. Long runbooks may stay in the local `docs/ops/` feeder.
@@ -102,12 +102,43 @@ Do not set retired Auth key aliases after the shim window ends. See
 4. Promote `stage` to `main` only after required CI and staging checks pass.
 5. Keep `DISSEMINATION_EGRESS_ALLOWLIST` non-empty in every deployed env. An empty
  allowlist denies egress.
+6. Staging→prod setup (FR-064 / NFR-028): after stage Deploy, **Staging smoke**
+   must probe live connectivity, `GET /api/v1/station-health/eval-benchmark`
+   (and invalid-ICAO 400), then run `make test-live-api`. WMO/golden example
+   parity stays in the required `test` job that gates Deploy. Do not treat
+   Staging smoke as a substitute for package golden packs.
+
+### Supabase Auth isolation
+
+Staging and production must not share a Supabase Auth project.
+
+| Env | Project ref | Auth URL | DOKS surface |
+|-----|-------------|----------|--------------|
+| staging | `zvfhtcxjopwuesrozpvu` | `https://zvfhtcxjopwuesrozpvu.supabase.co` | Namespace `metar-iwxxm-staging`; profile `staging.json`; overlay `overlays/staging` |
+| prod | `ktvxijislbtgqapllmuk` | `https://ktvxijislbtgqapllmuk.supabase.co` | Namespace `metar-iwxxm`; profile `prod.json`; overlay `overlays/prod` |
+
+Product session data stays on DigitalOcean Postgres (`DATABASE_URL`). Supabase is
+Auth URL + keys only. Supabase Sync on branch `stage` already targets the staging
+ref; Deploy bake-time Vite Auth secrets must come from the GitHub Environment that
+matches the deploy target (`staging` vs `production`).
+
+**Key rotation (staging):** rotate keys in project `zvfhtcxjopwuesrozpvu`, then
+update Kubernetes secret `metar-api-secrets` keys `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY`, optional `SUPABASE_SECRET_KEY` /
+`SUPABASE_JWKS_URL`, plus Environment **staging**
+`FRONTEND_VITE_SUPABASE_*` bake secrets. Restart API and frontend. Leave
+production secrets and project `ktvxijislbtgqapllmuk` unchanged. Full command
+examples: [config/deploy/doks/README.md](../config/deploy/doks/README.md).
 
 ## Worker ops
 
 1. Run the ingest worker as a DOKS Deployment.
 2. Give the worker `DATABASE_URL` and the credentials it needs for ingest.
 3. Do not configure the worker to disseminate.
+4. Run the live-map evaluation refresh on a schedule of about **15 minutes**
+   (staging and prod). The job writes DigitalOcean Postgres live-eval rows;
+   the API serves the latest snapshot on `GET /api/v1/live-map/eval`. Do not
+   recompute on every browser pan.
 
 ## Observability
 

@@ -112,6 +112,86 @@ test.describe('T3.7 / UJ-020 + UJ-021: live decode summary + preview UX', () => 
     );
   });
 
+  test('VCSH: plain language acknowledges vicinity showers', async ({ page }) => {
+    const vcshTac = 'METAR TKPK 191600Z 07009KT 9999 VCSH FEW018 31/24 Q1014=';
+    const vcshSummary =
+      'Report type (routine meteorological aerodrome report); Station TKPK; Showers in the vicinity; Few clouds at 1,800 ft.';
+    await page.route('**/api/v1/lint-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          issues: [],
+          fixes: [],
+          product: 'METAR',
+        }),
+      });
+    });
+    await page.route('**/api/v1/decode-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          product: 'METAR',
+          segments: [
+            {
+              start: 0,
+              end: 5,
+              code: 'METAR',
+              explanation: 'Report type (routine meteorological aerodrome report)',
+            },
+            {
+              start: 6,
+              end: 10,
+              code: 'TKPK',
+              explanation: 'ICAO station location indicator',
+            },
+            {
+              start: 30,
+              end: 34,
+              code: 'VCSH',
+              explanation: 'Showers in the vicinity',
+            },
+          ],
+          residuals: [],
+          summary: vcshSummary,
+        }),
+      });
+    });
+    await page.route('**/api/v1/convert', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          results: [],
+          errors: [],
+          issues: [],
+          failed_spans: [],
+          total_processed: 0,
+          successful: 0,
+        }),
+      });
+    });
+
+    await openConverterForE2e(page);
+    const editor = page.getByLabel('Enter METAR data manually', { exact: true });
+    await editor.click();
+    await editor.fill(vcshTac);
+    await openConvertDecoderTab(page);
+    await expect(page.getByTestId('decode-plain-language')).toBeVisible({
+      timeout: 5000,
+    });
+    await expect(page.getByTestId('decode-plain-language')).toContainText(
+      /Showers in the vicinity/i,
+    );
+    await expect(page.getByTestId('decode-segments')).toContainText('VCSH');
+    await expect(page.getByTestId('decode-segments')).toContainText(
+      /Showers in the vicinity/i,
+    );
+  });
+
   test('UJ-021: preview pane mounts; Add = quick fix appends terminator', async ({
     page,
   }) => {

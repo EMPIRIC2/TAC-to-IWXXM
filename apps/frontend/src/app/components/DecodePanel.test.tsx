@@ -139,6 +139,43 @@ describe('DecodePanel', () => {
     ).toBeTruthy();
   });
 
+  it('acknowledges VCSH in plain language and Code | Explanation rows', () => {
+    render(
+      <DecodePanel
+        product="METAR"
+        defaultOpen
+        summary="Showers in the vicinity; Station TKPK."
+        segments={[
+          {
+            start: 30,
+            end: 34,
+            code: 'VCSH',
+            explanation: 'Showers in the vicinity',
+          },
+          {
+            start: 80,
+            end: 96,
+            code: 'VCSH-NE/E/SE/WNW',
+            explanation:
+              'Showers in the vicinity, Northeast, East, Southeast, West-northwest',
+          },
+        ]}
+        residuals={[]}
+      />,
+    );
+    expect(screen.getByTestId('decode-plain-language')).toHaveTextContent(
+      /Showers in the vicinity/i,
+    );
+    expect(screen.getByText('VCSH')).toBeInTheDocument();
+    expect(screen.getByText('Showers in the vicinity')).toBeInTheDocument();
+    expect(screen.getByText('VCSH-NE/E/SE/WNW')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Showers in the vicinity, Northeast, East, Southeast, West-northwest/i,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('updates Plain language text when summary prop changes', () => {
     const { rerender } = render(
       <DecodePanel

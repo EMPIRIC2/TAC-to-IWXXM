@@ -54,6 +54,16 @@ def test_split_manual_entries_joins_taf_continuation_lines() -> None:
     assert "BECMG 0902/0904 14008KT" in offsets[0][0]
     noise = api_module.split_manual_entries("HELLO WORLD", product="TAF")
     assert noise == ["HELLO WORLD"]
+    belize = (
+        "TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023\n"
+        "PROB30 TEMPO 3018/3021 TS FEW012CB\n"
+        "PROB30 TEMPO 0106/0115 5000 SHRA BKN015="
+    )
+    assert api_module.split_manual_entries(belize, product="TAF") == [
+        "TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 "
+        "PROB30 TEMPO 3018/3021 TS FEW012CB "
+        "PROB30 TEMPO 0106/0115 5000 SHRA BKN015="
+    ]
 
 
 def test_split_manual_entries_sigmet_airmet_keep_multiline() -> None:

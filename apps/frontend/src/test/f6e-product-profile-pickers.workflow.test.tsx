@@ -10,6 +10,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
+import {
+  defaultWmoLibraryDefaultsSync,
+  writeWmoLibraryDefaultsSync,
+} from '../utils/wmoLibraryDefaultsSync';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
@@ -160,7 +165,6 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
     const user = userEvent.setup();
     render(<FileConverter {...defaultProps} />);
     await user.click(screen.getByTestId('convert-settings-cog'));
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
 
     const product = screen.getByTestId('product-type-select') as HTMLSelectElement;
     expect(screen.getByTestId('convert-chrome-toolbar')).toContainElement(product);
@@ -174,26 +178,23 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
       expect(productValues).toContain(p);
     }
 
-    const conversion = screen.getByTestId(
-      'conversion-library-select',
-    ) as HTMLSelectElement;
-    expect(conversion).toBeVisible();
-    expect(screen.getByTestId('library-pickers-bar')).toBeVisible();
+    expect(screen.getByTestId('convert-open-preferences-steps')).toBeVisible();
+    expect(screen.queryByTestId('library-pickers-bar')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('conversion-library-select')).not.toBeInTheDocument();
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 
     const version = screen.getByLabelText(/iwxxm version/i) as HTMLSelectElement;
-
-    expect(conversion).toBeInTheDocument();
     expect(version).toBeInTheDocument();
 
-    const conversionValues = Array.from(conversion.options).map((o) => o.value);
     for (const id of GUEST_CONVERSION_IDS) {
-      expect(conversionValues).toContain(id);
+      expect(id.startsWith('LIB.CONVERSION.')).toBe(true);
     }
 
     expect(product.value).toBe('auto');
-    expect(conversion.value).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
+    expect(defaultWmoLibraryDefaultsSync().libraryIds.conversionLibraryId).toBe(
+      defaultLibraryId('conversion', 'ICAO_2025'),
+    );
     expect(version.value).toBe('2025-2');
 
     // UJ-050 / TC-EV038-007 — Latest / Previous labels from SoT JSON roles (#854)
@@ -204,23 +205,24 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
 
   it('sends selected product, conversionLibraryId, and version on convert (ICAO METAR)', async () => {
     const user = userEvent.setup();
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+      },
+    });
     const { container } = render(<FileConverter {...defaultProps} />);
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 
     const product = container.querySelector('#param-product') as HTMLSelectElement;
-    const conversion = screen.getByTestId(
-      'conversion-library-select',
-    ) as HTMLSelectElement;
     const version = container.querySelector(
       '#param-iwxxm-version',
     ) as HTMLSelectElement;
 
     await user.selectOptions(product, 'METAR');
-    await user.selectOptions(conversion, defaultLibraryId('conversion', 'ICAO_2025'));
     await user.selectOptions(version, '2023-1');
 
     const manualInput = screen.getByLabelText(/enter metar data manually/i);
@@ -249,20 +251,21 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
 
   it('sends US_FAA_NWS conversionLibraryId when selected', async () => {
     const user = userEvent.setup();
+    writeWmoLibraryDefaultsSync({
+      profile: 'ICAO_2025',
+      libraryIds: {
+        ...defaultWmoLibraryDefaultsSync().libraryIds,
+        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+      },
+    });
     const { container } = render(<FileConverter {...defaultProps} />);
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 
     const product = container.querySelector('#param-product') as HTMLSelectElement;
-    const conversion = screen.getByTestId(
-      'conversion-library-select',
-    ) as HTMLSelectElement;
 
     await user.selectOptions(product, 'TAF');
-    await user.selectOptions(conversion, defaultLibraryId('conversion', 'US_FAA_NWS'));
 
     const manualInput = screen.getByLabelText(/enter metar data manually/i);
     fireEvent.change(manualInput, {
@@ -289,9 +292,7 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
   it('auto product resolves to detected keyword before API call', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 
@@ -322,9 +323,7 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
   it('warns when explicit product differs from auto-detect but still converts', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    screen.getByTestId('convert-advanced-engines').setAttribute('open', '');
-    fireEvent.click(screen.getByTestId('live-iwxxm-toggle'));
+    writeLiveWorkbenchPreferences({ liveIwxxm: false });
 
     await user.click(screen.getByLabelText(/expand parameters/i));
 

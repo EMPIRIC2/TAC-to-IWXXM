@@ -94,7 +94,15 @@ async function wireF7ApiStubs(page: Page): Promise<Captured> {
             ]
           : [],
         errors: preview ? [] : ['parse failed'],
-        issues: [],
+        issues: preview
+          ? [
+              {
+                severity: 'critical',
+                code: 'MISSING_VISIBILITY',
+                message: 'This METAR is missing visibility or CAVOK.',
+              },
+            ]
+          : [],
         total_processed: 1,
         successful: preview ? 1 : 0,
         failed: preview ? 0 : 1,
@@ -104,8 +112,8 @@ async function wireF7ApiStubs(page: Page): Promise<Captured> {
               {
                 start: 6,
                 end: 10,
-                code: 'parse_failed',
-                message: 'Station group invalid',
+                code: 'MISSING_VISIBILITY',
+                message: 'This METAR is missing visibility or CAVOK.',
               },
             ]
           : [],
@@ -179,7 +187,12 @@ test.describe('F7 UI↔API connection points', () => {
     const captured = await wireF7ApiStubs(page);
     await openConverterForE2e(page);
     await openConvertSettings(page);
-    await page.getByTestId('soft-preview-toggle').check();
+    const softToggle = page.getByTestId('soft-preview-toggle');
+    test.skip(
+      !(await softToggle.isVisible().catch(() => false)),
+      'Soft-preview operator UI is off (FR-043); hard-convert cue covered below',
+    );
+    await softToggle.check();
 
     const editor = page.getByLabel('Enter METAR data manually', { exact: true });
     await editor.fill(BAD_TAC);
@@ -194,6 +207,175 @@ test.describe('F7 UI↔API connection points', () => {
     await expect(page.getByTestId('failed-tac-cue')).toBeVisible({
       timeout: 10000,
     });
+    // Soft-preview incomplete visibility must surface catalogued codes (TC-F7-003).
+    // Prefer testid over ambiguous text locators (#1436 first-locator ban).
+    await expect(page.getByTestId('iwxxm-preview-soft-fail')).toContainText(
+      /MISSING_VISIBILITY/i,
+      { timeout: 10000 },
+    );
+  });
+
+  test('Belize incomplete TAF issue time soft-preview shows INCOMPLETE_ISSUE_TIME', async ({
+    page,
+  }) => {
+    const truncatedTaf = 'TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020 SCT040=';
+    await page.route('**/api/v1/lint-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: false,
+          issues: [
+            {
+              severity: 'error',
+              code: 'INCOMPLETE_ISSUE_TIME',
+              message:
+                "This TAF issue time '15055Z' is incomplete. Use ddhhmmZ (six digits plus Z).",
+              start: 9,
+              end: 15,
+            },
+          ],
+          fixes: [],
+          product: 'TAF',
+        }),
+      });
+    });
+    await page.route('**/api/v1/decode-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ product: 'TAF', segments: [], residuals: [] }),
+      });
+    });
+    await page.route('**/api/v1/convert', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          results: [
+            {
+              name: 'preview.xml',
+              content: '<?xml version="1.0"?><iwxxm:TAF/>',
+              source: 'manual',
+              size_bytes: 40,
+            },
+          ],
+          errors: [],
+          issues: [],
+          total_processed: 1,
+          successful: 1,
+          failed: 0,
+          ok: false,
+          failed_spans: [
+            {
+              start: 9,
+              end: 15,
+              code: 'INCOMPLETE_ISSUE_TIME',
+              message:
+                "This TAF issue time '15055Z' is incomplete. Use ddhhmmZ (six digits plus Z).",
+            },
+          ],
+        }),
+      });
+    });
+
+    await openConverterForE2e(page);
+    await openConvertSettings(page);
+    await page.locator('#param-product').selectOption('TAF');
+    const softToggle = page.getByTestId('soft-preview-toggle');
+    test.skip(
+      !(await softToggle.isVisible().catch(() => false)),
+      'Soft-preview operator UI is off (FR-043); hard-convert cue covered below',
+    );
+    await softToggle.check();
+    const editor = page.getByLabel('Enter METAR data manually', { exact: true });
+    await editor.fill(truncatedTaf);
+    await page.getByTestId('convert-button').click();
+
+    const cue = page.getByTestId('failed-tac-cue');
+    await expect(cue).toBeVisible({ timeout: 10000 });
+    await expect(cue).toContainText(/INCOMPLETE_ISSUE_TIME/i);
+    await expect(cue).toContainText(/15055Z/);
+  });
+
+  test('hard convert TRANSLATION_FAILED quarantine shows Failed-TAC cue', async ({
+    page,
+  }) => {
+    const incompleteTaf = 'TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020 SCT040=';
+    await page.route('**/api/v1/lint-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          issues: [],
+          fixes: [],
+          product: 'TAF',
+        }),
+      });
+    });
+    await page.route('**/api/v1/decode-tac', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ product: 'TAF', segments: [], residuals: [] }),
+      });
+    });
+    await page.route('**/api/v1/convert', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          results: [
+            {
+              name: 'manual_input.xml',
+              content:
+                '<?xml version="1.0"?><iwxxm:TAF translationFailedTAC="TAF MZBZ 15055Z"/>',
+              tac_input: incompleteTaf,
+              source: 'manual',
+              size_bytes: 80,
+            },
+          ],
+          errors: [],
+          issues: [
+            {
+              severity: 'warning',
+              code: 'TRANSLATION_FAILED',
+              message:
+                'Convert could not build an operational IWXXM report from this TAC.',
+            },
+            {
+              severity: 'error',
+              code: 'INCOMPLETE_ISSUE_TIME',
+              message:
+                "This TAF issue time '15055Z' is incomplete. Use ddhhmmZ (six digits plus Z).",
+              start: 9,
+              end: 15,
+            },
+          ],
+          total_processed: 1,
+          successful: 1,
+          failed: 0,
+          ok: true,
+          failed_spans: [],
+        }),
+      });
+    });
+
+    await openConverterForE2e(page);
+    await openConvertSettings(page);
+    await page.locator('#param-product').selectOption('TAF');
+    const editor = page.getByLabel('Enter METAR data manually', { exact: true });
+    await editor.fill(incompleteTaf);
+    await page.getByTestId('convert-button').click();
+
+    const cue = page.getByTestId('failed-tac-cue');
+    await expect(cue).toBeVisible({ timeout: 10000 });
+    await expect(cue).toContainText(/TRANSLATION_FAILED|INCOMPLETE_ISSUE_TIME/i);
+    await expect(page.getByTestId('tac-editor')).toHaveAttribute(
+      'data-failed-tac',
+      'true',
+    );
   });
 
   test('UJ-018: IndexedDB autosave does not call work-sessions API', async ({

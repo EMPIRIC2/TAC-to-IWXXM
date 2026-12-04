@@ -693,6 +693,16 @@
   ],
   "catalog_codes": [
     {
+      "code": "AIRPORT_ICAO",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "apps/backend",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Validation layer for aerodrome CCCC"
+    },
+    {
       "code": "AMD_PRESENT",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -713,6 +723,16 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "AUTO_MISPLACED",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 identification: AUTO must follow the date/time group."
+    },
+    {
       "code": "AUTO_PRESENT",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -731,6 +751,36 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 5 / Table A5-1"
+    },
+    {
+      "code": "CAVOK_CONDITIONS_NOT_MET",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 Part A: CAVOK requires visibility, cloud, and weather conditions at the same time."
+    },
+    {
+      "code": "CAVOK_EXCLUDES_RVR",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "CAVOK_NSC_BOUNDARY",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14,33)"
     },
     {
       "code": "CAVOK_PRESENT",
@@ -791,6 +841,16 @@
       "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
       "ticket": "#1029",
       "note": "Schema-backed SAWR substitution in metar-speci-ca; not a MANOBS code form"
+    },
+    {
+      "code": "CA_METAR_UP_AWOS_ONLY",
+      "status": "ok",
+      "source_id": "manobs-ca",
+      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
+      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
+      "note": "MANOBS present-weather UP (unknown precipitation) is AWOS-only"
     },
     {
       "code": "CA_REMARK_MANOBS",
@@ -863,6 +923,26 @@
       "note": "MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)"
     },
     {
+      "code": "CHANGE_GROUP_EMPTY",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "App 5 change groups must carry forecast elements"
+    },
+    {
+      "code": "CHANGE_GROUP_MISSING_PERIOD",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "App 5 / Table A5-1 change-group time periods"
+    },
+    {
       "code": "CLOUD_CB_OR_TCU",
       "status": "ok",
       "source_id": "codes-wmo-int",
@@ -872,6 +952,36 @@
       "ticket": null,
       "source_attribution": "codes-wmo-int — https://codes.wmo.int/49-2/SigConvectiveCloudType · prior landing: https://codes.wmo.int/49-2/SigConvectiveCloudType",
       "note": "CB/TCU convective type register"
+    },
+    {
+      "code": "CLOUD_COMMON_BASE_CB_TCU",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14)"
+    },
+    {
+      "code": "CLOUD_HEIGHT_NOT_ASCENDING",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14)"
+    },
+    {
+      "code": "CLOUD_LAYER_COUNT_EXCEEDED",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (13-14)"
     },
     {
       "code": "CLOUD_TYPE_NOT_OBSERVABLE",
@@ -885,6 +995,16 @@
       "note": "AUTO cloud group solidi /// means convective cloud type was not observed"
     },
     {
+      "code": "CLOUD_TYPE_SUFFIX_ONLY_CB_TCU",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
       "code": "CNL_REPORT",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -893,6 +1013,46 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 5 / Table A5-1"
+    },
+    {
+      "code": "CONVERT_MISSING_MIN_VIS_DIRECTION",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Encode min vis + direction"
+    },
+    {
+      "code": "CONVERT_RESIDUAL_TREND",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Encode METAR/SPECI TREND"
+    },
+    {
+      "code": "CONVERT_RESIDUAL_WIND_VARIATION",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Encode dddVddd wind variation"
+    },
+    {
+      "code": "COR_MISPLACED",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 identification: COR must follow the code name before CCCC and time."
     },
     {
       "code": "COR_PRESENT",
@@ -905,6 +1065,36 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "DUAL_PREVAILING_VISIBILITY",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Single prevailing visibility per observation"
+    },
+    {
+      "code": "DVLPG_AREA_QUALIFIER",
+      "status": "ok",
+      "source_id": "fmh-1",
+      "source_url": "https://aviationweather.gov/data/products/sigmet/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
+      "ticket": null,
+      "note": "NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
+    },
+    {
+      "code": "EMPTY_CHANGE_GROUP",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "App 5 / Table A5-1; change groups must state forecast conditions after the period"
+    },
+    {
       "code": "EMPTY_TAC",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -913,6 +1103,16 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "Table A3-2 / App 3"
+    },
+    {
+      "code": "FIRST_GROUPS_FORMAT",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 identification: accepted METAR/SPECI header shapes for the first groups."
     },
     {
       "code": "FIR_OR_CTA",
@@ -933,6 +1133,36 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 5 / Table A5-1"
+    },
+    {
+      "code": "GML_REFERENCES",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "GML id/href integrity in converted IWXXM"
+    },
+    {
+      "code": "INCOMPLETE_ISSUE_TIME",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected"
+    },
+    {
+      "code": "INFERRED_BULLETIN_MONTH",
+      "status": "ok",
+      "source_id": "wmo-306-i3-2023",
+      "source_url": "https://library.wmo.int/idurl/4/35769",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/WMO-306-vI-3-2023-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Day-only TAC timestamps need month/year; no future"
     },
     {
       "code": "INTENSITY_CHANGE",
@@ -1006,16 +1236,6 @@
       "note": "App 5 / Table A5-1; true defects only (BECMG/FM, bad percent)"
     },
     {
-      "code": "PROB_PERIOD_WITHOUT_TEMPO",
-      "status": "paywall",
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
-      "ticket": "#1487",
-      "note": "App 5 / Table A5-1; standalone PROB+period emission retired — engines emit PROB_PRESENT; code kept for catalog continuity"
-    },
-    {
       "code": "INVALID_REMARK",
       "status": "ok",
       "source_id": "fmh-1",
@@ -1023,16 +1243,6 @@
       "consumer": "tac-validate",
       "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
       "ticket": null
-    },
-    {
-      "code": "MALFORMED_SOURCE_TOKEN",
-      "status": "ok",
-      "source_id": "live-eval",
-      "source_url": "https://www.icao.int/",
-      "consumer": "tac-validate",
-      "dig": null,
-      "ticket": null,
-      "note": "Source typo or garbled TAC group from live traffic"
     },
     {
       "code": "INVALID_RVR",
@@ -1076,16 +1286,6 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
-      "code": "DVLPG_AREA_QUALIFIER",
-      "status": "ok",
-      "source_id": "fmh-1",
-      "source_url": "https://aviationweather.gov/data/products/sigmet/",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
-      "ticket": null,
-      "note": "NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
-    },
-    {
       "code": "INVALID_TX_TN",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1120,12 +1320,12 @@
       "code": "INVALID_WEATHER",
       "status": "ok",
       "source_id": "codes-wmo-int",
-      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "source_url": "https://codes.wmo.int/306/4678/VCSH",
       "consumer": "tac-validate",
       "dig": "docs/domain/mining/codes-wmo-int-aviation-mining-notes.md",
       "ticket": null,
-      "source_attribution": "codes-wmo-int — https://codes.wmo.int/49-2/AerodromePresentOrForecastWeather (concept IDs often http://codes.wmo.int/306/4678/{TAC}) · prior landing: https://codes.wmo.int/49-2/AerodromePresentOrForecastWeather",
-      "note": "Prefer register landing + 306/4678 concept pattern over bare root"
+      "source_attribution": "codes-wmo-int \u2014 https://codes.wmo.int/306/4678/VCSH (Shower(s) in the vicinity; Code table 4678) \u00b7 49-2 AerodromePresentOrForecastWeather \u00b7 WMO-No. 360 vocabulary aligns with vicinity showers terminology; pass: METAR \u2026 VCSH \u2026= ; fail: METAR \u2026 ZZWX \u2026=",
+      "note": "VCSH is a valid present-weather notation on ICAO/WMO baseline (not INVALID_WEATHER). Emit INVALID_WEATHER only for tokens outside Code table 4678 / 49-2 membership (e.g. ZZWX). Machine SoT: vendor CSV 306/4678 + 49-2 AerodromePresentOrForecastWeather."
     },
     {
       "code": "INVALID_WIND",
@@ -1149,6 +1349,56 @@
       "note": "India IMD TAF often omits TX/TN temperature extremes"
     },
     {
+      "code": "IWXXM_CA_CODE_REGISTRY",
+      "status": "ok",
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Canadian code-ca registry landings"
+    },
+    {
+      "code": "IWXXM_CA_EXTENSION",
+      "status": "ok",
+      "source_id": "eccc-iwxxm-ca",
+      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Canadian IWXXM extension elements"
+    },
+    {
+      "code": "IWXXM_US_ADDENDUM_REMARKS",
+      "status": "ok",
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "US remarks addendum encoding"
+    },
+    {
+      "code": "IWXXM_US_EXTENSION",
+      "status": "ok",
+      "source_id": "nws-iwxxm-us",
+      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "NWS iwxxm-us extension elements"
+    },
+    {
+      "code": "MALFORMED_SOURCE_TOKEN",
+      "status": "ok",
+      "source_id": "live-eval",
+      "source_url": "https://www.icao.int/",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Source typo or garbled TAC group from live traffic"
+    },
+    {
       "code": "MISSING_CCCC",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1157,6 +1407,16 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 5 / Table A5-1"
+    },
+    {
+      "code": "MISSING_CHANGE_PERIOD",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "App 5 / Table A5-1; TEMPO/BECMG/INTER require ddhh/ddhh after the change indicator"
     },
     {
       "code": "MISSING_DTG",
@@ -1187,6 +1447,36 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 5 / Table A5-1"
+    },
+    {
+      "code": "INCOMPLETE_ISSUE_TIME",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "App 5 / Table A5-1 issue time ddhhmmZ; truncated forms (e.g. 15055Z) are incomplete, not auto-corrected"
+    },
+    {
+      "code": "INFERRED_TAC_MONTH",
+      "status": "ok",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": null,
+      "note": "Table A3-2 / App 5 day-group clocks omit month/year; conversion anchors from bulletin_date and rolls to the previous month when the TAC day would be after the as-of date (never future issue/obs)"
+    },
+    {
+      "code": "MISSING_MANDATORY_DIGIT_AS_SOLIDUS",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 Part A: solidus replaces each missing mandatory digit; warn for non-AUTO reports."
     },
     {
       "code": "MISSING_MAX_WIND",
@@ -1356,7 +1646,7 @@
       "consumer": "tac-validate",
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
-      "note": "Table A3-2 / App 3"
+      "note": "Table A3-2 / App 3 - prevailing visibility is observation-only; TEMPO/BECMG/NOSIG trend vis does not satisfy the group"
     },
     {
       "code": "MISSING_VOLCANO",
@@ -1409,6 +1699,16 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
+      "code": "NATIONAL_RMK_NOT_INTERNATIONAL",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (4,19)"
+    },
+    {
       "code": "NCD_PRESENT",
       "status": "ok",
       "source_id": "codes-wmo-int",
@@ -1418,6 +1718,46 @@
       "ticket": null,
       "source_attribution": "codes-wmo-int — https://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome · prior landing: https://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome",
       "note": "NCD cloud amount notation family"
+    },
+    {
+      "code": "NCD_REQUIRES_AUTO",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "NDV_REQUIRES_AUTO",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "NIL_AUTO_CONFLICT",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 identification: NIL and AUTO must not appear together."
+    },
+    {
+      "code": "NIL_MISPLACED",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 identification: NIL placement and standalone missing-report body rules."
     },
     {
       "code": "NIL_REPORT",
@@ -1492,12 +1832,22 @@
     {
       "code": "ODD_FIELD_ORDER",
       "status": "paywall",
-      "source_id": "icao-annex-3",
+      "source_id": "wmo-782",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "consumer": "tac-validate",
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
-      "note": "Table A3-2 / App 3"
+      "note": "WMO-No. 782 METAR/SPECI group order; wrong order is an error."
+    },
+    {
+      "code": "OUTPUT_VALIDATION_WARNING",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Convert produced IWXXM; soft schema/Schematron output validation reported issues"
     },
     {
       "code": "POINT_LOCATION",
@@ -1520,6 +1870,26 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
+      "code": "PRECIP_INTENSITY_VIS_PLAUSIBILITY",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (42)"
+    },
+    {
+      "code": "PROB_PERIOD_WITHOUT_TEMPO",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "#1555",
+      "note": "App 5 / Table A5-1; catalog default info; engines emit PROB_PRESENT (no Europe blanket); INVALID_PROB stays error; code kept for catalog continuity"
+    },
+    {
       "code": "PROB_PRESENT",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1530,6 +1900,76 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "QNH_MISSING_AS_SOLIDUS",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (16)"
+    },
+    {
+      "code": "QNH_PREFIX_UNIT_MISMATCH",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "RECENT_WEATHER_LIMITS",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    {
+      "code": "RECENT_WEATHER_NO_INTENSITY",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "REMARKS_EXCLUDED",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "National RMK omitted when remarks disabled"
+    },
+    {
+      "code": "REMARKS_RETAINED",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "National RMK/RMKS kept for US/CA emit when include_national_remarks"
+    },
+    {
+      "code": "REMARKS_MARKER_RESIDUAL",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)"
+    },
+    {
       "code": "REMARK_US_EXTENSION",
       "status": "ok",
       "source_id": "fmh-1",
@@ -1537,6 +1977,36 @@
       "consumer": "tac-validate",
       "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
       "ticket": null
+    },
+    {
+      "code": "REUP_REQUIRES_AUTO",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    {
+      "code": "RVR_MAX_GROUPS",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    {
+      "code": "RVR_MISSING_AS_SOLIDUS",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)"
     },
     {
       "code": "RVR_PRESENT",
@@ -1549,6 +2019,46 @@
       "note": "Table A3-2 / App 3"
     },
     {
+      "code": "RVR_SCALE_STEP",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    {
+      "code": "RVR_TENDENCY_FORMAT",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (9-10)"
+    },
+    {
+      "code": "SCHEMATRON",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Schematron business-rule validation of converted IWXXM"
+    },
+    {
+      "code": "SEA_SURFACE_GROUP_FORMAT",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
       "code": "SIGMET_CNL",
       "status": "ok",
       "source_id": "icao-eur-doc-014",
@@ -1557,6 +2067,16 @@
       "dig": "docs/domain/mining/icao-eur-doc-14-sigmet-airmet-2023-mining-notes.md",
       "ticket": null,
       "note": "EUR Doc 014 public; Annex 3 paywall companion"
+    },
+    {
+      "code": "SIGMET_CONVERT_INCOMPLETE",
+      "status": "ok",
+      "source_id": "icao-eur-doc-014",
+      "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-eur-doc-14-sigmet-airmet-2023-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Thin SIGMET convert / CNL / sequence residuals"
     },
     {
       "code": "SIGMET_SEQUENCE",
@@ -1577,6 +2097,16 @@
       "dig": "docs/domain/mining/icao-eur-doc-14-sigmet-airmet-2023-mining-notes.md",
       "ticket": null,
       "note": "EUR Doc 014 public; Annex 3 paywall companion"
+    },
+    {
+      "code": "SOFT_PREVIEW_NOT_AUTHORITATIVE",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "apps/frontend",
+      "dig": null,
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Operator policy: soft preview ≠ validate"
     },
     {
       "code": "STNR_MOVEMENT",
@@ -1617,6 +2147,16 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 2 Table A2-3"
+    },
+    {
+      "code": "TAF_CHANGE_INDICATOR_MISSING",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "TEMPO/BECMG/FM must map to IWXXM change indicators"
     },
     {
       "code": "TCA_CB_NIL",
@@ -1689,6 +2229,16 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "TEMP_DEWPOINT_INVERSION",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (15)"
+    },
+    {
       "code": "TL_PRESENT",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1709,6 +2259,116 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
+      "code": "TRANSLATION_FAILED",
+      "status": "ok",
+      "source_id": "wmo-306-i3-2023",
+      "source_url": "https://library.wmo.int/idurl/4/35769",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/WMO-306-vI-3-2023-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "translationFailedTAC quarantine shell"
+    },
+    {
+      "code": "TREND_CLOUD_LAYERS_INCOMPLETE",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TREND_FM_FORMAT",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TREND_NCD_OR_SOLIDUS_FORBIDDEN",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TREND_NOSIG_EXCLUSIVITY",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "TREND_NSW_ONLY_IN_CHANGE",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TREND_PROB_FORBIDDEN",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TREND_UNIT_MISMATCH",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TREND_VIS_AS_PREVAILING",
+      "status": "ok",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/idurl/4/35728",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "TREND visibility must not become prevailing"
+    },
+    {
+      "code": "TREND_WIND_V_GROUP_FORBIDDEN",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-24)"
+    },
+    {
+      "code": "TS_WITHOUT_CB",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (42) thunderstorm associated with CB"
+    },
+    {
       "code": "TX_TN_PRESENT",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1717,6 +2377,16 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 5 / Table A5-1"
+    },
+    {
+      "code": "UNKNOWN_ICAO",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "iwxxm-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "EV-guyana-stage-closeout",
+      "note": "Soft-warn when CCCC is absent from the airport catalog; convert continues"
     },
     {
       "code": "UNKNOWN_PRODUCT",
@@ -1741,6 +2411,26 @@
       "note": "Validated: tac-validate membership gate vs harvested wmo_membership.json"
     },
     {
+      "code": "US_METAR_INHG_ALTIMETER",
+      "status": "ok",
+      "source_id": "faa-aim",
+      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
+      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
+      "note": "US METAR/SPECI altimeter uses inches of mercury A#### (national overlay)"
+    },
+    {
+      "code": "US_METAR_STATUTE_MILE_VIS",
+      "status": "ok",
+      "source_id": "faa-aim",
+      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
+      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
+      "note": "US METAR/SPECI report prevailing visibility in statute miles with SM"
+    },
+    {
       "code": "US_SWXA_SATCOM_NOT_ISSUED",
       "status": "gap",
       "source_id": null,
@@ -1761,16 +2451,6 @@
       "note": "US TAF does not use BECMG change groups (FAA GEN 1.7 / national overlay)"
     },
     {
-      "code": "US_TAF_TEMPO_MAX_4H",
-      "status": "ok",
-      "source_id": "fmh-1",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/919",
-      "note": "US TAF TEMPO groups limited to 4 hours (national overlay)"
-    },
-    {
       "code": "US_TAF_PROB40_NOT_USED",
       "status": "ok",
       "source_id": "faa-aim",
@@ -1781,34 +2461,14 @@
       "note": "NWS TAFs do not use PROB40 (FAA AIM meteorology / ICAO weather formats)"
     },
     {
-      "code": "US_METAR_STATUTE_MILE_VIS",
+      "code": "US_TAF_TEMPO_MAX_4H",
       "status": "ok",
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
+      "source_id": "fmh-1",
+      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html",
       "consumer": "tac-validate",
-      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
-      "note": "US METAR/SPECI report prevailing visibility in statute miles with SM"
-    },
-    {
-      "code": "US_METAR_INHG_ALTIMETER",
-      "status": "ok",
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
-      "note": "US METAR/SPECI altimeter uses inches of mercury A#### (national overlay)"
-    },
-    {
-      "code": "CA_METAR_UP_AWOS_ONLY",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
-      "note": "MANOBS present-weather UP (unknown precipitation) is AWOS-only"
+      "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
+      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/919",
+      "note": "US TAF TEMPO groups limited to 4 hours (national overlay)"
     },
     {
       "code": "US_TCA_OBSERVED_CB_NOT_PROVIDED",
@@ -1901,6 +2561,26 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
+      "code": "VCSH_PRESENT",
+      "status": "ok",
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/306/4678/VCSH",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/codes-wmo-int-aviation-mining-notes.md",
+      "ticket": "EV-cmo-testlog-regressions",
+      "note": "Code table 4678 VCSH showers in the vicinity (not WMO-No. 360)"
+    },
+    {
+      "code": "VISIBILITY_MISSING_AS_SOLIDUS",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (8)"
+    },
+    {
       "code": "VONA_DUR_NIL",
       "status": "ok",
       "source_id": "vona-ahl-fm205",
@@ -1919,6 +2599,16 @@
       "dig": "docs/domain/mining/vona-encode-remine-ev035-mining-notes.md",
       "ticket": "#869",
       "note": "Guidance silent residual; AHL/FM205/XSD cites ok"
+    },
+    {
+      "code": "VV_EXCLUDES_CLOUD_LAYERS",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
     },
     {
       "code": "VV_NOT_OBSERVABLE",
@@ -1942,6 +2632,106 @@
       "note": "App 5 / Table A5-1"
     },
     {
+      "code": "WEATHER_AUTO_UP_OR_SH",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (11-12)"
+    },
+    {
+      "code": "WEATHER_BR_VIS_BAND",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (40-41)"
+    },
+    {
+      "code": "WEATHER_DESCRIPTOR_PAIRING",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (40-42)"
+    },
+    {
+      "code": "WEATHER_FG_VIS_THRESHOLD",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (40-41)"
+    },
+    {
+      "code": "WEATHER_FZ_REQUIRES_SUBZERO",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (42)"
+    },
+    {
+      "code": "WEATHER_SHPL_FORBIDDEN",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (11-12)"
+    },
+    {
+      "code": "WEATHER_SQ_MIN_SPEED",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (41)"
+    },
+    {
+      "code": "WEATHER_VC_COMBINATION",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "WEATHER_VIS_OBSCURATION_THRESHOLD",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (11-12)"
+    },
+    {
+      "code": "WIND_CALM_MISENCODE",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (7)"
+    },
+    {
       "code": "WIND_DIR_VARIATION",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1950,6 +2740,66 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "Table A3-2 / App 3"
+    },
+    {
+      "code": "WIND_GUST_BELOW_THRESHOLD",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (6-7)"
+    },
+    {
+      "code": "WIND_HIGH_SPEED_P_INDICATOR",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (7)"
+    },
+    {
+      "code": "WIND_PHYSICAL_RANGE",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "Product warning for hurricane-force METAR mean wind or unusually large gust spread."
+    },
+    {
+      "code": "WIND_SHEAR_FORMAT",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    {
+      "code": "WIND_VARIATION_SPAN",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (6)"
+    },
+    {
+      "code": "WIND_VRB_MISUSE",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 surface wind special cases: VRB must not appear with a directed variation group."
     },
     {
       "code": "WIND_VRB_OR_GUST",
@@ -1962,6 +2812,36 @@
       "note": "Table A3-2 / App 3"
     },
     {
+      "code": "WMO_CODELISTS",
+      "status": "ok",
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "WMO codes registry landings used by IWXXM"
+    },
+    {
+      "code": "WS_ALL_RWY_EXCLUSIVE",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "WX_COLUMN_SEQUENCE",
+      "status": "paywall",
+      "source_id": "wmo-782",
+      "source_url": "https://library.wmo.int/",
+      "consumer": "tac-validate",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
       "code": "WX_NOT_OBSERVABLE",
       "status": "ok",
       "source_id": "codes-wmo-int",
@@ -1971,6 +2851,26 @@
       "ticket": null,
       "source_attribution": "codes-wmo-int — https://codes.wmo.int/common/nil/notObservable (dual iwxxm/nil) · prior landing: https://codes.wmo.int/common/nil",
       "note": "nilReason notObservable; prefer iwxxm/nil when pin policy says so"
+    },
+    {
+      "code": "XML_SCHEMA",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "XSD schema validation of converted IWXXM"
+    },
+    {
+      "code": "XML_WELLFORMED",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Well-formedness gate before XSD/Schematron"
     }
   ],
   "matrix_cells": [

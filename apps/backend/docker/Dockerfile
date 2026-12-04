@@ -44,8 +44,10 @@ COPY config/deploy/profiles config/deploy/profiles
 COPY vendor/schemas vendor/schemas
 # EV-933 — ConversionProfile inspector reads config/profiles/catalog.yaml
 COPY config/profiles config/profiles
+# TC-F7-045 — IWXXM validation / ISSUE_CATALOG rows for lint-issue-catalog
+COPY config/rules config/rules
 
-# Backend still resolves schemas/iwxxm; vendor tree is authoritative (ADR-001).
+# Backend still resolves schemas/iwxxm; vendor tree is authoritative .
 RUN ln -s /app/vendor/schemas /app/schemas
 
 # Install API package and workspace deps into workspace .venv

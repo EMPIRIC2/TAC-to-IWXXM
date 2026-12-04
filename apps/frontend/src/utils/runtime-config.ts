@@ -10,6 +10,8 @@ export type MetarRuntimeConfig = {
     baseUrl: string;
     frontendUrl: string;
     corsOrigins?: string[];
+    /** Demo API key for public routes (NFR-007 / A-007). */
+    demoApiKey?: string;
   };
   supabase: {
     url: string;
@@ -30,6 +32,7 @@ function configFromViteEnv(): MetarRuntimeConfig {
     api: {
       baseUrl: (import.meta.env.VITE_API_BASE_URL || 'http://localhost:18001').trim(),
       frontendUrl: (import.meta.env.VITE_APP_URL || 'http://localhost:18000').trim(),
+      demoApiKey: (import.meta.env.VITE_DEMO_API_KEY || '').trim() || undefined,
     },
     supabase: {
       url: (import.meta.env.VITE_SUPABASE_URL || '').trim(),
@@ -39,6 +42,23 @@ function configFromViteEnv(): MetarRuntimeConfig {
     },
     sentryDsn: (import.meta.env.VITE_SENTRY_DSN || '').trim() || undefined,
   };
+}
+
+/**
+ * Fill Auth bootstrap gaps when ``/config.json`` has URL but omits the
+ * publishable key (DOKS ConfigMap drift). Prefer config.json values; merge
+ * bake-time Vite env only for empty fields. [Corpus: api] [Corpus: env]
+ */
+function mergeViteAuthBootstrap(config: MetarRuntimeConfig): MetarRuntimeConfig {
+  const vite = configFromViteEnv();
+  const supabase = { ...(config.supabase || { url: '' }) };
+  if (!String(supabase.url || '').trim() && vite.supabase.url) {
+    supabase.url = vite.supabase.url;
+  }
+  if (!String(supabase.publishableKey || '').trim() && vite.supabase.publishableKey) {
+    supabase.publishableKey = vite.supabase.publishableKey;
+  }
+  return { ...config, supabase };
 }
 
 /**
@@ -54,7 +74,9 @@ export async function initRuntimeConfig(): Promise<MetarRuntimeConfig> {
   try {
     const response = await fetch('/config.json', { cache: 'no-store' });
     if (response.ok) {
-      cachedConfig = (await response.json()) as MetarRuntimeConfig;
+      cachedConfig = mergeViteAuthBootstrap(
+        (await response.json()) as MetarRuntimeConfig,
+      );
       return cachedConfig;
     }
   } catch {

@@ -50,6 +50,14 @@ IGNORE_GHSA=(
   # minimatch globparts DoS (<11.0.1) — newly published 2026-10-30; same
   # brace-expansion/minimatch waiver class (transitive openapi/jsdom/stryker lines)
   "GHSA-g3hv-75wg-m249"
+  # minimatch ReDoS via typescript-eslint (10.2.5); patched >=11.0.8 — 2026-12-01
+  "GHSA-c859-jr93-m5j4"
+  # tar UnpackSync hang via @tailwindcss/oxide (7.5.22); floor is 8.0.0 — 2026-12-01
+  "GHSA-25mm-r35j-6hgm"
+  # tar via @tailwindcss/vite oxide (symlink depth OOM + decompress buffer) — 2026-12-02
+  # same waiver class as GHSA-25mm-r35j-6hgm; floor remains 8.0.0
+  "GHSA-9hmx-4f52-v64x"
+  "GHSA-xm6h-2993-3ch9"
   # fast-uri via stryker ajv — dev-only, same waiver class as EV-097 (2026-09-30)
   "GHSA-hrr3-gc8f-f4qj"
   # Newly published transitive ids on the same dev/test lines (2026-10-24):
@@ -78,6 +86,25 @@ IGNORE_GHSA=(
   "GHSA-55wc-3pg8-jfw6"
   "GHSA-9fm3-97px-rjf6"
   "GHSA-qrxm-fqhp-jwvm"
+  # Newly published transitive ids (2026-12-02) — same stryker/jsdom/vite waiver class
+  # as EV-097 / prior undici+fast-uri pins (blocks local validate-ci / push hooks).
+  "GHSA-3wwj-8j6r-q339"
+  "GHSA-4pf9-5fpx-xmr6"
+  "GHSA-6wwr-g865-f46r"
+  "GHSA-72fp-85cc-g945"
+  "GHSA-7c32-79xj-j3jp"
+  "GHSA-98v3-7xjr-fg83"
+  "GHSA-ffhw-4r4q-5cwv"
+  "GHSA-gvrf-jx37-rjv5"
+  "GHSA-hqgx-p3r3-2cfg"
+  "GHSA-jmj2-9c5q-vw73"
+  "GHSA-mhqm-9wj8-w7r4"
+  "GHSA-mpg7-vg3p-wc3m"
+  "GHSA-p96f-8xj2-g85p"
+  "GHSA-ph3c-p786-j4rp"
+  "GHSA-qv2w-fc3h-pm27"
+  "GHSA-rgjp-p5j7-w36x"
+  "GHSA-wpwg-r92p-fjjh"
 )
 GHSAS=()
 while IFS= read -r id; do

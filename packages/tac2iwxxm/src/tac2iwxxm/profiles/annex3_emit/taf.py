@@ -13,6 +13,25 @@ from tac2iwxxm.taf_time_links import base_forecast_phenomenon_href
 from tac2iwxxm.visibility_measure import prevailing_from_statute_miles
 
 
+def _taf_legacy_prefix(ir: dict[str, Any]) -> str:
+    """
+    Example-pin year-month when no bulletin anchor is set.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed TAF intermediate representation.
+
+    Returns
+    -------
+    str
+        ``YYYY-MM`` pin (``2012-08`` for YUDO examples, else ``2023-06``).
+    """
+    if ir.get("station") == "YUDO":
+        return "2012-08"
+    return "2023-06"
+
+
 def _taf_time_prefix(ir: dict[str, Any], day: int | None = None) -> str:
     """
     Internal helper ``_taf_time_prefix``.
@@ -34,9 +53,7 @@ def _taf_time_prefix(ir: dict[str, Any], day: int | None = None) -> str:
     anchored = anchored_prefix(ir, day_value)
     if anchored is not None:
         return anchored
-    if ir.get("station") == "YUDO":
-        return "2012-08"
-    return "2023-06"
+    return _taf_legacy_prefix(ir)
 
 
 def _taf_issue_stamp(ir: dict[str, Any]) -> str:
@@ -74,10 +91,15 @@ def _taf_period(ir: dict[str, Any], *, from_key: str = "valid") -> tuple[str, st
     tuple[str, str]
         Return value.
     """
-    begin_prefix = _taf_time_prefix(ir, int(ir[f"{from_key}_from_day"]))
-    end_prefix = _taf_time_prefix(ir, int(ir[f"{from_key}_to_day"]))
-    begin = f"{begin_prefix}-{int(ir[f'{from_key}_from_day']):02d}T{int(ir[f'{from_key}_from_hour']):02d}:00:00Z"
-    end = f"{end_prefix}-{int(ir[f'{from_key}_to_day']):02d}T{int(ir[f'{from_key}_to_hour']):02d}:00:00Z"
+    from tac2iwxxm.time_anchor import period_end_prefix
+
+    begin_day = int(ir[f"{from_key}_from_day"])
+    end_day = int(ir[f"{from_key}_to_day"])
+    legacy = _taf_legacy_prefix(ir)
+    begin_prefix = _taf_time_prefix(ir, begin_day)
+    end_prefix = period_end_prefix(ir, begin_day, end_day, legacy=legacy)
+    begin = f"{begin_prefix}-{begin_day:02d}T{int(ir[f'{from_key}_from_hour']):02d}:00:00Z"
+    end = f"{end_prefix}-{end_day:02d}T{int(ir[f'{from_key}_to_hour']):02d}:00:00Z"
     return begin, end
 
 
@@ -323,11 +345,6 @@ def emit_taf_annex3(
     -------
     str
         A minimal IWXXM TAF document for the annex3 profile.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (emit_taf_annex3)
-    2
     """
     ns = _ns(iwxxm_version)
     station = str(ir["station"])

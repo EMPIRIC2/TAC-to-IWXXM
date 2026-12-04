@@ -47,7 +47,7 @@
           "layers_validated": {
             "description": "Layers validated",
             "items": {
-              "$ref": "#/components/schemas/src__schemas__validation__ValidationLayer"
+              "$ref": "#/components/schemas/src__models__validation_part_1__ValidationLayer"
             },
             "title": "Layers Validated",
             "type": "array"
@@ -82,146 +82,6 @@
           "layers_validated"
         ],
         "title": "AggregatedValidationResult",
-        "type": "object"
-      },
-      "AuditListResponse": {
-        "description": "Paginated audit list.",
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/AuditRecordOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "limit": {
-            "title": "Limit",
-            "type": "integer"
-          },
-          "page": {
-            "title": "Page",
-            "type": "integer"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "items",
-          "total",
-          "page",
-          "limit"
-        ],
-        "title": "AuditListResponse",
-        "type": "object"
-      },
-      "AuditRecordOut": {
-        "description": "Persisted delivery audit row. BYOC secrets and URIs are omitted.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "destinations": {
-            "additionalProperties": true,
-            "title": "Destinations",
-            "type": "object"
-          },
-          "detail": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Detail"
-          },
-          "gateway": {
-            "title": "Gateway",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "iwxxm_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Iwxxm Version"
-          },
-          "message_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message Id"
-          },
-          "product": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Product"
-          },
-          "profile": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Profile"
-          },
-          "station": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Station"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "user_id": {
-            "format": "uuid",
-            "title": "User Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "user_id",
-          "status",
-          "gateway",
-          "created_at"
-        ],
-        "title": "AuditRecordOut",
         "type": "object"
       },
       "BatchValidationRequest": {
@@ -343,7 +203,7 @@
         "properties": {
           "bulletin_date": {
             "default": "",
-            "description": "Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
+            "description": "Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
             "title": "Bulletin Date",
             "type": "string"
           },
@@ -403,6 +263,12 @@
             },
             "title": "Extensions",
             "type": "array"
+          },
+          "include_national_remarks": {
+            "default": true,
+            "description": "When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.",
+            "title": "Include National Remarks",
+            "type": "boolean"
           },
           "include_nil_reasons": {
             "default": true,
@@ -568,7 +434,7 @@
         "properties": {
           "bulletin_date": {
             "default": "",
-            "description": "Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
+            "description": "Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
             "title": "Bulletin Date",
             "type": "string"
           },
@@ -614,6 +480,12 @@
             ],
             "title": "Files"
           },
+          "include_national_remarks": {
+            "default": true,
+            "description": "When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.",
+            "title": "Include National Remarks",
+            "type": "boolean"
+          },
           "iwxxm_version": {
             "default": "",
             "description": "Target IWXXM version",
@@ -639,7 +511,7 @@
           },
           "profile": {
             "default": "",
-            "description": "Deprecated - use conversion_library_id (legacy alias: annex3 or iwxxm_us)",
+            "description": "Deprecated - use conversion_library_id (use canonical ids; annex3/iwxxm_us aliases removed)",
             "title": "Profile",
             "type": "string"
           },
@@ -672,9 +544,15 @@
         "properties": {
           "bulletin_date": {
             "default": "",
-            "description": "Optional calendar date (YYYY-MM-DD) used as the year and month for TAC day stamps. When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
+            "description": "Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
             "title": "Bulletin Date",
             "type": "string"
+          },
+          "include_national_remarks": {
+            "default": true,
+            "description": "When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.",
+            "title": "Include National Remarks",
+            "type": "boolean"
           },
           "iwxxm_version": {
             "default": "2025-2",
@@ -768,7 +646,7 @@
             "type": "string"
           },
           "profile": {
-            "default": "annex3",
+            "default": "ICAO_2025",
             "title": "Profile",
             "type": "string"
           }
@@ -812,8 +690,8 @@
             "type": "string"
           },
           "semantic_profile": {
-            "default": "annex3",
-            "description": "Semantic / lint profile id (default annex3)",
+            "default": "ICAO_2025",
+            "description": "Semantic / lint profile id (default ICAO_2025)",
             "title": "Semantic Profile",
             "type": "string"
           }
@@ -886,7 +764,7 @@
           },
           "profile": {
             "default": "",
-            "description": "Deprecated - use semantic_profile (legacy alias: annex3 or iwxxm_us)",
+            "description": "Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)",
             "title": "Profile",
             "type": "string"
           },
@@ -902,7 +780,7 @@
           },
           "semantic_profile": {
             "default": "",
-            "description": "Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; aliases annex3 / iwxxm_us accepted)",
+            "description": "Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; canonical ids only; annex3/iwxxm_us aliases removed)",
             "title": "Semantic Profile",
             "type": "string"
           },
@@ -1413,10 +1291,8 @@
             "type": "array"
           },
           "metadata": {
-            "additionalProperties": true,
-            "description": "Echoed request metadata such as bulletin_id, issuing_center, and validation options",
-            "title": "Metadata",
-            "type": "object"
+            "$ref": "#/components/schemas/ConversionResponseMetadata",
+            "description": "Echoed request metadata such as bulletin_id, issuing_center, and validation options"
           },
           "ok": {
             "anyOf": [
@@ -1473,6 +1349,38 @@
           "failed"
         ],
         "title": "ConversionResponse",
+        "type": "object"
+      },
+      "ConversionResponseMetadata": {
+        "additionalProperties": true,
+        "description": "Nested convert response metadata (extra keys allowed for wire stability).",
+        "properties": {
+          "bulletin_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional bulletin identifier",
+            "title": "Bulletin Id"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional product family",
+            "title": "Product"
+          }
+        },
+        "title": "ConversionResponseMetadata",
         "type": "object"
       },
       "ConversionResult": {
@@ -2163,242 +2071,6 @@
         "title": "DecodeTacResponse",
         "type": "object"
       },
-      "DeliveryReceiptOut": {
-        "description": "Redacted delivery receipt (API).",
-        "properties": {
-          "attempt": {
-            "default": 1,
-            "title": "Attempt",
-            "type": "integer"
-          },
-          "completed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completed At"
-          },
-          "detail": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Detail"
-          },
-          "gateway": {
-            "title": "Gateway",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "DELIVERED",
-              "FAILED",
-              "SKIPPED"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "gateway"
-        ],
-        "title": "DeliveryReceiptOut",
-        "type": "object"
-      },
-      "DisseminationPlanCreate": {
-        "description": "Body to create a DisseminationPlan (no secrets).",
-        "properties": {
-          "destination_refs": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Destination Refs",
-            "type": "array"
-          },
-          "retry": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Retry"
-          },
-          "slug": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Slug",
-            "type": "string"
-          },
-          "transforms": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Transforms",
-            "type": "array"
-          },
-          "validity_policy": {
-            "default": "valid-only",
-            "enum": [
-              "valid-only",
-              "warn-ok"
-            ],
-            "title": "Validity Policy",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug"
-        ],
-        "title": "DisseminationPlanCreate",
-        "type": "object"
-      },
-      "DisseminationPlanOut": {
-        "description": "Persisted plan row.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "destination_refs": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Destination Refs",
-            "type": "array"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "retry": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Retry"
-          },
-          "slug": {
-            "title": "Slug",
-            "type": "string"
-          },
-          "transforms": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Transforms",
-            "type": "array"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          },
-          "user_id": {
-            "format": "uuid",
-            "title": "User Id",
-            "type": "string"
-          },
-          "validity_policy": {
-            "title": "Validity Policy",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "user_id",
-          "slug",
-          "validity_policy",
-          "destination_refs",
-          "transforms",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "DisseminationPlanOut",
-        "type": "object"
-      },
-      "DisseminationPlanUpdate": {
-        "description": "Partial update for a DisseminationPlan.",
-        "properties": {
-          "destination_refs": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Destination Refs"
-          },
-          "retry": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Retry"
-          },
-          "transforms": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Transforms"
-          },
-          "validity_policy": {
-            "anyOf": [
-              {
-                "enum": [
-                  "valid-only",
-                  "warn-ok"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validity Policy"
-          }
-        },
-        "title": "DisseminationPlanUpdate",
-        "type": "object"
-      },
       "DisseminationTemplateCreate": {
         "description": "Create body for a saved dissemination template.",
         "properties": {
@@ -3074,58 +2746,6 @@
         "title": "FailedSpan",
         "type": "object"
       },
-      "GatewayHealthListResponse": {
-        "description": "Health for registered gateway kinds.",
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/GatewayHealthOut"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "title": "GatewayHealthListResponse",
-        "type": "object"
-      },
-      "GatewayHealthOut": {
-        "description": "Operator-safe gateway health row.",
-        "properties": {
-          "connectivity_ok": {
-            "title": "Connectivity Ok",
-            "type": "boolean"
-          },
-          "detail": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Detail"
-          },
-          "gateway": {
-            "title": "Gateway",
-            "type": "string"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok",
-          "gateway",
-          "connectivity_ok"
-        ],
-        "title": "GatewayHealthOut",
-        "type": "object"
-      },
       "GroupTrace": {
         "description": "TAC group that produced one IWXXM element in a preview.",
         "properties": {
@@ -3240,6 +2860,19 @@
         ],
         "title": "ICAORegion",
         "type": "string"
+      },
+      "IssueApiKeyRequest": {
+        "description": "Optional label for a newly issued key.",
+        "properties": {
+          "label": {
+            "default": "",
+            "maxLength": 128,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "title": "IssueApiKeyRequest",
+        "type": "object"
       },
       "JobListItem": {
         "description": "Summary item for job list.",
@@ -4325,117 +3958,99 @@
         "title": "LintTacResponse",
         "type": "object"
       },
-      "MappingConfigCreate": {
-        "description": "Create a field mapping. Connection secrets are not stored.",
+      "LiveCheckResponse": {
+        "description": "GET /api/v1/live-check payload.",
         "properties": {
-          "config": {
-            "additionalProperties": true,
-            "title": "Config",
-            "type": "object"
-          },
-          "mode": {
-            "enum": [
-              "source",
-              "sink"
-            ],
-            "title": "Mode",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "mode"
-        ],
-        "title": "MappingConfigCreate",
-        "type": "object"
-      },
-      "MappingConfigOut": {
-        "description": "Persisted MappingConfig row.",
-        "properties": {
-          "config": {
-            "additionalProperties": true,
-            "title": "Config",
-            "type": "object"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "mode": {
-            "title": "Mode",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          },
-          "user_id": {
-            "format": "uuid",
-            "title": "User Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "user_id",
-          "name",
-          "mode",
-          "config",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "MappingConfigOut",
-        "type": "object"
-      },
-      "MappingConfigUpdate": {
-        "description": "Partial MappingConfig update.",
-        "properties": {
-          "config": {
+          "attribution": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Config"
-          },
-          "mode": {
-            "anyOf": [
-              {
-                "enum": [
-                  "source",
-                  "sink"
-                ],
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Mode"
+            "description": "License attribution for CC BY sources.",
+            "title": "Attribution"
+          },
+          "cached": {
+            "description": "True when served from the short server cache.",
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "convert_issues": {
+            "description": "Non-fatal or fatal convert issue messages.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Convert Issues",
+            "type": "array"
+          },
+          "convert_ok": {
+            "description": "True when conversion produced IWXXM.",
+            "title": "Convert Ok",
+            "type": "boolean"
+          },
+          "icao": {
+            "description": "ICAO airport code.",
+            "title": "Icao",
+            "type": "string"
+          },
+          "our_iwxxm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IWXXM produced by this service from source_tac.",
+            "title": "Our Iwxxm"
+          },
+          "product": {
+            "description": "Product id: METAR or TAF.",
+            "title": "Product",
+            "type": "string"
+          },
+          "profile": {
+            "description": "Conversion profile used for this station.",
+            "title": "Profile",
+            "type": "string"
+          },
+          "provider": {
+            "description": "Allowlisted feed id: noaa, met_no, or knmi.",
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_iwxxm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider IWXXM when the feed returned a pair.",
+            "title": "Provider Iwxxm"
+          },
+          "source_tac": {
+            "description": "Traditional alphanumeric report from the feed.",
+            "title": "Source Tac",
+            "type": "string"
           }
         },
-        "title": "MappingConfigUpdate",
+        "required": [
+          "icao",
+          "product",
+          "provider",
+          "profile",
+          "source_tac",
+          "cached",
+          "convert_ok"
+        ],
+        "title": "LiveCheckResponse",
         "type": "object"
       },
       "MetarFamilyVariant": {
@@ -4799,118 +4414,6 @@
           "name"
         ],
         "title": "PendingFilePayload",
-        "type": "object"
-      },
-      "PlanExecuteRequest": {
-        "description": "Execute or dry-run a plan for a sample message.",
-        "properties": {
-          "dry_run": {
-            "default": true,
-            "title": "Dry Run",
-            "type": "boolean"
-          },
-          "iwxxm_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Iwxxm Version"
-          },
-          "iwxxm_xml": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Iwxxm Xml"
-          },
-          "message_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message Id"
-          },
-          "product": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Product"
-          },
-          "profile": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Profile"
-          },
-          "station": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Station"
-          },
-          "tac_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tac Text"
-          }
-        },
-        "title": "PlanExecuteRequest",
-        "type": "object"
-      },
-      "PlanExecuteResponse": {
-        "description": "Execute outcome with receipts.",
-        "properties": {
-          "plan_id": {
-            "format": "uuid",
-            "title": "Plan Id",
-            "type": "string"
-          },
-          "receipts": {
-            "items": {
-              "$ref": "#/components/schemas/DeliveryReceiptOut"
-            },
-            "title": "Receipts",
-            "type": "array"
-          }
-        },
-        "required": [
-          "plan_id",
-          "receipts"
-        ],
-        "title": "PlanExecuteResponse",
         "type": "object"
       },
       "PresetCreate": {
@@ -6013,6 +5516,574 @@
         "title": "SelectionOptionsResponse",
         "type": "object"
       },
+      "StationCentennialMetricModel": {
+        "description": "One Centennial recognition-criteria proxy or insufficient-data row.",
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "status": {
+            "description": "available or insufficient_data",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "status"
+        ],
+        "title": "StationCentennialMetricModel",
+        "type": "object"
+      },
+      "StationEvalFailureModel": {
+        "description": "One failure location from the FR-045 live-eval snapshot.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "place_key": {
+            "title": "Place Key",
+            "type": "string"
+          },
+          "product": {
+            "title": "Product",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place_key",
+          "product",
+          "stage",
+          "code"
+        ],
+        "title": "StationEvalFailureModel",
+        "type": "object"
+      },
+      "StationEvalIwxxmModel": {
+        "description": "IWXXM validation rollup from the FR-045 snapshot.",
+        "properties": {
+          "fail": {
+            "default": 0,
+            "title": "Fail",
+            "type": "integer"
+          },
+          "pass": {
+            "default": 0,
+            "title": "Pass",
+            "type": "integer"
+          },
+          "skip": {
+            "default": 0,
+            "title": "Skip",
+            "type": "integer"
+          }
+        },
+        "title": "StationEvalIwxxmModel",
+        "type": "object"
+      },
+      "StationEvalLintCodeModel": {
+        "description": "One top lint code from the FR-045 live-eval snapshot.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "count": {
+            "default": 0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "StationEvalLintCodeModel",
+        "type": "object"
+      },
+      "StationEvalProductBreakdownModel": {
+        "description": "Failure counts for one product in the eval-benchmark panel.",
+        "properties": {
+          "failure_count": {
+            "default": 0,
+            "title": "Failure Count",
+            "type": "integer"
+          },
+          "product": {
+            "title": "Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product"
+        ],
+        "title": "StationEvalProductBreakdownModel",
+        "type": "object"
+      },
+      "StationHealthDetailResponse": {
+        "description": "Response for GET /api/v1/station-health/{icao}.",
+        "properties": {
+          "centennial_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/StationCentennialMetricModel"
+            },
+            "title": "Centennial Metrics",
+            "type": "array"
+          },
+          "file_format_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "File Format Counts",
+            "type": "object"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "issue_code_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Issue Code Counts",
+            "type": "object"
+          },
+          "maintenance_tag_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Maintenance Tag Counts",
+            "type": "object"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "record_count": {
+            "default": 0,
+            "title": "Record Count",
+            "type": "integer"
+          },
+          "windows": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StationWindowModel"
+            },
+            "title": "Windows",
+            "type": "object"
+          },
+          "wmo_region": {
+            "default": "unknown",
+            "description": "WMO Regional Association id (I-VI) or unknown",
+            "title": "Wmo Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icao"
+        ],
+        "title": "StationHealthDetailResponse",
+        "type": "object"
+      },
+      "StationHealthEvalBenchmarkResponse": {
+        "description": "Response for GET /api/v1/station-health/eval-benchmark (FR-047 / FR-072).\n\nSurfaces the latest live-map evaluation snapshot for Station health, with\noptional ICAO-filtered failure locations and a product failure breakdown.",
+        "properties": {
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string"
+          },
+          "convert_failure_count": {
+            "default": 0,
+            "title": "Convert Failure Count",
+            "type": "integer"
+          },
+          "failure_locations": {
+            "items": {
+              "$ref": "#/components/schemas/StationEvalFailureModel"
+            },
+            "title": "Failure Locations",
+            "type": "array"
+          },
+          "icao_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icao Filter"
+          },
+          "iwxxm_validation": {
+            "$ref": "#/components/schemas/StationEvalIwxxmModel"
+          },
+          "lint_count": {
+            "default": 0,
+            "title": "Lint Count",
+            "type": "integer"
+          },
+          "partial_decode_count": {
+            "default": 0,
+            "title": "Partial Decode Count",
+            "type": "integer"
+          },
+          "product_breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/StationEvalProductBreakdownModel"
+            },
+            "title": "Product Breakdown",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "top_lint_codes": {
+            "items": {
+              "$ref": "#/components/schemas/StationEvalLintCodeModel"
+            },
+            "title": "Top Lint Codes",
+            "type": "array"
+          },
+          "window_hours": {
+            "default": 24,
+            "title": "Window Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "computed_at"
+        ],
+        "title": "StationHealthEvalBenchmarkResponse",
+        "type": "object"
+      },
+      "StationHealthListResponse": {
+        "description": "Response for GET /api/v1/station-health.",
+        "properties": {
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationListItemModel"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/StationHealthSummaryModel"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "window",
+          "computed_at"
+        ],
+        "title": "StationHealthListResponse",
+        "type": "object"
+      },
+      "StationHealthMetricsResponse": {
+        "description": "Response for GET /api/v1/station-health/metrics.",
+        "properties": {
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/StationMetricDefinitionModel"
+            },
+            "title": "Metrics",
+            "type": "array"
+          }
+        },
+        "title": "StationHealthMetricsResponse",
+        "type": "object"
+      },
+      "StationHealthSummaryModel": {
+        "description": "Rollup counts for the list response.",
+        "properties": {
+          "grade_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Grade Counts",
+            "type": "object"
+          },
+          "station_count": {
+            "default": 0,
+            "title": "Station Count",
+            "type": "integer"
+          }
+        },
+        "title": "StationHealthSummaryModel",
+        "type": "object"
+      },
+      "StationListItemModel": {
+        "description": "One station row on the dashboard list.",
+        "properties": {
+          "centennial_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/StationCentennialMetricModel"
+            },
+            "title": "Centennial Metrics",
+            "type": "array"
+          },
+          "file_format_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "File Format Counts",
+            "type": "object"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "issue_code_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Issue Code Counts",
+            "type": "object"
+          },
+          "maintenance_tag_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Maintenance Tag Counts",
+            "type": "object"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "overall_grade": {
+            "title": "Overall Grade",
+            "type": "string"
+          },
+          "overall_score": {
+            "default": 0.0,
+            "title": "Overall Score",
+            "type": "number"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/StationProductGradeModel"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "wmo_region": {
+            "default": "unknown",
+            "description": "WMO Regional Association id (I-VI) or unknown",
+            "title": "Wmo Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icao",
+          "overall_grade"
+        ],
+        "title": "StationListItemModel",
+        "type": "object"
+      },
+      "StationMetricDefinitionModel": {
+        "description": "One extensible dashboard metric card.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "higher_is_better": {
+            "default": true,
+            "title": "Higher Is Better",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description"
+        ],
+        "title": "StationMetricDefinitionModel",
+        "type": "object"
+      },
+      "StationProductGradeModel": {
+        "description": "One product grade inside a station window.",
+        "properties": {
+          "actual_count": {
+            "default": 0,
+            "title": "Actual Count",
+            "type": "integer"
+          },
+          "availability_score": {
+            "default": 0.0,
+            "title": "Availability Score",
+            "type": "number"
+          },
+          "expected_count": {
+            "default": 0,
+            "title": "Expected Count",
+            "type": "integer"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "string"
+          },
+          "lint_error_count": {
+            "default": 0,
+            "title": "Lint Error Count",
+            "type": "integer"
+          },
+          "lint_severity_score": {
+            "default": 100.0,
+            "title": "Lint Severity Score",
+            "type": "number"
+          },
+          "missing_digit_rate": {
+            "default": 0.0,
+            "title": "Missing Digit Rate",
+            "type": "number"
+          },
+          "overall_score": {
+            "default": 0.0,
+            "title": "Overall Score",
+            "type": "number"
+          },
+          "product": {
+            "title": "Product",
+            "type": "string"
+          },
+          "solidus_rate": {
+            "default": 0.0,
+            "title": "Solidus Rate",
+            "type": "number"
+          }
+        },
+        "required": [
+          "product",
+          "grade"
+        ],
+        "title": "StationProductGradeModel",
+        "type": "object"
+      },
+      "StationWindowModel": {
+        "description": "One window block on the station detail page.",
+        "properties": {
+          "centennial_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/StationCentennialMetricModel"
+            },
+            "title": "Centennial Metrics",
+            "type": "array"
+          },
+          "file_format_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "File Format Counts",
+            "type": "object"
+          },
+          "issue_code_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Issue Code Counts",
+            "type": "object"
+          },
+          "maintenance_tag_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Maintenance Tag Counts",
+            "type": "object"
+          },
+          "overall_grade": {
+            "title": "Overall Grade",
+            "type": "string"
+          },
+          "overall_score": {
+            "default": 0.0,
+            "title": "Overall Score",
+            "type": "number"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/StationProductGradeModel"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "overall_grade"
+        ],
+        "title": "StationWindowModel",
+        "type": "object"
+      },
       "TranslationCentreInfo": {
         "description": "Translation Centre identification metadata.",
         "example": {
@@ -6260,7 +6331,7 @@
             },
             "description": "Success rate per validation layer (percentage)",
             "propertyNames": {
-              "$ref": "#/components/schemas/src__schemas__icao_opmet__ValidationLayer"
+              "$ref": "#/components/schemas/src__models__icao_opmet__ValidationLayer"
             },
             "title": "Validation Layer Success Rates",
             "type": "object"
@@ -6539,10 +6610,10 @@
           },
           "profile": {
             "default": "",
-            "description": "Deprecated - use semantic_profile (legacy alias: annex3 or iwxxm_us)",
+            "description": "Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)",
             "examples": [
-              "annex3",
-              "iwxxm_us"
+              "ICAO_2025",
+              "US_FAA_NWS"
             ],
             "title": "Profile",
             "type": "string"
@@ -6815,7 +6886,7 @@
             "title": "Code"
           },
           "layer": {
-            "$ref": "#/components/schemas/src__schemas__validation__ValidationLayer",
+            "$ref": "#/components/schemas/src__models__validation_part_1__ValidationLayer",
             "description": "Validation layer that found this issue"
           },
           "level": {
@@ -6897,7 +6968,7 @@
             "type": "string"
           },
           "layer": {
-            "$ref": "#/components/schemas/src__schemas__validation__ValidationLayer",
+            "$ref": "#/components/schemas/src__models__validation_part_1__ValidationLayer",
             "description": "Layer identifier"
           },
           "supported_content_types": {
@@ -7066,7 +7137,7 @@
             "type": "array"
           },
           "layer": {
-            "$ref": "#/components/schemas/src__schemas__validation__ValidationLayer",
+            "$ref": "#/components/schemas/src__models__validation_part_1__ValidationLayer",
             "description": "Validation layer"
           },
           "metadata": {
@@ -7441,7 +7512,7 @@
         "title": "WorkSessionUpdate",
         "type": "object"
       },
-      "src__schemas__icao_opmet__ValidationLayer": {
+      "src__models__icao_opmet__ValidationLayer": {
         "description": "7-layer IWXXM validation stages.",
         "enum": [
           "AIRPORT_ICAO",
@@ -7455,7 +7526,7 @@
         "title": "ValidationLayer",
         "type": "string"
       },
-      "src__schemas__validation__ValidationLayer": {
+      "src__models__validation_part_1__ValidationLayer": {
         "description": "Validation layer identifiers.",
         "enum": [
           "airport_icao",
@@ -7478,6 +7549,110 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/api-keys": {
+      "post": {
+        "description": "Issue an API key to anyone (hash stored; plaintext returned once).",
+        "operationId": "create_api_key_api_v1_api_keys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/IssueApiKeyRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Api Key Api V1 Api Keys Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Api Key",
+        "tags": [
+          "API Keys"
+        ]
+      }
+    },
+    "/api/v1/api-keys/{key_id}": {
+      "delete": {
+        "description": "Soft-revoke a key when the caller presents that key.",
+        "operationId": "delete_api_key_api_v1_api_keys__key_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Key Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Api Key",
+        "tags": [
+          "API Keys"
+        ]
+      }
+    },
     "/api/v1/code-name-dictionary": {
       "get": {
         "description": "Export the Decoding glossary as a tagged code-name dictionary.",
@@ -7752,649 +7927,6 @@
         ]
       }
     },
-    "/api/v1/dissemination/audit": {
-      "get": {
-        "description": "List redacted delivery audit rows for the caller.",
-        "operationId": "list_audit_api_v1_dissemination_audit_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "product",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Product"
-            }
-          },
-          {
-            "in": "query",
-            "name": "station",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Station"
-            }
-          },
-          {
-            "in": "query",
-            "name": "profile",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Profile"
-            }
-          },
-          {
-            "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Status"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Page",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 20,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditListResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Audit",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/audit/{audit_id}": {
-      "get": {
-        "description": "Fetch one audit row (owner-scoped).",
-        "operationId": "get_audit_api_v1_dissemination_audit__audit_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "audit_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Audit Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditRecordOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Audit",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/gateways/health": {
-      "get": {
-        "description": "Connectivity checks for known gateway kinds.\n\nAMHS, SWIM, and AFS stay unsuccessful until a live pathway is configured.\nOther kinds report that no live probe is configured.",
-        "operationId": "gateways_health_api_v1_dissemination_gateways_health_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayHealthListResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Gateway connectivity",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/mappings/{mapping_id}": {
-      "get": {
-        "description": "Fetch MappingConfig by id.",
-        "operationId": "get_mapping_api_v1_dissemination_mappings__mapping_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "mapping_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Mapping Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MappingConfigOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Mapping",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      },
-      "patch": {
-        "description": "Update MappingConfig fields.",
-        "operationId": "patch_mapping_api_v1_dissemination_mappings__mapping_id__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "mapping_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Mapping Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MappingConfigUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MappingConfigOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Patch Mapping",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/mappings/{name}": {
-      "put": {
-        "description": "Create MappingConfig by name (unique per user).",
-        "operationId": "upsert_mapping_api_v1_dissemination_mappings__name__put",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "title": "Name",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MappingConfigCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MappingConfigOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Upsert Mapping",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/plans/{plan_id}": {
-      "get": {
-        "description": "Fetch one plan by id (owner-scoped).",
-        "operationId": "get_plan_api_v1_dissemination_plans__plan_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "plan_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Plan Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisseminationPlanOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Plan",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      },
-      "patch": {
-        "description": "Update plan fields (no secrets).",
-        "operationId": "patch_plan_api_v1_dissemination_plans__plan_id__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "plan_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Plan Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DisseminationPlanUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisseminationPlanOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Patch Plan",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/plans/{plan_id}/execute": {
-      "post": {
-        "description": "Execute or dry-run a plan; persist redacted audit rows per receipt.\n\nDefault ``dry_run=true`` so operators can exercise audit without egress.",
-        "operationId": "execute_plan_route_api_v1_dissemination_plans__plan_id__execute_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "plan_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Plan Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlanExecuteRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlanExecuteResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Execute or dry-run a plan",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/plans/{slug}": {
-      "put": {
-        "description": "Create a plan under ``slug`` (unique per user).\n\nPath slug wins over body.slug when they differ.",
-        "operationId": "upsert_plan_by_slug_api_v1_dissemination_plans__slug__put",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "required": true,
-            "schema": {
-              "title": "Slug",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DisseminationPlanCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisseminationPlanOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Create a dissemination plan",
-        "tags": [
-          "Dissemination Ops"
-        ]
-      }
-    },
-    "/api/v1/dissemination/preflight": {
-      "post": {
-        "description": "Run sink preflight; return schema diffs and optional memory-only handle.",
-        "operationId": "dissemination_preflight_api_v1_dissemination_preflight_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response Dissemination Preflight Api V1 Dissemination Preflight Post"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Dissemination Preflight",
-        "tags": [
-          "Dissemination"
-        ]
-      }
-    },
-    "/api/v1/dissemination/send": {
-      "post": {
-        "description": "Send IWXXM via a green preflight handle or inline sink params.",
-        "operationId": "dissemination_send_api_v1_dissemination_send_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "title": "Response Dissemination Send Api V1 Dissemination Send Post"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Dissemination Send",
-        "tags": [
-          "Dissemination"
-        ]
-      }
-    },
     "/api/v1/eval/jobs": {
       "get": {
         "description": "List all evaluation jobs for the current user.",
@@ -8618,6 +8150,273 @@
         "tags": [
           "Evaluation",
           "Evaluation"
+        ]
+      }
+    },
+    "/api/v1/exchange-admin/allowlist": {
+      "get": {
+        "description": "Return the configured egress allowlist. Editing is GitOps-only.",
+        "operationId": "get_allowlist_api_v1_exchange_admin_allowlist_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Allowlist Api V1 Exchange Admin Allowlist Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read-only egress allowlist (GitOps)",
+        "tags": [
+          "Exchange Admin"
+        ]
+      }
+    },
+    "/api/v1/exchange-admin/invitation-group": {
+      "put": {
+        "description": "Bind the signed-in operator to one invitation group.",
+        "operationId": "put_invitation_group_api_v1_exchange_admin_invitation_group_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Invitation Group Api V1 Exchange Admin Invitation Group Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Select invitation group at login",
+        "tags": [
+          "Exchange Admin"
+        ]
+      }
+    },
+    "/api/v1/exchange-admin/invitation-groups": {
+      "get": {
+        "description": "List multi-tenant invitation groups offered at login.",
+        "operationId": "get_invitation_groups_api_v1_exchange_admin_invitation_groups_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Invitation Groups Api V1 Exchange Admin Invitation Groups Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Invitation groups for login",
+        "tags": [
+          "Exchange Admin"
+        ]
+      }
+    },
+    "/api/v1/exchange-admin/prefs": {
+      "get": {
+        "description": "Return national-remarks toggle and selected invitation group.",
+        "operationId": "get_operator_prefs_api_v1_exchange_admin_prefs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Operator Prefs Api V1 Exchange Admin Prefs Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Operator exchange preferences",
+        "tags": [
+          "Exchange Admin"
+        ]
+      }
+    },
+    "/api/v1/exchange-admin/prefs/national-remarks": {
+      "put": {
+        "description": "Operator toggle: include national remarks when publishing to WIS2.",
+        "operationId": "put_national_remarks_api_v1_exchange_admin_prefs_national_remarks_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put National Remarks Api V1 Exchange Admin Prefs National Remarks Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Toggle national remarks on WIS2 publish",
+        "tags": [
+          "Exchange Admin"
+        ]
+      }
+    },
+    "/api/v1/exchange-admin/templates": {
+      "get": {
+        "description": "List memory-only non-secret destination templates (no vault).",
+        "operationId": "get_templates_api_v1_exchange_admin_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Templates Api V1 Exchange Admin Templates Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List non-secret WIS2 templates",
+        "tags": [
+          "Exchange Admin"
+        ]
+      },
+      "put": {
+        "description": "Create or replace a non-secret template. Secrets must be pasted at send time.",
+        "operationId": "put_template_api_v1_exchange_admin_templates_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Template Api V1 Exchange Admin Templates Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upsert non-secret WIS2 template",
+        "tags": [
+          "Exchange Admin"
         ]
       }
     },
@@ -8887,6 +8686,77 @@
         ]
       }
     },
+    "/api/v1/live-check": {
+      "get": {
+        "description": "Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.",
+        "operationId": "live_check_api_v1_live_check_get",
+        "parameters": [
+          {
+            "description": "ICAO airport code.",
+            "in": "query",
+            "name": "icao",
+            "required": true,
+            "schema": {
+              "description": "ICAO airport code.",
+              "maxLength": 4,
+              "minLength": 4,
+              "title": "Icao",
+              "type": "string"
+            }
+          },
+          {
+            "description": "METAR or TAF.",
+            "in": "query",
+            "name": "product",
+            "required": false,
+            "schema": {
+              "default": "METAR",
+              "description": "METAR or TAF.",
+              "title": "Product",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Allowlisted feed: noaa, met_no, or knmi.",
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "default": "noaa",
+              "description": "Allowlisted feed: noaa, met_no, or knmi.",
+              "title": "Provider",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveCheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live check for one airport and product",
+        "tags": [
+          "Live check"
+        ]
+      }
+    },
     "/api/v1/live-map": {
       "get": {
         "description": "Reports cached for the area in view. The newest report is first. At most two earlier reports follow it.",
@@ -8942,7 +8812,7 @@
             "name": "products",
             "required": false,
             "schema": {
-              "default": "metar,speci,taf,airmet,gairmet,sigmet,vaa,tca,vona",
+              "default": "metar,speci,taf,airmet,sigmet,vaa,tca,vona",
               "description": "Comma-separated product ids. Defaults to every geographically located product.",
               "title": "Products",
               "type": "string"
@@ -8979,9 +8849,57 @@
         ]
       }
     },
+    "/api/v1/live-map/eval": {
+      "get": {
+        "description": "Aggregate decode/lint/convert/IWXXM counts from the last cron refresh (about every 15 minutes). Empty cache returns zeros.",
+        "operationId": "read_live_map_eval_api_v1_live_map_eval_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Live Map Eval Api V1 Live Map Eval Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Latest live-map evaluation snapshot",
+        "tags": [
+          "Live map"
+        ]
+      }
+    },
+    "/api/v1/live-map/eval/refresh": {
+      "post": {
+        "description": "Same work as the cron job. Disabled unless LIVE_MAP_EVAL_REFRESH_ENABLED is set.",
+        "operationId": "refresh_live_map_eval_api_v1_live_map_eval_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Refresh Live Map Eval Api V1 Live Map Eval Refresh Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Refresh live-map evaluation snapshot",
+        "tags": [
+          "Live map"
+        ]
+      }
+    },
     "/api/v1/profiles/catalog": {
       "get": {
-        "description": "Read-only ConversionProfile catalog for the authenticated Profiles inspector.\n\nRequires JWT so the inspector stays on the authenticated Profiles surface.",
+        "description": "Read-only ConversionProfile catalog for the authenticated Profiles inspector.",
         "operationId": "get_catalog_api_v1_profiles_catalog_get",
         "responses": {
           "200": {
@@ -10697,6 +10615,246 @@
         "summary": "Get Selection Options",
         "tags": [
           "Catalogs"
+        ]
+      }
+    },
+    "/api/v1/station-health": {
+      "get": {
+        "description": "Serve station report cards for one availability window.",
+        "operationId": "list_station_health_api_v1_station_health_get",
+        "parameters": [
+          {
+            "description": "Time window: 6h, 1d, 30d, or 90d",
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": "6h",
+              "description": "Time window: 6h, 1d, 30d, or 90d",
+              "title": "Window",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional product filter",
+            "in": "query",
+            "name": "product",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional product filter",
+              "title": "Product"
+            }
+          },
+          {
+            "description": "Optional letter grade filter",
+            "in": "query",
+            "name": "grade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional letter grade filter",
+              "title": "Grade"
+            }
+          },
+          {
+            "description": "Optional WMO region filter: I, II, III, IV, V, VI, or unknown",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional WMO region filter: I, II, III, IV, V, VI, or unknown",
+              "title": "Region"
+            }
+          },
+          {
+            "description": "Max stations to return (higher when filtering by region)",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "description": "Max stations to return (higher when filtering by region)",
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationHealthListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Invalid window"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List station health grades",
+        "tags": [
+          "Station health"
+        ]
+      }
+    },
+    "/api/v1/station-health/eval-benchmark": {
+      "get": {
+        "description": "Serve the latest FR-045 live-map eval snapshot for Station health.",
+        "operationId": "get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get",
+        "parameters": [
+          {
+            "description": "Optional four-letter ICAO; filters failure_locations by place_key",
+            "in": "query",
+            "name": "icao",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional four-letter ICAO; filters failure_locations by place_key",
+              "title": "Icao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationHealthEvalBenchmarkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Invalid icao filter"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live eval benchmark for Station health",
+        "tags": [
+          "Station health"
+        ]
+      }
+    },
+    "/api/v1/station-health/metrics": {
+      "get": {
+        "description": "Serve the extensible metrics registry for dashboard cards.",
+        "operationId": "list_station_health_metrics_api_v1_station_health_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationHealthMetricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List station health metric definitions",
+        "tags": [
+          "Station health"
+        ]
+      }
+    },
+    "/api/v1/station-health/{icao}": {
+      "get": {
+        "description": "Serve one station report card across windows and products.",
+        "operationId": "get_station_health_api_v1_station_health__icao__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "icao",
+            "required": true,
+            "schema": {
+              "title": "Icao",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationHealthDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown station"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Station health detail",
+        "tags": [
+          "Station health"
         ]
       }
     },

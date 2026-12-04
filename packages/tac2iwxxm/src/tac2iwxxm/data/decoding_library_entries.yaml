@@ -21,6 +21,11 @@ entries:
   label: AREA
   explanation: area
   source: decode_tac
+- id: DEC.AUTO
+  token: AUTO
+  label: AUTO
+  explanation: automated observation
+  source: decode_tac
 - id: DEC.BLW
   token: BLW
   label: BLW
@@ -40,6 +45,16 @@ entries:
   token: CNL
   label: CNL
   explanation: cancel
+  source: decode_tac
+- id: DEC.COR
+  token: COR
+  label: COR
+  explanation: correction
+  source: decode_tac
+- id: DEC.DECR
+  token: DECR
+  label: DECR
+  explanation: decreasing / weakening
   source: decode_tac
 - id: DEC.DS
   token: DS
@@ -106,6 +121,11 @@ entries:
   label: INTSF
   explanation: intensifying
   source: decode_tac
+- id: DEC.INVALID_AHL
+  token: INVALID_AHL
+  label: INVALID_AHL
+  explanation: malformed WMO abbreviated heading (TTAAii CCCC YYGGgg)
+  source: decode_tac
 - id: DEC.ISOL
   token: ISOL
   label: ISOL
@@ -115,6 +135,11 @@ entries:
   token: LINE
   label: LINE
   explanation: line
+  source: decode_tac
+- id: DEC.METAR
+  token: METAR
+  label: METAR
+  explanation: routine aerodrome report
   source: decode_tac
 - id: DEC.MOD
   token: MOD
@@ -166,10 +191,45 @@ entries:
   label: RDOACT
   explanation: radioactive
   source: decode_tac
+- id: DEC.RESH
+  token: RESH
+  label: RESH
+  explanation: recent showers
+  source: decode_tac
+- id: DEC.RETS
+  token: RETS
+  label: RETS
+  explanation: recent thunderstorm
+  source: decode_tac
+- id: DEC.SA
+  token: SA
+  label: SA
+  explanation: METAR abbreviated heading (TT=SA)
+  source: decode_tac
 - id: DEC.SEV
   token: SEV
   label: SEV
   explanation: severe
+  source: decode_tac
+- id: DEC.SH
+  token: SH
+  label: SH
+  explanation: showers
+  source: decode_tac
+- id: DEC.SHRA
+  token: SHRA
+  label: SHRA
+  explanation: showers of rain
+  source: decode_tac
+- id: DEC.SP
+  token: SP
+  label: SP
+  explanation: SPECI abbreviated heading (TT=SP)
+  source: decode_tac
+- id: DEC.SPECI
+  token: SPECI
+  label: SPECI
+  explanation: special aerodrome report
   source: decode_tac
 - id: DEC.SQL
   token: SQL
@@ -216,6 +276,11 @@ entries:
   label: TOP
   explanation: top
   source: decode_tac
+- id: DEC.TRANSLATION_FAILED
+  token: TRANSLATION_FAILED
+  label: TRANSLATION_FAILED
+  explanation: convert emitted quarantine IWXXM; not an operational product
+  source: decode_tac
 - id: DEC.TS
   token: TS
   label: TS
@@ -236,6 +301,11 @@ entries:
   label: UIR
   explanation: upper flight information region
   source: decode_tac
+- id: DEC.UNKNOWN_ICAO
+  token: UNKNOWN_ICAO
+  label: UNKNOWN_ICAO
+  explanation: ICAO location indicator not found in the airport catalog
+  source: decode_tac
 - id: DEC.VA
   token: VA
   label: VA
@@ -255,6 +325,16 @@ entries:
   token: VALID
   label: VALID
   explanation: validity period marker
+  source: decode_tac
+- id: DEC.VCSH
+  token: VCSH
+  label: VCSH
+  explanation: showers in the vicinity
+  source: decode_tac
+- id: DEC.VCTS
+  token: VCTS
+  label: VCTS
+  explanation: thunderstorm in the vicinity
   source: decode_tac
 - id: DEC.VOLCANO
   token: VOLCANO

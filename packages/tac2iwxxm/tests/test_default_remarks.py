@@ -6,7 +6,7 @@ from tac2iwxxm import convert
 
 _VCSH = "METAR MKJP 081200Z 14006KT 9999 FEW020 28/24 Q1013 RMK VCSH S="
 _VIS = "METAR MKJP 081200Z 14006KT 9999 FEW020 28/24 Q1013 RMK VIS16KM="
-_NOTE = "Remarks after RMK stay out of the international report."
+_NOTE = "Remarks after RMK/RMKS stay out of the international report."
 
 
 def test_vicinity_showers_remark_stays_out_of_the_international_body() -> None:

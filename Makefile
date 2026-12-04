@@ -17,7 +17,8 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	packages/workflows/src packages/workflows/tests \
 	tests
 
-.PHONY: install test test-unit vendor-sync export-iwxxm-versions openapi-refresh sbom sbom-check tip-diff-iwxxm \
+.PHONY: install test test-unit vendor-sync fetch-iwxxm-schemas verify-iwxxm-official-pins \
+	test-official-schema-quality export-iwxxm-versions openapi-refresh sbom sbom-check tip-diff-iwxxm \
 	pypi-calver-bump \
 	iwxxm-us-compat-smoke codelist-uri-drift \
 	test-unit-workspace test-unit-workspace-py test-unit-shared-py test-unit-shared-js test-unit-workspace-js \
@@ -63,9 +64,9 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	lint-fix lint-fix-py lint-fix-backend lint-fix-auth lint-fix-frontend \
 	dev dev-kill dev-servers dev-servers-kill \
 	test-e2e-playwright test-e2e-playwright-smoke test-e2e-t2-product \
-	test-e2e-f16-live-sql \
 	test-live-connectivity test-live-connectivity-doks-provisional test-live-topology-doks-provisional test-live-api test-live-integration test-live-e2e test-live-e2e-doks-provisional test-live-bulletin test-live-feeds test-live-profile test-live \
 	test-integration test-coverage-scripts test-bats check-openapi-contract \
+	collect-e2e-coverage \
 	coverage coverage-backend coverage-frontend coverage-shared \
 	coverage-dissemination coverage-modules coverage-all ci acci badge-audit audit-frontend \
 	validate-fast validate-yaml secrets-check security-scan config-guard validate-ci env-check \
@@ -78,6 +79,9 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	generate-quality-metrics \
 	issue-registry-guard \
 	cursor-no-home-paths-guard \
+	test-file-naming-guard \
+	toml-session-ids-guard \
+	pytest-filterwarnings-guard \
 	pnpm-action-package-manager-guard \
 	supabase-start supabase-stop supabase-reset supabase-status supabase-push supabase-pull \
 
@@ -113,7 +117,7 @@ pre-push-run:
 	# Same as husky pre-push (EV-047): fast units only.
 	$(MAKE) test-unit-fast
 
-# --- F15 issue catalog (ADR-028 / EV-011) ---
+# --- F15 issue catalog (EV-011) ---
 
 catalog-regen:
 	$(UV) run python scripts/tac-validate/regen_issue_catalog.py
@@ -138,7 +142,7 @@ membership-check: membership-regen
 		|| (echo "wmo_membership.json drift — run make membership-regen and commit"; \
 		git diff --stat -- packages/tac-validate/src/tac_validate/data/wmo_membership.json; exit 1)
 
-# ADR-046 / #1216 — mined TAC + IWXXM validation YAML is generated only.
+# #1216 — mined TAC + IWXXM validation YAML is generated only.
 validation-catalog-check:
 	$(UV) run python scripts/iwxxm/mine_validation_library_catalogs.py --check
 
@@ -162,6 +166,18 @@ issue-registry-guard:
 cursor-no-home-paths-guard:
 	$(UV) run python scripts/ci/check_cursor_no_home_paths.py
 
+# Ban planning-id stems on *new* test modules (test_ev* / test_tc_ev* / test_mN_*)
+test-file-naming-guard:
+	$(UV) run python scripts/ci/check_test_file_naming.py --base origin/stage
+
+# Ban S### session/planning ids inside tracked *.toml comments and strings
+toml-session-ids-guard:
+	$(UV) run python scripts/ci/check_toml_session_ids.py
+
+# TC-EVDOC-007: pytest filterwarnings must be error (no ignore)
+pytest-filterwarnings-guard:
+	$(UV) run python scripts/ci/check_pytest_filterwarnings.py
+
 # EV-096 / #1096: no pnpm/action-setup with.version when packageManager is set
 pnpm-action-package-manager-guard:
 	$(UV) run python scripts/ci/check_pnpm_action_package_manager.py
@@ -176,7 +192,7 @@ format-check:
 	$(UV) run ruff format --check $(PY_TREES)
 	$(PNPM) run format:check
 
-# ADR-048 / EV-docstring-multilang-bar — multi-lang documentation bar
+# EV-docstring-multilang-bar — multi-lang documentation bar
 check-docs:
 	$(UV) run python scripts/docs/check_docs_py.py .
 
@@ -264,7 +280,10 @@ test-unit-workspace-py:
 	$(UV) run pytest tests/migration/test_workspace_import_smoke.py tests/unit -v
 
 test-unit-shared-py:
-	$(UV) run pytest packages/shared/tests --cov=metar_shared \
+	# Isolate data file so a later package cov gate cannot inherit shared rows
+	# (husky test-unit-fast runs shared then tac2iwxxm sequentially).
+	rm -f .coverage packages/shared/.coverage
+	COVERAGE_FILE=packages/shared/.coverage $(UV) run pytest packages/shared/tests --cov=metar_shared \
 		--cov-config=packages/shared/pyproject.toml --cov-branch \
 		--cov-report=json:packages/shared/coverage.json --cov-fail-under=100 -v
 	$(UV) run python scripts/ci/check_per_file_coverage.py packages/shared/coverage.json
@@ -325,7 +344,7 @@ test-unit-auth:
 		--cov-report=term-missing --cov-fail-under=100 -v
 	$(UV) run python scripts/ci/check_per_file_coverage.py packages/auth/coverage.json
 
-# F30 / ADR-033 / TC-EV031-002 — Alembic against DATABASE_URL (idempotent upgrade head).
+# F30 / TC-EV031-002 — Alembic against DATABASE_URL (idempotent upgrade head).
 db-migrate:
 	bash scripts/ci/alembic_upgrade.sh
 
@@ -354,7 +373,10 @@ test-unit-frontend:
 	$(PNPM) --filter @metar/frontend run test:coverage
 
 test-unit-tac2iwxxm:
-	$(UV) run pytest packages/tac2iwxxm/tests --cov=tac2iwxxm \
+	# Isolate data file: root .coverage left by test-unit-shared-py was combining
+	# metar_shared Protocol ellipsis into this gate under tac2iwxxm exclude_lines.
+	rm -f .coverage packages/tac2iwxxm/.coverage
+	COVERAGE_FILE=packages/tac2iwxxm/.coverage $(UV) run pytest packages/tac2iwxxm/tests --cov=tac2iwxxm \
 		--cov-config=packages/tac2iwxxm/pyproject.toml --cov-branch \
 		--cov-report=json:packages/tac2iwxxm/coverage.json \
 		--cov-report=term-missing --cov-fail-under=100 -v
@@ -392,13 +414,28 @@ test-unit-tac-decoding:
 convert-allowlist:
 	$(UV) run python scripts/tac2iwxxm/compose_convert_allowlist.py $(ARGS)
 
-# Build optional PyO3 extension (requires rustc + maturin). ADR-017 / T4.3.
+# Build optional PyO3 extension (requires rustc + maturin). T4.3.
 build-tac2iwxxm-native:
 	cd packages/tac2iwxxm && $(UV) run maturin develop --manifest-path rust/Cargo.toml --uv
 
 # F13 — optional PyO3 extension (requires rustc + maturin). E10-36 / T3.1.
 build-iwxxm-validate-native:
 	cd packages/iwxxm-validate && $(UV) run maturin develop --manifest-path rust/Cargo.toml --uv
+
+# FR-077 / NFR-016 — fetch official WMO IWXXM XSD+Schematron pins into schema cache.
+fetch-iwxxm-schemas:
+	$(UV) run python scripts/schemas/fetch_official_iwxxm_pins.py
+
+# Fail-closed hash verify of resolvable official pins (packaged / cache / vendor).
+verify-iwxxm-official-pins:
+	$(UV) run python scripts/schemas/fetch_official_iwxxm_pins.py --verify-existing
+
+# FR-032 / NFR-017 — shared official Schematron + matching XSD quality bar.
+test-official-schema-quality: verify-iwxxm-official-pins
+	$(UV) run pytest \
+		packages/iwxxm-validate/tests/test_official_schema_quality_bar.py \
+		packages/iwxxm-validate/tests/test_official_pins_unit.py \
+		-v --no-cov
 
 # E10-34 — copy runtime XSD+SCH+catalogs into the package (excludes modelling/translation).
 sync-iwxxm-validate-schemas:
@@ -446,7 +483,7 @@ bench-validation-stack:
 	fi
 	$(UV) run python scripts/bench/validation_stack.py
 
-# F11 / ADR-027 — xsdata codegen from pinned XSD (T3.6).
+# F11 — xsdata codegen from pinned XSD (T3.6).
 codegen-iwxxm-xsd:
 	$(UV) run python scripts/codegen/iwxxm_xsd.py
 
@@ -466,7 +503,7 @@ sbom:
 sbom-check:
 	bash scripts/ci/check_sbom_drift.sh
 
-# EV-1150 / ADR-043 — bump F12–F14 packages to CalVer (YYYY.MM.DD[.N][.devN])
+# EV-1150 — bump F12–F14 packages to CalVer (YYYY.MM.DD[.N][.devN])
 # Usage: make pypi-calver-bump ARGS='--all'
 #        make pypi-calver-bump ARGS='--package tac-validate --dev 1'
 pypi-calver-bump:
@@ -529,7 +566,7 @@ test-va-sigmet-quality:
 	bash scripts/ci/run_va_sigmet_quality.sh
 
 # EV-029 / E29-T4=2 — TC SIGMET quality pack (M7 / TC-EV029-004 + F23 deepen / #738)
-# EV-032 / E32-T7 — includes #835 A6-2-TC ADR-032 equality + catalog wmoPass (long pack).
+# EV-032 E32-T7 — includes #835 A6-2-TC equality + catalog wmoPass (long pack).
 # Fast canary: scripts/ci/run_ev032_a6_2_tc_canary.sh (path-filtered pre-commit).
 test-tc-sigmet-quality:
 	bash scripts/ci/run_tc_sigmet_quality.sh
@@ -538,7 +575,7 @@ test-tc-sigmet-quality:
 test-ev032-a6-2-canary:
 	bash scripts/ci/run_ev032_a6_2_tc_canary.sh
 
-# EV-032 / E32-T7 / T2.8 — path-filtered pre-commit canary (VONA ADR-032 + product enum)
+# EV-032 E32-T7 T2.8 — path-filtered pre-commit canary (VONA + product enum)
 test-ev032-vona-canary:
 	bash scripts/ci/run_ev032_vona_canary.sh
 
@@ -595,7 +632,7 @@ test-iwxxm-translation-informative:
 test-unit-dissemination:
 	bash scripts/ci/run_dissemination_coverage.sh
 
-# ADR-042 / EV-1132 — packages/workflows coverage 100%.
+# EV-1132 — packages/workflows coverage 100%.
 test-unit-workflows:
 	$(UV) run pytest packages/workflows/tests -m unit \
 		--cov=workflows --cov-config=packages/workflows/pyproject.toml --cov-branch \
@@ -685,6 +722,11 @@ check-openapi-contract:
 		--spec apps/frontend/openapi/openapi.json \
 		--interactions tests/contracts/openapi-interactions.json
 
+# #1448 — Playwright suite Istanbul report for apps/e2e (bugs CI job).
+# [Corpus: tests]
+collect-e2e-coverage:
+	node scripts/ci/collect_e2e_coverage.mjs
+
 # EV-080 / #1077 — bats-core for every scripts/**/*.sh (D-TP080-2).
 test-bats:
 	@set -e; \
@@ -742,7 +784,8 @@ test-e2e-playwright-smoke:
 		site-terms-gate.e2e.spec.ts \
 		site-terms-gate.e2e.spec.ts \
 		tc-ev060-1006-auth.e2e.spec.ts \
-		f6e-product-profile-pickers.e2e.spec.ts
+		f6e-product-profile-pickers.e2e.spec.ts \
+		f37-live-map.e2e.spec.ts
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
 		tc-ev061-uj064-068.e2e.spec.ts --grep "required decode rows"
 
@@ -812,27 +855,13 @@ test-live-e2e:
 	cd apps/e2e && DISABLE_AUTH=false PLAYWRIGHT_BASE_URL="$$PLAYWRIGHT_BASE_URL" \
 		PLAYWRIGHT_API_BASE_URL="$$PLAYWRIGHT_API_BASE_URL" \
 		$(PNPM) exec playwright test
-	@if [ "$(F16_LIVE_SQL)" = "1" ]; then $(MAKE) test-e2e-f16-live-sql; fi
 
 # EV-039 / AC7 — F16 live local SQL Playwright (Compose). Default on locally; off in CI (S05.M2).
 # SQL Server may be omitted via F16_SKIP_SQLSERVER=1 or F16_LIVE_SQL_SERVER=0 (S05.L1 / Apple Silicon).
 F16_LIVE_SQL ?= $(if $(CI),0,1)
 F16_SKIP_SQLSERVER ?= 0
 
-test-e2e-f16-live-sql:
-	@set -e; \
-	$(MAKE) compose-mock-byoc-up F16_SKIP_SQLSERVER="$(F16_SKIP_SQLSERVER)" F16_LIVE_SQL_SERVER="$(F16_LIVE_SQL_SERVER)"; \
-	trap '$(MAKE) -C "$(CURDIR)" compose-mock-byoc-down' EXIT; \
-	if docker inspect metar-iwxxm-backend >/dev/null 2>&1; then \
-		docker network connect metar-iwxxm-mock-byoc_metar-network metar-iwxxm-backend 2>/dev/null || true; \
-	fi; \
-	cd apps/e2e && F16_LIVE_SQL=1 F16_SKIP_SQLSERVER="$(F16_SKIP_SQLSERVER)" F16_LIVE_SQL_SERVER="$(F16_LIVE_SQL_SERVER)" \
-		PLAYWRIGHT_SKIP_WEBSERVER=1 F16_DOCKER_API="$${F16_DOCKER_API:-1}" \
-		PLAYWRIGHT_BASE_URL="$${PLAYWRIGHT_BASE_URL:-http://localhost:18000}" \
-		PLAYWRIGHT_API_BASE_URL="$${PLAYWRIGHT_API_BASE_URL:-http://localhost:18001}" \
-		$(PNPM) exec playwright test uj027-f16-live-sql.e2e.spec.ts
 
-# T7.1 / EV-031 — F31 UJ-045..047 against provisional DOKS (Host-header / resolver-rules)
 test-live-e2e-doks-provisional:
 	@$(load_dotenv); \
 	set -a; source scripts/deploy/doks_provisional_live_env.sh; set +a; \
@@ -856,7 +885,7 @@ test-live-bulletin:
 	$(UV) run pytest tests/live/test_tc_live_f6_030_bulletin.py -m live_api -v --tb=short --no-cov
 
 # TC-LIVE-FEEDS — NOAA AWC + MET Norway, plus KNMI when KNMI_OPEN_DATA_API_KEY is in .env.
-# Manual only (ADR-009). Not part of test-live.
+# Manual only (). Not part of test-live.
 test-live-feeds:
 	@$(load_dotenv); \
 	$(UV) run pytest tests/live/test_national_feeds.py -m live_api -v --tb=short --no-cov
@@ -966,7 +995,7 @@ validate-yaml:
 overlay-preflight:
 	$(UV) run python scripts/overlays/preflight.py --all-examples
 
-validate-fast: format-check typecheck lint secrets-check validate-yaml catalog-check validation-catalog-check issue-registry-guard cursor-no-home-paths-guard pnpm-action-package-manager-guard overlay-preflight file-budget file-complexity
+validate-fast: format-check typecheck lint secrets-check validate-yaml catalog-check validation-catalog-check issue-registry-guard cursor-no-home-paths-guard test-file-naming-guard toml-session-ids-guard pytest-filterwarnings-guard pnpm-action-package-manager-guard overlay-preflight file-budget file-complexity
 
 # EV-quality-tooling-suite — Wave 1 local gates [Corpus: tech-spec] TR-Q05..Q07
 check-import-linter:
@@ -1060,7 +1089,7 @@ security-scan:
 check-exact-pins:
 	python3 scripts/ci/check-exact-pins.py
 
-# ADR-056 — file line budget + complexity caps
+# — file line budget + complexity caps
 file-budget:
 	python3 scripts/ci/check_file_budget.py
 

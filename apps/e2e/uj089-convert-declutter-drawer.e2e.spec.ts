@@ -68,12 +68,15 @@ test.describe('UJ-089 — Convert results drawer declutter', () => {
     await expect(page.getByTestId('convert-results-tab-iwxxm')).toBeVisible();
     await expect(page.getByTestId('convert-results-tab-console')).toBeVisible();
     await expect(page.getByTestId('convert-results-tab-decoder')).toBeVisible();
-    await expect(page.getByTestId('convert-results-tab-map')).toBeVisible();
     await expect(page.getByTestId('convert-results-tab-downloads')).toBeVisible();
+    // Opposite state: IWXXM / TAC Validation / Decoder / Downloads stay; Map tab is gone.
+    await expect(page.getByTestId('convert-results-tab-map')).toHaveCount(0);
 
     await page.getByTestId('convert-results-tab-downloads').click();
     await expect(page.getByTestId('convert-downloads-panel')).toBeVisible();
 
+    // Settings cog + setup fields belong to the Convert view — assert them here,
+    // while Convert is active (EV-e2e-tab-clear-validation feasibility §uj089 fix).
     await expect(page.getByTestId('convert-settings-cog')).toHaveAttribute(
       'aria-label',
       'Settings',
@@ -86,5 +89,16 @@ test.describe('UJ-089 — Convert results drawer declutter', () => {
     await expect(page.getByTestId('convert-body')).not.toContainText('Product type');
     // Opposite state: Compare versions chrome used to render after convert (removed).
     await expect(page.getByTestId('output-version-compare')).toHaveCount(0);
+
+    // Map remains on the dedicated Live map page only. Leaving Convert for Live
+    // map hides the keep-mounted Convert Settings cog (TC-EV-TABCLR-010/011):
+    // assert VISIBILITY, since the hidden wrapper keeps the node in the DOM.
+    await page.getByTestId('shell-nav-visuals').click();
+    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('live-world-map')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('convert-settings-cog')).not.toBeVisible();
+    await expect(page.getByTestId('convert-setup')).not.toBeVisible();
   });
 });

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
-import type { ConversionIssue } from '/utils/api';
+import type { ConversionIssue } from '@/utils/api';
 import type { LintIssueCatalogEntry } from '@/utils/api';
 import { IssueDetailDialog } from '@/app/components/IssueDetailDialog';
 import { buildIssueDetail, type IssueDetailModel } from '@/utils/issueDetail';
@@ -19,18 +19,17 @@ import {
   issueLevelPasses,
   issueSeverityRank,
   type ConvertLogLevel,
-} from '/utils/convertParams';
-import { isErrorSeverity } from '/utils/resultCard';
+} from '@/utils/convertParams';
+import { isErrorSeverity } from '@/utils/resultCard';
+import { ISSUE_NO_SPAN_MESSAGE, resolveIssueLocate } from '@/utils/issueLocate';
 
 /**
  * Type `ConversionLog`.
  * @example
  * const _ = true;
  */
-export interface ConversionLog {
-  errors: string[];
-  issues: ConversionIssue[];
-}
+import type { ConversionLog } from '@/models/fileConverter';
+export type { ConversionLog };
 
 interface ErrorLogPanelProps {
   log: ConversionLog;
@@ -43,6 +42,8 @@ interface ErrorLogPanelProps {
     family?: 'conversion' | 'lint' | 'iwxxm' | 'decoding',
     code?: string,
   ) => void;
+  /** Live-locate a TAC span when the issue has offsets. */
+  onLocateSpan?: (span: { start: number; end: number }) => void;
 }
 
 /** Internal codes that must not appear in the operator Conversion/Validation log. */
@@ -109,9 +110,11 @@ export function ErrorLogPanel({
   minLogLevel = 'INFO',
   catalogByCode,
   onOpenCatalog,
+  onLocateSpan,
 }: ErrorLogPanelProps) {
   const [expanded, setExpanded] = useState(true);
   const [detail, setDetail] = useState<IssueDetailModel | null>(null);
+  const [noSpanNotice, setNoSpanNotice] = useState<string | null>(null);
   const visibleErrors = log.errors;
   const suppressedByCode = log.issues.filter((issue) =>
     HIDDEN_OPERATOR_ISSUE_CODES.has(String(issue.code ?? '')),
@@ -131,8 +134,15 @@ export function ErrorLogPanel({
   const hiddenCount = suppressedByCode.length + levelHiddenCount;
 
   const tone = useMemo(() => {
+    // Danger/red when failures are present (T061); amber for warnings-only.
     if (visibleErrors.length > 0) {
-      return 'alert' as const;
+      return 'danger' as const;
+    }
+    const hasErrorIssue = filteredIssues.some((issue) =>
+      isErrorSeverity(issue.severity),
+    );
+    if (hasErrorIssue) {
+      return 'danger' as const;
     }
     const maxRank = filteredIssues.reduce(
       (acc, issue) => Math.max(acc, issueSeverityRank(issue.severity)),
@@ -169,37 +179,53 @@ export function ErrorLogPanel({
   );
 
   const shell =
-    tone === 'alert'
-      ? 'mb-8 rounded-lg border-2 border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/20'
-      : 'mb-8 rounded-lg border border-gray-200 bg-transparent dark:border-gray-700';
+    tone === 'danger'
+      ? 'mb-8 rounded-lg border-2 border-destructive/50 bg-destructive/10 dark:border-destructive/60 dark:bg-destructive/20'
+      : tone === 'alert'
+        ? 'mb-8 rounded-lg border-2 border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/20'
+        : 'mb-8 rounded-lg border border-gray-200 bg-transparent dark:border-gray-700';
   const titleClass =
-    tone === 'alert'
-      ? 'flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-100'
-      : 'flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100';
+    tone === 'danger'
+      ? 'flex items-center gap-2 font-semibold text-destructive'
+      : tone === 'alert'
+        ? 'flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-100'
+        : 'flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100';
   const bodyBorder =
-    tone === 'alert'
-      ? 'space-y-4 border-t border-amber-200 px-4 pb-4 pt-3 dark:border-amber-800'
-      : 'space-y-4 border-t border-gray-200 px-4 pb-4 pt-3 dark:border-gray-700';
+    tone === 'danger'
+      ? 'space-y-4 border-t border-destructive/30 px-4 pb-4 pt-3 dark:border-destructive/40'
+      : tone === 'alert'
+        ? 'space-y-4 border-t border-amber-200 px-4 pb-4 pt-3 dark:border-amber-800'
+        : 'space-y-4 border-t border-gray-200 px-4 pb-4 pt-3 dark:border-gray-700';
   const headingClass =
-    tone === 'alert'
-      ? 'mb-2 text-sm font-semibold text-amber-900 dark:text-amber-100'
-      : 'mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100';
+    tone === 'danger'
+      ? 'mb-2 text-sm font-semibold text-destructive'
+      : tone === 'alert'
+        ? 'mb-2 text-sm font-semibold text-amber-900 dark:text-amber-100'
+        : 'mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100';
   const textClass =
-    tone === 'alert'
-      ? 'text-sm text-amber-950 dark:text-amber-50'
-      : 'text-sm text-gray-800 dark:text-gray-100';
+    tone === 'danger'
+      ? 'text-sm text-gray-900 dark:text-gray-100'
+      : tone === 'alert'
+        ? 'text-sm text-amber-950 dark:text-amber-50'
+        : 'text-sm text-gray-800 dark:text-gray-100';
   const issueCard =
-    tone === 'alert'
-      ? 'rounded border border-amber-200 bg-white/60 p-2 dark:border-amber-800 dark:bg-black/20'
-      : 'rounded border border-gray-200 bg-transparent p-2 dark:border-gray-700';
+    tone === 'danger'
+      ? 'rounded border border-destructive/30 bg-white/70 p-2 dark:border-destructive/40 dark:bg-black/20'
+      : tone === 'alert'
+        ? 'rounded border border-amber-200 bg-white/60 p-2 dark:border-amber-800 dark:bg-black/20'
+        : 'rounded border border-gray-200 bg-transparent p-2 dark:border-gray-700';
   const hintClass =
-    tone === 'alert'
-      ? 'mt-1 text-amber-800 dark:text-amber-200'
-      : 'mt-1 text-gray-600 dark:text-gray-300';
+    tone === 'danger'
+      ? 'mt-1 text-gray-700 dark:text-gray-300'
+      : tone === 'alert'
+        ? 'mt-1 text-amber-800 dark:text-amber-200'
+        : 'mt-1 text-gray-600 dark:text-gray-300';
   const codeClass =
-    tone === 'alert'
-      ? 'mt-1 text-xs text-amber-700 dark:text-amber-300'
-      : 'mt-1 text-xs text-gray-500 dark:text-gray-400';
+    tone === 'danger'
+      ? 'mt-1 text-xs text-destructive'
+      : tone === 'alert'
+        ? 'mt-1 text-xs text-amber-700 dark:text-amber-300'
+        : 'mt-1 text-xs text-gray-500 dark:text-gray-400';
 
   const renderIssueRow = (issue: ConversionIssue, index: number) => {
     const emphasizeError = isErrorSeverityEmphasis(issue.severity);
@@ -220,7 +246,14 @@ export function ErrorLogPanel({
           className="w-full text-left"
           data-testid={`issue-detail-open-${index}`}
           aria-label={ISSUE_DETAIL_OPEN}
-          onClick={() =>
+          onClick={() => {
+            const locate = resolveIssueLocate(issue);
+            if (locate.kind === 'span') {
+              setNoSpanNotice(null);
+              onLocateSpan?.(locate.span);
+            } else {
+              setNoSpanNotice(ISSUE_NO_SPAN_MESSAGE);
+            }
             setDetail(
               buildIssueDetail({
                 code: issue.code,
@@ -232,8 +265,8 @@ export function ErrorLogPanel({
                 end: issue.end,
                 catalog,
               }),
-            )
-          }
+            );
+          }}
         >
           <p className={messageClass}>{scrubInternalDocRefs(issue.message)}</p>
           {displayHint ? <p className={hintClass}>{displayHint}</p> : null}
@@ -264,7 +297,7 @@ export function ErrorLogPanel({
       >
         <span className={titleClass}>
           <AlertCircle className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
-          Conversion / validation log ({totalCount}
+          TAC Validation log ({totalCount}
           {levelHiddenCount > 0 ? ` · ${levelHiddenCount} hidden by log level` : ''})
         </span>
         {expanded ? (
@@ -275,6 +308,11 @@ export function ErrorLogPanel({
       </button>
       {expanded && (
         <div id="conversion-error-log-content" className={bodyBorder}>
+          {noSpanNotice ? (
+            <p className={textClass} data-testid="issue-no-span-notice" role="status">
+              {noSpanNotice}
+            </p>
+          ) : null}
           {totalCount === 0 ? (
             <p className={textClass}>
               No messages at {minLogLevel} or above. Lower Log Level to see

@@ -21,6 +21,10 @@ METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
 METAR KLGA 121151Z 18008KT 10SM SCT040 21/13 A3010=
 `;
 
+const AHL_SPECI_WELL_FORMED = `SPUS31 KZNY 122045
+SPECI KJFK 122045Z 18012KT 5SM 15/07 A3005=
+`;
+
 const AHL_MALFORMED = `QQUS31 KZNY 121200
 METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
 `;
@@ -105,6 +109,8 @@ test.describe('EV-061 T2 — UJ-064 Validate IWXXM decode', () => {
     // Empty hero removed — input modes live under Settings.
     await selectInputMode(page, 'validate_iwxxm');
     await expect(page.getByTestId('validate-iwxxm-help')).toBeVisible();
+    // Validate rejects product=auto; pin METAR for the IWXXM METAR sample.
+    await page.getByTestId('product-type-select').selectOption('METAR');
     const editor = page.getByLabel('Enter IWXXM XML manually', { exact: true });
     await editor.click();
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
@@ -148,6 +154,34 @@ test.describe('EV-061 T2 — UJ-065 AHL decode + convert', () => {
     const code = codeFromBulletinDetail(body.detail);
     expect(code ?? JSON.stringify(body)).toMatch(/INVALID_AHL/);
   });
+
+  test('UJ-065: SA* AHL convert-bulletin succeeds', async ({ request }) => {
+    const { status, body } = await convertBulletin(request, AHL_WELL_FORMED);
+    expect(status).toBe(200);
+    const meta = body.bulletin_meta as
+      | { tt?: string; report_count?: number }
+      | undefined;
+    expect(meta?.tt ?? '').toMatch(/^SA$/i);
+    expect(meta?.report_count ?? 0).toBeGreaterThanOrEqual(1);
+    const results = body.results as Array<{ ok?: boolean }> | undefined;
+    expect((results ?? []).some((row) => row.ok === true)).toBe(true);
+  });
+
+  test('UJ-065: SP* SPECI AHL convert-bulletin succeeds', async ({ request }) => {
+    const response = await playwrightApiFetch(request, '/api/v1/convert-bulletin', {
+      method: 'POST',
+      multipart: { manual_text: AHL_SPECI_WELL_FORMED, product: 'SPECI' },
+      timeout: 60_000,
+    });
+    expect(response.status()).toBe(200);
+    const body = (await response.json()) as {
+      bulletin_meta?: { tt?: string; report_count?: number };
+      results?: Array<{ ok?: boolean; xml?: string; content?: string }>;
+    };
+    expect(body.bulletin_meta?.tt ?? '').toMatch(/^SP$/i);
+    expect(body.bulletin_meta?.report_count ?? 0).toBeGreaterThanOrEqual(1);
+    expect((body.results ?? []).some((row) => row.ok === true)).toBe(true);
+  });
 });
 
 test.describe('EV-061 T2 — UJ-066 / UJ-067 converter bars', () => {
@@ -163,12 +197,13 @@ test.describe('EV-061 T2 — UJ-066 / UJ-067 converter bars', () => {
     await expect(productBar).toBeVisible();
     await expect(paramsBar).toBeVisible();
     await expect(page.getByTestId('product-type-select')).toBeVisible();
-    await page.getByTestId('convert-advanced-engines').locator('summary').click();
-    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
-    await expect(page.getByTestId('conversion-library-select')).toBeVisible();
+    await expect(page.getByTestId('convert-open-preferences-steps')).toBeVisible();
     // Product bar is wrap-capable at ≥1024. Params bar stacks in Settings.
     await expect(productBar).toHaveCSS('flex-wrap', 'wrap');
     await expect(paramsBar).toHaveCSS('flex-wrap', 'nowrap');
+    await page.getByTestId('workbench-open-preferences').click();
+    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
+    await expect(page.getByTestId('conversion-library-select')).toBeVisible();
   });
 
   test('UJ-066: Settings bars remain usable below 1024px', async ({ page }) => {
@@ -204,5 +239,29 @@ test.describe('EV-061 T2 — UJ-068 Lint & validation catalog', () => {
     // Operator copy must not leak planning ids (EV-048).
     const pageText = await page.getByTestId('lint-validation-catalog-page').innerText();
     expect(pageText).not.toMatch(/\[Corpus:|EV-061|UJ-068|ADR-|TC-EV061/);
+  });
+
+  test('TC-F7-045: OUTPUT_VALIDATION_WARNING is findable under IWXXM validation', async ({
+    page,
+  }) => {
+    await openPublicConverter(page);
+    await page.getByTestId('shell-nav-catalog').click();
+    await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible({
+      timeout: 30_000,
+    });
+    await page
+      .getByTestId('lint-validation-catalog-family-filter')
+      .selectOption('iwxxm');
+    await page
+      .getByTestId('lint-validation-catalog-search')
+      .fill('OUTPUT_VALIDATION_WARNING');
+    const entry = page.getByTestId(
+      'lint-validation-catalog-entry-OUTPUT_VALIDATION_WARNING',
+    );
+    await expect(entry).toBeVisible({ timeout: 45_000 });
+    await entry.click();
+    const detail = page.getByTestId('lint-validation-catalog-detail');
+    await expect(detail).toContainText(/when it fires/i);
+    await expect(detail).toContainText(/publish/i);
   });
 });

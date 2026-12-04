@@ -17,6 +17,9 @@ os.environ.setdefault("ENABLE_WEBHOOKS", "false")
 # The async engine will convert this appropriately for asyncpg
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://postgres:password@localhost/test")
 os.environ.setdefault("IWXXM_VERSION", "2025-2")
+# NFR-007 enforcement covered by dedicated tests; keep bug/unit suites off by default.
+os.environ.setdefault("API_KEY_REQUIRED", "false")
+os.environ.setdefault("DEMO_API_KEY", "test-demo-api-key")
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -27,11 +30,6 @@ def ensure_airport_data():
     This fixture runs once per test session and ensures the AirportValidator
     singleton has loaded the airports.json data file. This is required for
     METAR conversion tests that need airport metadata.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (ensure_airport_data)
-    2
     """
     # Get the validator singleton (will initialize and load data if needed)
     validator = get_airport_validator()

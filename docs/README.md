@@ -12,6 +12,7 @@ Agents start at [AGENTS.md](../AGENTS.md). Writers follow
 | [technical-requirements.md](technical-requirements.md) | Functional and technical requirements and pass criteria |
 | [architecture.md](architecture.md) | System architecture and component boundaries |
 | [domain-contract.md](domain-contract.md) | TAC/IWXXM domain pipeline and profiles |
+| [wmo-782-metar-speci-quality.md](wmo-782-metar-speci-quality.md) | METAR/SPECI handbook quality (lint, form, remarks) |
 | [api-contract.md](api-contract.md) | HTTP narrative contract |
 | [ops-contract.md](ops-contract.md) | Local, staging, and production ops contract |
 | [integration-contract.md](integration-contract.md) | External system integration rules |
@@ -22,6 +23,7 @@ Agents start at [AGENTS.md](../AGENTS.md). Writers follow
 | [env-variable.md](env-variable.md) | Environment variable names |
 | [user-journeys.md](user-journeys.md) | Journey schema (matrix in CSV) |
 | [test-plan.md](test-plan.md) | Test schema and test tiers (matrix in CSV) |
+| [requirements.md](requirements.md) | Product intake schema (CMO feedback matrix in CSV) |
 
 ## CSV matrices
 
@@ -29,10 +31,16 @@ Agents start at [AGENTS.md](../AGENTS.md). Writers follow
 |------|------|
 | [user-journeys.csv](user-journeys.csv) | Journey rows tied to tests |
 | [test-plan.csv](test-plan.csv) | Test-case and coverage rows |
+| [requirements.csv](requirements.csv) | Product intake from CMO IWXXM testing feedback |
+| [functional-requirements.csv](functional-requirements.csv) | Behavioral FR matrix (EV rebaseline) |
+| [non-functional-requirements.csv](non-functional-requirements.csv) | Technical NFR matrix (EV rebaseline) |
+| [test-mode-matrix.csv](test-mode-matrix.csv) | Requirement × test-mode coverage grid |
+| [test-mode-matrix-summary.csv](test-mode-matrix-summary.csv) | Per-requirement mode counts |
 | [risks.csv](risks.csv) | Risks log |
 | [assumptions.csv](assumptions.csv) | Assumptions log |
 | [issues.csv](issues.csv) | Issues log |
 | [decisions.csv](decisions.csv) | Decisions log |
+| [dependencies.csv](dependencies.csv) | Dependencies log (RAIDD) |
 
 ## Tracked config (not under docs)
 

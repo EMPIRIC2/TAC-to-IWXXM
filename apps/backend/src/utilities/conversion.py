@@ -1,4 +1,4 @@
-"""METAR TAC → IWXXM conversion utilities (tac2iwxxm cutover - ADR-014 / T4.7)."""
+"""METAR TAC → IWXXM conversion utilities (tac2iwxxm cutover - T4.7)."""
 
 from __future__ import annotations
 
@@ -168,10 +168,6 @@ def convert_metar_tac(tac_text: str, iwxxm_version: str | None = None) -> str:
 
     Deprecated: prefer ``convert_metar_tac_with_metadata``.
 
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (convert_metar_tac)
-    2
 
     Parameters
     ----------
@@ -267,7 +263,7 @@ def convert_metar_tac_with_metadata(
     raise_on_validation_error: bool = False,
     lenient: bool = True,
     product: str | None = None,
-    profile: str = "annex3",
+    profile: str = "ICAO_2025",
     preview: bool = False,
     soft_preview_out: dict[str, Any] | None = None,
     emit_translation_centre: bool = False,
@@ -276,6 +272,7 @@ def convert_metar_tac_with_metadata(
     report_status: str | None = None,
     report_variant: str | None = None,
     propagate_residuals_to_remarks: bool | None = None,
+    include_national_remarks: bool = True,
 ) -> tuple[str, ComprehensiveValidationResult | None]:
     """
     Convert TAC to IWXXM via ``tac2iwxxm`` and optionally validate.
@@ -305,7 +302,7 @@ def convert_metar_tac_with_metadata(
     profile :
         ``annex3`` or ``iwxxm_us``.
     preview :
-        Soft-preview mode (ADR-022): return best-effort XML instead of raising on
+        Soft-preview mode (): return best-effort XML instead of raising on
         parse/convert failure.
     soft_preview_out :
         Optional mutable dict. When ``preview=True``, filled with ``ok`` and
@@ -323,6 +320,9 @@ def convert_metar_tac_with_metadata(
     propagate_residuals_to_remarks :
         When ``True``, fold decode residuals into remarks/HRT (or document no XML
         target on annex3). When ``None``, use the profile default (annex3 off).
+    include_national_remarks :
+        When ``False``, omit national RMK content from IWXXM even for profiles that
+        normally keep remarks.
 
     Returns
     -------
@@ -333,11 +333,6 @@ def convert_metar_tac_with_metadata(
     ------
     ConversionError
         When conversion (or requested validation) fails and ``preview`` is False.
-
-    Examples
-    --------
-    >>> 1 + 1  # docstring smoke (convert_metar_tac_with_metadata)
-    2
     """
     _ = use_test_overrides  # gifts-era knob; no-op after cutover
     bulletin_date = _bulletin_date_arg(reference_time)
@@ -349,7 +344,7 @@ def convert_metar_tac_with_metadata(
 
     version = iwxxm_version or "2025-2"
     product_u = (product or _detect_product(tac_text)).upper()
-    profile_l = (profile or "annex3").lower()
+    profile_l = (profile or "ICAO_2025").lower()
 
     tac_text = _apply_recent_weather_normalization(tac_text, lenient=lenient)
 
@@ -365,25 +360,23 @@ def convert_metar_tac_with_metadata(
         report_status=report_status,
         report_variant=report_variant,
         propagate_residuals_to_remarks=propagate_residuals_to_remarks,
+        include_national_remarks=include_national_remarks,
         bulletin_date=bulletin_date,
     )
     if not result.ok or not result.xml:
         msgs = "; ".join(f"{i.code}: {i.message}" for i in result.issues) or "unknown convert failure"
         if preview and result.xml:
-            failed_spans = [
-                {
-                    "start": int(i.start),
-                    "end": int(i.end),
-                    "code": i.code,
-                    "message": i.message,
-                }
-                for i in result.issues
-                if i.start is not None and i.end is not None
-            ]
-            if soft_preview_out is not None:
-                soft_preview_out.clear()
-                soft_preview_out["ok"] = False
-                soft_preview_out["failed_spans"] = failed_spans
+            try:
+                from src.utilities.soft_preview_incomplete import fill_soft_preview_convert_failure
+            except ImportError:  # pragma: no cover - flat layout
+                from utilities.soft_preview_incomplete import fill_soft_preview_convert_failure
+
+            fill_soft_preview_convert_failure(
+                soft_preview_out,
+                issues=result.issues,
+                tac_text=tac_text,
+                severity_normalizer=_normalize_issue_severity,
+            )
             xml_string = result.xml
             if not xml_string.lstrip().startswith("<?xml"):
                 xml_string = '<?xml version="1.0"?>\n' + xml_string
@@ -396,17 +389,14 @@ def convert_metar_tac_with_metadata(
         soft_preview_out["failed_spans"] = []
 
     if soft_preview_out is not None:
-        soft_preview_out["convert_issues"] = [
-            {
-                "severity": _normalize_issue_severity(getattr(issue, "severity", None)),
-                "code": str(getattr(issue, "code", "") or ""),
-                "message": str(getattr(issue, "message", "") or ""),
-                "location": getattr(issue, "location", None),
-                "start": getattr(issue, "start", None),
-                "end": getattr(issue, "end", None),
-            }
-            for issue in (result.issues or [])
-        ]
+        try:
+            from src.utilities.soft_preview_incomplete import wire_convert_issues
+        except ImportError:  # pragma: no cover - flat layout
+            from utilities.soft_preview_incomplete import wire_convert_issues
+
+        soft_preview_out["convert_issues"] = wire_convert_issues(
+            result.issues, severity_normalizer=_normalize_issue_severity
+        )
 
     xml_string = result.xml
     if not xml_string.lstrip().startswith("<?xml"):

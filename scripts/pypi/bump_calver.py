@@ -7,7 +7,7 @@ Usage
   python scripts/pypi/bump_calver.py --all --dev 1
   python scripts/pypi/bump_calver.py --all --date 2026.9.10 --same-day-n 1
 
-Traces to ADR-043 / EV-1150. Does not publish.
+Traces to EV-1150. Does not publish.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ PACKAGES: dict[str, dict[str, Path]] = {
         / "__init__.py",
         "cargo": REPO_ROOT / "packages" / "tac2iwxxm" / "rust" / "Cargo.toml",
     },
-    # ADR-044 / F9 — decode + Decoding catalog (publish workflow already lists this package).
+    # F9 — decode + Decoding catalog (publish workflow already lists this package).
     "tac-decoding": {
         "pyproject": REPO_ROOT / "packages" / "tac-decoding" / "pyproject.toml",
         "init": REPO_ROOT
@@ -66,6 +66,16 @@ PACKAGES: dict[str, dict[str, Path]] = {
     },
     "reference-lookup": {
         "pyproject": REPO_ROOT / "packages" / "reference-lookup" / "pyproject.toml",
+    },
+    # F16 packaging (#777) — PyPI name iwxxm-dissemination; import path dissemination.
+    "iwxxm-dissemination": {
+        "pyproject": REPO_ROOT / "packages" / "dissemination" / "pyproject.toml",
+        "init": REPO_ROOT
+        / "packages"
+        / "dissemination"
+        / "src"
+        / "dissemination"
+        / "__init__.py",
     },
 }
 

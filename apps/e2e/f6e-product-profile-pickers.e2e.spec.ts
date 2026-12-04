@@ -20,15 +20,29 @@ const METAR_TAC = 'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 
 const SPECI_TAC = 'SPECI KJFK 122045Z 18012KT 5SM 15/07 A3005=';
 
 async function requireF6ePickers(page: import('@playwright/test').Page): Promise<void> {
-  // Product / library / params live in Settings; seed TAC so the shell is open.
+  // Product / params stay on Convert; library pickers live on Preferences.
   await fillManualTac(page, 'METAR');
   await openConvertSettings(page);
   await expect(page.getByTestId('convert-setup')).toBeVisible();
   await expect(page.locator('#param-product')).toBeVisible();
-  await page.getByTestId('convert-advanced-engines').locator('summary').click();
+  await page.getByTestId('workbench-open-preferences').click();
+  await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
   await expect(page.getByTestId('conversion-library-select')).toBeVisible();
+  await page.getByTestId('shell-nav-converter').click();
+  await openConvertSettings(page);
   await page.getByLabel('Expand parameters', { exact: true }).click();
   await expect(page.locator('#param-iwxxm-version')).toBeVisible();
+}
+
+async function selectConversionLibraryOnPreferences(
+  page: import('@playwright/test').Page,
+  libraryId: string,
+): Promise<void> {
+  await page.getByTestId('workbench-open-preferences').click();
+  await expect(page.getByTestId('conversion-library-select')).toBeVisible();
+  await page.getByTestId('conversion-library-select').selectOption(libraryId);
+  await page.getByTestId('shell-nav-converter').click();
+  await openConvertSettings(page);
 }
 
 test.describe('H6 / T8.4: F6.e product + Conversion library pickers', () => {
@@ -39,9 +53,7 @@ test.describe('H6 / T8.4: F6.e product + Conversion library pickers', () => {
     await requireF6ePickers(page);
 
     await page.locator('#param-product').selectOption('METAR');
-    await page
-      .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.ICAO_2025');
+    await selectConversionLibraryOnPreferences(page, 'LIB.CONVERSION.ICAO_2025');
     await page.locator('#param-iwxxm-version').selectOption('2025-2');
 
     await convertManualMetar(page, METAR_TAC);
@@ -59,23 +71,33 @@ test.describe('H6 / T8.4: F6.e product + Conversion library pickers', () => {
     await requireF6ePickers(page);
 
     await page.locator('#param-product').selectOption('SPECI');
-    await page
-      .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.ICAO_2025');
+    await selectConversionLibraryOnPreferences(page, 'LIB.CONVERSION.ICAO_2025');
 
     await convertManualMetar(page, SPECI_TAC);
 
     await openConvertDownloadsTab(page, 30_000);
   });
 
-  test('UJ-005: US Conversion library selectable with METAR', async ({ page }) => {
+  test('UJ-005: ICAO Conversion library selectable; US option dropped', async ({
+    page,
+  }) => {
     await openPublicConverter(page);
     await requireF6ePickers(page);
 
     await page.locator('#param-product').selectOption('METAR');
-    await page
-      .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.US_FAA_NWS');
+    await page.getByTestId('workbench-open-preferences').click();
+    const conversionSelect = page.getByTestId('conversion-library-select');
+    // <option> nodes are not reliably "visible" in Playwright; assert attachment + select.
+    // Opposite state: US_FAA_NWS can match only if national seeds return (M1: count 0).
+    await expect(
+      conversionSelect.locator('option[value="LIB.CONVERSION.ICAO_2025"]'),
+    ).toBeAttached();
+    await expect(
+      conversionSelect.locator('option[value="LIB.CONVERSION.US_FAA_NWS"]'),
+    ).toHaveCount(0);
+    await conversionSelect.selectOption('LIB.CONVERSION.ICAO_2025');
+    await expect(conversionSelect).toHaveValue('LIB.CONVERSION.ICAO_2025');
+    await page.getByTestId('shell-nav-converter').click();
 
     await convertManualMetar(page, METAR_TAC);
 
@@ -93,9 +115,7 @@ test.describe('H6 / T8.4: F6.e product + Conversion library pickers', () => {
       hit = true;
       await route.continue();
     });
-    await page
-      .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.ICAO_2025');
+    await selectConversionLibraryOnPreferences(page, 'LIB.CONVERSION.ICAO_2025');
     await convertManualMetar(page, METAR_TAC);
     await openConvertDownloadsTab(page, 30_000);
     expect(hit).toBe(true);
