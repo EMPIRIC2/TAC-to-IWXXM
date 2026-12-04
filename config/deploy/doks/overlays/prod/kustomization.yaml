@@ -11,6 +11,7 @@ patches:
   - path: patch-ingress-frontend.yaml
   - path: patch-configmap-api.yaml
   - path: patch-configmap-frontend.yaml
+  - path: patch-resources.yaml
 labels:
   - pairs:
       app.kubernetes.io/environment: production

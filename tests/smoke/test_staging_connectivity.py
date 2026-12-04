@@ -158,6 +158,36 @@ async def test_staging_live_map_eval_get_returns_snapshot() -> None:
 
 
 @pytest.mark.asyncio
+async def test_staging_live_map_places_nonempty() -> None:
+    """F37 — staging cache must serve at least one place (translator loop)."""
+    warn_deprecated_env()
+    api_url = live_api_url()
+    if not api_url:
+        pytest.skip("LIVE_API_URL not set - skip live F37 connectivity")
+
+    import httpx
+
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        response = await client.get(
+            f"{api_url}/api/v1/live-map",
+            params={
+                "west": -180,
+                "south": -90,
+                "east": 180,
+                "north": 90,
+                "limit": 5,
+            },
+            headers=live_api_host_headers(),
+        )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    places = body.get("places")
+    assert isinstance(places, list)
+    assert len(places) > 0, "expected live-map cache places on staging"
+
+
+@pytest.mark.asyncio
 async def test_staging_live_map_eval_refresh_disabled() -> None:
     """FR-045 — staging keeps POST refresh off (cron owns writes)."""
     warn_deprecated_env()
