@@ -936,3 +936,10 @@ TC-BELIZE-TAF-ISSUE-TIME-001,Belize incomplete TAF issue time 15055Z detect-only
 TC-EV-CMO-CAT-001,CMO testlog issue map + catalog stubs (18 failure modes),,,UJ-024,,config/rules/cmo-testlog-issue-map.md;config/rules/ISSUE_CATALOG.json,make catalog-check,,documented,EV-cmo-testlog-regressions catalog
 TC-EV-CMO-CAT-002,CMO ruleCatalogExamples pass/fail for CMO issue ids,,,UJ-024,,apps/frontend/src/data/ruleCatalogExamples.json;apps/frontend/src/utils/ruleCatalogExamples.test.ts,pnpm --dir apps/frontend exec vitest run src/utils/ruleCatalogExamples.test.ts,,documented,operator examples
 TC-EV-CMO-CAT-003,CMO provenance map rows for new CMO issue ids,,,UJ-024,,config/rules/PROVENANCE_MAP.json,make catalog-check,,documented,provenance EV-cmo
+TC-EV-CMO-REG-001,CMO Caribbean offline regression kit stage/main,,,UJ-088,,scripts/ci/cmo_regression_paths.txt,make test-cmo-regression,,documented,Tester regression + CI/CD bugs
+TC-EV-CMO-E2E-001,CMO Playwright operator specs stage/main,,,UJ-088,,apps/e2e/cmo-*.e2e.spec.ts,make test-e2e-cmo,,documented,E2E CMO job
+TC-EV-CMO-LIVE-001,Live CMO convert/lint themes staging,,,UJ-036,,tests/live/test_cmo_live_api.py,make test-live-cmo,,documented,Staging smoke after Deploy
+TC-EV-CMO-LIVE-002,Live CMO convert/lint themes prod/main,,,UJ-036,,tests/live/test_cmo_live_api.py,LIVE_API_URL=https://api.tac-to-iwxxm.com make test-live-cmo,,documented,Production smoke after prod Deploy
+TC-EV-CMO-04-001,TEMPO/BECMG empty change group lint,,,UJ-016,,packages/tac-validate/tests/test_cmo04_change_group_empty.py,uv run pytest packages/tac-validate/tests/test_cmo04_change_group_empty.py,,documented,CMO-04 EMPTY_CHANGE_GROUP
+TC-EV-CMO-28-001,Caps-only paste and plain-language wind wording,,,UJ-016,,packages/tac-decoding/tests/test_cmo28_caps_and_wind_plain.py,uv run pytest packages/tac-decoding/tests/test_cmo28_caps_and_wind_plain.py,,documented,CMO-28 SX WINDS/caps
+TC-EV-CMO-CI-001,Offline CMO CI wiring contract,,,UJ-036,,tests/unit/test_cmo_cicd_wiring.py,uv run pytest tests/unit/test_cmo_cicd_wiring.py,,documented,paths Make workflows

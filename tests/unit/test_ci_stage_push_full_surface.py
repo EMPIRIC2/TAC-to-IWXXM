@@ -91,7 +91,14 @@ def test_ci_cd_bugs_job_runs_tests_bugs_tree() -> None:
     assert "pytest tests/bugs" in text
     assert "not live and not live_api" in text
     # Offline live_tac_eval regressions live under tests/bugs/ — recursive collect.
-    assert "tests/regression/caribbean_tester" in text
+    # Caribbean/CMO kit is `make test-cmo-regression` (paths in cmo_regression_paths.txt).
+    assert "make test-cmo-regression" in text
+    assert "tests/regression/caribbean_tester" in (
+        Path(__file__).resolve().parents[2]
+        / "scripts"
+        / "ci"
+        / "cmo_regression_paths.txt"
+    ).read_text(encoding="utf-8")
 
 
 def test_tester_regression_always_on_stage_push() -> None:

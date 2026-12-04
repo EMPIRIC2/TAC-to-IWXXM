@@ -104,9 +104,15 @@ Do not set retired Auth key aliases after the shim window ends. See
  allowlist denies egress.
 6. Staging→prod setup (FR-064 / NFR-028): after stage Deploy, **Staging smoke**
    must probe live connectivity, `GET /api/v1/station-health/eval-benchmark`
-   (and invalid-ICAO 400), then run `make test-live-api`. WMO/golden example
-   parity stays in the required `test` job that gates Deploy. Do not treat
-   Staging smoke as a substitute for package golden packs.
+   (and invalid-ICAO 400), then run `make test-live-api` and `make test-live-cmo`
+   (CMO convert/lint themes against `https://api.staging.tac-to-iwxxm.com`).
+   After **prod** Deploy (tag `v*-*-deploy` or dispatch), **Production smoke**
+   runs the same live API + CMO suite against `https://api.tac-to-iwxxm.com`.
+   Manual: `LIVE_API_URL=https://api.staging.tac-to-iwxxm.com make test-live-cmo`
+   (or prod URL). Offline CMO kit: `make test-cmo-regression`; browser:
+   `make test-e2e-cmo`. WMO/golden example parity stays in the required `test`
+   job that gates Deploy. Do not treat Staging smoke as a substitute for
+   package golden packs.
 
 ### Supabase Auth isolation
 

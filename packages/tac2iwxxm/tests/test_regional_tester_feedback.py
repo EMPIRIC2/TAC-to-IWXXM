@@ -29,7 +29,9 @@ _METAR_BAD_WIND = "METAR MZBZ 240000Z 1100(3)KT 9999 FEW021 29/25 A2984 Q1010 NO
 _METAR_NO_DEWPOINT = "METAR TRPG 081100Z 13013KT 080V150 9999 BKN019 27/ Q1016"
 _METAR_NO_VIS = "METAR COR MZBZ 261200Z VRB02KT FEW002 FEW010CB SCT020 25/25 A2990 Q1012 NOSIG="
 
-_KIT = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "tester-regression.yml"
+_REPO = Path(__file__).resolve().parents[3]
+_KIT = _REPO / ".github" / "workflows" / "tester-regression.yml"
+_PATHS_FILE = _REPO / "scripts" / "ci" / "cmo_regression_paths.txt"
 _KIT_PATHS = (
     "packages/tac2iwxxm/tests/test_regional_tester_feedback.py",
     "packages/tac2iwxxm/tests/test_tc_f6_055_lowercase_keyword.py",
@@ -138,6 +140,13 @@ def test_omitted_visibility_from_the_packet_emits_nilreason() -> None:
 
 
 def test_tester_regression_workflow_runs_the_feedback_suite() -> None:
-    text = _KIT.read_text(encoding="utf-8")
-    missing = [path for path in _KIT_PATHS if path not in text]
+    """Kit paths live in cmo_regression_paths.txt; workflow calls make test-cmo-regression."""
+    workflow = _KIT.read_text(encoding="utf-8")
+    assert "make test-cmo-regression" in workflow
+    paths_text = _PATHS_FILE.read_text(encoding="utf-8")
+    py_paths = [p for p in _KIT_PATHS if not p.endswith(".tsx")]
+    missing = [path for path in py_paths if path not in paths_text]
     assert missing == []
+    fe_paths = [p for p in _KIT_PATHS if p.endswith(".tsx")]
+    missing_fe = [path for path in fe_paths if path not in workflow]
+    assert missing_fe == []

@@ -63,8 +63,9 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	lint-tac2iwxxm lint-iwxxm-validate lint-tac-validate lint-dissemination \
 	lint-fix lint-fix-py lint-fix-backend lint-fix-auth lint-fix-frontend \
 	dev dev-kill dev-servers dev-servers-kill \
-	test-e2e-playwright test-e2e-playwright-smoke test-e2e-t2-product \
-	test-live-connectivity test-live-connectivity-doks-provisional test-live-topology-doks-provisional test-live-api test-live-integration test-live-e2e test-live-e2e-doks-provisional test-live-bulletin test-live-feeds test-live-profile test-live \
+	test-e2e-playwright test-e2e-playwright-smoke test-e2e-cmo test-e2e-t2-product \
+	test-cmo-regression \
+	test-live-connectivity test-live-connectivity-doks-provisional test-live-topology-doks-provisional test-live-api test-live-cmo test-live-integration test-live-e2e test-live-e2e-doks-provisional test-live-bulletin test-live-feeds test-live-profile test-live \
 	test-integration test-coverage-scripts test-bats check-openapi-contract \
 	collect-e2e-coverage \
 	coverage coverage-backend coverage-frontend coverage-shared \
@@ -789,8 +790,24 @@ test-e2e-playwright-smoke:
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
 		tc-ev061-uj064-068.e2e.spec.ts --grep "required decode rows"
 
+# CMO Caribbean Playwright (stage/main dedicated job; not in smoke budget)
+test-e2e-cmo:
+	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
+		cmo-taf-change-heading.e2e.spec.ts \
+		cmo-sigmet-convert.e2e.spec.ts \
+		cmo-ux-streamline-remarks.e2e.spec.ts \
+		t025-rmks-remarks.e2e.spec.ts \
+		metar-wind-trend-min-vis.e2e.spec.ts \
+		belize-taf-multiline.e2e.spec.ts \
+		f7-manual-tac-input-modes.e2e.spec.ts
+
 test-e2e-t2-product:
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test tac-file-conversion.e2e.spec.ts
+
+# CMO / Caribbean tester Python kit (Tester regression + CI/CD bugs matrix)
+test-cmo-regression:
+	@paths=$$(grep -v '^[[:space:]]*#' scripts/ci/cmo_regression_paths.txt | grep -v '^[[:space:]]*$$' | tr '\n' ' '); \
+	$(UV) run pytest $$paths --no-cov -q
 
 # --- Live E2E harness (H3–H6, manual signoff) ---
 
@@ -843,6 +860,11 @@ test-live-topology-doks-provisional:
 test-live-api:
 	@$(load_dotenv); \
 	$(UV) run pytest apps/backend/tests/infrastructure/test_live_api_health.py -m live_api -v --tb=short --no-cov
+
+# CMO live convert/lint themes against LIVE_API_URL (staging or prod/main)
+test-live-cmo:
+	@$(load_dotenv); \
+	$(UV) run pytest tests/live/test_cmo_live_api.py -m live_api -v --tb=short --no-cov
 
 test-live-integration:
 	@$(load_dotenv); \
