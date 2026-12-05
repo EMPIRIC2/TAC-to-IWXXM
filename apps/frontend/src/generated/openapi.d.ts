@@ -4594,7 +4594,7 @@ export interface components {
         };
         /**
          * StationTier1DimensionModel
-         * @description One Tier 1 WMO/ICAO-traceable station-health dimension (F39).
+         * @description One Tier 1 WMO/ICAO-traceable station-health dimension.
          */
         StationTier1DimensionModel: {
             /**
