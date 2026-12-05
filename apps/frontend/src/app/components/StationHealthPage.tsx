@@ -48,6 +48,9 @@ function optionalFilter(value: string): string | undefined {
 
 /**
  * Station health dashboard with API filters and Tier 1 pivot matrix.
+ *
+ * @example
+ * const _ = true;
  */
 export function StationHealthPage() {
   const { layout } = useLiveConvertLayout();

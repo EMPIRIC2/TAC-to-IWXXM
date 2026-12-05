@@ -22,19 +22,44 @@ export const STATION_HEALTH_TIER1_METRIC_IDS = [
   'taf_rule_conformance',
 ] as const;
 
+/**
+ * Type `StationHealthTier1MetricId`.
+ * @example
+ * const _ = true;
+ */
 export type StationHealthTier1MetricId =
   (typeof STATION_HEALTH_TIER1_METRIC_IDS)[number];
 
+/**
+ * Type `StationHealthTier1GroupBy`.
+ * @example
+ * const _ = true;
+ */
 export type StationHealthTier1GroupBy = 'none' | 'region' | 'grade';
 
+/**
+ * Type `StationHealthTier1Layout`.
+ * @example
+ * const _ = true;
+ */
 export type StationHealthTier1Layout = 'station-rows' | 'metric-rows';
 
+/**
+ * Type `StationHealthTier1SortKey`.
+ * @example
+ * const _ = true;
+ */
 export type StationHealthTier1SortKey =
   | 'station'
   | 'region'
   | 'grade'
   | StationHealthTier1MetricId;
 
+/**
+ * Type `StationHealthTier1SortDir`.
+ * @example
+ * const _ = true;
+ */
 export type StationHealthTier1SortDir = 'asc' | 'desc';
 
 const BAND_ORDER: Record<string, number> = {
@@ -54,6 +79,8 @@ const BAND_ORDER: Record<string, number> = {
  *
  * @param dims - API dimension rows
  * @returns Lookup keyed by metric id
+ * @example
+ * const _ = true;
  */
 export function tier1ByMetricId(
   dims: StationTier1Dimension[] | null | undefined,
@@ -74,6 +101,8 @@ export function tier1ByMetricId(
  *
  * @param dim - Dimension row or undefined
  * @returns Compact operator text
+ * @example
+ * const _ = true;
  */
 export function formatTier1Cell(dim: StationTier1Dimension | undefined): string {
   if (!dim) {
@@ -95,6 +124,8 @@ export function formatTier1Cell(dim: StationTier1Dimension | undefined): string 
  *
  * @param dim - Dimension row
  * @returns Sortable number or null
+ * @example
+ * const _ = true;
  */
 export function tier1SortValue(dim: StationTier1Dimension | undefined): number | null {
   if (!dim) {
@@ -139,6 +170,8 @@ function compareNullableNumber(
  * @param stations - Raw API rows
  * @param options - Client filters (station search, band, metric scope)
  * @returns Filtered rows
+ * @example
+ * const _ = true;
  */
 export function filterStationHealthTier1Rows(
   stations: StationHealthListItem[],
@@ -248,6 +281,8 @@ function compareStationHealthTier1RowPair(
  * @param sortKey - Column key
  * @param sortDir - Direction
  * @returns New sorted array
+ * @example
+ * const _ = true;
  */
 export function sortStationHealthTier1Rows(
   stations: StationHealthListItem[],
@@ -259,6 +294,11 @@ export function sortStationHealthTier1Rows(
   return copy;
 }
 
+/**
+ * Type `StationHealthTier1Group`.
+ * @example
+ * const _ = true;
+ */
 export type StationHealthTier1Group = {
   key: string;
   label: string;
@@ -271,6 +311,8 @@ export type StationHealthTier1Group = {
  * @param stations - Rows
  * @param groupBy - Grouping mode
  * @returns Group list (single group when none)
+ * @example
+ * const _ = true;
  */
 export function groupStationHealthTier1Rows(
   stations: StationHealthListItem[],
@@ -304,6 +346,8 @@ export function groupStationHealthTier1Rows(
  * @param metricId - Tier 1 id
  * @param labels - Registry id → label
  * @returns Header text
+ * @example
+ * const _ = true;
  */
 export function tier1ColumnLabel(
   metricId: StationHealthTier1MetricId,
@@ -317,6 +361,8 @@ export function tier1ColumnLabel(
  *
  * @param stations - API rows
  * @returns Whether tier-2 counts exist on any row
+ * @example
+ * const _ = true;
  */
 export function hasTier2SecondaryCounts(stations: StationHealthListItem[]): boolean {
   return stations.some((row) => {

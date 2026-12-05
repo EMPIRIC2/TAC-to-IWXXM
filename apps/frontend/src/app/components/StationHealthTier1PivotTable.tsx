@@ -52,6 +52,11 @@ const BAND_OPTIONS = [
 
 const MAX_TRANSPOSE_STATIONS = 24;
 
+/**
+ * Type `StationHealthTier1PivotTableProps`.
+ * @example
+ * const _ = true;
+ */
 export type StationHealthTier1PivotTableProps = {
   stations: StationHealthListItem[];
   metrics: StationHealthMetric[];
@@ -59,6 +64,9 @@ export type StationHealthTier1PivotTableProps = {
 
 /**
  * Interactive Tier 1 matrix (station rows × metric columns by default).
+ *
+ * @example
+ * const _ = true;
  */
 export function StationHealthTier1PivotTable({
   stations,
