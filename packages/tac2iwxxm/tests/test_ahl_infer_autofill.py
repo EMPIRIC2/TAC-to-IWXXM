@@ -65,3 +65,15 @@ def test_m_delete_operator_ahl_noop() -> None:
     """M/delete: empty operator leaves text unchanged."""
     assert prepare_text_with_operator_ahl(SPECI_BODY, "") == SPECI_BODY
     assert prepare_text_with_operator_ahl(SPECI_BODY, None) == SPECI_BODY
+
+
+def test_s_empty_text_infer_and_prepare() -> None:
+    """S: blank paste returns early without inferring."""
+    assert infer_operator_ahl("\n\n") is None
+    assert prepare_text_with_operator_ahl("\n\n", "SAUS31 KZNY 121200").startswith("SAUS31")
+
+
+def test_s_prepare_headerless_without_peel() -> None:
+    """S: headerless body is prefixed when opening line is not AHL-shaped."""
+    prepared = prepare_text_with_operator_ahl(METAR_BODY, "SAUS31 KZNY 121200")
+    assert prepared.startswith("SAUS31 KZNY 121200\nMETAR")
