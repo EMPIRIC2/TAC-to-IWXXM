@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment, complexity, max-lines */
+/* eslint-disable @typescript-eslint/ban-ts-comment, complexity */
 // @ts-nocheck — mechanical line-count split from stage LiveWorldMap
 /** State/effects for LiveWorldMap (stage UX + models-split). */
 import { useEffect, useRef, useState } from 'react';
@@ -6,12 +6,9 @@ import { type Root } from 'react-dom/client';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { airports } from '@/utils/airportsData';
-import { OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from '@/utils/mapTileAttribution';
 import {
-  boundsOf,
   fetchLivePlaces,
   filterPlaces,
-  LIVE_MAP_CANVAS_TOLERANCE,
   LIVE_MAP_ERROR,
   LIVE_MAP_LAYERS_OFF,
   LIVE_MAP_REFRESH_MS,
@@ -68,6 +65,7 @@ import {
   showPopup,
   showStationDrilldownPopup,
 } from '@/utils/liveWorldMapHelpers';
+import { useLiveWorldMapLeafletHost } from '@/hooks/useLiveWorldMapLeafletHost';
 
 /**
  * Live world map state, fetch, and Leaflet paint effects.
@@ -391,39 +389,7 @@ export function useLiveWorldMap({
     tempUnit,
   ]);
 
-  useEffect(() => {
-    const node = host.current as HTMLDivElement;
-    const vectors = L.canvas({ tolerance: LIVE_MAP_CANVAS_TOLERANCE });
-    const map = L.map(node, {
-      scrollWheelZoom: true,
-      preferCanvas: true,
-      renderer: vectors,
-    }).setView([20, 0], 2);
-    map.options.renderer = vectors;
-    mapRef.current = map;
-    L.tileLayer(OSM_TILE_URL, {
-      attribution: OSM_TILE_ATTRIBUTION,
-      maxZoom: 16,
-    }).addTo(map);
-    const fit = () => {
-      map.invalidateSize();
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(node);
-    const publish = () => {
-      setBounds(boundsOf(map));
-      setZoom(map.getZoom());
-    };
-    map.on('moveend', publish);
-    map.on('zoomend', publish);
-    publish();
-    return () => {
-      observer.disconnect();
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
+  useLiveWorldMapLeafletHost(host, mapRef, setBounds, setZoom);
 
   useEffect(() => {
     if (!bounds || !products) {
