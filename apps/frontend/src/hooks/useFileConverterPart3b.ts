@@ -311,6 +311,7 @@ export function useFileConverterPart3b(ctx: any) {
         manualText: effectiveManualText || undefined,
         files: filesToConvert.length > 0 ? filesToConvert : undefined,
         product: resolvedProduct,
+        ahl: D.optionalFormField(conversionParams.ahlHeading),
         ...barFields,
         extensions: D.nationalExtensionsForProfile(conversionParams.profile),
         exchangeOutput: D.exchangeOutputForProfile(conversionParams.profile),

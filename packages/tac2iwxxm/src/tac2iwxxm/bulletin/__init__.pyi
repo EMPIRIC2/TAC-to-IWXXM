@@ -10,8 +10,11 @@ class BulletinSplitError(ValueError):
 apply_operator_ahl: Any
 bbb_to_report_status: Any
 format_ahl: Any
+infer_operator_ahl: Any
 iwxxm_filename: Any
 map_t1t2: Any
+normalize_ahl_line: Any
 parse_ahl: Any
+prepare_text_with_operator_ahl: Any
 split_bulletin: Any
 text_has_ahl: Any

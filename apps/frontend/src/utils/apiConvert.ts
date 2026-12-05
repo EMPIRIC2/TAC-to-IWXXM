@@ -54,6 +54,8 @@ export async function convertMetarToIwxxm(params: {
   stopOnError?: boolean;
   bulletinId?: string;
   issuingCenter?: string;
+  /** Optional operator AHL (prefixes headerless TAC on /convert). */
+  ahl?: string;
   includeNilReasons?: boolean;
   /** Filters conversion/validation/lint issue verbosity (sent when API accepts it). */
   logLevel?: string;
@@ -150,6 +152,9 @@ export async function convertMetarToIwxxm(params: {
   }
   if (params.issuingCenter?.trim()) {
     formData.append('issuing_center', params.issuingCenter.trim().toUpperCase());
+  }
+  if (params.ahl?.trim()) {
+    formData.append('ahl', params.ahl.trim().toUpperCase());
   }
 
   if (params.preview) {

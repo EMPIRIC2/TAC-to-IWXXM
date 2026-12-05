@@ -27,6 +27,7 @@ from src.utilities.strict_raise import (
     present_raised_severities,
     promote_convert_failure_severity,
 )
+from tac2iwxxm import BulletinSplitError, infer_operator_ahl, prepare_text_with_operator_ahl
 
 from .conversion_api_surface import api_surface
 from .conversion_part_1 import (
@@ -107,6 +108,7 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     logger = _prelude.get("logger")
     manual_entries = _prelude.get("manual_entries")
     manual_text = _prelude.get("manual_text")
+    operator_ahl_form = _prelude.get("ahl")
     manual_with_offsets = _prelude.get("manual_with_offsets")
     meta_output_spec = _prelude.get("meta_output_spec")
     metars = _prelude.get("metars")
@@ -170,6 +172,33 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     xml_payload = _prelude.get("xml_payload")
     if request_body is not None and request_body.metars:
         metars_list = request_body.metars
+
+    operator_ahl = (operator_ahl_form or "").strip()
+    if not operator_ahl:
+        operator_ahl = (
+            infer_operator_ahl(
+                manual_text or "",
+                product=product or "",
+                bulletin_id=bulletin_id or "",
+                issuing_center=issuing_center or "",
+            )
+            or ""
+        )
+    if operator_ahl:
+        try:
+            manual_text = prepare_text_with_operator_ahl(manual_text or "", operator_ahl)
+        except BulletinSplitError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": "INVALID_AHL",
+                    "message": (
+                        "The abbreviated heading is not valid. Use TTAAii CCCC YYGGgg "
+                        "(optional BBB), then one or more TAC reports."
+                    ),
+                },
+            ) from exc
+
     try:
         pasted_heading = reports_for_convert(manual_text or "", product)
     except HeadingPasteError as exc:
