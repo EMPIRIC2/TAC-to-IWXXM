@@ -1,7 +1,8 @@
 # Integration contract
 
 > Index: [README.md](README.md) 
-> Last updated: 2026-11-10
+> Dissemination channels: [dissemination-posture.md](dissemination-posture.md) 
+> Last updated: 2026-12-05
 
 This document states how external systems connect to TAC to IWXXM.
 HTTP field shapes remain in [api-contract.md](api-contract.md) and
@@ -38,7 +39,9 @@ HTTP field shapes remain in [api-contract.md](api-contract.md) and
 | Pattern | Backend-mediated bring-your-own-credentials |
 | Secrets | Memory-only for one send |
 | Allowlist | `DISSEMINATION_EGRESS_ALLOWLIST` required |
-| Pathways | Multi-database URI, WIS2, EDIS, and AMHS/SWIM/AFS |
+| Pathways | Multi-database URI, WIS2, EDIS, and AMHS/SWIM/AFS **ship features superseded** (F16–F19 / FR drop M1); library stubs and packaging helpers may remain |
+| Channel posture | See [dissemination-posture.md](dissemination-posture.md): AMHS Extended/FTBP is the official IWXXM international route; WIS2 is supplementary; eDIS is TAC/backup until NWS confirms IWXXM in writing |
+| IWXXM emit | COLLECT + L-series + `A_…xml.gz`; never append AFTN `NNNN` to IWXXM XML |
 
 ## Frontend to API
 

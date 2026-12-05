@@ -18,6 +18,11 @@ from tac2iwxxm.bulletin import (
 )
 from tac2iwxxm.convert import ConvertError, convert
 from tac2iwxxm.decode import DecodeResidual, DecodeResult, DecodeSegment, decode_tac
+from tac2iwxxm.iwxxm_guards import (
+    NNNN_ON_IWXXM_REFUSED,
+    iwxxm_has_aftn_nnnn,
+    refuse_nnnn_on_iwxxm,
+)
 from tac2iwxxm.models import (
     AhlParts,
     BulletinMeta,
@@ -30,6 +35,7 @@ from tac2iwxxm.native import rust_available, rust_module, scan_metar_tokens
 __version__ = "2026.11.5.1"
 
 __all__ = [
+    "NNNN_ON_IWXXM_REFUSED",
     "AhlParts",
     "BulletinMeta",
     "BulletinSplit",
@@ -46,8 +52,10 @@ __all__ = [
     "decode_tac",
     "format_ahl",
     "iwxxm_filename",
+    "iwxxm_has_aftn_nnnn",
     "map_t1t2",
     "parse_ahl",
+    "refuse_nnnn_on_iwxxm",
     "rust_available",
     "rust_module",
     "scan_metar_tokens",

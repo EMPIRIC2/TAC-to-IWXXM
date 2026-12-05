@@ -21,6 +21,7 @@ from tac2iwxxm.emit_map import emit_with_map
 from tac2iwxxm.exchange_output import default_ca_translation_centre
 from tac2iwxxm.geometry.reference_point import UnknownVOR
 from tac2iwxxm.ir_source import IR_SOURCE_ENV, resolve_ir_source
+from tac2iwxxm.iwxxm_guards import refuse_nnnn_on_iwxxm
 from tac2iwxxm.models import (
     AhlParts,
     ConvertIr,

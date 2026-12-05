@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 import uuid
 
+from tac2iwxxm.iwxxm_guards import refuse_nnnn_on_iwxxm
+
 from dissemination.collect_namespaces import COLLECT_NS, is_collect_bulletin
 from dissemination.exchange_registry import (
     CANONICAL_AFI,
@@ -52,8 +54,10 @@ def apply_exchange_packaging(
     Raises
     ------
     ValueError
-        When the exchange profile is unknown or not implemented.
+        When the exchange profile is unknown or not implemented, or when
+        ``xml`` carries an AFTN ``NNNN`` terminator (refused on IWXXM).
     """
+    refuse_nnnn_on_iwxxm(xml)
     resolved = resolve_exchange_profile(exchange_profile)
     if resolved is None:
         raise ValueError(f"unknown exchange profile: {exchange_profile!r}")
@@ -95,7 +99,13 @@ def wrap_global_afs_collect(
     -------
     str
         COLLECT bulletin XML; unchanged when input is already COLLECT.
+
+    Raises
+    ------
+    ValueError
+        When ``xml`` carries an AFTN ``NNNN`` terminator (refused on IWXXM).
     """
+    refuse_nnnn_on_iwxxm(xml)
     if is_collect_bulletin(xml):
         return xml
 

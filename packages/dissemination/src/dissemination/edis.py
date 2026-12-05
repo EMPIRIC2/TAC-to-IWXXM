@@ -236,6 +236,11 @@ def build_edis_message(params: EdisParams, *, tac_body: str) -> str:
     body = _require_ascii(tac_body, field="tac_body").strip()
     if not body:
         raise ValueError("EDIS tac_body must be non-empty")
+    # eDIS stays TAC/backup until NWS confirms IWXXM in writing
+    # (docs/dissemination-posture.md). Reject XML / IWXXM payloads here.
+    lowered = body.lstrip().lower()
+    if lowered.startswith("<?xml") or "<iwxxm:" in lowered or "<collect:" in lowered:
+        raise ValueError("EDIS accepts TAC only; do not submit IWXXM until NWS confirms IWXXM ingest")
     return f"{ahl}\n\n{body}\n"
 
 

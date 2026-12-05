@@ -150,13 +150,15 @@ def convert(
             Soft-ok result with quarantine XML and ``TRANSLATION_FAILED`` warning.
         """
         span_start, span_end = _content_bounds(tac)
-        quarantine_xml = _quarantine_xml(
-            product_u,
-            tac.strip(),
-            effective_iwxxm_version,
-            bulletin_id=bulletin_id,
-            centre_designator=translation_centre_designator or None,
-            centre_name=translation_centre_name or None,
+        quarantine_xml = refuse_nnnn_on_iwxxm(
+            _quarantine_xml(
+                product_u,
+                tac.strip(),
+                effective_iwxxm_version,
+                bulletin_id=bulletin_id,
+                centre_designator=translation_centre_designator or None,
+                centre_name=translation_centre_name or None,
+            )
         )
         return ConvertResult(
             ok=True,
@@ -445,6 +447,7 @@ def convert(
         )
 
     xml = _apply_permissible_usage(xml, tac)
+    xml = refuse_nnnn_on_iwxxm(xml)
 
     # Soft-preview: surface incomplete time/vis/cloud tokens (Caribbean NMHS notes).
     if preview and product_u in {"METAR", "SPECI"} and isinstance(ir, dict):

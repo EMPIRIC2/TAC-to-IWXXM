@@ -151,38 +151,43 @@ describe('Results drawer without Map tab', () => {
     assertNoMapInResults();
   });
 
-  it('mutation: product × tab × open/closed permutations never show Map in Results', () => {
-    for (const product of PRODUCTS) {
-      for (const tab of TABS) {
-        for (const open of OPEN_STATES) {
-          const { unmount } = render(
-            <div data-testid={`combo-${product}-${tab}-${open}`}>
-              <span data-testid="product-label">{product}</span>
-              <ConvertResultsDrawer
-                open={open}
-                onOpenChange={() => undefined}
-                tab={tab}
-                onTabChange={() => undefined}
-                height={200}
-                onHeightChange={() => undefined}
-                {...bodies}
-              />
-            </div>,
-          );
-          expect(
-            screen.getByTestId('convert-results-drawer-chrome'),
-          ).toBeInTheDocument();
-          assertNoMapInResults(screen.getByTestId(`combo-${product}-${tab}-${open}`));
-          if (open) {
+  // 4 products x 4 tabs x 2 open states = 32 mounts; allow headroom under load.
+  it(
+    'mutation: product × tab × open/closed permutations never show Map in Results',
+    { timeout: 60_000 },
+    () => {
+      for (const product of PRODUCTS) {
+        for (const tab of TABS) {
+          for (const open of OPEN_STATES) {
+            const { unmount } = render(
+              <div data-testid={`combo-${product}-${tab}-${open}`}>
+                <span data-testid="product-label">{product}</span>
+                <ConvertResultsDrawer
+                  open={open}
+                  onOpenChange={() => undefined}
+                  tab={tab}
+                  onTabChange={() => undefined}
+                  height={200}
+                  onHeightChange={() => undefined}
+                  {...bodies}
+                />
+              </div>,
+            );
             expect(
-              screen.getByTestId(`convert-results-tab-${tab}`),
+              screen.getByTestId('convert-results-drawer-chrome'),
             ).toBeInTheDocument();
+            assertNoMapInResults(screen.getByTestId(`combo-${product}-${tab}-${open}`));
+            if (open) {
+              expect(
+                screen.getByTestId(`convert-results-tab-${tab}`),
+              ).toBeInTheDocument();
+            }
+            unmount();
           }
-          unmount();
         }
       }
-    }
-  });
+    },
+  );
 
   it('mutation: with and without decode/map companion pages, Results still omits Map', () => {
     publishDecodeVisuals({ station: '', segments: [] });

@@ -27,6 +27,7 @@ Index: [docs/README.md](docs/README.md). Writing rules:
 | **tech-spec** | Functional/technical requirements and pass criteria | [docs/technical-requirements.md](docs/technical-requirements.md) | Config names, environment, deploy topology, dependency pins |
 | **api** | HTTP contract | [docs/api-contract.md](docs/api-contract.md) + [docs/api/openapi.json](docs/api/openapi.json) | Request / response / error shapes |
 | **ops** | Ops contract | [docs/ops-contract.md](docs/ops-contract.md) | Local/staging/prod ops expectations |
+| **dissemination-posture** | AMHS / WIS2 / eDIS exchange posture | [docs/dissemination-posture.md](docs/dissemination-posture.md) | Normative channel roles and AMHS-ready IWXXM emit rules (F16–F19 ship features remain superseded) |
 | **domain** | Domain contract (profiles, lint/convert/validate order) | [docs/domain-contract.md](docs/domain-contract.md) + [config/profiles/](config/profiles/) + [config/rules/](config/rules/) | Semantic/exchange profiles and rule catalogs |
 | **integration** | Integration contract | [docs/integration-contract.md](docs/integration-contract.md) | External system wiring |
 | **data-flows** | Data paths | [docs/data-flows.md](docs/data-flows.md) | Flow order through convert/decode/session/ingest/disseminate |
@@ -91,10 +92,10 @@ This section mirrors feature ids for quick agent load.
 | F13 | Fast IWXXM validate (Rust + Schematron + PyPI) | Implemented |
 | F14 | Publish `tac2iwxxm` + validate extras + PyPI/release CI | Implemented |
 | F15 | TAC lint issue registry + METAR/SPECI quality bar | Done |
-| F16 | Dissemination drawer + multi-DB upload (BYOC URI) | Superseded (FR drop M1) |
-| F17 | WIS2 dissemination pathway | Superseded (FR drop M1) |
-| F18 | EDIS → RTH Washington dissemination | Superseded (FR drop M1) |
-| F19 | AMHS / SWIM / AFS adapters | Superseded (FR drop M1) |
+| F16 | Dissemination drawer + multi-DB upload (BYOC URI) | Superseded (FR drop M1); posture in docs/dissemination-posture.md |
+| F17 | WIS2 dissemination pathway | Superseded (FR drop M1); supplementary channel posture kept |
+| F18 | EDIS → RTH Washington dissemination | Superseded (FR drop M1); TAC/backup posture kept |
+| F19 | AMHS / SWIM / AFS adapters | Superseded (FR drop M1); AMHS FTBP remains official IWXXM route |
 | F20 | TAF + SPECI quality bar | Done |
 | F21 | Public convert + optional Auth for long-term storage | Amended |
 | F22 | Privacy preference center | Implemented |
