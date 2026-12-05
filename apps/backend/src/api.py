@@ -176,9 +176,13 @@ except ImportError:
     )
 
 app = FastAPI(
-    title="METAR to IWXXM Backend API",
+    title="TAC to IWXXM API",
     version="0.1.0",
-    description="Convert TAC messages to IWXXM XML and validate the result.",
+    description=(
+        "HTTP API for the TAC to IWXXM operator platform: convert aviation TAC "
+        "(METAR, SPECI, TAF, SIGMET family, and related products) to IWXXM XML "
+        "and run validation."
+    ),
     lifespan=database_lifespan,
     openapi_tags=[
         {

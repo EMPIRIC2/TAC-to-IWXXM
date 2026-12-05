@@ -41,7 +41,7 @@ export interface PrivacyPreferences {
   noticeSchemaVersion: number | null;
   /**
    * ISO timestamp when the public quality disclaimer and site terms were
-   * acknowledged. Null until the operator continues past the gate.
+   * acknowledged. Null until the operator confirms on first Convert.
    */
   termsAcknowledgedAt: string | null;
 }

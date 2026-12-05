@@ -12,6 +12,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from './FileConverter';
 import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
+import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 
 vi.mock('./LiveWorldMap', () => ({
   LiveWorldMap: ({
@@ -640,6 +641,7 @@ describe('FileConverter Component', () => {
     });
     // Stryker / filtered vitest may omit jsdom localStorage (setup polyfills it).
     globalThis.localStorage?.clear?.();
+    acknowledgeSiteTerms();
     mockSignOutWithScope.mockResolvedValue(true);
     mockPersistSession.mockResolvedValue(null);
     mockIngestCollect.mockImplementation(() => {
@@ -1083,6 +1085,43 @@ describe('FileConverter Component', () => {
           '1',
         );
       });
+    });
+
+    it('opens the convert terms dialog on first Convert when not yet acknowledged', async () => {
+      globalThis.localStorage?.clear?.();
+      const user = userEvent.setup({ delay: null });
+      const { container } = render(<FileConverter {...defaultProps} />);
+      expect(screen.getByTestId('site-terms-banner')).toBeInTheDocument();
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      fireEvent.change(textarea, {
+        target: { value: 'METAR KJFK 121251Z 24016G28KT 3SM FEW020 14/11 A2990=' },
+      });
+      await user.click(screen.getByTestId('convert-button'));
+      expect(screen.getByTestId('site-terms-gate')).toBeInTheDocument();
+      expect(mockConvertMetarToIwxxm).not.toHaveBeenCalled();
+      await user.click(screen.getByTestId('site-terms-ack'));
+      mockConvertMetarToIwxxm.mockResolvedValueOnce({
+        results: [
+          {
+            name: 'manual_input.txt',
+            content: '<iwxxm:METAR>ok</iwxxm:METAR>',
+            iwxxm_xml: '<iwxxm:METAR>ok</iwxxm:METAR>',
+            source: 'manual_input',
+            size_bytes: 30,
+          },
+        ],
+        errors: [],
+        issues: [],
+        total_processed: 1,
+        successful: 1,
+        failed: 0,
+      });
+      await user.click(screen.getByTestId('site-terms-continue'));
+      await waitFor(() => {
+        expect(screen.queryByTestId('site-terms-gate')).not.toBeInTheDocument();
+        expect(mockConvertMetarToIwxxm).toHaveBeenCalled();
+      });
+      expect(screen.queryByTestId('site-terms-banner')).not.toBeInTheDocument();
     });
 
     it('shows first-visit privacy notice and opens settings from footer', async () => {
