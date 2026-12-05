@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import cast
 
 from src.routers import live_map as live_map_router
+from src.services.map_data_providers.awc_bulk_metar import BulkMetarRow, bulk_flight_category, clear_bulk_metar_cache
 
 _places_for_browser = cast(
     Callable[[Sequence[Mapping[str, object]]], list[dict[str, object]]],
@@ -71,3 +72,23 @@ def test_places_for_browser_omits_blank_validity() -> None:
         "observed_at": "2026-11-13T12:00:00+00:00",
         "tac": "METAR KJFK",
     }
+
+
+def test_places_for_browser_adds_bulk_flight_category() -> None:
+    """METAR/SPECI places include AWC bulk flight category when cached."""
+    clear_bulk_metar_cache()
+    from src.services.map_data_providers import awc_bulk_metar
+
+    awc_bulk_metar._bulk.put({"KJFK": BulkMetarRow("KJFK", "", 40.6, -73.7, "VFR", "")})
+    assert bulk_flight_category("KJFK") == "VFR"
+    places = _places_for_browser(
+        [
+            {
+                "place_key": "KJFK",
+                "product": "metar",
+                "reports": [{"observed_at": "2026-11-13T12:00:00+00:00", "tac": "METAR KJFK"}],
+            }
+        ]
+    )
+    assert places[0].get("flight_category") == "VFR"
+    clear_bulk_metar_cache()

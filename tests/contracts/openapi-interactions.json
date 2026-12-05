@@ -451,6 +451,62 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/live-map/providers/status",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/search",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/search",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/{icao}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/metar/flight-categories",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/metar/flight-categories",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/profiles/catalog",
       "status": 200,
       "request_fields": [],

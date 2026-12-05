@@ -9004,6 +9004,208 @@
         ]
       }
     },
+    "/api/v1/live-map/metar/flight-categories": {
+      "get": {
+        "description": "Return bulk AWC flight categories for stations inside the map box.",
+        "operationId": "read_flight_categories_api_v1_live_map_metar_flight_categories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "west",
+            "required": true,
+            "schema": {
+              "title": "West",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "south",
+            "required": true,
+            "schema": {
+              "title": "South",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "east",
+            "required": true,
+            "schema": {
+              "title": "East",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "north",
+            "required": true,
+            "schema": {
+              "title": "North",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Flight Categories Api V1 Live Map Metar Flight Categories Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bulk AWC flight categories in a map box",
+        "tags": [
+          "Live map"
+        ]
+      }
+    },
+    "/api/v1/live-map/providers/status": {
+      "get": {
+        "description": "TTL ages and row counts for AWC and OurAirports caches.",
+        "operationId": "read_map_providers_status_api_v1_live_map_providers_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Map Providers Status Api V1 Live Map Providers Status Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Map data provider cache status",
+        "tags": [
+          "Live map"
+        ]
+      }
+    },
+    "/api/v1/live-map/stations/search": {
+      "get": {
+        "description": "Search AWC station catalog by ICAO prefix or site name.",
+        "operationId": "search_map_stations_api_v1_live_map_stations_search_get",
+        "parameters": [
+          {
+            "description": "ICAO prefix or site name fragment.",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "ICAO prefix or site name fragment.",
+              "maxLength": 64,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Map Stations Api V1 Live Map Stations Search Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search AWC stations by ICAO prefix or name",
+        "tags": [
+          "Live map"
+        ]
+      }
+    },
+    "/api/v1/live-map/stations/{icao}": {
+      "get": {
+        "description": "Return METAR/TAF, runways, and derived values for one ICAO.",
+        "operationId": "read_map_station_api_v1_live_map_stations__icao__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "icao",
+            "required": true,
+            "schema": {
+              "title": "Icao",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Map Station Api V1 Live Map Stations  Icao  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Station METAR/TAF, runways, and derived values",
+        "tags": [
+          "Live map"
+        ]
+      }
+    },
     "/api/v1/profiles/catalog": {
       "get": {
         "description": "Read-only ConversionProfile catalog for the authenticated Profiles inspector.",
