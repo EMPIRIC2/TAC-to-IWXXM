@@ -76,20 +76,27 @@ describe('stationHealthTier1Table', () => {
     const first = sample[0];
     expect(first).toBeDefined();
     const byId = tier1ByMetricId(first!.tier1_dimensions);
-    expect(
-      tier1ByMetricId([
-        ...(first!.tier1_dimensions ?? []),
-        {
-          id: 'not_a_tier1_metric',
-          label: 'skip',
-          score_pct: 1,
-          band: 'A',
-          numerator: 1,
-          denominator: 1,
-          source: '',
-        },
-      ]).not_a_tier1_metric,
-    ).toBeUndefined();
+    const withUnknownId = tier1ByMetricId([
+      {
+        id: 'not_a_tier1_metric',
+        label: 'skip',
+        score_pct: 1,
+        band: 'A',
+        numerator: 1,
+        denominator: 1,
+        source: '',
+      },
+      {
+        id: 'metar_availability',
+        label: 'METAR availability',
+        score_pct: 1,
+        band: 'B',
+        numerator: 1,
+        denominator: 1,
+        source: '',
+      },
+    ]);
+    expect(Object.keys(withUnknownId)).toEqual(['metar_availability']);
     expect(tier1ByMetricId(undefined)).toEqual({});
     expect(byId.metar_availability?.band).toBe('A');
     expect(
@@ -414,9 +421,9 @@ describe('stationHealthTier1Table', () => {
     expect(hasTier2SecondaryCounts([station({ icao: 'Y', tier2_counts: {} })])).toBe(
       false,
     );
-    expect(hasTier2SecondaryCounts([station({ icao: 'Z', tier2_counts: null })])).toBe(
-      false,
-    );
+    expect(
+      hasTier2SecondaryCounts([station({ icao: 'Z', tier2_counts: undefined })]),
+    ).toBe(false);
   });
 
   it('groups grade buckets with missing grade as F', () => {
