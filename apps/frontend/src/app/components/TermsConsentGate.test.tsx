@@ -19,10 +19,12 @@ describe('TermsConsentGate', () => {
   it('blocks continue until the checkbox is checked', async () => {
     const user = userEvent.setup();
     const onAcknowledge = vi.fn();
-    render(<TermsConsentGate onAcknowledge={onAcknowledge} />);
+    render(
+      <TermsConsentGate open onOpenChange={vi.fn()} onAcknowledge={onAcknowledge} />,
+    );
 
     expect(screen.getByTestId('site-terms-gate')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: SITE_TERMS_TITLE })).toBeInTheDocument();
+    expect(screen.getByText(SITE_TERMS_TITLE)).toBeInTheDocument();
     expect(screen.getByText(SITE_TERMS_BODY)).toBeInTheDocument();
     expect(screen.getByText(SITE_TERMS_CHECKBOX)).toBeInTheDocument();
 
@@ -37,7 +39,9 @@ describe('TermsConsentGate', () => {
   it('acknowledges after the checkbox is checked', async () => {
     const user = userEvent.setup();
     const onAcknowledge = vi.fn();
-    render(<TermsConsentGate onAcknowledge={onAcknowledge} />);
+    render(
+      <TermsConsentGate open onOpenChange={vi.fn()} onAcknowledge={onAcknowledge} />,
+    );
 
     await user.click(screen.getByTestId('site-terms-ack'));
     const continueBtn = screen.getByTestId('site-terms-continue');
@@ -48,7 +52,7 @@ describe('TermsConsentGate', () => {
   });
 
   it('renders gate copy without internal doc refs', () => {
-    render(<TermsConsentGate onAcknowledge={vi.fn()} />);
+    render(<TermsConsentGate open onOpenChange={vi.fn()} onAcknowledge={vi.fn()} />);
     for (const text of [
       SITE_TERMS_TITLE,
       SITE_TERMS_BODY,

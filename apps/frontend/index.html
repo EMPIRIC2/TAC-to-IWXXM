@@ -1,15 +1,97 @@
 
-  <!DOCTYPE html>
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>TAC to IWXXM</title>
-    </head>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TAC to IWXXM — Convert aviation weather TAC to IWXXM XML</title>
+    <meta
+      name="description"
+      content="Free operator workbench to convert aviation Traditional Alphanumeric Code (TAC)—METAR, SPECI, TAF, SIGMET, and related products—to WMO IWXXM XML, with lint and validation."
+    />
+    <link rel="canonical" href="https://app.tac-to-iwxxm.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TAC to IWXXM" />
+    <meta
+      property="og:title"
+      content="TAC to IWXXM — Convert aviation weather TAC to IWXXM XML"
+    />
+    <meta
+      property="og:description"
+      content="Convert aviation TAC weather reports to IWXXM XML with lint, validation, and operator-friendly decode."
+    />
+    <meta property="og:url" content="https://app.tac-to-iwxxm.com/" />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="TAC to IWXXM — Convert aviation weather TAC to IWXXM XML"
+    />
+    <meta
+      name="twitter:description"
+      content="Convert aviation TAC weather reports to IWXXM XML with lint, validation, and operator-friendly decode."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "TAC to IWXXM",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web",
+        "url": "https://app.tac-to-iwxxm.com/",
+        "description": "Convert aviation Traditional Alphanumeric Code (TAC) weather reports to WMO IWXXM XML.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does TAC to IWXXM convert?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Traditional Alphanumeric Code (TAC) aviation weather reports such as METAR, SPECI, TAF, and SIGMET-family products into WMO IWXXM XML."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
 
-    <body>
-      <div id="root"></div>
-      <script type="module" src="/src/main.tsx"></script>
-    </body>
-  </html>
-  
+  <body>
+    <noscript>
+      <article id="crawler-fallback" style="max-width: 48rem; margin: 1.5rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5;">
+        <h1>TAC to IWXXM</h1>
+        <p>
+          Convert aviation Traditional Alphanumeric Code (TAC) weather reports to World
+          Meteorological Organization (WMO) IWXXM XML. Products include METAR, SPECI, TAF,
+          SIGMET-family reports, and related bulletin types.
+        </p>
+        <p>
+          Enable JavaScript for the full operator workbench (convert, validate, live decode,
+          rule catalogs, and glossary). Results can be incomplete or wrong—review every output
+          before operational use.
+        </p>
+        <h2>Sample METAR TAC input</h2>
+        <pre>METAR CYYZ 181800Z 24008KT 15SM FEW020 BKN080 12/M05 A3012 RMK NS8 SLP165</pre>
+        <h2>Example IWXXM output (excerpt)</h2>
+        <pre>&lt;iwxxm:METAR xmlns:iwxxm="http://codes.wmo.int/49-2/iwxxm/2023-1"&gt;
+  &lt;iwxxm:observation&gt;
+    &lt;iwxxm:AerodromeSurfaceWind&gt;
+      &lt;iwxxm:meanWindDirection uom="deg"&gt;240&lt;/iwxxm:meanWindDirection&gt;
+      &lt;iwxxm:meanWindSpeed uom="[kn_i]"&gt;8&lt;/iwxxm:meanWindSpeed&gt;
+    &lt;/iwxxm:AerodromeSurfaceWind&gt;
+  &lt;/iwxxm:observation&gt;
+&lt;/iwxxm:METAR&gt;</pre>
+      </article>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
