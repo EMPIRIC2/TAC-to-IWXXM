@@ -10,6 +10,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 import { FileConverter } from '@/app/components/FileConverter';
 
 /** Avoid per-keystroke delays — full `make ci` suite otherwise times out at 20s. */
@@ -148,6 +149,7 @@ const SAMPLE_TAC = 'METAR KJFK 071251Z 18008KT 10SM FEW250 22/14 A2992';
 
 describe('BUG-2026-08-07 output filename download stale (#904)', () => {
   beforeEach(() => {
+    acknowledgeSiteTerms();
     mockConvertMetarToIwxxm.mockReset();
     mockPersistSession.mockReset();
     mockPersistSession.mockResolvedValue(null);

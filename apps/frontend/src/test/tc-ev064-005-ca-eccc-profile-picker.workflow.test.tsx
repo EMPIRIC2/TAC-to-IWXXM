@@ -13,6 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
 import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -122,7 +123,7 @@ describe('TC-EV064-005: CA_ECCC Conversion library picker (M1 ICAO-only)', () =>
       vi.fn(() => true),
     );
     vi.clearAllMocks();
-    localStorage.clear();
+    resetWorkbenchTestStorage();
   });
 
   it('lists Canada (ECCC) LIB id in guest Conversion fallbacks', () => {

@@ -1,10 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { ensureSiteTermsBeforeConvert } from './siteTermsGate';
 import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
+import { withSiteTermsGateStorage } from '@/test/setup';
 
 describe('ensureSiteTermsBeforeConvert', () => {
   beforeEach(() => {
-    localStorage.clear();
+    withSiteTermsGateStorage(() => {
+      localStorage.clear();
+    });
   });
 
   it('returns true when terms were already acknowledged', () => {

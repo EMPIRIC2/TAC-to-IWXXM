@@ -1088,7 +1088,10 @@ describe('FileConverter Component', () => {
     });
 
     it('opens the convert terms dialog on first Convert when not yet acknowledged', async () => {
-      globalThis.localStorage?.clear?.();
+      const { withSiteTermsGateStorage } = await import('@/test/setup');
+      withSiteTermsGateStorage(() => {
+        globalThis.localStorage?.clear?.();
+      });
       const user = userEvent.setup({ delay: null });
       const { container } = render(<FileConverter {...defaultProps} />);
       expect(screen.getByTestId('site-terms-banner')).toBeInTheDocument();
@@ -4104,7 +4107,10 @@ describe('FileConverter Component', () => {
     afterEach(() => {
       cleanup();
       vi.clearAllMocks();
-      globalThis.localStorage?.clear?.();
+      const { withSiteTermsGateStorage } = await import('@/test/setup');
+      withSiteTermsGateStorage(() => {
+        globalThis.localStorage?.clear?.();
+      });
     });
 
     /**

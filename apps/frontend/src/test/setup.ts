@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom';
-import { expect, afterEach, vi } from 'vitest';
+import { expect, afterEach, beforeEach, vi } from 'vitest';
+import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 import { cleanup } from '@testing-library/react';
 
 const liveAssistClock = globalThis as { __LIVE_ASSIST_FAST__?: boolean };
@@ -17,6 +18,29 @@ vi.useRealTimers = ((...args: Parameters<typeof vi.useRealTimers>) => {
   liveAssistClock.__LIVE_ASSIST_FAST__ = false;
   return useRealTimers(...args);
 }) as typeof vi.useRealTimers;
+
+/** When true, ``localStorage.clear`` does not auto-acknowledge site terms (gate tests). */
+export let suppressSiteTermsAckOnStorageClear = false;
+
+/**
+ * Run work with site-terms auto-ack disabled after storage clears (gate / privacy tests).
+ * @example
+ * // import { withSiteTermsGateStorage } from '@/test/setup';
+ * // withSiteTermsGateStorage(() => { localStorage.clear(); });
+ * true;
+ */
+export function withSiteTermsGateStorage(run: () => void): void {
+  suppressSiteTermsAckOnStorageClear = true;
+  try {
+    run();
+  } finally {
+    suppressSiteTermsAckOnStorageClear = false;
+  }
+}
+
+beforeEach(() => {
+  acknowledgeSiteTerms();
+});
 
 // Cleanup after each test
 afterEach(() => {
@@ -68,6 +92,10 @@ function installMemoryStoragePrototypeHooks(): void {
   proto.clear = function clear(this: object) {
     if (memoryStorageBags.has(this)) {
       bagFor(this).clear();
+      const g = globalThis as { localStorage?: Storage };
+      if (this === g.localStorage && !suppressSiteTermsAckOnStorageClear) {
+        acknowledgeSiteTerms();
+      }
       return;
     }
     return originalClear.call(this as Storage);
