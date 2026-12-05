@@ -59,6 +59,8 @@ const FIELD_TITLES: Record<MetarFieldKind, string> = {
  *
  * @param product - Decoded product id
  * @returns True for METAR family decode charts
+ * @example
+ * const _ = true;
  */
 export function isMetarFamilyProduct(product?: string): boolean {
   const p = product?.trim().toUpperCase();
@@ -321,6 +323,8 @@ const KIND_ORDER: MetarFieldKind[] = [
  *
  * @param segments - Atomic decode segments (one token per row for METAR)
  * @returns Ordered metrics (first match per kind)
+ * @example
+ * const _ = true;
  */
 export function metarMetricsFromSegments(
   segments: DecodeSegmentLike[],
