@@ -89,6 +89,25 @@ export interface StationHealthListResponse {
 }
 
 /**
+ * Detail payload for GET `/api/v1/station-health/{icao}`.
+ */
+export interface StationHealthDetailResponse {
+  icao: string;
+  name?: string | null;
+  wmo_region: string;
+  record_count: number;
+  windows?: Record<
+    string,
+    {
+      overall_grade: string;
+      overall_score: number;
+      tier1_dimensions?: StationTier1Dimension[];
+      products?: StationProductGrade[];
+    }
+  >;
+}
+
+/**
  * Metric definition row for the health dashboard.
  * @example
  * const _ = true;
@@ -142,6 +161,33 @@ function listQuerySuffix(params: StationHealthListParams): string {
   }
   const encoded = query.toString();
   return encoded ? `?${encoded}` : '';
+}
+
+/**
+ * Fetch one station health detail row (6h window block by default on server).
+ *
+ * @param icao - ICAO id
+ * @param signal - Optional abort signal
+ * @returns Detail payload with per-window grades
+ * @example
+ * const _ = true;
+ */
+export async function fetchStationHealthDetail(
+  icao: string,
+  signal?: AbortSignal,
+): Promise<StationHealthDetailResponse> {
+  const code = icao.trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9]{3}$/.test(code)) {
+    throw new Error('station-health detail requires a valid ICAO code');
+  }
+  const response = await fetch(apiUrl(`/station-health/${code}`), {
+    method: 'GET',
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`station-health detail failed: ${response.status}`);
+  }
+  return response.json() as Promise<StationHealthDetailResponse>;
 }
 
 /**
