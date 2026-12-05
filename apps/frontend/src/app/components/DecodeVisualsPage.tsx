@@ -4,8 +4,10 @@
 
 import { useSyncExternalStore } from 'react';
 import { LiveWorldMap } from '@/app/components/LiveWorldMap';
+import { MetarDecodeCharts } from '@/app/components/MetarDecodeCharts';
 import { WindCue } from '@/app/components/WindCue';
 import { stationDisplayName } from '@/utils/decodeVisuals';
+import { metarMetricsFromSegments } from '@/utils/metarDecodeMetrics';
 import {
   DECODE_VISUALS_INTRO,
   DECODE_VISUALS_NO_STATION,
@@ -39,6 +41,14 @@ export function DecodeVisualsPage({ onOpenPlace }: DecodeVisualsPageProps = {}) 
   const station = published.station.trim().toUpperCase();
   const complete = STATION_ID.test(station);
   const heading = complete ? stationDisplayName(station) : '';
+  const metarMetrics = metarMetricsFromSegments(
+    published.segments.map((seg, index) => ({
+      start: seg.start ?? index,
+      end: seg.end ?? index + seg.code.length,
+      code: seg.code,
+      explanation: seg.explanation,
+    })),
+  );
 
   return (
     <section
@@ -66,6 +76,7 @@ export function DecodeVisualsPage({ onOpenPlace }: DecodeVisualsPageProps = {}) 
           >
             {heading}
           </p>
+          <MetarDecodeCharts metrics={metarMetrics} />
           <WindCue segments={published.segments} />
         </>
       ) : null}

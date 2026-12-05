@@ -249,6 +249,8 @@ export function useFileConverterPart6(ctx: any) {
     D.publishDecodeVisuals({
       station: D.stationFromReport(manualInput),
       segments: decodeSegments.map((segment) => ({
+        start: segment.start,
+        end: segment.end,
         code: segment.code,
         explanation: segment.explanation,
       })),
