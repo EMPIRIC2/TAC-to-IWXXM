@@ -2,10 +2,17 @@
 
 > Index: [README.md](README.md) 
 > Env names: [env-variable.md](env-variable.md) 
-> Last updated: 2026-11-26
+> Dissemination channels: [dissemination-posture.md](dissemination-posture.md) 
+> Last updated: 2026-12-05
 
 This document states operational requirements for local run, staging, and
 production. Long runbooks may stay in the local `docs/ops/` feeder.
+
+Exchange-channel posture (AMHS Extended/FTBP for international IWXXM, WIS2
+supplementary, eDIS TAC/backup until NWS confirms IWXXM) lives in
+[dissemination-posture.md](dissemination-posture.md). F16–F19 product drawers
+remain superseded; the posture doc still governs emit rules and future
+connectors.
 
 ## Terms
 
