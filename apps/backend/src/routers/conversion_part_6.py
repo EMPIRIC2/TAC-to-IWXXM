@@ -61,10 +61,7 @@ async def convert_bulletin(
     ),
     ahl: str = Form(
         default="",
-        description=(
-            "Optional operator AHL line (TTAAii CCCC YYGGgg optional BBB). "
-            "Prefixed when a bulletin unit has no heading; embedded AHL wins."
-        ),
+        description="Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units",
     ),
     profile: str = Form(
         default="",
@@ -128,45 +125,8 @@ async def convert_bulletin(
     Split a WMO AHL bulletin and convert each TAC report.
 
     Partial success is allowed: HTTP 200 when split succeeds even if some reports fail.
-    Per-report ``issues`` / ``fixes`` follow lint-style identity.
-
-
-
-    Parameters
-    ----------
-    request : object
-        Argument ``request``.
-    product : object
-        Argument ``product``.
-    files : object
-        Argument ``files``.
-    manual_text : object
-        Argument ``manual_text``.
-    profile : object
-        Argument ``profile``.
-    semantic_profile : object
-        Argument ``semantic_profile``.
-    exchange_profile : object
-        Argument ``exchange_profile``.
-    conversion_library_id : object
-        Argument ``conversion_library_id``.
-    dissemination_library_id : object
-        Argument ``dissemination_library_id``.
-    iwxxm_version : object
-        Argument ``iwxxm_version``.
-    lint : object
-        Argument ``lint``.
-    extensions : object
-        Argument ``extensions``.
-    propagate_residuals_to_remarks : object
-        Argument ``propagate_residuals_to_remarks``.
-    auth_user : object
-        Argument ``auth_user``.
-
-    Returns
-    -------
-    object
-        Return value.
+    Per-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``
+    prefixes headerless units; multi-file uploads convert independently.
     """
     lib_raw = _form_text(conversion_library_id)
     if lib_raw.strip():
@@ -252,7 +212,6 @@ async def convert_bulletin(
     if (manual_text or "").strip():
         bulletin_units.append(manual_text)
     elif not bulletin_units and operator_ahl:
-        # Operator AHL alone → prepare then empty_bulletin (clear red path).
         bulletin_units.append("")
 
     if not bulletin_units:
