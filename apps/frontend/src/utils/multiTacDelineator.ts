@@ -127,7 +127,7 @@ export function multiTacConvertFiles(
   multiTacMode: boolean,
   mode: string,
 ): { files: File[]; clearManual: boolean } {
-  if (!multiTacMode || !manualText || mode !== 'tac') {
+  if (!multiTacMode || !manualText || (mode !== 'tac' && mode !== 'ahl_bulletin')) {
     return { files: [], clearManual: false };
   }
   const bulletins = multiTacBulletins(manualText, true);

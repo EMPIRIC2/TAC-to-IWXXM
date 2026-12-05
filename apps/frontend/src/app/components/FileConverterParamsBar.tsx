@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, complexity */
 // @ts-nocheck — mechanical line-count split
 /** FileConverterParamsBar */
+import { ahlHeadingFieldError, parseOperatorAhlHeading } from '@/utils/ahlHeading';
 import type { FileConverterViewProps } from './FileConverterViewProps';
 import * as S from './fileConverterViewScope';
 
@@ -20,6 +21,7 @@ export function FileConverterParamsBar(props: FileConverterViewProps) {
     setIsParamsExpanded,
     setIssuingCenterFieldError,
   } = props;
+  const ahlError = ahlHeadingFieldError(conversionParams.ahlHeading ?? '');
   return (
     <div
       className="space-y-3 border-t border-gray-200 pt-3 dark:border-gray-700"
@@ -50,6 +52,53 @@ export function FileConverterParamsBar(props: FileConverterViewProps) {
         </S.Button>
       </div>
       <div className="flex flex-col gap-3">
+        <div>
+          <S.Label
+            htmlFor="param-ahl-heading"
+            className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-200"
+          >
+            AHL heading
+          </S.Label>
+          <S.Input
+            id="param-ahl-heading"
+            data-testid="ahl-heading-input"
+            value={conversionParams.ahlHeading ?? ''}
+            onChange={(e) => {
+              const raw = e.target.value.toUpperCase();
+              const parsed = parseOperatorAhlHeading(raw);
+              setBulletinFieldError(null);
+              setIssuingCenterFieldError(null);
+              setConversionParams((prev) => ({
+                ...prev,
+                ahlHeading: raw,
+                ...(parsed
+                  ? {
+                      bulletinId: parsed.bulletinId,
+                      issuingCenter: parsed.issuingCenter,
+                    }
+                  : {}),
+              }));
+            }}
+            placeholder="SAUS31 KZNY 121200"
+            maxLength={32}
+            aria-invalid={S.ariaInvalidFromError(ahlError)}
+            className="dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          />
+          {ahlError ? (
+            <p
+              className="mt-1 text-xs text-red-600 dark:text-red-400"
+              data-testid="ahl-heading-field-error"
+              role="alert"
+            >
+              {ahlError}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Full WMO heading (TTAAii CCCC YYGGgg, optional BBB). Syncs Bulletin ID and
+              Issuing Center. Used when TAC text has no AHL.
+            </p>
+          )}
+        </div>
         <div>
           <S.Label
             htmlFor="param-bulletin-id"

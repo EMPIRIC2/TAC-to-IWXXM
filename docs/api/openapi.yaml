@@ -2358,7 +2358,7 @@ paths:
         - Conversion
         - Conversion
       summary: Convert a WMO bulletin
-      description: "Split a WMO AHL bulletin and convert each TAC report.\n\nPartial success is allowed: HTTP 200 when split succeeds even if some reports fail.\nPer-report ``issues`` / ``fixes`` follow lint-style identity."
+      description: "Split a WMO AHL bulletin and convert each TAC report.\n\nPartial success is allowed: HTTP 200 when split succeeds even if some reports fail.\nPer-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``\nprefixes headerless units; multi-file uploads convert independently."
       operationId: convert_bulletin_api_v1_convert_bulletin_post
       requestBody:
         content:
@@ -3139,6 +3139,11 @@ components:
           type: string
           title: Manual Text
           description: "Bulletin text: abbreviated heading TTAAii CCCC YYGGgg (optional BBB), then one or more TAC reports. Empty Bulletin ID / Issuing Center uses the heading TTAAii and CCCC."
+          default: ""
+        ahl:
+          type: string
+          title: Ahl
+          description: "Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units"
           default: ""
         profile:
           type: string

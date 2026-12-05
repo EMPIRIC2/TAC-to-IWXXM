@@ -98,7 +98,8 @@ export interface paths {
          * @description Split a WMO AHL bulletin and convert each TAC report.
          *
          *     Partial success is allowed: HTTP 200 when split succeeds even if some reports fail.
-         *     Per-report ``issues`` / ``fixes`` follow lint-style identity.
+         *     Per-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``
+         *     prefixes headerless units; multi-file uploads convert independently.
          */
         post: operations["convert_bulletin_api_v1_convert_bulletin_post"];
         delete?: never;
@@ -1797,6 +1798,12 @@ export interface components {
         };
         /** Body_convert_bulletin_api_v1_convert_bulletin_post */
         Body_convert_bulletin_api_v1_convert_bulletin_post: {
+            /**
+             * Ahl
+             * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units
+             * @default
+             */
+            ahl: string;
             /**
              * Bulletin Date
              * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.

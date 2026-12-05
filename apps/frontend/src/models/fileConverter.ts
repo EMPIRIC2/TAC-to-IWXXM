@@ -107,6 +107,8 @@ export interface FileConverterProps {
 export interface ConversionParams {
   bulletinId: string;
   issuingCenter: string;
+  /** Full WMO AHL line (TTAAii CCCC YYGGgg [BBB]); syncs bulletinId / issuingCenter. */
+  ahlHeading: string;
   product: TacProductSelection;
   profile: IwxxmProfile;
   reportVariant: string;

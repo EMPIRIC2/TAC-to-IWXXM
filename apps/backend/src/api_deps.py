@@ -38,6 +38,7 @@ except ImportError:  # pragma: no cover - Docker/local import path mirror
 
 read_uploaded_text = api_wire.read_uploaded_text
 read_upload_files_text = api_wire.read_upload_files_text
+read_upload_files_texts = api_wire.read_upload_files_texts
 classify_and_validate_upload_content = api_wire.classify_and_validate_upload_content
 _call_iwxxm_validate = api_wire._call_iwxxm_validate  # pyright: ignore[reportPrivateUsage]
 
@@ -52,6 +53,7 @@ __all__ = [
     "iwxxm_validate_fn",
     "msgspec_json_response",
     "read_upload_files_text",
+    "read_upload_files_texts",
     "read_uploaded_text",
     "statistics_service",
     "tac2iwxxm_split_bulletin",

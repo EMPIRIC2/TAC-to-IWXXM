@@ -432,6 +432,12 @@
       },
       "Body_convert_bulletin_api_v1_convert_bulletin_post": {
         "properties": {
+          "ahl": {
+            "default": "",
+            "description": "Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units",
+            "title": "Ahl",
+            "type": "string"
+          },
           "bulletin_date": {
             "default": "",
             "description": "Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
@@ -7909,7 +7915,7 @@
     },
     "/api/v1/convert-bulletin": {
       "post": {
-        "description": "Split a WMO AHL bulletin and convert each TAC report.\n\nPartial success is allowed: HTTP 200 when split succeeds even if some reports fail.\nPer-report ``issues`` / ``fixes`` follow lint-style identity.",
+        "description": "Split a WMO AHL bulletin and convert each TAC report.\n\nPartial success is allowed: HTTP 200 when split succeeds even if some reports fail.\nPer-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``\nprefixes headerless units; multi-file uploads convert independently.",
         "operationId": "convert_bulletin_api_v1_convert_bulletin_post",
         "requestBody": {
           "content": {

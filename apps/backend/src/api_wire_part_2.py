@@ -255,6 +255,39 @@ async def read_uploaded_text(upload_file: UploadFile) -> tuple[str | None, str |
     return content, None
 
 
+async def read_upload_files_texts(
+    files: list[UploadFile] | None,
+) -> tuple[list[str], str | None]:
+    """
+    Read multipart uploads as separate text units (10 MiB each).
+
+    Empty files are skipped. Non-empty uploads that fail limits/encoding
+    return an error message.
+
+    Parameters
+    ----------
+    files : list[UploadFile] | None
+        Uploaded files.
+
+    Returns
+    -------
+    tuple[list[str], str | None]
+        Per-file text chunks and an optional error message.
+    """
+    if not files:
+        return [], None
+    chunks: list[str] = []
+    for upload in files:
+        content, err = await read_uploaded_text(upload)
+        if err == "empty file":
+            continue
+        if err:
+            return [], err
+        if content:
+            chunks.append(content)
+    return chunks, None
+
+
 async def read_upload_files_text(files: list[UploadFile] | None) -> tuple[str, str | None]:
     """
     Join multipart uploads via ``read_uploaded_text`` (10 MiB each).
@@ -270,17 +303,9 @@ async def read_upload_files_text(files: list[UploadFile] | None) -> tuple[str, s
     files : object
         Argument ``files``.
     """
-    if not files:
-        return "", None
-    chunks: list[str] = []
-    for upload in files:
-        content, err = await read_uploaded_text(upload)
-        if err == "empty file":
-            continue
-        if err:
-            return "", err
-        if content:
-            chunks.append(content)
+    chunks, err = await read_upload_files_texts(files)
+    if err:
+        return "", err
     return "\n".join(chunks), None
 
 

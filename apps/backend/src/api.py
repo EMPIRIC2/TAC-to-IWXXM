@@ -123,6 +123,7 @@ get_validation_orchestrator = api_deps.get_validation_orchestrator
 iwxxm_validate_fn = api_deps.iwxxm_validate_fn
 msgspec_json_response = api_deps.msgspec_json_response
 read_upload_files_text = api_deps.read_upload_files_text
+read_upload_files_texts = api_deps.read_upload_files_texts
 read_uploaded_text = api_deps.read_uploaded_text
 statistics_service = api_deps.statistics_service
 tac2iwxxm_split_bulletin = api_deps.tac2iwxxm_split_bulletin

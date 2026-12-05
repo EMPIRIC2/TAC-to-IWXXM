@@ -554,6 +554,7 @@ describe('FileConverter Component', () => {
     const withOverlay = {
       bulletinId: '',
       issuingCenter: '',
+      ahlHeading: '',
       product: 'METAR' as const,
       profile: 'ICAO_2025' as const,
       reportVariant: '',
