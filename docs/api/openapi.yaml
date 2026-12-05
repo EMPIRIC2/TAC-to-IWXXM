@@ -2459,6 +2459,147 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/live-map/providers/status:
+    get:
+      tags:
+        - Live map
+      summary: Map data provider cache status
+      description: TTL ages and row counts for AWC and OurAirports caches.
+      operationId: read_map_providers_status_api_v1_live_map_providers_status_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Read Map Providers Status Api V1 Live Map Providers Status Get
+  /api/v1/live-map/stations/search:
+    get:
+      tags:
+        - Live map
+      summary: Search AWC stations by ICAO prefix or name
+      description: Search AWC station catalog by ICAO prefix or site name.
+      operationId: search_map_stations_api_v1_live_map_stations_search_get
+      parameters:
+        -
+                    name: q
+                    in: query
+                    required: true
+                    schema:
+                      type: string
+                      minLength: 2
+                      maxLength: 64
+                      description: ICAO prefix or site name fragment.
+                      title: Q
+                    description: ICAO prefix or site name fragment.
+        -
+                    name: limit
+                    in: query
+                    required: false
+                    schema:
+                      type: integer
+                      maximum: 50
+                      minimum: 1
+                      default: 20
+                      title: Limit
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Search Map Stations Api V1 Live Map Stations Search Get
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/live-map/stations/{icao}:
+    get:
+      tags:
+        - Live map
+      summary: "Station METAR/TAF, runways, and derived values"
+      description: "Return METAR/TAF, runways, and derived values for one ICAO."
+      operationId: read_map_station_api_v1_live_map_stations__icao__get
+      parameters:
+        -
+                    name: icao
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      title: Icao
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Read Map Station Api V1 Live Map Stations  Icao  Get
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/live-map/metar/flight-categories:
+    get:
+      tags:
+        - Live map
+      summary: Bulk AWC flight categories in a map box
+      description: Return bulk AWC flight categories for stations inside the map box.
+      operationId: read_flight_categories_api_v1_live_map_metar_flight_categories_get
+      parameters:
+        -
+                    name: west
+                    in: query
+                    required: true
+                    schema:
+                      type: number
+                      title: West
+        -
+                    name: south
+                    in: query
+                    required: true
+                    schema:
+                      type: number
+                      title: South
+        -
+                    name: east
+                    in: query
+                    required: true
+                    schema:
+                      type: number
+                      title: East
+        -
+                    name: north
+                    in: query
+                    required: true
+                    schema:
+                      type: number
+                      title: North
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Read Flight Categories Api V1 Live Map Metar Flight Categories Get
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /api/v1/live-map:
     get:
       tags:

@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from src.services.live_map_cache import LiveMapCache, cache_from_env
 from src.services.live_map_eval import compute_and_store, refresh_enabled
 from src.services.live_map_eval_store import get_live_map_eval_store
+from src.services.map_data_providers.awc_bulk_metar import bulk_flight_category
 
 router = APIRouter(prefix="/api/v1/live-map", tags=["Live map"])
 
@@ -202,5 +203,12 @@ def _places_for_browser(
             if isinstance(valid_to, str) and valid_to.strip():
                 row["valid_to"] = valid_to
             slim_reports.append(row)
-        slim.append({**place, "reports": slim_reports})
+        enriched = {**place, "reports": slim_reports}
+        product = str(place.get("product") or "")
+        place_key = str(place.get("place_key") or "")
+        if product in {"metar", "speci"} and len(place_key) == 4:
+            category = bulk_flight_category(place_key)
+            if category:
+                enriched["flight_category"] = category
+        slim.append(enriched)
     return slim

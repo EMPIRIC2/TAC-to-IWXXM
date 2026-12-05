@@ -320,9 +320,11 @@ async def database_lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         from .live_map_eval import start_live_map_eval, stop_live_map_eval
         from .live_map_refresh import start_live_map_refresh, stop_live_map_refresh
+        from .map_data_providers.refresh_loop import start_awc_provider_refresh, stop_awc_provider_refresh
 
         map_stop = start_live_map_refresh(get_live_map_cache())
         eval_stop = start_live_map_eval()
+        awc_stop = start_awc_provider_refresh()
         try:
             yield
         finally:
@@ -331,6 +333,7 @@ async def database_lifespan(app: FastAPI) -> AsyncIterator[None]:
 
             close_live_map_eval_store()
             await stop_live_map_refresh(map_stop)
+            await stop_awc_provider_refresh(awc_stop)
     finally:
         # Shutdown
         logger.info("Closing database engine on shutdown")

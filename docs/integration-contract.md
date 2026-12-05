@@ -30,6 +30,8 @@ HTTP field shapes remain in [api-contract.md](api-contract.md) and
 | Rule | Detail |
 |------|--------|
 | Purpose | Station and airspace context for convert and Live map |
+| Live map AWC | Server-side fetches to NOAA AWC (Data API + bulk caches); browser calls T2I API only |
+| Runways | OurAirports public CSV via API process cache (crosswind helpers) |
 | Constraint | Browser keys and provider attribution must follow UI style and privacy rules |
 
 ## Dissemination sinks
