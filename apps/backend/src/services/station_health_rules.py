@@ -90,6 +90,127 @@ def _vis_on_annex3_grid(vis_m: int) -> bool:
     return vis_m == 9999
 
 
+def _append_temp_dew_rule(text: str, results: list[RuleCheckResult]) -> None:
+    """Append SH-030 dew ≤ air when a temperature group is present."""
+    temp_m = _TEMP_RE.search(text)
+    if not temp_m:
+        return
+    air = _temp_c(temp_m.group(1))
+    dew = _temp_c(temp_m.group(2))
+    results.append(
+        RuleCheckResult(
+            rule_id="SH-030",
+            passed=dew <= air,
+            detail=f"dew={dew} air={air}",
+        )
+    )
+
+
+def _append_wind_gust_rules(text: str, results: list[RuleCheckResult]) -> None:
+    """Append SH-031 gust and SH-036 variable-direction rules when present."""
+    wind_m = _WIND_RE.search(text)
+    if wind_m and wind_m.group("gg"):
+        mean = int(wind_m.group("ff"))
+        gust = int(wind_m.group("gg"))
+        results.append(
+            RuleCheckResult(
+                rule_id="SH-031",
+                passed=(gust - mean) >= 10,
+                detail=f"gust={gust} mean={mean}",
+            )
+        )
+    var_m = _VAR_DIR_RE.search(text)
+    if not var_m:
+        return
+    a = int(var_m.group("a"))
+    b = int(var_m.group("b"))
+    delta = min(abs(b - a), 360 - abs(b - a))
+    results.append(
+        RuleCheckResult(
+            rule_id="SH-036",
+            passed=delta >= 60,
+            detail=f"variation={delta}",
+        )
+    )
+
+
+def _append_visibility_rules(text: str, results: list[RuleCheckResult]) -> None:
+    """Append SH-032 / SH-035 visibility rules for metric (non-SM) reports."""
+    if "SM" in text:
+        return
+    vis_m = _VIS_RE.search(text)
+    if not vis_m:
+        return
+    vis = int(vis_m.group("vis"))
+    results.append(
+        RuleCheckResult(
+            rule_id="SH-032",
+            passed=_vis_on_annex3_grid(vis),
+            detail=f"vis={vis}",
+        )
+    )
+    has_wx = bool(_WX_RE.search(text)) or "CAVOK" in text
+    if vis <= 5000 and vis != 9999:
+        results.append(
+            RuleCheckResult(
+                rule_id="SH-035-vis-wx",
+                passed=has_wx,
+                detail="visibility ≤5000 m needs weather/obscuration or CAVOK",
+            )
+        )
+    if re.search(r"\bBR\b", text):
+        results.append(
+            RuleCheckResult(
+                rule_id="SH-035-br",
+                passed=1000 <= vis <= 5000,
+                detail=f"BR with vis={vis}",
+            )
+        )
+    if re.search(r"\bFG\b", text):
+        results.append(
+            RuleCheckResult(
+                rule_id="SH-035-fg",
+                passed=vis < 1000,
+                detail=f"FG with vis={vis}",
+            )
+        )
+
+
+def _append_pressure_and_cavok_rules(text: str, results: list[RuleCheckResult]) -> None:
+    """Append SH-033 QNH/altimeter and SH-034 CAVOK consistency rules."""
+    qnh_m = _QNH_RE.search(text)
+    if qnh_m:
+        qnh = int(qnh_m.group("qnh"))
+        results.append(
+            RuleCheckResult(
+                rule_id="SH-033",
+                passed=850 <= qnh <= 1100,
+                detail=f"QNH={qnh}",
+            )
+        )
+    elif _ALT_RE.search(text):
+        # Altimeter present; QNH range rule not applicable to Axxxx alone.
+        results.append(RuleCheckResult(rule_id="SH-033", passed=True, detail="Axxxx present"))
+
+    if "CAVOK" not in text:
+        return
+    # Flag incorrect CAVOK when low cloud / significant weather also present.
+    bad = bool(
+        re.search(
+            r"\b(?:FEW|SCT|BKN|OVC)0(?:00|1\d{2}|2\d{2}|3\d{2}|4\d{2}|5(?:00|0[0-9]))\b",
+            text,
+        )
+    )
+    bad = bad or bool(_WX_RE.search(text.replace("CAVOK", " ")))
+    results.append(
+        RuleCheckResult(
+            rule_id="SH-034",
+            passed=not bad,
+            detail="CAVOK must not coexist with low cloud or significant weather",
+        )
+    )
+
+
 def check_metar_rules(tac_text: str) -> list[RuleCheckResult]:
     """
     Run METAR deterministic Annex 3 checks (SH-030…036).
@@ -106,109 +227,10 @@ def check_metar_rules(tac_text: str) -> list[RuleCheckResult]:
     """
     text = (tac_text or "").upper()
     results: list[RuleCheckResult] = []
-
-    temp_m = _TEMP_RE.search(text)
-    if temp_m:
-        air = _temp_c(temp_m.group(1))
-        dew = _temp_c(temp_m.group(2))
-        results.append(
-            RuleCheckResult(
-                rule_id="SH-030",
-                passed=dew <= air,
-                detail=f"dew={dew} air={air}",
-            )
-        )
-
-    wind_m = _WIND_RE.search(text)
-    if wind_m and wind_m.group("gg"):
-        mean = int(wind_m.group("ff"))
-        gust = int(wind_m.group("gg"))
-        results.append(
-            RuleCheckResult(
-                rule_id="SH-031",
-                passed=(gust - mean) >= 10,
-                detail=f"gust={gust} mean={mean}",
-            )
-        )
-
-    var_m = _VAR_DIR_RE.search(text)
-    if var_m:
-        a = int(var_m.group("a"))
-        b = int(var_m.group("b"))
-        delta = abs(b - a)
-        delta = min(delta, 360 - delta)
-        results.append(
-            RuleCheckResult(
-                rule_id="SH-036",
-                passed=delta >= 60,
-                detail=f"variation={delta}",
-            )
-        )
-
-    # Prefer metric visibility group; skip statute-mile reports for SH-032.
-    if "SM" not in text:
-        vis_m = _VIS_RE.search(text)
-        if vis_m:
-            vis = int(vis_m.group("vis"))
-            results.append(
-                RuleCheckResult(
-                    rule_id="SH-032",
-                    passed=_vis_on_annex3_grid(vis),
-                    detail=f"vis={vis}",
-                )
-            )
-            has_wx = bool(_WX_RE.search(text)) or "CAVOK" in text
-            if vis <= 5000 and vis != 9999:
-                results.append(
-                    RuleCheckResult(
-                        rule_id="SH-035-vis-wx",
-                        passed=has_wx,
-                        detail="visibility ≤5000 m needs weather/obscuration or CAVOK",
-                    )
-                )
-            if re.search(r"\bBR\b", text):
-                results.append(
-                    RuleCheckResult(
-                        rule_id="SH-035-br",
-                        passed=1000 <= vis <= 5000,
-                        detail=f"BR with vis={vis}",
-                    )
-                )
-            if re.search(r"\bFG\b", text):
-                results.append(
-                    RuleCheckResult(
-                        rule_id="SH-035-fg",
-                        passed=vis < 1000,
-                        detail=f"FG with vis={vis}",
-                    )
-                )
-
-    qnh_m = _QNH_RE.search(text)
-    if qnh_m:
-        qnh = int(qnh_m.group("qnh"))
-        results.append(
-            RuleCheckResult(
-                rule_id="SH-033",
-                passed=850 <= qnh <= 1100,
-                detail=f"QNH={qnh}",
-            )
-        )
-    elif _ALT_RE.search(text):
-        # Altimeter present; QNH range rule not applicable to Axxxx alone.
-        results.append(RuleCheckResult(rule_id="SH-033", passed=True, detail="Axxxx present"))
-
-    if "CAVOK" in text:
-        # Flag incorrect CAVOK when low cloud / significant weather also present.
-        bad = bool(re.search(r"\b(?:FEW|SCT|BKN|OVC)0(?:00|1\d{2}|2\d{2}|3\d{2}|4\d{2}|5(?:00|0[0-9]))\b", text))
-        bad = bad or bool(_WX_RE.search(text.replace("CAVOK", " ")))
-        results.append(
-            RuleCheckResult(
-                rule_id="SH-034",
-                passed=not bad,
-                detail="CAVOK must not coexist with low cloud or significant weather",
-            )
-        )
-
+    _append_temp_dew_rule(text, results)
+    _append_wind_gust_rules(text, results)
+    _append_visibility_rules(text, results)
+    _append_pressure_and_cavok_rules(text, results)
     return results
 
 
