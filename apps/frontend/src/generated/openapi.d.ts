@@ -98,7 +98,8 @@ export interface paths {
          * @description Split a WMO AHL bulletin and convert each TAC report.
          *
          *     Partial success is allowed: HTTP 200 when split succeeds even if some reports fail.
-         *     Per-report ``issues`` / ``fixes`` follow lint-style identity.
+         *     Per-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``
+         *     prefixes headerless units; multi-file uploads convert independently.
          */
         post: operations["convert_bulletin_api_v1_convert_bulletin_post"];
         delete?: never;
@@ -1799,7 +1800,7 @@ export interface components {
         Body_convert_bulletin_api_v1_convert_bulletin_post: {
             /**
              * Ahl
-             * @description Optional operator AHL line (TTAAii CCCC YYGGgg optional BBB). Prefixed when a bulletin unit has no heading; embedded AHL wins.
+             * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units
              * @default
              */
             ahl: string;

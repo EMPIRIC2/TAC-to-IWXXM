@@ -40,6 +40,7 @@ describe('ahlHeading', () => {
     expect(ahlHeadingFieldError('')).toBeNull();
     expect(ahlHeadingFieldError('   ')).toBeNull();
     expect(ahlConvertPreflight('')).toBeNull();
+    expect(ahlConvertPreflight(undefined)).toBeNull();
   });
 
   it('V-: ahlConvertPreflight returns INVALID_AHL', () => {
