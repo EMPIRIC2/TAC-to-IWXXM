@@ -198,7 +198,7 @@ function pressureBarPercent(inHg: number): number {
 function enrichVisibilityMetric(base: MetarFieldMetric, seg: DecodeSegmentLike): void {
   base.barPercent = visibilityBarPercent(seg.explanation, seg.code);
   const sm = RE_VIS_SM.exec(seg.explanation);
-  if (sm) {
+  if (sm?.[1]) {
     base.primary = sm[1];
     base.secondary = 'statute miles';
   } else if (/CAVOK/i.test(seg.code)) {
@@ -256,7 +256,7 @@ function enrichTemperatureMetric(base: MetarFieldMetric, seg: DecodeSegmentLike)
 function enrichPressureMetric(base: MetarFieldMetric, seg: DecodeSegmentLike): void {
   const inHg = RE_INHG.exec(seg.explanation);
   const hpa = RE_HPA.exec(seg.explanation);
-  if (inHg) {
+  if (inHg?.[1]) {
     const reading = inHg[1];
     const val = Number(reading);
     base.primary = reading;
@@ -269,7 +269,7 @@ function enrichPressureMetric(base: MetarFieldMetric, seg: DecodeSegmentLike): v
     return;
   }
   const loose = RE_INHG_TOKEN.exec(seg.explanation);
-  if (loose) {
+  if (loose?.[1]) {
     base.primary = loose[1];
     base.secondary = 'inHg';
   }
