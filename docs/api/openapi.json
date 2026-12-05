@@ -9006,6 +9006,7 @@
     },
     "/api/v1/live-map/metar/flight-categories": {
       "get": {
+        "description": "Return bulk AWC flight categories for stations inside the map box.",
         "operationId": "read_flight_categories_api_v1_live_map_metar_flight_categories_get",
         "parameters": [
           {
@@ -9101,6 +9102,7 @@
     },
     "/api/v1/live-map/stations/search": {
       "get": {
+        "description": "Search AWC station catalog by ICAO prefix or site name.",
         "operationId": "search_map_stations_api_v1_live_map_stations_search_get",
         "parameters": [
           {
@@ -9161,6 +9163,7 @@
     },
     "/api/v1/live-map/stations/{icao}": {
       "get": {
+        "description": "Return METAR/TAF, runways, and derived values for one ICAO.",
         "operationId": "read_map_station_api_v1_live_map_stations__icao__get",
         "parameters": [
           {

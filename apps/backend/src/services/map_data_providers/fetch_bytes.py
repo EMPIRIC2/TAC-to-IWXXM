@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import cast
 
 import httpx
 
@@ -15,7 +14,7 @@ async def default_fetch_bytes(url: str, *, timeout_sec: float = 60.0) -> bytes:
     async with httpx.AsyncClient(timeout=timeout_sec, follow_redirects=True) as client:
         response = await client.get(url)
         response.raise_for_status()
-        return cast(bytes, response.content)
+        return response.content
 
 
 _fetcher: ByteFetcher = default_fetch_bytes

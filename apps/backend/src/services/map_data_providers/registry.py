@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from typing import Any, cast
+
 from .awc_bulk_metar import bulk_flight_category, get_bulk_metar_map
 from .awc_metar_taf import fetch_metar_json, fetch_taf_raw
 from .awc_stations import get_stations, station_by_icao
-from .metar_derived import derived_from_awc_json, wind_components_kt
+from .metar_derived import _num, derived_from_awc_json, wind_components_kt
 from .ourairports_runways import get_runways_for_icao
 
 
@@ -37,9 +39,9 @@ async def station_detail(icao: str) -> dict[str, object] | None:
         values["flight_category"] = {"value": bulk_cat, "source": "observed"}
     if station is None and metar is None and not taf and not runways and bulk_cat is None:
         return None
-    runway_payload = []
+    runway_payload: list[dict[str, object]] = []
     for rwy in runways:
-        ends = []
+        ends: list[dict[str, object]] = []
         for end in (rwy.low_end, rwy.high_end):
             if not end.ident:
                 continue
@@ -52,17 +54,18 @@ async def station_detail(icao: str) -> dict[str, object] | None:
             }
         )
     wind_entry = values.get("wind")
-    wind = wind_entry.get("value") if isinstance(wind_entry, dict) else None
-    if isinstance(wind, dict) and runways:
-        wdir = wind.get("direction_deg")
-        wspd = wind.get("speed_kt")
-        if isinstance(wdir, (int, float)) and isinstance(wspd, (int, float)):
+    wind_val_obj: object = wind_entry.get("value") if isinstance(wind_entry, dict) else None
+    if isinstance(wind_val_obj, dict) and runways:
+        wind_map = cast(dict[str, Any], wind_val_obj)
+        wdir = _num(wind_map.get("direction_deg"))
+        wspd = _num(wind_map.get("speed_kt"))
+        if wdir is not None and wspd is not None:
             components: list[dict[str, object]] = []
             for rwy in runways:
                 for end in (rwy.low_end, rwy.high_end):
                     if end.heading_deg is None or not end.ident:
                         continue
-                    head, cross = wind_components_kt(float(wdir), float(wspd), end.heading_deg)
+                    head, cross = wind_components_kt(wdir, wspd, end.heading_deg)
                     components.append(
                         {
                             "runway": end.ident,

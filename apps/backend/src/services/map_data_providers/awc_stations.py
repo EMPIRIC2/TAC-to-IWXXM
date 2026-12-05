@@ -7,6 +7,7 @@ import json
 import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any, cast
 
 from .constants import AWC_STATIONS_GZ_URL, DEFAULT_STATIONS_TTL_SEC
 from .fetch_bytes import fetch_bytes
@@ -44,26 +45,32 @@ def parse_stations_json(text: str) -> list[AwcStation]:
     if not isinstance(payload, list):
         return []
     stations: list[AwcStation] = []
-    for item in payload:
-        if not isinstance(item, dict):
+    for raw_item in cast(list[object], payload):
+        if not isinstance(raw_item, dict):
             continue
+        item = cast(dict[str, Any], raw_item)
         icao_raw = item.get("icaoId")
         if not isinstance(icao_raw, str) or len(icao_raw.strip()) != 4:
             continue
         icao = icao_raw.strip().upper()
-        try:
-            lat = float(item.get("lat"))
-            lon = float(item.get("lon"))
-        except (TypeError, ValueError):
+        lat_raw = item.get("lat")
+        lon_raw = item.get("lon")
+        if not isinstance(lat_raw, (int, float)) or not isinstance(lon_raw, (int, float)):
             continue
+        lat = float(lat_raw)
+        lon = float(lon_raw)
         elev: float | None
-        try:
-            elev = float(item.get("elev")) if item.get("elev") is not None else None
-        except (TypeError, ValueError):
+        elev_raw = item.get("elev")
+        if elev_raw is None:
             elev = None
+        else:
+            try:
+                elev = float(elev_raw)
+            except (TypeError, ValueError):
+                elev = None
         name = str(item.get("site") or icao)
-        country = item.get("country")
-        state = item.get("state")
+        country_raw = item.get("country")
+        state_raw = item.get("state")
         stations.append(
             AwcStation(
                 icao=icao,
@@ -71,8 +78,8 @@ def parse_stations_json(text: str) -> list[AwcStation]:
                 latitude=lat,
                 longitude=lon,
                 elevation_m=elev,
-                country=str(country) if country else None,
-                state=str(state) if state else None,
+                country=str(country_raw) if country_raw else None,
+                state=str(state_raw) if state_raw else None,
             )
         )
     return stations

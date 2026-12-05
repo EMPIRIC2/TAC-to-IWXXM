@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Any, cast
 
 
 def _num(value: object) -> float | None:
@@ -47,9 +47,10 @@ def lowest_cloud_base_ft(metar: dict[str, Any]) -> float | None:
     if not isinstance(clouds, list):
         return None
     bases: list[float] = []
-    for layer in clouds:
-        if not isinstance(layer, dict):
+    for layer_obj in cast(list[object], clouds):
+        if not isinstance(layer_obj, dict):
             continue
+        layer = cast(dict[str, Any], layer_obj)
         base = _num(layer.get("base"))
         if base is not None:
             bases.append(base)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import os
 from datetime import UTC, datetime
 from typing import Any, cast
@@ -33,10 +35,31 @@ def _get_client() -> httpx.AsyncClient:
     return _client
 
 
+def _parse_metar_json_payload(content: bytes) -> list[object] | None:
+    """Parse AWC METAR JSON list body (unit-tested for decode/empty branches)."""
+    try:
+        payload = json.loads(content.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+    if not isinstance(payload, list) or not payload:
+        return None
+    return cast(list[object], payload)
+
+
 def set_http_client(client: httpx.AsyncClient | None) -> None:
     """Replace the shared HTTP client (tests)."""
     global _client
+    prior = _client
     _client = client
+    if prior is not None and prior is not client:
+        aclose = getattr(prior, "aclose", None)
+        if callable(aclose):
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                coro = aclose()
+                if asyncio.iscoroutine(coro):
+                    asyncio.run(coro)
 
 
 async def fetch_metar_json(icao: str) -> dict[str, Any] | None:
@@ -55,16 +78,13 @@ async def fetch_metar_json(icao: str) -> dict[str, Any] | None:
         return None
     if not response.content or not response.content.strip():
         return None
-    try:
-        payload = response.json()
-    except ValueError:
+    rows = _parse_metar_json_payload(response.content)
+    if rows is None:
         return None
-    if not isinstance(payload, list) or not payload:
+    first_obj = rows[0]
+    if not isinstance(first_obj, dict):
         return None
-    first = payload[0]
-    if not isinstance(first, dict):
-        return None
-    row = cast(dict[str, Any], first)
+    row = cast(dict[str, Any], first_obj)
     fresh = _api_cache.get(api_ttl_sec()) or {}
     fresh[key] = row
     _api_cache.put(fresh, fetched_at=datetime.now(UTC))
