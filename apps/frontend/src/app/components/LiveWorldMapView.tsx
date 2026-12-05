@@ -76,6 +76,7 @@ export function LiveWorldMapView(props: any) {
     setOverlayScale,
     tempUnit,
     setTempUnit,
+    stationsMode,
     annex3Mode,
     overlaysMode,
     temperaturesMode,
@@ -129,6 +130,57 @@ export function LiveWorldMapView(props: any) {
             );
           })}
         </div>
+        {stationsMode ? (
+          <div
+            className="flex flex-col gap-2"
+            data-testid="live-map-stations-area-layers"
+          >
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              METAR, SPECI, and TAF load at every station. Toggle area products below.
+            </p>
+            {LIVE_MAP_VIEWS.filter(
+              (view) => view.id !== 'observations' && view.id !== 'forecasts',
+            ).map((view) => (
+              <div key={view.id} className="flex flex-wrap items-center gap-2">
+                <span className="w-24 text-[11px] font-semibold tracking-wide text-gray-400 uppercase">
+                  {view.label}
+                </span>
+                {view.products.map((product) => {
+                  const on = !off.has(product);
+                  const color = pinColor(product);
+                  return (
+                    <label
+                      key={product}
+                      className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium transition ${
+                        on
+                          ? 'border-transparent text-white shadow-sm'
+                          : 'border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400'
+                      }`}
+                      style={on ? { backgroundColor: color } : undefined}
+                    >
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={on}
+                        data-testid={`layer-${product}`}
+                        onChange={() => {
+                          const next = new Set(off);
+                          if (next.has(product)) {
+                            next.delete(product);
+                          } else {
+                            next.add(product);
+                          }
+                          setOff(next);
+                        }}
+                      />
+                      {productLabel(product)}
+                    </label>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        ) : null}
         {annex3Mode ? (
           <div className="flex flex-col gap-2" data-testid="live-map-annex3-products">
             {LIVE_MAP_VIEWS.map((view) => (
