@@ -13,6 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { FileConverter } from './FileConverter';
 import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
 import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
+import { withSiteTermsGateStorage } from '@/test/setup';
 
 vi.mock('./LiveWorldMap', () => ({
   LiveWorldMap: ({
@@ -1088,7 +1089,6 @@ describe('FileConverter Component', () => {
     });
 
     it('opens the convert terms dialog on first Convert when not yet acknowledged', async () => {
-      const { withSiteTermsGateStorage } = await import('@/test/setup');
       withSiteTermsGateStorage(() => {
         globalThis.localStorage?.clear?.();
       });
@@ -4107,7 +4107,6 @@ describe('FileConverter Component', () => {
     afterEach(() => {
       cleanup();
       vi.clearAllMocks();
-      const { withSiteTermsGateStorage } = await import('@/test/setup');
       withSiteTermsGateStorage(() => {
         globalThis.localStorage?.clear?.();
       });
