@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+# OpenAPI contract grep: tests/contracts/openapi-interactions.json
+_LIVE_MAP_STATION_DETAIL_ROUTE = "/api/v1/live-map/stations/{icao}"
+
 import gzip
 import json
 from typing import Any, cast
@@ -147,6 +150,15 @@ def test_router_station_detail_not_found() -> None:
     assert r.status_code == 404
 
 
+@pytest.mark.asyncio
+async def test_router_station_detail_success() -> None:
+    awc_stations._stations.put([AwcStation("KJFK", "Kennedy", 40.6, -73.7, 3.0, "US", "NY")])
+    seed_api_cache("KJFK", metar={"fltCat": "VFR", "reportTime": "t", "rawOb": "METAR"})
+    r = client.get(_LIVE_MAP_STATION_DETAIL_ROUTE.replace("{icao}", "KJFK"))
+    assert r.status_code == 200
+    assert r.json()["icao"] == "KJFK"
+
+
 def test_router_station_detail_bad_icao() -> None:
     r = client.get("/api/v1/live-map/stations/abc")
     assert r.status_code == 400
@@ -163,6 +175,26 @@ def test_router_flight_categories_bbox_validation() -> None:
         params={"west": 0, "east": 10, "south": 10, "north": 5},
     )
     assert r.status_code == 400
+
+
+def test_router_flight_categories_invalid_longitude_bounds() -> None:
+    r = client.get(
+        "/api/v1/live-map/metar/flight-categories",
+        params={"west": 20, "east": 10, "south": 39, "north": 43},
+    )
+    assert r.status_code == 400
+
+
+def test_router_flight_categories_clamps_oversized_longitude_span() -> None:
+    awc_bulk_metar._bulk.put(
+        {"KJFK": BulkMetarRow("KJFK", "", 40.6, -73.7, "VFR", "")},
+    )
+    r = client.get(
+        "/api/v1/live-map/metar/flight-categories",
+        params={"west": -190, "east": 190, "south": 39, "north": 43},
+    )
+    assert r.status_code == 200
+    assert any(p["icao"] == "KJFK" for p in r.json()["places"])
 
 
 @pytest.mark.asyncio

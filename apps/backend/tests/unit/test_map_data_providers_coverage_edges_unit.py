@@ -8,7 +8,14 @@ from typing import Any, cast
 import httpx
 import pytest
 from map_data_providers_test_support import SAMPLE_CSV, SAMPLE_RUNWAYS, SAMPLE_STATIONS
-from src.services.map_data_providers import awc_bulk_metar, awc_metar_taf, awc_stations, ourairports_runways, registry
+from src.services.map_data_providers import (
+    awc_bulk_metar,
+    awc_metar_taf,
+    awc_stations,
+    ourairports_runways,
+    registry,
+    registry_part_1,
+)
 from src.services.map_data_providers.awc_bulk_metar import BulkMetarRow, parse_bulk_metar_csv
 from src.services.map_data_providers.awc_metar_taf import _parse_metar_json_payload, seed_api_cache
 from src.services.map_data_providers.awc_stations import AwcStation, parse_stations_json
@@ -351,7 +358,7 @@ async def test_registry_wind_component_branches(monkeypatch: pytest.MonkeyPatch)
         _ = elevation_m
         return {"wind": {"value": {"direction_deg": None, "speed_kt": 5}, "source": "observed"}}
 
-    monkeypatch.setattr(registry, "derived_from_awc_json", _partial_wind)
+    monkeypatch.setattr(registry_part_1, "derived_from_awc_json", _partial_wind)
     detail_partial = await registry.station_detail("KJFK")
     assert detail_partial is not None
     assert "wind_components_kt" not in cast(dict[str, object], detail_partial["values"])
@@ -360,7 +367,7 @@ async def test_registry_wind_component_branches(monkeypatch: pytest.MonkeyPatch)
         _ = elevation_m
         return {"wind": {"value": {"direction_deg": 270, "speed_kt": 10}, "source": "observed"}}
 
-    monkeypatch.setattr(registry, "derived_from_awc_json", _full_wind)
+    monkeypatch.setattr(registry_part_1, "derived_from_awc_json", _full_wind)
     detail_empty_components = await registry.station_detail("KJFK")
     assert detail_empty_components is not None
     assert "wind_components_kt" not in cast(dict[str, object], detail_empty_components["values"])
