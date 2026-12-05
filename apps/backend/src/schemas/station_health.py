@@ -14,6 +14,7 @@ from src.models.station_health import (
     StationListItemModel,
     StationMetricDefinitionModel,
     StationProductGradeModel,
+    StationTier1DimensionModel,
     StationWindowModel,
 )
 
@@ -31,5 +32,6 @@ __all__ = [
     "StationListItemModel",
     "StationMetricDefinitionModel",
     "StationProductGradeModel",
+    "StationTier1DimensionModel",
     "StationWindowModel",
 ]

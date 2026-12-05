@@ -70,6 +70,43 @@ class StationCentennialMetricModel(BaseModel):
     detail: str = ""
 
 
+class StationTier1DimensionModel(BaseModel):
+    """
+    One Tier 1 WMO/ICAO-traceable station-health dimension (F39).
+
+    Attributes
+    ----------
+    id : str
+        Metric id (for example ``metar_availability``).
+    label : str
+        Operator label.
+    score_pct : float | None
+        Percent score when computable.
+    band : str
+        Traffic-light band (A/B/C/F/black/pink/grey/n/a).
+    numerator : int
+        Numerator count.
+    denominator : int
+        Denominator count.
+    source : str
+        Published WMO/ICAO citation.
+    notes : str
+        Operator notes (T2I-observed, missing schedule, heuristics).
+    schematron_commit : str | None
+        Pinned Schematron commit when applicable.
+    """
+
+    id: str
+    label: str
+    score_pct: float | None = None
+    band: str = "n/a"
+    numerator: int = 0
+    denominator: int = 0
+    source: str = ""
+    notes: str = ""
+    schematron_commit: str | None = None
+
+
 class StationListItemModel(BaseModel):
     """
     One station row on the dashboard list.
@@ -103,6 +140,9 @@ class StationListItemModel(BaseModel):
     file_format_counts: dict[str, int] = Field(default_factory=dict)
     issue_code_counts: dict[str, int] = Field(default_factory=dict)
     centennial_metrics: list[StationCentennialMetricModel] = Field(default_factory=list)
+    tier1_dimensions: list[StationTier1DimensionModel] = Field(default_factory=list)
+    tier2_counts: dict[str, object] = Field(default_factory=dict)
+    grading_profile: str = Field(default="car-cmo-v1", description="Threshold profile id")
 
 
 class StationHealthSummaryModel(BaseModel):
@@ -164,6 +204,9 @@ class StationWindowModel(BaseModel):
     file_format_counts: dict[str, int] = Field(default_factory=dict)
     issue_code_counts: dict[str, int] = Field(default_factory=dict)
     centennial_metrics: list[StationCentennialMetricModel] = Field(default_factory=list)
+    tier1_dimensions: list[StationTier1DimensionModel] = Field(default_factory=list)
+    tier2_counts: dict[str, object] = Field(default_factory=dict)
+    grading_profile: str = "car-cmo-v1"
 
 
 class StationHealthDetailResponse(BaseModel):

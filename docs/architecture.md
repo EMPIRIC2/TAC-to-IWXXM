@@ -535,6 +535,13 @@ with aliases during one CalVer window. DX tests: ``…``.
  lack station ICAO and quality signals. The pipeline and convert path write observation
  rows; the API reads grades from product Postgres (`DATABASE_URL`), computing window
  grades from `station_tac_records` (in-memory store remains for unit tests only).
+- **Tier 1 (CAR/CMO v1)**: per-station dimensions with published WMO/ICAO citations —
+ METAR/TAF availability (ICAO 95%, WDQMS 80/30), T2I-observed timeliness
+ (`ingested_at` as `received_at`), TAC syntax, IWXXM XSD/Schematron (commit stored),
+ Annex 3 METAR/TAF rule conformance. Spec:
+ [station-health-grading.md](station-health-grading.md). Config:
+ `config/profiles/station-health/`. Missing schedule → grey (not red).
+- **Tier 2**: NIL/COR/AMD and related counts/flags only (no invented thresholds).
 - **Tables**: `station_registry`, `station_tac_records`, `station_metric_definitions`,
  `station_health_grades` (Alembic on `DATABASE_URL`).
 - **Windows**: last 6 hours, last 1 day, last 1 month (30 days), last 3 months
@@ -548,8 +555,9 @@ with aliases during one CalVer window. DX tests: ``…``.
  and raise the row cap when a region is selected so operators can load all stations
  in that association.
 - **Retention**: rolling 90-day purge; aggregates ignore older observation rows.
-- **Quality signals**: solidus (`/`) counts, missing-digit patterns, lint severity
- counts when stored. Overall letter grade blends availability and quality.
+- **Quality signals**: Tier 1 dimensions plus legacy solidus (`/`) counts,
+ missing-digit patterns, lint severity. Overall letter grade still blends legacy
+ availability and quality for continuity.
 - **Maintenance tags**: `$` and sensor-outage tokens (for example FZRANO, TSNO)
  counted per station window.
 - **File formats**: counts of stored payload formats (`tac`, `bulletin`, `iwxxm_xml`).
@@ -560,7 +568,9 @@ with aliases during one CalVer window. DX tests: ``…``.
  metrics can ship without a new API shape.
 - **Auth**: public GET for aggregates and grades. Writes come only from ingest or
  convert services (no public write route).
-- **UI**: shell tab **Station health** (plain language; no planning ids).
+- **UI**: shell tab **Station health** (plain language; no planning ids); Tier 1
+ column shows band + source citation per station.
+[Corpus: product §F39]
 
 ### packages/workflows
 

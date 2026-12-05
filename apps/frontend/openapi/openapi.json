@@ -5872,6 +5872,12 @@
             "title": "File Format Counts",
             "type": "object"
           },
+          "grading_profile": {
+            "default": "car-cmo-v1",
+            "description": "Threshold profile id",
+            "title": "Grading Profile",
+            "type": "string"
+          },
           "icao": {
             "title": "Icao",
             "type": "string"
@@ -5916,6 +5922,18 @@
             },
             "title": "Products",
             "type": "array"
+          },
+          "tier1_dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/StationTier1DimensionModel"
+            },
+            "title": "Tier1 Dimensions",
+            "type": "array"
+          },
+          "tier2_counts": {
+            "additionalProperties": true,
+            "title": "Tier2 Counts",
+            "type": "object"
           },
           "wmo_region": {
             "default": "unknown",
@@ -6030,6 +6048,72 @@
         "title": "StationProductGradeModel",
         "type": "object"
       },
+      "StationTier1DimensionModel": {
+        "description": "One Tier 1 WMO/ICAO-traceable station-health dimension (F39).",
+        "properties": {
+          "band": {
+            "default": "n/a",
+            "title": "Band",
+            "type": "string"
+          },
+          "denominator": {
+            "default": 0,
+            "title": "Denominator",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          },
+          "numerator": {
+            "default": 0,
+            "title": "Numerator",
+            "type": "integer"
+          },
+          "schematron_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schematron Commit"
+          },
+          "score_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Pct"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "StationTier1DimensionModel",
+        "type": "object"
+      },
       "StationWindowModel": {
         "description": "One window block on the station detail page.",
         "properties": {
@@ -6046,6 +6130,11 @@
             },
             "title": "File Format Counts",
             "type": "object"
+          },
+          "grading_profile": {
+            "default": "car-cmo-v1",
+            "title": "Grading Profile",
+            "type": "string"
           },
           "issue_code_counts": {
             "additionalProperties": {
@@ -6076,6 +6165,18 @@
             },
             "title": "Products",
             "type": "array"
+          },
+          "tier1_dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/StationTier1DimensionModel"
+            },
+            "title": "Tier1 Dimensions",
+            "type": "array"
+          },
+          "tier2_counts": {
+            "additionalProperties": true,
+            "title": "Tier2 Counts",
+            "type": "object"
           }
         },
         "required": [

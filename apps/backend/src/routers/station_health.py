@@ -15,6 +15,7 @@ from src.schemas.station_health import (
     StationListItemModel,
     StationMetricDefinitionModel,
     StationProductGradeModel,
+    StationTier1DimensionModel,
     StationWindowModel,
 )
 from src.services.station_health_metrics import WINDOW_SECONDS
@@ -74,6 +75,66 @@ def _centennial_models(raw: object) -> list[StationCentennialMetricModel]:
             )
         )
     return out
+
+
+def _tier1_models(raw: object) -> list[StationTier1DimensionModel]:
+    """
+    Map Tier 1 dimension rows.
+
+    Parameters
+    ----------
+    raw : object
+        List of dimension dicts.
+
+    Returns
+    -------
+    list[StationTier1DimensionModel]
+        Typed dimension models.
+    """
+    if not isinstance(raw, list):
+        return []
+    out: list[StationTier1DimensionModel] = []
+    for entry in cast(list[object], raw):
+        if not isinstance(entry, dict):
+            continue
+        item = cast(dict[str, object], entry)
+        score_raw = item.get("score_pct")
+        score: float | None = None if score_raw is None else _as_float(score_raw)
+        commit_raw = item.get("schematron_commit")
+        commit = None if commit_raw is None or commit_raw == "" else _as_str(commit_raw)
+        out.append(
+            StationTier1DimensionModel(
+                id=_as_str(item.get("id")),
+                label=_as_str(item.get("label")),
+                score_pct=score,
+                band=_as_str(item.get("band"), "n/a"),
+                numerator=_as_int(item.get("numerator")),
+                denominator=_as_int(item.get("denominator")),
+                source=_as_str(item.get("source")),
+                notes=_as_str(item.get("notes")),
+                schematron_commit=commit,
+            )
+        )
+    return out
+
+
+def _tier2_map(raw: object) -> dict[str, object]:
+    """
+    Coerce Tier 2 count payload.
+
+    Parameters
+    ----------
+    raw : object
+        Mapping or other.
+
+    Returns
+    -------
+    dict[str, object]
+        Tier 2 counts.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    return {str(key): value for key, value in cast(dict[object, object], raw).items()}
 
 
 router = APIRouter(prefix="/api/v1", tags=["Station health"])
@@ -404,6 +465,9 @@ def list_station_health(
                     file_format_counts=_count_map(item.get("file_format_counts")),
                     issue_code_counts=_count_map(item.get("issue_code_counts")),
                     centennial_metrics=_centennial_models(item.get("centennial_metrics")),
+                    tier1_dimensions=_tier1_models(item.get("tier1_dimensions")),
+                    tier2_counts=_tier2_map(item.get("tier2_counts")),
+                    grading_profile=_as_str(item.get("grading_profile"), "car-cmo-v1"),
                 )
             )
     summary_candidate = payload.get("summary")
@@ -465,6 +529,9 @@ def get_station_health(icao: str) -> StationHealthDetailResponse:
                 file_format_counts=_count_map(typed_block.get("file_format_counts")),
                 issue_code_counts=_count_map(typed_block.get("issue_code_counts")),
                 centennial_metrics=_centennial_models(typed_block.get("centennial_metrics")),
+                tier1_dimensions=_tier1_models(typed_block.get("tier1_dimensions")),
+                tier2_counts=_tier2_map(typed_block.get("tier2_counts")),
+                grading_profile=_as_str(typed_block.get("grading_profile"), "car-cmo-v1"),
             )
     return StationHealthDetailResponse(
         icao=_as_str(detail.get("icao")),

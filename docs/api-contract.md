@@ -1754,9 +1754,19 @@ latest FR-045 live-map evaluation snapshot. Reuses the same store as
 `iwxxm_validation` (`pass` / `fail` / `skip`), `failure_locations`,
 `product_breakdown` (`product` + `failure_count`), optional `icao_filter`.
 
+**Tier 1 dimensions** (per station / window; CAR/CMO profile v1): list and
+detail payloads include `tier1_dimensions` (id, label, score_pct, band,
+numerator, denominator, source, notes, optional schematron_commit),
+`tier2_counts` (NIL/COR/AMD counts only), and `grading_profile`. Missing
+schedule → band `grey`. Timeliness with zero reports → `n/a`. Timeliness uses
+T2I-observed `ingested_at` as `received_at`. See
+[station-health-grading.md](station-health-grading.md). [Corpus: product §F39]
+
 Grade rules (server-side, plain language for operators):
 
-- Availability score = `min(100, 100 * actual / expected)` when the window has
+- **Tier 1 availability** uses the station schedule registry (interval, F/P
+  hours, TAF type) with ICAO 95% / WDQMS 80/30 bands when a schedule exists.
+- Legacy availability score = `min(100, 100 * actual / expected)` when the window has
   enough **ingest**-sourced rows to compare against the fixed cadence (at least
   25% of expected). METAR expects one report per hour. TAF expects one report
   per six hours. SPECI, convert-only samples, and sparse ingest windows score

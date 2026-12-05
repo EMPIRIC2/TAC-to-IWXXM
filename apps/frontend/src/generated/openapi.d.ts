@@ -4483,6 +4483,12 @@ export interface components {
             file_format_counts?: {
                 [key: string]: number;
             };
+            /**
+             * Grading Profile
+             * @description Threshold profile id
+             * @default car-cmo-v1
+             */
+            grading_profile: string;
             /** Icao */
             icao: string;
             /** Issue Code Counts */
@@ -4504,6 +4510,12 @@ export interface components {
             overall_score: number;
             /** Products */
             products?: components["schemas"]["StationProductGradeModel"][];
+            /** Tier1 Dimensions */
+            tier1_dimensions?: components["schemas"]["StationTier1DimensionModel"][];
+            /** Tier2 Counts */
+            tier2_counts?: {
+                [key: string]: unknown;
+            };
             /**
              * Wmo Region
              * @description WMO Regional Association id (I-VI) or unknown
@@ -4581,6 +4593,45 @@ export interface components {
             solidus_rate: number;
         };
         /**
+         * StationTier1DimensionModel
+         * @description One Tier 1 WMO/ICAO-traceable station-health dimension (F39).
+         */
+        StationTier1DimensionModel: {
+            /**
+             * Band
+             * @default n/a
+             */
+            band: string;
+            /**
+             * Denominator
+             * @default 0
+             */
+            denominator: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Numerator
+             * @default 0
+             */
+            numerator: number;
+            /** Schematron Commit */
+            schematron_commit?: string | null;
+            /** Score Pct */
+            score_pct?: number | null;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
+        /**
          * StationWindowModel
          * @description One window block on the station detail page.
          */
@@ -4591,6 +4642,11 @@ export interface components {
             file_format_counts?: {
                 [key: string]: number;
             };
+            /**
+             * Grading Profile
+             * @default car-cmo-v1
+             */
+            grading_profile: string;
             /** Issue Code Counts */
             issue_code_counts?: {
                 [key: string]: number;
@@ -4608,6 +4664,12 @@ export interface components {
             overall_score: number;
             /** Products */
             products?: components["schemas"]["StationProductGradeModel"][];
+            /** Tier1 Dimensions */
+            tier1_dimensions?: components["schemas"]["StationTier1DimensionModel"][];
+            /** Tier2 Counts */
+            tier2_counts?: {
+                [key: string]: unknown;
+            };
         };
         /**
          * TranslationCentreInfo

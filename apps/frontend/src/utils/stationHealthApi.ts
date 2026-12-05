@@ -36,6 +36,23 @@ export interface StationCentennialMetric {
 }
 
 /**
+ * Tier 1 WMO/ICAO-traceable dimension for one station window.
+ * @example
+ * const _ = true;
+ */
+export interface StationTier1Dimension {
+  id: string;
+  label: string;
+  score_pct?: number | null;
+  band: string;
+  numerator: number;
+  denominator: number;
+  source: string;
+  notes?: string;
+  schematron_commit?: string | null;
+}
+
+/**
  * One station row in the health list payload.
  * @example
  * const _ = true;
@@ -51,6 +68,9 @@ export interface StationHealthListItem {
   file_format_counts?: Record<string, number>;
   issue_code_counts?: Record<string, number>;
   centennial_metrics?: StationCentennialMetric[];
+  tier1_dimensions?: StationTier1Dimension[];
+  tier2_counts?: Record<string, unknown>;
+  grading_profile?: string;
 }
 
 /**
