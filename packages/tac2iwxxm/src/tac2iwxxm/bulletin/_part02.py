@@ -36,6 +36,19 @@ def normalize_ahl_line(line: str) -> str:
 
 
 def _first_nonempty_line(text: str) -> tuple[str, int]:
+    """
+    Return the first non-blank line and its start index in ``text``.
+
+    Parameters
+    ----------
+    text : str
+        Bulletin or paste text.
+
+    Returns
+    -------
+    tuple[str, int]
+        Stripped line content and character offset of its first non-space character.
+    """
     offset = 0
     for line in text.splitlines(keepends=True):
         content = line.rstrip("\r\n")
@@ -48,6 +61,19 @@ def _first_nonempty_line(text: str) -> tuple[str, int]:
 
 
 def _body_after_first_line(text: str) -> str:
+    """
+    Return ``text`` with the first non-blank line removed.
+
+    Parameters
+    ----------
+    text : str
+        Bulletin or paste text.
+
+    Returns
+    -------
+    str
+        Remaining lines joined and stripped.
+    """
     seen = False
     kept: list[str] = []
     for line in text.splitlines():
@@ -59,6 +85,19 @@ def _body_after_first_line(text: str) -> str:
 
 
 def _observation_yygggg(text: str) -> str | None:
+    """
+    Extract the ``YYGGgg`` group from the first METAR/SPECI/TAF observation line.
+
+    Parameters
+    ----------
+    text : str
+        TAC body used for day/time inference.
+
+    Returns
+    -------
+    str | None
+        Six-digit ``YYGGgg`` when present and numeric; otherwise ``None``.
+    """
     match = _OBS_ZULU.search(text or "")
     if match is None:
         return None
@@ -67,6 +106,19 @@ def _observation_yygggg(text: str) -> str | None:
 
 
 def _try_parse_normalized_line(line: str) -> str | None:
+    """
+    Normalize ``line`` and return a canonical AHL string when parsing succeeds.
+
+    Parameters
+    ----------
+    line : str
+        Raw heading candidate.
+
+    Returns
+    -------
+    str | None
+        Canonical AHL from :func:`format_ahl`, or ``None`` when parsing fails.
+    """
     normalized = normalize_ahl_line(line)
     if not normalized:
         return None

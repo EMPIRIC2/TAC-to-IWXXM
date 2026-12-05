@@ -45,4 +45,19 @@ describe('ahlHeading autofill', () => {
     );
     expect(combined).toContain('SPECI SYCJ');
   });
+
+  it('V-: tacTextForOperatorAhl leaves TAC when heading is invalid', () => {
+    expect(tacTextForOperatorAhl(SPECI_BODY, 'NOT-AHL')).toBe(SPECI_BODY);
+  });
+
+  it('M: tacTextForOperatorAhl returns heading only when body peels empty', () => {
+    expect(tacTextForOperatorAhl('SAUS31 KZNY 12120', 'SAUS31 KZNY 121200')).toBe(
+      'SAUS31 KZNY 121200',
+    );
+  });
+
+  it('M: tacTextForOperatorAhl keeps body when it already opens with AHL', () => {
+    const withHeading = 'SAGY31 SYCJ 261029\nSPECI SYCJ 261029Z VRB02KT 3000=';
+    expect(tacTextForOperatorAhl(withHeading, 'SAGY31 SYCJ 261029')).toBe(withHeading);
+  });
 });
