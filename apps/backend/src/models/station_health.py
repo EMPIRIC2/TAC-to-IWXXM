@@ -1,4 +1,4 @@
-"""Domain/OpenAPI models for public station-health routes (F39)."""
+"""Domain/OpenAPI models for public station-health routes."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ class StationCentennialMetricModel(BaseModel):
 
 class StationTier1DimensionModel(BaseModel):
     """
-    One Tier 1 WMO/ICAO-traceable station-health dimension (F39).
+    One Tier 1 WMO/ICAO-traceable station-health dimension.
 
     Attributes
     ----------
