@@ -231,8 +231,9 @@ Work history: guest → IndexedDB; logged-in → separate session APIs (JWT).
 
 | Bar control         | `POST /convert` (hard and live)                                                                             | `POST /convert-bulletin`         |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Bulletin ID         | `bulletin_id`                                                                                               | , (AHL supplies the header)      |
-| Issuing Center      | `issuing_center`                                                                                            | —                                |
+| AHL heading (full)  | Syncs Bulletin ID / Issuing Center; optional prefix when TAC body has no AHL                                | `ahl` (optional operator heading)|
+| Bulletin ID         | `bulletin_id`                                                                                               | Discover from AHL when blank     |
+| Issuing Center      | `issuing_center`                                                                                            | Discover from AHL when blank     |
 | IWXXM version       | `iwxxm_version`                                                                                             | `iwxxm_version`                  |
 | On Error = Fail     | `stop_on_error=true`                                                                                        | —                                |
 | Log Level           | `log_level`                                                                                                 | —                                |
@@ -376,8 +377,9 @@ TAC reports. split. convert each via `tac2iwxxm`. Single-report TAC stays on `/a
 
 | Field                            | Required | Default                                         | Description                                                                                                                                                                |
 | -------------------------------- | -------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `files`                          | no\*     | —                                               | Bulletin file(s)                                                                                                                                                           |
-| `manual_text`                    | no\*     | —                                               | Bulletin string                                                                                                                                                            |
+| `files`                          | no\*     | —                                               | Bulletin file(s). When **two or more** non-empty files are posted, each file is split and converted **independently** (per-file AHL). Results are flattened in order. `bulletin_meta` reflects the **first** successful file; `report_count` is the total across files. |
+| `manual_text`                    | no\*     | —                                               | Bulletin string. When files are also present, manual text is treated as an additional bulletin unit after the files.                                                        |
+| `ahl`                            | no       | `""`                                            | Optional operator AHL line (`TTAAii CCCC YYGGgg` optional `BBB`). Validated with `parse_ahl`. When a bulletin unit has no AHL line, this heading is prefixed. When the unit already has an AHL, the embedded heading wins. Malformed values → `INVALID_AHL`. |
 | `product`                        | **yes**  | —                                               | Same enum as convert                                                                                                                                                       |
 | `profile`                        | no       | `annex3`                                        | `annex3` \| `iwxxm_us` , **legacy**; see [ / semantic and exchange profiles proposed wire](#ev-063--f35-proposed-semantic--exchange-wire-not-implemented-until-build-gate) |
 | `iwxxm_version`                  | no       | SoT default                                     | Same enum as convert (`iwxxm_versions.json`)                                                                                                                               |

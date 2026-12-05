@@ -9,12 +9,14 @@ from __future__ import annotations
 
 from tac2iwxxm.bulletin import (
     BulletinSplitError,
+    apply_operator_ahl,
     bbb_to_report_status,
     format_ahl,
     iwxxm_filename,
     map_t1t2,
     parse_ahl,
     split_bulletin,
+    text_has_ahl,
 )
 from tac2iwxxm.convert import ConvertError, convert
 from tac2iwxxm.decode import DecodeResidual, DecodeResult, DecodeSegment, decode_tac
@@ -41,6 +43,7 @@ __all__ = [
     "DecodeResult",
     "DecodeSegment",
     "__version__",
+    "apply_operator_ahl",
     "bbb_to_report_status",
     "convert",
     "decode_tac",
@@ -52,4 +55,5 @@ __all__ = [
     "rust_module",
     "scan_metar_tokens",
     "split_bulletin",
+    "text_has_ahl",
 ]

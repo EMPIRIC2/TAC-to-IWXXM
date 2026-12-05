@@ -399,6 +399,11 @@ with aliases during one CalVer window. DX tests: ``…``.
  accumulate / Quality metrics honor `product=iwxxm`.
 - ** AHL bulletin **: AHL heading is bulletin COM. contained reports lint with
  the selected TAC product. Do not score AHL tokens as METAR/TAF syntax.
+- **operator AHL entry (F7 deepen)**: Conversion parameters include a full AHL
+ heading field (`TTAAii CCCC YYGGgg` optional BBB) that syncs Bulletin ID and
+ Issuing Center. Sent as multipart `ahl` on `/convert-bulletin`. Multi-file
+ uploads with per-file AHL are converted independently (not joined into one
+ bulletin).
 - ** profile picker **: Labeled Profile (Annex 3 / IWXXM-US) at converter **top**.
  applied to convert/lint/validate. accessible name+label.
 - **general TAC conversion delta**: Product select (7 TAC values + **IWXXM** pass-through + auto-detect), profile

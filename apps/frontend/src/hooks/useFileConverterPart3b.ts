@@ -78,11 +78,12 @@ export function useFileConverterPart3b(ctx: any) {
     }
 
     const multiTacError = D.validateMultiTacInput(manualText, Boolean(multiTacMode));
-    if (multiTacError) {
-      updateConversionLog(
-        D.conversionLogFromFailure(multiTacError, 'MULTI_TAC_DELINEATOR'),
-      );
-      D.toast.error(multiTacError);
+    const ahlPre = D.ahlConvertPreflight(conversionParams.ahlHeading);
+    const preflightErr = multiTacError || ahlPre?.message || null;
+    if (preflightErr) {
+      const code = multiTacError ? 'MULTI_TAC_DELINEATOR' : 'INVALID_AHL';
+      updateConversionLog(D.conversionLogFromFailure(preflightErr, code));
+      D.toast.error(preflightErr);
       return null;
     }
     /* v8 ignore stop */
@@ -138,10 +139,9 @@ export function useFileConverterPart3b(ctx: any) {
         }
       }
 
-      const filesToConvert: File[] = queueFiles.map((file) => {
-        return new File([file.content], file.name, { type: 'text/plain' });
-      });
-
+      const filesToConvert: File[] = queueFiles.map(
+        (file) => new File([file.content], file.name, { type: 'text/plain' }),
+      );
       const multiExpanded = D.multiTacConvertFiles(
         manualText,
         Boolean(multiTacMode),
@@ -188,8 +188,9 @@ export function useFileConverterPart3b(ctx: any) {
 
       if (mode === 'ahl_bulletin') {
         const bulletinResponse = await D.convertBulletin({
-          manualText: manualText || undefined,
+          manualText: effectiveManualText || undefined,
           files: filesToConvert.length > 0 ? filesToConvert : undefined,
+          ahl: D.optionalFormField(conversionParams.ahlHeading),
           product: resolvedProduct,
           conversionLibraryId: D.optionalFormField(
             conversionParams.conversionLibraryId,

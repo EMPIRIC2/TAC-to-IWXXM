@@ -1798,6 +1798,12 @@ export interface components {
         /** Body_convert_bulletin_api_v1_convert_bulletin_post */
         Body_convert_bulletin_api_v1_convert_bulletin_post: {
             /**
+             * Ahl
+             * @description Optional operator AHL line (TTAAii CCCC YYGGgg optional BBB). Prefixed when a bulletin unit has no heading; embedded AHL wins.
+             * @default
+             */
+            ahl: string;
+            /**
              * Bulletin Date
              * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
              * @default

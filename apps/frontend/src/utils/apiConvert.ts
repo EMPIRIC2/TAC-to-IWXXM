@@ -271,6 +271,8 @@ export async function convertMetarToIwxxm(params: {
 export async function convertBulletin(params: {
   manualText?: string;
   files?: File[];
+  /** Optional operator AHL heading (TTAAii CCCC YYGGgg [BBB]). */
+  ahl?: string;
   product: string;
   profile?: string;
   /** Conversion library asset id (preferred over profile after EV-bridge). */
@@ -299,6 +301,9 @@ export async function convertBulletin(params: {
   }
   if (params.files?.length) {
     params.files.forEach((file) => formData.append('files', file));
+  }
+  if (params.ahl?.trim()) {
+    formData.append('ahl', params.ahl.trim().toUpperCase());
   }
   formData.append('product', params.product.toUpperCase());
   if (params.conversionLibraryId?.trim()) {

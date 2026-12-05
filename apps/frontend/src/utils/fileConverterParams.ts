@@ -110,6 +110,7 @@ export function initialConversionParams(): ConversionParams {
   const base: ConversionParams = {
     bulletinId: '',
     issuingCenter: '',
+    ahlHeading: '',
     product: 'auto',
     profile: DEFAULT_SEMANTIC_PROFILE,
     reportVariant: '',
@@ -165,6 +166,7 @@ export function conversionParamsFromStoredPreferences(
       (typeof prefs.bulletinIdExample === 'string' && prefs.bulletinIdExample) ||
       'SAAA00',
     issuingCenter: typeof prefs.issuingCenter === 'string' ? prefs.issuingCenter : '',
+    ahlHeading: '',
     product: ((typeof prefs.product === 'string' && prefs.product) ||
       'auto') as TacProductSelection,
     profile,

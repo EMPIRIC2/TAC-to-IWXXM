@@ -407,3 +407,59 @@ def split_bulletin(text: str, *, product: str = "METAR") -> BulletinSplit:
         report_status=parts.report_status,
     )
     return BulletinSplit(meta=meta, reports=reports)
+
+
+def text_has_ahl(text: str) -> bool:
+    """
+    Return True when the first non-empty line looks like a WMO AHL heading.
+
+    Parameters
+    ----------
+    text : str
+        Bulletin or TAC paste.
+
+    Returns
+    -------
+    bool
+        True when an AHL-shaped line is present before any body text.
+    """
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        return _AHL_LINE.match(stripped.upper()) is not None
+    return False
+
+
+def apply_operator_ahl(text: str, ahl: str | None) -> str:
+    """
+    Prefix a validated operator AHL when ``text`` has no heading.
+
+    Parameters
+    ----------
+    text : str
+        Bulletin or TAC body (may already include an AHL).
+    ahl : str | None
+        Operator-supplied AHL line. Empty or None leaves ``text`` unchanged.
+
+    Returns
+    -------
+    str
+        Text ready for :func:`split_bulletin`. Embedded AHL wins over operator AHL.
+
+    Raises
+    ------
+    BulletinSplitError
+        When ``ahl`` is non-empty but cannot be parsed.
+    """
+    body = text or ""
+    ahl_raw = (ahl or "").strip()
+    if not ahl_raw:
+        return body
+    parts = parse_ahl(ahl_raw)
+    if text_has_ahl(body):
+        return body
+    stripped = body.lstrip()
+    if not stripped:
+        return parts.ahl
+    return f"{parts.ahl}\n{stripped}"

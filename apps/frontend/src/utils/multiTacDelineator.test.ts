@@ -57,6 +57,13 @@ describe('multiTacDelineator', () => {
     expect(expanded.files).toHaveLength(2);
   });
 
+  it('S: multiTacConvertFiles expands in ahl_bulletin mode', () => {
+    const text = `${METAR_A}\n${MULTI_TAC_DELINEATOR}\n${METAR_B}`;
+    const expanded = multiTacConvertFiles(text, true, 'ahl_bulletin');
+    expect(expanded.clearManual).toBe(true);
+    expect(expanded.files).toHaveLength(2);
+  });
+
   it('M: multiTacConvertFiles no-ops when mode off or single bulletin', () => {
     expect(multiTacConvertFiles(METAR_A, false, 'tac')).toEqual({
       files: [],

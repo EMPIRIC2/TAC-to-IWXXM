@@ -3140,6 +3140,11 @@ components:
           title: Manual Text
           description: "Bulletin text: abbreviated heading TTAAii CCCC YYGGgg (optional BBB), then one or more TAC reports. Empty Bulletin ID / Issuing Center uses the heading TTAAii and CCCC."
           default: ""
+        ahl:
+          type: string
+          title: Ahl
+          description: Optional operator AHL line (TTAAii CCCC YYGGgg optional BBB). Prefixed when a bulletin unit has no heading; embedded AHL wins.
+          default: ""
         profile:
           type: string
           title: Profile
