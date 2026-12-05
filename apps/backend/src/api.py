@@ -143,6 +143,7 @@ try:
         icao_opmet,
         live_check,
         live_map,
+        live_map_data,
         mass_ingest,
         quality_metrics,
         rule_catalogs,
@@ -165,6 +166,7 @@ except ImportError:
         icao_opmet,
         live_check,
         live_map,
+        live_map_data,
         mass_ingest,
         quality_metrics,
         rule_catalogs,
@@ -361,6 +363,7 @@ try:
     app.include_router(rule_catalogs.router)
     app.include_router(conversion.router)
     app.include_router(comprehensive_validation.router)
+    app.include_router(live_map_data.router)
     app.include_router(live_map.router)
     app.include_router(live_check.router)
     # Eval-benchmark must mount before station_health/{icao} or "eval-benchmark"

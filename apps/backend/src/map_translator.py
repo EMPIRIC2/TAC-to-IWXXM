@@ -17,6 +17,7 @@ from src.services.live_map_refresh import (
     refresh_until,
     translate_report,
 )
+from src.services.map_data_providers.refresh_loop import start_awc_provider_refresh, stop_awc_provider_refresh
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,7 @@ async def serve() -> None:
     stop = asyncio.Event()
     listen_for_stop(stop)
     logger.info("map translator starting")
+    awc_stop = start_awc_provider_refresh()
     await refresh_until(
         cache_from_env(),
         fetch_bbox,
@@ -50,6 +52,7 @@ async def serve() -> None:
         translate=translate_report,
         drain=True,
     )
+    await stop_awc_provider_refresh(awc_stop)
 
 
 def main() -> None:
