@@ -11,6 +11,7 @@ import { useFileConverterPart3e } from './useFileConverterPart3e';
 import { useFileConverterPart4 } from './useFileConverterPart4';
 import { useFileConverterPart5 } from './useFileConverterPart5';
 import { useFileConverterPart6 } from './useFileConverterPart6';
+import { useFileConverterAhlAutofill } from './useFileConverterAhlAutofill';
 
 /**
  * Composed FileConverter workbench state and actions.
@@ -20,6 +21,7 @@ import { useFileConverterPart6 } from './useFileConverterPart6';
 export function useFileConverter(props: FileConverterProps) {
   let ctx: any = useFileConverterPart1(props);
   ctx = { ...ctx, ...useFileConverterPart2(ctx) };
+  ctx = { ...ctx, ...useFileConverterAhlAutofill(ctx) };
   ctx = { ...ctx, ...useFileConverterPart3(ctx) };
   ctx = { ...ctx, ...useFileConverterPart3b(ctx) };
   ctx = { ...ctx, ...useFileConverterPart3c(ctx) };
@@ -211,6 +213,7 @@ export function useFileConverter(props: FileConverterProps) {
     selectedPendingIds: ctx.selectedPendingIds,
     selectedTrace: ctx.selectedTrace,
     setBulletinFieldError: ctx.setBulletinFieldError,
+    setAhlHeadingManualLock: ctx.setAhlHeadingManualLock,
     setBulletinSource: ctx.setBulletinSource,
     setBulletinSummary: ctx.setBulletinSummary,
     setCaExtensionBundleAvailable: ctx.setCaExtensionBundleAvailable,
