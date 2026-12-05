@@ -516,9 +516,10 @@ jobs:
         if: matrix.package == 'bugs'
         run: uv run pytest tests/bugs -m "not live and not live_api" --no-cov -v
 
-      - name: Run Caribbean tester regression kit
+      - name: Run Caribbean / CMO tester regression kit
         if: matrix.package == 'bugs'
-        run: uv run pytest tests/regression/caribbean_tester --no-cov -q
+        # Full CMO path list (scripts/ci/cmo_regression_paths.txt) — same as Tester regression.
+        run: make test-cmo-regression
 
       - name: Upload package coverage XML artifact
         if: always() && contains(fromJSON('["shared","auth","backend","tac2iwxxm","iwxxm-validate","tac-validate","workflows"]'), matrix.package)
@@ -1077,6 +1078,64 @@ jobs:
           retention-days: 7
 
   # ============================================================================
+  # E2E CMO — Caribbean tester Playwright (CMO-01..29 operator UX / convert journeys).
+  # Dedicated job keeps e2e-smoke budget small; required for Deploy like e2e-smoke.
+  # ============================================================================
+  e2e-cmo:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.ops != 'none') }}
+    runs-on: ubuntu-latest
+    name: E2E CMO (Playwright)
+    env:
+      METAR_CONFIG_ENV: local
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip uv
+          uv sync
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser (chromium)
+        run: pnpm --filter @metar/e2e exec playwright install chromium
+
+      - name: Run CMO Playwright specs
+        run: make test-e2e-cmo
+
+      - name: Upload CMO Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-cmo-report
+          path: |
+            apps/e2e/playwright-report/
+            apps/e2e/test-results/
+          retention-days: 7
+
+  # ============================================================================
   # E2E FULL — Playwright full suite on stage→main promote PRs only (EV-061 / #1015).
   # Distinct from e2e-smoke (Deploy needs). Required check context: E2E Full (Playwright).
   # ============================================================================
@@ -1148,7 +1207,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     name: Deploy (${{ github.ref_name }})
-    needs: [test, test-alembic, rust-crates-gate, tac2iwxxm-native, converter-perf, e2e-smoke, openaip-station-lookup]
+    needs: [test, test-alembic, rust-crates-gate, tac2iwxxm-native, converter-perf, e2e-smoke, e2e-cmo, openaip-station-lookup]
     if: |
       (github.event.inputs.ops != 'staging-alembic-hmac' && github.event.inputs.ops != 'ghcr-doks-pull') && (
       (github.event_name == 'push' && github.ref == 'refs/heads/stage') ||
@@ -1420,3 +1479,47 @@ jobs:
       - name: Live API tests (FR-064 / NFR-028)
         # Public live_api cases required; authenticated cases skip without ADMIN_*.
         run: make test-live-api
+      - name: Live CMO convert/lint themes
+        # Representative CMO-01..29 API cases against staging (not health-only).
+        run: make test-live-cmo
+
+  # ============================================================================
+  # PRODUCTION / MAIN live CMO — after prod Deploy (tag *-deploy or dispatch).
+  # Manual: workflow_dispatch with LIVE_API_URL=https://api.tac-to-iwxxm.com make test-live-cmo
+  # ============================================================================
+  production-smoke:
+    runs-on: ubuntu-latest
+    name: Production smoke (live CMO)
+    needs: [deploy]
+    if: |
+      needs.deploy.result == 'success' && (
+        (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && startsWith(github.ref_name, 'v') && endsWith(github.ref_name, '-deploy')) ||
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'production')
+      )
+    permissions:
+      contents: read
+    env:
+      LIVE_API_URL: https://api.tac-to-iwxxm.com
+      LIVE_FRONTEND_URL: https://app.tac-to-iwxxm.com
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install uv and workspace
+        run: |
+          python -m pip install --upgrade pip uv
+          uv sync
+      - name: Wait briefly for ingress/TLS
+        run: sleep 20
+      - name: Live API health
+        run: make test-live-api
+      - name: Live CMO convert/lint themes (main/prod)
+        run: make test-live-cmo

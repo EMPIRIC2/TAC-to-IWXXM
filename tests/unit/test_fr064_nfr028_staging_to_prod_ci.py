@@ -42,8 +42,16 @@ def test_ci_staging_smoke_runs_live_api_and_eval_benchmark() -> None:
     assert "name: Staging smoke" in text
     assert "scripts/deploy/staging_smoke.sh" in text
     assert "make test-live-api" in text
+    assert "make test-live-cmo" in text
     assert "FR-064" in text or "NFR-028" in text
     assert "DEMO_API_KEY" in text
+
+
+def test_makefile_exposes_test_live_cmo_target() -> None:
+    """CMO live themes share LIVE_API_URL with Staging / Production smoke."""
+    text = MAKEFILE.read_text(encoding="utf-8")
+    assert "test-live-cmo:" in text
+    assert "test_cmo_live_api.py" in text
 
 
 def test_deploy_still_needs_test_job_for_wmo_golden_parity() -> None:
