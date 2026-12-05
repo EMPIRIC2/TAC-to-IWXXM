@@ -47,3 +47,15 @@ def _broadcast_split_service_patches(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(um.patch, "object", _object)
     return
+
+
+@pytest.fixture(autouse=True)
+def _reset_map_data_provider_caches(request: pytest.FixtureRequest) -> None:
+    if "test_map_data_providers" not in request.node.nodeid:
+        yield
+        return
+    from map_data_providers_test_support import reset_provider_caches_enter, reset_provider_caches_exit
+
+    reset_provider_caches_enter()
+    yield
+    reset_provider_caches_exit()
