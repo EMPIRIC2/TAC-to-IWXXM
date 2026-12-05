@@ -13,6 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
 import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -136,7 +137,7 @@ describe('TC-EV073-006..008: CA_ECCC Conversion library wiring (M1 ICAO-only)', 
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
+    resetWorkbenchTestStorage();
     mockFetchSchemaStatus.mockResolvedValue({
       profile_pins: {
         ca_eccc: {

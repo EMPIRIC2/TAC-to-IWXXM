@@ -13,6 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
 import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -134,8 +135,7 @@ describe('T3.1 / TC-EV060-1002: Conversion library at converter top', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    sessionStorage.clear();
+    resetWorkbenchTestStorage();
     sessionStorage.setItem(
       'metar_guest_converter_state',
       JSON.stringify({

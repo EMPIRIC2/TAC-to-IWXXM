@@ -12,6 +12,7 @@ import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { softPreviewUiConfig } from '@/utils/softPreviewUi';
 import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
   vi.fn().mockResolvedValue({
@@ -126,8 +127,7 @@ describe('QG-iwxxm-schematron-not-run: TAC Validation schema/Schematron pills', 
   beforeEach(() => {
     vi.clearAllMocks();
     softPreviewUiConfig.enabled = true;
-    localStorage.clear();
-    sessionStorage.clear();
+    resetWorkbenchTestStorage();
     sessionStorage.setItem(
       'metar_guest_converter_state',
       JSON.stringify({

@@ -3,6 +3,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { withSiteTermsGateStorage } from '@/test/setup';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PrivacyNotice } from '../app/components/PrivacyNotice';
@@ -44,8 +45,10 @@ describe('PrivacyNotice', () => {
 
 describe('PrivacySettingsDialog', () => {
   beforeEach(() => {
-    localStorage.clear();
-    clearPrivacyPreferences();
+    withSiteTermsGateStorage(() => {
+      localStorage.clear();
+      clearPrivacyPreferences();
+    });
   });
 
   it('discloses storage inventory and persists opt-out preferences', async () => {

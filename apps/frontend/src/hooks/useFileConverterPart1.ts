@@ -2,6 +2,7 @@
 // @ts-nocheck — mechanical line-count split
 /** Part 1 of useFileConverter. */
 import * as D from './fileConverterDeps';
+import { useSiteTermsConvertGateState } from './useSiteTermsConvertGateState';
 import { useWorkbenchBusyFlags } from './workbenchBusyFlags';
 /**
  * useFileConverterPart1.
@@ -113,7 +114,7 @@ export function useFileConverterPart1(props: any) {
     D.useState<ExchangeProfileId | null>(null);
   const [isPreferencesDialogOpen, setIsPreferencesDialogOpen] = D.useState(false);
   const [isPrivacySettingsOpen, setIsPrivacySettingsOpen] = D.useState(false);
-  const [isSiteTermsOpen, setIsSiteTermsOpen] = D.useState(false);
+  const siteTerms = useSiteTermsConvertGateState();
   const [isLogoutMenuOpen, setIsLogoutMenuOpen] = D.useState(false);
   const [showPrivacyNotice, setShowPrivacyNotice] = D.useState(() =>
     D.shouldShowPrivacyNotice(),
@@ -434,8 +435,7 @@ export function useFileConverterPart1(props: any) {
     setIsPreferencesDialogOpen,
     isPrivacySettingsOpen,
     setIsPrivacySettingsOpen,
-    isSiteTermsOpen,
-    setIsSiteTermsOpen,
+    ...siteTerms,
     isLogoutMenuOpen,
     setIsLogoutMenuOpen,
     showPrivacyNotice,
