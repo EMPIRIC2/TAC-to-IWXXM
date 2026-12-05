@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any, cast
 
+from .awc_stations import AwcStation
 from .metar_derived import _num, derived_from_awc_json, wind_components_kt
 from .ourairports_runways import Runway
-from .awc_stations import AwcStation
 
 
 def runway_payload(runways: list[Runway]) -> list[dict[str, object]]:
