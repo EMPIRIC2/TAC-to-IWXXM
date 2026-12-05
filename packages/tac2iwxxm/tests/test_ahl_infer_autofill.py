@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import pytest
+from tac2iwxxm.bulletin._part02 import _try_parse_normalized_line
 
 from tac2iwxxm import (
     BulletinSplitError,
@@ -77,3 +78,8 @@ def test_s_prepare_headerless_without_peel() -> None:
     """S: headerless body is prefixed when opening line is not AHL-shaped."""
     prepared = prepare_text_with_operator_ahl(METAR_BODY, "SAUS31 KZNY 121200")
     assert prepared.startswith("SAUS31 KZNY 121200\nMETAR")
+
+
+def test_vminus_try_parse_whitespace_only_line() -> None:
+    """V-: whitespace-only heading candidates do not parse."""
+    assert _try_parse_normalized_line("   ") is None
