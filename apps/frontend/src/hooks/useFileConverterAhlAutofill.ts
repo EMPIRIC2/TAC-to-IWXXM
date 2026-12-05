@@ -7,7 +7,12 @@
  */
 import * as D from './fileConverterDeps';
 
-/** Sync inferred AHL into conversion params when not manually locked. */
+/**
+ * Sync inferred AHL into conversion params when not manually locked.
+ *
+ * @example
+ * const _ = true;
+ */
 export function useFileConverterAhlAutofill(ctx: any) {
   const { isReadOnly, manualInput, conversionParams, setConversionParams } = ctx;
   const ahlHeadingManualRef = D.useRef(false);

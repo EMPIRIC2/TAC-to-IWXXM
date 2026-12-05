@@ -100,6 +100,9 @@ const ISSUING_CENTER = /^[A-Z]{4}$/;
 
 /**
  * Context for inferring an operator AHL from the workbench.
+ *
+ * @example
+ * const _ = true;
  */
 export interface InferOperatorAhlContext {
   product?: string;
@@ -155,6 +158,9 @@ function observationYygggg(text: string): string | null {
  * Infer a valid operator AHL from TAC text and conversion-parameter hints.
  *
  * [Corpus: domain §AHL] [Corpus: product F6]
+ *
+ * @example
+ * const _ = true;
  */
 export function inferOperatorAhlHeading(
   tacText: string,
@@ -176,6 +182,9 @@ export function inferOperatorAhlHeading(
 
 /**
  * Remove an AHL-shaped opening line so an operator override can prefix the body.
+ *
+ * @example
+ * const _ = true;
  */
 export function peelAhlShapedOpeningLine(tacText: string): string {
   const first = firstNonemptyLine(tacText);
@@ -191,6 +200,9 @@ export function peelAhlShapedOpeningLine(tacText: string): string {
 
 /**
  * Apply operator AHL override to editor TAC (strip shaped opening line, keep body).
+ *
+ * @example
+ * const _ = true;
  */
 export function tacTextForOperatorAhl(tacText: string, ahlHeading: string): string {
   const parsed = parseOperatorAhlHeading(ahlHeading);

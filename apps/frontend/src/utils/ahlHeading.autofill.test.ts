@@ -60,4 +60,12 @@ describe('ahlHeading autofill', () => {
     const withHeading = 'SAGY31 SYCJ 261029\nSPECI SYCJ 261029Z VRB02KT 3000=';
     expect(tacTextForOperatorAhl(withHeading, 'SAGY31 SYCJ 261029')).toBe(withHeading);
   });
+
+  it('V-: peelAhlShapedOpeningLine leaves whitespace-only paste unchanged', () => {
+    expect(peelAhlShapedOpeningLine('  \n  ')).toBe('  \n  ');
+  });
+
+  it('V-: peelAhlShapedOpeningLine leaves non-shaped opener unchanged', () => {
+    expect(peelAhlShapedOpeningLine(SPECI_BODY)).toBe(SPECI_BODY);
+  });
 });

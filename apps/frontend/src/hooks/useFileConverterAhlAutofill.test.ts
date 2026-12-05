@@ -69,4 +69,27 @@ describe('useFileConverterAhlAutofill', () => {
       expect(result.current.conversionParams.ahlHeading).toBe('');
     });
   });
+
+  it('M: does not rewrite params when inferred AHL already matches', async () => {
+    const { result } = renderHook(() => useHarness());
+    act(() => {
+      result.current.setConversionParams((prev) => ({
+        ...prev,
+        ahlHeading: 'SAGY31 SYCJ 261029',
+        bulletinId: 'SAGY31',
+        issuingCenter: 'SYCJ',
+      }));
+      result.current.setManualInput(`SAGY31 SYCJ 261029\n${SPECI_BODY}`);
+    });
+    await waitFor(() => {
+      expect(result.current.conversionParams.ahlHeading).toBe('SAGY31 SYCJ 261029');
+    });
+    const snapshot = result.current.conversionParams;
+    act(() => {
+      result.current.setManualInput(`SAGY31 SYCJ 261029\n${SPECI_BODY}\n`);
+    });
+    await waitFor(() => {
+      expect(result.current.conversionParams).toBe(snapshot);
+    });
+  });
 });
