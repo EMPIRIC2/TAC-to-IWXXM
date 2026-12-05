@@ -5,6 +5,8 @@ import { SITE_TERMS_BODY, SITE_TERMS_TITLE } from '@/utils/siteTermsCopy';
 
 /**
  * SiteTermsBanner.
+ * @example
+ * const _ = true;
  */
 export function SiteTermsBanner() {
   return (

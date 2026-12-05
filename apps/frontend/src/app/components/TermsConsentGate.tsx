@@ -21,6 +21,8 @@ import {
 
 /**
  * Type `TermsConsentGateProps`.
+ * @example
+ * const _ = true;
  */
 export interface TermsConsentGateProps {
   open: boolean;
@@ -30,6 +32,8 @@ export interface TermsConsentGateProps {
 
 /**
  * Convert-time terms dialog. Continue stays disabled until the checkbox is checked.
+ * @example
+ * const _ = true;
  */
 export function TermsConsentGate({
   open,

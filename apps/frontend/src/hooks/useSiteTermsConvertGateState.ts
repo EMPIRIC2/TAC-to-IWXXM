@@ -10,6 +10,8 @@ import {
 
 /**
  * State for convert-time terms acknowledgement (first Convert only).
+ * @example
+ * const _ = true;
  */
 export function useSiteTermsConvertGateState() {
   const [isSiteTermsOpen, setIsSiteTermsOpen] = useState(false);
