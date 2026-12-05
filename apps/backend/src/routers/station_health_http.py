@@ -125,8 +125,6 @@ def _tier2_map(raw: object) -> dict[str, object]:
     return {str(key): value for key, value in cast(dict[object, object], raw).items()}
 
 
-
-
 def _as_str(value: object, default: str = "") -> str:
     """
     Coerce an object to ``str``.
@@ -334,7 +332,6 @@ def _products_from_raw(raw: object) -> list[dict[str, object]]:
         if product is not None:
             products.append(product)
     return products
-
 
 
 __all__ = [

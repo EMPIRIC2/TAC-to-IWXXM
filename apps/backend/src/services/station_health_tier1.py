@@ -121,4 +121,3 @@ def tier2_counts(rows: list[StationRecord]) -> dict[str, Any]:
         "report_count": len(rows),
         "notes": "Tier 2 counts only — no official grade thresholds",
     }
-

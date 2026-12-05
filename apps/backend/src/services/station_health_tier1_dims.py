@@ -141,9 +141,7 @@ def metar_timeliness_dimension(
             notes="T2I-observed (ingested_at); no METAR reports in window",
             score_pct=None,
         )
-    timely = sum(
-        1 for row in metars if _metar_timely(row, max_delay_s=profile.metar_timely_max_seconds)
-    )
+    timely = sum(1 for row in metars if _metar_timely(row, max_delay_s=profile.metar_timely_max_seconds))
     considered = len(metars)
     pct = 100.0 * timely / considered
     return _dim(

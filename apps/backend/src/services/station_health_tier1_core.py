@@ -300,7 +300,6 @@ def _dim(
     )
 
 
-
 __all__ = [
     "Band",
     "Tier1Dimension",
