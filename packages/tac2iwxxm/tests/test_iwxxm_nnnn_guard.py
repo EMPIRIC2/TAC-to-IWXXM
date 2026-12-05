@@ -32,6 +32,8 @@ def test_refuse_nnnn_accepts_clean_iwxxm() -> None:
     """V+ / success: clean IWXXM passes the guard unchanged."""
     assert refuse_nnnn_on_iwxxm(_CLEAN_XML) == _CLEAN_XML
     assert iwxxm_has_aftn_nnnn(_CLEAN_XML) is False
+    assert iwxxm_has_aftn_nnnn("") is False
+    assert iwxxm_has_aftn_nnnn("   ") is False
 
 
 @pytest.mark.parametrize(
