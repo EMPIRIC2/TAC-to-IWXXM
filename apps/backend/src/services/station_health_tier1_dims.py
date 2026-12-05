@@ -34,7 +34,29 @@ def availability_dimensions(
     window_end: datetime,
     profile: StationHealthProfile,
 ) -> list[Tier1Dimension]:
-    """Build METAR/TAF availability dimensions (SH-001)."""
+    """
+    Build METAR/TAF availability dimensions (SH-001).
+
+    Parameters
+    ----------
+    schedule : StationSchedule | None
+        Station schedule, or None for grey SH-001.
+    non_nil_metars : list[StationRecord]
+        Non-NIL METAR rows in the window.
+    tafs : list[StationRecord]
+        TAF rows in the window.
+    window_start : datetime
+        Window start UTC.
+    window_end : datetime
+        Window end UTC.
+    profile : StationHealthProfile
+        Threshold and citation profile.
+
+    Returns
+    -------
+    list[Tier1Dimension]
+        METAR and TAF availability dimensions.
+    """
     if schedule is None:
         note = "No schedule registry row (SH-001); not graded"
         return [
@@ -93,7 +115,21 @@ def metar_timeliness_dimension(
     metars: list[StationRecord],
     profile: StationHealthProfile,
 ) -> Tier1Dimension:
-    """Build METAR timeliness index dimension."""
+    """
+    Build METAR timeliness index dimension.
+
+    Parameters
+    ----------
+    metars : list[StationRecord]
+        METAR rows in the window.
+    profile : StationHealthProfile
+        Threshold profile.
+
+    Returns
+    -------
+    Tier1Dimension
+        METAR timeliness dimension.
+    """
     if not metars:
         return _dim(
             metric_id="metar_timeliness",
@@ -126,7 +162,21 @@ def taf_timeliness_dimension(
     tafs: list[StationRecord],
     profile: StationHealthProfile,
 ) -> Tier1Dimension:
-    """Build TAF timeliness dimension."""
+    """
+    Build TAF timeliness dimension.
+
+    Parameters
+    ----------
+    tafs : list[StationRecord]
+        TAF rows in the window.
+    profile : StationHealthProfile
+        Threshold profile.
+
+    Returns
+    -------
+    Tier1Dimension
+        TAF timeliness dimension.
+    """
     if not tafs:
         return _dim(
             metric_id="taf_timeliness",
@@ -161,7 +211,21 @@ def taf_timeliness_dimension(
 
 
 def syntax_dimension(rows: list[StationRecord], profile: StationHealthProfile) -> Tier1Dimension:
-    """Build TAC syntax validity dimension."""
+    """
+    Build TAC syntax validity dimension.
+
+    Parameters
+    ----------
+    rows : list[StationRecord]
+        All product rows in the window.
+    profile : StationHealthProfile
+        Threshold profile.
+
+    Returns
+    -------
+    Tier1Dimension
+        TAC syntax validity dimension.
+    """
     if not rows:
         return _dim(
             metric_id="tac_syntax_validity",
@@ -190,7 +254,21 @@ def iwxxm_dimensions(
     rows: list[StationRecord],
     profile: StationHealthProfile,
 ) -> list[Tier1Dimension]:
-    """Build IWXXM XSD and Schematron dimensions."""
+    """
+    Build IWXXM XSD and Schematron dimensions.
+
+    Parameters
+    ----------
+    rows : list[StationRecord]
+        All product rows in the window.
+    profile : StationHealthProfile
+        Threshold profile (includes Schematron commit).
+
+    Returns
+    -------
+    list[Tier1Dimension]
+        XSD and Schematron dimension rows.
+    """
     convert_known = [r for r in rows if r.convert_ok is not None]
     if not convert_known:
         sch_note = (
@@ -265,7 +343,23 @@ def rule_conformance_dimensions(
     tafs: list[StationRecord],
     profile: StationHealthProfile,
 ) -> list[Tier1Dimension]:
-    """Build METAR/TAF rule-conformance dimensions."""
+    """
+    Build METAR/TAF rule-conformance dimensions.
+
+    Parameters
+    ----------
+    metars : list[StationRecord]
+        METAR rows in the window.
+    tafs : list[StationRecord]
+        TAF rows in the window.
+    profile : StationHealthProfile
+        Threshold profile.
+
+    Returns
+    -------
+    list[Tier1Dimension]
+        Rule-conformance dimension rows.
+    """
     out: list[Tier1Dimension] = []
     if not metars:
         out.append(

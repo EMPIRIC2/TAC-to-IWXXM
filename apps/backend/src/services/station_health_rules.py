@@ -91,7 +91,16 @@ def _vis_on_annex3_grid(vis_m: int) -> bool:
 
 
 def _append_temp_dew_rule(text: str, results: list[RuleCheckResult]) -> None:
-    """Append SH-030 dew ≤ air when a temperature group is present."""
+    """
+    Append SH-030 dew ≤ air when a temperature group is present.
+
+    Parameters
+    ----------
+    text : str
+        Uppercased METAR TAC body.
+    results : list[RuleCheckResult]
+        Mutable result list to append into.
+    """
     temp_m = _TEMP_RE.search(text)
     if not temp_m:
         return
@@ -107,7 +116,16 @@ def _append_temp_dew_rule(text: str, results: list[RuleCheckResult]) -> None:
 
 
 def _append_wind_gust_rules(text: str, results: list[RuleCheckResult]) -> None:
-    """Append SH-031 gust and SH-036 variable-direction rules when present."""
+    """
+    Append SH-031 gust and SH-036 variable-direction rules when present.
+
+    Parameters
+    ----------
+    text : str
+        Uppercased METAR TAC body.
+    results : list[RuleCheckResult]
+        Mutable result list to append into.
+    """
     wind_m = _WIND_RE.search(text)
     if wind_m and wind_m.group("gg"):
         mean = int(wind_m.group("ff"))
@@ -135,7 +153,16 @@ def _append_wind_gust_rules(text: str, results: list[RuleCheckResult]) -> None:
 
 
 def _append_visibility_rules(text: str, results: list[RuleCheckResult]) -> None:
-    """Append SH-032 / SH-035 visibility rules for metric (non-SM) reports."""
+    """
+    Append SH-032 / SH-035 visibility rules for metric (non-SM) reports.
+
+    Parameters
+    ----------
+    text : str
+        Uppercased METAR TAC body.
+    results : list[RuleCheckResult]
+        Mutable result list to append into.
+    """
     if "SM" in text:
         return
     vis_m = _VIS_RE.search(text)
@@ -177,7 +204,16 @@ def _append_visibility_rules(text: str, results: list[RuleCheckResult]) -> None:
 
 
 def _append_pressure_and_cavok_rules(text: str, results: list[RuleCheckResult]) -> None:
-    """Append SH-033 QNH/altimeter and SH-034 CAVOK consistency rules."""
+    """
+    Append SH-033 QNH/altimeter and SH-034 CAVOK consistency rules.
+
+    Parameters
+    ----------
+    text : str
+        Uppercased METAR TAC body.
+    results : list[RuleCheckResult]
+        Mutable result list to append into.
+    """
     qnh_m = _QNH_RE.search(text)
     if qnh_m:
         qnh = int(qnh_m.group("qnh"))
