@@ -7,7 +7,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Final
+from typing import Any, Final, cast
 
 _DEFAULT_PROFILE_PATH: Final[Path] = (
     Path(__file__).resolve().parents[4] / "config" / "profiles" / "station-health" / "car-cmo-v1.json"
@@ -92,21 +92,24 @@ def load_station_health_profile(path_str: str | None = None) -> StationHealthPro
     StationHealthProfile
         Profile with CAR/CMO defaults when the file is missing.
     """
-    path = Path(path_str) if path_str else Path(
-        os.environ.get("STATION_HEALTH_PROFILE_PATH", "").strip() or _DEFAULT_PROFILE_PATH
+    path = (
+        Path(path_str)
+        if path_str
+        else Path(os.environ.get("STATION_HEALTH_PROFILE_PATH", "").strip() or _DEFAULT_PROFILE_PATH)
     )
     data: dict[str, Any] = {}
     if path.is_file():
         try:
-            loaded = json.loads(path.read_text(encoding="utf-8"))
+            loaded: object = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(loaded, dict):
-                data = loaded
+                data = cast(dict[str, Any], loaded)
         except (OSError, json.JSONDecodeError):
             data = {}
-    sources_raw = data.get("sources")
+    sources_raw: object = data.get("sources")
     sources = dict(_default_sources())
     if isinstance(sources_raw, dict):
-        sources.update({str(k): str(v) for k, v in sources_raw.items()})
+        typed_sources = cast(dict[object, object], sources_raw)
+        sources.update({str(k): str(v) for k, v in typed_sources.items()})
     commit = os.environ.get("STATION_HEALTH_SCHEMATRON_COMMIT", "").strip()
     if not commit:
         commit = str(data.get("schematron_commit") or "").strip()
@@ -117,12 +120,8 @@ def load_station_health_profile(path_str: str | None = None) -> StationHealthPro
         wdqms_orange_pct=float(data.get("wdqms_orange_pct") or 30.0),
         timeliness_index_compliant_pct=float(data.get("timeliness_index_compliant_pct") or 95.0),
         metar_timely_max_seconds=int(data.get("metar_timely_max_seconds") or 360),
-        taf_timely_min_before_validity_seconds=int(
-            data.get("taf_timely_min_before_validity_seconds") or 1800
-        ),
-        taf_timely_max_before_validity_seconds=int(
-            data.get("taf_timely_max_before_validity_seconds") or 3600
-        ),
+        taf_timely_min_before_validity_seconds=int(data.get("taf_timely_min_before_validity_seconds") or 1800),
+        taf_timely_max_before_validity_seconds=int(data.get("taf_timely_max_before_validity_seconds") or 3600),
         sources=sources,
         schematron_commit=commit,
     )

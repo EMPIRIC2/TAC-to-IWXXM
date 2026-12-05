@@ -8,13 +8,43 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Final, Literal
+from typing import Final, Literal, cast
 
 OperatingKind = Literal["F", "P"]
 
 _DEFAULT_SCHEDULE_PATH: Final[Path] = (
     Path(__file__).resolve().parents[4] / "config" / "profiles" / "station-health" / "schedules.json"
 )
+
+
+def _as_int(value: object, default: int = 0) -> int:
+    """
+    Coerce JSON scalar values to ``int``.
+
+    Parameters
+    ----------
+    value : object
+        Raw JSON value.
+    default : int
+        Fallback when coercion fails.
+
+    Returns
+    -------
+    int
+        Parsed integer.
+    """
+    if value is None or isinstance(value, bool):
+        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,27 +105,31 @@ def _parse_schedule(icao: str, raw: dict[str, object]) -> StationSchedule | None
     StationSchedule | None
         Parsed schedule, or None when invalid.
     """
-    interval = int(raw.get("interval_minutes") or 0)
+    interval = _as_int(raw.get("interval_minutes"))
     if interval not in {30, 60}:
         return None
     operating_raw = str(raw.get("operating") or "").strip().upper()
     if operating_raw not in {"F", "P"}:
         return None
     operating: OperatingKind = "F" if operating_raw == "F" else "P"
-    hours_raw = raw.get("operating_hours_utc")
+    hours_raw: object = raw.get("operating_hours_utc")
     hours: tuple[tuple[int, int], ...] | None = None
     if isinstance(hours_raw, list):
         parsed: list[tuple[int, int]] = []
-        for item in hours_raw:
-            if not isinstance(item, (list, tuple)) or len(item) != 2:
+        for item_obj in cast(list[object], hours_raw):
+            if not isinstance(item_obj, list):
                 continue
-            start, end = int(item[0]), int(item[1])
+            pair = cast(list[object], item_obj)
+            if len(pair) != 2:
+                continue
+            start = _as_int(pair[0], default=-1)
+            end = _as_int(pair[1], default=-1)
             if 0 <= start <= end <= 23:
                 parsed.append((start, end))
         hours = tuple(parsed) if parsed else None
     if operating == "P" and not hours:
         return None
-    taf_type = int(raw.get("taf_type_hours") or 0)
+    taf_type = _as_int(raw.get("taf_type_hours"))
     if taf_type not in {9, 24, 30}:
         return None
     return StationSchedule(
@@ -126,16 +160,17 @@ def load_schedule_registry(path_str: str | None = None) -> dict[str, StationSche
     if not path.is_file():
         return {}
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload_obj: object = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
-    if not isinstance(payload, dict):
+    if not isinstance(payload_obj, dict):
         return {}
+    payload = cast(dict[object, object], payload_obj)
     out: dict[str, StationSchedule] = {}
     for key, value in payload.items():
         if not isinstance(value, dict):
             continue
-        parsed = _parse_schedule(str(key), value)
+        parsed = _parse_schedule(str(key), cast(dict[str, object], value))
         if parsed is not None:
             out[parsed.icao] = parsed
     return out
