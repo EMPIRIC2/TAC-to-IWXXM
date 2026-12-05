@@ -4,7 +4,7 @@
 
 export const STATION_HEALTH_PAGE_TITLE = 'Station health';
 export const STATION_HEALTH_INTRO =
-  'Station-by-station availability and quality for TAC reporters. Each station shows Tier 1 WMO/ICAO dimensions (availability, T2I-observed timeliness, TAC/IWXXM validity, Annex 3 rule checks) with source citations under the CAR/CMO profile. Legacy solidus and lint grades remain. Windows: 6 hours, 1 day, 1 month, and 3 months. Tier 2 items are counts only. Centennial proxies use live data when available.';
+  'Station-by-station Tier 1 WMO/ICAO metrics in a filterable matrix: one station per row and nine definite dimensions as columns (METAR/TAF availability and timeliness, TAC syntax, IWXXM XSD/Schematron, Annex 3 rule conformance). Sort, group by region or grade, hide columns, or pivot to metric rows. Tier 2 counts stay in an optional reference block only.';
 export const STATION_HEALTH_LOADING = 'Loading station health…';
 export const STATION_HEALTH_LOAD_ERROR =
   'Station health could not be loaded. Try again later.';
@@ -19,22 +19,20 @@ export const STATION_HEALTH_UNKNOWN_REGION = 'Unknown region';
 export const STATION_HEALTH_COL_STATION = 'Station';
 export const STATION_HEALTH_COL_REGION = 'WMO region';
 export const STATION_HEALTH_COL_GRADE = 'Grade';
-export const STATION_HEALTH_COL_AVAILABILITY = 'Availability';
-export const STATION_HEALTH_COL_SOLIDUS = 'Solidus rate';
-export const STATION_HEALTH_COL_MISSING = 'Missing digits';
-export const STATION_HEALTH_COL_LINT = 'Lint severity';
-export const STATION_HEALTH_COL_PRODUCTS = 'Products';
-export const STATION_HEALTH_COL_MAINTENANCE = 'Maintenance tags';
-export const STATION_HEALTH_COL_FORMATS = 'Formats';
-export const STATION_HEALTH_COL_ISSUES = 'Issue ids';
-export const STATION_HEALTH_COL_CENTENNIAL = 'Centennial proxies';
-export const STATION_HEALTH_METRICS_HEADING = 'Metrics';
+export const STATION_HEALTH_METRICS_HEADING = 'Tier 1 metric definitions';
 export const STATION_HEALTH_SUMMARY_HEADING = 'Summary';
 export const STATION_HEALTH_SCORE_HELP_HEADING = 'How grades are built';
 export const STATION_HEALTH_SCORE_HELP =
-  'Tier 1 dimensions use published WMO/ICAO lines (CAR/CMO v1: ICAO 95 percent, WDQMS 80/30 bands, METAR timely within 6 minutes at T2I ingest, TAF 60-30 minutes before validity). Missing schedule rows show grey, not red. Timeliness with zero reports is n/a. Schematron scores store the pinned commit. Legacy letter grades still blend availability and solidus/lint quality. Tier 2 NIL/COR/AMD and maintenance figures are counts only. Composite weights and the 5 hPa/h pressure jump are T2I design choices, not standards.';
-export const STATION_HEALTH_COL_TIER1 = 'Tier 1 dimensions';
+  'Tier 1 dimensions use published WMO/ICAO lines (CAR/CMO v1: ICAO 95 percent, WDQMS 80/30 bands, METAR timely within 6 minutes at T2I ingest, TAF 60-30 minutes before validity). Missing schedule rows show grey, not red. Timeliness with zero reports is n/a. Schematron scores store the pinned commit. Overall letter grades in the matrix are legacy rollups; the primary surface is Tier 1 only.';
 export const STATION_HEALTH_TIER1_HEADING = 'Tier 1 (WMO / ICAO)';
+export const STATION_HEALTH_TIER1_TABLE_CAPTION = 'Tier 1 station health matrix';
+export const STATION_HEALTH_TIER1_SEARCH_LABEL = 'Station search';
+export const STATION_HEALTH_TIER1_BAND_FILTER_LABEL = 'Band filter';
+export const STATION_HEALTH_TIER1_BAND_METRIC_LABEL = 'Band applies to';
+export const STATION_HEALTH_TIER1_GROUP_LABEL = 'Group by';
+export const STATION_HEALTH_TIER1_LAYOUT_LABEL = 'Layout';
+export const STATION_HEALTH_TIER2_SECONDARY_HEADING =
+  'Tier 2 reference counts (not graded)';
 export const STATION_HEALTH_INSUFFICIENT = 'Insufficient data';
 export const STATION_HEALTH_NONE = 'None';
 export const STATION_HEALTH_NA = '-';
