@@ -2967,6 +2967,11 @@ components:
           title: Issuing Center
           description: Optional issuing centre ICAO code
           default: ""
+        ahl:
+          type: string
+          title: Ahl
+          description: "Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless TAC"
+          default: ""
         lint:
           type: boolean
           title: Lint
