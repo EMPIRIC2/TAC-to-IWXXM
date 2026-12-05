@@ -92,4 +92,10 @@ describe('FileConverterParamsBar AHL heading', () => {
       }),
     );
   });
+
+  it('V+: undefined ahlHeading renders empty controlled value', () => {
+    const { ahlHeading: _omit, ...withoutAhl } = BASE_PARAMS;
+    render(<StatefulBar initial={withoutAhl as typeof BASE_PARAMS} />);
+    expect(screen.getByTestId('ahl-heading-input')).toHaveValue('');
+  });
 });
