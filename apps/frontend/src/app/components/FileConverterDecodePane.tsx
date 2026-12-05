@@ -20,6 +20,7 @@ export function FileConverterDecodePane(props: FileConverterViewProps) {
     setSelectedTrace,
     decodeProduct,
     inputMode,
+    code,
   } = props;
   if (inputMode === 'validate_iwxxm') {
     return (
@@ -49,6 +50,7 @@ export function FileConverterDecodePane(props: FileConverterViewProps) {
         selectedStart={selectedTrace?.start}
         selectedEnd={selectedTrace?.end}
         onSelect={setSelectedTrace}
+        reportText={typeof code === 'string' ? code : ''}
       />
     </div>
   );

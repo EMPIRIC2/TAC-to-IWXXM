@@ -9,7 +9,12 @@
  */
 export type DecodeVisualsSnapshot = {
   station: string;
-  segments: { code: string; explanation: string }[];
+  segments: {
+    start?: number;
+    end?: number;
+    code: string;
+    explanation: string;
+  }[];
 };
 
 const EMPTY: DecodeVisualsSnapshot = { station: '', segments: [] };
