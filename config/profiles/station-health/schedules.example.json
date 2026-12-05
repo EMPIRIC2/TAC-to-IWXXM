@@ -1,0 +1,20 @@
+{
+  "TTPP": {
+    "icao": "TTPP",
+    "interval_minutes": 60,
+    "operating": "F",
+    "operating_hours_utc": null,
+    "taf_type_hours": 30,
+    "effective_from": "2020-01-01",
+    "notes": "Full 24 h aerodrome example"
+  },
+  "TQPF": {
+    "icao": "TQPF",
+    "interval_minutes": 60,
+    "operating": "P",
+    "operating_hours_utc": [[8, 17]],
+    "taf_type_hours": 9,
+    "effective_from": "2020-01-01",
+    "notes": "Partial-hours AMO example (0800–1700 UTC)"
+  }
+}

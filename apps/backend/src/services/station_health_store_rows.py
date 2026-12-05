@@ -107,6 +107,9 @@ def station_list_row(
         "file_format_counts": enriched["file_format_counts"],
         "issue_code_counts": enriched["issue_code_counts"],
         "centennial_metrics": enriched["centennial_metrics"],
+        "tier1_dimensions": enriched.get("tier1_dimensions") or [],
+        "tier2_counts": enriched.get("tier2_counts") or {},
+        "grading_profile": enriched.get("grading_profile") or "car-cmo-v1",
     }
 
 

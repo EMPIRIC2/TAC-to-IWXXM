@@ -8,10 +8,12 @@ from unittest.mock import MagicMock
 
 import pytest
 from src.routers import station_health as router_mod
+from src.routers import station_health_http as http_mod
 from src.services import station_health_aggregate as aggregate
 from src.services import station_health_metrics as metrics
 from src.services import station_health_recorder as recorder
 from src.services.station_health_postgres import PostgresStationHealthStore, sync_database_url
+from src.services.station_health_schedule import _as_int as schedule_as_int
 from src.services.station_health_store import (
     StationHealthStore,
     get_station_health_store,
@@ -21,35 +23,70 @@ from src.services.station_health_types import StationMeta, StationRecord
 
 
 def test_router_centennial_skips_non_dict_entries() -> None:
-    models = router_mod._centennial_models([{"id": "a", "label": "A", "status": "available"}, "skip"])
+    models = http_mod._centennial_models([{"id": "a", "label": "A", "status": "available"}, "skip"])
     assert len(models) == 1
     assert models[0].id == "a"
 
 
 def test_router_coercion_helpers_cover_branches() -> None:
-    assert router_mod._as_str(None, "d") == "d"
-    assert router_mod._as_str(7) == "7"
-    assert router_mod._as_float(None) == 0.0
-    assert router_mod._as_float(True) == 0.0
-    assert router_mod._as_float(1.5) == 1.5
-    assert router_mod._as_float("2.5") == 2.5
-    assert router_mod._as_float("nope") == 0.0
-    assert router_mod._as_float(object()) == 0.0
-    assert router_mod._as_int(None) == 0
-    assert router_mod._as_int(True) == 0
-    assert router_mod._as_int(3) == 3
-    assert router_mod._as_int(4.9) == 4
-    assert router_mod._as_int("9") == 9
-    assert router_mod._as_int("x") == 0
-    assert router_mod._as_int(object()) == 0
-    assert router_mod._as_optional_str(None) is None
-    assert router_mod._as_optional_str(1) == "1"
-    assert router_mod._product_dict("x") is None
-    assert router_mod._product_dict({"product": "METAR"})["product"] == "METAR"
-    assert router_mod._products_from_raw("nope") == []
-    assert router_mod._products_from_raw([{"product": "METAR"}, "skip"]) == [{"product": "METAR"}]
-    models = router_mod._product_models([{"product": "metar", "grade": "A"}])
+    assert http_mod._as_str(None, "d") == "d"
+    assert http_mod._as_str(7) == "7"
+    assert http_mod._as_float(None) == 0.0
+    assert http_mod._as_float(True) == 0.0
+    assert http_mod._as_float(1.5) == 1.5
+    assert http_mod._as_float("2.5") == 2.5
+    assert http_mod._as_float("nope") == 0.0
+    assert http_mod._as_float(object()) == 0.0
+    assert http_mod._as_int(None) == 0
+    assert http_mod._as_int(True) == 0
+    assert http_mod._as_int(3) == 3
+    assert http_mod._as_int(4.9) == 4
+    assert http_mod._as_int("9") == 9
+    assert http_mod._as_int("x") == 0
+    assert http_mod._as_int(object()) == 0
+    assert http_mod._as_optional_str(None) is None
+    assert http_mod._as_optional_str(1) == "1"
+    assert http_mod._product_dict("x") is None
+    assert http_mod._product_dict({"product": "METAR"})["product"] == "METAR"
+    assert http_mod._products_from_raw("nope") == []
+    assert http_mod._products_from_raw([{"product": "METAR"}, "skip"]) == [{"product": "METAR"}]
+    models = http_mod._product_models([{"product": "metar", "grade": "A"}])
     assert models[0].product == "metar"
+    assert http_mod._count_map("nope") == {}
+    assert http_mod._count_map({"a": 2}) == {"a": 2}
+    assert http_mod._tier1_models("nope") == []
+    assert http_mod._tier2_map("nope") == {}
+    assert http_mod._tier2_map({"nil_count": 1})["nil_count"] == 1
+    tier1 = http_mod._tier1_models(
+        [
+            {
+                "id": "metar_availability",
+                "label": "METAR availability",
+                "score_pct": 97.0,
+                "band": "A",
+                "numerator": 1,
+                "denominator": 1,
+                "source": "ICAO",
+                "notes": "",
+                "schematron_commit": "",
+            },
+            {
+                "id": "iwxxm_schematron_pass",
+                "label": "Schematron",
+                "score_pct": None,
+                "band": "grey",
+                "numerator": 0,
+                "denominator": 0,
+                "source": "EUR",
+                "notes": "missing commit",
+                "schematron_commit": None,
+            },
+            "skip",
+        ]
+    )
+    assert len(tier1) == 2
+    assert tier1[0].score_pct == 97.0
+    assert tier1[1].schematron_commit is None
 
 
 def test_router_list_and_detail_tolerate_malformed_payloads(
@@ -125,6 +162,33 @@ def test_aggregate_naive_timestamps_and_empty_overall() -> None:
     assert row.observed_at.tzinfo is UTC
     assert row.ingested_at.tzinfo is UTC
     assert aggregate.overall_from_products([])["overall_grade"] == "F"
+    empty_window = aggregate.enrich_station_window(
+        meta=None,
+        rows=[],
+        window_key="6h",
+        products=[],
+        now=datetime(2026, 11, 13, 12, 0, tzinfo=UTC),
+    )
+    assert empty_window["tier1_dimensions"] == []
+    from_rows = aggregate.enrich_station_window(
+        meta=None,
+        rows=[row],
+        window_key="6h",
+        products=[],
+        now=datetime(2026, 11, 13, 12, 0, tzinfo=UTC),
+    )
+    assert from_rows["tier1_dimensions"]
+
+
+def test_schedule_as_int_coercion_branches() -> None:
+    assert schedule_as_int(None) == 0
+    assert schedule_as_int(True, default=3) == 3
+    assert schedule_as_int(False, default=4) == 4
+    assert schedule_as_int(7) == 7
+    assert schedule_as_int(8.9) == 8
+    assert schedule_as_int("12") == 12
+    assert schedule_as_int("nope", default=5) == 5
+    assert schedule_as_int(object(), default=9) == 9
 
 
 def test_metrics_expected_availability_lint_and_window_errors() -> None:

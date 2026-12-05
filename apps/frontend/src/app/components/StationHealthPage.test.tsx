@@ -89,6 +89,28 @@ describe('StationHealthPage', () => {
               lint_error_count: 0,
             },
           ],
+          tier1_dimensions: [
+            {
+              id: 'metar_availability',
+              label: 'METAR availability',
+              score_pct: 95.4,
+              band: 'A',
+              numerator: 19,
+              denominator: 20,
+              source: 'APAC MET SG/28-02',
+              notes: '',
+            },
+            {
+              id: 'metar_timeliness',
+              label: 'METAR timeliness',
+              score_pct: null,
+              band: 'n/a',
+              numerator: 0,
+              denominator: 0,
+              source: 'EUR Doc 018',
+              notes: 'no reports',
+            },
+          ],
         },
       ],
       summary: { station_count: 1, grade_counts: { A: 0, B: 1, C: 0, D: 0, F: 0 } },
@@ -101,6 +123,9 @@ describe('StationHealthPage', () => {
     await waitFor(() => {
       expect(screen.getByTestId('station-health-row-KJFK')).toBeInTheDocument();
     });
+    expect(screen.getByTestId('station-health-tier1-KJFK')).toHaveTextContent(
+      /METAR availability 95%\/A \(APAC MET SG\/28-02\).*METAR timeliness n\/a \(EUR Doc 018\)/,
+    );
     await waitFor(() => {
       expect(screen.getByTestId('station-health-eval-stats')).toBeInTheDocument();
     });
@@ -309,6 +334,61 @@ describe('StationHealthPage', () => {
     expect(screen.getByTestId('station-health-centennial-KJFK')).not.toHaveTextContent(
       'Skip',
     );
+  });
+
+  it('renders Tier 1 summary with scored and band-only dimensions', async () => {
+    fetchStationHealthList.mockResolvedValue({
+      window: '6h',
+      computed_at: '2026-11-13T12:00:00Z',
+      stations: [
+        {
+          icao: 'TNCM',
+          name: 'Princess Juliana',
+          wmo_region: 'IV',
+          overall_grade: 'A',
+          overall_score: 96,
+          products: [],
+          tier1_dimensions: [
+            {
+              id: 'metar_availability',
+              label: 'METAR availability',
+              score_pct: 97.4,
+              band: 'A',
+              numerator: 48,
+              denominator: 48,
+              source: 'APAC MET SG/28-02',
+            },
+            {
+              id: 'iwxxm_schematron_pass',
+              label: 'IWXXM Schematron',
+              score_pct: null,
+              band: 'grey',
+              numerator: 0,
+              denominator: 0,
+              source: 'EUR Doc 018',
+            },
+            {
+              id: 'taf_timeliness',
+              label: 'TAF timeliness',
+              score_pct: Number.NaN,
+              band: 'n/a',
+              numerator: 0,
+              denominator: 0,
+              source: 'Annex 3',
+            },
+          ],
+        },
+      ],
+      summary: { station_count: 1, grade_counts: { A: 1, B: 0, C: 0, D: 0, F: 0 } },
+    });
+    render(<StationHealthPage />);
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-tier1-TNCM')).toBeInTheDocument();
+    });
+    const cell = screen.getByTestId('station-health-tier1-TNCM');
+    expect(cell).toHaveTextContent('METAR availability 97%/A (APAC MET SG/28-02)');
+    expect(cell).toHaveTextContent('IWXXM Schematron grey (EUR Doc 018)');
+    expect(cell).toHaveTextContent('TAF timeliness n/a (Annex 3)');
   });
 });
 

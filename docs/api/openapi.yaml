@@ -7142,6 +7142,20 @@ components:
             $ref: "#/components/schemas/StationCentennialMetricModel"
           type: array
           title: Centennial Metrics
+        tier1_dimensions:
+          items:
+            $ref: "#/components/schemas/StationTier1DimensionModel"
+          type: array
+          title: Tier1 Dimensions
+        tier2_counts:
+          additionalProperties: true
+          type: object
+          title: Tier2 Counts
+        grading_profile:
+          type: string
+          title: Grading Profile
+          description: Threshold profile id
+          default: car-cmo-v1
       type: object
       required:
         - icao
@@ -7223,6 +7237,54 @@ components:
         - grade
       title: StationProductGradeModel
       description: One product grade inside a station window.
+    StationTier1DimensionModel:
+      properties:
+        id:
+          type: string
+          title: Id
+        label:
+          type: string
+          title: Label
+        score_pct:
+          anyOf:
+            -
+                            type: number
+            -
+                            type: null
+          title: Score Pct
+        band:
+          type: string
+          title: Band
+          default: n/a
+        numerator:
+          type: integer
+          title: Numerator
+          default: 0
+        denominator:
+          type: integer
+          title: Denominator
+          default: 0
+        source:
+          type: string
+          title: Source
+          default: ""
+        notes:
+          type: string
+          title: Notes
+          default: ""
+        schematron_commit:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Schematron Commit
+      type: object
+      required:
+        - id
+        - label
+      title: StationTier1DimensionModel
+      description: One Tier 1 WMO/ICAO-traceable station-health dimension.
     StationWindowModel:
       properties:
         overall_grade:
@@ -7257,6 +7319,19 @@ components:
             $ref: "#/components/schemas/StationCentennialMetricModel"
           type: array
           title: Centennial Metrics
+        tier1_dimensions:
+          items:
+            $ref: "#/components/schemas/StationTier1DimensionModel"
+          type: array
+          title: Tier1 Dimensions
+        tier2_counts:
+          additionalProperties: true
+          type: object
+          title: Tier2 Counts
+        grading_profile:
+          type: string
+          title: Grading Profile
+          default: car-cmo-v1
       type: object
       required:
         - overall_grade

@@ -5,6 +5,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Changed
+- Station health is station-by-station with Tier 1 WMO/ICAO dimensions
+  (availability, T2I-observed timeliness, TAC/IWXXM validity, Annex 3 rule
+  conformance), source citations, CAR/CMO profile v1, schedule registry
+  (missing → grey), and Schematron commit on scores
+  (`EV-f39-station-health-metrics`). [Corpus: product §F39]
+  [Corpus: docs/station-health-grading.md]
 - Shell primary nav: **Live map** and **Station health** sit rightmost and show
   a compact **Beta** badge; other primary tabs have no nav beta
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]

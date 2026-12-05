@@ -4,7 +4,7 @@
 
 export const STATION_HEALTH_PAGE_TITLE = 'Station health';
 export const STATION_HEALTH_INTRO =
-  'Availability and quality grades for stations that send TAC reports. Grades cover the last 6 hours, 1 day, 1 month, and 3 months. Counts include maintenance tags, file formats, and lint or validation issue identifiers. Centennial recognition proxies use live data when available, or show insufficient data.';
+  'Station-by-station availability and quality for TAC reporters. Each station shows Tier 1 WMO/ICAO dimensions (availability, T2I-observed timeliness, TAC/IWXXM validity, Annex 3 rule checks) with source citations under the CAR/CMO profile. Legacy solidus and lint grades remain. Windows: 6 hours, 1 day, 1 month, and 3 months. Tier 2 items are counts only. Centennial proxies use live data when available.';
 export const STATION_HEALTH_LOADING = 'Loading station health…';
 export const STATION_HEALTH_LOAD_ERROR =
   'Station health could not be loaded. Try again later.';
@@ -32,7 +32,9 @@ export const STATION_HEALTH_METRICS_HEADING = 'Metrics';
 export const STATION_HEALTH_SUMMARY_HEADING = 'Summary';
 export const STATION_HEALTH_SCORE_HELP_HEADING = 'How grades are built';
 export const STATION_HEALTH_SCORE_HELP =
-  'Numbers below use the time window you selected. Availability is the share of expected reports received. Solidus rate and missing-digit rate measure incomplete TAC groups. Lint severity scores stored lint errors and warnings (higher is better). The letter grade blends those parts: availability 50 percent, solidus quality 25 percent, missing-digit quality 15 percent, and lint severity 10 percent. Maintenance tags, formats, and issue ids are counts for the same window. Centennial proxies use live data when possible; otherwise they show insufficient data. WMO region is a location group, not a score.';
+  'Tier 1 dimensions use published WMO/ICAO lines (CAR/CMO v1: ICAO 95 percent, WDQMS 80/30 bands, METAR timely within 6 minutes at T2I ingest, TAF 60-30 minutes before validity). Missing schedule rows show grey, not red. Timeliness with zero reports is n/a. Schematron scores store the pinned commit. Legacy letter grades still blend availability and solidus/lint quality. Tier 2 NIL/COR/AMD and maintenance figures are counts only. Composite weights and the 5 hPa/h pressure jump are T2I design choices, not standards.';
+export const STATION_HEALTH_COL_TIER1 = 'Tier 1 dimensions';
+export const STATION_HEALTH_TIER1_HEADING = 'Tier 1 (WMO / ICAO)';
 export const STATION_HEALTH_INSUFFICIENT = 'Insufficient data';
 export const STATION_HEALTH_NONE = 'None';
 export const STATION_HEALTH_NA = '-';

@@ -26,6 +26,7 @@ import {
   STATION_HEALTH_COL_REGION,
   STATION_HEALTH_COL_SOLIDUS,
   STATION_HEALTH_COL_STATION,
+  STATION_HEALTH_COL_TIER1,
   STATION_HEALTH_EMPTY,
   STATION_HEALTH_FILTER_ALL,
   STATION_HEALTH_GRADE_LABEL,
@@ -34,6 +35,7 @@ import {
   STATION_HEALTH_LOAD_ERROR,
   STATION_HEALTH_LOADING,
   STATION_HEALTH_METRICS_HEADING,
+  STATION_HEALTH_NA,
   STATION_HEALTH_PAGE_TITLE,
   STATION_HEALTH_PRODUCT_LABEL,
   STATION_HEALTH_REGION_LABEL,
@@ -41,8 +43,10 @@ import {
   STATION_HEALTH_SCORE_HELP,
   STATION_HEALTH_SCORE_HELP_HEADING,
   STATION_HEALTH_SUMMARY_HEADING,
+  STATION_HEALTH_TIER1_HEADING,
   STATION_HEALTH_WINDOW_LABEL,
 } from '@/utils/stationHealthCopy';
+import type { StationTier1Dimension } from '@/utils/stationHealthApi';
 import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
 import { StationHealthEvalPanel } from './StationHealthEvalPanel';
 
@@ -85,6 +89,29 @@ function averageProductField(
   }
   const total = products.reduce((sum, row) => sum + Number(row[key] ?? 0), 0);
   return total / products.length;
+}
+
+/**
+ * Compact Tier 1 dimension line with band and source citation.
+ *
+ * @param dims - Tier 1 rows from the API
+ * @returns Plain-language summary
+ * @example
+ * const _ = true;
+ */
+function formatTier1Summary(dims: StationTier1Dimension[] | null | undefined): string {
+  if (!dims || dims.length === 0) {
+    return STATION_HEALTH_NA;
+  }
+  return dims
+    .map((dim) => {
+      const score =
+        dim.score_pct == null || Number.isNaN(Number(dim.score_pct))
+          ? dim.band
+          : `${Number(dim.score_pct).toFixed(0)}%/${dim.band}`;
+      return `${dim.label} ${score} (${dim.source})`;
+    })
+    .join('; ');
 }
 
 /**
@@ -309,6 +336,13 @@ export function StationHealthPage() {
                 <th className="py-2 pr-4 font-medium">
                   {STATION_HEALTH_COL_CENTENNIAL}
                 </th>
+                <th
+                  className="py-2 pr-4 font-medium"
+                  data-testid="station-health-col-tier1"
+                  title={STATION_HEALTH_TIER1_HEADING}
+                >
+                  {STATION_HEALTH_COL_TIER1}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -405,6 +439,13 @@ export function StationHealthPage() {
                           : `${metric.label} ${metric.score.toFixed(0)}`,
                       )
                       .join(', ') || STATION_HEALTH_INSUFFICIENT}
+                  </td>
+                  <td
+                    className="py-2 pr-4 max-w-md text-xs text-gray-700 dark:text-gray-300"
+                    data-testid={`station-health-tier1-${row.icao}`}
+                    title={formatTier1Summary(row.tier1_dimensions)}
+                  >
+                    {formatTier1Summary(row.tier1_dimensions)}
                   </td>
                 </tr>
               ))}
