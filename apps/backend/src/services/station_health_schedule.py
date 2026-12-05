@@ -32,7 +32,7 @@ class StationSchedule:
         ``F`` full 24 h or ``P`` partial hours.
     operating_hours_utc : tuple[tuple[int, int], ...] | None
         Inclusive UTC hour ranges ``(start, end)`` for partial stations.
-        Both ends inclusive (0800–1700 → ``(8, 17)`` → 10 hourly slots).
+        Both ends inclusive (0800-1700 → ``(8, 17)`` → 10 hourly slots).
     taf_type_hours : int
         Routine TAF validity length (9, 24, or 30).
     """
@@ -170,7 +170,7 @@ def _hour_in_operating(hour: int, schedule: StationSchedule) -> bool:
     Parameters
     ----------
     hour : int
-        Hour of day 0–23.
+        Hour of day 0-23.
     schedule : StationSchedule
         Station schedule.
 

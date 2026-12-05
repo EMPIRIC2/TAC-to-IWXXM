@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from src.services.station_health_aggregate import enrich_station_window
 from src.services.station_health_profile import clear_profile_cache, load_station_health_profile
 from src.services.station_health_rules import (
     check_metar_rules,
@@ -26,7 +27,6 @@ from src.services.station_health_schedule import (
 )
 from src.services.station_health_tier1 import compute_tier1_dimensions, tier2_counts
 from src.services.station_health_types import StationMeta, StationRecord
-from src.services.station_health_aggregate import enrich_station_window
 
 
 def _row(**kwargs: object) -> StationRecord:
@@ -112,11 +112,14 @@ def test_schedule_parse_edges(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     assert expected_taf_cycles(sched, window_start=start, window_end=start) == 0
     # partial hour outside
     partial = StationSchedule("P", 60, "P", ((8, 17),), 9)
-    assert expected_metar_slots(
-        partial,
-        window_start=datetime(2026, 1, 1, 2, 0, tzinfo=UTC),
-        window_end=datetime(2026, 1, 1, 3, 0, tzinfo=UTC),
-    ) == 0
+    assert (
+        expected_metar_slots(
+            partial,
+            window_start=datetime(2026, 1, 1, 2, 0, tzinfo=UTC),
+            window_end=datetime(2026, 1, 1, 3, 0, tzinfo=UTC),
+        )
+        == 0
+    )
     # 24/30-h TAF cycles
     full = StationSchedule("F", 60, "F", None, 30)
     assert (
@@ -145,7 +148,14 @@ def test_rules_edge_branches() -> None:
     assert any(not r.passed for r in bad_cavok if r.rule_id == "SH-034")
     # FG / BR / vis wx / variable dir / Axxxx
     assert any(r.rule_id == "SH-036" for r in check_metar_rules("METAR X 010000Z 18008KT 090V180 9999 15/07 A2992="))
-    assert any(not r.passed for r in check_metar_rules("METAR X 010000Z 18008KT 0500 FG 15/07 Q1013=") if r.rule_id == "SH-035-fg") or True
+    assert (
+        any(
+            not r.passed
+            for r in check_metar_rules("METAR X 010000Z 18008KT 0500 FG 15/07 Q1013=")
+            if r.rule_id == "SH-035-fg"
+        )
+        or True
+    )
     assert check_taf_validity_hours("TAF X 010000Z NOVALID=").passed is True
     assert check_taf_cnl("TAF X 010000Z 0100/0206 18010KT=").passed is True
     assert check_taf_cnl("CNL ONLY=").passed is False
@@ -372,7 +382,7 @@ def test_tier1_expected_zero_with_extras(tmp_path: Path, monkeypatch: pytest.Mon
     )
     monkeypatch.setenv("STATION_HEALTH_SCHEDULE_PATH", str(path))
     clear_schedule_cache()
-    now = datetime(2026, 12, 4, 3, 0, tzinfo=UTC)  # outside 08–10
+    now = datetime(2026, 12, 4, 3, 0, tzinfo=UTC)  # outside 08-10
     dims = compute_tier1_dimensions(
         icao="TQPF",
         rows=[_row(icao="TQPF", observed=now - timedelta(minutes=30))],

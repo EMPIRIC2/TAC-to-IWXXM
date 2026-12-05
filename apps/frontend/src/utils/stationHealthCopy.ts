@@ -32,7 +32,7 @@ export const STATION_HEALTH_METRICS_HEADING = 'Metrics';
 export const STATION_HEALTH_SUMMARY_HEADING = 'Summary';
 export const STATION_HEALTH_SCORE_HELP_HEADING = 'How grades are built';
 export const STATION_HEALTH_SCORE_HELP =
-  'Tier 1 dimensions use published WMO/ICAO lines (CAR/CMO v1: ICAO 95 percent, WDQMS 80/30 bands, METAR timely within 6 minutes at T2I ingest, TAF 60–30 minutes before validity). Missing schedule rows show grey, not red. Timeliness with zero reports is n/a. Schematron scores store the pinned commit. Legacy letter grades still blend availability and solidus/lint quality. Tier 2 NIL/COR/AMD and maintenance figures are counts only. Composite weights and the 5 hPa/h pressure jump are T2I design choices, not standards.';
+  'Tier 1 dimensions use published WMO/ICAO lines (CAR/CMO v1: ICAO 95 percent, WDQMS 80/30 bands, METAR timely within 6 minutes at T2I ingest, TAF 60-30 minutes before validity). Missing schedule rows show grey, not red. Timeliness with zero reports is n/a. Schematron scores store the pinned commit. Legacy letter grades still blend availability and solidus/lint quality. Tier 2 NIL/COR/AMD and maintenance figures are counts only. Composite weights and the 5 hPa/h pressure jump are T2I design choices, not standards.';
 export const STATION_HEALTH_COL_TIER1 = 'Tier 1 dimensions';
 export const STATION_HEALTH_TIER1_HEADING = 'Tier 1 (WMO / ICAO)';
 export const STATION_HEALTH_INSUFFICIENT = 'Insufficient data';

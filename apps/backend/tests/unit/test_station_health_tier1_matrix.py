@@ -82,7 +82,7 @@ def test_sh001_missing_schedule_is_grey_not_red(tmp_path: Path, monkeypatch: pyt
 
 
 def test_sh002_expected_metar_slots_hourly_and_partial() -> None:
-    """SH-002: hourly 24h → 24/day; partial 08–17 → 10/day."""
+    """SH-002: hourly 24h → 24/day; partial 08-17 → 10/day."""
     full = StationSchedule(
         icao="TTPP",
         interval_minutes=60,
@@ -129,14 +129,11 @@ def test_sh004_availability_band_boundaries(pct: float, band: str) -> None:
     assert availability_band(pct, _PROFILE) == band
 
 
-def test_sh010_metar_timeliness_six_minute_boundary(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_sh010_metar_timeliness_six_minute_boundary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """SH-010: delay 6:00 timely; 6:01 late."""
     sched = tmp_path / "sched.json"
     sched.write_text(
-        '{"TTPP":{"icao":"TTPP","interval_minutes":60,"operating":"F",'
-        '"taf_type_hours":30}}',
+        '{"TTPP":{"icao":"TTPP","interval_minutes":60,"operating":"F","taf_type_hours":30}}',
         encoding="utf-8",
     )
     monkeypatch.setenv("STATION_HEALTH_SCHEDULE_PATH", str(sched))
@@ -240,10 +237,8 @@ def test_sh021_schematron_commit_missing_is_incomplete(
     clear_profile_cache()
 
 
-def test_mutation_schedule_create_update_delete(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Mutation × validation: create/update/delete schedule registry file."""
+def test_mutation_schedule_create_update_delete(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mutation x validation: create/update/delete schedule registry file."""
     clear_schedule_cache()
     path = tmp_path / "sched.json"
     # Create + validation pass

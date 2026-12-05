@@ -271,7 +271,7 @@ def check_taf_amd_whole_hour(issue_minute: int, validity_start_minute: int) -> R
     Parameters
     ----------
     issue_minute : int
-        Issue minute of hour (0–59).
+        Issue minute of hour (0-59).
     validity_start_minute : int
         Validity start minute (must be 0 for whole hour).
 

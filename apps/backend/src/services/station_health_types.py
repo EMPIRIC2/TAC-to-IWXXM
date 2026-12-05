@@ -112,8 +112,7 @@ DEFAULT_METRICS: tuple[dict[str, Any], ...] = (
         "id": "metar_availability",
         "label": "METAR availability",
         "description": (
-            "Non-NIL METARs ÷ expected slots (CAR/CMO v1: ICAO 95%, WDQMS 80/30). "
-            "Requires schedule registry (SH-001)."
+            "Non-NIL METARs ÷ expected slots (CAR/CMO v1: ICAO 95%, WDQMS 80/30). Requires schedule registry (SH-001)."
         ),
         "unit": "percent",
         "higher_is_better": True,
@@ -141,7 +140,7 @@ DEFAULT_METRICS: tuple[dict[str, Any], ...] = (
     {
         "id": "taf_timeliness",
         "label": "TAF timeliness",
-        "description": "Share received 60–30 min before validity start (CAR/CMO v1)",
+        "description": "Share received 60-30 min before validity start (CAR/CMO v1)",
         "unit": "percent",
         "higher_is_better": True,
         "enabled": True,

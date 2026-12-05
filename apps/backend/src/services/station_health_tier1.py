@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
@@ -38,7 +39,7 @@ class Tier1Dimension:
     label : str
         Operator label.
     score_pct : float | None
-        0–100+ percent when computable.
+        0-100+ percent when computable.
     band : Band
         Traffic-light / WDQMS-style band.
     numerator : int
@@ -135,7 +136,7 @@ def _is_nil(tac_text: str) -> bool:
 
 def _metar_timely(row: StationRecord, *, max_delay_s: int) -> bool:
     """
-    Evaluate METAR timeliness from ingested_at − observed_at (SH-010).
+    Evaluate METAR timeliness from ingested_at - observed_at (SH-010).
 
     Parameters
     ----------
@@ -179,10 +180,8 @@ def _taf_validity_start(row: StationRecord) -> datetime | None:
     use_day = day if 1 <= day <= 28 else min(base.day, 28)
     start = base.replace(day=use_day, hour=hour, minute=0, second=0, microsecond=0)
     if day <= 28:
-        try:
+        with contextlib.suppress(ValueError):  # pragma: no cover - month-length edge
             start = base.replace(day=day, hour=hour, minute=0, second=0, microsecond=0)
-        except ValueError:  # pragma: no cover - month-length edge
-            pass
     if start < base - timedelta(days=20):
         month = base.month + 1 if base.month < 12 else 1
         year = base.year if base.month < 12 else base.year + 1
@@ -198,7 +197,7 @@ def _taf_timely(row: StationRecord, profile: StationHealthProfile) -> bool | Non
     Evaluate TAF timeliness vs validity start (SH-011).
 
     Timely when received between max and min seconds before validity start
-    (CAR/CMO: 60–30 min before).
+    (CAR/CMO: 60-30 min before).
 
     Parameters
     ----------
@@ -216,11 +215,7 @@ def _taf_timely(row: StationRecord, profile: StationHealthProfile) -> bool | Non
     if start is None:
         return None
     lead = (start - row.ingested_at).total_seconds()
-    return (
-        profile.taf_timely_min_before_validity_seconds
-        <= lead
-        <= profile.taf_timely_max_before_validity_seconds
-    )
+    return profile.taf_timely_min_before_validity_seconds <= lead <= profile.taf_timely_max_before_validity_seconds
 
 
 def _syntax_ok(row: StationRecord) -> bool:
@@ -483,7 +478,7 @@ def compute_tier1_dimensions(
                 band=rate_band(pct_tt, compliant=profile.timeliness_index_compliant_pct),
                 profile=profile,
                 score_pct=None if pct_tt is None else round(pct_tt, 2),
-                notes="T2I-observed; 60–30 min before validity (CAR/CMO v1)",
+                notes="T2I-observed; 60-30 min before validity (CAR/CMO v1)",
             )
         )
 
