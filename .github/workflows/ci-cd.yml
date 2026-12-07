@@ -1450,6 +1450,8 @@ jobs:
     env:
       LIVE_API_URL: https://api.staging.tac-to-iwxxm.com
       LIVE_FRONTEND_URL: https://app.staging.tac-to-iwxxm.com
+      # Non-production logout fixture for TC-EV060-1006-003 (same as e2e-smoke / e2e-cmo).
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
       # Host-header fallback until Porkbun A records → staging LB (EV-044).
       STAGING_LB_IP: "143.244.202.13"
       DOKS_LB_IP: "143.244.202.13"
@@ -1539,6 +1541,8 @@ jobs:
     env:
       LIVE_API_URL: https://api.tac-to-iwxxm.com
       LIVE_FRONTEND_URL: https://app.tac-to-iwxxm.com
+      # Non-production logout fixture for TC-EV060-1006-003 (same as e2e-smoke / e2e-cmo).
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
