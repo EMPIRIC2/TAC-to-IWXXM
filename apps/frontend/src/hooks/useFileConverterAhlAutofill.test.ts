@@ -37,6 +37,16 @@ function useHarness(isReadOnly = false) {
 }
 
 describe('useFileConverterAhlAutofill', () => {
+  it('V-: skips autofill when manual input is whitespace only', async () => {
+    const { result } = renderHook(() => useHarness());
+    act(() => {
+      result.current.setManualInput('   ');
+    });
+    await waitFor(() => {
+      expect(result.current.conversionParams.ahlHeading).toBe('');
+    });
+  });
+
   it('S: infers AHL from TAC paste into conversion params', async () => {
     const { result } = renderHook(() => useHarness());
     act(() => {
