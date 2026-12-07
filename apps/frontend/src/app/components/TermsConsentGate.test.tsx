@@ -2,6 +2,7 @@
  * Site terms gate — accept vs block until acknowledgement.
  */
 
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -49,6 +50,36 @@ describe('TermsConsentGate', () => {
 
     await user.click(continueBtn);
     expect(onAcknowledge).toHaveBeenCalledOnce();
+  });
+
+  it('clears the checkbox when the dialog closes', async () => {
+    const user = userEvent.setup();
+
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Reopen terms
+          </button>
+          <TermsConsentGate
+            open={open}
+            onOpenChange={setOpen}
+            onAcknowledge={() => setOpen(false)}
+          />
+        </>
+      );
+    }
+
+    render(<Harness />);
+
+    await user.click(screen.getByTestId('site-terms-ack'));
+    expect(screen.getByTestId('site-terms-continue')).toBeEnabled();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('site-terms-gate')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Reopen terms' }));
+    expect(screen.getByTestId('site-terms-continue')).toBeDisabled();
   });
 
   it('renders gate copy without internal doc refs', () => {

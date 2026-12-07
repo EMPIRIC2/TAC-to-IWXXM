@@ -6853,6 +6853,21 @@ describe('FileConverter Component', () => {
       expect(screen.getByTestId('decode-panel-mock')).toBeInTheDocument();
     });
 
+    it('opens the convert terms dialog on Validate when not yet acknowledged', async () => {
+      withSiteTermsGateStorage(() => {
+        globalThis.localStorage?.clear?.();
+      });
+      const user = userEvent.setup({ delay: null });
+      render(<FileConverter {...defaultProps} />);
+      await user.click(screen.getByTestId('input-mode-validate_iwxxm'));
+      fireEvent.change(screen.getByTestId('tac-editor'), {
+        target: { value: goodXml },
+      });
+      await user.click(screen.getByRole('button', { name: /validate iwxxm xml/i }));
+      expect(screen.getByTestId('site-terms-gate')).toBeInTheDocument();
+      expect(mockValidateIwxxm).not.toHaveBeenCalled();
+    });
+
     it('pastes XML in Validate mode and shows a pass report without convert', async () => {
       const user = userEvent.setup({ delay: null });
       mockValidateIwxxm.mockResolvedValueOnce({

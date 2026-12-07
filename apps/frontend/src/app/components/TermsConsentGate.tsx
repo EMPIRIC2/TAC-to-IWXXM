@@ -18,6 +18,7 @@ import {
   SITE_TERMS_CONTINUE,
   SITE_TERMS_TITLE,
 } from '@/utils/siteTermsCopy';
+import { onTermsDialogOpenChange } from '@/utils/siteTermsGate';
 
 /**
  * Type `TermsConsentGateProps`.
@@ -46,10 +47,7 @@ export function TermsConsentGate({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) {
-          setChecked(false);
-        }
-        onOpenChange(next);
+        onTermsDialogOpenChange(next, () => setChecked(false), onOpenChange);
       }}
     >
       <DialogContent
