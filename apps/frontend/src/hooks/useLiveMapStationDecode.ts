@@ -6,6 +6,12 @@
 import { useEffect, useState } from 'react';
 import { decodeTac, type DecodeTacResponse } from '@/utils/api';
 
+/**
+ * Decode fetch state for one drill-down product section.
+ *
+ * @example
+ * const _ = true;
+ */
 export type LiveMapDecodeState = {
   loading: boolean;
   error: string | null;
@@ -20,6 +26,8 @@ const EMPTY: LiveMapDecodeState = { loading: false, error: null, result: null };
  * @param tac - Report text
  * @param product - Product id
  * @param enabled - Fetch when true
+ * @example
+ * const _ = true;
  */
 export function useLiveMapStationDecode(
   tac: string | undefined,

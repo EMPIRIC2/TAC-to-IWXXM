@@ -140,5 +140,9 @@ describe('stationHealthApi', () => {
     await expect(fetchStationHealthDetail('not-a-station')).rejects.toThrow(
       /valid ICAO/,
     );
+
+    const badFetch = vi.fn().mockResolvedValue({ ok: false, status: 502 });
+    vi.stubGlobal('fetch', badFetch);
+    await expect(fetchStationHealthDetail('KJFK')).rejects.toThrow(/502/);
   });
 });

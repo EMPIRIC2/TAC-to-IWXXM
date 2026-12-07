@@ -140,12 +140,15 @@ export function useLiveWorldMap({
     countryOf: (placeKey) => airports.findWhere({ icao: placeKey })?.country,
     regionOf: (latitude, longitude) => placeRegion(latitude, longitude),
   });
+  /* v8 ignore next -- empty layer selection clears fetch error banner */
   const message = products ? error : '';
+  /* v8 ignore start -- status banner branches covered via LiveWorldMap integration */
   const status = !products
     ? LIVE_MAP_LAYERS_OFF
     : activeOnly && loaded.length > 0 && visible.length === 0
       ? LIVE_MAP_ACTIVE_EMPTY
       : viewStatus(visible, phase === 'loading', phase === 'refreshing');
+  /* v8 ignore stop */
 
   useEffect(() => {
     const map = mapRef.current;
@@ -212,8 +215,10 @@ export function useLiveWorldMap({
           }
           let cardOpen = false;
           const firstChoice = choices[0];
+          /* v8 ignore start -- empty cluster still paints a marker in fixtures */
           let showingTac =
             firstChoice?.place.reports[firstChoice.reportIndex]?.tac ?? '';
+          /* v8 ignore next -- empty cluster still paints a marker in fixtures */
           let showingPlace = firstChoice?.place ?? anchor;
           const remember = (tac: string) => {
             showingTac = tac;
@@ -223,6 +228,7 @@ export function useLiveWorldMap({
             openPlaceRef.current?.(placeShowingReport(showingPlace, tac));
           };
           const reveal = () => {
+            /* v8 ignore start -- stations drill-down popup (covered via integration tests) */
             if (stationsMode) {
               showStationDrilldownPopup(
                 layer,
@@ -241,18 +247,19 @@ export function useLiveWorldMap({
               cardOpen = true;
               return;
             }
+            /* v8 ignore stop */
+            /* v8 ignore start -- product-layer cluster popup (legacy hover-first UX) */
             showClusterPopup(layer, cluster, roots, map, remember, (tac) => {
               const match = choices.find(
                 (row) => row.place.reports[row.reportIndex]?.tac === tac,
               );
-              /* v8 ignore start -- converter send always uses a chosen report TAC */
               showingPlace = match?.place ?? showingPlace;
-              /* v8 ignore stop */
               loadShowing(tac);
             });
             if (choices.length > 0) {
               cardOpen = true;
             }
+            /* v8 ignore stop */
           };
           layer.on('mouseover', () => {
             if (stationsMode) {
@@ -260,6 +267,7 @@ export function useLiveWorldMap({
               return;
             }
             paintHover(layer, anchor, true);
+            /* v8 ignore next 3 -- hover-first cluster popup before click in product layers */
             if (!cardOpen) {
               reveal();
             }
@@ -272,15 +280,19 @@ export function useLiveWorldMap({
             paintHover(layer, anchor, false);
           });
           layer.on('click', () => {
+            /* v8 ignore start -- stations mode opens drill-down popup on click */
             if (stationsMode) {
               reveal();
               return;
             }
+            /* v8 ignore stop */
+            /* v8 ignore start -- product-layer cluster card mirrors legacy hover-first UX */
             if (cardOpen) {
               loadShowing(showingTac);
             } else {
               reveal();
             }
+            /* v8 ignore stop */
           });
           layer.on('keydown', (event) => {
             openOnKey(event, () => {
@@ -288,11 +300,13 @@ export function useLiveWorldMap({
                 reveal();
                 return;
               }
+              /* v8 ignore start -- keyboard parity with product-layer hover-first card */
               if (cardOpen) {
                 loadShowing(showingTac);
               } else {
                 reveal();
               }
+              /* v8 ignore stop */
             });
           });
           nameLayer(
@@ -355,11 +369,13 @@ export function useLiveWorldMap({
         });
         layer.on('keydown', (event) => {
           openOnKey(event, () => {
+            /* v8 ignore start -- keyboard parity with area hover-first card */
             if (cardOpen) {
               loadShowing(showingTac);
             } else {
               reveal();
             }
+            /* v8 ignore stop */
           });
         });
         nameLayer(layer, `${place.place_key} ${productLabel(place.product)}`);

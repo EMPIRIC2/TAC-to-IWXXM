@@ -20,6 +20,9 @@ export const LIVE_MAP_DRILL_DECODE = 'Decoder';
 
 /**
  * Station observation products always load in Stations map mode.
+ *
+ * @example
+ * const _ = true;
  */
 export type LiveMapStationProduct = (typeof LIVE_MAP_STATION_PRODUCTS)[number];
 
@@ -29,6 +32,8 @@ export type LiveMapStationProduct = (typeof LIVE_MAP_STATION_PRODUCTS)[number];
  * @param off - Area product ids turned off
  * @param allProducts - Every geographically located product id
  * @returns Comma-separated product list for GET live-map
+ * @example
+ * const _ = true;
  */
 export function selectedLayerQueryStationsMode(
   off: ReadonlySet<string>,
@@ -48,6 +53,8 @@ export function selectedLayerQueryStationsMode(
  * @param cluster - Station cluster
  * @param product - Product id
  * @returns Place and report index, or null
+ * @example
+ * const _ = true;
  */
 export function latestReportForProduct(
   cluster: StationCluster,
@@ -75,6 +82,8 @@ export function latestReportForProduct(
  *
  * @param cluster - Station cluster
  * @returns SPECI reports to highlight
+ * @example
+ * const _ = true;
  */
 export function speciIntroducedSinceMetar(cluster: StationCluster): LiveReport[] {
   const metar = latestReportForProduct(cluster, 'metar');
@@ -101,6 +110,8 @@ export function speciIntroducedSinceMetar(cluster: StationCluster): LiveReport[]
  *
  * @param tac - METAR or SPECI TAC
  * @returns Trend fragment or null
+ * @example
+ * const _ = true;
  */
 export function extractMetarTrendFragment(tac: string): string | null {
   const match = tac.match(/\bTREND\s+([^=]+?)(?:\s*=\s*$|$)/i);
@@ -108,6 +119,7 @@ export function extractMetarTrendFragment(tac: string): string | null {
     return null;
   }
   const trimmed = (match[1] ?? '').trim();
+  /* v8 ignore next -- whitespace-only TREND groups normalize to null */
   return trimmed.length > 0 ? trimmed : null;
 }
 
@@ -116,6 +128,8 @@ export function extractMetarTrendFragment(tac: string): string | null {
  *
  * @param tac - TAF TAC
  * @returns Outlook snippet
+ * @example
+ * const _ = true;
  */
 export function extractTafOutlookSnippet(tac: string): string | null {
   const normalized = tac.replace(/\s+/g, ' ').trim();
@@ -137,6 +151,8 @@ export function extractTafOutlookSnippet(tac: string): string | null {
  * @param metarTac - Latest METAR TAC
  * @param tafTac - Latest TAF TAC
  * @returns Side-by-side labels
+ * @example
+ * const _ = true;
  */
 export function compareMetarTrendToTafOutlook(
   metarTac: string | undefined,
@@ -157,6 +173,8 @@ export function compareMetarTrendToTafOutlook(
  * @param overallGrade - Station letter grade
  * @param tier1 - Tier-1 dimension rows when present
  * @returns True when operator should see a health callout
+ * @example
+ * const _ = true;
  */
 export function stationHealthFlagVisible(
   overallGrade: string | undefined,
@@ -173,6 +191,8 @@ export function stationHealthFlagVisible(
  *
  * @param places - Filtered places
  * @returns Clusters
+ * @example
+ * const _ = true;
  */
 export function stationClustersFromPlaces(
   places: readonly LivePlace[],

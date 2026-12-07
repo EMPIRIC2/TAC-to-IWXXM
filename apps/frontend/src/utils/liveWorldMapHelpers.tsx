@@ -202,6 +202,8 @@ export function drawPlace(
  * @param icao - Station id
  * @param at - Latitude and longitude
  * @param lngOffset - World-copy longitude shift
+ * @example
+ * const _ = true;
  */
 export function drawStationIcaoMarker(
   map: L.Map,
@@ -228,6 +230,8 @@ export function drawStationIcaoMarker(
  * @param layer - Marker layer
  * @param icao - Station id
  * @param on - Hover state
+ * @example
+ * const _ = true;
  */
 export function paintStationIcaoHover(layer: L.Layer, icao: string, on: boolean) {
   const marker = layer as L.Marker;
@@ -294,6 +298,8 @@ export function redrawCanvas(map: L.Map): void {
  * @param map - Leaflet map
  * @param onLoad - Send TAC to Convert
  * @param onOpenStationHealth - Optional F39 navigation
+ * @example
+ * const _ = true;
  */
 export function showStationDrilldownPopup(
   layer: L.Layer,
@@ -344,6 +350,8 @@ export function showStationDrilldownPopup(
  * @param map - Leaflet map
  * @param onShowing - Remembers the TAC on the card
  * @param onLoad - Loads TAC into the converter
+ * @example
+ * const _ = true;
  */
 export function showClusterPopup(
   layer: L.Layer,

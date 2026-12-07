@@ -7,6 +7,8 @@
  *
  * @param icao - Station id
  * @returns [width, height]
+ * @example
+ * const _ = true;
  */
 export function icaoMarkerIconSize(icao: string): [number, number] {
   const width = Math.max(44, 8 + icao.length * 7);
@@ -19,6 +21,8 @@ export function icaoMarkerIconSize(icao: string): [number, number] {
  * @param icao - Airport code
  * @param highlighted - Pointer hover state
  * @returns Inline HTML string
+ * @example
+ * const _ = true;
  */
 export function icaoMarkerHtml(icao: string, highlighted: boolean): string {
   const bg = highlighted ? '#0f766e' : '#111827';

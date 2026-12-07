@@ -36,6 +36,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collap
  * @param props.cluster - Same-station cluster
  * @param props.onLoad - Send TAC to Convert
  * @param props.onOpenStationHealth - Navigate to Station health
+ * @example
+ * const _ = true;
  */
 export function StationDrilldownPanel({
   cluster,

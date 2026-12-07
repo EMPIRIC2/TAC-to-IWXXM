@@ -123,6 +123,7 @@ map.setView.mockReturnValue(map);
 
 const marker = {
   setStyle: vi.fn(),
+  setIcon: vi.fn(),
   addTo: vi.fn(),
   on: vi.fn((event: string, handler: () => void) => {
     if (event === 'click') {
@@ -166,6 +167,7 @@ marker.addTo.mockReturnValue(marker);
 function mapLayer() {
   return {
     setStyle: marker.setStyle,
+    setIcon: marker.setIcon,
     addTo() {
       return this;
     },
@@ -686,6 +688,153 @@ describe('LiveWorldMap', () => {
       />,
     );
     expect(screen.queryByTestId('live-map-detail')).not.toBeInTheDocument();
+  });
+
+  it('opens area hazards on click in stations mode', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ places: [hazard] }),
+      }),
+    );
+    const onOpenPlace = vi.fn();
+    render(<LiveWorldMap onOpenPlace={onOpenPlace} />);
+    await waitFor(() => expect(hovers.length).toBeGreaterThan(0));
+    act(() => {
+      hovers[0]?.();
+    });
+    act(() => {
+      clicks[0]?.();
+    });
+    expect(onOpenPlace).toHaveBeenCalledWith(
+      expect.objectContaining({ place_key: 'sigmet-abc' }),
+    );
+  });
+
+  it('filters by country and region using airport metadata', async () => {
+    const egll: LivePlace = {
+      place_key: 'EGLL',
+      product: 'metar',
+      latitude: 51.5,
+      longitude: -0.45,
+      reports: [{ observed_at: 't', tac: 'METAR EGLL' }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ places: [place, egll] }),
+      }),
+    );
+    const user = userEvent.setup();
+    render(<LiveWorldMap />);
+    await waitFor(() => screen.getByTestId('live-map-country'));
+    await user.selectOptions(screen.getByTestId('live-map-country'), 'United States');
+    await user.selectOptions(screen.getByTestId('live-map-region'), 'Europe');
+    expect(screen.getByTestId('live-map-status')).toBeInTheDocument();
+  });
+
+  it('station click opens drill-down without focus', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ places: [place] }),
+      }),
+    );
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBeGreaterThan(0));
+    act(() => {
+      clicks[0]?.();
+    });
+    expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+  });
+
+  it('click without hover opens area hazard popup', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ places: [hazard] }),
+      }),
+    );
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBeGreaterThan(0));
+    act(() => {
+      clicks[0]?.();
+    });
+    expect(screen.getByTestId('live-map-card')).toBeInTheDocument();
+  });
+
+  it('opens station drill-down on marker keydown', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ places: [place] }),
+      }),
+    );
+    render(<LiveWorldMap focusStation="KJFK" />);
+    await waitFor(() => expect(keys.length).toBeGreaterThan(0));
+    act(() => {
+      keys[0]?.({ originalEvent: { key: 'Enter', preventDefault: vi.fn() } });
+    });
+    expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+  });
+
+  it('ignores aborted live-map fetch on unmount', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        const signal = init?.signal;
+        return new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            reject(new DOMException('aborted', 'AbortError'));
+          });
+        });
+      }),
+    );
+    const view = render(<LiveWorldMap />);
+    view.unmount();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId('live-world-map')).not.toBeInTheDocument();
+  });
+
+  it('surfaces live-map fetch failures', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
+    render(<LiveWorldMap />);
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-error')).toBeInTheDocument(),
+    );
+  });
+
+  it('paints ICAO hover and sends drill-down TAC to converter', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ places: [place, { ...place, product: 'taf' }] }),
+      }),
+    );
+    const onOpenPlace = vi.fn();
+    const user = userEvent.setup();
+    render(<LiveWorldMap focusStation="KJFK" onOpenPlace={onOpenPlace} />);
+    await waitFor(() => expect(hovers.length).toBeGreaterThan(0));
+    act(() => {
+      hovers[0]?.();
+    });
+    expect(marker.setIcon).toHaveBeenCalled();
+    act(() => {
+      leaves[0]?.();
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-drill-metar-send')).toBeInTheDocument(),
+    );
+    await user.click(screen.getByTestId('live-map-drill-metar-send'));
+    expect(onOpenPlace).toHaveBeenCalled();
   });
 
   it('moves the map to a searched station and skips an unknown one', async () => {
@@ -1322,5 +1471,30 @@ describe('LiveWorldMap', () => {
       );
     });
     nowSpy.mockRestore();
+  });
+
+  it('validation: annex3 with every layer off clears error banner', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('network'));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    const { LIVE_MAP_LAYERS_OFF } = await import('@/utils/liveMapCopy');
+    render(<LiveWorldMap />);
+    await selectProductLayersMode(user);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-error')).toBeInTheDocument(),
+    );
+    for (const product of LIVE_MAP_PRODUCTS) {
+      const layer = screen.getByTestId(`layer-${product}`) as HTMLInputElement;
+      if (layer.checked) {
+        await user.click(layer);
+      }
+    }
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-status')).toHaveTextContent(
+        LIVE_MAP_LAYERS_OFF,
+      ),
+    );
+    expect(screen.queryByTestId('live-map-error')).not.toBeInTheDocument();
   });
 });

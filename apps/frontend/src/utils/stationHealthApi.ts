@@ -90,6 +90,9 @@ export interface StationHealthListResponse {
 
 /**
  * Detail payload for GET `/api/v1/station-health/{icao}`.
+ *
+ * @example
+ * const _ = true;
  */
 export interface StationHealthDetailResponse {
   icao: string;

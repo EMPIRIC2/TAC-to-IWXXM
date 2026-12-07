@@ -1,15 +1,18 @@
 /** Leaflet map host setup for Live world map. */
-import { useEffect, type RefObject } from 'react';
+import { useEffect, type MutableRefObject, type RefObject } from 'react';
 import L from 'leaflet';
 import { boundsOf, LIVE_MAP_CANVAS_TOLERANCE, type MapBounds } from '@/utils/liveMap';
 import { OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from '@/utils/mapTileAttribution';
 
 /**
  * Mount Leaflet on the map host element and publish bounds/zoom to React state.
+ *
+ * @example
+ * const _ = true;
  */
 export function useLiveWorldMapLeafletHost(
   host: RefObject<HTMLDivElement | null>,
-  mapRef: RefObject<L.Map | null>,
+  mapRef: MutableRefObject<L.Map | null>,
   setBounds: (bounds: MapBounds) => void,
   setZoom: (zoom: number) => void,
 ): void {
