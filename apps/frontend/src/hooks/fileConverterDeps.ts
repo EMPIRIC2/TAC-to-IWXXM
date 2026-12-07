@@ -137,7 +137,11 @@ export {
   WMO_LIBRARY_DEFAULTS_SYNC_KEY,
   type WmoLibraryDefaultsSync,
 } from '@/utils/wmoLibraryDefaultsSync';
-export { ahlConvertPreflight, ahlHeadingFieldError } from '@/utils/ahlHeading';
+export {
+  ahlConvertPreflight,
+  ahlHeadingFieldError,
+  inferOperatorAhlHeading,
+} from '@/utils/ahlHeading';
 export { optionalFormField } from '@/utils/optionalFormField';
 export { UserPreferencesDialog } from '@/app/components/UserPreferencesDialog';
 export { PrivacyNotice } from '@/app/components/PrivacyNotice';
