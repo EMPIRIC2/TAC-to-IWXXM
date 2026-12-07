@@ -16,7 +16,24 @@ from .ttl_cache import TtlCache
 
 @dataclass(frozen=True)
 class BulkMetarRow:
-    """One row from the AWC bulk METAR CSV."""
+    """
+    One row from the AWC bulk METAR CSV.
+
+    Attributes
+    ----------
+    icao : object
+        Field ``icao``.
+    observation_time : object
+        Field ``observation_time``.
+    latitude : object
+        Field ``latitude``.
+    longitude : object
+        Field ``longitude``.
+    flight_category : object
+        Field ``flight_category``.
+    raw_text : object
+        Field ``raw_text``.
+    """
 
     icao: str
     observation_time: str
@@ -30,7 +47,14 @@ _bulk: TtlCache[dict[str, BulkMetarRow]] = TtlCache()
 
 
 def bulk_metar_ttl_sec() -> float:
-    """TTL for the bulk METAR snapshot."""
+    """
+    TTL for the bulk METAR snapshot.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     raw = os.getenv("AWC_BULK_METAR_TTL_SEC", str(DEFAULT_BULK_METAR_TTL_SEC))
     try:
         return max(60.0, float(raw))
@@ -39,7 +63,24 @@ def bulk_metar_ttl_sec() -> float:
 
 
 def parse_bulk_metar_csv(text: str) -> dict[str, BulkMetarRow]:
-    """Parse decompressed AWC ``metars.cache.csv`` text."""
+    """
+    Parse decompressed AWC ``metars.cache.csv`` text.
+
+    Parameters
+    ----------
+    text : object
+        Argument ``text``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     reader = csv.DictReader(io.StringIO(text))
     rows: dict[str, BulkMetarRow] = {}
     for record in reader:
@@ -68,7 +109,24 @@ def parse_bulk_metar_csv(text: str) -> dict[str, BulkMetarRow]:
 
 
 async def refresh_bulk_metar(*, url: str = AWC_BULK_METAR_GZ_URL) -> dict[str, BulkMetarRow]:
-    """Download and parse the bulk METAR cache."""
+    """
+    Download and parse the bulk METAR cache.
+
+    Parameters
+    ----------
+    url : object
+        Argument ``url``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     payload = await fetch_bytes(url)
     text = gzip.decompress(payload).decode("utf-8", errors="replace")
     rows = parse_bulk_metar_csv(text)
@@ -77,7 +135,24 @@ async def refresh_bulk_metar(*, url: str = AWC_BULK_METAR_GZ_URL) -> dict[str, B
 
 
 async def get_bulk_metar_map(*, force: bool = False) -> dict[str, BulkMetarRow]:
-    """Return the cached bulk METAR map, refreshing when stale."""
+    """
+    Return the cached bulk METAR map, refreshing when stale.
+
+    Parameters
+    ----------
+    force : object
+        Argument ``force``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     ttl = bulk_metar_ttl_sec()
     if not force:
         cached = _bulk.get(ttl)
@@ -87,7 +162,14 @@ async def get_bulk_metar_map(*, force: bool = False) -> dict[str, BulkMetarRow]:
 
 
 def bulk_metar_status() -> dict[str, object]:
-    """Provider status for ops surfaces."""
+    """
+    Provider status for ops surfaces.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     return {
         "provider": "awc_bulk_metar",
         "url": AWC_BULK_METAR_GZ_URL,
@@ -98,7 +180,24 @@ def bulk_metar_status() -> dict[str, object]:
 
 
 def bulk_flight_category(icao: str) -> str | None:
-    """Flight category for one ICAO from the bulk cache, when present."""
+    """
+    Flight category for one ICAO from the bulk cache, when present.
+
+    Parameters
+    ----------
+    icao : object
+        Argument ``icao``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     cached = _bulk.get(bulk_metar_ttl_sec())
     if cached is None:
         return None

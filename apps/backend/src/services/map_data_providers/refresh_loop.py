@@ -15,7 +15,14 @@ _tasks: dict[int, asyncio.Task[None]] = {}
 
 
 async def _awc_cache_loop(stop: asyncio.Event) -> None:
-    """Warm bulk METAR and stations on a schedule."""
+    """
+    Warm bulk METAR and stations on a schedule.
+
+    Parameters
+    ----------
+    stop : object
+        Argument ``stop``.
+    """
     while not stop.is_set():
         try:
             await refresh_bulk_metar()
@@ -35,12 +42,26 @@ async def _awc_cache_loop(stop: asyncio.Event) -> None:
 
 
 def awc_provider_refresh_enabled() -> bool:
-    """When off, only on-demand API refresh runs."""
+    """
+    When off, only on-demand API refresh runs.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     return os.getenv("AWC_MAP_PROVIDER_REFRESH", "1").strip() not in {"", "0", "false", "False"}
 
 
 def start_awc_provider_refresh() -> asyncio.Event | None:
-    """Start bulk/station warm loop when enabled."""
+    """
+    Start bulk/station warm loop when enabled.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     if not awc_provider_refresh_enabled():
         return None
     stop = asyncio.Event()
@@ -50,7 +71,14 @@ def start_awc_provider_refresh() -> asyncio.Event | None:
 
 
 async def stop_awc_provider_refresh(stop: asyncio.Event | None) -> None:
-    """Public helper ``stop_awc_provider_refresh``."""
+    """
+    Public helper ``stop_awc_provider_refresh``.
+
+    Parameters
+    ----------
+    stop : object
+        Argument ``stop``.
+    """
     if stop is None:
         return
     stop.set()

@@ -19,7 +19,14 @@ _ICAO = re.compile(r"^[A-Za-z0-9]{4}$")
 
 @router.get("/providers/status", summary="Map data provider cache status")
 async def read_map_providers_status() -> dict[str, object]:
-    """TTL ages and row counts for AWC and OurAirports caches."""
+    """
+    TTL ages and row counts for AWC and OurAirports caches.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     return {"providers": providers_status()}
 
 
@@ -28,7 +35,26 @@ async def search_map_stations(
     q: str = Query(..., min_length=2, max_length=64, description="ICAO prefix or site name fragment."),
     limit: int = Query(20, ge=1, le=50),
 ) -> dict[str, object]:
-    """Search AWC station catalog by ICAO prefix or site name."""
+    """
+    Search AWC station catalog by ICAO prefix or site name.
+
+    Parameters
+    ----------
+    q : object
+        Argument ``q``.
+    limit : object
+        Argument ``limit``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     from src.services.map_data_providers.awc_stations import get_stations, search_stations
 
     await get_stations()
@@ -50,7 +76,24 @@ async def search_map_stations(
 
 @router.get("/stations/{icao}", summary="Station METAR/TAF, runways, and derived values")
 async def read_map_station(icao: str) -> dict[str, object]:
-    """Return METAR/TAF, runways, and derived values for one ICAO."""
+    """
+    Return METAR/TAF, runways, and derived values for one ICAO.
+
+    Parameters
+    ----------
+    icao : object
+        Argument ``icao``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     if not _ICAO.match(icao):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ICAO must be four characters.")
     detail = await station_detail(icao)
@@ -66,7 +109,30 @@ async def read_flight_categories(
     east: float = Query(...),
     north: float = Query(...),
 ) -> dict[str, object]:
-    """Return bulk AWC flight categories for stations inside the map box."""
+    """
+    Return bulk AWC flight categories for stations inside the map box.
+
+    Parameters
+    ----------
+    west : object
+        Argument ``west``.
+    south : object
+        Argument ``south``.
+    east : object
+        Argument ``east``.
+    north : object
+        Argument ``north``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     south = min(90.0, max(-90.0, south))
     north = min(90.0, max(-90.0, north))
     if south >= north:

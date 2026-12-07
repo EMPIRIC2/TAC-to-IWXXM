@@ -15,7 +15,14 @@ from .registry_part_1 import (
 
 
 def providers_status() -> list[dict[str, object]]:
-    """Public helper ``providers_status``."""
+    """
+    Public helper ``providers_status``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     from . import awc_bulk_metar, awc_metar_taf, awc_stations, ourairports_runways
 
     return [
@@ -27,7 +34,24 @@ def providers_status() -> list[dict[str, object]]:
 
 
 async def station_detail(icao: str) -> dict[str, object] | None:
-    """Station metadata, live METAR/TAF, runways, and derived values."""
+    """
+    Station metadata, live METAR/TAF, runways, and derived values.
+
+    Parameters
+    ----------
+    icao : object
+        Argument ``icao``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     code = icao.strip().upper()
     if len(code) != 4 or not code.isalnum():
         return None
@@ -50,7 +74,30 @@ async def flight_categories_in_bbox(
     east: float,
     north: float,
 ) -> list[dict[str, object]]:
-    """Bulk METAR flight categories filtered to a map box."""
+    """
+    Bulk METAR flight categories filtered to a map box.
+
+    Parameters
+    ----------
+    west : object
+        Argument ``west``.
+    south : object
+        Argument ``south``.
+    east : object
+        Argument ``east``.
+    north : object
+        Argument ``north``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     rows = await get_bulk_metar_map()
     hits: list[dict[str, object]] = []
     for row in rows.values():

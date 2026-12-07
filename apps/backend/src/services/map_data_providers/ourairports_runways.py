@@ -15,7 +15,16 @@ from .ttl_cache import TtlCache
 
 @dataclass(frozen=True)
 class RunwayEnd:
-    """One runway end with magnetic heading."""
+    """
+    One runway end with magnetic heading.
+
+    Attributes
+    ----------
+    ident : object
+        Field ``ident``.
+    heading_deg : object
+        Field ``heading_deg``.
+    """
 
     ident: str
     heading_deg: float | None
@@ -23,7 +32,22 @@ class RunwayEnd:
 
 @dataclass(frozen=True)
 class Runway:
-    """Runway pair keyed by airport ICAO ident."""
+    """
+    Runway pair keyed by airport ICAO ident.
+
+    Attributes
+    ----------
+    airport_ident : object
+        Field ``airport_ident``.
+    length_ft : object
+        Field ``length_ft``.
+    surface : object
+        Field ``surface``.
+    low_end : object
+        Field ``low_end``.
+    high_end : object
+        Field ``high_end``.
+    """
 
     airport_ident: str
     length_ft: int | None
@@ -37,7 +61,14 @@ _ident_to_icao: TtlCache[dict[str, str]] = TtlCache()
 
 
 def runways_ttl_sec() -> float:
-    """Public helper ``runways_ttl_sec``."""
+    """
+    Public helper ``runways_ttl_sec``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     raw = os.getenv("OURAIRPORTS_RUNWAYS_TTL_SEC", str(DEFAULT_RUNWAYS_TTL_SEC))
     try:
         return max(3600.0, float(raw))
@@ -46,6 +77,21 @@ def runways_ttl_sec() -> float:
 
 
 def _parse_heading(value: str | None) -> float | None:
+    """
+    Internal helper ``_parse_heading``.
+
+    ``_parse_heading``.
+
+    Parameters
+    ----------
+    value : object
+        Argument ``value``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     if not value or not str(value).strip():
         return None
     try:
@@ -55,7 +101,24 @@ def _parse_heading(value: str | None) -> float | None:
 
 
 def parse_runways_csv(text: str) -> tuple[dict[str, list[Runway]], dict[str, str]]:
-    """Index runways by ``airport_ident`` (often ICAO)."""
+    """
+    Index runways by ``airport_ident`` (often ICAO).
+
+    Parameters
+    ----------
+    text : object
+        Argument ``text``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     reader = csv.DictReader(io.StringIO(text))
     by_ident: dict[str, list[Runway]] = {}
     ident_map: dict[str, str] = {}
@@ -87,7 +150,24 @@ def parse_runways_csv(text: str) -> tuple[dict[str, list[Runway]], dict[str, str
 
 
 async def refresh_runways(*, url: str = OURAIRPORTS_RUNWAYS_URL) -> dict[str, list[Runway]]:
-    """Public helper ``refresh_runways``."""
+    """
+    Public helper ``refresh_runways``.
+
+    Parameters
+    ----------
+    url : object
+        Argument ``url``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     text = (await fetch_bytes(url)).decode("utf-8", errors="replace")
     by_ident, ident_map = parse_runways_csv(text)
     _runways_by_icao.put(by_ident, fetched_at=datetime.now(UTC))
@@ -96,7 +176,26 @@ async def refresh_runways(*, url: str = OURAIRPORTS_RUNWAYS_URL) -> dict[str, li
 
 
 async def get_runways_for_icao(icao: str, *, force: bool = False) -> list[Runway]:
-    """Public helper ``get_runways_for_icao``."""
+    """
+    Public helper ``get_runways_for_icao``.
+
+    Parameters
+    ----------
+    icao : object
+        Argument ``icao``.
+    force : object
+        Argument ``force``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     code = icao.strip().upper()
     ttl = runways_ttl_sec()
     if not force:
@@ -108,7 +207,14 @@ async def get_runways_for_icao(icao: str, *, force: bool = False) -> list[Runway
 
 
 def runways_status() -> dict[str, object]:
-    """Public helper ``runways_status``."""
+    """
+    Public helper ``runways_status``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     cached = _runways_by_icao.get(runways_ttl_sec())
     count = sum(len(v) for v in (cached or {}).values())
     return {

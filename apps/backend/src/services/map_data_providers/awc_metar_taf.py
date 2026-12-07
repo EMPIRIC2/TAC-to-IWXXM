@@ -20,7 +20,14 @@ _client: httpx.AsyncClient | None = None
 
 
 def api_ttl_sec() -> float:
-    """Public helper ``api_ttl_sec``."""
+    """
+    Public helper ``api_ttl_sec``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     raw = os.getenv("AWC_MAP_DATA_API_TTL_SEC", str(DEFAULT_AWC_API_TTL_SEC))
     try:
         return max(30.0, float(raw))
@@ -29,6 +36,16 @@ def api_ttl_sec() -> float:
 
 
 def _get_client() -> httpx.AsyncClient:
+    """
+    Internal helper ``_get_client``.
+
+    ``_get_client``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     global _client
     if _client is None:
         _client = httpx.AsyncClient(timeout=30.0, follow_redirects=True)
@@ -36,7 +53,24 @@ def _get_client() -> httpx.AsyncClient:
 
 
 def _parse_metar_json_payload(content: bytes) -> list[object] | None:
-    """Parse AWC METAR JSON list body (unit-tested for decode/empty branches)."""
+    """
+    Parse AWC METAR JSON list body (unit-tested for decode/empty branches).
+
+    Parameters
+    ----------
+    content : object
+        Argument ``content``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     try:
         payload = json.loads(content.decode("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -47,7 +81,14 @@ def _parse_metar_json_payload(content: bytes) -> list[object] | None:
 
 
 def set_http_client(client: httpx.AsyncClient | None) -> None:
-    """Replace the shared HTTP client (tests)."""
+    """
+    Replace the shared HTTP client (tests).
+
+    Parameters
+    ----------
+    client : object
+        Argument ``client``.
+    """
     global _client
     prior = _client
     _client = client
@@ -63,7 +104,24 @@ def set_http_client(client: httpx.AsyncClient | None) -> None:
 
 
 async def fetch_metar_json(icao: str) -> dict[str, Any] | None:
-    """Latest METAR JSON object for one ICAO."""
+    """
+    Latest METAR JSON object for one ICAO.
+
+    Parameters
+    ----------
+    icao : object
+        Argument ``icao``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     code = icao.strip().upper()
     if len(code) != 4:
         return None
@@ -92,7 +150,24 @@ async def fetch_metar_json(icao: str) -> dict[str, Any] | None:
 
 
 async def fetch_taf_raw(icao: str) -> str | None:
-    """Latest TAF raw text for one ICAO."""
+    """
+    Latest TAF raw text for one ICAO.
+
+    Parameters
+    ----------
+    icao : object
+        Argument ``icao``.
+
+    Returns
+    -------
+    object
+        Return value.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     code = icao.strip().upper()
     if len(code) != 4:
         return None
@@ -113,7 +188,18 @@ async def fetch_taf_raw(icao: str) -> str | None:
 
 
 def seed_api_cache(icao: str, *, metar: dict[str, Any] | None = None, taf: str | None = None) -> None:
-    """Tests: inject cached API rows."""
+    """
+    Tests: inject cached API rows.
+
+    Parameters
+    ----------
+    icao : object
+        Argument ``icao``.
+    metar : object
+        Argument ``metar``.
+    taf : object
+        Argument ``taf``.
+    """
     code = icao.strip().upper()
     bucket: dict[_ApiKey, object] = dict(_api_cache.get(api_ttl_sec()) or {})
     if metar is not None:
@@ -124,7 +210,14 @@ def seed_api_cache(icao: str, *, metar: dict[str, Any] | None = None, taf: str |
 
 
 def api_status() -> dict[str, object]:
-    """Public helper ``api_status``."""
+    """
+    Public helper ``api_status``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
     bucket = _api_cache.get(api_ttl_sec()) or {}
     return {
         "provider": "awc_live_api",
