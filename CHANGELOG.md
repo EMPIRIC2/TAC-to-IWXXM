@@ -26,6 +26,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   temp dir so concurrent staging/prod runs no longer overwrite each other's
   seeded origin (#1804, NFR-023 / EV-043 / TC-F30-012). [Corpus: tests]
   [Corpus: ops]
+- Escape did not dismiss the Convert Help checklist on second open (and at times
+  Privacy settings) on live hosts (#1805). Radix `DismissableLayer` registers a
+  dialog in a passive effect and only treats itself as the top layer after a
+  follow-up render commits; an Escape in that window was ignored. `ui/dialog.tsx`
+  `DialogContent` now closes on an Escape that no layer claimed
+  (`EV-dialog-escape-dismiss`). [Corpus: product §F7/F22] [Corpus: ui-style]
 - Prod Live map showed tiles but **No reports in this view** because CD enabled
   `metar-map-translator` only for staging namespaces; prod cache stayed empty
   (`places: []`). Rollout fills the cache on all namespaces: scale the translator

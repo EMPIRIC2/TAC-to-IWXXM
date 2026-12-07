@@ -4,12 +4,31 @@
  * [Corpus: journeys §UJ-088] [Corpus: ui-style]
  */
 
-import { render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ConvertHelpChecklist } from './ConvertHelpChecklist';
 import { REQUIRED_OPERATOR_INSTRUCTION_IDS } from '@/utils/operatorInstructionsContent';
+import { openThenEscapeBeforeLayerSettles } from '@/test/dialogEscapeRace';
+
+/** Mirrors App.tsx / FileConverterView.tsx: a Help button bound to open state. */
+function HelpHarness() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="convert-help-open"
+        onClick={() => setOpen(true)}
+      >
+        Help
+      </button>
+      <ConvertHelpChecklist open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
 
 vi.mock('@/utils/operatorHelp', () => ({
   OPERATOR_ONE_PAGER_URL: '/help/operator-one-pager.md',
@@ -58,5 +77,29 @@ describe('ConvertHelpChecklist', () => {
     expect(screen.getByText('Convert vs Validate IWXXM')).toBeInTheDocument();
     expect(screen.getByText('Soft preview vs Convert')).toBeInTheDocument();
     expect(screen.getByText(/bulletin_date/i)).toBeInTheDocument();
+  });
+
+  it('#1805: Escape dismisses on first and second open, even before the Radix layer settles', async () => {
+    render(<HelpHarness />);
+    const isMounted = () => screen.queryByTestId('convert-help-checklist') !== null;
+    const openButton = screen.getByTestId('convert-help-open');
+
+    await openThenEscapeBeforeLayerSettles(openButton, isMounted);
+    await waitFor(() => expect(isMounted()).toBe(false));
+
+    await openThenEscapeBeforeLayerSettles(openButton, isMounted);
+    await waitFor(() => expect(isMounted()).toBe(false));
+  });
+
+  it('#1805: Escape pressed after the layer settles still closes (no double dismiss)', async () => {
+    const user = userEvent.setup();
+    render(<HelpHarness />);
+    await user.click(screen.getByTestId('convert-help-open'));
+    expect(screen.getByTestId('convert-help-checklist')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('convert-help-checklist')).not.toBeInTheDocument();
+    // Opposite state: reopen works after an Escape close.
+    await user.click(screen.getByTestId('convert-help-open'));
+    expect(screen.getByTestId('convert-help-checklist')).toBeInTheDocument();
   });
 });
