@@ -82,6 +82,11 @@ docs.
 | Live map cache (live TAC map) | `LIVE_MAP_CACHE_URL` | Same product database as `DATABASE_URL` |
 | Live map eval cron interval (FR-045) | `LIVE_MAP_EVAL_INTERVAL_SEC` | API or worker schedule; default **900** (15 minutes); staging and prod |
 | Live map eval refresh route (FR-045) | `LIVE_MAP_EVAL_REFRESH_ENABLED` | API; default **false** (public POST refresh off; cron owns writes) |
+| AWC map provider warm loop (F37) | `AWC_MAP_PROVIDER_REFRESH` | API / map-translator; default **1** (bulk METAR + stations on ~5m TTL) |
+| AWC live METAR/TAF API cache TTL | `AWC_MAP_DATA_API_TTL_SEC` | Default **240** seconds |
+| AWC bulk METAR cache TTL | `AWC_BULK_METAR_TTL_SEC` | Default **300** seconds |
+| AWC stations cache TTL | `AWC_STATIONS_TTL_SEC` | Default **86400** seconds |
+| OurAirports runways cache TTL | `OURAIRPORTS_RUNWAYS_TTL_SEC` | Default **86400** seconds |
 | Live check egress allowlist | `LIVE_CHECK_EGRESS_ALLOWLIST` | API / `.env`; default `aviationweather.gov,api.met.no,api.dataplatform.knmi.nl` |
 | KNMI Open Data API key (live check) | `KNMI_OPEN_DATA_API_KEY` | API / `.env` only; never frontend; optional until `provider=knmi` |
 | Official IWXXM schema cache root (FR-077) | `IWXXM_SCHEMA_CACHE` | Build/CI/local; default `.cache/iwxxm-schemas/` under repo root |
