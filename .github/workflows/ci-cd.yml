@@ -1450,6 +1450,8 @@ jobs:
     env:
       LIVE_API_URL: https://api.staging.tac-to-iwxxm.com
       LIVE_FRONTEND_URL: https://app.staging.tac-to-iwxxm.com
+      # Non-production logout fixture for TC-EV060-1006-003 (same as e2e-smoke / e2e-cmo).
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
       # Host-header fallback until Porkbun A records → staging LB (EV-044).
       STAGING_LB_IP: "143.244.202.13"
       DOKS_LB_IP: "143.244.202.13"
@@ -1499,6 +1501,8 @@ jobs:
       # (EV-043 / TC-F30-012).
       - name: Live bulletin (TC-LIVE-F6-030)
         run: make test-live-bulletin
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
       - name: Live Playwright e2e (app.staging)
         # DISABLE_AUTH=false; signs in with ADMIN_* via the live frontend.
         run: make test-live-e2e
@@ -1539,6 +1543,8 @@ jobs:
     env:
       LIVE_API_URL: https://api.tac-to-iwxxm.com
       LIVE_FRONTEND_URL: https://app.tac-to-iwxxm.com
+      # Non-production logout fixture for TC-EV060-1006-003 (same as e2e-smoke / e2e-cmo).
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
@@ -1574,6 +1580,8 @@ jobs:
         run: make test-live-cmo
       - name: Live bulletin (TC-LIVE-F6-030, prod)
         run: make test-live-bulletin
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
       - name: Live Playwright e2e (app prod)
         run: make test-live-e2e
       - name: Upload live Playwright report

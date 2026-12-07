@@ -91,6 +91,9 @@ class TestStagingSmokeRunsLiveSuites:
         assert job["name"] == "Staging smoke"
         assert job["env"]["LIVE_FRONTEND_URL"] == "https://app.staging.tac-to-iwxxm.com"
         assert job["env"]["LIVE_API_URL"] == "https://api.staging.tac-to-iwxxm.com"
+        # First Staging smoke run (3fe4a500a) failed TC-EV060-1006-003: under CI the
+        # spec requires the non-production logout fixture like e2e-smoke / e2e-cmo.
+        assert job["env"]["E2E_LOGOUT_FIXTURE"] == "apps/e2e/fixtures/ci-logout.json"
         _assert_live_suites(job, "playwright-live-staging-report")
 
     def test_staging_smoke_order_keeps_curl_smoke_first(
@@ -110,6 +113,9 @@ class TestProductionSmokeRunsOnMainPush:
         job = jobs["production-smoke"]
         assert job["env"]["LIVE_FRONTEND_URL"] == "https://app.tac-to-iwxxm.com"
         assert job["env"]["LIVE_API_URL"] == "https://api.tac-to-iwxxm.com"
+        # First Staging smoke run (3fe4a500a) failed TC-EV060-1006-003: under CI the
+        # spec requires the non-production logout fixture like e2e-smoke / e2e-cmo.
+        assert job["env"]["E2E_LOGOUT_FIXTURE"] == "apps/e2e/fixtures/ci-logout.json"
         _assert_live_suites(job, "playwright-live-prod-report")
 
     def test_production_smoke_if_covers_main_push_and_keeps_tag_dispatch(
