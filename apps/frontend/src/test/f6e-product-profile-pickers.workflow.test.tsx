@@ -249,7 +249,7 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
     );
   });
 
-  it('sends US_FAA_NWS conversionLibraryId when selected', async () => {
+  it('falls back to ICAO conversionLibraryId when an unshipped line is synced (#1803)', async () => {
     const user = userEvent.setup();
     writeWmoLibraryDefaultsSync({
       profile: 'ICAO_2025',
@@ -281,10 +281,11 @@ describe('T8.1 / TC-F6-001: F6.e product + Conversion library + version pickers'
       expect(mockConvertMetarToIwxxm).toHaveBeenCalledTimes(1);
     });
 
+    // #1803: US_FAA_NWS is not shipped by the API; the sync boundary falls back to ICAO.
     expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
       expect.objectContaining({
         product: 'TAF',
-        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
       }),
     );
   });

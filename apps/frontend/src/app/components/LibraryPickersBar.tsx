@@ -12,6 +12,10 @@ import {
 } from '../../utils/libraryChoiceReason';
 import { defaultLibraryId } from '../../utils/libraryIds';
 import {
+  nationalLineFromLibraryId,
+  SHIPPED_NATIONAL_LINES,
+} from '../../utils/shippedNationalLines';
+import {
   CONVERT_LIBRARY_CATALOG_LINK,
   CONVERT_LIBRARY_HELP_CONVERSION,
   CONVERT_LIBRARY_HELP_DECODING,
@@ -115,24 +119,15 @@ export type LibraryPickersBarProps = {
 
 /**
  * Guest fallback options when selection-options is unavailable.
+ *
+ * Lists only lines the API ships (ICAO baseline), so a fallback never offers an
+ * id Convert rejects (#1803).
  */
 function guestOptions(kind: ConvertSelectKind): SelectOption[] {
-  const lines = ['ICAO_2025', 'US_FAA_NWS', 'CA_ECCC'];
-  return lines.map((line) => {
+  return SHIPPED_NATIONAL_LINES.map((line) => {
     const id = defaultLibraryId(kind, line);
     return { id, label: libraryDisplayName(id) };
   });
-}
-
-/**
- * National line from a first-party LIB.* id (LIB.CONVERSION.US_FAA_NWS → US_FAA_NWS).
- */
-function nationalLineFromLibId(id: string): string | undefined {
-  const parts = id.split('.');
-  if (parts.length >= 3 && parts[0] === 'LIB') {
-    return parts.slice(2).join('.');
-  }
-  return undefined;
 }
 
 /**
@@ -253,7 +248,9 @@ export function LibraryPickersBar({
                   const next = { ...values, [meta.field]: id };
                   onChange(
                     next,
-                    meta.kind === 'conversion' ? nationalLineFromLibId(id) : undefined,
+                    meta.kind === 'conversion'
+                      ? nationalLineFromLibraryId(id)
+                      : undefined,
                   );
                 }}
                 className="min-w-0 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"

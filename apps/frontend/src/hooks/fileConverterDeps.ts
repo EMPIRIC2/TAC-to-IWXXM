@@ -89,6 +89,11 @@ export { LibraryPickersBar } from '@/app/components/LibraryPickersBar';
 export { libraryDisplayName } from '@/utils/libraryChoiceReason';
 export { libraryIdsForNationalLine } from '@/utils/libraryIds';
 export {
+  coerceShippedLibraryIds,
+  isShippedSemanticProfile,
+} from '@/utils/shippedNationalLines';
+export { CONVERT_LIBRARY_SHIPPED_FALLBACK_NOTE } from '@/utils/conversionProfilesCopy';
+export {
   confirmLibraryResetForProfile,
   COUNTRY_PRESET_LINES,
   countryPresetLineForLibraries,

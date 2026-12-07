@@ -29,13 +29,13 @@ This file defines columns, test tiers, and linkage rules.
 |------|-------|-----------------|
 | Local unit and package CI | Libraries and backend without live hosts | `make test-unit` |
 | Live API | Health, convert, and validate against a live API | `make test-live-api` |
-| Staging→prod live gate | Staging smoke curl + eval-benchmark + live API (FR-064 / NFR-028) | stage Deploy → Staging smoke (`scripts/deploy/staging_smoke.sh` + `make test-live-api` + `make test-live-cmo`) |
-| Live CMO themes | Representative CMO convert/lint against staging or prod | `LIVE_API_URL=… make test-live-cmo` (Staging smoke; Production smoke after prod Deploy) |
+| Staging→prod live gate | Staging smoke curl + eval-benchmark + live API + bulletin + Playwright (FR-064 / NFR-028 / NFR-023, #1804) | stage Deploy → Staging smoke (`scripts/deploy/staging_smoke.sh` + `make test-live-api` + `make test-live-cmo` + `make test-live-bulletin` + `make test-live-e2e`); required by `staging_gate.sh` for stage→main |
+| Live CMO themes | Representative CMO convert/lint against staging or prod | `LIVE_API_URL=… make test-live-cmo` (Staging smoke; Production smoke after prod Deploy and on push to `main`) |
 | CMO regression kit | Offline Caribbean/CMO Python pack (stage/main) | `make test-cmo-regression` (Tester regression + CI/CD bugs) |
 | CMO Playwright | Caribbean operator e2e on stage/main | `make test-e2e-cmo` (job **E2E CMO**) |
 | Live connectivity | CORS preflight and frontend bundle URLs | `make test-live-connectivity` |
-| Live browser | Playwright operator journeys | `make test-live-e2e` |
-| Live bulletin | Multi-report bulletin split, convert, and Schematron | `make test-live-bulletin` |
+| Live browser | Playwright operator journeys | `make test-live-e2e` (Staging smoke / Production smoke since #1804) |
+| Live bulletin | Multi-report bulletin split, convert, and Schematron | `make test-live-bulletin` (Staging smoke / Production smoke since #1804) |
 | Full live sequence | Connectivity, then API, then browser, then bulletin | `make test-live` |
 
 ## METAR and SPECI handbook quality

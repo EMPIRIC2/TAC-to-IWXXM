@@ -183,11 +183,13 @@ describe('T3.1 / TC-EV060-1002: Conversion library at converter top', () => {
 
   it('sends conversionLibraryId from WMO sync on convert (TC-EV060-1002-001)', async () => {
     const user = userEvent.setup();
+    // #1803: first-party national ids the API no longer ships are coerced to
+    // ICAO at the sync boundary, so a custom catalog id proves sync drives convert.
     writeWmoLibraryDefaultsSync({
       profile: 'ICAO_2025',
       libraryIds: {
         ...defaultWmoLibraryDefaultsSync().libraryIds,
-        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        conversionLibraryId: 'custom-conversion-asset',
       },
     });
     render(<FileConverter {...defaultProps} />);
@@ -204,7 +206,7 @@ describe('T3.1 / TC-EV060-1002: Conversion library at converter top', () => {
     });
     expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
       expect.objectContaining({
-        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        conversionLibraryId: 'custom-conversion-asset',
         profile: 'ICAO_2025',
       }),
     );
