@@ -6,6 +6,7 @@
  * Trace: F31 / F21 / F35 / F36 (superseded) / UJ-046 / TC-EV060-1006-003.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { FileConverter } from './FileConverter';
 import { convertMetarToIwxxm } from '@/utils/api';
@@ -124,6 +125,8 @@ function legacyUsSession(overrides: Record<string, unknown> = {}) {
 describe('#1802 sign-out returns the workbench to guest defaults', () => {
   beforeEach(() => {
     localStorage.clear();
+    // Stage convert-time terms gate (#1790): jsdom clear() does not re-acknowledge.
+    acknowledgeSiteTerms();
     mockConvert.mockReset();
     mockToast.info.mockReset();
     mockConvert.mockResolvedValue({
@@ -250,6 +253,8 @@ describe('#1802 sign-out returns the workbench to guest defaults', () => {
 describe('#1803 restored sessions fall back to the shipped ICAO line', () => {
   beforeEach(() => {
     localStorage.clear();
+    // Stage convert-time terms gate (#1790): jsdom clear() does not re-acknowledge.
+    acknowledgeSiteTerms();
     mockConvert.mockReset();
     mockToast.info.mockReset();
     mockConvert.mockResolvedValue({
