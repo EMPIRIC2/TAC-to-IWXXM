@@ -1471,6 +1471,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip uv
           uv sync
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser (chromium)
+        run: pnpm --filter @metar/e2e exec playwright install chromium
       - name: Wait briefly for ingress/TLS
         run: sleep 20
       - name: Run staging smoke (connectivity + eval benchmark)
@@ -1482,19 +1493,46 @@ jobs:
       - name: Live CMO convert/lint themes
         # Representative CMO-01..29 API cases against staging (not health-only).
         run: make test-live-cmo
+      # #1804 — the recorded live suites below were manual-only; CI reported green
+      # while they failed. No continue-on-error: a failure fails Staging smoke,
+      # which scripts/ci/staging_gate.sh requires for the stage→main promote PR
+      # (EV-043 / TC-F30-012).
+      - name: Live bulletin (TC-LIVE-F6-030)
+        run: make test-live-bulletin
+      - name: Live Playwright e2e (app.staging)
+        # DISABLE_AUTH=false; signs in with ADMIN_* via the live frontend.
+        run: make test-live-e2e
+      - name: Upload live Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-live-staging-report
+          path: |
+            apps/e2e/playwright-report/
+            apps/e2e/test-results/
+          retention-days: 7
 
   # ============================================================================
-  # PRODUCTION / MAIN live CMO — after prod Deploy (tag *-deploy or dispatch).
+  # PRODUCTION / MAIN live smoke — live API + CMO + bulletin + Playwright e2e
+  # against prod. Runs after prod Deploy (tag *-deploy or dispatch) and, since
+  # #1804, on every push to main (stage→main promote). Deploy does not run on a
+  # bare main push (prod Deploy is the tag / dispatch gate), so the main-push
+  # path requires the full Test (*) matrix instead of a Deploy result and smokes
+  # the prod release that is live at promote time.
   # Manual: workflow_dispatch with LIVE_API_URL=https://api.tac-to-iwxxm.com make test-live-cmo
   # ============================================================================
   production-smoke:
     runs-on: ubuntu-latest
     name: Production smoke (live CMO)
-    needs: [deploy]
+    needs: [deploy, test]
+    # !cancelled() lets this job evaluate when Deploy was skipped (main push).
     if: |
-      needs.deploy.result == 'success' && (
-        (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && startsWith(github.ref_name, 'v') && endsWith(github.ref_name, '-deploy')) ||
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'production')
+      !cancelled() && (
+        (needs.deploy.result == 'success' && (
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && startsWith(github.ref_name, 'v') && endsWith(github.ref_name, '-deploy')) ||
+          (github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'production')
+        )) ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.result == 'success' && needs.deploy.result != 'failure')
       )
     permissions:
       contents: read
@@ -1517,9 +1555,33 @@ jobs:
         run: |
           python -m pip install --upgrade pip uv
           uv sync
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser (chromium)
+        run: pnpm --filter @metar/e2e exec playwright install chromium
       - name: Wait briefly for ingress/TLS
         run: sleep 20
       - name: Live API health
         run: make test-live-api
       - name: Live CMO convert/lint themes (main/prod)
         run: make test-live-cmo
+      - name: Live bulletin (TC-LIVE-F6-030, prod)
+        run: make test-live-bulletin
+      - name: Live Playwright e2e (app prod)
+        run: make test-live-e2e
+      - name: Upload live Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-live-prod-report
+          path: |
+            apps/e2e/playwright-report/
+            apps/e2e/test-results/
+          retention-days: 7

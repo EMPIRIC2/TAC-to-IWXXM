@@ -16,6 +16,16 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- CI reported the stage gate green while the recorded live suites failed by hand:
+  **Staging smoke** now also runs `make test-live-bulletin` and
+  `make test-live-e2e` (Playwright against `app.staging`, report artifact
+  `playwright-live-staging-report`), and **Production smoke** runs the same
+  suites after prod Deploy and on every push to `main` (artifact
+  `playwright-live-prod-report`). The Playwright site-terms storage state moved
+  from a fixed `apps/e2e/test-results/` file to a per-base-URL path under the OS
+  temp dir so concurrent staging/prod runs no longer overwrite each other's
+  seeded origin (#1804, NFR-023 / EV-043 / TC-F30-012). [Corpus: tests]
+  [Corpus: ops]
 - Prod Live map showed tiles but **No reports in this view** because CD enabled
   `metar-map-translator` only for staging namespaces; prod cache stayed empty
   (`places: []`). Rollout fills the cache on all namespaces: scale the translator
