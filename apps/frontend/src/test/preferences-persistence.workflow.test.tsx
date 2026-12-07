@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
@@ -97,8 +98,7 @@ describe('UI Workflow: Preferences Persistence', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    sessionStorage.clear();
+    resetWorkbenchTestStorage();
     sessionStorage.setItem(
       'metar_guest_converter_state',
       JSON.stringify({

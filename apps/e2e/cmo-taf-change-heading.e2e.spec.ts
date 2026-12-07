@@ -43,29 +43,32 @@ async function stubWorkbenchNoise(page: Page): Promise<void> {
 test.describe('CMO TAF heading + change groups', () => {
   test('S: heading-on TTPP paste converts successfully', async ({ page }) => {
     await stubWorkbenchNoise(page);
-    const convertPosts: Request[] = [];
-    await page.route('**/api/v1/convert', async (route) => {
-      convertPosts.push(route.request());
+    const convertBulletinPosts: Request[] = [];
+    await page.route('**/api/v1/convert-bulletin', async (route) => {
+      convertBulletinPosts.push(route.request());
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
+          bulletin_meta: {
+            ahl: 'FTCA31 TTPP 081600',
+            report_count: 1,
+            tt: 'FT',
+            aa: 'CA',
+            cccc: 'TTPP',
+            yygggg: '081600',
+            bbb: null,
+          },
           results: [
             {
-              name: 'manual_input.txt',
-              content:
-                '<iwxxm:TAF><iwxxm:changeForecast changeIndicator="TEMPORARY_FLUCTUATIONS"/></iwxxm:TAF>',
+              report_index: 0,
+              ok: true,
               tac_input: TTPP_HEADING,
-              source: 'manual_input',
-              size_bytes: 80,
+              xml: '<iwxxm:TAF><iwxxm:changeForecast changeIndicator="TEMPORARY_FLUCTUATIONS"/></iwxxm:TAF>',
+              issues: [],
+              fixes: [],
             },
           ],
-          errors: [],
-          issues: [],
-          total_processed: 1,
-          successful: 1,
-          failed: 0,
-          ok: true,
         }),
       });
     });
@@ -76,8 +79,8 @@ test.describe('CMO TAF heading + change groups', () => {
     await page.getByTestId('convert-button').click();
     await openConvertDownloadsTab(page);
     await expect(page.locator('[data-testid^="result-item-"]')).toHaveCount(1);
-    expect(convertPosts.length).toBeGreaterThanOrEqual(1);
-    const first = convertPosts[0];
+    expect(convertBulletinPosts.length).toBeGreaterThanOrEqual(1);
+    const first = convertBulletinPosts[0];
     expect(first).toBeDefined();
     const body = first!.postData() || '';
     expect(body).toMatch(/FTCA31|TTPP/);

@@ -137,7 +137,11 @@ export {
   WMO_LIBRARY_DEFAULTS_SYNC_KEY,
   type WmoLibraryDefaultsSync,
 } from '@/utils/wmoLibraryDefaultsSync';
-export { ahlConvertPreflight, ahlHeadingFieldError } from '@/utils/ahlHeading';
+export {
+  ahlConvertPreflight,
+  ahlHeadingFieldError,
+  inferOperatorAhlHeading,
+} from '@/utils/ahlHeading';
 export { optionalFormField } from '@/utils/optionalFormField';
 export { UserPreferencesDialog } from '@/app/components/UserPreferencesDialog';
 export { PrivacyNotice } from '@/app/components/PrivacyNotice';
@@ -147,7 +151,10 @@ export { SiteTermsDialog } from '@/app/components/SiteTermsDialog';
 export {
   acknowledgePrivacyNotice,
   shouldShowPrivacyNotice,
+  acknowledgeSiteTerms,
+  hasAcknowledgedSiteTerms,
 } from '@/utils/privacyPreferences';
+export { ensureSiteTermsBeforeConvert } from '@/utils/siteTermsGate';
 export {
   GUEST_LOSS_OF_PROGRESS_MESSAGE,
   shouldShowGuestLossOfProgressNotice,

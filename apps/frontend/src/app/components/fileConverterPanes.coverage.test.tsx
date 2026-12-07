@@ -13,8 +13,12 @@ vi.mock('./fileConverterViewScope', async () => {
   );
   return {
     ...actual,
-    DecodePanel: (props: { decodingProfile?: string }) => (
-      <div data-testid="decode-panel" data-profile={props.decodingProfile ?? ''} />
+    DecodePanel: (props: { decodingProfile?: string; reportText?: string }) => (
+      <div
+        data-testid="decode-panel"
+        data-profile={props.decodingProfile ?? ''}
+        data-report={props.reportText ?? ''}
+      />
     ),
     IwxxmPreviewPane: (props: { conversionProfile?: string }) => (
       <div data-testid="iwxxm-pane" data-profile={props.conversionProfile ?? ''} />
@@ -59,6 +63,67 @@ describe('FileConverter pane profile fallbacks', () => {
   it('DecodePane omits decodingProfile when library id is empty', () => {
     render(<FileConverterDecodePane {...baseProps()} />);
     expect(screen.getByTestId('decode-panel')).toHaveAttribute('data-profile', '');
+  });
+
+  it('DecodePane passes reportText from string code', () => {
+    render(
+      <FileConverterDecodePane
+        {...baseProps({
+          code: 'METAR KJFK 121251Z',
+          inputMode: 'convert_tac',
+        } as Partial<FileConverterViewProps>)}
+      />,
+    );
+    expect(screen.getByTestId('decode-panel')).toHaveAttribute(
+      'data-report',
+      'METAR KJFK 121251Z',
+    );
+  });
+
+  it('DecodePane passes empty reportText when code is not a string', () => {
+    render(
+      <FileConverterDecodePane
+        {...baseProps({
+          code: undefined,
+          inputMode: 'convert_tac',
+        } as Partial<FileConverterViewProps>)}
+      />,
+    );
+    expect(screen.getByTestId('decode-panel')).toHaveAttribute('data-report', '');
+  });
+
+  it('DecodePane explains decoder is TAC-only in validate IWXXM mode', () => {
+    render(
+      <FileConverterDecodePane
+        {...baseProps({
+          inputMode: 'validate_iwxxm',
+        } as Partial<FileConverterViewProps>)}
+      />,
+    );
+    expect(
+      screen.getByText(/Decoder is available in TAC convert mode/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('decode-pane')).not.toBeInTheDocument();
+  });
+
+  it('DecodePane passes decodingProfile when library id is set', () => {
+    render(
+      <FileConverterDecodePane
+        {...baseProps({
+          inputMode: 'convert_tac',
+          conversionParams: {
+            profile: 'ICAO_2025',
+            decodingLibraryId: 'LIB.DECODING.ICAO_2025',
+            conversionLibraryId: '',
+          },
+        } as Partial<FileConverterViewProps>)}
+      />,
+    );
+    expect(screen.getByTestId('decode-panel')).toHaveAttribute(
+      'data-profile',
+      'name:LIB.DECODING.ICAO_2025',
+    );
+    expect(screen.getByTestId('decode-pane')).toBeInTheDocument();
   });
 
   it('IwxxmPane falls back to conversion profile when library id is empty', () => {

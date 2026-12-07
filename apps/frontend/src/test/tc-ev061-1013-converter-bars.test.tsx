@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 
@@ -112,8 +113,7 @@ describe('T4.1 / TC-EV061-1013: converter chrome bars', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    sessionStorage.clear();
+    resetWorkbenchTestStorage();
     sessionStorage.setItem(
       'metar_guest_converter_state',
       JSON.stringify({

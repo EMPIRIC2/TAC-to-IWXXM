@@ -12,6 +12,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 import {
   defaultWmoLibraryDefaultsSync,
   readWmoLibraryDefaultsSync,
@@ -110,7 +111,7 @@ describe('TC-EV1120-009 workbench catalog Profile/Exchange binding', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
+    resetWorkbenchTestStorage();
     fetchLintIssueCatalog.mockResolvedValue({ issues: [] });
     vi.spyOn(window, 'confirm').mockReturnValue(true);
   });

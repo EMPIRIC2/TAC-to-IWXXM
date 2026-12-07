@@ -143,6 +143,7 @@ try:
         icao_opmet,
         live_check,
         live_map,
+        live_map_data,
         mass_ingest,
         quality_metrics,
         rule_catalogs,
@@ -165,6 +166,7 @@ except ImportError:
         icao_opmet,
         live_check,
         live_map,
+        live_map_data,
         mass_ingest,
         quality_metrics,
         rule_catalogs,
@@ -176,9 +178,13 @@ except ImportError:
     )
 
 app = FastAPI(
-    title="METAR to IWXXM Backend API",
+    title="TAC to IWXXM API",
     version="0.1.0",
-    description="Convert TAC messages to IWXXM XML and validate the result.",
+    description=(
+        "HTTP API for the TAC to IWXXM operator platform: convert aviation TAC "
+        "(METAR, SPECI, TAF, SIGMET family, and related products) to IWXXM XML "
+        "and run validation."
+    ),
     lifespan=database_lifespan,
     openapi_tags=[
         {
@@ -361,6 +367,7 @@ try:
     app.include_router(rule_catalogs.router)
     app.include_router(conversion.router)
     app.include_router(comprehensive_validation.router)
+    app.include_router(live_map_data.router)
     app.include_router(live_map.router)
     app.include_router(live_check.router)
     # Eval-benchmark must mount before station_health/{icao} or "eval-benchmark"

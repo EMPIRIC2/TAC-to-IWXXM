@@ -79,7 +79,7 @@ class TestAPIMetadata:
         assert response.status_code == 200
         data = response.json()
         assert "openapi" in data
-        assert data["info"]["title"] == "METAR to IWXXM Backend API"
+        assert data["info"]["title"] == "TAC to IWXXM API"
 
     def test_docs_endpoint(self):
         """Test that API docs are accessible."""

@@ -89,3 +89,132 @@ export function ahlConvertPreflight(
   const message = ahlHeadingFieldError(ahlHeading ?? '');
   return message ? { message, code: 'INVALID_AHL' } : null;
 }
+
+const OBS_ZULU =
+  /^(?:METAR|SPECI|TAF)\s+(?:(?:AMD|COR)\s+)?[A-Z][A-Z0-9]{3}\s+(\d{6})Z\b/im;
+
+const AHL_SHAPED = /^[A-Z]{2}[A-Z]{2}\d{2}\s+[A-Z]{4}\s+\d/i;
+
+const BULLETIN_ID = /^[A-Z]{4}\d{2}$/;
+const ISSUING_CENTER = /^[A-Z]{4}$/;
+
+/**
+ * Context for inferring an operator AHL from the workbench.
+ *
+ * @example
+ * const _ = true;
+ */
+export interface InferOperatorAhlContext {
+  product?: string;
+  bulletinId?: string;
+  issuingCenter?: string;
+}
+
+/**
+ * First non-blank line in a TAC paste.
+ * @param text - Raw paste
+ */
+function firstNonemptyLine(text: string): string {
+  for (const line of text.split(/\r?\n/)) {
+    const stripped = line.trim();
+    if (stripped) {
+      return stripped;
+    }
+  }
+  return '';
+}
+
+/**
+ * Return paste text without its first non-empty line.
+ * @param text - Raw paste
+ */
+function bodyAfterFirstLine(text: string): string {
+  let skipped = false;
+  const kept: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!skipped && line.trim()) {
+      skipped = true;
+      continue;
+    }
+    kept.push(line);
+  }
+  return kept.join('\n').trim();
+}
+
+/**
+ * Read ddhhmm from the first METAR/SPECI/TAF observation time group.
+ * @param text - TAC fragment
+ */
+function observationYygggg(text: string): string | null {
+  OBS_ZULU.lastIndex = 0;
+  const match = OBS_ZULU.exec(text);
+  if (!match?.[1]) {
+    return null;
+  }
+  return match[1];
+}
+
+/**
+ * Infer a valid operator AHL from TAC text and conversion-parameter hints.
+ *
+ * [Corpus: domain §AHL] [Corpus: product F6]
+ *
+ * @example
+ * const _ = true;
+ */
+export function inferOperatorAhlHeading(
+  tacText: string,
+  ctx: InferOperatorAhlContext = {},
+): ParsedAhlHeading | null {
+  const first = firstNonemptyLine(tacText);
+  const fromLine = first ? parseOperatorAhlHeading(first) : null;
+  if (fromLine) {
+    return fromLine;
+  }
+  const bid = (ctx.bulletinId ?? '').trim().toUpperCase().replace(/\s+/g, '');
+  const cccc = (ctx.issuingCenter ?? '').trim().toUpperCase().replace(/\s+/g, '');
+  const yygggg = observationYygggg(tacText);
+  if (!BULLETIN_ID.test(bid) || !ISSUING_CENTER.test(cccc) || !yygggg) {
+    return null;
+  }
+  return parseOperatorAhlHeading(`${bid} ${cccc} ${yygggg}`);
+}
+
+/**
+ * Remove an AHL-shaped opening line so an operator override can prefix the body.
+ *
+ * @example
+ * const _ = true;
+ */
+export function peelAhlShapedOpeningLine(tacText: string): string {
+  const first = firstNonemptyLine(tacText);
+  if (!first) {
+    return tacText;
+  }
+  const normalized = first.trim().toUpperCase().replace(/\s+/g, ' ');
+  if (!AHL_SHAPED.test(normalized)) {
+    return tacText;
+  }
+  return bodyAfterFirstLine(tacText);
+}
+
+/**
+ * Apply operator AHL override to editor TAC (strip shaped opening line, keep body).
+ *
+ * @example
+ * const _ = true;
+ */
+export function tacTextForOperatorAhl(tacText: string, ahlHeading: string): string {
+  const parsed = parseOperatorAhlHeading(ahlHeading);
+  if (!parsed) {
+    return tacText;
+  }
+  const body = peelAhlShapedOpeningLine(tacText).trim();
+  if (!body) {
+    return parsed.ahl;
+  }
+  if (parseOperatorAhlHeading(firstNonemptyLine(body))) {
+    return body;
+  }
+  return `${parsed.ahl}\n${body}`;
+}

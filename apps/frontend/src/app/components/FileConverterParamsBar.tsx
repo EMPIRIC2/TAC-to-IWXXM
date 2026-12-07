@@ -20,6 +20,7 @@ export function FileConverterParamsBar(props: FileConverterViewProps) {
     setConversionParams,
     setIsParamsExpanded,
     setIssuingCenterFieldError,
+    setAhlHeadingManualLock,
   } = props;
   const ahlError = ahlHeadingFieldError(conversionParams.ahlHeading ?? '');
   return (
@@ -65,6 +66,7 @@ export function FileConverterParamsBar(props: FileConverterViewProps) {
             value={conversionParams.ahlHeading ?? ''}
             onChange={(e) => {
               const raw = e.target.value.toUpperCase();
+              setAhlHeadingManualLock?.(raw.trim().length > 0);
               const parsed = parseOperatorAhlHeading(raw);
               setBulletinFieldError(null);
               setIssuingCenterFieldError(null);

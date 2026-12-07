@@ -9,6 +9,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 import { FileConverter } from '@/app/components/FileConverter';
 
 const mockConvertMetarToIwxxm = vi.hoisted(() => vi.fn());
@@ -158,6 +159,7 @@ async function uploadQueueFiles(
 
 describe('BUG-2026-11-10 download extensions xml vs tac', () => {
   beforeEach(() => {
+    acknowledgeSiteTerms();
     mockConvertMetarToIwxxm.mockReset();
     mockPersistSession.mockReset();
     mockPersistSession.mockResolvedValue(null);

@@ -561,21 +561,14 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
   });
 
-  it('blocks the public shell until site terms are acknowledged', async () => {
+  it('shows converter and glossary without a full-app terms gate', async () => {
     localStorage.clear();
     const user = userEvent.setup();
-    const view = render(<App />);
-    expect(screen.getByTestId('site-terms-gate')).toBeInTheDocument();
-    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
-    expect(screen.getByTestId('site-terms-continue')).toBeDisabled();
-    await user.click(screen.getByTestId('site-terms-ack'));
-    expect(screen.getByTestId('site-terms-continue')).toBeEnabled();
-    await user.click(screen.getByTestId('site-terms-continue'));
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    view.unmount();
     render(<App />);
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
     expect(screen.queryByTestId('site-terms-gate')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-nav-glossary'));
+    expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
   });
 
   it('opens login UX from Sign in without blocking convert return path', async () => {
