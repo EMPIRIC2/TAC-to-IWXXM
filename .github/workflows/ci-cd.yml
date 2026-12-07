@@ -1501,6 +1501,8 @@ jobs:
       # (EV-043 / TC-F30-012).
       - name: Live bulletin (TC-LIVE-F6-030)
         run: make test-live-bulletin
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
       - name: Live Playwright e2e (app.staging)
         # DISABLE_AUTH=false; signs in with ADMIN_* via the live frontend.
         run: make test-live-e2e
@@ -1578,6 +1580,8 @@ jobs:
         run: make test-live-cmo
       - name: Live bulletin (TC-LIVE-F6-030, prod)
         run: make test-live-bulletin
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
       - name: Live Playwright e2e (app prod)
         run: make test-live-e2e
       - name: Upload live Playwright report
