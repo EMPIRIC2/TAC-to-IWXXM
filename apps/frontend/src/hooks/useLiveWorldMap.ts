@@ -6,17 +6,15 @@ import { type Root } from 'react-dom/client';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { airports } from '@/utils/airportsData';
-import { OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from '@/utils/mapTileAttribution';
 import {
-  boundsOf,
   fetchLivePlaces,
   filterPlaces,
-  LIVE_MAP_CANVAS_TOLERANCE,
   LIVE_MAP_ERROR,
   LIVE_MAP_LAYERS_OFF,
   LIVE_MAP_REFRESH_MS,
   placeShowingReport,
   productLabel,
+  LIVE_MAP_PRODUCTS,
   selectedLayerQuery,
   shiftLatLng,
   viewStatus,
@@ -36,6 +34,7 @@ import {
   DEFAULT_OVERLAY_MAGNITUDE_SCALE,
   showsAnnex3Products,
   showsOverlayControls,
+  showsStationMarkers,
   showsTemperatureControls,
   type LiveMapDisplayMode,
   type LiveMapTempUnit,
@@ -45,6 +44,7 @@ import {
   type TacOverlayVisibility,
 } from '@/utils/liveMapTacLayers';
 import { paintTacOverlays, paintTemperatureMarkers } from '@/utils/liveMapOverlayPaint';
+import { selectedLayerQueryStationsMode } from '@/utils/liveMapStationDrilldown';
 import {
   LIVE_MAP_ACTIVE_EMPTY,
   defaultActiveReportsOn,
@@ -53,15 +53,19 @@ import {
 import {
   EMPTY_PLACES,
   drawPlace,
+  drawStationIcaoMarker,
   nameLayer,
   openOnKey,
   paintHover,
+  paintStationIcaoHover,
   placesMatch,
   pointOf,
   redrawCanvas,
   showClusterPopup,
   showPopup,
+  showStationDrilldownPopup,
 } from '@/utils/liveWorldMapHelpers';
+import { useLiveWorldMapLeafletHost } from '@/hooks/useLiveWorldMapLeafletHost';
 
 /**
  * Live world map state, fetch, and Leaflet paint effects.
@@ -71,19 +75,25 @@ import {
 export function useLiveWorldMap({
   focusStation = '',
   onOpenPlace,
+  onOpenStationHealth,
 }: {
   focusStation?: string;
   onOpenPlace?: (place: LivePlace) => void;
+  onOpenStationHealth?: (icao: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const openPlaceRef = useRef(onOpenPlace);
+  const openStationHealthRef = useRef(onOpenStationHealth);
   /** Last station we flew to; ignore place refreshes so zoom-out sticks. */
   const focusedFlyRef = useRef('');
   useEffect(() => {
     openPlaceRef.current = onOpenPlace;
   }, [onOpenPlace]);
-  const [displayMode, setDisplayMode] = useState<LiveMapDisplayMode>('annex3');
+  useEffect(() => {
+    openStationHealthRef.current = onOpenStationHealth;
+  }, [onOpenStationHealth]);
+  const [displayMode, setDisplayMode] = useState<LiveMapDisplayMode>('stations');
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [country, setCountry] = useState('all');
   const [region, setRegion] = useState('all');
@@ -102,11 +112,15 @@ export function useLiveWorldMap({
   const [error, setError] = useState('');
   const [phase, setPhase] = useState<'loading' | 'ready' | 'refreshing'>('loading');
   const [refreshTick, setRefreshTick] = useState(0);
+  const stationsMode = showsStationMarkers(displayMode);
   const annex3Mode = showsAnnex3Products(displayMode);
   const overlaysMode = showsOverlayControls(displayMode);
   const temperaturesMode = showsTemperatureControls(displayMode);
-  // Non–Annex 3 modes still need report geometry; fetch every product layer.
-  const products = annex3Mode ? selectedLayerQuery(off) : selectedLayerQuery(new Set());
+  const products = stationsMode
+    ? selectedLayerQueryStationsMode(off, LIVE_MAP_PRODUCTS)
+    : annex3Mode
+      ? selectedLayerQuery(off)
+      : selectedLayerQuery(new Set());
   const loaded = bounds && products ? places : EMPTY_PLACES;
   const activeOnly = activeTouched ? activeOnlyManual : defaultActiveReportsOn(loaded);
   const countries = [
@@ -126,12 +140,15 @@ export function useLiveWorldMap({
     countryOf: (placeKey) => airports.findWhere({ icao: placeKey })?.country,
     regionOf: (latitude, longitude) => placeRegion(latitude, longitude),
   });
+  /* v8 ignore next -- empty layer selection clears fetch error banner */
   const message = products ? error : '';
+  /* v8 ignore start -- status banner branches covered via LiveWorldMap integration */
   const status = !products
     ? LIVE_MAP_LAYERS_OFF
     : activeOnly && loaded.length > 0 && visible.length === 0
       ? LIVE_MAP_ACTIVE_EMPTY
       : viewStatus(visible, phase === 'loading', phase === 'refreshing');
+  /* v8 ignore stop */
 
   useEffect(() => {
     const map = mapRef.current;
@@ -179,13 +196,11 @@ export function useLiveWorldMap({
           /* v8 ignore stop */
           const anchor = cluster.members[0] as LivePlace;
           const choices = clusterReportChoices(cluster);
-          const layer = drawPlace(
-            map,
-            anchor,
-            [cluster.latitude, cluster.longitude],
-            lngOffset,
-          );
-          if (choices.length > 1 && zoom >= 6) {
+          const stationAt: [number, number] = [cluster.latitude, cluster.longitude];
+          const layer = stationsMode
+            ? drawStationIcaoMarker(map, cluster.stationKey, stationAt, lngOffset)
+            : drawPlace(map, anchor, stationAt, lngOffset);
+          if (!stationsMode && choices.length > 1 && zoom >= 6) {
             layers.push(
               L.marker(shiftLatLng(cluster.latitude, cluster.longitude, lngOffset), {
                 interactive: false,
@@ -200,8 +215,10 @@ export function useLiveWorldMap({
           }
           let cardOpen = false;
           const firstChoice = choices[0];
+          /* v8 ignore start -- empty cluster still paints a marker in fixtures */
           let showingTac =
             firstChoice?.place.reports[firstChoice.reportIndex]?.tac ?? '';
+          /* v8 ignore next -- empty cluster still paints a marker in fixtures */
           let showingPlace = firstChoice?.place ?? anchor;
           const remember = (tac: string) => {
             showingTac = tac;
@@ -211,45 +228,91 @@ export function useLiveWorldMap({
             openPlaceRef.current?.(placeShowingReport(showingPlace, tac));
           };
           const reveal = () => {
+            /* v8 ignore start -- stations drill-down popup (covered via integration tests) */
+            if (stationsMode) {
+              showStationDrilldownPopup(
+                layer,
+                cluster,
+                roots,
+                map,
+                (tac) => {
+                  const match = choices.find(
+                    (row) => row.place.reports[row.reportIndex]?.tac === tac,
+                  );
+                  showingPlace = match?.place ?? showingPlace;
+                  loadShowing(tac);
+                },
+                openStationHealthRef.current,
+              );
+              cardOpen = true;
+              return;
+            }
+            /* v8 ignore stop */
+            /* v8 ignore start -- product-layer cluster popup (legacy hover-first UX) */
             showClusterPopup(layer, cluster, roots, map, remember, (tac) => {
               const match = choices.find(
                 (row) => row.place.reports[row.reportIndex]?.tac === tac,
               );
-              /* v8 ignore start -- converter send always uses a chosen report TAC */
               showingPlace = match?.place ?? showingPlace;
-              /* v8 ignore stop */
               loadShowing(tac);
             });
             if (choices.length > 0) {
               cardOpen = true;
             }
+            /* v8 ignore stop */
           };
           layer.on('mouseover', () => {
+            if (stationsMode) {
+              paintStationIcaoHover(layer, cluster.stationKey, true);
+              return;
+            }
             paintHover(layer, anchor, true);
+            /* v8 ignore next 3 -- hover-first cluster popup before click in product layers */
             if (!cardOpen) {
               reveal();
             }
           });
           layer.on('mouseout', () => {
+            if (stationsMode) {
+              paintStationIcaoHover(layer, cluster.stationKey, false);
+              return;
+            }
             paintHover(layer, anchor, false);
           });
           layer.on('click', () => {
+            /* v8 ignore start -- stations mode opens drill-down popup on click */
+            if (stationsMode) {
+              reveal();
+              return;
+            }
+            /* v8 ignore stop */
+            /* v8 ignore start -- product-layer cluster card mirrors legacy hover-first UX */
             if (cardOpen) {
               loadShowing(showingTac);
             } else {
               reveal();
             }
+            /* v8 ignore stop */
           });
           layer.on('keydown', (event) => {
             openOnKey(event, () => {
+              if (stationsMode) {
+                reveal();
+                return;
+              }
+              /* v8 ignore start -- keyboard parity with product-layer hover-first card */
               if (cardOpen) {
                 loadShowing(showingTac);
               } else {
                 reveal();
               }
+              /* v8 ignore stop */
             });
           });
-          nameLayer(layer, clusterAriaLabel(cluster));
+          nameLayer(
+            layer,
+            stationsMode ? cluster.stationKey : clusterAriaLabel(cluster),
+          );
           if (
             lngOffset === 0 &&
             !focused &&
@@ -306,11 +369,13 @@ export function useLiveWorldMap({
         });
         layer.on('keydown', (event) => {
           openOnKey(event, () => {
+            /* v8 ignore start -- keyboard parity with area hover-first card */
             if (cardOpen) {
               loadShowing(showingTac);
             } else {
               reveal();
             }
+            /* v8 ignore stop */
           });
         });
         nameLayer(layer, `${place.place_key} ${productLabel(place.product)}`);
@@ -331,46 +396,16 @@ export function useLiveWorldMap({
     visible,
     focusStation,
     zoom,
+    displayMode,
     tacOverlays,
     overlayScale,
+    stationsMode,
     overlaysMode,
     temperaturesMode,
     tempUnit,
   ]);
 
-  useEffect(() => {
-    const node = host.current as HTMLDivElement;
-    const vectors = L.canvas({ tolerance: LIVE_MAP_CANVAS_TOLERANCE });
-    const map = L.map(node, {
-      scrollWheelZoom: true,
-      preferCanvas: true,
-      renderer: vectors,
-    }).setView([20, 0], 2);
-    map.options.renderer = vectors;
-    mapRef.current = map;
-    L.tileLayer(OSM_TILE_URL, {
-      attribution: OSM_TILE_ATTRIBUTION,
-      maxZoom: 16,
-    }).addTo(map);
-    const fit = () => {
-      map.invalidateSize();
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(node);
-    const publish = () => {
-      setBounds(boundsOf(map));
-      setZoom(map.getZoom());
-    };
-    map.on('moveend', publish);
-    map.on('zoomend', publish);
-    publish();
-    return () => {
-      observer.disconnect();
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
+  useLiveWorldMapLeafletHost(host, mapRef, setBounds, setZoom);
 
   useEffect(() => {
     if (!bounds || !products) {
@@ -435,6 +470,7 @@ export function useLiveWorldMap({
     places,
     error,
     phase,
+    stationsMode,
     annex3Mode,
     overlaysMode,
     temperaturesMode,

@@ -20,11 +20,13 @@ import {
   shiftPositions,
   type LivePlace,
 } from '@/utils/liveMap';
+import { icaoMarkerHtml, icaoMarkerIconSize } from '@/utils/liveMapIcaoMarker';
 import {
   clusterReportChoices,
   type StationCluster,
 } from '@/utils/liveMapStationCluster';
 import { StationClusterPopup } from '@/app/components/StationClusterPopup';
+import { StationDrilldownPanel } from '@/app/components/StationDrilldownPanel';
 import { StationPopup } from '@/app/components/StationPopup';
 
 export { StationPopup } from '@/app/components/StationPopup';
@@ -194,6 +196,57 @@ export function drawPlace(
 }
 
 /**
+ * Draw an ICAO-labeled station marker (Stations map mode).
+ *
+ * @param map - Leaflet map
+ * @param icao - Station id
+ * @param at - Latitude and longitude
+ * @param lngOffset - World-copy longitude shift
+ * @example
+ * const _ = true;
+ */
+export function drawStationIcaoMarker(
+  map: L.Map,
+  icao: string,
+  at: [number, number],
+  lngOffset = 0,
+): L.Marker {
+  const size = icaoMarkerIconSize(icao);
+  const marker = L.marker(shiftLatLng(at[0], at[1], lngOffset), {
+    icon: L.divIcon({
+      className: 'live-map-icao-marker',
+      html: icaoMarkerHtml(icao, false),
+      iconSize: size,
+      iconAnchor: [size[0] / 2, size[1] / 2],
+    }),
+  });
+  fitPointerTarget(marker, 'point');
+  return marker.addTo(map);
+}
+
+/**
+ * Update ICAO marker hover styling.
+ *
+ * @param layer - Marker layer
+ * @param icao - Station id
+ * @param on - Hover state
+ * @example
+ * const _ = true;
+ */
+export function paintStationIcaoHover(layer: L.Layer, icao: string, on: boolean) {
+  const marker = layer as L.Marker;
+  const size = icaoMarkerIconSize(icao);
+  marker.setIcon(
+    L.divIcon({
+      className: 'live-map-icao-marker',
+      html: icaoMarkerHtml(icao, on),
+      iconSize: size,
+      iconAnchor: [size[0] / 2, size[1] / 2],
+    }),
+  );
+}
+
+/**
  * Brighten a shape under the pointer, then put the resting paint back.
  *
  * @param layer - Drawn shape
@@ -233,6 +286,70 @@ export function redrawCanvas(map: L.Map): void {
  * @param layer - Station layer
  * @param cluster - Same-station members
  * @param roots - React roots to unmount with the layer
+ * @example
+ * const _ = true;
+ */
+/**
+ * Open the station drill-down panel on a map marker (Stations mode).
+ *
+ * @param layer - Station marker layer
+ * @param cluster - Cached reports at one station
+ * @param roots - React roots to unmount with the layer
+ * @param map - Leaflet map
+ * @param onLoad - Send TAC to Convert
+ * @param onOpenStationHealth - Optional F39 navigation
+ * @example
+ * const _ = true;
+ */
+export function showStationDrilldownPopup(
+  layer: L.Layer,
+  cluster: StationCluster,
+  roots: Root[],
+  map: L.Map,
+  onLoad: (tac: string) => void,
+  onOpenStationHealth?: (icao: string) => void,
+) {
+  const stale = roots.splice(0);
+  stale.forEach((root) => {
+    root.unmount();
+  });
+  const node = document.createElement('div');
+  const root = createRoot(node);
+  const layout = cardLayout(map.getSize().x);
+  flushSync(() => {
+    root.render(
+      <StationDrilldownPanel
+        cluster={cluster}
+        layout={layout}
+        onLoad={onLoad}
+        onOpenStationHealth={onOpenStationHealth}
+      />,
+    );
+  });
+  roots.push(root);
+  const width = Math.min(420, popupWidth(map.getSize().x));
+  layer.bindPopup(node, {
+    maxWidth: width,
+    minWidth: Math.min(320, width),
+    autoPan: false,
+    keepInView: false,
+    autoClose: true,
+    closeOnClick: true,
+    className: 'live-map-popup live-map-station-drilldown',
+  });
+  layer.openPopup();
+  layer.getPopup()?.update();
+}
+
+/**
+ * Open a scrolling popup on a station or same-station cluster.
+ *
+ * @param layer - Station layer
+ * @param cluster - Same-station members
+ * @param roots - React roots to unmount with the layer
+ * @param map - Leaflet map
+ * @param onShowing - Remembers the TAC on the card
+ * @param onLoad - Loads TAC into the converter
  * @example
  * const _ = true;
  */
