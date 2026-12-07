@@ -5,6 +5,7 @@
  */
 
 import { beforeEach, describe, expect, it } from 'vitest';
+import { withSiteTermsGateStorage } from '@/test/setup';
 import {
   PRIVACY_PREFS_STORAGE_KEY,
   PRIVACY_SCHEMA_VERSION,
@@ -23,12 +24,14 @@ import {
 
 describe('privacyPreferences (TC-F22)', () => {
   beforeEach(() => {
-    localStorage.clear();
-    try {
-      clearPrivacyPreferences();
-    } catch {
-      // Stub throws until T6.2 — ignore so individual assertions surface.
-    }
+    withSiteTermsGateStorage(() => {
+      localStorage.clear();
+      try {
+        clearPrivacyPreferences();
+      } catch {
+        // Stub throws until T6.2 — ignore so individual assertions surface.
+      }
+    });
   });
 
   describe('TC-F22-001: First-visit privacy notice', () => {

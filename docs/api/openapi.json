@@ -7656,8 +7656,8 @@
     }
   },
   "info": {
-    "description": "Convert TAC messages to IWXXM XML and validate the result.",
-    "title": "METAR to IWXXM Backend API",
+    "description": "HTTP API for the TAC to IWXXM operator platform: convert aviation TAC (METAR, SPECI, TAF, SIGMET family, and related products) to IWXXM XML and run validation.",
+    "title": "TAC to IWXXM API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",

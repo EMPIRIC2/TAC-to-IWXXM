@@ -151,7 +151,10 @@ export { SiteTermsDialog } from '@/app/components/SiteTermsDialog';
 export {
   acknowledgePrivacyNotice,
   shouldShowPrivacyNotice,
+  acknowledgeSiteTerms,
+  hasAcknowledgedSiteTerms,
 } from '@/utils/privacyPreferences';
+export { ensureSiteTermsBeforeConvert } from '@/utils/siteTermsGate';
 export {
   GUEST_LOSS_OF_PROGRESS_MESSAGE,
   shouldShowGuestLossOfProgressNotice,

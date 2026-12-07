@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
 import { writeLiveWorkbenchPreferences } from '@/utils/liveWorkbenchPreferences';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 import {
   defaultWmoLibraryDefaultsSync,
   writeWmoLibraryDefaultsSync,
@@ -145,8 +146,7 @@ describe('TC-EV093 — Conversion library picker deepen', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    sessionStorage.clear();
+    resetWorkbenchTestStorage();
     seedLiveConvertChrome();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
   });

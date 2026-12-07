@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: METAR to IWXXM Backend API
-  description: Convert TAC messages to IWXXM XML and validate the result.
+  title: TAC to IWXXM API
+  description: "HTTP API for the TAC to IWXXM operator platform: convert aviation TAC (METAR, SPECI, TAF, SIGMET family, and related products) to IWXXM XML and run validation."
   version: 0.1.0
 paths:
   /api/v1/validation/validate:

@@ -6,13 +6,14 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { lintTac, decodeTac } from '@/utils/api';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 
 global.fetch = vi.fn();
 
 describe('BUG-2026-07-15 superseded by F21 (no Bearer)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
+    resetWorkbenchTestStorage();
     vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
     (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,

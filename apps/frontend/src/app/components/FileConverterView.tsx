@@ -18,6 +18,8 @@ import { FileConverterDownloads } from './FileConverterDownloads';
 import { FileConverterQueue } from './FileConverterQueue';
 import { FileConverterRecentAside } from './FileConverterRecentAside';
 import { ConvertStepPrompts } from './ConvertStepPrompts';
+import { SiteTermsBanner } from './SiteTermsBanner';
+import { TermsConsentGate } from './TermsConsentGate';
 import {
   conversionStatusHasMessage,
   conversionStatusTitle,
@@ -50,6 +52,10 @@ export function FileConverterView(props: FileConverterViewProps) {
     setIsPreferencesDialogOpen,
     isPrivacySettingsOpen,
     isSiteTermsOpen,
+    siteTermsConvertGateOpen,
+    setSiteTermsConvertGateOpen,
+    siteTermsAcknowledged,
+    completeSiteTermsAcknowledgement,
     userEmail,
     helpChecklistOpen,
     setHelpChecklistOpen,
@@ -84,6 +90,7 @@ export function FileConverterView(props: FileConverterViewProps) {
       >
         <div className="mb-4">
           <FileConverterIntro {...props} />
+          {!siteTermsAcknowledged ? <SiteTermsBanner /> : null}
           {showGuestLossNotice ? <FileConverterGuestNotice {...props} /> : null}
           <S.PrivacyNotice
             open={showPrivacyNotice}
@@ -315,6 +322,11 @@ export function FileConverterView(props: FileConverterViewProps) {
       <S.SiteTermsDialog
         isOpen={isSiteTermsOpen}
         onClose={() => setIsSiteTermsOpen(false)}
+      />
+      <TermsConsentGate
+        open={siteTermsConvertGateOpen}
+        onOpenChange={setSiteTermsConvertGateOpen}
+        onAcknowledge={completeSiteTermsAcknowledgement}
       />
     </div>
   );

@@ -210,6 +210,19 @@ def test_schema_cache_root_missing_dir(
     assert paths_mod.schema_cache_root() is None
 
 
+def test_schema_cache_root_only_dirs_without_iwxxm_child(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pin-shaped dirs missing ``IWXXM`` are skipped; cache root is None."""
+    cache = tmp_path / "cache"
+    (cache / "2025-2").mkdir(parents=True)
+    (cache / "readme-only").mkdir()
+    monkeypatch.setenv("IWXXM_SCHEMA_CACHE", str(cache))
+    clear_path_caches()
+    assert paths_mod.schema_cache_root() is None
+
+
 def test_schema_cache_root_no_catalog_file(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

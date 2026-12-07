@@ -11,6 +11,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { defaultLibraryId } from '../utils/libraryIds';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 
 const mockSignOutWithScope = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const mockConvertMetarToIwxxm = vi.hoisted(() =>
@@ -120,8 +121,7 @@ vi.mock('sonner', () => ({
 describe('TC-EV090: Dissemination library picker (Convert chrome)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    sessionStorage.clear();
+    resetWorkbenchTestStorage();
     sessionStorage.setItem(
       'metar_guest_converter_state',
       JSON.stringify({

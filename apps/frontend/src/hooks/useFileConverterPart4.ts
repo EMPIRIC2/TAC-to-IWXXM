@@ -53,9 +53,11 @@ export function useFileConverterPart4(ctx: any) {
     userEmail,
     isGuest,
     onNewMetar,
+    setSiteTermsConvertGateOpen,
+    siteTermsContinueRef,
     onActiveSessionIdChange,
   } = ctx;
-  const handleValidateOnly = async () => {
+  const runValidateOnly = async () => {
     // Read-only sessions cannot enter validate mode (mode buttons disabled).
     const xmlFromPaste = manualInput.trim();
     const xmlFiles = pendingFiles.filter((f) => f.name.toLowerCase().endsWith('.xml'));
@@ -139,26 +141,19 @@ export function useFileConverterPart4(ctx: any) {
     }
   };
 
-  const handleConvert = async () => {
-    // Close D.Settings so the right-aligned panel cannot intercept Results clicks.
-    document
-      .querySelector<HTMLDetailsElement>('[data-testid="convert-settings"]')
-      ?.removeAttribute('open');
+  const handleValidateOnly = async () => {
+    if (
+      !D.ensureSiteTermsBeforeConvert(() => {
+        setSiteTermsConvertGateOpen(true);
+      })
+    ) {
+      siteTermsContinueRef.current = runValidateOnly;
+      return;
+    }
+    await runValidateOnly();
+  };
 
-    if (isReadOnly) {
-      return;
-    }
-    if (inputMode === 'validate_iwxxm') {
-      await handleValidateOnly();
-      return;
-    }
-    const bulletinOk = D.isValidBulletinId(conversionParams.bulletinId);
-    const centerOk = D.isValidIssuingCenter(conversionParams.issuingCenter);
-    setBulletinFieldError(bulletinOk ? null : D.BULLETIN_ID_FIELD_ERROR);
-    setIssuingCenterFieldError(centerOk ? null : D.ISSUING_CENTER_FIELD_ERROR);
-    if (!bulletinOk || !centerOk) {
-      return;
-    }
+  const runConvert = async () => {
     setIsConverting(true);
     try {
       const result = await performConversion();
@@ -201,6 +196,37 @@ export function useFileConverterPart4(ctx: any) {
     } finally {
       setIsConverting(false);
     }
+  };
+
+  const handleConvert = async () => {
+    // Close D.Settings so the right-aligned panel cannot intercept Results clicks.
+    document
+      .querySelector<HTMLDetailsElement>('[data-testid="convert-settings"]')
+      ?.removeAttribute('open');
+
+    if (isReadOnly) {
+      return;
+    }
+    if (inputMode === 'validate_iwxxm') {
+      await handleValidateOnly();
+      return;
+    }
+    const bulletinOk = D.isValidBulletinId(conversionParams.bulletinId);
+    const centerOk = D.isValidIssuingCenter(conversionParams.issuingCenter);
+    setBulletinFieldError(bulletinOk ? null : D.BULLETIN_ID_FIELD_ERROR);
+    setIssuingCenterFieldError(centerOk ? null : D.ISSUING_CENTER_FIELD_ERROR);
+    if (!bulletinOk || !centerOk) {
+      return;
+    }
+    if (
+      !D.ensureSiteTermsBeforeConvert(() => {
+        setSiteTermsConvertGateOpen(true);
+      })
+    ) {
+      siteTermsContinueRef.current = runConvert;
+      return;
+    }
+    await runConvert();
   };
 
   /* v8 ignore start -- DI-008 Convert&Send removed */

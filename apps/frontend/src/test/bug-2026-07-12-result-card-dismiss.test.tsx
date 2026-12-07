@@ -10,6 +10,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 import { FileConverter } from '@/app/components/FileConverter';
 
 /** Avoid per-keystroke delays — full coverage suite otherwise times out at 20s. */
@@ -125,6 +126,7 @@ const defaultProps = {
 
 describe('BUG-2026-07-12 result card dismiss', () => {
   beforeEach(() => {
+    acknowledgeSiteTerms();
     mockConvertMetarToIwxxm.mockReset();
     mockPersistSession.mockReset();
     mockPersistSession.mockResolvedValue(null);
