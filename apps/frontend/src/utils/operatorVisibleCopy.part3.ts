@@ -67,4 +67,8 @@ export const OPERATOR_VISIBLE_COPY_PART3: OperatorVisibleCopyEntry[] = [
   { id: 'beta.badge', text: C.BETA_BADGE_LABEL },
   { id: 'beta.feedback-help', text: C.BETA_FEEDBACK_HELP },
   { id: 'beta.feedback-link', text: C.BETA_FEEDBACK_LINK_LABEL },
+  {
+    id: 'convert.library-shipped-fallback-note',
+    text: C.CONVERT_LIBRARY_SHIPPED_FALLBACK_NOTE,
+  },
 ];

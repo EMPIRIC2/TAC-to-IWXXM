@@ -146,12 +146,55 @@ export function useFileConverterPart2(ctx: any) {
     };
   }, []);
 
+  /** Conversion params a guest starts with: stored preferences, else defaults. */
+  const guestDefaultConversionParams = () => {
+    try {
+      const stored = localStorage.getItem('metar_converter_preferences');
+      if (stored) {
+        return D.conversionParamsFromStoredPreferences(
+          JSON.parse(stored) as Record<string, unknown>,
+        );
+      }
+    } catch (error) {
+      /* v8 ignore start -- localStorage/prefs throw path */
+      console.error('Error loading preferences:', error);
+      /* v8 ignore stop */
+    }
+    return D.initialConversionParams();
+  };
+
+  /**
+   * Return the workbench to guest defaults after a hydrated session is cleared
+   * (sign-out). A shared workstation must not show the previous operator's TAC,
+   * product, or libraries (#1802).
+   */
+  const resetWorkbenchToGuestDefaults = () => {
+    setManualInput('');
+    setPendingFiles([]);
+    setConvertedFiles([]);
+    setFocusedConvertedId(null);
+    setFirstAccumulatedTac(null);
+    updateConversionLog(null);
+    setPreviewXml('');
+    setPreviewStatus('empty');
+    setPreviewMode('idle');
+    setPreviewSoftFailDetail(undefined);
+    outputFilenameOwnedRef.current = false;
+    setOutputFilename('');
+    setConversionParams(guestDefaultConversionParams());
+  };
+
   D.useLayoutEffect(() => {
     if (!loadedWorkSession) {
+      const hadHydratedSession = hydratedWorkSessionIdRef.current !== null;
       hydratedWorkSessionIdRef.current = null;
       if (outputVersionsRef.current.length > 0) {
         outputVersionsRef.current = [];
         setOutputVersions([]);
+      }
+      if (hadHydratedSession) {
+        // A later local guest session re-hydrates normally (ref is null again).
+        resetWorkbenchToGuestDefaults();
       }
       return;
     }
@@ -239,6 +282,14 @@ export function useFileConverterPart2(ctx: any) {
     outputFilenameOwnedRef.current = restoredName.trim() !== '';
     setOutputFilename(restoredName);
     if (params) {
+      // Shipped-line guard (#1803): sessions saved before the ICAO-only cut carry
+      // US_FAA_NWS / CA_ECCC ids the API rejects. Fall back and tell the operator.
+      const restoredLibraries = D.coerceShippedLibraryIds(
+        D.libraryIdsFromSessionParams(params),
+      );
+      if (restoredLibraries.coerced || !D.isShippedSemanticProfile(params.profile)) {
+        D.toast.info(D.CONVERT_LIBRARY_SHIPPED_FALLBACK_NOTE);
+      }
       setConversionParams((prev) => {
         const next = { ...prev };
         const rawProduct = params.product;
@@ -283,7 +334,7 @@ export function useFileConverterPart2(ctx: any) {
         } else if (typeof params.overlayId === 'string') {
           next.overlayId = params.overlayId;
         }
-        Object.assign(next, D.libraryIdsFromSessionParams(params));
+        Object.assign(next, restoredLibraries.libraryIds);
         return next;
       });
       const storedVersions = D.readOutputVersions(params);

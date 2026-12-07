@@ -23,6 +23,7 @@ import {
   coerceIwxxmVersionForProfile,
 } from '@/utils/iwxxmVersions';
 import { libraryIdsForNationalLine } from '@/utils/libraryIds';
+import { coerceShippedLibraryIds } from '@/utils/shippedNationalLines';
 import type { TacProductSelection } from '@/utils/tacProduct';
 import {
   DEFAULT_SEMANTIC_PROFILE,
@@ -135,7 +136,8 @@ export function initialConversionParams(): ConversionParams {
   const profile = coerceIwxxmProfile(sync.profile);
   return {
     ...base,
-    ...sync.libraryIds,
+    // Shipped-line guard: stored sync may predate the ICAO-only cut.
+    ...coerceShippedLibraryIds(sync.libraryIds).libraryIds,
     profile,
     reportVariant: '',
     iwxxmVersion: coerceIwxxmVersionForProfile(profile, base.iwxxmVersion),
@@ -175,7 +177,9 @@ export function conversionParamsFromStoredPreferences(
     presetId: '',
     disseminationTemplateId: '',
     overlayId: '',
-    ...(sync ? sync.libraryIds : libraryIdsForNationalLine(profile)),
+    ...(sync
+      ? coerceShippedLibraryIds(sync.libraryIds).libraryIds
+      : libraryIdsForNationalLine(profile)),
     iwxxmVersion,
     strictValidation: prefs.strictValidation === true,
     strictLint: prefs.strictLint !== false,

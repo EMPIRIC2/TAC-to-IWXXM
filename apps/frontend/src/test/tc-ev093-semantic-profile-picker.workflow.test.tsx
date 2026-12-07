@@ -170,7 +170,7 @@ describe('TC-EV093 — Conversion library picker deepen', () => {
     expect(screen.queryByTestId('semantic-profile-help-icon')).not.toBeInTheDocument();
   });
 
-  it('TC-EV093-003 sends conversionLibraryId when US_FAA_NWS synced', async () => {
+  it('TC-EV093-003 falls back to ICAO conversionLibraryId when US_FAA_NWS synced (#1803)', async () => {
     const user = userEvent.setup();
     writeWmoLibraryDefaultsSync({
       profile: 'ICAO_2025',
@@ -191,7 +191,7 @@ describe('TC-EV093 — Conversion library picker deepen', () => {
     });
     expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
       expect.objectContaining({
-        conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+        conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
         profile: 'ICAO_2025',
       }),
     );

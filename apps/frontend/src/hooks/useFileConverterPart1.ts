@@ -166,7 +166,7 @@ export function useFileConverterPart1(props: any) {
     const profile = D.coerceIwxxmProfile(sync.profile);
     setConversionParams((prev) => ({
       ...prev,
-      ...sync.libraryIds,
+      ...D.coerceShippedLibraryIds(sync.libraryIds).libraryIds,
       profile,
       reportVariant: '',
       iwxxmVersion: D.coerceIwxxmVersionForProfile(profile, prev.iwxxmVersion),

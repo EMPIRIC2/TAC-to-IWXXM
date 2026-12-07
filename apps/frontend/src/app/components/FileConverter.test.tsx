@@ -4746,11 +4746,12 @@ describe('FileConverter Component', () => {
       );
       expect(screen.getByTestId('convert-open-preferences-steps')).toBeInTheDocument();
       await user.click(screen.getByTestId('convert-button'));
+      // #1803: unshipped national ids restored from a session fall back to ICAO.
       await waitFor(() => {
         expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
           expect.objectContaining({
-            conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
-            decodingLibraryId: defaultLibraryId('decoding', 'CA_ECCC'),
+            conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
+            decodingLibraryId: defaultLibraryId('decoding', 'ICAO_2025'),
           }),
         );
       });
@@ -7623,9 +7624,10 @@ describe('FileConverter Component', () => {
       await waitFor(() => {
         expect(mockConvertMetarToIwxxm).toHaveBeenCalled();
       });
+      // #1803: WMO sync pointing at an unshipped line is coerced to ICAO.
       expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
         expect.objectContaining({
-          conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+          conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
           accessToken: 'jwt-pr',
         }),
       );
@@ -8017,11 +8019,13 @@ describe('FileConverter Component', () => {
         readWmoLibraryDefaultsSync()?.libraryIds.conversionLibraryId ??
           defaultLibraryId('conversion', 'ICAO_2025'),
       ).toBe(defaultLibraryId('conversion', 'ICAO_2025'));
+      // #1803: an unshipped LIB.* line is coerced back to ICAO, so a custom
+      // catalog id is what makes the four libraries a mixed set.
       writeWmoLibraryDefaultsSync({
         profile: 'ICAO_2025',
         libraryIds: {
           ...defaultWmoLibraryDefaultsSync().libraryIds,
-          tacValidationLibraryId: defaultLibraryId('tac_validation', 'CA_ECCC'),
+          tacValidationLibraryId: 'custom-tac-validation-asset',
         },
       });
       await waitFor(() => {
@@ -8110,10 +8114,11 @@ describe('FileConverter Component', () => {
         target: { value: 'METAR CYUL 121151Z 18008KT 10SM FEW250 22/14 A3012=' },
       });
       await user.click(screen.getByTestId('convert-button'));
+      // #1803: CA_ECCC is not shipped; the sync boundary falls back to ICAO.
       await waitFor(() => {
         expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
           expect.objectContaining({
-            conversionLibraryId: defaultLibraryId('conversion', 'CA_ECCC'),
+            conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
             profile: 'ICAO_2025',
             reportVariant: undefined,
           }),
@@ -8222,10 +8227,11 @@ describe('FileConverter Component', () => {
         target: { value: 'METAR KJFK 121251Z=' },
       });
       await user.click(screen.getByTestId('convert-button'));
+      // #1803: same-tab sync to an unshipped line still converts with ICAO.
       await waitFor(() => {
         expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
           expect.objectContaining({
-            conversionLibraryId: defaultLibraryId('conversion', 'US_FAA_NWS'),
+            conversionLibraryId: defaultLibraryId('conversion', 'ICAO_2025'),
           }),
         );
       });

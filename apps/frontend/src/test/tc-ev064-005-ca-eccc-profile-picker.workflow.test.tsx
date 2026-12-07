@@ -155,9 +155,11 @@ describe('TC-EV064-005: CA_ECCC Conversion library picker (M1 ICAO-only)', () =>
     await waitFor(() => {
       expect(mockConvertMetarToIwxxm).toHaveBeenCalledTimes(1);
     });
+    // #1803: CA_ECCC is not shipped by the API; the sync boundary falls back to ICAO.
     expect(mockConvertMetarToIwxxm).toHaveBeenCalledWith(
       expect.objectContaining({
-        conversionLibraryId: CA_CONVERSION,
+        conversionLibraryId:
+          defaultWmoLibraryDefaultsSync().libraryIds.conversionLibraryId,
         profile: 'ICAO_2025',
         iwxxmVersion: '2025-2',
       }),
