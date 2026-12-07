@@ -118,8 +118,7 @@ export function extractMetarTrendFragment(tac: string): string | null {
   if (!match) {
     return null;
   }
-  const trimmed = (match[1] ?? '').trim();
-  /* v8 ignore next -- whitespace-only TREND groups normalize to null */
+  const trimmed = String(match[1]).trim();
   return trimmed.length > 0 ? trimmed : null;
 }
 
