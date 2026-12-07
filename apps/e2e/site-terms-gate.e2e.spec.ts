@@ -18,6 +18,7 @@ test.describe('Site terms gate', () => {
     // Opposite state: banner is visible; the modal stays closed until Convert.
     await expect(page.getByTestId('site-terms-gate')).toHaveCount(0);
     await expect(page.getByTestId('convert-button')).toBeVisible();
+    // targets the TAC to IWXXM heading
     await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
 
     await fillManualTac(page, 'METAR KJFK 010000Z 00000KT 10SM SKC 10/00 A2992=');
@@ -36,6 +37,7 @@ test.describe('Site terms gate', () => {
     // Opposite state: terms were acknowledged before reload (e2e-keep-site-terms).
     await expect(page.getByTestId('site-terms-gate')).toHaveCount(0);
     await expect(page.getByTestId('site-terms-banner')).toHaveCount(0);
+    // targets the TAC to IWXXM heading
     await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
   });
 });

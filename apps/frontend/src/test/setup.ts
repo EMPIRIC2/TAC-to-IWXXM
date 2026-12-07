@@ -2,7 +2,10 @@
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom';
 import { expect, afterEach, beforeEach, vi } from 'vitest';
-import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
+import {
+  acknowledgeSiteTerms,
+  hasAcknowledgedSiteTerms,
+} from '@/utils/privacyPreferences';
 import { cleanup } from '@testing-library/react';
 
 const liveAssistClock = globalThis as { __LIVE_ASSIST_FAST__?: boolean };
@@ -39,12 +42,15 @@ export function withSiteTermsGateStorage(run: () => void): void {
 }
 
 beforeEach(() => {
-  acknowledgeSiteTerms();
+  if (!hasAcknowledgedSiteTerms()) {
+    acknowledgeSiteTerms();
+  }
 });
 
 // Cleanup after each test
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   liveAssistClock.__LIVE_ASSIST_FAST__ = false;
 });
 
