@@ -29,7 +29,9 @@ async function flushMicrotasks(): Promise<void> {
  * @param openControl - Control that opens the dialog
  * @param isMounted - Returns true while the dialog content is in the DOM
  * @example
- * await openThenEscapeBeforeLayerSettles(button, () => !!screen.queryByRole('dialog'));
+ * const run = async () => {
+ *   await openThenEscapeBeforeLayerSettles(button, () => !!screen.queryByRole('dialog'));
+ * };
  */
 export async function openThenEscapeBeforeLayerSettles(
   openControl: HTMLElement,

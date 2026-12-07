@@ -23,9 +23,6 @@ export const LOCAL_SEED_ORIGINS: readonly string[] = [
   'http://127.0.0.1:18000',
 ];
 
-/** Fixed path used before #1804; kept so the regression test can assert it is gone. */
-export const LEGACY_FIXED_RELATIVE_PATH = 'test-results/site-terms-storage.json';
-
 const SITE_TERMS_PREFS = JSON.stringify({
   schemaVersion: 2,
   necessary: true,
