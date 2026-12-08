@@ -50,8 +50,10 @@ def test_flaky_tests_walks_nested_suites() -> None:
 
 @pytest.mark.unit
 def test_green_report_passes_even_strict(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # CI always sets GITHUB_STEP_SUMMARY; cover the local / no-summary path too.
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     path = tmp_path / "results.json"
     path.write_text(json.dumps(_report("expected", "expected")), encoding="utf-8")
     assert flaky.main([str(path), "--strict"]) == 0
