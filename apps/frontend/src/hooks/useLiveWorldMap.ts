@@ -433,9 +433,10 @@ export function useLiveWorldMap({
     },
     [visible],
   );
+  const { setOff } = controls;
   const showAllHazards = useCallback(() => {
     setOff(new Set());
-  }, []);
+  }, [setOff]);
 
   useLiveWorldMapFetch(bounds, products, refreshTick, {
     setPlaces,

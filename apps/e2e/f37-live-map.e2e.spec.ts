@@ -307,6 +307,11 @@ test.describe('F37 Live map stations table', () => {
     await expect(page.getByTestId('live-map-station-table')).toBeVisible({
       timeout: 15_000,
     });
+    // World zoom shows region chips: the table waits for a Find term first.
+    await expect(page.getByTestId('live-map-table-zoom-in')).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByTestId('live-map-table-find').fill('K');
     const jfk = page.getByTestId('live-map-station-row-KJFK');
     await expect(jfk).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('live-map-station-row-KLAX')).toBeVisible();
@@ -336,6 +341,7 @@ test.describe('F37 Live map stations table', () => {
       });
     });
     await openLiveMap(page);
+    await page.getByTestId('live-map-table-find').fill('KJFK');
     const row = page.getByTestId('live-map-station-row-KJFK');
     await expect(row).toBeVisible({ timeout: 15_000 });
     await row.click();
@@ -394,6 +400,7 @@ test.describe('F37 Live map stations table', () => {
       });
     });
     await openLiveMap(page);
+    await page.getByTestId('live-map-table-find').fill('KJFK');
     await expect(page.getByTestId('live-map-station-row-KJFK')).toBeVisible({
       timeout: 15_000,
     });

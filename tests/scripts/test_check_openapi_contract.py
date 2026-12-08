@@ -13,10 +13,11 @@ SPEC = REPO_ROOT / "apps" / "frontend" / "openapi" / "openapi.json"
 INTERACTIONS = REPO_ROOT / "tests" / "contracts" / "openapi-interactions.json"
 
 # 2026-11-24 scan after M1 dissemination OpenAPI drop (FR-052..056).
-SCAN_OPERATIONS = 92
-SCAN_STATUSES = 171
+# 2026-12-08: + station-health stations search and per-station series routes (FR-081).
+SCAN_OPERATIONS = 94
+SCAN_STATUSES = 178
 SCAN_REQUEST_FIELDS = 33
-SCAN_RESPONSE_FIELDS = 280
+SCAN_RESPONSE_FIELDS = 285
 
 
 @pytest.fixture
