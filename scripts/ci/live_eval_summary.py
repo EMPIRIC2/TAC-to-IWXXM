@@ -41,7 +41,8 @@ def junit_counts(path: Path) -> dict[str, int]:
     dict
         ``passed`` / ``failed`` / ``skipped`` / ``flaky`` (always 0 for pytest).
     """
-    root = ET.parse(path).getroot()
+    # junit XML written by pytest in the same job (trusted); no external entities.
+    root = ET.fromstring(path.read_text(encoding="utf-8"))
     suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
     tests = errors = failures = skipped = 0
     for suite in suites:
