@@ -66,6 +66,8 @@ jobs:
       # Optional auth for authenticated live_api cases (public probes always run).
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
       # NFR-007 — convert/lint/validate live_api cases need X-API-Key when required.
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
     steps:
@@ -82,14 +84,35 @@ jobs:
           python -m pip install --upgrade pip uv
           uv sync
       - name: Live API tests (FR-064 / NFR-028)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-api.xml
         run: make test-live-api
       - name: Live CMO convert/lint themes
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-cmo.xml
         run: make test-live-cmo
       - name: Live bulletin (TC-LIVE-F6-030)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-bulletin.xml
         run: make test-live-bulletin
       - name: Frontend reachable (deploy mark present)
         # No expected mark on a canary: only asserts the shell serves one.
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-deploy-mark.xml
         run: make test-live-deploy-mark
+      - name: Write live-eval summary
+        if: always()
+        run: |
+          LIVE_EVAL_RECORDED_AT="$(date -u +%Y-%m-%dT%H:%MZ)" \
+          python3 scripts/ci/live_eval_summary.py --host "${{ matrix.host }}" \
+            --out "live-eval/live-eval-summary-${{ matrix.host }}.json" --junit-dir live-eval
+      - name: Upload live-eval summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-eval-summary-${{ matrix.host }}
+          path: live-eval/live-eval-summary-${{ matrix.host }}.json
+          retention-days: 90
       - name: Open or update canary issue on failure
         if: failure()
         env:

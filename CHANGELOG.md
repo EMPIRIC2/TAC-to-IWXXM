@@ -24,8 +24,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   frontend Dockerfile previously dropped) so a stuck rollout cannot pass smoke
   on the previous release; retried-then-passed Playwright tests are annotated
   by `scripts/ci/check_playwright_flaky.py` and live reports are kept 30 days;
-  the always-red legacy `e2e-tests.yml` workflow is retired
-  (NFR-023 / EV-043 / TC-F30-012). [Corpus: tests] [Corpus: ops]
+  the always-red legacy `e2e-tests.yml` workflow is retired. Every live run
+  now writes a `live-eval-summary-<host>` artifact and the **Live evals PR
+  comment** job shows the latest staging and production outcomes on each PR;
+  live smoke jobs pass `SUPABASE_URL` so `ADMIN_*` login cases run instead of
+  skipping (NFR-023 / EV-043 / TC-F30-012). [Corpus: tests] [Corpus: ops]
 - CI reported the stage gate green while the recorded live suites failed by hand:
   **Staging smoke** now also runs `make test-live-bulletin` and
   `make test-live-e2e` (Playwright against `app.staging`, report artifact

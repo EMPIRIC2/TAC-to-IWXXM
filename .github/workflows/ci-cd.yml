@@ -807,6 +807,84 @@ jobs:
               throw err;
             }
 
+  # Live evals visible on every PR: latest live-eval summary artifacts from the
+  # stage (Staging smoke) and main (Production smoke) runs, rendered as a sticky
+  # comment. Read-only against Actions; soft-fails on transient GitHub errors.
+  live-eval-pr-comment:
+    runs-on: ubuntu-latest
+    name: Live evals PR comment
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+      - name: Download latest live-eval summaries (stage + main)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p live-eval-artifacts
+          for host in staging production; do
+            # Newest artifact of that name across completed runs (any branch/event).
+            id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=live-eval-summary-${host}&per_page=1" \
+              --jq '[.artifacts[] | select(.expired == false)][0].id // empty')"
+            if [ -z "${id}" ]; then
+              echo "::notice::no live-eval-summary-${host} artifact yet"
+              continue
+            fi
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}/zip" > "live-eval-artifacts/${host}.zip"
+            unzip -o -q "live-eval-artifacts/${host}.zip" -d "live-eval-artifacts/${host}"
+          done
+      - name: Format live-eval markdown
+        run: python3 scripts/ci/format_live_eval_pr_comment.py live-eval-artifacts > live-eval-pr-comment.md
+      - name: Post or update sticky live-eval PR comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- live-eval-pr-comment -->';
+            const body = fs.readFileSync('live-eval-pr-comment.md', 'utf8');
+            if (!body.includes(marker)) {
+              core.setFailed('live-eval comment missing sticky marker');
+              return;
+            }
+            const transient = new Set([429, 500, 502, 503]);
+            try {
+              const { data: comments } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                per_page: 100,
+              });
+              const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: context.issue.number,
+                  body,
+                });
+              }
+            } catch (err) {
+              const status = err.status ?? err.response?.status;
+              if (transient.has(status)) {
+                core.warning(`Live-eval sticky comment skipped (GitHub API ${status}): ${err.message}`);
+                return;
+              }
+              throw err;
+            }
+
   # Postgres service + idempotent alembic upgrade head.
   test-alembic:
     if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.ops != 'none') }}
@@ -1461,6 +1539,10 @@ jobs:
       # Optional auth for authenticated live_api cases (public probes always run).
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      # login_with_backoff needs the GoTrue origin; the publishable key is workflow env.
+      SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
+      # Per-suite junit XML for the live-eval summary artifact / PR comment.
+      PYTEST_ADDOPTS: --junitxml=live-eval/pending.xml
       # NFR-007 — convert/lint/validate live_api cases need X-API-Key when required.
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
     steps:
@@ -1493,18 +1575,26 @@ jobs:
         # FR-064 / NFR-028 — curl probes include station-health/eval-benchmark.
         run: bash scripts/deploy/staging_smoke.sh
       - name: Frontend serves the deployed commit (deploy mark)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-deploy-mark.xml
         run: make test-live-deploy-mark
       - name: Live API tests (FR-064 / NFR-028)
         # Public live_api cases required; authenticated cases skip without ADMIN_*.
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-api.xml
         run: make test-live-api
       - name: Live CMO convert/lint themes
         # Representative CMO-01..29 API cases against staging (not health-only).
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-cmo.xml
         run: make test-live-cmo
       # #1804 — the recorded live suites below were manual-only; CI reported green
       # while they failed. No continue-on-error: a failure fails Staging smoke,
       # which scripts/ci/staging_gate.sh requires for the stage→main promote PR
       # (EV-043 / TC-F30-012).
       - name: Live bulletin (TC-LIVE-F6-030)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-bulletin.xml
         run: make test-live-bulletin
       - name: Require non-production logout fixture
         run: python3 scripts/ci/check_e2e_logout_fixture.py
@@ -1515,6 +1605,20 @@ jobs:
         # retries=2 hides intermittent failures as passes; annotate + step summary.
         if: always()
         run: python3 scripts/ci/check_playwright_flaky.py apps/e2e/test-results/results.json
+      - name: Write live-eval summary
+        if: always()
+        run: |
+          LIVE_EVAL_RECORDED_AT="$(date -u +%Y-%m-%dT%H:%MZ)" \
+          python3 scripts/ci/live_eval_summary.py --host staging \
+            --out live-eval/live-eval-summary-staging.json \
+            --junit-dir live-eval --playwright apps/e2e/test-results/results.json
+      - name: Upload live-eval summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-eval-summary-staging
+          path: live-eval/live-eval-summary-staging.json
+          retention-days: 90
       - name: Upload live Playwright report
         if: always()
         uses: actions/upload-artifact@v4
@@ -1557,6 +1661,10 @@ jobs:
       E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      # login_with_backoff needs the GoTrue origin; the publishable key is workflow env.
+      SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
+      # Per-suite junit XML for the live-eval summary artifact / PR comment.
+      PYTEST_ADDOPTS: --junitxml=live-eval/pending.xml
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
     steps:
       - uses: actions/checkout@v5
@@ -1585,10 +1693,16 @@ jobs:
       - name: Wait briefly for ingress/TLS
         run: sleep 20
       - name: Live API health
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-api.xml
         run: make test-live-api
       - name: Live CMO convert/lint themes (main/prod)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-cmo.xml
         run: make test-live-cmo
       - name: Live bulletin (TC-LIVE-F6-030, prod)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-bulletin.xml
         run: make test-live-bulletin
       - name: Require non-production logout fixture
         run: python3 scripts/ci/check_e2e_logout_fixture.py
@@ -1598,6 +1712,20 @@ jobs:
         # retries=2 hides intermittent failures as passes; annotate + step summary.
         if: always()
         run: python3 scripts/ci/check_playwright_flaky.py apps/e2e/test-results/results.json
+      - name: Write live-eval summary
+        if: always()
+        run: |
+          LIVE_EVAL_RECORDED_AT="$(date -u +%Y-%m-%dT%H:%MZ)" \
+          python3 scripts/ci/live_eval_summary.py --host production \
+            --out live-eval/live-eval-summary-production.json \
+            --junit-dir live-eval --playwright apps/e2e/test-results/results.json
+      - name: Upload live-eval summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-eval-summary-production
+          path: live-eval/live-eval-summary-production.json
+          retention-days: 90
       - name: Upload live Playwright report
         if: always()
         uses: actions/upload-artifact@v4

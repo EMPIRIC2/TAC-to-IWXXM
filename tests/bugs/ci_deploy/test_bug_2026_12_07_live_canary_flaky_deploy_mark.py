@@ -199,3 +199,67 @@ class TestLegacyE2EWorkflowRetired:
     def test_no_dangling_references(self) -> None:
         for rel in ("README.md", "scripts/security/opengrep-baseline.txt"):
             assert "e2e-tests.yml" not in (ROOT / rel).read_text(encoding="utf-8"), rel
+
+
+class TestLiveEvalsVisibleOnPrs:
+    """AC5 — live suite outcomes are summarized per host and shown as a sticky PR comment."""
+
+    @pytest.mark.parametrize(
+        ("job_id", "host"),
+        [("staging-smoke", "staging"), ("production-smoke", "production")],
+    )
+    def test_smoke_jobs_emit_junit_and_summary_artifact(
+        self, ci_jobs: dict[str, Any], job_id: str, host: str
+    ) -> None:
+        job = ci_jobs[job_id]
+        # Authenticated live cases need the GoTrue origin as well as ADMIN_*.
+        assert job["env"]["SUPABASE_URL"] == "${{ secrets.FRONTEND_VITE_SUPABASE_URL }}"
+        for step in _steps(job):
+            run = str(step.get("run", "")).strip()
+            if run.startswith("make test-live-") and run != "make test-live-e2e":
+                addopts = (step.get("env") or {}).get("PYTEST_ADDOPTS", "")
+                assert addopts.startswith("--junitxml=live-eval/"), run
+        summary = next(
+            s
+            for s in _steps(job)
+            if "scripts/ci/live_eval_summary.py" in str(s.get("run", ""))
+        )
+        assert summary["if"] == "always()"
+        assert f"--host {host}" in summary["run"]
+        upload = next(
+            s
+            for s in _steps(job)
+            if s.get("with", {}).get("name") == f"live-eval-summary-{host}"
+        )
+        assert upload["if"] == "always()"
+        assert int(upload["with"]["retention-days"]) >= 90
+
+    def test_canary_emits_summary_artifact(self, canary: dict[str, Any]) -> None:
+        job = canary["jobs"]["canary"]
+        assert job["env"]["SUPABASE_URL"] == "${{ secrets.FRONTEND_VITE_SUPABASE_URL }}"
+        runs = "\n".join(_runs(job))
+        assert "scripts/ci/live_eval_summary.py" in runs
+        assert any(
+            s.get("with", {}).get("name") == "live-eval-summary-${{ matrix.host }}"
+            for s in _steps(job)
+        )
+
+    def test_pr_comment_job_reads_artifacts_and_posts_sticky(
+        self, ci_jobs: dict[str, Any]
+    ) -> None:
+        job = ci_jobs["live-eval-pr-comment"]
+        assert job["if"] == "github.event_name == 'pull_request'"
+        assert job["permissions"] == {
+            "contents": "read",
+            "actions": "read",
+            "pull-requests": "write",
+        }
+        runs = "\n".join(_runs(job))
+        assert "actions/artifacts?name=live-eval-summary-${host}" in runs
+        assert "scripts/ci/format_live_eval_pr_comment.py" in runs
+        script = next(
+            s
+            for s in _steps(job)
+            if str(s.get("uses", "")).startswith("actions/github-script")
+        )
+        assert "<!-- live-eval-pr-comment -->" in script["with"]["script"]
