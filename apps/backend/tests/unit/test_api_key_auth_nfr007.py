@@ -430,3 +430,20 @@ def test_router_issue_validation_and_auth_matrix(
     engine.dispose()
     missing_db = client.post("/api/v1/api-keys", json={"label": "ok"})
     assert missing_db.status_code == 503
+
+    # 503 (not an unhandled 500) when the database is unreachable.
+    from sqlalchemy.exc import OperationalError
+
+    def _unreachable(**_kwargs: object) -> None:
+        raise OperationalError("connect", {}, Exception("connection refused"))
+
+    monkeypatch.setattr(api_keys_router, "issue_api_key", _unreachable)
+    monkeypatch.setattr(api_keys_router, "revoke_api_key", _unreachable)
+    down_issue = bare_client.post("/api/v1/api-keys", json={"label": "ok"})
+    assert down_issue.status_code == 503
+    assert down_issue.json()["detail"] == "API key store is unavailable"
+    down_revoke = bare_client.delete(
+        f"/api/v1/api-keys/{uuid4()}",
+        headers={"X-API-Key": "some-key"},
+    )
+    assert down_revoke.status_code == 503
