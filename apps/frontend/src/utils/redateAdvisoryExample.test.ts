@@ -43,6 +43,23 @@ describe('redateAdvisoryExample', () => {
     expect(redateAdvisoryExample(shortDtg, NOW)).toBe(shortDtg);
   });
 
+  it('resolves a day stamp from the month before the DTG', () => {
+    // DTG on 2 Jan; a 31/ stamp is 31 Dec (observation a few days earlier).
+    const body = 'TC ADVISORY\nDTG: 20240102/0600Z\nOBS PSN: 31/1800Z N2706 W07306\n';
+    const out = redateAdvisoryExample(body, NOW);
+    expect(out).toContain('DTG: 20261207/0600Z');
+    expect(out).toContain('OBS PSN: 05/1800Z');
+  });
+
+  it('resolves a day stamp from the month after the DTG', () => {
+    // DTG on 30 Jan; a 01/ stamp is 1 Feb (forecast two days ahead).
+    const body =
+      'TC ADVISORY\nDTG: 20240130/0600Z\nFCST PSN +24 HR: 01/0600Z N2706 W07306\n';
+    const out = redateAdvisoryExample(body, NOW);
+    expect(out).toContain('DTG: 20261207/0600Z');
+    expect(out).toContain('FCST PSN +24 HR: 09/0600Z');
+  });
+
   it('is a no-op when the DTG already falls on today', () => {
     const sameDay = new Date(Date.UTC(2004, 8, 25, 23));
     expect(redateAdvisoryExample(tcaA22, sameDay)).toBe(tcaA22);

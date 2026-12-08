@@ -102,17 +102,11 @@ export function redateAdvisoryExample(body: string, now: Date = new Date()): str
       return `${formatYmd(shifted)}/${hh}${mi}Z`;
     },
   );
-  out = out.replace(
-    DAY_HHMM,
-    (m, d: string, hh: string, mi: string, offset: number, whole: string) => {
-      // Skip the tail of a full DTG already handled above (preceded by 6 digits).
-      if (offset >= 6 && /\d{6}$/.test(whole.slice(0, offset))) {
-        return m;
-      }
-      const shifted = shift(resolveDay(Number(d), dtg));
-      return `${pad2(shifted.getUTCDate())}/${hh}${mi}Z`;
-    },
-  );
+  out = out.replace(DAY_HHMM, (_m, d: string, hh: string, mi: string) => {
+    // The leading word boundary keeps this off the tail of a full DTG.
+    const shifted = shift(resolveDay(Number(d), dtg));
+    return `${pad2(shifted.getUTCDate())}/${hh}${mi}Z`;
+  });
   out = out.replace(
     ADVISORY_NR_LINE,
     (_m, lead: string, _year: string, slash: string) => {
