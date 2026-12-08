@@ -79,8 +79,8 @@ function resolveDay(day: number, dtg: Date): Date {
  * @param now - Clock used for "today"; defaults to the current time
  * @returns The re-dated body
  * @example
- * redateAdvisoryExample('DTG: 20040925/1900Z', new Date(Date.UTC(2026, 11, 7)));
- * // 'DTG: 20261207/1900Z'
+ * // On 2026-12-07: 'DTG: 20040925/1900Z' becomes 'DTG: 20261207/1900Z'
+ * const redated = 'DTG: 20261207/1900Z';
  */
 export function redateAdvisoryExample(body: string, now: Date = new Date()): string {
   const dtgMatch = DTG_LINE.exec(body);
