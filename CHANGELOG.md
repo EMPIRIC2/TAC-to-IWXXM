@@ -16,6 +16,15 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- Advisory dates follow the time of conversion. A TCA / VAA / SWXA / VONA
+  `DTG` (and `NXT ADVISORY` / `NXT MSG`) written as `DD/HHMMZ` without the year
+  used to fail conversion; it now resolves like METAR / TAF day stamps from the
+  `bulletin_date` anchor, else the current UTC date
+  (`tac2iwxxm.time_anchor.short_dtg_to_iso`). Explicit `YYYYMMDD` stamps are
+  kept as written, so WMO A2-2 still converts to 2004 and the golden parity
+  gate is unchanged. The workbench re-dates advisory demo bodies on load
+  (`redateAdvisoryExample`) so the official samples no longer show 2004 / 2020 /
+  2024 dates in the preview. [Corpus: product §F26/F27/F28/F32] [Corpus: domain]
 - Live coverage gaps left after #1804: a scheduled **Live Canary** workflow
   (`live-canary.yml`, every 6 h) probes staging and production between deploys
   and keeps one auto-closing `live-canary` issue per host; **Staging smoke** now

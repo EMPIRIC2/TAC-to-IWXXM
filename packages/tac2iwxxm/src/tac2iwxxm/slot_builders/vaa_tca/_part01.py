@@ -80,7 +80,8 @@ def _parse_dtg(token: str) -> str | None:
     m = _DTG_SHORT.search(token.replace(" ", ""))
     if m:
         return f"{m.group('yyyy')}-{m.group('mm')}-{m.group('dd')}T{m.group('hh')}:{m.group('mi')}:00Z"
-    return None
+    # DD/HHMMZ without a year: bulletin anchor or current UTC date (conversion time).
+    return short_dtg_to_iso(token)
 
 
 def _day_hhmm_to_iso(token: str, *, issue_iso: str) -> str | None:

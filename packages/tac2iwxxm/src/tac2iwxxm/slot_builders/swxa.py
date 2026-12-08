@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from tac2iwxxm.time_anchor import short_dtg_to_iso
+
 _FIELD_LINE = re.compile(r"^(?P<key>[A-Z0-9 /+]+?):\s*(?P<val>.*)$")
 _DTG_SHORT = re.compile(r"(?P<yyyy>\d{4})(?P<mm>\d{2})(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z")
 _DAY_HHMM = re.compile(r"(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z")
@@ -85,7 +87,8 @@ def _parse_dtg(token: str) -> str | None:
     m = _DTG_SHORT.search(token)
     if m:
         return f"{m.group('yyyy')}-{m.group('mm')}-{m.group('dd')}T{m.group('hh')}:{m.group('mi')}:00Z"
-    return None
+    # DD/HHMMZ without a year: bulletin anchor or current UTC date (conversion time).
+    return short_dtg_to_iso(token)
 
 
 def _day_hhmm_to_iso(token: str, *, issue_iso: str) -> str | None:
