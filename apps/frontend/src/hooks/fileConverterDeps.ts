@@ -179,6 +179,7 @@ export {
 } from '@/utils/iwxxmVersions';
 export { signOutWithScope } from '@/utils/supabase/logout';
 export { getExampleById } from '@/fixtures/examples/examplesCatalog';
+export { redateAdvisoryExample } from '@/utils/redateAdvisoryExample';
 export { IcaoAutocomplete } from '@/app/components/IcaoAutocomplete';
 export { AirportDetailsCard } from '@/app/components/AirportDetailsCard';
 export {

@@ -284,7 +284,9 @@ export function useFileConverterPart4(ctx: any) {
       setPlaceholderNotice(null);
       setDecodeError(null);
 
-      const exampleTac = example.body.replace(/\s+$/, '');
+      // Advisory demos carry a full YYYYMMDD DTG (WMO A2-2 is 2004): shift every
+      // date to the load time so demo output is dated like a live conversion.
+      const exampleTac = D.redateAdvisoryExample(example.body).replace(/\s+$/, '');
       setManualInput(exampleTac);
       applyLoadedReportName(exampleTac);
       setInputMode(example.inputMode);

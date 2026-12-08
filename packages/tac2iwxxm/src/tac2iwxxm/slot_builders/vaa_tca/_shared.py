@@ -6,6 +6,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from tac2iwxxm.time_anchor import short_dtg_to_iso
+
 _FIELD_LINE = re.compile(r"^(?P<key>[A-Z0-9 /+]+?):\s*(?P<val>.*)$")
 
 _DTG_SHORT = re.compile(r"(?P<yyyy>\d{4})(?P<mm>\d{2})(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z")
