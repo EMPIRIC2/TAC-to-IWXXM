@@ -106,6 +106,7 @@ const map = {
   getSize: vi.fn(() => ({ x: 800, y: 600 })),
   getContainer: vi.fn(() => mapPane),
   panBy: vi.fn(),
+  latLngToContainerPoint: vi.fn(() => ({ x: 600, y: 500 })),
   eachLayer: vi.fn((handler: (item: typeof marker) => void) => {
     handler({ closePopup: vi.fn() } as unknown as typeof marker);
     handler(marker);
@@ -152,7 +153,11 @@ const marker = {
   }),
   openPopup: vi.fn(),
   closePopup: vi.fn(),
-  getPopup: vi.fn(() => ({ getElement: () => popupEl, update: vi.fn() })),
+  getPopup: vi.fn(() => ({
+    getElement: () => popupEl,
+    getLatLng: () => ({ lat: 40.6, lng: -73.7 }),
+    update: vi.fn(),
+  })),
   getElement: vi.fn(() => document.createElement('div')),
 };
 marker.addTo.mockReturnValue(marker);
@@ -286,7 +291,11 @@ describe('LiveWorldMap', () => {
     keys.length = 0;
     map.getZoom.mockReturnValue(8);
     marker.getPopup.mockReset();
-    marker.getPopup.mockReturnValue({ getElement: () => popupEl, update: vi.fn() });
+    marker.getPopup.mockReturnValue({
+      getElement: () => popupEl,
+      getLatLng: () => ({ lat: 40.6, lng: -73.7 }),
+      update: vi.fn(),
+    });
     marker.closePopup.mockClear();
     vi.mocked(L.polygon).mockClear();
     vi.mocked(L.polyline).mockClear();
@@ -549,7 +558,7 @@ describe('LiveWorldMap', () => {
       });
       expect(screen.getByTestId('live-map-drill-metar')).toBeInTheDocument();
       expect(onOpenPlace).not.toHaveBeenCalled();
-      expect(map.panBy).not.toHaveBeenCalled();
+      expect(map.panBy).toHaveBeenCalledWith([200, 200], { animate: true });
       expect(map.flyToBounds).not.toHaveBeenCalled();
       expect(map.invalidateSize).toHaveBeenCalled();
       await waitFor(() => expect(hovers.length).toBeGreaterThan(1));

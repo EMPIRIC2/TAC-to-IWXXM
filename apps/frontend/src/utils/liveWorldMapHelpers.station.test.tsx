@@ -7,6 +7,7 @@ import L from 'leaflet';
 import type { StationCluster } from '@/utils/liveMapStationCluster';
 import type { LivePlace } from '@/utils/liveMap';
 import {
+  centerPopup,
   drawPlace,
   drawStationIcaoMarker,
   nameLayer,
@@ -202,6 +203,32 @@ describe('liveWorldMapHelpers station paths', () => {
       _clickTolerance?: () => number;
     };
     expect(pointLayer._clickTolerance?.()).toBeGreaterThan(0);
+  });
+
+  it('centerPopup pans the popup midpoint to the map centre', () => {
+    const element = document.createElement('div');
+    Object.defineProperty(element, 'offsetHeight', { value: 400 });
+    const panBy = vi.fn();
+    const panMap = {
+      getSize: () => ({ x: 800, y: 600 }),
+      latLngToContainerPoint: () => ({ x: 500, y: 550 }),
+      panBy,
+    } as unknown as L.Map;
+    const layer = {
+      getPopup: () => ({
+        getLatLng: () => ({ lat: 1, lng: 2 }),
+        getElement: () => element,
+      }),
+    } as unknown as L.Layer;
+    centerPopup(layer, panMap);
+    expect(panBy).toHaveBeenCalledWith([100, 50], { animate: true });
+  });
+
+  it('centerPopup leaves the map alone without an open popup', () => {
+    const panBy = vi.fn();
+    const panMap = { panBy } as unknown as L.Map;
+    centerPopup({ ...layerStub } as unknown as L.Layer, panMap);
+    expect(panBy).not.toHaveBeenCalled();
   });
 
   it('opens station drill-down popup', () => {

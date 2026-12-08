@@ -47,6 +47,32 @@ export function placesMatch(current: LivePlace[], next: LivePlace[]): boolean {
 }
 
 /**
+ * Pan the map so the open popup sits in the middle of the map pane.
+ *
+ * The popup hangs above its anchor, so the pan target is the popup's
+ * own midpoint, not the marker.
+ *
+ * @param layer - Layer whose popup is open
+ * @param map - Leaflet map
+ * @example
+ * const _ = true;
+ */
+export function centerPopup(layer: L.Layer, map: L.Map): void {
+  const popup = (
+    layer as L.Layer & { getPopup?: () => L.Popup | undefined }
+  ).getPopup?.();
+  const latLng = popup?.getLatLng?.();
+  const element = popup?.getElement?.();
+  if (!latLng || !element) {
+    return;
+  }
+  const anchor = map.latLngToContainerPoint(latLng);
+  const size = map.getSize();
+  const middleY = anchor.y - element.offsetHeight / 2;
+  map.panBy([anchor.x - size.x / 2, middleY - size.y / 2], { animate: true });
+}
+
+/**
  * Open a marker from the keyboard.
  *
  * @param event - Leaflet keyboard event
@@ -339,6 +365,7 @@ export function showStationDrilldownPopup(
   });
   layer.openPopup();
   layer.getPopup()?.update();
+  centerPopup(layer, map);
 }
 
 /**
@@ -405,6 +432,7 @@ export function showClusterPopup(
   });
   layer.openPopup();
   layer.getPopup()?.update();
+  centerPopup(layer, map);
 }
 
 /**
@@ -456,6 +484,7 @@ export function showPopup(
   });
   layer.openPopup();
   layer.getPopup()?.update();
+  centerPopup(layer, map);
 }
 
 /**
