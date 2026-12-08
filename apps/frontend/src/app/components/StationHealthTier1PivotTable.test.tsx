@@ -1,7 +1,7 @@
 /**
  * TC-SH-010 - Tier 1 pivot matrix interactions.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StationHealthTier1PivotTable } from './StationHealthTier1PivotTable';
@@ -194,5 +194,38 @@ describe('StationHealthTier1PivotTable', () => {
     );
     expect(screen.getByTestId('station-health-tier2-secondary')).toBeInTheDocument();
     expect(screen.getByTestId('station-health-tier2-KZZZ')).toBeInTheDocument();
+  });
+  it('calls onSelectStation on row click and highlights the selected row', async () => {
+    const user = userEvent.setup();
+    const onSelectStation = vi.fn();
+    render(
+      <StationHealthTier1PivotTable
+        stations={stations}
+        metrics={metrics}
+        onSelectStation={onSelectStation}
+        selectedIcao="KBBB"
+      />,
+    );
+    expect(screen.getByTestId('station-health-row-KBBB')).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    expect(screen.getByTestId('station-health-row-KAAA')).not.toHaveAttribute(
+      'data-selected',
+    );
+    expect(screen.getByTestId('station-health-row-KAAA')).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    await user.click(screen.getByTestId('station-health-row-KAAA'));
+    expect(onSelectStation).toHaveBeenCalledWith('KAAA');
+  });
+
+  it('renders plain rows without a select handler', () => {
+    render(<StationHealthTier1PivotTable stations={stations} metrics={metrics} />);
+    expect(screen.getByTestId('station-health-row-KAAA')).not.toHaveAttribute(
+      'aria-selected',
+    );
+    expect(screen.getByTestId('station-health-table')).toHaveClass('max-h-[420px]');
   });
 });

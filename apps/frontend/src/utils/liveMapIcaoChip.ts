@@ -7,9 +7,9 @@
 import L from 'leaflet';
 import { pointerSlack, shiftLatLng } from '@/utils/liveMap';
 import {
+  icaoChipPalette,
   icaoMarkerHtml,
   icaoMarkerIconSize,
-  regionChipPalette,
 } from '@/utils/liveMapIcaoMarker';
 
 type PointerPath = {
@@ -68,6 +68,7 @@ export function fitPointerTarget(
  * @param icao - Station id
  * @param at - Latitude and longitude
  * @param lngOffset - World-copy longitude shift
+ * @param grade - Health overlay grade, or null when the overlay is off
  * @example
  * const _ = true;
  */
@@ -76,12 +77,13 @@ export function drawStationIcaoMarker(
   icao: string,
   at: [number, number],
   lngOffset = 0,
+  grade: string | null = null,
 ): L.Marker {
   const size = icaoMarkerIconSize(icao);
   const marker = L.marker(shiftLatLng(at[0], at[1], lngOffset), {
     icon: L.divIcon({
       className: 'live-map-icao-marker',
-      html: icaoMarkerHtml(icao, false, lngOffset),
+      html: icaoMarkerHtml(icao, false, lngOffset, grade),
       iconSize: size,
       iconAnchor: [size[0] / 2, size[1] / 2],
     }),
@@ -96,17 +98,23 @@ export function drawStationIcaoMarker(
  * @param layer - Marker layer
  * @param icao - Station id
  * @param on - Hover state
+ * @param grade - Health overlay grade for a chip that is not on the map yet
  * @example
  * const _ = true;
  */
-export function paintStationIcaoHover(layer: L.Layer, icao: string, on: boolean) {
+export function paintStationIcaoHover(
+  layer: L.Layer,
+  icao: string,
+  on: boolean,
+  grade: string | null = null,
+) {
   const marker = layer as L.Marker;
   const pill = marker
     .getElement?.()
     ?.querySelector<HTMLElement>('[data-testid="live-map-icao-chip"]');
   if (pill) {
     // Restyle in place: swapping the icon mid-gesture drops the click.
-    const { bg, border } = regionChipPalette(on);
+    const { bg, border } = icaoChipPalette(on, pill.dataset.grade ?? null);
     pill.style.background = bg;
     pill.style.borderColor = border;
     return;
@@ -115,7 +123,7 @@ export function paintStationIcaoHover(layer: L.Layer, icao: string, on: boolean)
   marker.setIcon(
     L.divIcon({
       className: 'live-map-icao-marker',
-      html: icaoMarkerHtml(icao, on),
+      html: icaoMarkerHtml(icao, on, 0, grade),
       iconSize: size,
       iconAnchor: [size[0] / 2, size[1] / 2],
     }),

@@ -1672,7 +1672,16 @@ GET /api/v1/station-health
 | `product` | no       | Filter to one product (`metar`, `speci`, `taf`, …)                         |
 | `grade`   | no       | Filter to one letter (`A`–`F`)                                             |
 | `region`  | no       | WMO Regional Association: `I`–`VI`, or `unknown`                           |
-| `limit`   | no       | Max rows (default 100; max 500 without `region`, max 5000 with `region`)   |
+| `icao`    | no       | Comma-separated list, max 50 entries. Each entry is 2–4 chars `[A-Z0-9]` (case-insensitive, normalised to upper case), optionally followed by `*` for a prefix match (`MK*`). Invalid → **400** `{"detail": "..."}` (same style as the invalid-window error). |
+| `q`       | no       | 1–32 chars after trim; case-insensitive; matches an ICAO prefix or a name substring. Empty after trim or too long → **400**. |
+| `limit`   | no       | Max rows (default 100; max 500 without `region`, `icao`, or `q`; max 5000 with any of them) |
+
+`icao` and `q` filter the station registry **before** grading. The Postgres store
+pushes the filter into the registry SQL `WHERE` clause. The Live map Health
+overlay calls this route with `window=6h`, `icao=<visible ICAOs>` in chunks of
+50, and `limit=5000` (FR-080). The Station health search box sends `icao` when
+the text reads as an ICAO list (comma, `*`, or 2–4 char tokens) and `q`
+otherwise (FR-081).
 
 **Response** (minimum fields):
 
@@ -1721,6 +1730,36 @@ GET /api/v1/station-health
 ```
 
 ```
+GET /api/v1/station-health/stations
+```
+
+**Purpose** (FR-081): Station typeahead for the Station health search box.
+Declared before `/station-health/{icao}` so `stations` is never read as an ICAO.
+
+**Query**:
+
+| Param   | Required | Description |
+| ------- | -------- | ----------- |
+| `q`     | yes      | 1–32 chars; case-insensitive; ICAO prefix or name substring. Invalid → **400**. |
+| `limit` | no       | Default 20; max 50. Outside 1–50 → **422**. Missing `q` → **422**. |
+
+**Response** (`StationHealthStationSearchResponse`): `stations` ordered exact
+ICAO match first, then ICAO prefix matches A–Z, then name matches A–Z.
+`overall_grade` comes from the 6h window (`list_stations(icao_filter=matches)`)
+and is `null` when the station has no graded records.
+
+```json
+{
+  "stations": [
+    { "icao": "TTPP", "name": "Piarco Intl", "wmo_region": "IV", "overall_grade": "A" }
+  ]
+}
+```
+
+Store protocol: `search_stations(query, limit)` returns `icao`, `name`, `country`
+rows from both the in-memory and the Postgres store.
+
+```
 GET /api/v1/station-health/{icao}
 ```
 
@@ -1730,6 +1769,57 @@ GET /api/v1/station-health/{icao}
 `windows` map (`6h` / `1d` / `30d` / `90d`) each with product rows, overall
 grade, maintenance tag counts, file-format counts, issue-id counts, and
 Centennial proxy rows, plus recent `record_count` (rolling 90-day retention).
+Each `windows[<key>]` block also carries `tier1_dimensions` (list of
+`StationTier1DimensionModel`), `tier2_counts` (`nil_count`, `cor_count`,
+`amd_count`, `report_count` integers plus a `notes` string), and
+`grading_profile` (`str`, `car-cmo-v1`) (FR-081). Unknown ICAO → **404**.
+
+```
+GET /api/v1/station-health/{icao}/series
+```
+
+**Purpose** (FR-081): One Tier 1 dimension per time bucket for the station
+panel sparkline.
+
+**Query**:
+
+| Param    | Required | Description |
+| -------- | -------- | ----------- |
+| `metric` | yes      | One of the nine Tier 1 ids: `metar_availability`, `metar_timeliness`, `taf_availability`, `taf_timeliness`, `tac_syntax_validity`, `iwxxm_xsd_pass`, `iwxxm_schematron_pass`, `metar_rule_conformance`, `taf_rule_conformance`. Invalid → **400**. |
+| `window` | no       | `6h`, `1d`, `30d`, or `90d` (default `30d`). |
+| `bucket` | no       | `1h` or `1d`. Default `1h` for `6h` and `1d`; `1d` for `30d` and `90d`. `bucket=1h` with `30d` or `90d` → **400** (point cap). |
+
+At most 90 points (6h/1h → 6, 1d/1h → 24, 30d/1d → 30, 90d/1d → 90). Missing
+`metric` → **422**. Unknown ICAO → **404**. Parameter checks run before the
+station lookup, so a bad `metric` on an unknown ICAO returns **400**.
+
+**Response** (`StationHealthSeriesResponse`):
+
+```json
+{
+  "icao": "TTPP",
+  "metric": "metar_availability",
+  "window": "30d",
+  "bucket": "1d",
+  "computed_at": "2026-12-08T12:00:00Z",
+  "points": [
+    { "t": "2026-11-09T00:00:00Z", "score_pct": 95.8, "band": "A", "numerator": 23, "denominator": 24 },
+    { "t": "2026-11-10T00:00:00Z", "score_pct": null, "band": "n/a", "numerator": 0, "denominator": 0 }
+  ]
+}
+```
+
+`t` is the ISO bucket start in UTC (`Z`), oldest first; the last bucket is the
+current, partial one. `band` uses the Tier 1 tokens (`A`, `B`, `C`, `F`,
+`black`, `pink`, `grey`, `n/a`). Buckets with no expected and no actual records
+still appear with band `n/a` and `null` score so the sparkline has a fixed
+length; a scheduled station with an empty bucket grades `black` with
+`score_pct` 0. Implementation: `services/station_health_series.py`
+(`build_station_series(meta, records, metric, window_key, bucket, now)`) slices
+records per bucket and reuses `compute_tier1_dimensions` per bucket. Store
+protocol: `get_station_series(icao, metric, window_key, bucket)`; both stores
+share `_load_station(icao)` with the detail route. Per-(icao, metric, bucket)
+caching is a follow-up. Routes live in `routers/station_health_station.py`.
 
 ```
 GET /api/v1/station-health/metrics

@@ -22,23 +22,32 @@ const STATION_ID = /^[A-Z][A-Z0-9]{3}$/;
 interface DecodeVisualsPageProps {
   /** Send a map report into Convert. */
   onOpenPlace?: (place: LivePlace) => void;
+  /** Station to centre on when the page opens from Station health (ICAO). */
+  focusStation?: string;
 }
 
 /**
  * Full-page live map with wind cue from the Convert / decode station.
  *
  * @param props.onOpenPlace - Optional Send-to-converter handoff
+ * @param props.focusStation - Optional ICAO to centre on (from Station health)
  * @example
  * const _ = true;
  */
-export function DecodeVisualsPage({ onOpenPlace }: DecodeVisualsPageProps = {}) {
+export function DecodeVisualsPage({
+  onOpenPlace,
+  focusStation = '',
+}: DecodeVisualsPageProps = {}) {
   const published = useSyncExternalStore(
     subscribeDecodeVisuals,
     readDecodeVisuals,
     readDecodeVisuals,
   );
   const { layout } = useLiveConvertLayout();
-  const station = published.station.trim().toUpperCase();
+  const requested = focusStation.trim().toUpperCase();
+  const station = STATION_ID.test(requested)
+    ? requested
+    : published.station.trim().toUpperCase();
   const complete = STATION_ID.test(station);
   const heading = complete ? stationDisplayName(station) : '';
   const metarMetrics = metarMetricsFromSegments(

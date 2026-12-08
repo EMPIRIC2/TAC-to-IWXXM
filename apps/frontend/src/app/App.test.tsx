@@ -392,7 +392,22 @@ vi.mock('./components/CodeNameDictionaryPage', () => ({
 }));
 
 vi.mock('./components/StationHealthPage', () => ({
-  StationHealthPage: () => <div data-testid="station-health-page">Station health</div>,
+  StationHealthPage: ({
+    onOpenLiveMap,
+  }: {
+    onOpenLiveMap?: (icao: string) => void;
+  }) => (
+    <div data-testid="station-health-page">
+      Station health
+      <button
+        type="button"
+        data-testid="station-health-open-live-map"
+        onClick={() => onOpenLiveMap?.('TTPP')}
+      >
+        Live map
+      </button>
+    </div>
+  ),
 }));
 
 vi.mock('./components/PreferencesPage', () => ({
@@ -454,7 +469,9 @@ vi.mock('./components/ui/sonner', () => ({
 vi.mock('./components/LiveWorldMap', () => ({
   LiveWorldMap: ({
     onOpenPlace,
+    focusStation,
   }: {
+    focusStation?: string;
     onOpenPlace?: (place: {
       place_key: string;
       product: string;
@@ -463,7 +480,7 @@ vi.mock('./components/LiveWorldMap', () => ({
       reports: { tac: string; observed_at: string }[];
     }) => void;
   }) => (
-    <div data-testid="live-world-map">
+    <div data-testid="live-world-map" data-focus-station={focusStation ?? ''}>
       <button
         type="button"
         data-testid="mock-map-send"
@@ -713,6 +730,18 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('shell-nav-stations')).toHaveAttribute(
       'aria-selected',
       'true',
+    );
+  });
+
+  it('opens the Live map centred on the station chosen in Station health', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-stations'));
+    await user.click(screen.getByTestId('station-health-open-live-map'));
+    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+      'data-focus-station',
+      'TTPP',
     );
   });
 

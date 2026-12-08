@@ -2789,6 +2789,117 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/station-health/stations:
+    get:
+      tags:
+        - Station health
+      summary: Search stations for the Station health typeahead
+      description: "Serve typeahead candidates: exact ICAO first, then ICAO prefix A-Z, then name A-Z."
+      operationId: search_station_health_stations_api_v1_station_health_stations_get
+      parameters:
+        -
+                    name: q
+                    in: query
+                    required: true
+                    schema:
+                      type: string
+                      description: "Free text (1-32 chars): ICAO prefix or station name substring"
+                      title: Q
+                    description: "Free text (1-32 chars): ICAO prefix or station name substring"
+        -
+                    name: limit
+                    in: query
+                    required: false
+                    schema:
+                      type: integer
+                      maximum: 50
+                      minimum: 1
+                      description: "Max candidates (default 20, max 50)"
+                      default: 20
+                      title: Limit
+                    description: "Max candidates (default 20, max 50)"
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StationHealthStationSearchResponse"
+        400:
+          description: Invalid q
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/station-health/{icao}/series:
+    get:
+      tags:
+        - Station health
+      summary: Per-station Tier 1 metric series
+      description: Serve one Tier 1 metric for one station as fixed-length time buckets.
+      operationId: get_station_health_series_api_v1_station_health__icao__series_get
+      parameters:
+        -
+                    name: icao
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      title: Icao
+        -
+                    name: metric
+                    in: query
+                    required: true
+                    schema:
+                      type: string
+                      description: "Tier 1 metric id, for example metar_availability"
+                      title: Metric
+                    description: "Tier 1 metric id, for example metar_availability"
+        -
+                    name: window
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                        -
+                                          type: null
+                      description: "6h, 1d, 30d (default), or 90d"
+                      title: Window
+                    description: "6h, 1d, 30d (default), or 90d"
+        -
+                    name: bucket
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                        -
+                                          type: null
+                      description: 1h (6h / 1d windows only) or 1d; defaults per window
+                      title: Bucket
+                    description: 1h (6h / 1d windows only) or 1d; defaults per window
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StationHealthSeriesResponse"
+        400:
+          description: "Invalid metric, window, or bucket"
+        404:
+          description: Unknown station
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /api/v1/station-health/metrics:
     get:
       tags:
@@ -2808,7 +2919,7 @@ paths:
       tags:
         - Station health
       summary: List station health grades
-      description: Serve station report cards for one availability window.
+      description: "Serve station report cards for one availability window.\n\nThe ``icao`` and ``q`` filters narrow the station registry before grading."
       operationId: list_station_health_api_v1_station_health_get
       parameters:
         -
@@ -2868,10 +2979,36 @@ paths:
                       type: integer
                       maximum: 5000
                       minimum: 1
-                      description: Max stations to return (higher when filtering by region)
+                      description: "Max stations to return (up to 5000 when filtering by region, icao, or q)"
                       default: 100
                       title: Limit
-                    description: Max stations to return (higher when filtering by region)
+                    description: "Max stations to return (up to 5000 when filtering by region, icao, or q)"
+        -
+                    name: icao
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                        -
+                                          type: null
+                      description: "Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*)."
+                      title: Icao
+                    description: "Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*)."
+        -
+                    name: q
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                        -
+                                          type: null
+                      description: "Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring"
+                      title: Q
+                    description: "Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring"
       responses:
         200:
           description: Successful Response
@@ -2880,7 +3017,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/StationHealthListResponse"
         400:
-          description: Invalid window
+          description: "Invalid window, region, icao, or q"
         422:
           description: Validation Error
           content:
@@ -7230,6 +7367,106 @@ components:
       type: object
       title: StationHealthMetricsResponse
       description: Response for GET /api/v1/station-health/metrics.
+    StationHealthSeriesPointModel:
+      properties:
+        t:
+          type: string
+          title: T
+        score_pct:
+          anyOf:
+            -
+                            type: number
+            -
+                            type: null
+          title: Score Pct
+        band:
+          type: string
+          title: Band
+          default: n/a
+        numerator:
+          type: integer
+          title: Numerator
+          default: 0
+        denominator:
+          type: integer
+          title: Denominator
+          default: 0
+      type: object
+      required:
+        - t
+      title: StationHealthSeriesPointModel
+      description: One bucket on a per-station Tier 1 metric series.
+    StationHealthSeriesResponse:
+      properties:
+        icao:
+          type: string
+          title: Icao
+        metric:
+          type: string
+          title: Metric
+        window:
+          type: string
+          title: Window
+        bucket:
+          type: string
+          title: Bucket
+        computed_at:
+          type: string
+          title: Computed At
+        points:
+          items:
+            $ref: "#/components/schemas/StationHealthSeriesPointModel"
+          type: array
+          title: Points
+      type: object
+      required:
+        - icao
+        - metric
+        - window
+        - bucket
+        - computed_at
+      title: StationHealthSeriesResponse
+      description: "Response for GET /api/v1/station-health/{icao}/series."
+    StationHealthStationSearchItemModel:
+      properties:
+        icao:
+          type: string
+          title: Icao
+        name:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Name
+        wmo_region:
+          type: string
+          title: Wmo Region
+          description: WMO Regional Association id (I-VI) or unknown
+          default: unknown
+        overall_grade:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Overall Grade
+          description: 6h grade or null without graded records
+      type: object
+      required:
+        - icao
+      title: StationHealthStationSearchItemModel
+      description: One typeahead candidate for GET /api/v1/station-health/stations.
+    StationHealthStationSearchResponse:
+      properties:
+        stations:
+          items:
+            $ref: "#/components/schemas/StationHealthStationSearchItemModel"
+          type: array
+          title: Stations
+      type: object
+      title: StationHealthStationSearchResponse
+      description: Response for GET /api/v1/station-health/stations.
     StationHealthSummaryModel:
       properties:
         station_count:

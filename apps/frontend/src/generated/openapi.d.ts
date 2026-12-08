@@ -1080,6 +1080,8 @@ export interface paths {
         /**
          * List station health grades
          * @description Serve station report cards for one availability window.
+         *
+         *     The ``icao`` and ``q`` filters narrow the station registry before grading.
          */
         get: operations["list_station_health_api_v1_station_health_get"];
         put?: never;
@@ -1130,6 +1132,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/station-health/stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search stations for the Station health typeahead
+         * @description Serve typeahead candidates: exact ICAO first, then ICAO prefix A-Z, then name A-Z.
+         */
+        get: operations["search_station_health_stations_api_v1_station_health_stations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/station-health/{icao}": {
         parameters: {
             query?: never;
@@ -1142,6 +1164,26 @@ export interface paths {
          * @description Serve one station report card across windows and products.
          */
         get: operations["get_station_health_api_v1_station_health__icao__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/{icao}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Per-station Tier 1 metric series
+         * @description Serve one Tier 1 metric for one station as fixed-length time buckets.
+         */
+        get: operations["get_station_health_series_api_v1_station_health__icao__series_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4551,6 +4593,78 @@ export interface components {
             metrics?: components["schemas"]["StationMetricDefinitionModel"][];
         };
         /**
+         * StationHealthSeriesPointModel
+         * @description One bucket on a per-station Tier 1 metric series.
+         */
+        StationHealthSeriesPointModel: {
+            /**
+             * Band
+             * @default n/a
+             */
+            band: string;
+            /**
+             * Denominator
+             * @default 0
+             */
+            denominator: number;
+            /**
+             * Numerator
+             * @default 0
+             */
+            numerator: number;
+            /** Score Pct */
+            score_pct?: number | null;
+            /** T */
+            t: string;
+        };
+        /**
+         * StationHealthSeriesResponse
+         * @description Response for GET /api/v1/station-health/{icao}/series.
+         */
+        StationHealthSeriesResponse: {
+            /** Bucket */
+            bucket: string;
+            /** Computed At */
+            computed_at: string;
+            /** Icao */
+            icao: string;
+            /** Metric */
+            metric: string;
+            /** Points */
+            points?: components["schemas"]["StationHealthSeriesPointModel"][];
+            /** Window */
+            window: string;
+        };
+        /**
+         * StationHealthStationSearchItemModel
+         * @description One typeahead candidate for GET /api/v1/station-health/stations.
+         */
+        StationHealthStationSearchItemModel: {
+            /** Icao */
+            icao: string;
+            /** Name */
+            name?: string | null;
+            /**
+             * Overall Grade
+             * @description 6h grade or null without graded records
+             */
+            overall_grade?: string | null;
+            /**
+             * Wmo Region
+             * @description WMO Regional Association id (I-VI) or unknown
+             * @default unknown
+             */
+            wmo_region: string;
+        };
+        /**
+         * StationHealthStationSearchResponse
+         * @description Response for GET /api/v1/station-health/stations.
+         */
+        StationHealthStationSearchResponse: {
+            /** Stations */
+            stations?: components["schemas"]["StationHealthStationSearchItemModel"][];
+        };
+        /**
          * StationHealthSummaryModel
          * @description Rollup counts for the list response.
          */
@@ -7690,8 +7804,12 @@ export interface operations {
                 grade?: string | null;
                 /** @description Optional WMO region filter: I, II, III, IV, V, VI, or unknown */
                 region?: string | null;
-                /** @description Max stations to return (higher when filtering by region) */
+                /** @description Max stations to return (up to 5000 when filtering by region, icao, or q) */
                 limit?: number;
+                /** @description Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*). */
+                icao?: string | null;
+                /** @description Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring */
+                q?: string | null;
             };
             header?: never;
             path?: never;
@@ -7708,7 +7826,7 @@ export interface operations {
                     "application/json": components["schemas"]["StationHealthListResponse"];
                 };
             };
-            /** @description Invalid window */
+            /** @description Invalid window, region, icao, or q */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -7785,6 +7903,47 @@ export interface operations {
             };
         };
     };
+    search_station_health_stations_api_v1_station_health_stations_get: {
+        parameters: {
+            query: {
+                /** @description Free text (1-32 chars): ICAO prefix or station name substring */
+                q: string;
+                /** @description Max candidates (default 20, max 50) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthStationSearchResponse"];
+                };
+            };
+            /** @description Invalid q */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_station_health_api_v1_station_health__icao__get: {
         parameters: {
             query?: never;
@@ -7804,6 +7963,58 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StationHealthDetailResponse"];
                 };
+            };
+            /** @description Unknown station */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_station_health_series_api_v1_station_health__icao__series_get: {
+        parameters: {
+            query: {
+                /** @description Tier 1 metric id, for example metar_availability */
+                metric: string;
+                /** @description 6h, 1d, 30d (default), or 90d */
+                window?: string | null;
+                /** @description 1h (6h / 1d windows only) or 1d; defaults per window */
+                bucket?: string | null;
+            };
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthSeriesResponse"];
+                };
+            };
+            /** @description Invalid metric, window, or bucket */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unknown station */
             404: {

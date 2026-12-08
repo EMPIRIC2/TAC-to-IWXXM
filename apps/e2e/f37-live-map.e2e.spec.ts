@@ -250,3 +250,159 @@ test.describe('F37 Live map', () => {
     await expect(onScreenChips).toHaveCount(0);
   });
 });
+
+/**
+ * F37 Live map — stations table, row click and health overlay (FR-080).
+ *
+ * [Corpus: product §F37] [Corpus: tests]
+ */
+test.describe('F37 Live map stations table', () => {
+  const stationPlace = (
+    place_key: string,
+    latitude: number,
+    longitude: number,
+    body: string,
+  ): Record<string, unknown> => ({
+    place_key,
+    product: 'metar',
+    latitude,
+    longitude,
+    geometry: { kind: 'point' },
+    reports: [
+      {
+        observed_at: new Date().toISOString(),
+        tac: `METAR ${place_key} 040400Z ${body}`,
+      },
+    ],
+  });
+
+  const openLiveMap = async (page: import('@playwright/test').Page) => {
+    await openPublicConverter(page);
+    await page.getByTestId('shell-nav-visuals').click();
+    await expect(page.getByTestId('live-map-canvas')).toBeVisible({ timeout: 15_000 });
+  };
+
+  test('TC-F37-020 stations table lists the stations in view and Find narrows them', async ({
+    page,
+  }) => {
+    await page.route('**/api/v1/live-map?**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          places: [
+            stationPlace('KJFK', 40.64, -73.78, '27010KT 10SM FEW050 20/10 A3001'),
+            stationPlace(
+              'KLAX',
+              33.94,
+              -118.41,
+              '25015G25KT 6SM -RA BKN020 18/15 A2992',
+            ),
+          ],
+          space_weather: [],
+        }),
+      });
+    });
+    await openLiveMap(page);
+    await expect(page.getByTestId('live-map-station-table')).toBeVisible({
+      timeout: 15_000,
+    });
+    const jfk = page.getByTestId('live-map-station-row-KJFK');
+    await expect(jfk).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('live-map-station-row-KLAX')).toBeVisible();
+    await expect(page.getByTestId('live-map-table-count')).toHaveText('2 of 2');
+    await expect(page.getByTestId('live-map-station-row-KLAX')).toContainText(
+      'WSW 15 kt, gusts 25',
+    );
+    await page.getByTestId('live-map-table-find').fill('KL');
+    await expect(page.getByTestId('live-map-table-count')).toHaveText('1 of 2');
+    // Opposite state: the KJFK row was visible before Find narrowed the table.
+    await expect(jfk).toHaveCount(0);
+  });
+
+  test('TC-F37-021 a table row click opens the station drill-down card', async ({
+    page,
+  }) => {
+    await page.route('**/api/v1/live-map?**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          places: [
+            stationPlace('KJFK', 40.64, -73.78, '27010KT 10SM FEW050 20/10 A3001'),
+          ],
+          space_weather: [],
+        }),
+      });
+    });
+    await openLiveMap(page);
+    const row = page.getByTestId('live-map-station-row-KJFK');
+    await expect(row).toBeVisible({ timeout: 15_000 });
+    await row.click();
+    const card = page.getByTestId('live-map-station-drilldown');
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('live-map-station-icao')).toHaveText(/KJFK/);
+    await expect(page.getByTestId('live-map-station-keygrid')).toBeVisible();
+    await expect(page.getByTestId('live-map-station-action-close')).toBeVisible();
+  });
+
+  test('TC-F37-022 Health overlay toggle shows the Grade column and grades the row', async ({
+    page,
+  }) => {
+    await page.route('**/api/v1/live-map?**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          places: [
+            stationPlace('KJFK', 40.64, -73.78, '27010KT 10SM FEW050 20/10 A3001'),
+          ],
+          space_weather: [],
+        }),
+      });
+    });
+    await page.route('**/api/v1/station-health?**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          window: '6h',
+          computed_at: new Date().toISOString(),
+          stations: [
+            {
+              icao: 'KJFK',
+              name: 'John F Kennedy Intl',
+              wmo_region: 'IV',
+              overall_grade: 'B',
+              overall_score: 82,
+              products: [],
+              tier1_dimensions: [
+                {
+                  id: 'metar_availability',
+                  label: 'METAR availability',
+                  score_pct: 83,
+                  band: 'ok',
+                  numerator: 5,
+                  denominator: 6,
+                  source: 'WMO 306',
+                },
+              ],
+            },
+          ],
+          summary: { station_count: 1, grade_counts: { B: 1 } },
+        }),
+      });
+    });
+    await openLiveMap(page);
+    await expect(page.getByTestId('live-map-station-row-KJFK')).toBeVisible({
+      timeout: 15_000,
+    });
+    const columns = page.getByTestId('live-map-station-table-columns');
+    await expect(columns).not.toContainText('Grade');
+    await page.getByTestId('live-map-table-health-overlay').check();
+    await expect(columns).toContainText('Grade');
+    await expect(page.getByTestId('live-map-station-grade-KJFK')).toHaveText(/B/, {
+      timeout: 15_000,
+    });
+  });
+});

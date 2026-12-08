@@ -5848,6 +5848,144 @@
         "title": "StationHealthMetricsResponse",
         "type": "object"
       },
+      "StationHealthSeriesPointModel": {
+        "description": "One bucket on a per-station Tier 1 metric series.",
+        "properties": {
+          "band": {
+            "default": "n/a",
+            "title": "Band",
+            "type": "string"
+          },
+          "denominator": {
+            "default": 0,
+            "title": "Denominator",
+            "type": "integer"
+          },
+          "numerator": {
+            "default": 0,
+            "title": "Numerator",
+            "type": "integer"
+          },
+          "score_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Pct"
+          },
+          "t": {
+            "title": "T",
+            "type": "string"
+          }
+        },
+        "required": [
+          "t"
+        ],
+        "title": "StationHealthSeriesPointModel",
+        "type": "object"
+      },
+      "StationHealthSeriesResponse": {
+        "description": "Response for GET /api/v1/station-health/{icao}/series.",
+        "properties": {
+          "bucket": {
+            "title": "Bucket",
+            "type": "string"
+          },
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/StationHealthSeriesPointModel"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icao",
+          "metric",
+          "window",
+          "bucket",
+          "computed_at"
+        ],
+        "title": "StationHealthSeriesResponse",
+        "type": "object"
+      },
+      "StationHealthStationSearchItemModel": {
+        "description": "One typeahead candidate for GET /api/v1/station-health/stations.",
+        "properties": {
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "overall_grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "6h grade or null without graded records",
+            "title": "Overall Grade"
+          },
+          "wmo_region": {
+            "default": "unknown",
+            "description": "WMO Regional Association id (I-VI) or unknown",
+            "title": "Wmo Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icao"
+        ],
+        "title": "StationHealthStationSearchItemModel",
+        "type": "object"
+      },
+      "StationHealthStationSearchResponse": {
+        "description": "Response for GET /api/v1/station-health/stations.",
+        "properties": {
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationHealthStationSearchItemModel"
+            },
+            "title": "Stations",
+            "type": "array"
+          }
+        },
+        "title": "StationHealthStationSearchResponse",
+        "type": "object"
+      },
       "StationHealthSummaryModel": {
         "description": "Rollup counts for the list response.",
         "properties": {
@@ -10935,7 +11073,7 @@
     },
     "/api/v1/station-health": {
       "get": {
-        "description": "Serve station report cards for one availability window.",
+        "description": "Serve station report cards for one availability window.\n\nThe ``icao`` and ``q`` filters narrow the station registry before grading.",
         "operationId": "list_station_health_api_v1_station_health_get",
         "parameters": [
           {
@@ -11005,17 +11143,53 @@
             }
           },
           {
-            "description": "Max stations to return (higher when filtering by region)",
+            "description": "Max stations to return (up to 5000 when filtering by region, icao, or q)",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 100,
-              "description": "Max stations to return (higher when filtering by region)",
+              "description": "Max stations to return (up to 5000 when filtering by region, icao, or q)",
               "maximum": 5000,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*).",
+            "in": "query",
+            "name": "icao",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*).",
+              "title": "Icao"
+            }
+          },
+          {
+            "description": "Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring",
+              "title": "Q"
             }
           }
         ],
@@ -11031,7 +11205,7 @@
             "description": "Successful Response"
           },
           "400": {
-            "description": "Invalid window"
+            "description": "Invalid window, region, icao, or q"
           },
           "422": {
             "content": {
@@ -11127,6 +11301,68 @@
         ]
       }
     },
+    "/api/v1/station-health/stations": {
+      "get": {
+        "description": "Serve typeahead candidates: exact ICAO first, then ICAO prefix A-Z, then name A-Z.",
+        "operationId": "search_station_health_stations_api_v1_station_health_stations_get",
+        "parameters": [
+          {
+            "description": "Free text (1-32 chars): ICAO prefix or station name substring",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "Free text (1-32 chars): ICAO prefix or station name substring",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Max candidates (default 20, max 50)",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Max candidates (default 20, max 50)",
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationHealthStationSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Invalid q"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search stations for the Station health typeahead",
+        "tags": [
+          "Station health"
+        ]
+      }
+    },
     "/api/v1/station-health/{icao}": {
       "get": {
         "description": "Serve one station report card across windows and products.",
@@ -11168,6 +11404,102 @@
           }
         },
         "summary": "Station health detail",
+        "tags": [
+          "Station health"
+        ]
+      }
+    },
+    "/api/v1/station-health/{icao}/series": {
+      "get": {
+        "description": "Serve one Tier 1 metric for one station as fixed-length time buckets.",
+        "operationId": "get_station_health_series_api_v1_station_health__icao__series_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "icao",
+            "required": true,
+            "schema": {
+              "title": "Icao",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tier 1 metric id, for example metar_availability",
+            "in": "query",
+            "name": "metric",
+            "required": true,
+            "schema": {
+              "description": "Tier 1 metric id, for example metar_availability",
+              "title": "Metric",
+              "type": "string"
+            }
+          },
+          {
+            "description": "6h, 1d, 30d (default), or 90d",
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "6h, 1d, 30d (default), or 90d",
+              "title": "Window"
+            }
+          },
+          {
+            "description": "1h (6h / 1d windows only) or 1d; defaults per window",
+            "in": "query",
+            "name": "bucket",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "1h (6h / 1d windows only) or 1d; defaults per window",
+              "title": "Bucket"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationHealthSeriesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Invalid metric, window, or bucket"
+          },
+          "404": {
+            "description": "Unknown station"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Per-station Tier 1 metric series",
         "tags": [
           "Station health"
         ]

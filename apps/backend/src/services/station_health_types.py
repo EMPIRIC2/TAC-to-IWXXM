@@ -318,12 +318,28 @@ class StationHealthStoreProtocol(Protocol):
         grade: str | None = None,
         region: str | None = None,
         limit: int = 100,
+        icao_filter: tuple[str, ...] | None = None,
+        query: str | None = None,
     ) -> dict[str, Any]:
         """Build the public list payload."""
         ...
 
+    def search_stations(self, query: str, limit: int) -> list[dict[str, Any]]:
+        """Return typeahead candidates (``icao``, ``name``, ``country``)."""
+        ...
+
     def get_station(self, icao: str) -> dict[str, Any] | None:
         """Build the public detail payload."""
+        ...
+
+    def get_station_series(
+        self,
+        icao: str,
+        metric: str,
+        window_key: str,
+        bucket: str,
+    ) -> dict[str, Any] | None:
+        """Build the per-station Tier 1 metric series payload."""
         ...
 
     def purge_expired(self) -> int:

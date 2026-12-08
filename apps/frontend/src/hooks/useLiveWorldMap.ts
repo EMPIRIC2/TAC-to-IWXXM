@@ -1,15 +1,12 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, complexity */
 // @ts-nocheck — mechanical line-count split from stage LiveWorldMap
 /** State/effects for LiveWorldMap (stage UX + models-split). */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { type Root } from 'react-dom/client';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import {
-  fetchLivePlaces,
-  LIVE_MAP_ERROR,
   LIVE_MAP_LAYERS_OFF,
-  LIVE_MAP_REFRESH_MS,
   placeShowingReport,
   productLabel,
   LIVE_MAP_PRODUCTS,
@@ -19,8 +16,8 @@ import {
   WORLD_COPY_LNG_OFFSETS,
   type LivePlace,
   type MapBounds,
-  type MapTimePreset,
 } from '@/utils/liveMap';
+import { overlayGradeFor } from '@/utils/liveMapHealthGrade';
 import { icaoClusterLevel, icaoRegionClusters } from '@/utils/liveMapIcaoRegions';
 import { paintRegionChips } from '@/utils/liveMapRegionChip';
 import {
@@ -30,18 +27,12 @@ import {
   isStationPointPlace,
 } from '@/utils/liveMapStationCluster';
 import {
-  DEFAULT_OVERLAY_MAGNITUDE_SCALE,
   showsAnnex3Products,
   showsOverlayControls,
   showsStationMarkers,
   showsTemperatureControls,
-  type LiveMapDisplayMode,
-  type LiveMapTempUnit,
 } from '@/utils/liveMapModes';
-import {
-  defaultTacOverlayVisibility,
-  type TacOverlayVisibility,
-} from '@/utils/liveMapTacLayers';
+import { useLiveMapControlsState } from '@/hooks/useLiveMapControlsState';
 import { paintTacOverlays, paintTemperatureMarkers } from '@/utils/liveMapOverlayPaint';
 import { selectedLayerQueryStationsMode } from '@/utils/liveMapStationDrilldown';
 import { LIVE_MAP_ACTIVE_EMPTY, defaultActiveReportsOn } from '@/utils/liveMapValidity';
@@ -53,8 +44,6 @@ import {
   openOnKey,
   paintHover,
   paintStationIcaoHover,
-  placesMatch,
-  pointOf,
   redrawCanvas,
   showClusterPopup,
   showPopup,
@@ -62,6 +51,11 @@ import {
 } from '@/utils/liveWorldMapHelpers';
 import { useLiveWorldMapLeafletHost } from '@/hooks/useLiveWorldMapLeafletHost';
 import { useCountryNames, useVisiblePlaces } from '@/hooks/useLiveWorldMapVisible';
+import {
+  useFocusStationFly,
+  useLiveWorldMapFetch,
+} from '@/hooks/useLiveWorldMapEffects';
+import { useLiveMapStationTableData } from '@/hooks/useLiveMapStationTableData';
 
 /**
  * Live world map state, fetch, and Leaflet paint effects.
@@ -86,25 +80,20 @@ export function useLiveWorldMap({
   /** Station whose drill-down card is open; reopened after a repaint. */
   const openStationRef = useRef('');
   const restoreStationRef = useRef('');
+  /** Station a table row asked to open once its chip is drawn. */
+  const pendingOpenRef = useRef('');
+  /** Reveal closures of the station chips on the primary world copy. */
+  const revealsRef = useRef(new Map<string, () => void>());
   useEffect(() => {
     openPlaceRef.current = onOpenPlace;
   }, [onOpenPlace]);
   useEffect(() => {
     openStationHealthRef.current = onOpenStationHealth;
   }, [onOpenStationHealth]);
-  const [displayMode, setDisplayMode] = useState<LiveMapDisplayMode>('stations');
-  const [off, setOff] = useState<ReadonlySet<string>>(new Set());
-  const [country, setCountry] = useState('all');
-  const [region, setRegion] = useState('all');
-  const [timePreset, setTimePreset] = useState<MapTimePreset>('latest');
-  const [phenomena, setPhenomena] = useState<ReadonlySet<string>>(new Set());
-  const [tacOverlays, setTacOverlays] = useState<TacOverlayVisibility>(
-    defaultTacOverlayVisibility,
-  );
-  const [activeTouched, setActiveTouched] = useState(false);
-  const [activeOnlyManual, setActiveOnlyManual] = useState(false);
-  const [overlayScale, setOverlayScale] = useState(DEFAULT_OVERLAY_MAGNITUDE_SCALE);
-  const [tempUnit, setTempUnit] = useState<LiveMapTempUnit>('C');
+  const controls = useLiveMapControlsState();
+  const { displayMode, off, country, region, timePreset, phenomena } = controls;
+  const { activeTouched, activeOnlyManual, tacOverlays, overlayScale, tempUnit } =
+    controls;
   const [bounds, setBounds] = useState<MapBounds | null>(null);
   const [zoom, setZoom] = useState(2);
   const [places, setPlaces] = useState<LivePlace[]>([]);
@@ -129,6 +118,13 @@ export function useLiveWorldMap({
     { country, region, timePreset, phenomena, activeOnly },
     refreshTick,
   );
+  const tableData = useLiveMapStationTableData(
+    visible,
+    refreshTick,
+    stationsMode,
+    bounds,
+  );
+  const { healthEntries } = tableData;
   /* v8 ignore next -- empty layer selection clears fetch error banner */
   const message = products ? error : '';
   /* v8 ignore start -- status banner branches covered via LiveWorldMap integration */
@@ -139,22 +135,7 @@ export function useLiveWorldMap({
       : viewStatus(visible, phase === 'loading', phase === 'refreshing');
   /* v8 ignore stop */
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!focusStation) {
-      focusedFlyRef.current = '';
-      return;
-    }
-    if (!map || focusedFlyRef.current === focusStation) {
-      return;
-    }
-    const place = places.find((item) => item.place_key === focusStation);
-    if (!place) {
-      return;
-    }
-    focusedFlyRef.current = focusStation;
-    map.flyTo(pointOf(place), 8);
-  }, [focusStation, places]);
+  useFocusStationFly(mapRef, focusStation, places, focusedFlyRef);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -166,6 +147,10 @@ export function useLiveWorldMap({
     let focused = false;
     const restore = restoreStationRef.current;
     restoreStationRef.current = '';
+    const pendingOpen = pendingOpenRef.current;
+    pendingOpenRef.current = '';
+    const reveals = new Map<string, () => void>();
+    revealsRef.current = reveals;
     const clusters = clusterByStation(visible);
     const clusterOf = new Map(clusters.map((c) => [c.stationKey, c] as const));
     const chipLevel = stationsMode && clusterLevel !== 'station' ? clusterLevel : null;
@@ -192,8 +177,15 @@ export function useLiveWorldMap({
           const anchor = cluster.members[0] as LivePlace;
           const choices = clusterReportChoices(cluster);
           const stationAt: [number, number] = [cluster.latitude, cluster.longitude];
+          const grade = overlayGradeFor(healthEntries, cluster.stationKey);
           const layer = stationsMode
-            ? drawStationIcaoMarker(map, cluster.stationKey, stationAt, lngOffset)
+            ? drawStationIcaoMarker(
+                map,
+                cluster.stationKey,
+                stationAt,
+                lngOffset,
+                grade,
+              )
             : drawPlace(map, anchor, stationAt, lngOffset);
           if (!stationsMode && choices.length > 1 && clusterLevel === 'station') {
             layers.push(
@@ -260,7 +252,7 @@ export function useLiveWorldMap({
           };
           layer.on('mouseover', () => {
             if (stationsMode) {
-              paintStationIcaoHover(layer, cluster.stationKey, true);
+              paintStationIcaoHover(layer, cluster.stationKey, true, grade);
               return;
             }
             paintHover(layer, anchor, true);
@@ -271,7 +263,7 @@ export function useLiveWorldMap({
           });
           layer.on('mouseout', () => {
             if (stationsMode) {
-              paintStationIcaoHover(layer, cluster.stationKey, false);
+              paintStationIcaoHover(layer, cluster.stationKey, false, grade);
               return;
             }
             paintHover(layer, anchor, false);
@@ -325,8 +317,13 @@ export function useLiveWorldMap({
                 openStationRef.current = '';
               }
             });
-            if (lngOffset === 0 && cluster.stationKey === restore) {
-              reveal(false);
+            if (lngOffset === 0) {
+              reveals.set(cluster.stationKey, () => reveal());
+              if (cluster.stationKey === restore) {
+                reveal(false);
+              } else if (cluster.stationKey === pendingOpen) {
+                reveal();
+              }
             }
           }
           layers.push(layer);
@@ -411,67 +408,45 @@ export function useLiveWorldMap({
     overlaysMode,
     temperaturesMode,
     tempUnit,
+    healthEntries,
   ]);
 
   useLiveWorldMapLeafletHost(host, mapRef, setBounds, setZoom);
 
-  useEffect(() => {
-    if (!bounds || !products) {
-      return undefined;
-    }
-    const controller = new AbortController();
-    fetchLivePlaces(bounds, products, controller.signal)
-      .then((next) => {
-        setError('');
-        setPlaces((current) => (placesMatch(current, next) ? current : next));
-        setPhase('ready');
-      })
-      .catch((reason: unknown) => {
-        if (reason instanceof DOMException && reason.name === 'AbortError') {
-          return;
-        }
-        setError(LIVE_MAP_ERROR);
-        setPlaces([]);
-        setPhase('ready');
-      });
-    return () => controller.abort();
-  }, [bounds, products, refreshTick]);
+  /** Open a station's drill-down card from the table; fly in first when its chip is not drawn. */
+  const openStation = useCallback(
+    (icao: string) => {
+      const map = mapRef.current;
+      const cluster = clusterByStation(visible).find(
+        (item) => item.stationKey === icao,
+      );
+      if (!map || !cluster) {
+        return;
+      }
+      const reveal = revealsRef.current.get(icao);
+      if (reveal) {
+        reveal();
+        return;
+      }
+      pendingOpenRef.current = icao;
+      map.flyTo([cluster.latitude, cluster.longitude], Math.max(map.getZoom(), 8));
+    },
+    [visible],
+  );
+  const showAllHazards = useCallback(() => {
+    setOff(new Set());
+  }, []);
 
-  useEffect(() => {
-    if (!bounds || !products) {
-      return undefined;
-    }
-    const timer = window.setInterval(() => {
-      setPhase('refreshing');
-      setRefreshTick((tick) => tick + 1);
-    }, LIVE_MAP_REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, [bounds, products]);
+  useLiveWorldMapFetch(bounds, products, refreshTick, {
+    setPlaces,
+    setError,
+    setPhase,
+    setRefreshTick,
+  });
 
   return {
+    ...controls,
     host,
-    displayMode,
-    setDisplayMode,
-    off,
-    setOff,
-    country,
-    setCountry,
-    region,
-    setRegion,
-    timePreset,
-    setTimePreset,
-    phenomena,
-    setPhenomena,
-    tacOverlays,
-    setTacOverlays,
-    activeTouched,
-    setActiveTouched,
-    activeOnlyManual,
-    setActiveOnlyManual,
-    overlayScale,
-    setOverlayScale,
-    tempUnit,
-    setTempUnit,
     bounds,
     setBounds,
     zoom,
@@ -489,5 +464,8 @@ export function useLiveWorldMap({
     visible,
     message,
     status,
+    openStation,
+    showAllHazards,
+    ...tableData,
   };
 }

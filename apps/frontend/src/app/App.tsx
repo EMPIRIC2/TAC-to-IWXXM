@@ -267,6 +267,11 @@ function App() {
     setCurrentView('glossary');
   }, []);
 
+  const [mapFocusStation, setMapFocusStation] = useState('');
+  const handleOpenLiveMapStation = (icao: string) => {
+    setMapFocusStation(icao);
+    setCurrentView('visuals');
+  };
   const handleMapOpenPlace = (place: LivePlace) => {
     const tac = place.reports[0]?.tac?.trim() ?? '';
     if (!tac) {
@@ -412,7 +417,10 @@ function App() {
           )}
 
           {currentView === 'visuals' && (
-            <DecodeVisualsPage onOpenPlace={handleMapOpenPlace} />
+            <DecodeVisualsPage
+              onOpenPlace={handleMapOpenPlace}
+              focusStation={mapFocusStation}
+            />
           )}
 
           {currentView === 'history' && (
@@ -444,7 +452,9 @@ function App() {
             />
           )}
 
-          {currentView === 'stations' && <StationHealthPage />}
+          {currentView === 'stations' && (
+            <StationHealthPage onOpenLiveMap={handleOpenLiveMapStation} />
+          )}
 
           {currentView === 'preferences' && (
             <PreferencesPage

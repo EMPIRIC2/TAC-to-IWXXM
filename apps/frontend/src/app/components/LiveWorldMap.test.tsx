@@ -23,6 +23,29 @@ vi.mock('@/utils/stationHealthApi', () => ({
     record_count: 1,
     windows: { '6h': { overall_grade: 'A', overall_score: 90, tier1_dimensions: [] } },
   }),
+  fetchStationHealthList: vi.fn().mockResolvedValue({
+    window: '6h',
+    computed_at: 'now',
+    stations: [
+      {
+        icao: 'KJFK',
+        overall_grade: 'F',
+        overall_score: 5,
+        products: [],
+        tier1_dimensions: [
+          {
+            id: 'metar_availability',
+            label: 'METAR availability',
+            band: 'fail',
+            numerator: 0,
+            denominator: 6,
+            source: 'x',
+          },
+        ],
+      },
+    ],
+    summary: { station_count: 1, grade_counts: { F: 1 } },
+  }),
 }));
 
 /**
@@ -1729,5 +1752,86 @@ describe('LiveWorldMap', () => {
     expect(vi.mocked(L.marker).mock.calls.length).toBe(drawn);
     expect(marker.openPopup).toHaveBeenCalledTimes(1);
     expect(marker.remove).not.toHaveBeenCalled();
+  });
+
+  it('lists the stations in view and opens a station from its table row (F37 table)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    const user = userEvent.setup();
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    const row = screen.getByTestId('live-map-station-row-KJFK');
+    expect(row).toHaveTextContent('S 12 kt');
+    marker.openPopup.mockClear();
+    await user.click(row);
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    });
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    expect(map.flyTo).not.toHaveBeenCalled();
+  });
+
+  it('flies in from a region chip when a table row opens a station that is not drawn', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    map.getZoom.mockReturnValue(2);
+    map.flyTo.mockClear();
+    const user = userEvent.setup();
+    render(<LiveWorldMap />);
+    // At world zoom the table waits for a Find term before it lists rows.
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-table-find')).toBeInTheDocument(),
+    );
+    await user.type(screen.getByTestId('live-map-table-find'), 'KJFK');
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-station-row-KJFK')).toBeInTheDocument(),
+    );
+    await user.click(screen.getByTestId('live-map-station-row-KJFK'));
+    expect(map.flyTo).toHaveBeenCalledWith([40.6, -73.7], 8);
+    // The zoom lands at station level: the chip paints and the card opens.
+    map.getZoom.mockReturnValue(8);
+    const onZoom = map.on.mock.calls
+      .filter((call) => call[0] === 'zoomend')
+      .at(-1)?.[1] as (() => void) | undefined;
+    act(() => {
+      onZoom?.();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    });
+  });
+
+  it('Health overlay colours the ICAO chips by grade and adds a silent-station card', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    const user = userEvent.setup();
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    expect(screen.queryByTestId('live-map-station-grade-KJFK')).not.toBeInTheDocument();
+    vi.mocked(L.divIcon).mockClear();
+    await user.click(screen.getByTestId('live-map-table-health-overlay'));
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-grade-KJFK')).toHaveTextContent('F');
+    });
+    const chipHtml = vi
+      .mocked(L.divIcon)
+      .mock.calls.map((call) => (call[0] as { html: string }).html);
+    expect(chipHtml.some((html) => html.includes('data-grade="F"'))).toBe(true);
+    expect(screen.getByTestId('live-map-warnings-count')).toHaveTextContent(
+      '1 silent station',
+    );
+    await user.click(screen.getByTestId('live-map-warnings-show-all'));
+    await user.click(screen.getByTestId('live-map-table-health-overlay'));
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('live-map-station-grade-KJFK'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

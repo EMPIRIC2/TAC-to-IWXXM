@@ -1816,6 +1816,71 @@
         "version"
       ],
       "covered_by": "apps/backend/tests/unit/test_api_helpers_middleware_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/stations",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "stations"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_search.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/stations",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_search.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/stations",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_search.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "icao",
+        "metric",
+        "window",
+        "bucket",
+        "computed_at",
+        "points"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 404,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
     }
   ],
   "source": "consumer-tests"

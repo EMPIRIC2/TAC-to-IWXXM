@@ -53,6 +53,37 @@ export const STATION_HEALTH_EVAL_TOP_CODES = 'Top lint codes';
 export const STATION_HEALTH_EVAL_PRODUCTS = 'Products';
 export const STATION_HEALTH_EVAL_COMPUTED_AT = 'Computed at';
 export const STATION_HEALTH_EVAL_BREAKDOWN = 'Product failure breakdown';
+export const STATION_HEALTH_STATS_EVAL = 'Live snapshot';
+export const STATION_HEALTH_EVAL_DETAILS = 'Details';
+export const STATION_HEALTH_EVAL_HIDE_DETAILS = 'Hide details';
+export const STATION_HEALTH_SEARCH_LABEL = 'Station';
+export const STATION_HEALTH_SEARCH_PLACEHOLDER = 'ICAO, name or list: TTPP, MZBZ, MK*';
+export const STATION_HEALTH_SEARCH_HELP =
+  'Type an ICAO id, a station name, or a comma list. A trailing * matches a prefix.';
+export const STATION_HEALTH_STATS_GRADED = 'Stations graded';
+export const STATION_HEALTH_STATS_MIX = 'Grade mix';
+export const STATION_HEALTH_STATS_BELOW_LINE = 'Below ICAO 95 % line';
+export const STATION_HEALTH_STATS_BELOW_LINE_HELP =
+  'METAR availability under 95 percent in this window.';
+export const STATION_HEALTH_STATS_SILENT = 'Silent';
+export const STATION_HEALTH_STATS_SILENT_HELP =
+  'Scheduled METARs expected, none received.';
+export const STATION_HEALTH_DEFINITIONS_HEADING = 'Definitions and grading';
+export const STATION_HEALTH_PANEL_LOADING = 'Loading station…';
+export const STATION_HEALTH_PANEL_ERROR =
+  'Station detail could not be loaded. Try again later.';
+export const STATION_HEALTH_PANEL_SERIES_ERROR = 'Daily history is not available.';
+export const STATION_HEALTH_PANEL_CLOSE = 'Close panel';
+export const STATION_HEALTH_PANEL_LIVE_MAP = 'Live map ↗';
+export const STATION_HEALTH_PANEL_GRADE_BY_WINDOW = 'Grade by window';
+export const STATION_HEALTH_PANEL_SPARKLINE = '30-day METAR availability';
+export const STATION_HEALTH_PANEL_DIMENSIONS = 'Tier 1 dimensions';
+export const STATION_HEALTH_PANEL_PRODUCTS = 'Products';
+export const STATION_HEALTH_PANEL_TIER2 = 'Tier 2 flags';
+export const STATION_HEALTH_PANEL_TOP_ISSUES = 'Top issue codes';
+export const STATION_HEALTH_PANEL_RECORDS = 'records';
+export const STATION_HEALTH_PANEL_PROFILE = 'Profile';
+export const STATION_HEALTH_PANEL_NO_WINDOW = 'No graded records in this window.';
 
 /** Operator labels for WMO Regional Association ids. */
 export const STATION_HEALTH_REGION_OPTIONS: ReadonlyArray<{
