@@ -25,6 +25,9 @@ from src.services.station_health_types import StationMeta, StationRecord
 
 _NOW = datetime(2026, 12, 8, 12, 30, tzinfo=UTC)
 
+# Templated OpenAPI path this module covers (contract fixture anchor).
+_OPENAPI_SERIES_PATH_ANCHORS = ("/api/v1/station-health/{icao}/series",)
+
 
 def _record(icao: str, observed_at: datetime, *, product: str = "metar", lint_errors: int = 0) -> StationRecord:
     return StationRecord(
