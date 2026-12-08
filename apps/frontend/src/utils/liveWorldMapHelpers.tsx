@@ -230,6 +230,7 @@ export function redrawCanvas(map: L.Map): void {
  * @param map - Leaflet map
  * @param onLoad - Send TAC to Convert
  * @param onOpenStationHealth - Optional F39 navigation
+ * @param recenter - Pan the popup to the pane centre (off when reopening after a repaint)
  * @example
  * const _ = true;
  */
@@ -240,6 +241,7 @@ export function showStationDrilldownPopup(
   map: L.Map,
   onLoad: (tac: string) => void,
   onOpenStationHealth?: (icao: string) => void,
+  recenter = true,
 ) {
   const stale = roots.splice(0);
   stale.forEach((root) => {
@@ -271,7 +273,9 @@ export function showStationDrilldownPopup(
   });
   layer.openPopup();
   layer.getPopup()?.update();
-  centerPopup(layer, map);
+  if (recenter) {
+    centerPopup(layer, map);
+  }
 }
 
 /**

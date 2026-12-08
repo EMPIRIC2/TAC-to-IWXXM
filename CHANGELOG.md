@@ -5,6 +5,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Changed
+- Live map station view sticks. The open drill-down card survives the
+  bounds refetch after the fly-in and the 60 s refresh: a refresh with
+  identical places no longer repaints, and when places change the card is
+  reopened on the new layer without a second pan (BUG-2026-12-08,
+  TC-F37-019). [Corpus: tests]
 - Live map popups open centred in the map pane. After a station marker, a
   same-station cluster, or an area shape opens its popup, `centerPopup` pans
   the map once to the popup midpoint (`map.panBy`, animated); Leaflet

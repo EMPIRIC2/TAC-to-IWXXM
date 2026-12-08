@@ -20,13 +20,18 @@ export function icaoMarkerIconSize(icao: string): [number, number] {
  *
  * @param icao - Airport code
  * @param highlighted - Pointer hover state
+ * @param worldCopy - Longitude offset of the world copy the chip sits on
  * @returns Inline HTML string
  * @example
  * const _ = true;
  */
-export function icaoMarkerHtml(icao: string, highlighted: boolean): string {
+export function icaoMarkerHtml(
+  icao: string,
+  highlighted: boolean,
+  worldCopy = 0,
+): string {
   const { bg, border } = regionChipPalette(highlighted);
-  return `<span data-testid="live-map-icao-chip" style="display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;height:22px;padding:0 6px;border-radius:6px;border:1px solid ${border};background:${bg};color:#fff;font:700 11px/22px ui-sans-serif,system-ui,sans-serif;letter-spacing:0.02em">${icao}</span>`;
+  return `<span data-testid="live-map-icao-chip" data-world-copy="${worldCopy}" style="display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;height:22px;padding:0 6px;border-radius:6px;border:1px solid ${border};background:${bg};color:#fff;font:700 11px/22px ui-sans-serif,system-ui,sans-serif;letter-spacing:0.02em">${icao}</span>`;
 }
 
 /**

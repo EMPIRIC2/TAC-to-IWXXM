@@ -1,14 +1,12 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, complexity */
 // @ts-nocheck — mechanical line-count split from stage LiveWorldMap
 /** State/effects for LiveWorldMap (stage UX + models-split). */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type Root } from 'react-dom/client';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { airports } from '@/utils/airportsData';
 import {
   fetchLivePlaces,
-  filterPlaces,
   LIVE_MAP_ERROR,
   LIVE_MAP_LAYERS_OFF,
   LIVE_MAP_REFRESH_MS,
@@ -23,7 +21,6 @@ import {
   type MapBounds,
   type MapTimePreset,
 } from '@/utils/liveMap';
-import { placeRegion } from '@/utils/liveMapRegions';
 import { icaoClusterLevel, icaoRegionClusters } from '@/utils/liveMapIcaoRegions';
 import { paintRegionChips } from '@/utils/liveMapRegionChip';
 import {
@@ -47,11 +44,7 @@ import {
 } from '@/utils/liveMapTacLayers';
 import { paintTacOverlays, paintTemperatureMarkers } from '@/utils/liveMapOverlayPaint';
 import { selectedLayerQueryStationsMode } from '@/utils/liveMapStationDrilldown';
-import {
-  LIVE_MAP_ACTIVE_EMPTY,
-  defaultActiveReportsOn,
-  placeIsActiveNow,
-} from '@/utils/liveMapValidity';
+import { LIVE_MAP_ACTIVE_EMPTY, defaultActiveReportsOn } from '@/utils/liveMapValidity';
 import {
   EMPTY_PLACES,
   drawPlace,
@@ -68,6 +61,7 @@ import {
   showStationDrilldownPopup,
 } from '@/utils/liveWorldMapHelpers';
 import { useLiveWorldMapLeafletHost } from '@/hooks/useLiveWorldMapLeafletHost';
+import { useCountryNames, useVisiblePlaces } from '@/hooks/useLiveWorldMapVisible';
 
 /**
  * Live world map state, fetch, and Leaflet paint effects.
@@ -89,6 +83,9 @@ export function useLiveWorldMap({
   const openStationHealthRef = useRef(onOpenStationHealth);
   /** Last station we flew to; ignore place refreshes so zoom-out sticks. */
   const focusedFlyRef = useRef('');
+  /** Station whose drill-down card is open; reopened after a repaint. */
+  const openStationRef = useRef('');
+  const restoreStationRef = useRef('');
   useEffect(() => {
     openPlaceRef.current = onOpenPlace;
   }, [onOpenPlace]);
@@ -126,28 +123,11 @@ export function useLiveWorldMap({
       : selectedLayerQuery(new Set());
   const loaded = bounds && products ? places : EMPTY_PLACES;
   const activeOnly = activeTouched ? activeOnlyManual : defaultActiveReportsOn(loaded);
-  const countries = [
-    ...new Set(
-      loaded
-        .map((place) => airports.findWhere({ icao: place.place_key })?.country)
-        .filter((name): name is string => Boolean(name)),
-    ),
-  ].sort((left, right) => left.localeCompare(right));
-  // Memoised: a pan or same-level zoom must not repaint; refreshTick is a clock.
-  const visible = useMemo(
-    () =>
-      filterPlaces(loaded, {
-        country,
-        region,
-        time: timePreset,
-        phenomena,
-        activeOnly,
-        placeIsActiveNow,
-        countryOf: (placeKey) => airports.findWhere({ icao: placeKey })?.country,
-        regionOf: (latitude, longitude) => placeRegion(latitude, longitude),
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loaded, country, region, timePreset, phenomena, activeOnly, refreshTick],
+  const countries = useCountryNames(loaded);
+  const visible = useVisiblePlaces(
+    loaded,
+    { country, region, timePreset, phenomena, activeOnly },
+    refreshTick,
   );
   /* v8 ignore next -- empty layer selection clears fetch error banner */
   const message = products ? error : '';
@@ -184,6 +164,8 @@ export function useLiveWorldMap({
     const roots: Root[] = [];
     const layers: L.Layer[] = [];
     let focused = false;
+    const restore = restoreStationRef.current;
+    restoreStationRef.current = '';
     const clusters = clusterByStation(visible);
     const clusterOf = new Map(clusters.map((c) => [c.stationKey, c] as const));
     const chipLevel = stationsMode && clusterLevel !== 'station' ? clusterLevel : null;
@@ -240,7 +222,7 @@ export function useLiveWorldMap({
             showingTac = tac;
             openPlaceRef.current?.(placeShowingReport(showingPlace, tac));
           };
-          const reveal = () => {
+          const reveal = (recenter = true) => {
             /* v8 ignore start -- stations drill-down popup (covered via integration tests) */
             if (stationsMode) {
               showStationDrilldownPopup(
@@ -256,7 +238,9 @@ export function useLiveWorldMap({
                   loadShowing(tac);
                 },
                 openStationHealthRef.current,
+                recenter,
               );
+              openStationRef.current = cluster.stationKey;
               cardOpen = true;
               return;
             }
@@ -335,6 +319,16 @@ export function useLiveWorldMap({
             focused = true;
             reveal();
           }
+          if (stationsMode) {
+            layer.on('popupclose', () => {
+              if (openStationRef.current === cluster.stationKey) {
+                openStationRef.current = '';
+              }
+            });
+            if (lngOffset === 0 && cluster.stationKey === restore) {
+              reveal(false);
+            }
+          }
           layers.push(layer);
           if (overlaysMode) {
             layers.push(
@@ -397,6 +391,7 @@ export function useLiveWorldMap({
     });
     redrawCanvas(map);
     return () => {
+      restoreStationRef.current = openStationRef.current;
       layers.forEach((layer) => layer.remove());
       const pending = roots.splice(0);
       queueMicrotask(() => {

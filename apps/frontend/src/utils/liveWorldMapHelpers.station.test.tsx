@@ -370,6 +370,42 @@ describe('liveWorldMapHelpers station paths', () => {
     expect(layer.openPopup).toHaveBeenCalled();
   });
 
+  it('station drill-down popup re-centres by default and not when reopened after a repaint', () => {
+    const element = document.createElement('div');
+    Object.defineProperty(element, 'offsetHeight', { value: 300 });
+    const popup = {
+      update: vi.fn(),
+      getLatLng: () => ({ lat: 1, lng: 2 }),
+      getElement: () => element,
+    };
+    const layer = { ...layerStub, openPopup: vi.fn(), getPopup: vi.fn(() => popup) };
+    const panBy = vi.fn();
+    const panMap = {
+      getSize: () => ({ x: 800, y: 600 }),
+      latLngToContainerPoint: () => ({ x: 400, y: 450 }),
+      panBy,
+    } as unknown as L.Map;
+    showStationDrilldownPopup(
+      layer as unknown as L.Layer,
+      cluster,
+      [],
+      panMap,
+      vi.fn(),
+    );
+    expect(panBy).toHaveBeenCalledTimes(1);
+    showStationDrilldownPopup(
+      layer as unknown as L.Layer,
+      cluster,
+      [],
+      panMap,
+      vi.fn(),
+      undefined,
+      false,
+    );
+    expect(panBy).toHaveBeenCalledTimes(1);
+    expect(layer.openPopup).toHaveBeenCalledTimes(2);
+  });
+
   it('showClusterPopup renders sole and multi-report clusters', () => {
     const layer = { ...layerStub };
     const roots: import('react-dom/client').Root[] = [];

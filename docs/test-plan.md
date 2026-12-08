@@ -67,12 +67,14 @@ job exist. Run `make check-fast` for the local subset.
 
 ## Live TAC map
 
-Rows `TC-F37-001` to `TC-F37-018` in [test-plan.csv](test-plan.csv) cover the Live
+Rows `TC-F37-001` to `TC-F37-019` in [test-plan.csv](test-plan.csv) cover the Live
 map page (journey `UJ-087`). `TC-F37-002` keys world zoom on ICAO region.
 `TC-F37-017` proves the popup pans once to the centre of the map pane (FR-078).
 `TC-F37-018` proves the ICAO region, sub-region, and station zoom thresholds
 (FR-079). Unit rows run with `pnpm --filter frontend test`; the Playwright row
 runs with `make test-live-e2e`.
+`TC-F37-019` proves the open station card survives the refetch after a fly-in
+and the 60 s refresh, with no second pan and no zoom change (BUG-2026-12-08).
 
 ## Rules
 

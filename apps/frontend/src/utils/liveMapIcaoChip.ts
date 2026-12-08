@@ -81,7 +81,7 @@ export function drawStationIcaoMarker(
   const marker = L.marker(shiftLatLng(at[0], at[1], lngOffset), {
     icon: L.divIcon({
       className: 'live-map-icao-marker',
-      html: icaoMarkerHtml(icao, false),
+      html: icaoMarkerHtml(icao, false, lngOffset),
       iconSize: size,
       iconAnchor: [size[0] / 2, size[1] / 2],
     }),

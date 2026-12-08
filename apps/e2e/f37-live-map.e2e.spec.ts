@@ -175,4 +175,78 @@ test.describe('F37 Live map', () => {
     // Opposite state: the NAM chip was visible before the dive.
     await expect(namChip).toHaveCount(0);
   });
+  test('TC-F37-MAP-005 station view sticks: the drill-down card survives a refetch after a pan', async ({
+    page,
+  }) => {
+    let served = 0;
+    await page.route('**/api/v1/live-map?**', async (route) => {
+      served += 1;
+      // Every response differs (observed_at), so each refetch repaints.
+      const observedAt = new Date(Date.now() - served * 1000).toISOString();
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          places: [
+            {
+              place_key: 'KJFK',
+              product: 'metar',
+              latitude: 40.64,
+              longitude: -73.78,
+              geometry: { kind: 'point' },
+              reports: [
+                {
+                  observed_at: observedAt,
+                  tac: `METAR KJFK 040400Z 27010KT 10SM FEW050 20/10 A3001 RMK SERVED${served}`,
+                },
+              ],
+            },
+          ],
+          space_weather: [],
+        }),
+      });
+    });
+
+    await openPublicConverter(page);
+    await page.getByTestId('shell-nav-visuals').click();
+    await expect(page.getByTestId('live-map-canvas')).toBeVisible();
+    const onScreenChips = page.locator(
+      '[data-testid="live-map-region-chip"][data-world-copy="0"]',
+    );
+    await onScreenChips.filter({ hasText: 'North America (NAM)' }).click();
+    // One station fits at station zoom at once; a denser region stops at the
+    // sub-region level first, so take that step only when it is shown.
+    const subregion = onScreenChips.filter({ hasText: 'USA Northeast' });
+    const station = page.locator(
+      '[data-testid="live-map-icao-chip"][data-world-copy="0"]',
+      { hasText: 'KJFK' },
+    );
+    await expect(subregion.or(station)).toBeVisible({ timeout: 15_000 });
+    if (await subregion.isVisible()) {
+      await subregion.click();
+    }
+    await station.click({ timeout: 15_000 });
+    const card = page.getByTestId('live-map-station-drilldown');
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    const servedAtOpen = served;
+
+    // Pan the map a little: bounds change, the API is asked again and serves
+    // a changed report. The card must stay open on the same station and the
+    // map must stay at station zoom.
+    const box = await page.getByTestId('live-map-canvas').boundingBox();
+    if (!box) {
+      throw new Error('map canvas has no box');
+    }
+    await page.mouse.move(box.x + 80, box.y + box.height - 80);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + box.height - 60, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(() => served, { timeout: 15_000 }).toBeGreaterThan(servedAtOpen);
+    await page.waitForTimeout(1500);
+    await expect(card).toBeVisible();
+    await expect(page.getByTestId('live-map-station-icao')).toHaveText(/KJFK/);
+    await expect(station).toBeVisible();
+    // Opposite state: region chips were visible before the dive above.
+    await expect(onScreenChips).toHaveCount(0);
+  });
 });

@@ -1632,4 +1632,102 @@ describe('LiveWorldMap', () => {
       true,
     );
   });
+  it('keeps the open station card through a data refresh (BUG-2026-12-08 station view pops out)', async () => {
+    marker.openPopup.mockClear();
+    marker.remove.mockClear();
+    map.flyTo.mockClear();
+    map.setView.mockClear();
+    let refresh: (() => void) | null = null;
+    vi.mocked(window.setInterval).mockImplementation(((
+      handler: TimerHandler,
+      timeout?: number,
+    ) => {
+      if (timeout === 60_000 && typeof handler === 'function') {
+        refresh = handler as () => void;
+      }
+      return 0 as unknown as ReturnType<typeof setInterval>;
+    }) as unknown as typeof setInterval);
+    let served = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async () => {
+        served += 1;
+        const fresh =
+          served === 1
+            ? place
+            : {
+                ...place,
+                reports: [
+                  {
+                    observed_at: 'newer',
+                    tac: 'METAR KJFK 031300Z 27015KT',
+                    iwxxm: null,
+                    issues: [],
+                  },
+                ],
+              };
+        return { ok: true, json: async () => ({ places: [fresh] }) };
+      }),
+    );
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    // World copies draw at -360, 0, 360: the middle one is the on-screen copy.
+    act(() => {
+      clicks[1]?.();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    });
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    expect(map.panBy).toHaveBeenCalledTimes(1);
+    const drawn = vi.mocked(L.marker).mock.calls.length;
+
+    // The 60 s refresh serves a changed report: layers repaint, the card stays
+    // open on the new layer, and the map is not panned a second time.
+    await act(async () => {
+      refresh?.();
+    });
+    await waitFor(() => expect(marker.openPopup).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(L.marker).mock.calls.length).toBeGreaterThan(drawn);
+    expect(map.panBy).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    expect(map.flyTo).not.toHaveBeenCalled();
+    // Only the mount-time world view; the refresh never re-sets the view.
+    expect(map.setView).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not repaint when a refresh serves identical places', async () => {
+    marker.openPopup.mockClear();
+    marker.remove.mockClear();
+    map.flyTo.mockClear();
+    map.setView.mockClear();
+    let refresh: (() => void) | null = null;
+    vi.mocked(window.setInterval).mockImplementation(((
+      handler: TimerHandler,
+      timeout?: number,
+    ) => {
+      if (timeout === 60_000 && typeof handler === 'function') {
+        refresh = handler as () => void;
+      }
+      return 0 as unknown as ReturnType<typeof setInterval>;
+    }) as unknown as typeof setInterval);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    act(() => {
+      clicks[1]?.();
+    });
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    const drawn = vi.mocked(L.marker).mock.calls.length;
+    await act(async () => {
+      refresh?.();
+    });
+    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(L.marker).mock.calls.length).toBe(drawn);
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    expect(marker.remove).not.toHaveBeenCalled();
+  });
 });
