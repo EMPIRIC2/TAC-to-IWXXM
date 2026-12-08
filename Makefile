@@ -906,6 +906,12 @@ test-live-bulletin:
 	@$(load_dotenv); \
 	$(UV) run pytest tests/live/test_tc_live_f6_030_bulletin.py -m live_api -v --tb=short --no-cov
 
+# Deploy-mark gate — frontend shell serves the commit CI deployed (EXPECTED_DEPLOY_MARK)
+# or at least a substituted mark (canary). Requires LIVE_FRONTEND_URL.
+test-live-deploy-mark:
+	@$(load_dotenv); \
+	$(UV) run pytest tests/live/test_deploy_mark.py -m live_api -v --tb=short --no-cov
+
 # TC-LIVE-FEEDS — NOAA AWC + MET Norway, plus KNMI when KNMI_OPEN_DATA_API_KEY is in .env.
 # Manual only (). Not part of test-live.
 test-live-feeds:

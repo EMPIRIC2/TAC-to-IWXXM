@@ -29,7 +29,9 @@ This file defines columns, test tiers, and linkage rules.
 |------|-------|-----------------|
 | Local unit and package CI | Libraries and backend without live hosts | `make test-unit` |
 | Live API | Health, convert, and validate against a live API | `make test-live-api` |
-| Staging→prod live gate | Staging smoke curl + eval-benchmark + live API + bulletin + Playwright (FR-064 / NFR-028 / NFR-023, #1804) | stage Deploy → Staging smoke (`scripts/deploy/staging_smoke.sh` + `make test-live-api` + `make test-live-cmo` + `make test-live-bulletin` + `make test-live-e2e`); required by `staging_gate.sh` for stage→main |
+| Staging→prod live gate | Staging smoke curl + eval-benchmark + live API + bulletin + Playwright (FR-064 / NFR-028 / NFR-023, #1804) | stage Deploy → Staging smoke (`scripts/deploy/staging_smoke.sh` + `make test-live-deploy-mark` + `make test-live-api` + `make test-live-cmo` + `make test-live-bulletin` + `make test-live-e2e`); flaky Playwright tests annotated by `scripts/ci/check_playwright_flaky.py`, report kept 30 days); required by `staging_gate.sh` for stage→main |
+| Live deploy mark | Frontend shell serves the commit CI deployed (`<meta name="deploy-mark">` = `github.sha`) | `EXPECTED_DEPLOY_MARK=<sha> make test-live-deploy-mark` (Staging smoke, first live step) |
+| Live canary | Scheduled probe of staging and prod between deploys; one `live-canary` issue per host, auto-closed when green | `.github/workflows/live-canary.yml` every 6 h (`make test-live-api` + `test-live-cmo` + `test-live-bulletin` + `test-live-deploy-mark`); not a merge gate |
 | Live CMO themes | Representative CMO convert/lint against staging or prod | `LIVE_API_URL=… make test-live-cmo` (Staging smoke; Production smoke after prod Deploy and on push to `main`) |
 | CMO regression kit | Offline Caribbean/CMO Python pack (stage/main) | `make test-cmo-regression` (Tester regression + CI/CD bugs) |
 | CMO Playwright | Caribbean operator e2e on stage/main | `make test-e2e-cmo` (job **E2E CMO**) |

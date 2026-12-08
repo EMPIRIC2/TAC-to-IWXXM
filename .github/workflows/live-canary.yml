@@ -1,0 +1,106 @@
+# Live canary — scheduled probe of the deployed staging and production stacks
+# between deploys. Staging smoke / Production smoke run only after a push, so a
+# TLS expiry, database outage, or drifted dependency between merges went
+# unnoticed until the next merge. This workflow is not a merge gate: it opens
+# (or updates) one `live-canary` issue per host on failure and closes it when
+# the host is green again. [Corpus: tests] [Corpus: ops]
+name: Live Canary
+
+on:
+  schedule:
+    # Every 6 hours at :17 (off the hour to avoid GHA cron congestion).
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      host:
+        description: Which host to probe
+        required: false
+        type: choice
+        default: both
+        options:
+          - both
+          - staging
+          - production
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: live-canary
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Select hosts
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.hosts.outputs.include }}
+    steps:
+      - name: Build host matrix
+        id: hosts
+        env:
+          HOST: ${{ github.event.inputs.host || 'both' }}
+        run: |
+          staging='{"host":"staging","api_url":"https://api.staging.tac-to-iwxxm.com","frontend_url":"https://app.staging.tac-to-iwxxm.com"}'
+          production='{"host":"production","api_url":"https://api.tac-to-iwxxm.com","frontend_url":"https://app.tac-to-iwxxm.com"}'
+          case "$HOST" in
+            staging) include="[$staging]" ;;
+            production) include="[$production]" ;;
+            *) include="[$staging,$production]" ;;
+          esac
+          echo "include=$include" >> "$GITHUB_OUTPUT"
+
+  canary:
+    name: Live canary (${{ matrix.host }})
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.include) }}
+    env:
+      LIVE_API_URL: ${{ matrix.api_url }}
+      LIVE_FRONTEND_URL: ${{ matrix.frontend_url }}
+      # Optional auth for authenticated live_api cases (public probes always run).
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      # NFR-007 — convert/lint/validate live_api cases need X-API-Key when required.
+      DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install uv and workspace
+        run: |
+          python -m pip install --upgrade pip uv
+          uv sync
+      - name: Live API tests (FR-064 / NFR-028)
+        run: make test-live-api
+      - name: Live CMO convert/lint themes
+        run: make test-live-cmo
+      - name: Live bulletin (TC-LIVE-F6-030)
+        run: make test-live-bulletin
+      - name: Frontend reachable (deploy mark present)
+        # No expected mark on a canary: only asserts the shell serves one.
+        run: make test-live-deploy-mark
+      - name: Open or update canary issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOST: ${{ matrix.host }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/ci/live_canary_issue.py --state failed
+      - name: Close canary issue when green
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOST: ${{ matrix.host }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/ci/live_canary_issue.py --state passed

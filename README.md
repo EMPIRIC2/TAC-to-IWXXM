@@ -1,7 +1,7 @@
 # TAC to IWXXM
 
 [![CI/CD](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/ci-cd.yml)
-[![E2E](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/e2e-tests.yml/badge.svg)](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/e2e-tests.yml)
+[![Live Canary](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/live-canary.yml/badge.svg)](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/live-canary.yml)
 
 This repository turns aviation Traditional Alphanumeric Code (TAC) into
 World Meteorological Organization (WMO) IWXXM XML.

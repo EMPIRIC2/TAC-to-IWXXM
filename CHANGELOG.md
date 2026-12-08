@@ -16,6 +16,16 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- Live coverage gaps left after #1804: a scheduled **Live Canary** workflow
+  (`live-canary.yml`, every 6 h) probes staging and production between deploys
+  and keeps one auto-closing `live-canary` issue per host; **Staging smoke** now
+  first asserts the frontend shell serves the deployed commit
+  (`<meta name="deploy-mark">` from `VITE_FRONTEND_DEPLOY_MARK`, which the
+  frontend Dockerfile previously dropped) so a stuck rollout cannot pass smoke
+  on the previous release; retried-then-passed Playwright tests are annotated
+  by `scripts/ci/check_playwright_flaky.py` and live reports are kept 30 days;
+  the always-red legacy `e2e-tests.yml` workflow is retired
+  (NFR-023 / EV-043 / TC-F30-012). [Corpus: tests] [Corpus: ops]
 - CI reported the stage gate green while the recorded live suites failed by hand:
   **Staging smoke** now also runs `make test-live-bulletin` and
   `make test-live-e2e` (Playwright against `app.staging`, report artifact
