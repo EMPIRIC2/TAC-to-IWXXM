@@ -17,6 +17,8 @@ _ApiKey = tuple[str, str]  # (icao, kind) kind metar|taf
 
 _api_cache: TtlCache[dict[_ApiKey, object]] = TtlCache()
 _client: httpx.AsyncClient | None = None
+# Event loop that the self-made client belongs to; None for an injected client.
+_client_loop: asyncio.AbstractEventLoop | None = None
 
 
 def api_ttl_sec() -> float:
@@ -46,10 +48,40 @@ def _get_client() -> httpx.AsyncClient:
     object
         Return value.
     """
-    global _client
-    if _client is None:
+    global _client, _client_loop
+    try:
+        loop: asyncio.AbstractEventLoop | None = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    # A pooled connection cannot move between event loops. Make a new client
+    # when the loop that owns the self-made client is gone or different.
+    stale = loop is not None and _client_loop is not None and _client_loop is not loop
+    if _client is None or stale:
         _client = httpx.AsyncClient(timeout=30.0, follow_redirects=True)
+        _client_loop = loop
     return _client
+
+
+async def _get_or_none(url: str, params: dict[str, str]) -> httpx.Response | None:
+    """
+    GET from AWC; ``None`` when the upstream cannot be reached.
+
+    Parameters
+    ----------
+    url : str
+        AWC endpoint.
+    params : dict[str, str]
+        Query parameters.
+
+    Returns
+    -------
+    httpx.Response or None
+        Response, or ``None`` on a transport error or timeout.
+    """
+    try:
+        return await _get_client().get(url, params=params)
+    except httpx.HTTPError:
+        return None
 
 
 def _parse_metar_json_payload(content: bytes) -> list[object] | None:
@@ -89,9 +121,10 @@ def set_http_client(client: httpx.AsyncClient | None) -> None:
     client : object
         Argument ``client``.
     """
-    global _client
+    global _client, _client_loop
     prior = _client
     _client = client
+    _client_loop = None
     if prior is not None and prior is not client:
         aclose = getattr(prior, "aclose", None)
         if callable(aclose):
@@ -130,9 +163,8 @@ async def fetch_metar_json(icao: str) -> dict[str, Any] | None:
     if key in bucket:
         row = bucket[key]
         return cast(dict[str, Any], row) if isinstance(row, dict) else None
-    client = _get_client()
-    response = await client.get(AWC_METAR_URL, params={"ids": code, "format": "json"})
-    if response.status_code >= 400 or response.status_code == 204:
+    response = await _get_or_none(AWC_METAR_URL, {"ids": code, "format": "json"})
+    if response is None or response.status_code >= 400 or response.status_code == 204:
         return None
     if not response.content or not response.content.strip():
         return None
@@ -176,9 +208,8 @@ async def fetch_taf_raw(icao: str) -> str | None:
     if key in bucket:
         text = bucket[key]
         return str(text) if text is not None else None
-    client = _get_client()
-    response = await client.get(AWC_TAF_URL, params={"ids": code, "format": "raw"})
-    if response.status_code >= 400:
+    response = await _get_or_none(AWC_TAF_URL, {"ids": code, "format": "raw"})
+    if response is None or response.status_code >= 400:
         return None
     text = response.text.strip()
     fresh = _api_cache.get(api_ttl_sec()) or {}

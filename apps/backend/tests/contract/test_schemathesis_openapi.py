@@ -24,6 +24,7 @@ from __future__ import annotations
 import os
 from collections.abc import Iterator
 
+import httpx
 import pytest
 import schemathesis
 from schemathesis import checks as st_checks
@@ -32,6 +33,7 @@ from schemathesis import checks as st_checks
 os.environ.setdefault("ENABLE_STATISTICS", "false")
 
 from src.api import app
+from src.services.map_data_providers import awc_metar_taf
 from src.utilities.security import verify_supabase_token
 
 # TC-F34-007 / AC7 - do not raise without AskQuestion.
@@ -89,10 +91,15 @@ def schemathesis_app() -> Iterator[object]:
         return {"sub": "test-user-id", "aud": "test-project", "role": "user"}
 
     app.dependency_overrides[verify_supabase_token] = override_verify_token
+    # No live network: the AWC station lookup answers "no report" (204).
+    awc_metar_taf.set_http_client(
+        httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: httpx.Response(204)))
+    )
     try:
         yield app
     finally:
         app.dependency_overrides.clear()
+        awc_metar_taf.set_http_client(None)
 
 
 @pytest.fixture
