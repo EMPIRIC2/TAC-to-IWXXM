@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, complexity */
 // @ts-nocheck — mechanical line-count split from stage LiveWorldMap
 /** State/effects for LiveWorldMap (stage UX + models-split). */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Root } from 'react-dom/client';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -24,6 +24,8 @@ import {
   type MapTimePreset,
 } from '@/utils/liveMap';
 import { placeRegion } from '@/utils/liveMapRegions';
+import { icaoClusterLevel, icaoRegionClusters } from '@/utils/liveMapIcaoRegions';
+import { paintRegionChips } from '@/utils/liveMapRegionChip';
 import {
   clusterAriaLabel,
   clusterByStation,
@@ -113,6 +115,7 @@ export function useLiveWorldMap({
   const [phase, setPhase] = useState<'loading' | 'ready' | 'refreshing'>('loading');
   const [refreshTick, setRefreshTick] = useState(0);
   const stationsMode = showsStationMarkers(displayMode);
+  const clusterLevel = icaoClusterLevel(zoom);
   const annex3Mode = showsAnnex3Products(displayMode);
   const overlaysMode = showsOverlayControls(displayMode);
   const temperaturesMode = showsTemperatureControls(displayMode);
@@ -130,16 +133,22 @@ export function useLiveWorldMap({
         .filter((name): name is string => Boolean(name)),
     ),
   ].sort((left, right) => left.localeCompare(right));
-  const visible = filterPlaces(loaded, {
-    country,
-    region,
-    time: timePreset,
-    phenomena,
-    activeOnly,
-    placeIsActiveNow,
-    countryOf: (placeKey) => airports.findWhere({ icao: placeKey })?.country,
-    regionOf: (latitude, longitude) => placeRegion(latitude, longitude),
-  });
+  // Memoised: a pan or same-level zoom must not repaint; refreshTick is a clock.
+  const visible = useMemo(
+    () =>
+      filterPlaces(loaded, {
+        country,
+        region,
+        time: timePreset,
+        phenomena,
+        activeOnly,
+        placeIsActiveNow,
+        countryOf: (placeKey) => airports.findWhere({ icao: placeKey })?.country,
+        regionOf: (latitude, longitude) => placeRegion(latitude, longitude),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loaded, country, region, timePreset, phenomena, activeOnly, refreshTick],
+  );
   /* v8 ignore next -- empty layer selection clears fetch error banner */
   const message = products ? error : '';
   /* v8 ignore start -- status banner branches covered via LiveWorldMap integration */
@@ -179,11 +188,17 @@ export function useLiveWorldMap({
     const clusterOf = new Map(
       clusters.map((cluster) => [cluster.stationKey, cluster] as const),
     );
+    const chipLevel = stationsMode && clusterLevel !== 'station' ? clusterLevel : null;
+    const regionChips = chipLevel ? icaoRegionClusters(clusters, chipLevel) : []; // F37 region chips
 
     WORLD_COPY_LNG_OFFSETS.forEach((lngOffset) => {
+      layers.push(...paintRegionChips(map, regionChips, clusterLevel, lngOffset));
       const drawnStations = new Set<string>();
       visible.forEach((place) => {
         if (isStationPointPlace(place)) {
+          if (chipLevel) {
+            return; // station is represented by its region chip
+          }
           if (drawnStations.has(place.place_key)) {
             return;
           }
@@ -200,7 +215,7 @@ export function useLiveWorldMap({
           const layer = stationsMode
             ? drawStationIcaoMarker(map, cluster.stationKey, stationAt, lngOffset)
             : drawPlace(map, anchor, stationAt, lngOffset);
-          if (!stationsMode && choices.length > 1 && zoom >= 6) {
+          if (!stationsMode && choices.length > 1 && clusterLevel === 'station') {
             layers.push(
               L.marker(shiftLatLng(cluster.latitude, cluster.longitude, lngOffset), {
                 interactive: false,
@@ -395,7 +410,7 @@ export function useLiveWorldMap({
   }, [
     visible,
     focusStation,
-    zoom,
+    clusterLevel,
     displayMode,
     tacOverlays,
     overlayScale,

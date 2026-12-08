@@ -13,14 +13,12 @@ import { drawForPlace } from '@metar/live-map-geometry';
 import {
   cardLayout,
   copyOpacity,
-  pointerSlack,
   popupWidth,
   shapePaint,
   shiftLatLng,
   shiftPositions,
   type LivePlace,
 } from '@/utils/liveMap';
-import { icaoMarkerHtml, icaoMarkerIconSize } from '@/utils/liveMapIcaoMarker';
 import {
   clusterReportChoices,
   type StationCluster,
@@ -122,55 +120,6 @@ export function pointOf(place: LivePlace): [number, number] {
   return [place.latitude, place.longitude];
 }
 
-type PointerPath = {
-  _clickTolerance?: () => number;
-  _containsPoint?: (point: L.Point, closed?: boolean) => boolean;
-  _point?: L.Point;
-  _radius?: number;
-};
-
-/**
- * Keep the pointer on the dot or along the edge. [Corpus: product §F37]
- *
- * A wide halo opened the card while the pointer was still on empty map.
- * The inside of a polygon or circle stays free so the map can still be moved.
- *
- * @param layer - Drawn shape
- * @param kind - Point, line, polygon, or circle
- * @example
- * const _ = true;
- */
-export function fitPointerTarget(
-  layer: L.Layer,
-  kind: 'point' | 'polygon' | 'line' | 'circle',
-) {
-  const path = layer as PointerPath;
-  path._clickTolerance = () => pointerSlack(kind);
-  if (kind === 'polygon') {
-    const stroke = (
-      L.Polyline.prototype as unknown as {
-        _containsPoint: (point: L.Point, closed?: boolean) => boolean;
-      }
-    )._containsPoint;
-    path._containsPoint = function (point: L.Point) {
-      return stroke.call(this, point, true);
-    };
-    return;
-  }
-  if (kind === 'circle') {
-    path._containsPoint = function (point: L.Point) {
-      const shape = this as PointerPath;
-      if (!shape._point || shape._radius === undefined) {
-        return false;
-      }
-      return (
-        Math.abs(point.distanceTo(shape._point) - shape._radius) <=
-        pointerSlack('circle')
-      );
-    };
-  }
-}
-
 /**
  * Draw one place as a point, polygon, line, or circle.
  *
@@ -221,56 +170,13 @@ export function drawPlace(
   return layer.addTo(map);
 }
 
-/**
- * Draw an ICAO-labeled station marker (Stations map mode).
- *
- * @param map - Leaflet map
- * @param icao - Station id
- * @param at - Latitude and longitude
- * @param lngOffset - World-copy longitude shift
- * @example
- * const _ = true;
- */
-export function drawStationIcaoMarker(
-  map: L.Map,
-  icao: string,
-  at: [number, number],
-  lngOffset = 0,
-): L.Marker {
-  const size = icaoMarkerIconSize(icao);
-  const marker = L.marker(shiftLatLng(at[0], at[1], lngOffset), {
-    icon: L.divIcon({
-      className: 'live-map-icao-marker',
-      html: icaoMarkerHtml(icao, false),
-      iconSize: size,
-      iconAnchor: [size[0] / 2, size[1] / 2],
-    }),
-  });
-  fitPointerTarget(marker, 'point');
-  return marker.addTo(map);
-}
+import { fitPointerTarget } from '@/utils/liveMapIcaoChip';
 
-/**
- * Update ICAO marker hover styling.
- *
- * @param layer - Marker layer
- * @param icao - Station id
- * @param on - Hover state
- * @example
- * const _ = true;
- */
-export function paintStationIcaoHover(layer: L.Layer, icao: string, on: boolean) {
-  const marker = layer as L.Marker;
-  const size = icaoMarkerIconSize(icao);
-  marker.setIcon(
-    L.divIcon({
-      className: 'live-map-icao-marker',
-      html: icaoMarkerHtml(icao, on),
-      iconSize: size,
-      iconAnchor: [size[0] / 2, size[1] / 2],
-    }),
-  );
-}
+export {
+  drawStationIcaoMarker,
+  fitPointerTarget,
+  paintStationIcaoHover,
+} from '@/utils/liveMapIcaoChip';
 
 /**
  * Brighten a shape under the pointer, then put the resting paint back.

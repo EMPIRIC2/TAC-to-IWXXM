@@ -25,7 +25,65 @@ export function icaoMarkerIconSize(icao: string): [number, number] {
  * const _ = true;
  */
 export function icaoMarkerHtml(icao: string, highlighted: boolean): string {
-  const bg = highlighted ? '#0f766e' : '#111827';
-  const border = highlighted ? '#14b8a6' : '#374151';
-  return `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;height:22px;padding:0 6px;border-radius:6px;border:1px solid ${border};background:${bg};color:#fff;font:700 11px/22px ui-sans-serif,system-ui,sans-serif;letter-spacing:0.02em">${icao}</span>`;
+  const { bg, border } = regionChipPalette(highlighted);
+  return `<span data-testid="live-map-icao-chip" style="display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;height:22px;padding:0 6px;border-radius:6px;border:1px solid ${border};background:${bg};color:#fff;font:700 11px/22px ui-sans-serif,system-ui,sans-serif;letter-spacing:0.02em">${icao}</span>`;
+}
+
+/**
+ * Pixel size for a region / sub-region cluster chip.
+ *
+ * @param name - Region name
+ * @param count - Station count
+ * @returns [width, height]
+ * @example
+ * const _ = true;
+ */
+export function regionChipIconSize(name: string, count: number): [number, number] {
+  const text = `${name} · ${count}`;
+  const width = Math.min(260, Math.max(64, 14 + text.length * 6.5));
+  return [Math.round(width), 24];
+}
+
+/**
+ * Region chip colours for the resting and hover states.
+ *
+ * @param highlighted - Pointer hover state
+ * @returns Pill background, border and count badge colours
+ * @example
+ * const _ = true;
+ */
+export function regionChipPalette(highlighted: boolean): {
+  bg: string;
+  border: string;
+  badge: string;
+} {
+  return highlighted
+    ? { bg: '#0f766e', border: '#14b8a6', badge: '#115e59' }
+    : { bg: '#111827', border: '#374151', badge: '#374151' };
+}
+
+/**
+ * HTML for a Leaflet divIcon region / sub-region cluster chip.
+ *
+ * Same dark pill as the ICAO chip, with the station count as a badge.
+ *
+ * @param name - Region name
+ * @param count - Station count
+ * @param highlighted - Pointer hover state
+ * @returns Inline HTML string
+ * @example
+ * const _ = true;
+ */
+export function regionChipHtml(
+  name: string,
+  count: number,
+  highlighted: boolean,
+): string {
+  const { bg, border, badge } = regionChipPalette(highlighted);
+  return (
+    `<span data-testid="live-map-region-chip" style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 9px;border-radius:999px;border:1px solid ${border};background:${bg};color:#fff;font:600 11px/24px ui-sans-serif,system-ui,sans-serif;white-space:nowrap;cursor:pointer">` +
+    `<span>${name}</span>` +
+    `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:${badge};font:700 10px/18px ui-sans-serif,system-ui,sans-serif">${count}</span>` +
+    `</span>`
+  );
 }

@@ -1506,4 +1506,130 @@ describe('LiveWorldMap', () => {
     );
     expect(screen.queryByTestId('live-map-error')).not.toBeInTheDocument();
   });
+
+  it('Stations mode clusters by ICAO region at world zoom and dives on chip click (F37)', async () => {
+    const stationAt = (place_key: string, latitude: number, longitude: number) => ({
+      ...place,
+      place_key,
+      latitude,
+      longitude,
+      reports: [{ observed_at: 'newest', tac: `METAR ${place_key} 031200Z 18012KT` }],
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          places: [
+            place,
+            stationAt('KLAX', 33.9, -118.4),
+            stationAt('CYYZ', 43.7, -79.6),
+            stationAt('EGLL', 51.5, -0.45),
+            hazard,
+          ],
+        }),
+      }),
+    );
+    vi.mocked(L.divIcon).mockClear();
+    map.getZoom.mockReturnValue(2);
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBeGreaterThan(0));
+    expect(screen.getByTestId('live-map-mode-stations')).toBeChecked();
+    const chipCalls = () =>
+      vi
+        .mocked(L.divIcon)
+        .mock.calls.map((call) => call[0] as { className: string; html: string });
+    expect(chipCalls().every((icon) => icon.className === 'live-map-region-chip')).toBe(
+      true,
+    );
+    expect(chipCalls().some((icon) => icon.className === 'live-map-icao-marker')).toBe(
+      false,
+    );
+    expect(
+      chipCalls().some(
+        (icon) =>
+          icon.html.includes('North America (NAM)') && icon.html.includes('>3</span>'),
+      ),
+    ).toBe(true);
+    expect(chipCalls().some((icon) => icon.html.includes('Europe (EUR/NAT)'))).toBe(
+      true,
+    );
+    expect(chipCalls().some((icon) => icon.html.includes('KJFK'))).toBe(false);
+    // Area products keep drawing at every zoom.
+    expect(L.polygon).toHaveBeenCalled();
+    // Hover repaints the chip in the highlighted palette.
+    marker.setIcon.mockClear();
+    act(() => {
+      hovers[0]?.();
+    });
+    expect(marker.setIcon).toHaveBeenCalled();
+    act(() => {
+      leaves[0]?.();
+    });
+    // Click dives into the cluster's member bounds.
+    act(() => {
+      clicks[0]?.();
+    });
+    expect(map.flyToBounds).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ padding: [48, 48] }),
+    );
+    // Zoom within the same level does not repaint. (The file-level setInterval
+    // mock fires the 60 s refresh tick at once; a plain zoom has no tick.)
+    vi.mocked(window.setInterval).mockImplementation(
+      (() => 0) as unknown as typeof setInterval,
+    );
+    const onZoom = () =>
+      (
+        map.on.mock.calls.filter((call) => call[0] === 'zoomend').at(-1)?.[1] as
+          | (() => void)
+          | undefined
+      )?.();
+    vi.mocked(L.divIcon).mockClear();
+    map.getZoom.mockReturnValue(3);
+    act(() => {
+      onZoom();
+    });
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
+    });
+    expect(L.divIcon).not.toHaveBeenCalled();
+    // Sub-region level: country chips and the USA coordinate split.
+    map.getZoom.mockReturnValue(4);
+    clicks.length = 0;
+    keys.length = 0;
+    act(() => {
+      onZoom();
+    });
+    await waitFor(() => expect(keys.length).toBeGreaterThan(0));
+    const names = chipCalls().map((icon) => icon.html);
+    expect(names.some((html) => html.includes('USA Northeast'))).toBe(true);
+    expect(names.some((html) => html.includes('USA West'))).toBe(true);
+    expect(names.some((html) => html.includes('Canada'))).toBe(true);
+    expect(names.some((html) => html.includes('United Kingdom'))).toBe(true);
+    expect(names.some((html) => html.includes('KJFK'))).toBe(false);
+    map.flyToBounds.mockClear();
+    act(() => {
+      keys[0]?.({ originalEvent: { key: 'Enter', preventDefault: vi.fn() } });
+    });
+    expect(map.flyToBounds).toHaveBeenCalledTimes(1);
+    act(() => {
+      keys[0]?.({ originalEvent: { key: 'x' } });
+    });
+    expect(map.flyToBounds).toHaveBeenCalledTimes(1);
+    // Station level: individual ICAO chips exactly as before.
+    vi.mocked(L.divIcon).mockClear();
+    map.getZoom.mockReturnValue(8);
+    act(() => {
+      onZoom();
+    });
+    await waitFor(() =>
+      expect(chipCalls().some((icon) => icon.html.includes('KJFK'))).toBe(true),
+    );
+    expect(chipCalls().every((icon) => icon.className === 'live-map-icao-marker')).toBe(
+      true,
+    );
+  });
 });

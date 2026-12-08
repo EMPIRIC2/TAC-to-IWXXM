@@ -5,6 +5,17 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Changed
+- Live map popups open centred in the map pane. After a station marker, a
+  same-station cluster, or an area shape opens its popup, `centerPopup` pans
+  the map once to the popup midpoint (`map.panBy`, animated); Leaflet
+  `autoPan` and `keepInView` stay off (FR-078). [Corpus: product §F37]
+  [Corpus: ui-style]
+- Live map Stations mode clusters by ICAO location-indicator prefix: ICAO
+  region (first letter; NAM, CAR, SAM, EUR/NAT, AFI, MID, APAC) at zoom < 4,
+  ICAO sub-region (two-letter prefix; contiguous USA `K` split geographically)
+  at zoom 4 to < 6, and station chips at zoom >= 6. A cluster chip click zooms
+  to its bounds; area products draw at every zoom
+  (`liveMapIcaoRegions.ts`, FR-079). [Corpus: product §F37] [Corpus: system-spec]
 - Station health is station-by-station with Tier 1 WMO/ICAO dimensions
   (availability, T2I-observed timeliness, TAC/IWXXM validity, Annex 3 rule
   conformance), source citations, CAR/CMO profile v1, schedule registry

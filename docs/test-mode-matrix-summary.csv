@@ -105,3 +105,5 @@ NFR-026,102,benchmark_ci
 NFR-027,102,benchmark_ci
 NFR-028,102,benchmark_ci
 NFR-029,90,drop_guard
+FR-078,56,live_map
+FR-079,56,live_map
