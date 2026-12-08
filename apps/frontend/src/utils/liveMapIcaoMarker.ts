@@ -70,6 +70,7 @@ export function regionChipPalette(highlighted: boolean): {
  * @param name - Region name
  * @param count - Station count
  * @param highlighted - Pointer hover state
+ * @param worldCopy - Longitude offset of the world copy the chip sits on
  * @returns Inline HTML string
  * @example
  * const _ = true;
@@ -78,10 +79,11 @@ export function regionChipHtml(
   name: string,
   count: number,
   highlighted: boolean,
+  worldCopy = 0,
 ): string {
   const { bg, border, badge } = regionChipPalette(highlighted);
   return (
-    `<span data-testid="live-map-region-chip" style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 9px;border-radius:999px;border:1px solid ${border};background:${bg};color:#fff;font:600 11px/24px ui-sans-serif,system-ui,sans-serif;white-space:nowrap;cursor:pointer">` +
+    `<span data-testid="live-map-region-chip" data-world-copy="${worldCopy}" style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 9px;border-radius:999px;border:1px solid ${border};background:${bg};color:#fff;font:600 11px/24px ui-sans-serif,system-ui,sans-serif;white-space:nowrap;cursor:pointer">` +
     `<span>${name}</span>` +
     `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:${badge};font:700 10px/18px ui-sans-serif,system-ui,sans-serif">${count}</span>` +
     `</span>`

@@ -40,7 +40,7 @@ export function drawRegionChipMarker(
     {
       icon: L.divIcon({
         className: 'live-map-region-chip',
-        html: regionChipHtml(cluster.name, cluster.count, false),
+        html: regionChipHtml(cluster.name, cluster.count, false, lngOffset),
         iconSize: size,
         iconAnchor: [size[0] / 2, size[1] / 2],
       }),

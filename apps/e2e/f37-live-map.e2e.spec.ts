@@ -147,33 +147,32 @@ test.describe('F37 Live map', () => {
     await expect(page.getByTestId('live-map-canvas')).toBeVisible();
     await expect(page.getByTestId('live-map-mode-stations')).toBeChecked();
 
-    // World zoom (Leaflet starts at 2): one chip per ICAO region, no station chips.
-    const regionChips = page.getByTestId('live-map-region-chip');
-    await expect(regionChips.first()).toBeVisible({ timeout: 15_000 });
-    const namChip = regionChips
-      .filter({ hasText: 'North America (NAM)' })
-      .filter({ hasText: '4' })
-      .first();
-    await expect(namChip).toBeVisible();
+    // World zoom (Leaflet starts at 2): one chip per ICAO region, no station
+    // chips. Leaflet paints three world copies; the on-screen one carries
+    // data-world-copy="0".
+    const onScreenChips = page.locator(
+      '[data-testid="live-map-region-chip"][data-world-copy="0"]',
+    );
+    const namChip = onScreenChips.filter({ hasText: 'North America (NAM)' });
+    await expect(namChip).toBeVisible({ timeout: 15_000 });
+    await expect(namChip).toContainText('4');
     await expect(
-      regionChips.filter({ hasText: 'Caribbean / Central America (CAR)' }).first(),
+      onScreenChips.filter({ hasText: 'Caribbean / Central America (CAR)' }),
     ).toBeVisible();
-    // Opposite state: these same locators can match — after the dive below the
-    // ICAO chips (or sub-region chips) appear and the NAM region chip is gone.
-    await expect(page.locator('.live-map-icao-marker')).toHaveCount(0);
     await expect(
-      page.locator('.live-map-region-chip[role="button"]').first(),
+      page.locator('.live-map-region-chip[role="button"]').nth(0),
     ).toHaveAttribute('aria-label', /, \d+ stations?$/);
+    // Opposite state: region chips are present above, and after the dive
+    // below the ICAO or sub-region chips take their place.
+    await expect(page.locator('.live-map-icao-marker')).toHaveCount(0);
 
     // Clicking a region chip flies into its members: the next level appears.
     await namChip.click();
-    await expect(
-      page
-        .getByTestId('live-map-region-chip')
-        .filter({ hasText: /USA (West|Central|Northeast|Southeast)|Canada/ })
-        .first()
-        .or(page.locator('.live-map-icao-marker').first()),
-    ).toBeVisible({ timeout: 15_000 });
-    await expect(regionChips.filter({ hasText: 'North America (NAM)' })).toHaveCount(0);
+    const nextLevel = onScreenChips
+      .filter({ hasText: /USA (West|Central|Northeast|Southeast)|Canada/ })
+      .or(page.locator('.live-map-icao-marker'));
+    await expect(nextLevel.nth(0)).toBeVisible({ timeout: 15_000 });
+    // Opposite state: the NAM chip was visible before the dive.
+    await expect(namChip).toHaveCount(0);
   });
 });

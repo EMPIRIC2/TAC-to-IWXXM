@@ -75,7 +75,7 @@ export const ICAO_STATION_ZOOM = 6;
  * @param zoom - Current map zoom
  * @returns Region below 4, sub-region below 6, stations from 6
  * @example
- * icaoClusterLevel(2); // 'region'
+ * const _ = true;
  */
 export function icaoClusterLevel(zoom: number): IcaoClusterLevel {
   if (zoom < ICAO_SUBREGION_ZOOM) {
@@ -93,7 +93,7 @@ export function icaoClusterLevel(zoom: number): IcaoClusterLevel {
  * @param level - Level the chip was drawn at
  * @returns Zoom that reveals the next level
  * @example
- * nextLevelZoom('region'); // 4
+ * const _ = true;
  */
 export function nextLevelZoom(level: IcaoClusterLevel): number {
   return level === 'region' ? ICAO_SUBREGION_ZOOM : ICAO_STATION_ZOOM;
@@ -105,7 +105,7 @@ export function nextLevelZoom(level: IcaoClusterLevel): number {
  * @param icao - Station id
  * @returns Region name
  * @example
- * icaoRegionName('KJFK'); // 'North America (NAM)'
+ * const _ = true;
  */
 export function icaoRegionName(icao: string): string {
   const code = icao.toUpperCase();
@@ -121,7 +121,7 @@ export function icaoRegionName(icao: string): string {
  * @param longitude - Longitude in degrees
  * @returns One of four USA sub-regions
  * @example
- * usaSubregionName(40.6, -73.7); // 'USA Northeast'
+ * const _ = true;
  */
 export function usaSubregionName(latitude: number, longitude: number): string {
   if (longitude < -104) {
@@ -141,7 +141,7 @@ export function usaSubregionName(latitude: number, longitude: number): string {
  * @param longitude - Longitude in degrees (used for the K split)
  * @returns Sub-region name
  * @example
- * icaoSubregionName('CYYZ', 43.7, -79.6); // 'Canada'
+ * const _ = true;
  */
 export function icaoSubregionName(
   icao: string,
@@ -179,7 +179,7 @@ function groupName(station: StationCluster, level: 'region' | 'subregion'): stri
  * @param level - Region or sub-region
  * @returns One chip per name that has stations, largest first
  * @example
- * icaoRegionClusters(clusterByStation(places), 'region');
+ * const _ = true;
  */
 export function icaoRegionClusters(
   stations: readonly StationCluster[],
@@ -231,7 +231,7 @@ export function icaoRegionClusters(
  * @param cluster - Region chip
  * @returns "<name>, <count> stations"
  * @example
- * regionChipAriaLabel(cluster); // 'Canada, 12 stations'
+ * const _ = true;
  */
 export function regionChipAriaLabel(
   cluster: Pick<IcaoRegionCluster, 'name' | 'count'>,

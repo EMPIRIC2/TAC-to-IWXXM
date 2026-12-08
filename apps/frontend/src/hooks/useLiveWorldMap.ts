@@ -185,11 +185,9 @@ export function useLiveWorldMap({
     const layers: L.Layer[] = [];
     let focused = false;
     const clusters = clusterByStation(visible);
-    const clusterOf = new Map(
-      clusters.map((cluster) => [cluster.stationKey, cluster] as const),
-    );
+    const clusterOf = new Map(clusters.map((c) => [c.stationKey, c] as const));
     const chipLevel = stationsMode && clusterLevel !== 'station' ? clusterLevel : null;
-    const regionChips = chipLevel ? icaoRegionClusters(clusters, chipLevel) : []; // F37 region chips
+    const regionChips = chipLevel ? icaoRegionClusters(clusters, chipLevel) : [];
 
     WORLD_COPY_LNG_OFFSETS.forEach((lngOffset) => {
       layers.push(...paintRegionChips(map, regionChips, clusterLevel, lngOffset));
