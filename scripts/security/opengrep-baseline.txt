@@ -33,5 +33,3 @@ python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text	pac
 python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text	scripts/deploy/verify_mock_byoc_all_sinks.py
 python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text	scripts/ops/run_supabase_to_do_migrate.py
 python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text	scripts/ops/verify_supabase_to_do_migrate.py
-yaml.github-actions.security.github-script-injection.github-script-injection	.github/workflows/e2e-tests.yml
-yaml.github-actions.security.run-shell-injection.run-shell-injection	.github/workflows/e2e-tests.yml
