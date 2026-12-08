@@ -1541,8 +1541,9 @@ jobs:
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       # login_with_backoff needs the GoTrue origin; the publishable key is workflow env.
       SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
-      # Per-suite junit XML for the live-eval summary artifact / PR comment.
-      PYTEST_ADDOPTS: --junitxml=live-eval/pending.xml
+      # Per-suite junit XML for the live-eval summary artifact / PR comment. The job
+      # default names the staging_smoke.sh eval-benchmark pytest; live steps override.
+      PYTEST_ADDOPTS: --junitxml=live-eval/smoke-benchmark.xml
       # NFR-007 — convert/lint/validate live_api cases need X-API-Key when required.
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
     steps:
@@ -1663,8 +1664,9 @@ jobs:
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       # login_with_backoff needs the GoTrue origin; the publishable key is workflow env.
       SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
-      # Per-suite junit XML for the live-eval summary artifact / PR comment.
-      PYTEST_ADDOPTS: --junitxml=live-eval/pending.xml
+      # Per-suite junit XML for the live-eval summary artifact / PR comment. The job
+      # default names the staging_smoke.sh eval-benchmark pytest; live steps override.
+      PYTEST_ADDOPTS: --junitxml=live-eval/smoke-benchmark.xml
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
     steps:
       - uses: actions/checkout@v5

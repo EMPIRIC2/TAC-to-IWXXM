@@ -214,6 +214,10 @@ class TestLiveEvalsVisibleOnPrs:
         job = ci_jobs[job_id]
         # Authenticated live cases need the GoTrue origin as well as ADMIN_*.
         assert job["env"]["SUPABASE_URL"] == "${{ secrets.FRONTEND_VITE_SUPABASE_URL }}"
+        # Job default catches staging_smoke.sh's eval-benchmark pytest under a named row.
+        assert (
+            job["env"]["PYTEST_ADDOPTS"] == "--junitxml=live-eval/smoke-benchmark.xml"
+        )
         for step in _steps(job):
             run = str(step.get("run", "")).strip()
             if run.startswith("make test-live-") and run != "make test-live-e2e":
