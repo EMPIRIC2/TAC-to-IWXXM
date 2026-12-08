@@ -28,12 +28,20 @@ export function useFileConverterAhlAutofill(ctx: any) {
     if (!tac) {
       return;
     }
+    const product = D.resolveConvertProduct(conversionParams.product, tac);
     const inferred = D.inferOperatorAhlHeading(tac, {
-      product: conversionParams.product,
+      product,
       bulletinId: conversionParams.bulletinId,
       issuingCenter: conversionParams.issuingCenter,
     });
     if (!inferred) {
+      // No heading fits this TAC. Drop one carried over from another report
+      // (file, session, or example) so convert does not send a stale heading.
+      setConversionParams((prev) =>
+        prev.ahlHeading.trim() && !D.ahlFitsProduct(prev.ahlHeading, product)
+          ? { ...prev, ahlHeading: '' }
+          : prev,
+      );
       return;
     }
     setConversionParams((prev) => {

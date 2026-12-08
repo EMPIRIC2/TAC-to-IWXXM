@@ -155,6 +155,41 @@ function observationYygggg(text: string): string | null {
 }
 
 /**
+ * Data type designators (TT) the convert API accepts for each product.
+ * Mirrors the server table in `tac2iwxxm.bulletin` so the editor never sends a
+ * heading that the server rejects for the product.
+ */
+const AHL_TT_BY_PRODUCT: Record<string, readonly string[]> = {
+  METAR: ['SA'],
+  SPECI: ['SP', 'SA'],
+  TAF: ['FC', 'FT'],
+  SIGMET: ['WS', 'WV', 'WC'],
+  AIRMET: ['WA'],
+  VAA: ['FV'],
+  TCA: ['FK'],
+  SWXA: ['FN'],
+  VONA: ['WM'],
+};
+
+/**
+ * Whether a heading (or bulletin id) carries a data type the product accepts.
+ * An unknown or unresolved product accepts every heading.
+ *
+ * @param heading - AHL line or TTAAii bulletin id
+ * @param product - Resolved convert product, for example `TAF`
+ * @returns False only when the product is known and the TT does not fit
+ * @example
+ * const _ = true;
+ */
+export function ahlFitsProduct(heading: string, product: string | undefined): boolean {
+  const allowed = AHL_TT_BY_PRODUCT[(product ?? '').trim().toUpperCase()];
+  if (!allowed) {
+    return true;
+  }
+  return allowed.includes(heading.trim().toUpperCase().slice(0, 2));
+}
+
+/**
  * Infer a valid operator AHL from TAC text and conversion-parameter hints.
  *
  * [Corpus: domain §AHL] [Corpus: product F6]
@@ -175,6 +210,11 @@ export function inferOperatorAhlHeading(
   const cccc = (ctx.issuingCenter ?? '').trim().toUpperCase().replace(/\s+/g, '');
   const yygggg = observationYygggg(tacText);
   if (!BULLETIN_ID.test(bid) || !ISSUING_CENTER.test(cccc) || !yygggg) {
+    return null;
+  }
+  // A bulletin id kept from another product (or the SAAA00 default) must not
+  // head this TAC: the server rejects a data type that does not fit the product.
+  if (!ahlFitsProduct(bid, ctx.product)) {
     return null;
   }
   return parseOperatorAhlHeading(`${bid} ${cccc} ${yygggg}`);

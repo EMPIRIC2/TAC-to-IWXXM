@@ -29,6 +29,7 @@ export function useFileConverterPart4(ctx: any) {
     inputMode,
     setInputMode,
     setDemoExampleLabel,
+    setAhlHeadingManualLock,
     setBulletinSummary,
     setPlaceholderNotice,
     outputFilename,
@@ -301,9 +302,12 @@ export function useFileConverterPart4(ctx: any) {
         ...demoLibraryIds,
         profile: demoProfile,
         product: example.product ?? 'auto',
+        // A heading typed or filled for the previous report does not belong to the demo.
+        ahlHeading: '',
         reportVariant: '',
         iwxxmVersion: D.coerceIwxxmVersionForProfile(demoProfile, prev.iwxxmVersion),
       }));
+      setAhlHeadingManualLock(false);
       setDemoExampleLabel(example.label);
       D.toast.info(`Loaded ${example.label} example`);
     },
