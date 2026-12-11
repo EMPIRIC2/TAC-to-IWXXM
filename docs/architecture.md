@@ -438,6 +438,40 @@ with aliases during one CalVer window. DX tests: ``…``.
  one-click **"Add `=`"** quick fix (also as editor affordance on the hint span). .
 - **Source**: general TAC conversion-R5. product-requirements general TAC conversion/operator workbench/live decode/workbench preview/public operator app/privacy preference center. context/f7-operator-ui.md (archived. see session-store `~/.cursor/workflow/EMPIRIC2/TAC-to-IWXXM/sessions/` or orphan branch `docs-archive`. not a design document set design gate).
 
+### Page URLs
+
+Each shell page has its own URL. The route table
+`apps/frontend/src/data/appRoutes.json` is the single source for the app, the
+build, the sitemap check, and the live gate.
+
+| Page | Path | Indexed |
+|------|------|---------|
+| Convert | `/` | yes |
+| History | `/history` | no |
+| Rule catalogs | `/rule-catalogs` | yes |
+| Code names | `/code-names` | yes |
+| Glossary | `/glossary` | yes |
+| Live map | `/live-map` (optional `?station=<ICAO>`) | yes |
+| Station health | `/station-health` (optional `?station=<ICAO>`) | yes |
+| Preferences | `/preferences` | no |
+| Sign in / Create account / Reset password | `/login`, `/register`, `/reset-password` | no |
+
+- **App**: `useAppRoute` reads the view from the path, writes the path on
+  navigation (History API), follows Back and Forward, and sets the document
+  title, description, canonical URL, and `noindex` tag (`pageMeta.ts`). Shell
+  tabs are links (`<a href>`). Email verification keeps the current URL.
+  `/auth/callback` and `/auth/confirm` are unchanged.
+- **Build**: the `seo-route-pages` Vite plugin writes `<path>/index.html` for
+  each page and `404.html`, each with that page's title, description,
+  canonical URL, social tags, and a no-script list of links to the indexed
+  pages (`seoPageHtml.ts`). A shell that lacks an expected tag stops the build.
+- **Serve**: nginx serves the per-page file with HTTP 200 and no redirect. A
+  path that is not a page or a file gets `404.html` with HTTP 404. `/auth/*`
+  gets the app shell. There is no catch-all fallback to the Convert shell.
+- **Sitemap**: `public/sitemap.xml` lists the indexed pages only. Canonical
+  URLs always use the production origin `https://app.tac-to-iwxxm.com`.
+- **Tests**: TC-EV-PAGEURL-001..005. [Corpus: tests] [Corpus: journeys §UJ-097]
+
 ### live TAC map
 
 - **Purpose**: Guest-visible Leaflet map of current aviation weather on the Live map page. The map-translator Deployment pulls Aviation Weather Center feeds, stores every fetched location, translates reports, and serves the shared cache. 

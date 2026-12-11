@@ -1,0 +1,101 @@
+{
+  "origin": "https://app.tac-to-iwxxm.com",
+  "routes": [
+    {
+      "view": "converter",
+      "path": "/",
+      "heading": "TAC to IWXXM",
+      "title": "TAC to IWXXM — Convert aviation weather TAC to IWXXM XML",
+      "description": "Free operator workbench to convert aviation Traditional Alphanumeric Code (TAC)—METAR, SPECI, TAF, SIGMET, and related products—to WMO IWXXM XML, with lint and validation.",
+      "index": true
+    },
+    {
+      "view": "history",
+      "path": "/history",
+      "heading": "History",
+      "title": "History — TAC to IWXXM",
+      "description": "Open and continue your saved TAC to IWXXM conversion work.",
+      "index": false
+    },
+    {
+      "view": "catalog",
+      "path": "/rule-catalogs",
+      "heading": "Rule catalogs",
+      "title": "Rule catalogs — TAC lint and IWXXM validation rules | TAC to IWXXM",
+      "description": "Browse the rules that TAC to IWXXM applies when it lints aviation weather TAC reports and validates IWXXM XML, with codes, meanings, and examples.",
+      "index": true
+    },
+    {
+      "view": "dictionary",
+      "path": "/code-names",
+      "heading": "Code names",
+      "title": "Code names — aviation weather TAC code dictionary | TAC to IWXXM",
+      "description": "Look up TAC code names used in METAR, SPECI, TAF, and SIGMET reports. Filter by product, country, and WMO amendment.",
+      "index": true
+    },
+    {
+      "view": "glossary",
+      "path": "/glossary",
+      "heading": "Glossary",
+      "title": "Glossary — aviation meteorology terms | TAC to IWXXM",
+      "description": "Definitions of the aviation meteorology terms used in TAC reports and IWXXM XML.",
+      "index": true
+    },
+    {
+      "view": "visuals",
+      "path": "/live-map",
+      "heading": "Live map",
+      "title": "Live map — current aviation weather reports on a world map (beta) | TAC to IWXXM",
+      "description": "A world map of current aviation weather TAC reports by station. Open a report to decode it and convert it to IWXXM XML. Beta.",
+      "index": true
+    },
+    {
+      "view": "stations",
+      "path": "/station-health",
+      "heading": "Station health",
+      "title": "Station health — aviation weather station availability and quality (beta) | TAC to IWXXM",
+      "description": "Availability and quality grades for aviation weather reporting stations, by product, time window, and WMO region. Beta.",
+      "index": true
+    },
+    {
+      "view": "preferences",
+      "path": "/preferences",
+      "heading": "Preferences",
+      "title": "Preferences — TAC to IWXXM",
+      "description": "Set your TAC to IWXXM display, conversion, and privacy preferences.",
+      "index": false
+    },
+    {
+      "view": "login",
+      "path": "/login",
+      "heading": "Sign in",
+      "title": "Sign in — TAC to IWXXM",
+      "description": "Sign in to keep your TAC to IWXXM conversion work for the long term.",
+      "index": false
+    },
+    {
+      "view": "register",
+      "path": "/register",
+      "heading": "Create account",
+      "title": "Create account — TAC to IWXXM",
+      "description": "Create an account to keep your TAC to IWXXM conversion work for the long term.",
+      "index": false
+    },
+    {
+      "view": "reset",
+      "path": "/reset-password",
+      "heading": "Reset password",
+      "title": "Reset password — TAC to IWXXM",
+      "description": "Reset the password for your TAC to IWXXM account.",
+      "index": false
+    }
+  ],
+  "notFound": {
+    "view": "notFound",
+    "path": "/404.html",
+    "heading": "Page not found",
+    "title": "Page not found — TAC to IWXXM",
+    "description": "This address does not match a page in TAC to IWXXM.",
+    "index": false
+  }
+}

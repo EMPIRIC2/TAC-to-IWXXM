@@ -3,6 +3,9 @@
  * Primary operator shell navigation — Convert, History, Rule catalogs,
  * Code names, Glossary, Live map (beta), Station health (beta).
  *
+ * Each tab is a link with its own URL (`appRoutes`), so crawlers and
+ * "open in new tab" work. [Corpus: system-spec §Page URLs]
+ *
  * Preferences is a brand-banner page entry, not a peer tab.
  * Live map and Station health sit rightmost with Beta badges.
  * [Corpus: ui-style UX-2026-12-02-prefs-banner-cog]
@@ -10,24 +13,14 @@
  * [Corpus: product §F37/F39]
  */
 
+import type { MouseEvent } from 'react';
+
+import { pathForView, type ShellPrimaryView } from '@/utils/appRoutes';
 import { DECODE_VISUALS_TITLE } from '@/utils/decodeVisualsCopy';
 import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
 import { BetaBadge } from './BetaBadge';
 
-/**
- * Type `ShellPrimaryView`.
- * @example
- * const _ = true;
- */
-export type ShellPrimaryView =
-  | 'converter'
-  | 'visuals'
-  | 'history'
-  | 'catalog'
-  | 'dictionary'
-  | 'glossary'
-  | 'preferences'
-  | 'stations';
+export type { ShellPrimaryView };
 
 export const SHELL_NAV_LABELS = {
   converter: 'Convert',
@@ -68,6 +61,14 @@ export const SHELL_NAV_TABS: ShellPrimaryView[] = [
 ];
 
 /**
+ * True when the click asks the browser for a new tab or window, so the
+ * link's own `href` must do the work.
+ */
+function opensInNewContext(event: MouseEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+/**
  * Render Convert, History, Rule catalogs, Code names, Glossary, Live map,
  * and Station health. Preferences is not a tab. Beta tabs sit rightmost.
  *
@@ -90,9 +91,9 @@ export function AppShellNav({ activeView, onNavigate }: AppShellNavProps) {
           const selected = activeView === view;
           const showBeta = SHELL_NAV_BETA_VIEWS.has(view);
           return (
-            <button
+            <a
               key={view}
-              type="button"
+              href={pathForView(view) as string}
               role="tab"
               aria-selected={selected}
               data-testid={`shell-nav-${view}`}
@@ -101,7 +102,13 @@ export function AppShellNav({ activeView, onNavigate }: AppShellNavProps) {
                   ? 'inline-flex items-center gap-1.5 rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-gray-100 dark:text-gray-900'
                   : 'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800'
               }
-              onClick={() => onNavigate(view)}
+              onClick={(event) => {
+                if (opensInNewContext(event)) {
+                  return;
+                }
+                event.preventDefault();
+                onNavigate(view);
+              }}
             >
               {SHELL_NAV_LABELS[view]}
               {showBeta ? (
@@ -109,7 +116,7 @@ export function AppShellNav({ activeView, onNavigate }: AppShellNavProps) {
                   <BetaBadge className="inline-flex shrink-0" />
                 </span>
               ) : null}
-            </button>
+            </a>
           );
         })}
       </div>

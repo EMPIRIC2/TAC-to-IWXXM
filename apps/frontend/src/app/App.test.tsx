@@ -1,6 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { StrictMode } from 'react';
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+  act,
+  fireEvent,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { WorkSession } from '@metar/shared';
 
@@ -743,6 +750,9 @@ describe('App Component (F31 optional Auth)', () => {
       'data-focus-station',
       'TTPP',
     );
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      '/live-map?station=TTPP',
+    );
   });
 
   it('opens Preferences from Convert header and catalog deep-links from Preferences', async () => {
@@ -822,11 +832,97 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.queryByTestId('dissemination-ops-page')).not.toBeInTheDocument();
   });
 
-  it('stays on the converter when the location is /quality', () => {
+  it('shows the not-found page, not Convert, for an unknown URL', async () => {
     window.history.replaceState({}, '', '/quality/foo-stem');
     render(<App />);
     expect(screen.queryByTestId('shell-nav-quality')).not.toBeInTheDocument();
+    expect(screen.getByTestId('not-found-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
+    expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/quality/foo-stem');
+    await userEvent.setup().click(screen.getByTestId('not-found-open-convert'));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it.each([
+    ['/', 'file-converter', 'converter'],
+    ['/history', 'history-view', 'history'],
+    ['/rule-catalogs', 'lint-validation-catalog-page', 'catalog'],
+    ['/code-names', 'code-name-dictionary-page', 'dictionary'],
+    ['/glossary', 'annex3-glossary-page', 'glossary'],
+    ['/live-map', 'decode-visuals-page', 'visuals'],
+    ['/station-health', 'station-health-page', 'stations'],
+  ])('opens %s directly on its page with its tab selected', (path, marker, tab) => {
+    window.history.replaceState({}, '', path);
+    render(<App />);
+    expect(screen.getByTestId(marker)).toBeVisible();
+    expect(screen.getByTestId(`shell-nav-${tab}`)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(window.location.pathname).toBe(path);
+  });
+
+  it.each([
+    ['/preferences', 'preferences-page'],
+    ['/login', 'login-view'],
+    ['/register', 'register-view'],
+    ['/reset-password', 'reset-view'],
+  ])('opens %s directly with no tab selected', (path, marker) => {
+    window.history.replaceState({}, '', path);
+    render(<App />);
+    expect(screen.getByTestId(marker)).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('app-shell-nav')).queryByRole('tab', {
+        selected: true,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('writes the page URL and title on tab clicks and follows Back', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-catalog'));
+    expect(window.location.pathname).toBe('/rule-catalogs');
+    expect(document.title).toMatch(/^Rule catalogs/);
+    await user.click(screen.getByTestId('shell-nav-dictionary'));
+    expect(window.location.pathname).toBe('/code-names');
+    act(() => {
+      window.history.replaceState({}, '', '/rule-catalogs');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('code-name-dictionary-page')).not.toBeInTheDocument();
+  });
+
+  it('opens /live-map?station= centred on that station', () => {
+    window.history.replaceState({}, '', '/live-map?station=mzbz');
+    render(<App />);
+    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+      'data-focus-station',
+      'MZBZ',
+    );
+  });
+
+  it('ignores an invalid ?station= on /live-map', () => {
+    window.history.replaceState({}, '', '/live-map?station=%3Cscript%3E');
+    render(<App />);
+    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+      'data-focus-station',
+      '',
+    );
+  });
+
+  it('does not read ?station= as a map focus on other pages', async () => {
+    window.history.replaceState({}, '', '/station-health?station=TTPP');
+    render(<App />);
+    await userEvent.setup().click(screen.getByTestId('shell-nav-visuals'));
+    expect(window.location.search).toBe('');
+    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+      'data-focus-station',
+      '',
+    );
   });
 
   it('handles popstate for auth callback paths', async () => {
