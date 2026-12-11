@@ -135,7 +135,7 @@ describe('StationHealthStationPanel', () => {
     );
     expect(screen.getByTestId('station-health-panel-live-map')).toHaveAttribute(
       'href',
-      '/?view=visuals&station=TTPP',
+      '/live-map?station=TTPP',
     );
 
     await user.click(screen.getByTestId('station-health-panel-window-30d'));

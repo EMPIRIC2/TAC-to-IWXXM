@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   liveMapHrefForStation,
+  liveMapSearchForStation,
   readStationFromUrl,
   writeStationToUrl,
 } from './stationHealthUrl';
@@ -36,6 +37,7 @@ describe('stationHealthUrl', () => {
   });
 
   it('builds the Live map fallback link', () => {
-    expect(liveMapHrefForStation('ttpp')).toBe('/?view=visuals&station=TTPP');
+    expect(liveMapHrefForStation('ttpp')).toBe('/live-map?station=TTPP');
+    expect(liveMapSearchForStation('ttpp')).toBe('?station=TTPP');
   });
 });

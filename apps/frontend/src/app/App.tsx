@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { FileConverter } from './components/FileConverter';
 import { MyMetarsPage } from './components/MyMetarsPage';
 import { LintValidationCatalogPage } from './components/LintValidationCatalogPage';
@@ -8,6 +8,7 @@ import { Annex3GlossaryPage } from './components/Annex3GlossaryPage';
 import { GlossaryScope } from './components/glossary/GlossaryScope';
 import { StationHealthPage } from './components/StationHealthPage';
 import { PreferencesPage } from './components/PreferencesPage';
+import { NotFoundPage } from './components/NotFoundPage';
 import { AppShellNav, type ShellPrimaryView } from './components/AppShellNav';
 import { ShellBrandBanner } from './components/ShellBrandBanner';
 import { ConvertHelpChecklist } from './components/ConvertHelpChecklist';
@@ -30,6 +31,9 @@ import {
   migrateGuestSessionStorageToIndexedDb,
 } from '@/utils/localWorkSessionStore';
 import { listWorkSessions } from '@/utils/workSessionApi';
+import { useAppRoute } from '@/hooks/useAppRoute';
+import type { AppView } from '@/utils/appRoutes';
+import { liveMapSearchForStation, readStationFromUrl } from '@/utils/stationHealthUrl';
 
 /**
  * Validate required environment variables on app load.
@@ -47,14 +51,6 @@ function validateApiEnv() {
     return false;
   }
 }
-
-type AppView =
-  | ShellPrimaryView
-  | 'login'
-  | 'register'
-  | 'verify'
-  | 'callback'
-  | 'reset';
 
 /**
  * Function `isPrimaryShellView`.
@@ -78,7 +74,7 @@ function isPrimaryShellView(view: AppView): view is ShellPrimaryView {
  */
 function App() {
   const initiallyLoggedIn = isLoggedIn();
-  const [currentView, setCurrentView] = useState<AppView>('converter');
+  const [currentView, setCurrentView] = useAppRoute();
   const [catalogFocusCode, setCatalogFocusCode] = useState<string | null>(null);
   const [catalogFocusFamily, setCatalogFocusFamily] = useState<'lint' | 'iwxxm' | null>(
     null,
@@ -98,19 +94,6 @@ function App() {
 
   useEffect(() => {
     validateApiEnv();
-  }, []);
-
-  useEffect(() => {
-    const onPopState = () => {
-      if (
-        window.location.pathname.includes('/auth/callback') ||
-        window.location.pathname.includes('/auth/confirm')
-      ) {
-        setCurrentView('callback');
-      }
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const initializeWorkSessions = useCallback(async (token?: string | null) => {
@@ -156,16 +139,6 @@ function App() {
     void initializeWorkSessions(token);
   }, [initializeWorkSessions, initiallyLoggedIn]);
   /* eslint-enable react-hooks/set-state-in-effect */
-
-  useLayoutEffect(() => {
-    if (
-      window.location.pathname.includes('/auth/callback') ||
-      window.location.pathname.includes('/auth/confirm')
-    ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCurrentView('callback');
-    }
-  }, []);
 
   const runPostLoginHydration = useCallback(
     async (token: string) => {
@@ -262,15 +235,20 @@ function App() {
     setCurrentView(view);
   };
 
-  const handleOpenGlossaryEntry = useCallback((entryId: string) => {
-    setGlossaryFocusTermId(entryId);
-    setCurrentView('glossary');
-  }, []);
+  const handleOpenGlossaryEntry = useCallback(
+    (entryId: string) => {
+      setGlossaryFocusTermId(entryId);
+      setCurrentView('glossary');
+    },
+    [setCurrentView],
+  );
 
-  const [mapFocusStation, setMapFocusStation] = useState('');
+  const [mapFocusStation, setMapFocusStation] = useState(() =>
+    currentView === 'visuals' ? readStationFromUrl() : '',
+  );
   const handleOpenLiveMapStation = (icao: string) => {
     setMapFocusStation(icao);
-    setCurrentView('visuals');
+    setCurrentView('visuals', liveMapSearchForStation(icao));
   };
   const handleMapOpenPlace = (place: LivePlace) => {
     const tac = place.reports[0]?.tac?.trim() ?? '';
@@ -311,7 +289,8 @@ function App() {
     currentView === 'login' ||
     currentView === 'register' ||
     currentView === 'reset' ||
-    currentView === 'verify';
+    currentView === 'verify' ||
+    currentView === 'notFound';
   const showBrandBanner = showShellNav;
   /** Preferences and auth views leave every peer tab unselected. */
   const shellNavActiveView: ShellPrimaryView | null = isPrimaryShellView(currentView)
@@ -470,6 +449,10 @@ function App() {
                 setCurrentView('catalog');
               }}
             />
+          )}
+
+          {currentView === 'notFound' && (
+            <NotFoundPage onOpenConvert={handleSwitchToConverter} />
           )}
 
           {currentView === 'callback' && (

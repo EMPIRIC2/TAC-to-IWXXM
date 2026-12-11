@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppShellNav, SHELL_NAV_LABELS, SHELL_NAV_TABS } from './AppShellNav';
 
@@ -109,4 +109,47 @@ describe('AppShellNav', () => {
     );
     expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
   });
+
+  it('gives every tab a link to its own URL', () => {
+    render(<AppShellNav activeView="converter" onNavigate={vi.fn()} />);
+    const hrefs = Object.fromEntries(
+      SHELL_NAV_TABS.map((view) => [
+        view,
+        screen.getByTestId(`shell-nav-${view}`).getAttribute('href'),
+      ]),
+    );
+    expect(hrefs).toEqual({
+      converter: '/',
+      history: '/history',
+      catalog: '/rule-catalogs',
+      dictionary: '/code-names',
+      glossary: '/glossary',
+      visuals: '/live-map',
+      stations: '/station-health',
+    });
+    for (const view of SHELL_NAV_TABS) {
+      expect(screen.getByTestId(`shell-nav-${view}`).tagName).toBe('A');
+    }
+  });
+
+  it('handles a plain click in the app and cancels the page load', () => {
+    const onNavigate = vi.fn();
+    render(<AppShellNav activeView="converter" onNavigate={onNavigate} />);
+    const notCancelled = fireEvent.click(screen.getByTestId('shell-nav-glossary'));
+    expect(notCancelled).toBe(false);
+    expect(onNavigate).toHaveBeenCalledWith('glossary');
+  });
+
+  it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const)(
+    'leaves a %s click to the browser (new tab or window)',
+    (modifier) => {
+      const onNavigate = vi.fn();
+      render(<AppShellNav activeView="converter" onNavigate={onNavigate} />);
+      const link = screen.getByTestId('shell-nav-glossary');
+      // jsdom does not navigate; stop its "not implemented" noise after the handler ran.
+      link.addEventListener('click', (event) => event.preventDefault());
+      fireEvent.click(link, { [modifier]: true });
+      expect(onNavigate).not.toHaveBeenCalled();
+    },
+  );
 });

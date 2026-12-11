@@ -1579,6 +1579,10 @@ jobs:
         env:
           PYTEST_ADDOPTS: --junitxml=live-eval/live-deploy-mark.xml
         run: make test-live-deploy-mark
+      - name: Each page URL serves its own document; unknown paths 404
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-page-urls.xml
+        run: make test-live-page-urls
       - name: Live API tests (FR-064 / NFR-028)
         # Public live_api cases required; authenticated cases skip without ADMIN_*.
         env:
@@ -1698,6 +1702,10 @@ jobs:
         env:
           PYTEST_ADDOPTS: --junitxml=live-eval/live-api.xml
         run: make test-live-api
+      - name: Each page URL serves its own document; unknown paths 404
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-page-urls.xml
+        run: make test-live-page-urls
       - name: Live CMO convert/lint themes (main/prod)
         env:
           PYTEST_ADDOPTS: --junitxml=live-eval/live-cmo.xml

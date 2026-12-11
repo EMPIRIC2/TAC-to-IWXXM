@@ -5,6 +5,15 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- Each page has its own URL: `/history`, `/rule-catalogs`, `/code-names`,
+  `/glossary`, `/live-map`, `/station-health`, `/preferences`, `/login`,
+  `/register`, `/reset-password` (Convert stays at `/`). Tab clicks change the
+  address; Back, Forward, Reload, bookmarks, and "open in new tab" work. Each
+  page is served as its own HTML file with its own title, description, and
+  canonical URL; the sitemap lists the public pages; History, Preferences, and
+  sign-in pages are `noindex`. `/live-map?station=<ICAO>` centres the map
+  (`appRoutes.json`, `useAppRoute.ts`, `seoPageHtml.ts`, TC-EV-PAGEURL-001..005,
+  `make test-live-page-urls`). [Corpus: system-spec §Page URLs]
 - Live map Stations-in-view table under the map canvas: one row per visible
   station with ICAO, name, decoded METAR weather and cloud, T / Td, QNH, wind,
   visibility, flags, age, TREND, TAF in force now, METAR-vs-TAF agreement, and
@@ -35,6 +44,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   follow-up. [Corpus: api]
 
 ### Changed
+- An address that is not a page now shows Page not found with HTTP 404. Before,
+  every address returned the Convert page with HTTP 200 (`nginx.conf`).
+  [Corpus: system-spec §Page URLs]
 - Live map controls fold into one wrapping row with right-aligned status text;
   one short line replaces the two intro paragraphs. The station card opens with
   a 2 x 4 key-value grid, Latest METAR / TAF blocks, chip row, and action row

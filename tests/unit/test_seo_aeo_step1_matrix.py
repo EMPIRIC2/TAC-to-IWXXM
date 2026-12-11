@@ -38,7 +38,12 @@ def test_nginx_robots_sitemap_exact_match_no_spa_fallback() -> None:
     assert "try_files $uri =404" in text
 
 
-def test_nginx_index_fallback_still_routes_spa() -> None:
-    """Read/query happy path: client routes still fall through to index.html."""
+def test_nginx_page_routes_served_from_per_page_files() -> None:
+    """Read/query happy path: page URLs resolve to their own HTML file.
+
+    EV-page-urls-seo replaced the catch-all SPA fallback: unknown paths are
+    HTTP 404 (see tests/unit/test_frontend_page_urls.py).
+    """
     text = _NGINX.read_text(encoding="utf-8")
-    assert "try_files $uri $uri/ /index.html" in text
+    assert "try_files $uri $uri/index.html =404" in text
+    assert "try_files $uri $uri/ /index.html" not in text

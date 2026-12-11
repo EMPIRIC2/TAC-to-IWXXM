@@ -65,7 +65,7 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	dev dev-kill dev-servers dev-servers-kill \
 	test-e2e-playwright test-e2e-playwright-smoke test-e2e-cmo test-e2e-t2-product \
 	test-cmo-regression \
-	test-live-connectivity test-live-connectivity-doks-provisional test-live-topology-doks-provisional test-live-api test-live-cmo test-live-integration test-live-e2e test-live-e2e-doks-provisional test-live-bulletin test-live-feeds test-live-profile test-live \
+	test-live-connectivity test-live-connectivity-doks-provisional test-live-topology-doks-provisional test-live-api test-live-cmo test-live-integration test-live-e2e test-live-e2e-doks-provisional test-live-bulletin test-live-page-urls test-live-feeds test-live-profile test-live \
 	test-integration test-coverage-scripts test-bats check-openapi-contract \
 	collect-e2e-coverage \
 	coverage coverage-backend coverage-frontend coverage-shared \
@@ -786,7 +786,8 @@ test-e2e-playwright-smoke:
 		site-terms-gate.e2e.spec.ts \
 		tc-ev060-1006-auth.e2e.spec.ts \
 		f6e-product-profile-pickers.e2e.spec.ts \
-		f37-live-map.e2e.spec.ts
+		f37-live-map.e2e.spec.ts \
+		page-urls.e2e.spec.ts
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
 		tc-ev061-uj064-068.e2e.spec.ts --grep "required decode rows"
 
@@ -911,6 +912,12 @@ test-live-bulletin:
 test-live-deploy-mark:
 	@$(load_dotenv); \
 	$(UV) run pytest tests/live/test_deploy_mark.py -m live_api -v --tb=short --no-cov
+
+# Page-URL gate — each page route serves its own document; unknown paths give HTTP 404.
+# Requires LIVE_FRONTEND_URL.
+test-live-page-urls:
+	@$(load_dotenv); \
+	$(UV) run pytest tests/live/test_page_urls_live.py -m live_api -v --tb=short --no-cov
 
 # TC-LIVE-FEEDS — NOAA AWC + MET Norway, plus KNMI when KNMI_OPEN_DATA_API_KEY is in .env.
 # Manual only (). Not part of test-live.
