@@ -257,6 +257,9 @@ export function showStationDrilldownPopup(
         layout={layout}
         onLoad={onLoad}
         onOpenStationHealth={onOpenStationHealth}
+        onClose={() => {
+          (layer as L.Layer & { closePopup?: () => void }).closePopup?.();
+        }}
       />,
     );
   });

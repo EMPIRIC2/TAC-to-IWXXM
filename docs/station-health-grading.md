@@ -32,6 +32,8 @@ primary surface. Legacy solidus / lint scores remain for continuity.
 4. Existing T2I surface (live windows, WMO region filter,
    `GET /api/v1/station-health/eval-benchmark`, FR-047 / FR-072) stays; Tier 1
    dimensions extend list / detail payloads.
+   `GET /api/v1/station-health/{icao}/series` returns one Tier 1 dimension per
+   time bucket; see [api-contract.md](api-contract.md).
 
 ## Tier 1 metrics (definite)
 

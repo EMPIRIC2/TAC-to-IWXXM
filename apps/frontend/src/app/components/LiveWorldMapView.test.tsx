@@ -5,7 +5,23 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import type { LivePlace } from '@/models/liveMap';
+import { buildStationRows } from '@/utils/liveMapStationRows';
 import { LiveWorldMapView } from './LiveWorldMapView';
+
+const station: LivePlace = {
+  place_key: 'TTPP',
+  product: 'metar',
+  latitude: 10.6,
+  longitude: -61.3,
+  geometry: { kind: 'point' },
+  reports: [
+    {
+      observed_at: new Date().toISOString(),
+      tac: 'METAR TTPP 081200Z 09012KT 9999 FEW018 28/24 Q1012 NOSIG=',
+    },
+  ],
+};
 
 function baseProps(overrides: Record<string, unknown> = {}) {
   return {
@@ -141,5 +157,64 @@ describe('LiveWorldMapView', () => {
     expect(setCountry).toHaveBeenCalled();
     expect(setRegion).toHaveBeenCalled();
     expect(setTimePreset).toHaveBeenCalled();
+  });
+
+  it('renders the stations table and warnings strip and wires their callbacks', async () => {
+    const user = userEvent.setup();
+    const openStation = vi.fn();
+    const setHealthOverlay = vi.fn();
+    const showAllHazards = vi.fn();
+    render(
+      <LiveWorldMapView
+        {...baseProps({
+          stationRows: buildStationRows([station], Date.now()),
+          warningCards: [],
+          zoom: 7,
+          openStation,
+          setHealthOverlay,
+          showAllHazards,
+        })}
+      />,
+    );
+    expect(screen.getByTestId('live-map-control-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('live-map-status')).toHaveTextContent('12 reports');
+    expect(screen.getByTestId('live-map-notice')).toHaveTextContent(
+      'Aviation Weather Center',
+    );
+    await user.click(screen.getByTestId('live-map-station-row-TTPP'));
+    expect(openStation).toHaveBeenCalledWith('TTPP');
+    await user.click(screen.getByTestId('live-map-table-health-overlay'));
+    expect(setHealthOverlay).toHaveBeenCalledWith(true);
+    await user.click(screen.getByTestId('live-map-warnings-show-all'));
+    expect(showAllHazards).toHaveBeenCalled();
+    expect(screen.getByTestId('live-map-warnings-empty')).toBeInTheDocument();
+  });
+
+  it('hides the stations table outside Stations mode and tolerates missing callbacks', async () => {
+    const user = userEvent.setup();
+    render(
+      <LiveWorldMapView {...baseProps({ stationsMode: false, overlaysMode: true })} />,
+    );
+    expect(screen.queryByTestId('live-map-station-table')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('live-map-warnings-show-all'));
+    const { unmount } = render(
+      <LiveWorldMapView {...baseProps({ stationRows: [] })} />,
+    );
+    await user.click(
+      screen.getAllByTestId('live-map-table-health-overlay')[0] as HTMLElement,
+    );
+    unmount();
+  });
+
+  it('toggles the Active reports switch', async () => {
+    const setActiveTouched = vi.fn();
+    const setActiveOnlyManual = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <LiveWorldMapView {...baseProps({ setActiveTouched, setActiveOnlyManual })} />,
+    );
+    await user.click(screen.getByTestId('live-map-filter-active-reports'));
+    expect(setActiveTouched).toHaveBeenCalledWith(true);
+    expect(setActiveOnlyManual).toHaveBeenCalledWith(true);
   });
 });

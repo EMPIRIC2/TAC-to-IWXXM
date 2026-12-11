@@ -17,7 +17,12 @@ const kjfk: LivePlace = {
   latitude: 40.6,
   longitude: -73.7,
   geometry: { kind: 'point' },
-  reports: [{ observed_at: '2026-12-08T12:00:00Z', tac: 'METAR KJFK 081200Z 18012KT' }],
+  reports: [
+    {
+      observed_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+      tac: 'METAR KJFK 081200Z 18012KT',
+    },
+  ],
 };
 
 const filters: VisibleFilters = {
@@ -52,7 +57,10 @@ describe('useVisiblePlaces', () => {
     const newer = {
       ...kjfk,
       reports: [
-        { observed_at: '2026-12-08T13:00:00Z', tac: 'METAR KJFK 081300Z 27015KT' },
+        {
+          observed_at: new Date(Date.now() - 60_000).toISOString(),
+          tac: 'METAR KJFK 081300Z 27015KT',
+        },
       ],
     };
     rerender({ loaded: [newer] });

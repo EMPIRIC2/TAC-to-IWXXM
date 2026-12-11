@@ -8,6 +8,9 @@ intentionally has no Bearer scheme - F21). Hypothesis budget:
 Exclusions (explicit - not silent large skips):
 - ``/api/v1/work-sessions*`` - needs Postgres session store
 - ``/api/v1/eval/*`` - needs job/persistence store
+- ``/api/v1/api-keys*`` - needs the Postgres ``api_keys`` table; without a
+  database the routes answer 503 by design (unit-covered in
+  ``test_api_key_auth_nfr007.py``)
 - ``/auth/*`` - removed under F31 FE-direct (exclude kept as belt-and-suspenders)
 - Dissemination **ops** JWT/DB routes (plans / audit / mappings / gateways) —
   need Postgres ``DATABASE_URL`` + UUID ``sub`` (EV-936). Public
@@ -21,6 +24,7 @@ from __future__ import annotations
 import os
 from collections.abc import Iterator
 
+import httpx
 import pytest
 import schemathesis
 from schemathesis import checks as st_checks
@@ -29,6 +33,7 @@ from schemathesis import checks as st_checks
 os.environ.setdefault("ENABLE_STATISTICS", "false")
 
 from src.api import app
+from src.services.map_data_providers import awc_metar_taf
 from src.utilities.security import verify_supabase_token
 
 # TC-F34-007 / AC7 - do not raise without AskQuestion.
@@ -41,6 +46,7 @@ if _MAX_EXAMPLES > 25:
 _EXCLUDED_PATH_PREFIXES: tuple[str, ...] = (
     "/api/v1/work-sessions",
     "/api/v1/eval",
+    "/api/v1/api-keys",
     "/auth/",
     "/api/v1/dissemination/plans",
     "/api/v1/dissemination/audit",
@@ -85,10 +91,15 @@ def schemathesis_app() -> Iterator[object]:
         return {"sub": "test-user-id", "aud": "test-project", "role": "user"}
 
     app.dependency_overrides[verify_supabase_token] = override_verify_token
+    # No live network: the AWC station lookup answers "no report" (204).
+    awc_metar_taf.set_http_client(
+        httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: httpx.Response(204)))
+    )
     try:
         yield app
     finally:
         app.dependency_overrides.clear()
+        awc_metar_taf.set_http_client(None)
 
 
 @pytest.fixture
@@ -100,6 +111,7 @@ def api_schema(schemathesis_app: object) -> object:
     return (
         schema.exclude(path_regex=r"^/api/v1/work-sessions")
         .exclude(path_regex=r"^/api/v1/eval")
+        .exclude(path_regex=r"^/api/v1/api-keys")
         .exclude(path_regex=r"^/auth")
         .exclude(path_regex=r"^/api/v1/dissemination/plans")
         .exclude(path_regex=r"^/api/v1/dissemination/audit")

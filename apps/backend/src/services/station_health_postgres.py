@@ -10,21 +10,22 @@ from typing import Any
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 
-from src.services.station_health_aggregate import enrich_station_window, row_to_station_record
 from src.services.station_health_metrics import (
     RETENTION_SECONDS,
     WINDOW_SECONDS,
     count_solidus_signals,
     window_timedelta,
 )
-from src.services.station_health_postgres_load import load_window_rows
+from src.services.station_health_postgres_load import load_station, load_window_rows, search_registry
 from src.services.station_health_postgres_url import sync_database_url
+from src.services.station_health_search import rank_search_matches
+from src.services.station_health_series import build_station_series
 from src.services.station_health_signals import (
     detect_file_format,
     extract_maintenance_tags,
     normalize_issue_codes,
 )
-from src.services.station_health_store_rows import station_list_row
+from src.services.station_health_store_rows import station_detail_payload, station_list_row
 from src.services.station_health_types import DEFAULT_METRICS, StationMeta, StationRecord
 from src.services.station_health_wmo_region import wmo_region_for_icao
 
@@ -240,6 +241,8 @@ class PostgresStationHealthStore:
         grade: str | None = None,
         region: str | None = None,
         limit: int = 100,
+        icao_filter: tuple[str, ...] | None = None,
+        query: str | None = None,
     ) -> dict[str, Any]:
         """
         Build the public list payload from Postgres observations.
@@ -256,6 +259,10 @@ class PostgresStationHealthStore:
             Optional WMO region filter (``I``-``VI`` or ``unknown``).
         limit : object
             Max stations to return.
+        icao_filter : tuple[str, ...] | None
+            Parsed ``icao`` list filter, pushed into the registry SQL.
+        query : str | None
+            Normalised ``q`` filter, pushed into the registry SQL.
 
         Returns
         -------
@@ -264,7 +271,7 @@ class PostgresStationHealthStore:
         """
         if window_key not in WINDOW_SECONDS:
             window_key = "6h"
-        max_limit = 5000 if region else 500
+        max_limit = 5000 if (region or icao_filter or query) else 500
         limit = max(1, min(int(limit), max_limit))
         now = datetime.now(UTC)
         retention_cutoff = now - window_timedelta("90d")
@@ -278,7 +285,13 @@ class PostgresStationHealthStore:
         else:
             region_key = None
 
-        stations, records = load_window_rows(self._engine, cutoff=cutoff, product_filter=product_filter)
+        stations, records = load_window_rows(
+            self._engine,
+            cutoff=cutoff,
+            product_filter=product_filter,
+            icao_filter=icao_filter,
+            query=query,
+        )
         by_icao: dict[str, list[StationRecord]] = {}
         for row in records:
             by_icao.setdefault(row.icao, []).append(row)
@@ -318,6 +331,42 @@ class PostgresStationHealthStore:
             "summary": {"station_count": len(truncated), "grade_counts": grade_counts},
         }
 
+    def search_stations(self, query: str, limit: int) -> list[dict[str, Any]]:
+        """
+        Return typeahead candidates from the registry, ranked exact / prefix / name.
+
+        Parameters
+        ----------
+        query : str
+            Normalised ``q`` value.
+        limit : int
+            Maximum rows.
+
+        Returns
+        -------
+        list[dict[str, Any]]
+            Rows with ``icao``, ``name`` and ``country``.
+        """
+        # Over-fetch so exact / prefix matches outrank name matches after SQL LIMIT.
+        rows = search_registry(self._engine, query, limit=max(int(limit), 1) * 4)
+        return rank_search_matches(rows, query, limit=limit)
+
+    def _load_station(self, icao: str) -> tuple[StationMeta, list[StationRecord]] | None:
+        """
+        Load registry metadata and retained observations for one ICAO.
+
+        Parameters
+        ----------
+        icao : str
+            Station ICAO (any case).
+
+        Returns
+        -------
+        tuple[StationMeta, list[StationRecord]] | None
+            Metadata and rows, or ``None`` when unknown or on query failure.
+        """
+        return load_station(self._engine, icao)
+
     def get_station(self, icao: str) -> dict[str, Any] | None:
         """
         Build the public detail payload for one ICAO from Postgres.
@@ -332,67 +381,43 @@ class PostgresStationHealthStore:
         dict[str, Any] | None
             Detail payload, or ``None`` when unknown.
         """
-        code = (icao or "").strip().upper()
-        try:
-            with self._engine.connect() as conn:
-                meta_row = (
-                    conn.execute(
-                        text("SELECT icao, name, country FROM station_registry WHERE icao = :icao"),
-                        {"icao": code},
-                    )
-                    .mappings()
-                    .first()
-                )
-                if meta_row is None:
-                    return None
-                record_rows = conn.execute(
-                    text(
-                        """
-                        SELECT icao, product, observed_at, ingested_at, tac_text, source,
-                               solidus_count, missing_digit_count,
-                               lint_error_count, lint_warning_count, convert_ok,
-                               file_format, issue_codes
-                        FROM station_tac_records
-                        WHERE icao = :icao AND observed_at >= :cutoff
-                        ORDER BY observed_at ASC
-                        """
-                    ),
-                    {"icao": code, "cutoff": datetime.now(UTC) - window_timedelta("90d")},
-                ).mappings()
-                records = [row_to_station_record(dict(row)) for row in record_rows]
-        except Exception:
-            logger.exception("station health detail query failed for %s", code)
+        loaded = self._load_station(icao)
+        if loaded is None:
             return None
+        meta, records = loaded
+        return station_detail_payload(meta, records)
 
-        windows: dict[str, Any] = {}
-        now = datetime.now(UTC)
-        retention_cutoff = now - window_timedelta("90d")
-        country = meta_row.get("country")
-        country_s = str(country) if country is not None else None
-        station_meta = StationMeta(
-            icao=code,
-            name=str(meta_row["name"]) if meta_row.get("name") is not None else None,
-            country=country_s,
-        )
-        for window_key in WINDOW_SECONDS:
-            cutoff = max(now - window_timedelta(window_key), retention_cutoff)
-            window_rows = [row for row in records if row.observed_at >= cutoff]
-            windows[window_key] = enrich_station_window(
-                meta=station_meta,
-                rows=window_rows,
-                window_key=window_key,
-            )
-        return {
-            "icao": code,
-            "name": meta_row.get("name"),
-            "wmo_region": wmo_region_for_icao(code, country=country_s),
-            "windows": windows,
-            "record_count": len(records),
-            "maintenance_tag_counts": windows.get("90d", {}).get("maintenance_tag_counts", {}),
-            "file_format_counts": windows.get("90d", {}).get("file_format_counts", {}),
-            "issue_code_counts": windows.get("90d", {}).get("issue_code_counts", {}),
-            "centennial_metrics": windows.get("90d", {}).get("centennial_metrics", []),
-        }
+    def get_station_series(
+        self,
+        icao: str,
+        metric: str,
+        window_key: str,
+        bucket: str,
+    ) -> dict[str, Any] | None:
+        """
+        Build the per-station Tier 1 series payload from Postgres rows.
+
+        Parameters
+        ----------
+        icao : str
+            Station ICAO.
+        metric : str
+            Tier 1 metric id.
+        window_key : str
+            Window id.
+        bucket : str
+            Bucket id (``1h`` / ``1d``).
+
+        Returns
+        -------
+        dict[str, Any] | None
+            Series payload, or ``None`` when the station is unknown.
+        """
+        loaded = self._load_station(icao)
+        if loaded is None:
+            return None
+        meta, records = loaded
+        return build_station_series(meta=meta, records=records, metric=metric, window_key=window_key, bucket=bucket)
 
     def purge_expired(self) -> int:
         """

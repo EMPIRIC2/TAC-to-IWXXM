@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from src.services.station_health_aggregate import enrich_station_window
+from src.services.station_health_metrics import WINDOW_SECONDS, window_timedelta
 from src.services.station_health_types import StationMeta, StationRecord
 from src.services.station_health_wmo_region import wmo_region_for_icao
 
@@ -113,4 +115,50 @@ def station_list_row(
     }
 
 
-__all__ = ["region_filter_key", "station_list_row"]
+def station_detail_payload(
+    meta: StationMeta,
+    records: list[StationRecord],
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """
+    Build the public detail payload shared by the memory and Postgres stores.
+
+    Parameters
+    ----------
+    meta : StationMeta
+        Registry metadata.
+    records : list[StationRecord]
+        All loaded observations for the station (any age).
+    now : datetime | None
+        Optional clock (UTC).
+
+    Returns
+    -------
+    dict[str, Any]
+        Detail payload with one enriched block per window.
+
+    """
+    clock = now.astimezone(UTC) if now is not None else datetime.now(UTC)
+    retention_cutoff = clock - window_timedelta("90d")
+    retained = [row for row in records if row.observed_at >= retention_cutoff]
+    windows: dict[str, Any] = {}
+    for window_key in WINDOW_SECONDS:
+        cutoff = max(clock - window_timedelta(window_key), retention_cutoff)
+        window_rows = [row for row in retained if row.observed_at >= cutoff]
+        windows[window_key] = enrich_station_window(meta=meta, rows=window_rows, window_key=window_key)
+    longest = windows.get("90d", {})
+    return {
+        "icao": meta.icao,
+        "name": meta.name,
+        "wmo_region": wmo_region_for_icao(meta.icao, country=meta.country),
+        "windows": windows,
+        "record_count": len(retained),
+        "maintenance_tag_counts": longest.get("maintenance_tag_counts", {}),
+        "file_format_counts": longest.get("file_format_counts", {}),
+        "issue_code_counts": longest.get("issue_code_counts", {}),
+        "centennial_metrics": longest.get("centennial_metrics", []),
+    }
+
+
+__all__ = ["region_filter_key", "station_detail_payload", "station_list_row"]

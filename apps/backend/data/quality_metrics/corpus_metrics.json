@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-29T21:54:26Z",
+  "generated_at": "2026-12-11T19:24:50Z",
   "iwxxm_pin": "2025-2",
   "summaries": [
     {
@@ -493,7 +493,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 69,
           "end": 73
@@ -501,7 +501,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 118,
           "end": 121
@@ -523,7 +523,7 @@
         {
           "severity": "info",
           "code": "SIGMET_CNL",
-          "message": "SIGMET CNL cancel report",
+          "message": "SIGMET CNL cancel report (RMK allowed) ICAO",
           "location": "modifier",
           "start": 61,
           "end": 64
@@ -569,7 +569,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 114,
           "end": 117
@@ -577,7 +577,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 199,
           "end": 201
@@ -585,15 +585,15 @@
         {
           "severity": "info",
           "code": "VA_VOLCANO_IDENTITY",
-          "message": "VA SIGMET erupting volcano identity (MT/PSN)",
+          "message": "VA SIGMET erupting volcano identity (name/MT PSN)",
           "location": "modifier",
-          "start": 80,
-          "end": 82
+          "start": 89,
+          "end": 92
         },
         {
           "severity": "info",
           "code": "VA_ASH_GEOMETRY",
-          "message": "VA SIGMET ash cloud geometry / forecast position",
+          "message": "VA SIGMET ash cloud geometry forecast position",
           "location": "modifier",
           "start": 68,
           "end": 70
@@ -639,7 +639,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 121,
           "end": 124
@@ -647,7 +647,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 236,
           "end": 238
@@ -655,15 +655,15 @@
         {
           "severity": "info",
           "code": "VA_VOLCANO_IDENTITY",
-          "message": "VA SIGMET erupting volcano identity (MT/PSN)",
+          "message": "VA SIGMET erupting volcano identity (name/MT PSN)",
           "location": "modifier",
-          "start": 81,
-          "end": 83
+          "start": 91,
+          "end": 94
         },
         {
           "severity": "info",
           "code": "VA_ASH_GEOMETRY",
-          "message": "VA SIGMET ash cloud geometry / forecast position",
+          "message": "VA SIGMET ash cloud geometry forecast position",
           "location": "modifier",
           "start": 69,
           "end": 71
@@ -717,7 +717,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 87,
           "end": 90
@@ -725,7 +725,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 132,
           "end": 134
@@ -763,7 +763,7 @@
         {
           "severity": "info",
           "code": "SIGMET_SEQUENCE",
-          "message": "AIRMET sequence number present - F24 theme A1",
+          "message": "AIRMET sequence number present",
           "location": "modifier",
           "start": 16,
           "end": 17
@@ -771,7 +771,7 @@
         {
           "severity": "info",
           "code": "FIR_OR_CTA",
-          "message": "AIRMET FIR/CTA/UIR airspace identity - F24 theme A1",
+          "message": "AIRMET FIR/CTA/UIR airspace identity",
           "location": "modifier",
           "start": 62,
           "end": 65
@@ -779,7 +779,7 @@
         {
           "severity": "info",
           "code": "STNR_MOVEMENT",
-          "message": "AIRMET STNR stationary movement - F24 theme A2",
+          "message": "AIRMET STNR stationary movement",
           "location": "modifier",
           "start": 106,
           "end": 110
@@ -787,7 +787,7 @@
         {
           "severity": "info",
           "code": "TOP_ABV_OR_BLW",
-          "message": "AIRMET TOP ABV/BLW level grammar - F24 theme A2",
+          "message": "AIRMET has TOP ABV/BLW (info)",
           "location": "modifier",
           "start": 92,
           "end": 95
@@ -795,7 +795,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "AIRMET OBS or FCST analysis - F24 theme A2",
+          "message": "AIRMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 79,
           "end": 82
@@ -803,7 +803,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "AIRMET intensity change INTSF/WKN/NC - F24 theme A2",
+          "message": "AIRMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 111,
           "end": 114
@@ -825,7 +825,7 @@
         {
           "severity": "info",
           "code": "VAA_FCST_NO_VA_EXP",
-          "message": "VAA forecast NO VA EXP - status NO_VOLCANIC_ASH_EXPECTED (F26 theme V1)",
+          "message": "VAA forecast NO VA EXP - status NO_VOLCANIC_ASH_EXPECTED",
           "location": "forecast",
           "start": 1090,
           "end": 1099
@@ -847,7 +847,7 @@
         {
           "severity": "info",
           "code": "TCA_RMK_NIL",
-          "message": "TCA RMK NIL - remarks inapplicable (F27 theme T1)",
+          "message": "TCA RMK NIL - remarks inapplicable",
           "location": "remarks",
           "start": 774,
           "end": 777
@@ -869,7 +869,7 @@
         {
           "severity": "info",
           "code": "SWXA_FCST_NO_SWX_EXP",
-          "message": "SWXA forecast NO SWX EXP - no space weather expected (F28 theme SX1)",
+          "message": "SWXA forecast NO SWX EXP - no space weather expected",
           "location": "forecast",
           "start": 230,
           "end": 240
@@ -891,7 +891,7 @@
         {
           "severity": "info",
           "code": "VONA_ONSET_NIL",
-          "message": "VONA ONSET NIL - onsetTime omitted (F32 theme V1)",
+          "message": "VONA ONSET NIL - onsetTime omitted",
           "location": "onset",
           "start": 235,
           "end": 238
@@ -899,7 +899,7 @@
         {
           "severity": "info",
           "code": "VONA_DUR_NIL",
-          "message": "VONA DUR NIL - duration omitted (F32 theme V1)",
+          "message": "VONA DUR NIL - duration omitted",
           "location": "duration",
           "start": 246,
           "end": 249

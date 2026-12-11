@@ -2,6 +2,8 @@
  * ICAO-labeled station markers for Stations map mode. [Corpus: product §F37]
  */
 
+import { gradeChipColor } from '@/utils/liveMapHealthGrade';
+
 /**
  * Pixel size for an ICAO marker badge.
  *
@@ -21,6 +23,7 @@ export function icaoMarkerIconSize(icao: string): [number, number] {
  * @param icao - Airport code
  * @param highlighted - Pointer hover state
  * @param worldCopy - Longitude offset of the world copy the chip sits on
+ * @param grade - Health overlay grade; colours the resting chip when given
  * @returns Inline HTML string
  * @example
  * const _ = true;
@@ -29,9 +32,30 @@ export function icaoMarkerHtml(
   icao: string,
   highlighted: boolean,
   worldCopy = 0,
+  grade: string | null = null,
 ): string {
-  const { bg, border } = regionChipPalette(highlighted);
-  return `<span data-testid="live-map-icao-chip" data-world-copy="${worldCopy}" style="display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;height:22px;padding:0 6px;border-radius:6px;border:1px solid ${border};background:${bg};color:#fff;font:700 11px/22px ui-sans-serif,system-ui,sans-serif;letter-spacing:0.02em">${icao}</span>`;
+  const { bg, border } = icaoChipPalette(highlighted, grade);
+  const gradeAttr = grade === null ? '' : ` data-grade="${grade}"`;
+  return `<span data-testid="live-map-icao-chip" data-world-copy="${worldCopy}"${gradeAttr} style="display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;height:22px;padding:0 6px;border-radius:6px;border:1px solid ${border};background:${bg};color:#fff;font:700 11px/22px ui-sans-serif,system-ui,sans-serif;letter-spacing:0.02em">${icao}</span>`;
+}
+
+/**
+ * Resting or hover colours for an ICAO chip, grade-coloured when the overlay is on.
+ *
+ * @param highlighted - Pointer hover state
+ * @param grade - Overlay grade, or null when the overlay is off
+ * @returns Pill background and border colours
+ * @example
+ * const _ = true;
+ */
+export function icaoChipPalette(
+  highlighted: boolean,
+  grade: string | null,
+): { bg: string; border: string } {
+  if (highlighted || grade === null) {
+    return regionChipPalette(highlighted);
+  }
+  return gradeChipColor(grade);
 }
 
 /**

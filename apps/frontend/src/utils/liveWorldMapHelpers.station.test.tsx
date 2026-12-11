@@ -38,6 +38,7 @@ const layerStub = {
   openPopup: vi.fn(),
   getPopup: vi.fn(() => ({ update: vi.fn() })),
   setIcon: vi.fn(),
+  closePopup: vi.fn(),
 };
 
 vi.mock('leaflet', () => ({
@@ -448,5 +449,22 @@ describe('liveWorldMapHelpers station paths', () => {
     const layer = { ...layerStub };
     showClusterPopup(layer as unknown as L.Layer, empty, [], map, vi.fn(), vi.fn());
     expect(renderMock).not.toHaveBeenCalled();
+  });
+
+  it('station drill-down Close action closes the popup', () => {
+    renderMock.mockClear();
+    showStationDrilldownPopup(
+      layerStub as unknown as L.Layer,
+      cluster,
+      [],
+      map,
+      vi.fn(),
+      undefined,
+    );
+    const element = renderMock.mock.calls.at(-1)?.[0] as {
+      props: { onClose: () => void };
+    };
+    element.props.onClose();
+    expect(layerStub.closePopup).toHaveBeenCalled();
   });
 });

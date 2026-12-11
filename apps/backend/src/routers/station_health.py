@@ -28,6 +28,7 @@ from src.schemas.station_health import (
     StationWindowModel,
 )
 from src.services.station_health_metrics import WINDOW_SECONDS
+from src.services.station_health_search import normalize_query, parse_icao_filter
 from src.services.station_health_store import get_station_health_store
 from src.services.station_health_wmo_region import normalize_wmo_region
 
@@ -68,7 +69,7 @@ def list_station_health_metrics() -> StationHealthMetricsResponse:
     "/station-health",
     response_model=StationHealthListResponse,
     summary="List station health grades",
-    responses={400: {"description": "Invalid window"}},
+    responses={400: {"description": "Invalid window, region, icao, or q"}},
 )
 def list_station_health(
     window: str = Query(
@@ -85,11 +86,24 @@ def list_station_health(
         default=100,
         ge=1,
         le=5000,
-        description="Max stations to return (higher when filtering by region)",
+        description="Max stations to return (up to 5000 when filtering by region, icao, or q)",
+    ),
+    icao: str | None = Query(
+        default=None,
+        description=(
+            "Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, "
+            "case-insensitive, with an optional trailing * for a prefix match (MK*)."
+        ),
+    ),
+    q: str | None = Query(
+        default=None,
+        description="Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring",
     ),
 ) -> StationHealthListResponse:
     """
     Serve station report cards for one availability window.
+
+    The ``icao`` and ``q`` filters narrow the station registry before grading.
 
     Parameters
     ----------
@@ -103,6 +117,10 @@ def list_station_health(
         Argument ``region``.
     limit : object
         Argument ``limit``.
+    icao : object
+        Optional comma-separated ICAO list with ``*`` prefixes.
+    q : object
+        Optional free-text filter.
 
     Returns
     -------
@@ -117,10 +135,13 @@ def list_station_health(
         )
     try:
         region_key = normalize_wmo_region(region)
+        icao_filter = parse_icao_filter(icao)
+        query = normalize_query(q)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    # Without a region filter, keep the historical 500 cap.
-    effective_limit = limit if region_key is not None else min(limit, 500)
+    # Without a region / station filter, keep the historical 500 cap.
+    scoped = region_key is not None or icao_filter is not None or query is not None
+    effective_limit = limit if scoped else min(limit, 500)
     payload = cast(
         dict[str, object],
         get_station_health_store().list_stations(
@@ -129,6 +150,8 @@ def list_station_health(
             grade=grade,
             region=region_key,
             limit=effective_limit,
+            icao_filter=icao_filter,
+            query=query,
         ),
     )
     stations_raw = payload.get("stations")

@@ -155,6 +155,7 @@ export function useFileConverterPart6(ctx: any) {
               softPreview: true,
               propagateResidualsToRemarks: propagateResiduals,
               includeNationalRemarks,
+              product: liveAssistProduct,
             },
           ),
           extensions: D.nationalExtensionsForProfile(conversionParams.profile),

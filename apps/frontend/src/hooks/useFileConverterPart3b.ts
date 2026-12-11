@@ -295,7 +295,6 @@ export function useFileConverterPart3b(ctx: any) {
           remarksOutcome,
         };
       }
-
       const newConvertedFiles: D.ConvertedFile[] = [];
 
       const barFields = D.convertFieldsFromParamsBar(
@@ -304,6 +303,7 @@ export function useFileConverterPart3b(ctx: any) {
           softPreview,
           propagateResidualsToRemarks: propagateResiduals,
           includeNationalRemarks,
+          product: resolvedProduct,
         },
       );
 

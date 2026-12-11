@@ -9,6 +9,7 @@ from uuid import UUID
 from fastapi import APIRouter, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from slowapi import Limiter
+from sqlalchemy.exc import SQLAlchemyError
 
 try:
     from ..services.api_key_store import (
@@ -80,6 +81,9 @@ def _typed_limit(limiter: Limiter, limit_value: str | Callable[[], str]) -> Call
     return cast(Callable[..., Any], limiter_any.limit(limit_value))
 
 
+_STORE_UNAVAILABLE = "API key store is unavailable"
+
+
 @router.post("/api-keys", status_code=status.HTTP_201_CREATED)
 @_typed_limit(_limiter, _issue_limit_string)
 async def create_api_key(
@@ -114,6 +118,12 @@ async def create_api_key(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
         ) from exc
+    except SQLAlchemyError as exc:
+        # Database unreachable: answer 503, not an unhandled 500.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=_STORE_UNAVAILABLE,
+        ) from exc
     return issued_to_dict(issued)
 
 
@@ -142,7 +152,14 @@ async def delete_api_key(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="API key required",
         )
-    ok = revoke_api_key(key_id=key_id, plaintext=raw_key)
+    try:
+        ok = revoke_api_key(key_id=key_id, plaintext=raw_key)
+    except SQLAlchemyError as exc:
+        # Database unreachable: answer 503, not an unhandled 500.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=_STORE_UNAVAILABLE,
+        ) from exc
     if not ok:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -14,13 +14,66 @@ import { STATION_HEALTH_TIER1_METRIC_IDS } from '@/utils/stationHealthTier1Table
 const fetchStationHealthList = vi.fn();
 const fetchStationHealthMetrics = vi.fn();
 const fetchStationHealthEvalBenchmark = vi.fn();
+const fetchStationHealthDetail = vi.fn();
+const fetchStationHealthSeries = vi.fn();
+const fetchStationHealthStationSearch = vi.fn();
 
 vi.mock('@/utils/stationHealthApi', () => ({
   fetchStationHealthList: (...args: unknown[]) => fetchStationHealthList(...args),
   fetchStationHealthMetrics: (...args: unknown[]) => fetchStationHealthMetrics(...args),
   fetchStationHealthEvalBenchmark: (...args: unknown[]) =>
     fetchStationHealthEvalBenchmark(...args),
+  fetchStationHealthDetail: (...args: unknown[]) => fetchStationHealthDetail(...args),
+  fetchStationHealthSeries: (...args: unknown[]) => fetchStationHealthSeries(...args),
+  fetchStationHealthStationSearch: (...args: unknown[]) =>
+    fetchStationHealthStationSearch(...args),
 }));
+
+const kjfkList = {
+  window: '6h',
+  computed_at: '2026-11-13T12:00:00Z',
+  stations: [
+    {
+      icao: 'KJFK',
+      name: 'John F Kennedy International',
+      wmo_region: 'IV',
+      overall_grade: 'B',
+      overall_score: 84.5,
+      products: [],
+      tier1_dimensions: [
+        {
+          id: 'metar_availability',
+          label: 'METAR availability',
+          score_pct: 90,
+          band: 'B',
+          numerator: 18,
+          denominator: 20,
+          source: 'APAC MET SG/28-02',
+        },
+      ],
+    },
+    {
+      icao: 'TTPP',
+      name: 'Piarco Intl',
+      wmo_region: 'IV',
+      overall_grade: 'F',
+      overall_score: 0,
+      products: [],
+      tier1_dimensions: [
+        {
+          id: 'metar_availability',
+          label: 'METAR availability',
+          score_pct: 0,
+          band: 'F',
+          numerator: 0,
+          denominator: 20,
+          source: 'APAC MET SG/28-02',
+        },
+      ],
+    },
+  ],
+  summary: { station_count: 7, grade_counts: { A: 0, B: 1, C: 0, D: 0, F: 1 } },
+};
 
 const tier1Registry = STATION_HEALTH_TIER1_METRIC_IDS.map((id) => ({
   id,
@@ -32,9 +85,33 @@ const tier1Registry = STATION_HEALTH_TIER1_METRIC_IDS.map((id) => ({
 
 describe('StationHealthPage', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/');
     fetchStationHealthList.mockReset();
     fetchStationHealthMetrics.mockReset();
     fetchStationHealthEvalBenchmark.mockReset();
+    fetchStationHealthDetail.mockReset();
+    fetchStationHealthSeries.mockReset();
+    fetchStationHealthStationSearch.mockReset();
+    fetchStationHealthDetail.mockResolvedValue({
+      icao: 'TTPP',
+      name: 'Piarco Intl',
+      wmo_region: 'IV',
+      record_count: 3,
+      windows: { '6h': { overall_grade: 'F', overall_score: 0 } },
+    });
+    fetchStationHealthSeries.mockResolvedValue({
+      icao: 'TTPP',
+      metric: 'metar_availability',
+      window: '30d',
+      bucket: '1d',
+      computed_at: 'now',
+      points: [],
+    });
+    fetchStationHealthStationSearch.mockResolvedValue({
+      stations: [
+        { icao: 'TTPP', name: 'Piarco Intl', wmo_region: 'IV', overall_grade: 'F' },
+      ],
+    });
     fetchStationHealthEvalBenchmark.mockResolvedValue({
       computed_at: '2026-11-26T12:00:00Z',
       window_hours: 24,
@@ -244,5 +321,97 @@ describe('StationHealthPage', () => {
         'Unknown region',
       );
     });
+  });
+  it('routes an ICAO list to icao and a name to q with the narrowed limit (TC-SH-016)', async () => {
+    const user = userEvent.setup();
+    fetchStationHealthList.mockResolvedValue(kjfkList);
+    render(<StationHealthPage />);
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-row-KJFK')).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('station-health-stat-graded')).toHaveTextContent('2of 7');
+    expect(screen.getByTestId('station-health-stat-below-line')).toHaveTextContent('2');
+    expect(screen.getByTestId('station-health-stat-silent-list')).toHaveTextContent(
+      'TTPP',
+    );
+    const search = screen.getByTestId('station-health-station-search');
+    await user.type(search, 'ttpp, mzbz');
+    await waitFor(() => {
+      const last = fetchStationHealthList.mock.calls.at(-1)?.[0] as {
+        icao?: string;
+        q?: string;
+        limit?: number;
+      };
+      expect(last.icao).toBe('TTPP,MZBZ');
+      expect(last.q).toBeUndefined();
+      expect(last.limit).toBe(5000);
+    });
+    await user.clear(search);
+    await user.type(search, 'Piarco');
+    await waitFor(() => {
+      const last = fetchStationHealthList.mock.calls.at(-1)?.[0] as {
+        icao?: string;
+        q?: string;
+      };
+      expect(last.q).toBe('Piarco');
+      expect(last.icao).toBeUndefined();
+    });
+  });
+
+  it('opens the station panel from ?station= on load and syncs the URL on close', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '/?station=ttpp');
+    fetchStationHealthList.mockResolvedValue(kjfkList);
+    render(<StationHealthPage />);
+    expect(screen.getByTestId('station-health-station-search')).toHaveValue('TTPP');
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-station-panel')).toBeInTheDocument();
+    });
+    expect(fetchStationHealthDetail).toHaveBeenCalledWith('TTPP', expect.anything());
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-row-TTPP')).toHaveAttribute(
+        'data-selected',
+        'true',
+      );
+    });
+    await user.click(screen.getByTestId('station-health-panel-close'));
+    expect(
+      screen.queryByTestId('station-health-station-panel'),
+    ).not.toBeInTheDocument();
+    expect(window.location.search).toBe('');
+  });
+
+  it('selects a station from a matrix row click and from a typeahead suggestion (TC-SH-017)', async () => {
+    const user = userEvent.setup();
+    const onOpenLiveMap = vi.fn();
+    fetchStationHealthList.mockResolvedValue(kjfkList);
+    render(<StationHealthPage onOpenLiveMap={onOpenLiveMap} />);
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-row-KJFK')).toBeInTheDocument();
+    });
+    await user.click(screen.getByTestId('station-health-row-KJFK'));
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-panel-icao')).toHaveTextContent('KJFK');
+    });
+    expect(window.location.search).toBe('?station=KJFK');
+    await user.click(screen.getByTestId('station-health-station-search'));
+    await user.type(screen.getByTestId('station-health-station-search'), 'tt');
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('station-health-station-suggestion-TTPP'),
+      ).toBeInTheDocument();
+    });
+    await user.click(screen.getByTestId('station-health-station-suggestion-TTPP'));
+    expect(screen.getByTestId('station-health-station-search')).toHaveValue('TTPP');
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-panel-icao')).toHaveTextContent('TTPP');
+    });
+    expect(window.location.search).toBe('?station=TTPP');
+    await waitFor(() => {
+      expect(screen.getByTestId('station-health-panel-live-map')).toBeInTheDocument();
+    });
+    await user.click(screen.getByTestId('station-health-panel-live-map'));
+    expect(onOpenLiveMap).toHaveBeenCalledWith('TTPP');
+    expect(screen.getByTestId('station-health-definitions')).toBeInTheDocument();
   });
 });

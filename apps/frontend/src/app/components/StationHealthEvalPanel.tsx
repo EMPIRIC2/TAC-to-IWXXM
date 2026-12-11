@@ -170,34 +170,49 @@ function StationHealthEvalBody({
 }
 
 /**
- * Show the latest FR-045 live-eval snapshot on Station health.
- *
+ * Props for the eval panel.
  * @example
  * const _ = true;
  */
-export function StationHealthEvalPanel() {
+export interface StationHealthEvalPanelProps {
+  /** Receives the snapshot once loaded (stat tile one-liner). */
+  onLoaded?: (snapshot: StationHealthEvalBenchmark) => void;
+}
+
+/**
+ * Show the latest FR-045 live-eval snapshot on Station health.
+ *
+ * @param props.onLoaded - Optional snapshot callback
+ * @example
+ * const _ = true;
+ */
+export function StationHealthEvalPanel({ onLoaded }: StationHealthEvalPanelProps = {}) {
   const [snapshot, setSnapshot] = useState<StationHealthEvalBenchmark | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (signal: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const body = await fetchStationHealthEvalBenchmark({ signal });
-      setSnapshot(body);
-    } catch (err: unknown) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        return;
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const body = await fetchStationHealthEvalBenchmark({ signal });
+        setSnapshot(body);
+        onLoaded?.(body);
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        setError(STATION_HEALTH_EVAL_ERROR);
+        setSnapshot(null);
+      } finally {
+        if (!signal.aborted) {
+          setLoading(false);
+        }
       }
-      setError(STATION_HEALTH_EVAL_ERROR);
-      setSnapshot(null);
-    } finally {
-      if (!signal.aborted) {
-        setLoading(false);
-      }
-    }
-  }, []);
+    },
+    [onLoaded],
+  );
 
   /* eslint-disable react-hooks/set-state-in-effect -- mount fetch for eval panel */
   useEffect(() => {

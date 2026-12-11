@@ -60,6 +60,9 @@ const MAX_TRANSPOSE_STATIONS = 24;
 export type StationHealthTier1PivotTableProps = {
   stations: StationHealthListItem[];
   metrics: StationHealthMetric[];
+  /** Row click handler; the row for `selectedIcao` is highlighted. */
+  onSelectStation?: (icao: string) => void;
+  selectedIcao?: string | null;
 };
 
 /**
@@ -71,6 +74,8 @@ export type StationHealthTier1PivotTableProps = {
 export function StationHealthTier1PivotTable({
   stations,
   metrics,
+  onSelectStation,
+  selectedIcao = null,
 }: StationHealthTier1PivotTableProps) {
   const [stationQuery, setStationQuery] = useState('');
   const [bandFilter, setBandFilter] = useState<string>('all');
@@ -132,11 +137,20 @@ export function StationHealthTier1PivotTable({
 
   const renderStationRow = (row: StationHealthListItem) => {
     const byId = tier1ByMetricId(row.tier1_dimensions);
+    const selected = selectedIcao === row.icao;
+    const rowTone = selected
+      ? 'bg-blue-50 dark:bg-blue-950/40'
+      : onSelectStation
+        ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/40'
+        : '';
     return (
       <tr
         key={row.icao}
-        className="border-b border-gray-100 dark:border-gray-800"
+        className={`border-b border-gray-100 dark:border-gray-800 ${rowTone}`}
         data-testid={`station-health-row-${row.icao}`}
+        data-selected={selected ? 'true' : undefined}
+        aria-selected={onSelectStation ? selected : undefined}
+        onClick={onSelectStation ? () => onSelectStation(row.icao) : undefined}
       >
         <td className="py-2 pr-4">
           <span className="font-medium">{row.icao}</span>
@@ -323,7 +337,7 @@ export function StationHealthTier1PivotTable({
         ))}
       </fieldset>
 
-      <div className="overflow-x-auto" data-testid="station-health-table">
+      <div className="max-h-[420px] overflow-auto" data-testid="station-health-table">
         <table className="min-w-full border-collapse text-left text-sm">
           <caption className="sr-only">{STATION_HEALTH_TIER1_TABLE_CAPTION}</caption>
           <thead>

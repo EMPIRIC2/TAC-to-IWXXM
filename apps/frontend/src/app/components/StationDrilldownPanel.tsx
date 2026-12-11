@@ -5,11 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { airports } from '@/utils/airportsData';
-import {
-  formatObservedAt,
-  LIVE_MAP_SEND_TO_CONVERTER,
-  LIVE_MAP_TAC,
-} from '@/utils/liveMap';
+import { formatObservedAt, LIVE_MAP_SEND_TO_CONVERTER } from '@/utils/liveMap';
 import {
   compareMetarTrendToTafOutlook,
   latestReportForProduct,
@@ -28,7 +24,13 @@ import type { StationCluster } from '@/utils/liveMapStationCluster';
 import { fetchStationHealthDetail } from '@/utils/stationHealthApi';
 import { useLiveMapStationDecode } from '@/hooks/useLiveMapStationDecode';
 import { DecodePanel } from './DecodePanel';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+import { StationDrilldownReportSection } from './StationDrilldownReportSection';
+import {
+  StationDrilldownActions,
+  StationDrilldownChips,
+  StationDrilldownKeyGrid,
+} from './StationDrilldownSummary';
+import { metarSlotCounts, type HealthTier1Row } from '@/utils/liveMapStationCard';
 
 /**
  * Station drill-down: latest METAR/TAF/SPECI, decode, trend compare, health.
@@ -36,6 +38,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collap
  * @param props.cluster - Same-station cluster
  * @param props.onLoad - Send TAC to Convert
  * @param props.onOpenStationHealth - Navigate to Station health
+ * @param props.onClose - Close the card (map popup)
  * @example
  * const _ = true;
  */
@@ -44,11 +47,13 @@ export function StationDrilldownPanel({
   layout = 'side',
   onLoad,
   onOpenStationHealth,
+  onClose,
 }: {
   cluster: StationCluster;
   layout?: 'side' | 'stack';
   onLoad?: (tac: string) => void;
   onOpenStationHealth?: (icao: string) => void;
+  onClose?: () => void;
 }) {
   const icao = cluster.stationKey;
   const airportName = airports.findWhere({ icao })?.name;
@@ -56,6 +61,8 @@ export function StationDrilldownPanel({
   const taf = latestReportForProduct(cluster, 'taf');
   const speciRows = speciIntroducedSinceMetar(cluster);
   const trend = compareMetarTrendToTafOutlook(metar?.report.tac, taf?.report.tac);
+  const newest = speciRows[0] ?? metar?.report;
+  const [nowMs] = useState(() => Date.now());
 
   const [decodeProduct, setDecodeProduct] = useState<string | null>(null);
   const decodeTacText =
@@ -71,7 +78,7 @@ export function StationDrilldownPanel({
   );
 
   const [healthGrade, setHealthGrade] = useState<string | undefined>();
-  const [healthTier1, setHealthTier1] = useState<Array<{ band: string }>>([]);
+  const [healthTier1, setHealthTier1] = useState<HealthTier1Row[]>([]);
   const [healthError, setHealthError] = useState(false);
 
   useEffect(() => {
@@ -138,23 +145,33 @@ export function StationDrilldownPanel({
         </p>
       )}
 
-      <ReportSection
+      <StationDrilldownKeyGrid
+        metarTac={newest?.tac}
+        observedAt={newest?.observed_at}
+        nowMs={nowMs}
+      />
+
+      <StationDrilldownReportSection
         title={LIVE_MAP_DRILL_METAR}
         testId="live-map-drill-metar"
-        tac={metar?.report.tac}
-        observedAt={metar?.report.observed_at}
+        report={metar?.report ?? null}
         decodeOpen={decodeProduct === 'metar'}
         onDecode={() => setDecodeProduct('metar')}
         onLoad={onLoad}
       />
-      <ReportSection
+      <StationDrilldownReportSection
         title={LIVE_MAP_DRILL_TAF}
         testId="live-map-drill-taf"
-        tac={taf?.report.tac}
-        observedAt={taf?.report.observed_at}
+        report={taf?.report ?? null}
         decodeOpen={decodeProduct === 'taf'}
         onDecode={() => setDecodeProduct('taf')}
         onLoad={onLoad}
+      />
+
+      <StationDrilldownChips
+        speciCount={speciRows.length}
+        trend={trend}
+        slots={metarSlotCounts(healthTier1)}
       />
       <section data-testid="live-map-drill-speci">
         <h4 className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
@@ -239,6 +256,15 @@ export function StationDrilldownPanel({
         ) : null}
       </section>
 
+      <StationDrilldownActions
+        metarTac={newest?.tac}
+        icao={icao}
+        onDecode={() => setDecodeProduct(speciRows[0] ? 'speci' : 'metar')}
+        onLoad={onLoad}
+        onOpenStationHealth={onOpenStationHealth}
+        onClose={onClose}
+      />
+
       {decodeProduct ? (
         <section data-testid="live-map-drill-decode">
           <DecodePanel
@@ -263,75 +289,5 @@ export function StationDrilldownPanel({
         </section>
       ) : null}
     </div>
-  );
-}
-
-/** One METAR/TAF section with optional decode and send actions. */
-function ReportSection({
-  title,
-  testId,
-  tac,
-  observedAt,
-  decodeOpen,
-  onDecode,
-  onLoad,
-}: {
-  title: string;
-  testId: string;
-  tac?: string;
-  observedAt?: string;
-  decodeOpen: boolean;
-  onDecode: () => void;
-  onLoad?: (tac: string) => void;
-}) {
-  return (
-    <section data-testid={testId}>
-      <h4 className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
-        {title}
-      </h4>
-      {!tac ? (
-        <p className="mt-1 text-xs text-gray-600">{LIVE_MAP_DRILL_EMPTY}</p>
-      ) : (
-        <>
-          {observedAt ? (
-            <p className="mt-1 text-xs text-gray-600">{formatObservedAt(observedAt)}</p>
-          ) : null}
-          <Collapsible className="mt-1">
-            <CollapsibleTrigger className="cursor-pointer text-xs font-medium">
-              {LIVE_MAP_TAC}
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <pre className="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap rounded-md bg-gray-50 p-2 font-mono text-xs dark:bg-gray-900">
-                {tac}
-              </pre>
-            </CollapsibleContent>
-          </Collapsible>
-          <div className="mt-1 flex flex-wrap gap-2">
-            <button
-              type="button"
-              className={`text-xs font-medium underline ${decodeOpen ? 'text-gray-900' : ''}`}
-              data-testid={`${testId}-decode`}
-              onClick={(event) => {
-                event.stopPropagation();
-                onDecode();
-              }}
-            >
-              {LIVE_MAP_DRILL_DECODE}
-            </button>
-            <button
-              type="button"
-              className="text-xs font-medium underline"
-              data-testid={`${testId}-send`}
-              onClick={(event) => {
-                event.stopPropagation();
-                onLoad?.(tac);
-              }}
-            >
-              {LIVE_MAP_SEND_TO_CONVERTER}
-            </button>
-          </div>
-        </>
-      )}
-    </section>
   );
 }
