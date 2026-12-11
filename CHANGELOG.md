@@ -4,7 +4,59 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 
 ## Unreleased
 
+### Added
+- Live map Stations-in-view table under the map canvas: one row per visible
+  station with ICAO, name, decoded METAR weather and cloud, T / Td, QNH, wind,
+  visibility, flags, age, TREND, TAF in force now, METAR-vs-TAF agreement, and
+  next TAF; Find, Sort, Product, Weather, and Age filters; a row click opens the
+  station card and pans to it (`LiveMapStationTable.tsx`, FR-080, TC-F37-020,
+  TC-F37-021). [Corpus: product §F37] [Corpus: ui-style]
+- Live map Active warnings strip: SIGMET, VAA, TCA, VONA, and AIRMET places
+  active now, ordered by severity then end time, each with product pill, FIR or
+  centre and sequence, valid-to with hours left, and a decoded one-line summary
+  (`LiveMapActiveWarnings.tsx`, FR-080). [Corpus: product §F37]
+- Live map Health overlay (default off): reads
+  `GET /api/v1/station-health?window=6h&icao=<visible ICAOs>&limit=5000` in
+  chunks of 50, adds a Grade column, colours station chips by grade, and adds
+  Station silent cards to the warnings strip (FR-080, TC-F37-022).
+  [Corpus: api]
+- Station health per-station filter: station search box with debounced
+  typeahead (`GET /api/v1/station-health/stations?q=&limit=`), list route
+  `icao` and `q` params that filter the registry before grading, stat tiles
+  (stations graded, grade mix, below ICAO 95 %, silent stations), matrix row
+  click, and a full-width station panel with grade tiles per window, a 30-day
+  METAR availability sparkline from
+  `GET /api/v1/station-health/{icao}/series?metric=&window=&bucket=`, nine
+  Tier 1 dimensions, products, Tier 2 flags, and top issue codes; `?station=<ICAO>`
+  opens the panel on load (`StationHealthStationPanel.tsx`, FR-081,
+  TC-SH-016 to TC-SH-020). [Corpus: product §F39] [Corpus: api]
+- Station health detail windows expose `tier1_dimensions`, `tier2_counts`, and
+  `grading_profile` (FR-081). Per-(icao, metric, bucket) series caching is a
+  follow-up. [Corpus: api]
+
 ### Changed
+- Live map controls fold into one wrapping row with right-aligned status text;
+  one short line replaces the two intro paragraphs. The station card opens with
+  a 2 x 4 key-value grid, Latest METAR / TAF blocks, chip row, and action row
+  (FR-080). [Corpus: ui-style]
+- Station health metric definitions and grade rules move into one details
+  drawer (FR-081). [Corpus: ui-style]
+- Live map station view sticks. The open drill-down card survives the
+  bounds refetch after the fly-in and the 60 s refresh: a refresh with
+  identical places no longer repaints, and when places change the card is
+  reopened on the new layer without a second pan (BUG-2026-12-08,
+  TC-F37-019). [Corpus: tests]
+- Live map popups open centred in the map pane. After a station marker, a
+  same-station cluster, or an area shape opens its popup, `centerPopup` pans
+  the map once to the popup midpoint (`map.panBy`, animated); Leaflet
+  `autoPan` and `keepInView` stay off (FR-078). [Corpus: product §F37]
+  [Corpus: ui-style]
+- Live map Stations mode clusters by ICAO location-indicator prefix: ICAO
+  region (first letter; NAM, CAR, SAM, EUR/NAT, AFI, MID, APAC) at zoom < 4,
+  ICAO sub-region (two-letter prefix; contiguous USA `K` split geographically)
+  at zoom 4 to < 6, and station chips at zoom >= 6. A cluster chip click zooms
+  to its bounds; area products draw at every zoom
+  (`liveMapIcaoRegions.ts`, FR-079). [Corpus: product §F37] [Corpus: system-spec]
 - Station health is station-by-station with Tier 1 WMO/ICAO dimensions
   (availability, T2I-observed timeliness, TAC/IWXXM validity, Annex 3 rule
   conformance), source citations, CAR/CMO profile v1, schedule registry

@@ -311,7 +311,7 @@ test-unit-backend:
 # Budget ceiling locked — do not raise max-examples above 25 without AskQuestion.
 test-schemathesis:
 	@mkdir -p .quality-reports
-	(cd apps/backend && SCHEMATHESIS_MAX_EXAMPLES=$${SCHEMATHESIS_MAX_EXAMPLES:-25} \
+	set -o pipefail; (cd apps/backend && SCHEMATHESIS_MAX_EXAMPLES=$${SCHEMATHESIS_MAX_EXAMPLES:-25} \
 		$(UV) run pytest tests/contract/test_schemathesis_openapi.py \
 		-m schemathesis --override-ini addopts= \
 		--override-ini "filterwarnings=default" -v \

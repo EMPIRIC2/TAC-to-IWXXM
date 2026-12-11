@@ -241,6 +241,94 @@ class StationHealthDetailResponse(BaseModel):
     centennial_metrics: list[StationCentennialMetricModel] = Field(default_factory=list)
 
 
+class StationHealthStationSearchItemModel(BaseModel):
+    """
+    One typeahead candidate for GET /api/v1/station-health/stations.
+
+    Attributes
+    ----------
+    icao : str
+        Station ICAO.
+    name : str | None
+        Optional station name.
+    wmo_region : str
+        WMO Regional Association id (I-VI) or unknown.
+    overall_grade : str | None
+        6h overall grade, or ``None`` when the station has no graded records.
+    """
+
+    icao: str
+    name: str | None = None
+    wmo_region: str = Field(default="unknown", description="WMO Regional Association id (I-VI) or unknown")
+    overall_grade: str | None = Field(default=None, description="6h grade or null without graded records")
+
+
+class StationHealthStationSearchResponse(BaseModel):
+    """
+    Response for GET /api/v1/station-health/stations.
+
+    Attributes
+    ----------
+    stations : list[StationHealthStationSearchItemModel]
+        Ordered: exact ICAO, ICAO prefix A-Z, then name matches A-Z.
+    """
+
+    stations: list[StationHealthStationSearchItemModel] = Field(default_factory=list)
+
+
+class StationHealthSeriesPointModel(BaseModel):
+    """
+    One bucket on a per-station Tier 1 metric series.
+
+    Attributes
+    ----------
+    t : str
+        ISO-8601 bucket start (UTC ``Z``).
+    score_pct : float | None
+        Percent score, or ``None`` when nothing was expected or received.
+    band : str
+        Band token (A/B/C/F/black/pink/grey/n/a).
+    numerator : int
+        Numerator count for the bucket.
+    denominator : int
+        Denominator count for the bucket.
+    """
+
+    t: str
+    score_pct: float | None = None
+    band: str = "n/a"
+    numerator: int = 0
+    denominator: int = 0
+
+
+class StationHealthSeriesResponse(BaseModel):
+    """
+    Response for GET /api/v1/station-health/{icao}/series.
+
+    Attributes
+    ----------
+    icao : str
+        Station ICAO.
+    metric : str
+        Tier 1 metric id.
+    window : str
+        Window id (6h / 1d / 30d / 90d).
+    bucket : str
+        Bucket id (1h / 1d).
+    computed_at : str
+        Computation timestamp (ISO-8601 Z).
+    points : list[StationHealthSeriesPointModel]
+        Fixed-length bucket list, oldest first.
+    """
+
+    icao: str
+    metric: str
+    window: str
+    bucket: str
+    computed_at: str
+    points: list[StationHealthSeriesPointModel] = Field(default_factory=list)
+
+
 class StationMetricDefinitionModel(BaseModel):
     """
     One extensible dashboard metric card.

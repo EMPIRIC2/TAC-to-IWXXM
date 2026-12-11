@@ -113,7 +113,7 @@ def test_router_list_and_detail_tolerate_malformed_payloads(
             }
 
     monkeypatch.setattr(router_mod, "get_station_health_store", lambda: _WeirdStore())
-    listed = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100)
+    listed = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100, icao=None, q=None)
     assert listed.stations[0].icao == "KJFK"
     assert listed.summary.station_count == 0
     detail = router_mod.get_station_health("KJFK")
@@ -141,7 +141,7 @@ def test_router_list_and_detail_tolerate_malformed_payloads(
             }
 
     monkeypatch.setattr(router_mod, "get_station_health_store", lambda: _NonCollectionStore())
-    empty_list = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100)
+    empty_list = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100, icao=None, q=None)
     assert empty_list.stations == []
     empty_detail = router_mod.get_station_health("KJFK")
     assert empty_detail.windows == {}

@@ -144,6 +144,7 @@ export {
 } from '@/utils/wmoLibraryDefaultsSync';
 export {
   ahlConvertPreflight,
+  ahlFitsProduct,
   ahlHeadingFieldError,
   inferOperatorAhlHeading,
 } from '@/utils/ahlHeading';

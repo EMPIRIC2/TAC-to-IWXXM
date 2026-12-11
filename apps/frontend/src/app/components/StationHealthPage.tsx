@@ -1,5 +1,6 @@
 /**
- * Public Station health dashboard - Tier 1 matrix (F39).
+ * Public Station health dashboard - filters, stat tiles, Tier 1 matrix, station panel (F39).
+ * [Corpus: product §F39] [Corpus: api §Station health] [Corpus: ui-style]
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -11,30 +12,32 @@ import {
 } from '@/utils/stationHealthApi';
 import {
   STATION_HEALTH_EMPTY,
-  STATION_HEALTH_FILTER_ALL,
-  STATION_HEALTH_GRADE_LABEL,
   STATION_HEALTH_INTRO,
   STATION_HEALTH_LOAD_ERROR,
   STATION_HEALTH_LOADING,
-  STATION_HEALTH_METRICS_HEADING,
   STATION_HEALTH_PAGE_TITLE,
-  STATION_HEALTH_PRODUCT_LABEL,
-  STATION_HEALTH_REGION_LABEL,
-  STATION_HEALTH_REGION_OPTIONS,
-  STATION_HEALTH_SCORE_HELP,
-  STATION_HEALTH_SCORE_HELP_HEADING,
-  STATION_HEALTH_SUMMARY_HEADING,
-  STATION_HEALTH_WINDOW_LABEL,
 } from '@/utils/stationHealthCopy';
+import {
+  classifyStationSearch,
+  STATION_HEALTH_SEARCH_DEBOUNCE_MS,
+} from '@/utils/stationHealthSearch';
+import { computeStationHealthStats } from '@/utils/stationHealthStats';
 import { STATION_HEALTH_TIER1_METRIC_IDS } from '@/utils/stationHealthTier1Table';
+import { readStationFromUrl, writeStationToUrl } from '@/utils/stationHealthUrl';
 import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
-import { StationHealthEvalPanel } from './StationHealthEvalPanel';
+import { StationHealthDefinitions } from './StationHealthDefinitions';
+import {
+  StationHealthFilterBar,
+  type StationHealthFilterValues,
+} from './StationHealthFilterBar';
+import { StationHealthStationPanel } from './StationHealthStationPanel';
+import { StationHealthStatsRow } from './StationHealthStats';
 import { StationHealthTier1PivotTable } from './StationHealthTier1PivotTable';
 
-/** Default page size when no WMO region filter is selected. */
+/** Default page size when no region or station filter is selected. */
 const DEFAULT_LIST_LIMIT = 100;
-/** Cap when loading every station in one WMO region. */
-const REGION_LIST_LIMIT = 5000;
+/** Cap when a region, ICAO list, or text search narrows the registry. */
+const FILTERED_LIST_LIMIT = 5000;
 
 /**
  * Drop the sentinel "all" filter value from API query params.
@@ -47,41 +50,126 @@ function optionalFilter(value: string): string | undefined {
 }
 
 /**
- * Station health dashboard with API filters and Tier 1 pivot matrix.
+ * Loading / error / empty line under the stat tiles.
  *
+ * @param props.loading - Fetch in flight
+ * @param props.error - Operator error copy
+ * @param props.count - Loaded station count
+ * @returns Status paragraph or null
  * @example
  * const _ = true;
  */
-export function StationHealthPage() {
+function StationHealthListStatus({
+  loading,
+  error,
+  count,
+}: {
+  loading: boolean;
+  error: string | null;
+  count: number;
+}) {
+  if (loading) {
+    return (
+      <p className="mt-6 text-sm text-gray-600" data-testid="station-health-loading">
+        {STATION_HEALTH_LOADING}
+      </p>
+    );
+  }
+  if (error) {
+    return (
+      <p
+        className="mt-6 text-sm text-red-700"
+        data-testid="station-health-error"
+        role="alert"
+      >
+        {error}
+      </p>
+    );
+  }
+  if (count === 0) {
+    return (
+      <p className="mt-6 text-sm text-gray-600" data-testid="station-health-empty">
+        {STATION_HEALTH_EMPTY}
+      </p>
+    );
+  }
+  return null;
+}
+
+/**
+ * Props for the Station health page.
+ * @example
+ * const _ = true;
+ */
+export interface StationHealthPageProps {
+  /** Navigate to the Live map tab focusing a station (shell callback). */
+  onOpenLiveMap?: (icao: string) => void;
+}
+
+/**
+ * Station health dashboard with API filters, stat tiles, Tier 1 matrix and station panel.
+ *
+ * The open station is mirrored in `?station=ICAO` so a deep link opens its panel.
+ *
+ * @param props.onOpenLiveMap - Optional Live map callback for the station panel
+ * @example
+ * const _ = true;
+ */
+export function StationHealthPage({ onOpenLiveMap }: StationHealthPageProps = {}) {
   const { layout } = useLiveConvertLayout();
   const frame = shellFrameClass(layout.span);
   const [stations, setStations] = useState<StationHealthListItem[]>([]);
   const [metrics, setMetrics] = useState<StationHealthMetric[]>([]);
   const [gradeCounts, setGradeCounts] = useState<Record<string, number>>({});
-  const [windowKey, setWindowKey] = useState('6h');
-  const [product, setProduct] = useState('all');
-  const [grade, setGrade] = useState('all');
-  const [region, setRegion] = useState('all');
+  const [stationTotal, setStationTotal] = useState<number | undefined>(undefined);
+  const [filters, setFilters] = useState<StationHealthFilterValues>(() => ({
+    search: readStationFromUrl(),
+    windowKey: '6h',
+    product: 'all',
+    grade: 'all',
+    region: 'all',
+  }));
+  const [debouncedSearch, setDebouncedSearch] = useState(filters.search);
+  const [selectedIcao, setSelectedIcao] = useState<string | null>(
+    () => readStationFromUrl() || null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setDebouncedSearch(filters.search),
+      STATION_HEALTH_SEARCH_DEBOUNCE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [filters.search]);
+
+  useEffect(() => {
+    writeStationToUrl(selectedIcao);
+  }, [selectedIcao]);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const regionFilter = optionalFilter(region);
+    const regionFilter = optionalFilter(filters.region);
+    const search = classifyStationSearch(debouncedSearch);
+    const narrowed = Boolean(regionFilter || search.icao || search.q);
     try {
       const [list, registry] = await Promise.all([
         fetchStationHealthList({
-          window: windowKey,
-          product: optionalFilter(product),
-          grade: optionalFilter(grade),
+          window: filters.windowKey,
+          product: optionalFilter(filters.product),
+          grade: optionalFilter(filters.grade),
           region: regionFilter,
-          limit: regionFilter ? REGION_LIST_LIMIT : DEFAULT_LIST_LIMIT,
+          icao: search.icao,
+          q: search.q,
+          limit: narrowed ? FILTERED_LIST_LIMIT : DEFAULT_LIST_LIMIT,
         }),
         fetchStationHealthMetrics(),
       ]);
       setStations(list.stations ?? []);
       setGradeCounts(list.summary?.grade_counts ?? {});
+      setStationTotal(list.summary?.station_count);
       setMetrics(registry.metrics ?? []);
     } catch {
       setError(STATION_HEALTH_LOAD_ERROR);
@@ -89,7 +177,13 @@ export function StationHealthPage() {
     } finally {
       setLoading(false);
     }
-  }, [windowKey, product, grade, region]);
+  }, [
+    filters.windowKey,
+    filters.product,
+    filters.grade,
+    filters.region,
+    debouncedSearch,
+  ]);
 
   /* eslint-disable react-hooks/set-state-in-effect -- refetch when filters change */
   useEffect(() => {
@@ -106,6 +200,36 @@ export function StationHealthPage() {
       ),
     [metrics],
   );
+  const metricLabels = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const row of tier1Metrics) {
+      map[row.id] = row.label;
+    }
+    return map;
+  }, [tier1Metrics]);
+  const stats = useMemo(
+    () => computeStationHealthStats(stations, gradeCounts, stationTotal),
+    [stations, gradeCounts, stationTotal],
+  );
+
+  const patchFilters = useCallback((patch: Partial<StationHealthFilterValues>) => {
+    setFilters((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const pickStation = useCallback((icao: string) => {
+    const code = icao.trim().toUpperCase();
+    setFilters((prev) => ({ ...prev, search: code }));
+    setDebouncedSearch(code);
+    setSelectedIcao(code);
+  }, []);
+
+  const selectStation = useCallback((icao: string) => {
+    setSelectedIcao(icao);
+  }, []);
+
+  const closePanel = useCallback(() => {
+    setSelectedIcao(null);
+  }, []);
 
   return (
     <main
@@ -119,142 +243,41 @@ export function StationHealthPage() {
         {STATION_HEALTH_INTRO}
       </p>
 
-      <StationHealthEvalPanel />
+      <StationHealthFilterBar
+        values={filters}
+        onChange={patchFilters}
+        onPickStation={pickStation}
+      />
 
-      <section
-        className="mt-6 flex flex-wrap gap-3"
-        data-testid="station-health-filters"
-        aria-label="Station health filters"
-      >
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{STATION_HEALTH_WINDOW_LABEL}</span>
-          <select
-            data-testid="station-health-window"
-            className="rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-900"
-            value={windowKey}
-            onChange={(event) => setWindowKey(event.target.value)}
-          >
-            <option value="6h">Last 6 hours</option>
-            <option value="1d">Last 1 day</option>
-            <option value="30d">Last 1 month</option>
-            <option value="90d">Last 3 months</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{STATION_HEALTH_PRODUCT_LABEL}</span>
-          <select
-            data-testid="station-health-product"
-            className="rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-900"
-            value={product}
-            onChange={(event) => setProduct(event.target.value)}
-          >
-            <option value="all">{STATION_HEALTH_FILTER_ALL}</option>
-            <option value="metar">METAR</option>
-            <option value="speci">SPECI</option>
-            <option value="taf">TAF</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{STATION_HEALTH_GRADE_LABEL}</span>
-          <select
-            data-testid="station-health-grade"
-            className="rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-900"
-            value={grade}
-            onChange={(event) => setGrade(event.target.value)}
-          >
-            <option value="all">{STATION_HEALTH_FILTER_ALL}</option>
-            {['A', 'B', 'C', 'D', 'F'].map((letter) => (
-              <option key={letter} value={letter}>
-                {letter}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{STATION_HEALTH_REGION_LABEL}</span>
-          <select
-            data-testid="station-health-region"
-            className="rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-900"
-            value={region}
-            onChange={(event) => setRegion(event.target.value)}
-          >
-            <option value="all">{STATION_HEALTH_FILTER_ALL}</option>
-            {STATION_HEALTH_REGION_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
+      <StationHealthStatsRow stats={stats} />
 
-      <section className="mt-6" aria-labelledby="station-health-summary-heading">
-        <h2 id="station-health-summary-heading" className="text-lg font-medium">
-          {STATION_HEALTH_SUMMARY_HEADING}
-        </h2>
-        <div
-          className="mt-2 flex flex-wrap gap-3 text-sm text-gray-700 dark:text-gray-200"
-          data-testid="station-health-summary"
-        >
-          {['A', 'B', 'C', 'D', 'F'].map((letter) => (
-            <span key={letter} data-testid={`station-health-grade-count-${letter}`}>
-              {letter}: {gradeCounts[letter] ?? 0}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <details
-        className="mt-4 max-w-3xl text-sm text-gray-700 dark:text-gray-200"
-        data-testid="station-health-score-help"
-      >
-        <summary className="cursor-pointer font-medium">
-          {STATION_HEALTH_SCORE_HELP_HEADING}
-        </summary>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">
-          {STATION_HEALTH_SCORE_HELP}
-        </p>
-      </details>
-
-      {loading ? (
-        <p className="mt-6 text-sm text-gray-600" data-testid="station-health-loading">
-          {STATION_HEALTH_LOADING}
-        </p>
-      ) : null}
-      {error ? (
-        <p
-          className="mt-6 text-sm text-red-700"
-          data-testid="station-health-error"
-          role="alert"
-        >
-          {error}
-        </p>
-      ) : null}
-      {!loading && !error && stations.length === 0 ? (
-        <p className="mt-6 text-sm text-gray-600" data-testid="station-health-empty">
-          {STATION_HEALTH_EMPTY}
-        </p>
-      ) : null}
+      <StationHealthListStatus
+        loading={loading}
+        error={error}
+        count={stations.length}
+      />
 
       {!loading && !error && stations.length > 0 ? (
-        <StationHealthTier1PivotTable stations={stations} metrics={tier1Metrics} />
+        <StationHealthTier1PivotTable
+          stations={stations}
+          metrics={tier1Metrics}
+          onSelectStation={selectStation}
+          selectedIcao={selectedIcao}
+        />
       ) : null}
 
-      <section className="mt-8" aria-labelledby="station-health-metrics-heading">
-        <h2 id="station-health-metrics-heading" className="text-lg font-medium">
-          {STATION_HEALTH_METRICS_HEADING}
-        </h2>
-        <ul className="mt-3 space-y-2" data-testid="station-health-metrics">
-          {tier1Metrics.map((metric) => (
-            <li key={metric.id} data-testid={`station-health-metric-${metric.id}`}>
-              <span className="font-medium">{metric.label}</span>
-              <span className="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                {metric.description}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {selectedIcao ? (
+        <StationHealthStationPanel
+          key={selectedIcao}
+          icao={selectedIcao}
+          windowKey={filters.windowKey}
+          metricLabels={metricLabels}
+          onClose={closePanel}
+          onOpenLiveMap={onOpenLiveMap}
+        />
+      ) : null}
+
+      <StationHealthDefinitions metrics={tier1Metrics} />
     </main>
   );
 }

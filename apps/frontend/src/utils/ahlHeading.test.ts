@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import {
   AHL_HEADING_INVALID,
   ahlConvertPreflight,
+  ahlFitsProduct,
   ahlHeadingFieldError,
+  inferOperatorAhlHeading,
   parseOperatorAhlHeading,
 } from './ahlHeading';
 
@@ -48,5 +50,25 @@ describe('ahlHeading', () => {
       message: AHL_HEADING_INVALID,
       code: 'INVALID_AHL',
     });
+  });
+
+  // BUG-2026-12-08: a heading must carry a data type the product accepts.
+  it('R: ahlFitsProduct mirrors the server product table', () => {
+    expect(ahlFitsProduct('SACA31 TTPP 081200', 'METAR')).toBe(true);
+    expect(ahlFitsProduct('SACA31 TTPP 081200', 'taf')).toBe(false);
+    expect(ahlFitsProduct('FTCA31', 'TAF')).toBe(true);
+    expect(ahlFitsProduct('SAGY31', 'SPECI')).toBe(true);
+    expect(ahlFitsProduct('SACA31', 'auto')).toBe(true);
+    expect(ahlFitsProduct('SACA31', undefined)).toBe(true);
+  });
+
+  it('R: context ids do not head a TAC of another product', () => {
+    const taf = 'TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020=';
+    const ctx = { bulletinId: 'SAAA00', issuingCenter: 'TTPP' };
+    expect(inferOperatorAhlHeading(taf, { ...ctx, product: 'TAF' })).toBeNull();
+    expect(
+      inferOperatorAhlHeading(taf, { ...ctx, bulletinId: 'FTCA31', product: 'TAF' })
+        ?.ahl,
+    ).toBe('FTCA31 TTPP 151800');
   });
 });

@@ -23,6 +23,29 @@ vi.mock('@/utils/stationHealthApi', () => ({
     record_count: 1,
     windows: { '6h': { overall_grade: 'A', overall_score: 90, tier1_dimensions: [] } },
   }),
+  fetchStationHealthList: vi.fn().mockResolvedValue({
+    window: '6h',
+    computed_at: 'now',
+    stations: [
+      {
+        icao: 'KJFK',
+        overall_grade: 'F',
+        overall_score: 5,
+        products: [],
+        tier1_dimensions: [
+          {
+            id: 'metar_availability',
+            label: 'METAR availability',
+            band: 'fail',
+            numerator: 0,
+            denominator: 6,
+            source: 'x',
+          },
+        ],
+      },
+    ],
+    summary: { station_count: 1, grade_counts: { F: 1 } },
+  }),
 }));
 
 /**
@@ -106,6 +129,7 @@ const map = {
   getSize: vi.fn(() => ({ x: 800, y: 600 })),
   getContainer: vi.fn(() => mapPane),
   panBy: vi.fn(),
+  latLngToContainerPoint: vi.fn(() => ({ x: 600, y: 500 })),
   eachLayer: vi.fn((handler: (item: typeof marker) => void) => {
     handler({ closePopup: vi.fn() } as unknown as typeof marker);
     handler(marker);
@@ -152,7 +176,11 @@ const marker = {
   }),
   openPopup: vi.fn(),
   closePopup: vi.fn(),
-  getPopup: vi.fn(() => ({ getElement: () => popupEl, update: vi.fn() })),
+  getPopup: vi.fn(() => ({
+    getElement: () => popupEl,
+    getLatLng: () => ({ lat: 40.6, lng: -73.7 }),
+    update: vi.fn(),
+  })),
   getElement: vi.fn(() => document.createElement('div')),
 };
 marker.addTo.mockReturnValue(marker);
@@ -286,7 +314,11 @@ describe('LiveWorldMap', () => {
     keys.length = 0;
     map.getZoom.mockReturnValue(8);
     marker.getPopup.mockReset();
-    marker.getPopup.mockReturnValue({ getElement: () => popupEl, update: vi.fn() });
+    marker.getPopup.mockReturnValue({
+      getElement: () => popupEl,
+      getLatLng: () => ({ lat: 40.6, lng: -73.7 }),
+      update: vi.fn(),
+    });
     marker.closePopup.mockClear();
     vi.mocked(L.polygon).mockClear();
     vi.mocked(L.polyline).mockClear();
@@ -549,7 +581,7 @@ describe('LiveWorldMap', () => {
       });
       expect(screen.getByTestId('live-map-drill-metar')).toBeInTheDocument();
       expect(onOpenPlace).not.toHaveBeenCalled();
-      expect(map.panBy).not.toHaveBeenCalled();
+      expect(map.panBy).toHaveBeenCalledWith([200, 200], { animate: true });
       expect(map.flyToBounds).not.toHaveBeenCalled();
       expect(map.invalidateSize).toHaveBeenCalled();
       await waitFor(() => expect(hovers.length).toBeGreaterThan(1));
@@ -1496,5 +1528,310 @@ describe('LiveWorldMap', () => {
       ),
     );
     expect(screen.queryByTestId('live-map-error')).not.toBeInTheDocument();
+  });
+
+  it('Stations mode clusters by ICAO region at world zoom and dives on chip click (F37)', async () => {
+    const stationAt = (place_key: string, latitude: number, longitude: number) => ({
+      ...place,
+      place_key,
+      latitude,
+      longitude,
+      reports: [{ observed_at: 'newest', tac: `METAR ${place_key} 031200Z 18012KT` }],
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          places: [
+            place,
+            stationAt('KLAX', 33.9, -118.4),
+            stationAt('CYYZ', 43.7, -79.6),
+            stationAt('EGLL', 51.5, -0.45),
+            hazard,
+          ],
+        }),
+      }),
+    );
+    vi.mocked(L.divIcon).mockClear();
+    map.getZoom.mockReturnValue(2);
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBeGreaterThan(0));
+    expect(screen.getByTestId('live-map-mode-stations')).toBeChecked();
+    const chipCalls = () =>
+      vi
+        .mocked(L.divIcon)
+        .mock.calls.map((call) => call[0] as { className: string; html: string });
+    expect(chipCalls().every((icon) => icon.className === 'live-map-region-chip')).toBe(
+      true,
+    );
+    expect(chipCalls().some((icon) => icon.className === 'live-map-icao-marker')).toBe(
+      false,
+    );
+    expect(
+      chipCalls().some(
+        (icon) =>
+          icon.html.includes('North America (NAM)') && icon.html.includes('>3</span>'),
+      ),
+    ).toBe(true);
+    expect(chipCalls().some((icon) => icon.html.includes('Europe (EUR/NAT)'))).toBe(
+      true,
+    );
+    expect(chipCalls().some((icon) => icon.html.includes('KJFK'))).toBe(false);
+    // Area products keep drawing at every zoom.
+    expect(L.polygon).toHaveBeenCalled();
+    // Hover repaints the chip in the highlighted palette.
+    marker.setIcon.mockClear();
+    act(() => {
+      hovers[0]?.();
+    });
+    expect(marker.setIcon).toHaveBeenCalled();
+    act(() => {
+      leaves[0]?.();
+    });
+    // Click dives into the cluster's member bounds.
+    act(() => {
+      clicks[0]?.();
+    });
+    expect(map.flyToBounds).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ padding: [48, 48] }),
+    );
+    // Zoom within the same level does not repaint. (The file-level setInterval
+    // mock fires the 60 s refresh tick at once; a plain zoom has no tick.)
+    vi.mocked(window.setInterval).mockImplementation(
+      (() => 0) as unknown as typeof setInterval,
+    );
+    const onZoom = () =>
+      (
+        map.on.mock.calls.filter((call) => call[0] === 'zoomend').at(-1)?.[1] as
+          | (() => void)
+          | undefined
+      )?.();
+    vi.mocked(L.divIcon).mockClear();
+    map.getZoom.mockReturnValue(3);
+    act(() => {
+      onZoom();
+    });
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
+    });
+    expect(L.divIcon).not.toHaveBeenCalled();
+    // Sub-region level: country chips and the USA coordinate split.
+    map.getZoom.mockReturnValue(4);
+    clicks.length = 0;
+    keys.length = 0;
+    act(() => {
+      onZoom();
+    });
+    await waitFor(() => expect(keys.length).toBeGreaterThan(0));
+    const names = chipCalls().map((icon) => icon.html);
+    expect(names.some((html) => html.includes('USA Northeast'))).toBe(true);
+    expect(names.some((html) => html.includes('USA West'))).toBe(true);
+    expect(names.some((html) => html.includes('Canada'))).toBe(true);
+    expect(names.some((html) => html.includes('United Kingdom'))).toBe(true);
+    expect(names.some((html) => html.includes('KJFK'))).toBe(false);
+    map.flyToBounds.mockClear();
+    act(() => {
+      keys[0]?.({ originalEvent: { key: 'Enter', preventDefault: vi.fn() } });
+    });
+    expect(map.flyToBounds).toHaveBeenCalledTimes(1);
+    act(() => {
+      keys[0]?.({ originalEvent: { key: 'x' } });
+    });
+    expect(map.flyToBounds).toHaveBeenCalledTimes(1);
+    // Station level: individual ICAO chips exactly as before.
+    vi.mocked(L.divIcon).mockClear();
+    map.getZoom.mockReturnValue(8);
+    act(() => {
+      onZoom();
+    });
+    await waitFor(() =>
+      expect(chipCalls().some((icon) => icon.html.includes('KJFK'))).toBe(true),
+    );
+    expect(chipCalls().every((icon) => icon.className === 'live-map-icao-marker')).toBe(
+      true,
+    );
+  });
+  it('keeps the open station card through a data refresh (BUG-2026-12-08 station view pops out)', async () => {
+    marker.openPopup.mockClear();
+    marker.remove.mockClear();
+    map.flyTo.mockClear();
+    map.setView.mockClear();
+    let refresh: (() => void) | null = null;
+    vi.mocked(window.setInterval).mockImplementation(((
+      handler: TimerHandler,
+      timeout?: number,
+    ) => {
+      if (timeout === 60_000 && typeof handler === 'function') {
+        refresh = handler as () => void;
+      }
+      return 0 as unknown as ReturnType<typeof setInterval>;
+    }) as unknown as typeof setInterval);
+    let served = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async () => {
+        served += 1;
+        const fresh =
+          served === 1
+            ? place
+            : {
+                ...place,
+                reports: [
+                  {
+                    observed_at: 'newer',
+                    tac: 'METAR KJFK 031300Z 27015KT',
+                    iwxxm: null,
+                    issues: [],
+                  },
+                ],
+              };
+        return { ok: true, json: async () => ({ places: [fresh] }) };
+      }),
+    );
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    // World copies draw at -360, 0, 360: the middle one is the on-screen copy.
+    act(() => {
+      clicks[1]?.();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    });
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    expect(map.panBy).toHaveBeenCalledTimes(1);
+    const drawn = vi.mocked(L.marker).mock.calls.length;
+
+    // The 60 s refresh serves a changed report: layers repaint, the card stays
+    // open on the new layer, and the map is not panned a second time.
+    await act(async () => {
+      refresh?.();
+    });
+    await waitFor(() => expect(marker.openPopup).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(L.marker).mock.calls.length).toBeGreaterThan(drawn);
+    expect(map.panBy).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    expect(map.flyTo).not.toHaveBeenCalled();
+    // Only the mount-time world view; the refresh never re-sets the view.
+    expect(map.setView).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not repaint when a refresh serves identical places', async () => {
+    marker.openPopup.mockClear();
+    marker.remove.mockClear();
+    map.flyTo.mockClear();
+    map.setView.mockClear();
+    let refresh: (() => void) | null = null;
+    vi.mocked(window.setInterval).mockImplementation(((
+      handler: TimerHandler,
+      timeout?: number,
+    ) => {
+      if (timeout === 60_000 && typeof handler === 'function') {
+        refresh = handler as () => void;
+      }
+      return 0 as unknown as ReturnType<typeof setInterval>;
+    }) as unknown as typeof setInterval);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    act(() => {
+      clicks[1]?.();
+    });
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    const drawn = vi.mocked(L.marker).mock.calls.length;
+    await act(async () => {
+      refresh?.();
+    });
+    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(L.marker).mock.calls.length).toBe(drawn);
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    expect(marker.remove).not.toHaveBeenCalled();
+  });
+
+  it('lists the stations in view and opens a station from its table row (F37 table)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    const user = userEvent.setup();
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    const row = screen.getByTestId('live-map-station-row-KJFK');
+    expect(row).toHaveTextContent('S 12 kt');
+    marker.openPopup.mockClear();
+    await user.click(row);
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    });
+    expect(marker.openPopup).toHaveBeenCalledTimes(1);
+    expect(map.flyTo).not.toHaveBeenCalled();
+  });
+
+  it('flies in from a region chip when a table row opens a station that is not drawn', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    map.getZoom.mockReturnValue(2);
+    map.flyTo.mockClear();
+    const user = userEvent.setup();
+    render(<LiveWorldMap />);
+    // At world zoom the table waits for a Find term before it lists rows.
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-table-find')).toBeInTheDocument(),
+    );
+    await user.type(screen.getByTestId('live-map-table-find'), 'KJFK');
+    await waitFor(() =>
+      expect(screen.getByTestId('live-map-station-row-KJFK')).toBeInTheDocument(),
+    );
+    await user.click(screen.getByTestId('live-map-station-row-KJFK'));
+    expect(map.flyTo).toHaveBeenCalledWith([40.6, -73.7], 8);
+    // The zoom lands at station level: the chip paints and the card opens.
+    map.getZoom.mockReturnValue(8);
+    const onZoom = map.on.mock.calls
+      .filter((call) => call[0] === 'zoomend')
+      .at(-1)?.[1] as (() => void) | undefined;
+    act(() => {
+      onZoom?.();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument();
+    });
+  });
+
+  it('Health overlay colours the ICAO chips by grade and adds a silent-station card', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ places: [place] }) }),
+    );
+    const user = userEvent.setup();
+    render(<LiveWorldMap />);
+    await waitFor(() => expect(clicks.length).toBe(3));
+    expect(screen.queryByTestId('live-map-station-grade-KJFK')).not.toBeInTheDocument();
+    vi.mocked(L.divIcon).mockClear();
+    await user.click(screen.getByTestId('live-map-table-health-overlay'));
+    await waitFor(() => {
+      expect(screen.getByTestId('live-map-station-grade-KJFK')).toHaveTextContent('F');
+    });
+    const chipHtml = vi
+      .mocked(L.divIcon)
+      .mock.calls.map((call) => (call[0] as { html: string }).html);
+    expect(chipHtml.some((html) => html.includes('data-grade="F"'))).toBe(true);
+    expect(screen.getByTestId('live-map-warnings-count')).toHaveTextContent(
+      '1 silent station',
+    );
+    await user.click(screen.getByTestId('live-map-warnings-show-all'));
+    await user.click(screen.getByTestId('live-map-table-health-overlay'));
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('live-map-station-grade-KJFK'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

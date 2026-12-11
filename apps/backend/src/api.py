@@ -149,6 +149,7 @@ try:
         rule_catalogs,
         station_health,
         station_health_eval,
+        station_health_station,
         tac_quality,
         validation,
         work_sessions,
@@ -172,6 +173,7 @@ except ImportError:
         rule_catalogs,
         station_health,
         station_health_eval,
+        station_health_station,
         tac_quality,
         validation,
         work_sessions,
@@ -373,6 +375,8 @@ try:
     # Eval-benchmark must mount before station_health/{icao} or "eval-benchmark"
     # is captured as an ICAO path param.
     app.include_router(station_health_eval.router)
+    # /station-health/stations must mount before station_health/{icao} too.
+    app.include_router(station_health_station.router)
     app.include_router(station_health.router)
     logger.info("DEBUG: included TD-3b routers successfully")
 except Exception as e:  # pragma: no cover - defensive

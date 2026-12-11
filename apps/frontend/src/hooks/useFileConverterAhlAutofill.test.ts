@@ -102,4 +102,49 @@ describe('useFileConverterAhlAutofill', () => {
       expect(result.current.conversionParams).toBe(snapshot);
     });
   });
+
+  // BUG-2026-12-08: file -> example switch kept the old report's heading.
+  it('R: drops a METAR heading carried over when the editor switches to a TAF', async () => {
+    const { result } = renderHook(() => useHarness());
+    act(() => {
+      result.current.setManualInput(
+        'SACA31 TTPP 081200\nMETAR TTPP 081200Z 09012KT 9999 FEW018 29/24 Q1012=',
+      );
+    });
+    await waitFor(() =>
+      expect(result.current.conversionParams.ahlHeading).toBe('SACA31 TTPP 081200'),
+    );
+    expect(result.current.conversionParams.bulletinId).toBe('SACA31');
+    act(() => {
+      result.current.setManualInput('TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020=');
+    });
+    await waitFor(() => expect(result.current.conversionParams.ahlHeading).toBe(''));
+  });
+
+  it('R: does not build a TAF heading from the default SAAA00 bulletin id', async () => {
+    const { result } = renderHook(() => useHarness());
+    act(() => {
+      result.current.setConversionParams((prev) => ({
+        ...prev,
+        bulletinId: 'SAAA00',
+        issuingCenter: 'TTPP',
+      }));
+      result.current.setManualInput('TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020=');
+    });
+    await waitFor(() => expect(result.current.manualInput).toContain('TAF YUDO'));
+    expect(result.current.conversionParams.ahlHeading).toBe('');
+  });
+
+  it('M: keeps a heading that still fits when no new heading can be inferred', async () => {
+    const { result } = renderHook(() => useHarness());
+    act(() => {
+      result.current.setConversionParams((prev) => ({
+        ...prev,
+        ahlHeading: 'FTCA31 TTPP 151800',
+      }));
+      result.current.setManualInput('TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020=');
+    });
+    await waitFor(() => expect(result.current.manualInput).toContain('TAF YUDO'));
+    expect(result.current.conversionParams.ahlHeading).toBe('FTCA31 TTPP 151800');
+  });
 });

@@ -1,8 +1,11 @@
 """BUG-2026-10-04 - the live map scrolls upward and only draws continent chips.
 
 The Live map must draw points and polygons, skip the region chips, and
-must not pan the view when a report opens. Hover may open the card.
+must not let Leaflet auto-pan when a report opens. Hover may open the card.
 Convert Results no longer hosts an embedded map tab.
+
+Amended 2026-12-08: an opened popup is panned once, by ``centerPopup``, so
+it sits in the middle of the map pane instead of being cut off at the top.
 """
 
 from __future__ import annotations
@@ -36,8 +39,10 @@ _PANES = (_FE / "app/components/LiveConvertPaneGrid.tsx").read_text(encoding="ut
 
 def test_bug_2026_10_04_map_draws_features_without_clusters_or_upward_pan() -> None:
     assert "clusterPlaces" not in _MAP
-    assert "panBy" not in _MAP
     assert "autoPan: false" in _MAP
+    assert "keepInView: false" in _MAP
+    assert "export function centerPopup" in _MAP
+    assert _MAP.count("centerPopup(layer, map)") == 3
     assert "L.polygon" in _MAP
     assert "StationPopup" in _MAP
     assert "live-map-tac" in _STATION_POPUP

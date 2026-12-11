@@ -444,10 +444,16 @@ with aliases during one CalVer window. DX tests: ``…``.
 - **Home**: `apps/frontend` shell **Live map** full page (only map surface). Convert Results has IWXXM / TAC Validation / Decoder / Downloads — no Map tab. Live evaluation counts (FR-045 snapshot) surface on **Station health**, not on the Live map page. Brand banner (below primary tabs) includes **Preferences** for user prefs and Customize-each-step library pickers — Preferences is a page entered from that control, not a primary nav tab. Backend: live-map router plus the existing database. The ingest worker stays at 0 replicas.
 - **Read path**: `GET /api/v1/live-map` is public. It returns places already in the cache for the requested box and families. It does not call a feed.
 - **Write path**: Prefer `metar-map-translator` (1 replica) with API `LIVE_MAP_REFRESH=0` when that Deployment exists. If it is missing (prod bootstrap gap; CD SA cannot create Deployments), CD sets API `LIVE_MAP_REFRESH=1` so the API process fills the shared cache. About every 5 minutes the owner stores fetched locations and text and translates reports. A stored place is drawn before IWXXM exists. Three reports per place, newest first.
-- **Map**: Leaflet with the current tiles. World zoom draws one marker per continent that has reports. The next zoom draws sub-region markers. A closer zoom draws each station and shape on its own product layer. Colors are fixed: METAR `#1d4ed8`, SPECI `#0369a1`, TAF `#0f766e`, AIRMET `#c2410c`, G-AIRMET `#a16207`, SIGMET `#b91c1c`, volcanic ash `#6d28d9`, tropical cyclone `#be185d`, volcano notice `#4338ca`. Fills and outlines differ. The newest report is solid. The two earlier reports are faded. Hover highlights the shape. Co-located airport reports are offset and each has a type chip. 
+- **Map**: Leaflet with the current tiles. In Stations mode the cluster key is the ICAO location indicator prefix. World zoom (zoom < 4) draws one cluster chip per ICAO region that has reports (first ICAO letter, named NAM, CAR, SAM, EUR/NAT, AFI, MID, APAC). Mid zoom (4 to < 6) draws one chip per ICAO sub-region (two-letter prefix = country or territory; the contiguous USA `K` prefix is split geographically). Zoom 6 and closer draws each station chip and shape on its own product layer. A cluster chip click zooms to the bounds of that cluster. Area products (SIGMET, AIRMET, and other polygons) draw at every zoom. Module: `apps/frontend/src/utils/liveMapIcaoRegions.ts`; chips carry `live-map-region-chip`. Colors are fixed: METAR `#1d4ed8`, SPECI `#0369a1`, TAF `#0f766e`, AIRMET `#c2410c`, G-AIRMET `#a16207`, SIGMET `#b91c1c`, volcanic ash `#6d28d9`, tropical cyclone `#be185d`, volcano notice `#4338ca`. Fills and outlines differ. The newest report is solid. The two earlier reports are faded. Hover highlights the shape. Co-located airport reports are offset and each has a type chip. 
+- **Popup centring**: When a station marker, a same-station cluster, or an area shape opens its popup, `centerPopup(layer, map)` (`apps/frontend/src/utils/liveWorldMapHelpers.tsx`) runs once after `openPopup()`. It computes the popup midpoint (anchor y minus half the popup `offsetHeight`) and calls `map.panBy([dx, dy], { animate: true })` one time so the popup sits centred in the map pane. Leaflet `autoPan` and `keepInView` stay off. Guard: `tests/bugs/frontend/test_bug_2026_12_08_live_map_popup_centered.py`.
+- **Control bar**: Map mode, hazard and advisory chips, Country / Region / Issue time selects, and the Active reports toggle sit in one wrapping row with the status text right-aligned. One short line under the heading replaces the two intro paragraphs.
+- **Stations-in-view table**: Under the map canvas in Stations mode, `LiveMapStationTable.tsx` (helpers in `liveMapStationTable.ts`) lists one row per visible station from `clusterByStation`. Columns in order: ICAO, Name, METAR now wx (plain language), METAR now cloud (decoded), T / Td, QNH, Grade (Health overlay only), Wind (compass, knots, gusts), Vis, Flags (SPECI, TEMPO/BECMG, TAF AMD, NIL), Age (red and bold past 60 min), TREND (next 2 h), TAF in force now, Agree (METAR trend vs TAF outlook), Next TAF (issue time plus 6 h cadence; overdue when past). Header: title, count N of M, Find box, Sort / Product / Weather / Age selects, Health overlay checkbox (default off). The table scrolls horizontally; header and rows share one grid template. A row click opens that station popup on the map and pans to it (FR-080).
+- **Active warnings strip**: Under the table, `LiveMapActiveWarnings.tsx` lists SIGMET, AIRMET, TCA, VAA, and VONA places active now (`placeIsActiveNow`), ordered by severity (SIGMET, VAA, TCA, VONA, AIRMET) then end time. Each card: product pill, FIR or centre and sequence, valid-to with hours left, one-line decoded summary with the raw first line as fallback. Header shows the count and a Show all on map link that turns the hazard layers on. Empty state: No active warnings in view.
+- **Health overlay**: When on, the page reads `GET /api/v1/station-health?window=6h&icao=<visible ICAOs in chunks of 50>&limit=5000`, maps grade by ICAO, shows the Grade column with a colour dot, colours station chips by grade (A green, B yellow, C orange, F red, n/a grey), and appends Station silent cards to the warnings strip for grade F stations whose METAR availability numerator is 0. Off: neutral chips (FR-080).
+- **Dense station card**: `StationDrilldownPanel.tsx` opens with a 2 x 4 key-value grid (Wind, Vis, Weather, Cloud, T / Td, QNH, Obs and age, Trend) from the decoded METAR, then Latest METAR / TAF mono blocks with lint and validation ticks, then the chip row (SPECI, TREND vs TAF, slot counts), then the action row (Decode, Send to Convert, Station health, Close). Existing test ids and the `layout` prop stay.
 - **Hover**: The card shows the product, issue time, and station, or Area when there is no airport. Scrollable TAC sits to the right on a wide screen and below the metadata on a narrow screen. The card opens on the newest stored report. A control selects an earlier copy. Send loads that copy into Convert from Live map. Stored IWXXM stays off the map list.
 - **Filters**: Group headings stay. Each product is its own checkbox and layer, including `gairmet` under Hazards. Space weather is a list, never a pin. The list uses `#0e7490` when it has rows. This cycle does not add a space-weather feed. Country, region, issue time, and hazard phenomenon filter the loaded view in the browser. They are not `GET /api/v1/live-map` parameters. Country defaults to all countries and uses the existing airport country for ICAO stations. Area reports stay. Region defaults to all regions and uses the existing continent and sub-region names. Time defaults to all reports, with presets for the last hour, last 6 hours, and last 24 hours, judged from the newest report. Phenomenon checkboxes start off. IFR, Turbulence, Icing, and Thunderstorms apply only to AIRMET, G-AIRMET, and SIGMET. A hazard stays when its newest TAC matches any checked phenomenon. 
-- **Must not change**: Convert and validate response bodies, guest access, station search, continent and sub-region zoom, the tile source, and the live-map query parameters.
+- **Must not change**: Convert and validate response bodies, guest access, station search, ICAO region and sub-region zoom thresholds, the tile source, and the live-map query parameters.
 
 ### Runtime configuration
 
@@ -575,6 +581,31 @@ with aliases during one CalVer window. DX tests: ``…``.
  convert services (no public write route).
 - **UI**: shell tab **Station health** (plain language; no planning ids); Tier 1
  column shows band + source citation per station.
+- **Per-station filters**: list route accepts `icao` (comma list, max 50, optional
+ trailing `*` prefix match) and `q` (ICAO prefix or name substring, 1 to 32 chars).
+ Both filter the station registry before grading. The Postgres store pushes the
+ filter into the registry SQL `WHERE`. Either filter raises the row cap to 5000.
+- **Typeahead**: `GET /api/v1/station-health/stations?q=&limit=` returns `icao`,
+ `name`, `wmo_region`, and the 6h `overall_grade` (null without graded records),
+ ordered exact ICAO, ICAO prefix A to Z, name A to Z. The route is declared before
+ `/station-health/{icao}`. Store protocol: `search_stations(query, limit)`.
+- **Series**: `GET /api/v1/station-health/{icao}/series?metric=&window=&bucket=`
+ slices the station records per bucket and reuses `compute_tier1_dimensions`
+ per bucket (`services/station_health_series.py`, `build_station_series`). At
+ most 90 points; empty buckets keep their slot with band `n/a`. Both stores share
+ `_load_station(icao)` for detail and series. Per-(icao, metric, bucket) caching
+ is a follow-up. Routes live in `routers/station_health_station.py`.
+- **Station health page**: one wrapping filter row (station search box with
+ 250 ms debounced typeahead, window / product / grade / region selects); stat
+ tiles (stations graded, grade mix, below ICAO 95 %, silent stations, live
+ evaluation one-liner with Details); the Tier 1 pivot matrix capped at about
+ 420 px with row click selecting a station; a full-width station panel
+ (`StationHealthStationPanel.tsx`) with grade tiles per window, a 30-day METAR
+ availability sparkline, nine Tier 1 dimensions, products, Tier 2 flags, and top
+ issue codes; metric definitions and grade rules in one details drawer.
+ `?station=<ICAO>` opens the panel on load. The search value maps to `icao` when
+ it reads as an ICAO list (comma, `*`, or 2 to 4 char tokens), else to `q`
+ (FR-081).
 [Corpus: product §F39]
 
 ### packages/workflows

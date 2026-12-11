@@ -2,7 +2,7 @@
 
 > Matrix: [test-plan.csv](test-plan.csv) 
 > Journeys: [user-journeys.csv](user-journeys.csv) 
-> Last updated: 2026-11-26
+> Last updated: 2026-12-08
 
 The CSV matrix is the source of truth for test-case and coverage rows.
 This file defines columns, test tiers, and linkage rules.
@@ -64,6 +64,31 @@ tooling suite. Gate label: `quality-tooling`. Requirements: TR-Q05 to TR-Q08 in
 
 All rows have status `documented`. Change a row to `active` when its Make target and CI
 job exist. Run `make check-fast` for the local subset.
+
+## Live TAC map
+
+Rows `TC-F37-001` to `TC-F37-022` in [test-plan.csv](test-plan.csv) cover the Live
+map page (journey `UJ-087`). `TC-F37-002` keys world zoom on ICAO region.
+`TC-F37-017` proves the popup pans once to the centre of the map pane (FR-078).
+`TC-F37-018` proves the ICAO region, sub-region, and station zoom thresholds
+(FR-079). Unit rows run with `pnpm --filter frontend test`; the Playwright row
+runs with `make test-live-e2e`.
+`TC-F37-019` proves the open station card survives the refetch after a fly-in
+and the 60 s refresh, with no second pan and no zoom change (BUG-2026-12-08).
+`TC-F37-020` to `TC-F37-022` prove the Stations-in-view table (rows and Find),
+the row click that opens the dense station card, and the Health overlay toggle
+that shows the Grade column and colours chips by grade (FR-080).
+
+## Station health
+
+Rows `TC-SH-001` to `TC-SH-020` in [test-plan.csv](test-plan.csv) cover the
+Station health page and API (journey `UJ-096`). `TC-SH-016` to `TC-SH-018` are
+browser and unit rows for the station search, the station panel with grade tiles
+and sparkline, and the stat tiles (`apps/e2e/f39-station-health.e2e.spec.ts`).
+`TC-SH-019` proves the list `icao` / `q` filters and the typeahead route.
+`TC-SH-020` proves the series route (metric, window, bucket, point cap) and the
+detail window fields (FR-081). Backend rows run with
+`uv run pytest apps/backend/tests/unit -k station_health`.
 
 ## Rules
 

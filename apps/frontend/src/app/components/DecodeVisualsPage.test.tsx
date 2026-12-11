@@ -132,6 +132,27 @@ describe('DecodeVisualsPage', () => {
     publishDecodeVisuals({ station: '', segments: [] });
   });
 
+  it('centres on the station requested by Station health over the Convert station', () => {
+    publishDecodeVisuals({ station: 'EGLL', segments: [] });
+    render(<DecodeVisualsPage focusStation="ttpp" />);
+    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+      'data-focus-station',
+      'TTPP',
+    );
+    expect(screen.getByTestId('decode-visuals-heading')).toBeInTheDocument();
+    publishDecodeVisuals({ station: '', segments: [] });
+  });
+
+  it('ignores an incomplete requested station and keeps the Convert station', () => {
+    publishDecodeVisuals({ station: 'EGLL', segments: [] });
+    render(<DecodeVisualsPage focusStation="T" />);
+    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+      'data-focus-station',
+      'EGLL',
+    );
+    publishDecodeVisuals({ station: '', segments: [] });
+  });
+
   it('sends a map place to Convert when Send is used', async () => {
     const user = userEvent.setup();
     const onOpenPlace = vi.fn();

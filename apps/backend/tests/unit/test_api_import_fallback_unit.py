@@ -295,6 +295,7 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         rule_catalogs=fake_router_module,
         station_health=fake_router_module,
         station_health_eval=fake_router_module,
+        station_health_station=fake_router_module,
         tac_quality=fake_tac_quality_router,
         validation=fake_router_module,
         work_sessions=fake_router_module,
