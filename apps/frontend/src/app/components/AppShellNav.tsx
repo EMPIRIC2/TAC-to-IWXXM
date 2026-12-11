@@ -15,25 +15,12 @@
 
 import type { MouseEvent } from 'react';
 
-import { pathForView } from '@/utils/appRoutes';
+import { pathForView, type ShellPrimaryView } from '@/utils/appRoutes';
 import { DECODE_VISUALS_TITLE } from '@/utils/decodeVisualsCopy';
 import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
 import { BetaBadge } from './BetaBadge';
 
-/**
- * Type `ShellPrimaryView`.
- * @example
- * const _ = true;
- */
-export type ShellPrimaryView =
-  | 'converter'
-  | 'visuals'
-  | 'history'
-  | 'catalog'
-  | 'dictionary'
-  | 'glossary'
-  | 'preferences'
-  | 'stations';
+export type { ShellPrimaryView };
 
 export const SHELL_NAV_LABELS = {
   converter: 'Convert',

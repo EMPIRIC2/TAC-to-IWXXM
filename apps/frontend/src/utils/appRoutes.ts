@@ -8,8 +8,22 @@
  * [Corpus: system-spec §Page URLs] [Corpus: product §F7 §F21]
  */
 
-import type { ShellPrimaryView } from '../app/components/AppShellNav';
 import routesData from '../data/appRoutes.json';
+
+/**
+ * Primary shell pages (peer tabs plus Preferences).
+ * @example
+ * const _ = true;
+ */
+export type ShellPrimaryView =
+  | 'converter'
+  | 'visuals'
+  | 'history'
+  | 'catalog'
+  | 'dictionary'
+  | 'glossary'
+  | 'preferences'
+  | 'stations';
 
 /**
  * Every view the app shell can show.
