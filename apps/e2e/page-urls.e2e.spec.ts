@@ -100,6 +100,7 @@ test.describe('Page URLs', () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/rule-catalogs$/);
     await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible();
+    // Opposite state: the Glossary page was visible before Back.
     await expect(page.getByTestId('annex3-glossary-page')).toHaveCount(0);
 
     await page.goForward();
