@@ -390,7 +390,7 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
     await expect(page.getByTestId('decode-visuals-page')).toHaveCount(0);
   });
 
-  test('TC-EV-TABCLR-021: reload on Live map returns to a single Convert context', async ({
+  test('TC-EV-TABCLR-021: reload on Live map keeps Live map as the single context', async ({
     page,
   }) => {
     await stubConvertApis(page, true);
@@ -402,8 +402,17 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
 
     await page.reload({ waitUntil: 'domcontentloaded' });
 
-    await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 15_000 });
-    // Opposite state: decode-visuals-page matched above before reload.
+    // Each page has its own URL (D-033): reload stays on /live-map.
+    await expect(page).toHaveURL(/\/live-map$/);
+    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+      timeout: 20_000,
+    });
+    // Single context: Convert stays mounted but is not on screen.
+    await expect(page.getByTestId('convert-shell')).not.toBeVisible();
+
+    await page.getByTestId('shell-nav-converter').click();
+    await expect(page).toHaveURL(/\/$/);
+    // Opposite state: decode-visuals-page was visible before this click.
     await expect(page.getByTestId('decode-visuals-page')).toHaveCount(0);
   });
 
