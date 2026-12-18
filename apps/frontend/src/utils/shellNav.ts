@@ -61,7 +61,6 @@ export const SHELL_PROFILE_AREA_VIEWS = new Set<AppView>([
 
 /** Pages that are a heading and one sentence until they are built. */
 export const SHELL_PLACEHOLDER_VIEWS = [
-  'results',
   'feed',
   'dissemination',
   'help',

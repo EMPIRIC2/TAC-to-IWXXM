@@ -44,7 +44,6 @@ vi.mock('@/app/components/LiveWorldMap', () => ({
     </div>
   ),
 }));
-import { RegionSchematic } from './RegionSchematic';
 import { WindCue } from './WindCue';
 import { publishDecodeVisuals } from '@/utils/decodeVisualsStore';
 
@@ -52,26 +51,6 @@ function expectNoStationFinder(): void {
   expect(screen.queryByTestId('decode-visuals-station')).not.toBeInTheDocument();
   expect(document.getElementById('decode-visuals-station-input')).toBeNull();
 }
-
-describe('RegionSchematic', () => {
-  it('names the region and the station, or says the sketch is unavailable', () => {
-    render(<RegionSchematic icao="KJFK" showStationName />);
-    expect(screen.getByTestId('region-schematic-text')).toHaveTextContent(
-      'United States',
-    );
-    expect(screen.getByTestId('region-schematic-text')).toHaveTextContent('Kennedy');
-    expect(screen.getByTestId('region-schematic-svg')).toBeInTheDocument();
-    render(<RegionSchematic icao="KJFK" />);
-    expect(screen.getAllByTestId('region-schematic-text')[1]).toHaveTextContent(
-      'Region sketch: United States.',
-    );
-    expect(screen.getAllByTestId('region-schematic-text')[1]).not.toHaveTextContent(
-      'Kennedy',
-    );
-    render(<RegionSchematic icao="QQQQ" />);
-    expect(screen.getByText('No region sketch for this station.')).toBeInTheDocument();
-  });
-});
 
 describe('WindCue', () => {
   it('draws an arrow for a direction and a sentence when wind is absent', () => {

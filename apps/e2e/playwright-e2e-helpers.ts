@@ -102,8 +102,8 @@ export async function dismissPrivacyNoticeIfPresent(page: Page): Promise<void> {
 
 /** Open the public converter shell (F21 — no login / JWT). */
 export async function openPublicConverter(page: Page): Promise<void> {
-  // targets the TAC to IWXXM heading
-  const heading = page.getByRole('heading', { name: /^TAC to IWXXM$/ });
+  // The Convert page (UI redesign phase 2) has its own heading.
+  const heading = page.getByTestId('convert-shell');
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   try {
     await expect(heading).toBeVisible({ timeout: 10000 });
@@ -164,7 +164,7 @@ export async function openSignInFormThenReturn(page: Page): Promise<void> {
     })
     .click();
   // targets the TAC to IWXXM heading
-  await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
+  await expect(page.getByTestId('convert-shell')).toBeVisible({
     timeout: 10_000,
   });
 }
@@ -190,20 +190,12 @@ export async function loginAsE2EUser(page: Page): Promise<void> {
     );
   }
   await openPublicConverter(page);
-  await fillManualTac(page, 'METAR KJFK');
-  const guestNotice = page.getByTestId('guest-loss-notice');
-  await expect(guestNotice).toBeVisible();
   await gotoLogin(page);
   await page.locator('#email').fill(E2E_USER_EMAIL);
   await page.locator('#password').fill(E2E_USER_PASSWORD);
   await page.getByRole('button', { name: 'Sign in to account', exact: true }).click();
-  // targets the TAC to IWXXM heading
-  await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('logout-button')).toBeVisible({ timeout: 20_000 });
-  // Opposite state: the guest loss notice is visible when unsaved TAC is present.
-  await expect(guestNotice).toHaveCount(0);
 }
 
 /** Open the public converter (F21 — no login / mock JWT). */
@@ -230,15 +222,34 @@ const EMPTY_HERO_OTHER_TASK: Record<Exclude<E2eInputMode, 'tac'>, string> = {
   collect_iwxxm: 'Build a COLLECT bundle',
 };
 
-/** Open Convert Settings (shell required — not calm empty hero). */
+/** Open the Report options drawer on Convert (UI redesign phase 2). */
 export async function openConvertSettings(page: Page): Promise<void> {
-  await leaveCalmEmptyHero(page);
-  const settings = page.getByTestId('convert-settings');
-  await expect(page.getByTestId('convert-settings-cog')).toBeVisible();
-  if ((await settings.getAttribute('open')) === null) {
+  if ((await page.getByTestId('convert-options').count()) === 0) {
     await page.getByTestId('convert-settings-cog').click();
   }
-  await expect(settings).toHaveAttribute('open', '');
+  await expect(
+    page.getByRole('dialog', { name: 'Report options', exact: true }),
+  ).toBeVisible();
+}
+
+/**
+ * Open one section of the Convert result panel (UI redesign phase 2).
+ *
+ * @param page - Playwright page hosting Convert.
+ * @param section - Section test id suffix: notes, decoded, xml, validation or files.
+ * @param timeoutMs - Max wait for the result after convert.
+ */
+export async function openConvertSection(
+  page: Page,
+  section: 'notes' | 'decoded' | 'xml' | 'validation' | 'files',
+  timeoutMs = 45_000,
+): Promise<void> {
+  await ensureConvertResultsDrawerOpen(page, timeoutMs);
+  const toggle = page.getByTestId(`convert-acc-${section}`);
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
 /**
@@ -291,24 +302,14 @@ export async function openConvertLibraryPickers(page: Page): Promise<void> {
 
 /** Choose TAC / AHL / collect / validate input mode (hero Other tasks or Settings). */
 export async function selectInputMode(page: Page, mode: E2eInputMode): Promise<void> {
-  const hero = page.getByTestId('convert-empty-hero');
-  if (await hero.isVisible()) {
-    if (mode === 'tac') {
-      return;
-    }
-    await page.getByRole('button', { name: EMPTY_HERO_OTHER_TASK[mode] }).click();
-    return;
+  // UI redesign phase 2: Convert takes TAC (or an uploaded IWXXM file); the
+  // input-mode chooser is gone. Only the TAC mode remains.
+  if (mode !== 'tac') {
+    throw new Error(
+      `Input mode ${EMPTY_HERO_OTHER_TASK[mode]} was removed from Convert`,
+    );
   }
-
-  await openConvertSettings(page);
-  await expect(page.getByTestId('input-mode-group')).toBeVisible();
-  await page.getByTestId(`input-mode-${mode}`).click();
-  // Close Settings: beside the side menu the open panel covers part of the editor.
-  const settings = page.getByTestId('convert-settings');
-  if ((await settings.getAttribute('open')) !== null) {
-    await page.getByTestId('convert-settings-cog').click();
-    await expect(settings).not.toHaveAttribute('open', '');
-  }
+  await expect(page.getByTestId('tac-editor')).toBeVisible();
 }
 
 /**
@@ -338,110 +339,69 @@ export async function ensureConvertResultsDrawerOpen(
   page: Page,
   timeoutMs = 45_000,
 ): Promise<void> {
-  const drawer = page.getByTestId('convert-results-drawer');
-  await expect(drawer).toBeVisible({ timeout: timeoutMs });
-  if ((await drawer.getAttribute('data-open')) !== 'true') {
-    await page.getByTestId('convert-results-drawer-toggle').click();
-    await expect(drawer).toHaveAttribute('data-open', 'true');
-  }
+  // UI redesign phase 2: one result panel (or the failed panel) under the input.
+  await expect(
+    page.getByTestId('convert-result').or(page.getByTestId('convert-failed')),
+  ).toBeVisible({
+    timeout: timeoutMs,
+  });
 }
 
 /**
- * Open the Results → IWXXM tab and wait for Live IWXXM XML (conversion output).
+ * Open the IWXXM section of the Convert result and wait for the XML.
  *
  * @param page - Playwright page hosting the converter.
- * @param timeoutMs - Max wait for preview XML after convert.
+ * @param timeoutMs - Max wait for the result after convert.
  */
 export async function openConvertIwxxmTab(
   page: Page,
   timeoutMs = 45_000,
 ): Promise<void> {
-  await ensureConvertResultsDrawerOpen(page, timeoutMs);
-  await expect
-    .poll(async () => page.locator('[data-testid^="result-item-"]').count(), {
-      timeout: timeoutMs,
-    })
-    .toBeGreaterThan(0);
-  await page.getByTestId('convert-results-tab-iwxxm').click();
-  await expect(page.getByTestId('iwxxm-preview-xml')).toBeVisible({
-    timeout: 15_000,
-  });
+  await openConvertSection(page, 'xml', timeoutMs);
+  await expect(page.getByTestId('iwxxm-preview-xml')).toBeVisible({ timeout: 15_000 });
 }
 
 /**
- * Open the Results drawer Downloads tab (file management rows only).
- *
- * After convert the drawer defaults to IWXXM preview; Downloads lists files for
- * download/copy/remove. Conversion XML lives on the IWXXM tab.
+ * Open the Files section of the Convert result (download, remove, ZIP).
  *
  * @param page - Playwright page hosting the converter.
- * @param timeoutMs - Max wait for the drawer after convert.
+ * @param timeoutMs - Max wait for the result after convert.
  */
 export async function openConvertDownloadsTab(
   page: Page,
   timeoutMs = 45_000,
 ): Promise<void> {
-  await ensureConvertResultsDrawerOpen(page, timeoutMs);
-  // Wait for convert to finish before selecting Downloads. Result rows are
-  // force-mounted (often hidden under the default IWXXM tab). Selecting
-  // Downloads too early races auto-switch back to IWXXM after convert lands.
-  await expect
-    .poll(async () => page.locator('[data-testid^="result-item-"]').count(), {
-      timeout: timeoutMs,
-    })
-    .toBeGreaterThan(0);
-  // Close Settings if left open — the right-aligned panel can intercept tab clicks.
-  await page.locator('[data-testid="convert-settings"]').evaluate((el) => {
-    el.removeAttribute('open');
-  });
-  await page.getByTestId('convert-results-tab-downloads').click();
-  await expect(
-    page.getByRole('region', { name: 'Conversion results', exact: true }),
-  ).toBeVisible({ timeout: 15_000 });
+  await openConvertSection(page, 'files', timeoutMs);
+  await expect(page.getByTestId('convert-files')).toBeVisible({ timeout: 15_000 });
 }
 
 /**
- * Open Results → Decoder (decode panel lives in the declutter drawer).
+ * Open the Decoded section of the Convert result.
  *
  * @param page - Playwright page hosting the converter.
  */
 export async function openConvertDecoderTab(page: Page): Promise<void> {
-  await leaveCalmEmptyHero(page);
-  await ensureConvertResultsDrawerOpen(page);
-  await page.getByTestId('convert-results-tab-decoder').click();
-  await expect(page.getByTestId('decode-panel')).toBeVisible();
+  await openConvertSection(page, 'decoded');
+  await expect(page.getByTestId('decode-segments')).toBeVisible();
 }
 
 /**
- * Open Results → TAC Validation (status strip, findings, TAC Validation log).
- *
- * Internal tab id remains `console` (`convert-results-tab-console`). Post-F37 /
- * calm Convert: WorkbenchConsole was removed from this tab; the shell is
- * `convert-console-panel` (status strip + lint findings + optional ErrorLogPanel).
+ * Open the Notes section of the Convert result (lint and convert findings).
  *
  * @param page - Playwright page hosting the converter.
  */
 export async function openConvertConsoleTab(page: Page): Promise<void> {
-  // CI retrigger marker for PR check suite (EV-ui-nav-prefs-eval).
-  await leaveCalmEmptyHero(page);
-  await ensureConvertResultsDrawerOpen(page);
-  await page.getByRole('tab', { name: 'TAC Validation', exact: true }).click();
-  await expect(page.getByTestId('convert-console-panel')).toBeVisible();
+  await openConvertSection(page, 'notes');
 }
 
 /**
- * Clear pending files and manual TAC via Settings (Clear is no longer top-bar).
+ * Clear the report with New TAC.
  *
  * @param page - Playwright page hosting the converter.
  */
 export async function clearConvertWorkbench(page: Page): Promise<void> {
-  await openConvertSettings(page);
-  await page
-    .getByRole('button', {
-      name: 'Clear all pending files and manual input',
-      exact: true,
-    })
-    .click();
+  await page.getByTestId('convert-new-tac').click();
+  await expect(page.getByTestId('tac-editor')).toHaveValue('');
 }
 
 /**

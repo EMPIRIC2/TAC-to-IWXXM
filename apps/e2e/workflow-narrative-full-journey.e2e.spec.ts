@@ -1,6 +1,6 @@
 /**
  * Narrative full journey — **retired F21** (login → admin → logout path gone).
- * Public convert / preferences covered by tac-file-conversion + public-app-f21-f22.
+ * Public convert / preferences covered by ui-redesign-convert + public-app-f21-f22.
  * [Corpus: tests] — no skip wrappers; assert public Convert path instead.
  */
 import { expect, test } from '@playwright/test';

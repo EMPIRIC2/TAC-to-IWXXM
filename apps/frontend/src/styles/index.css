@@ -2,6 +2,7 @@
 @import './tailwind.css';
 @import './theme.css';
 @import './shell.css';
+@import './workpages.css';
 
 .leaflet-div-icon.live-map-region {
   background: transparent;

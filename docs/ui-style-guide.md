@@ -75,18 +75,7 @@ Apply these norms when you change the operator UI.
 
 - One job per panel/section. prefer calm empty states over stacked chrome.
 - Drawers and secondary actions should not compete with the primary convert path.
-- Convert drop-zone chrome keeps Select files. do not show Mass Ingest beside it.
 - Convert primary action strip (New TAC Convert Download latest): full-width three equal columns on `sm+` so Convert stays in the middle column. Do not left-pack unequal `min-w-*` widths.
-- Convert TAC notes: no Groups chip strip under the editor. group selection lives in Decoder, not as horizontal chips above the notes summary.
-- Convert empty state uses the same bordered converter chrome as the filled state (no marketing hero). Product type stays on the toolbar. Settings cog is rightmost. icon affordances use slow-fade hover cards.
-- Results Console does not show the conversion/validation log shell or lint issue catalog panel (status strip / error log may remain).
-- Convert catalog Examples sit in a compact bar above the TAC editor , not inside the Settings product/profile panel.
-- Results → Downloads is file management only. conversion XML and result assessment details belong on Results → IWXXM.
-- Results drawer: title + Hide and the results tab strip stay pinned above the scrolling tab body (chrome outside the overflow scrollport).
-- Results Decoder tab: pinned Live decode fills the drawer body height. scroll inside the panel (no squat max-height clamp).
-- Results IWXXM preview fills the drawer body by default (no squat max-height). Expand may grow further. Collapse returns to fill.
-- Collapsed Recent work is a sticky ~½″ vertical rail on the right spanning the workbench up to the primary action strip. expand restores the 280px panel and the main column reclaims width when collapsed.
-- Recent work stays a right-column sidebar at every viewport width (collapsed rail or expanded panel). Do not stack it under the convert body on narrow / portrait layouts.
 - The side menu has Live map for the full-page live TAC map; Convert Results has no Map tab (map is page-only).
 - The side menu has Station health for the public station availability and quality report card. Use plain grade letters and product names; no planning ids.
 - Live map station cards: product + station in a compact header, observation-time select (not Newer/Earlier pills), TAC collapsed by default, explicit Send to converter via the existing map→workbench handoff.
@@ -95,12 +84,22 @@ Apply these norms when you change the operator UI.
 - Live map cluster chips (ICAO region at world zoom, ICAO sub-region at mid zoom) reuse the ICAO chip pill style with a station count; a chip click zooms to that cluster's bounds. Station chips appear at zoom 6 and closer.
 - **Preferences** is a first-class **page** (display controls, display name, output extension, glossary hover, Live validation, Live IWXXM, and Customize-each-step library pickers). The operator opens it from Profile in the side menu. The legacy Preferences dialog stays only as a fallback where no page handler is wired.
 - Convert Help dialog covers Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, and common pitfalls; depth link points at same-origin `/help-files/operator-one-pager.md` (not a broken GitHub guides path).
-- Convert optional parameters: one Conversion options block (filename full-width + compact label-first toggles). Long option help lives in tooltip/`title` and expandable About these options — not always-visible multi-line paragraphs under each checkbox.
-- Convert Results: after convert / live settle, land on **TAC Validation** (not IWXXM) unless the operator already chose another tab. While processing (hard convert or Live IWXXM), the IWXXM pane shows a **loading graphic only** — no partial/stale XML or incomplete chrome.
-- Do **not** show Convert soft-preview / Validate guidance prose (“Enter the report below. Preview is guidance only…”) above the TAC input or under the status strip. TAC Validation (Results) is the primary feedback surface; status pills stay there.
-- Convert TAC pane keeps editor span highlights only. Do **not** host a separate under-TAC issues list, lint summary line, or Failed-TAC cue beside the editor — those live in Results → **TAC Validation** (with the status strip and TAC Validation log). Operator copy must not present a second “issues raised” path that diverges from that tab.
 - Preferences **page content** (reached from Profile in the side menu) owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
 - Keep Remarks / Live toggles stay label-first checkboxes; do not reintroduce dual remarks checkboxes on Convert.
+
+### Convert, Results and History (UI redesign phase 2)
+
+[Corpus: fr FR-085 to FR-089] Design: Convert.dc.html, Results.dc.html, Main.dc.html. Styles: `styles/workpages.css` (theme roles only).
+
+- **Convert** has one input panel (TAC report heading with the detected type, Examples, the report text, then New TAC · Convert · Download latest in three equal columns) and one panel under it for the state: draft ("The result appears here after you convert."), working (step of three, progress bar, Cancel), failed, offline, or the result.
+- A failed convert says **where it stopped**: the report with the failing group marked, "Group N of M · role", the rule code (links to Rule catalogs), "To fix:" with one sentence, and how many groups after it were not checked. No IWXXM is shown for a failed report.
+- The result panel has a coloured strip (converted: info; passed: solid success; not valid: error) and five sections, **one open at a time**: Notes, Decoded, IWXXM, Validation, Files. Validation opens first. Validation is a separate step after convert with five steps: Decode, TAC syntax, Convert, IWXXM XSD, IWXXM Schematron. A step the server skips says so; it is never shown as passed.
+- **Recent work and Report options are drawers** (400px from the right). This reverses UX-2026-11-12-vertical-sidebar: Recent work is no longer a sidebar or rail. Report options holds report type, upload (.txt .metar .tac .xml .gz, 1 MB), output file name, Keep remarks, Multiple reports, and where drafts are kept.
+- The unreachable-service panel keeps the report, lists what still works and what needs a connection, and gives the last try time (UTC) and the error code.
+- The Convert steps tips panel is gone from Convert; its content belongs on the Help page.
+- **Results** shows one report at a time with a report picker, a tall status strip, and four sections (Validation, Notes, Decoded groups, Files) whose left edge turns blue while open. Notes have Show group. A decoded group opens its IWXXM element excerpt and its notes. Files switch between IWXXM and Raw TAC.
+- **History** groups reports as Needs attention, In progress, Finished and Trash (left edge red, blue, green, grey), each a row with a count tag and a one-line answer. A banner says how many reports need attention with Open the latest. Search, More (Import, Export) and New conversion sit in the heading row. Trash rows show the date they are deleted for good and Restore; Empty trash asks first.
+- Status never relies on colour: every tag and step has a word and a mark (✓ ✕ ○ ◐ –).
 
 ## Copy / tone
 
@@ -191,6 +190,7 @@ Record the test path and red/green dates on `docs/ui-ux-tweaks/UX-YYYY-MM-DD-*.m
 | 2026-12-04 | UX-2026-12-04-beta-nav-live-map-station-health                                                                   | Live map + Station health are the rightmost primary tabs and show a compact Beta badge; other primary tabs have no nav beta.                                                                                                                                                          |
 | 2026-12-02 | UX-2026-12-02-live-iwxxm-remarks-ux                                                                              | Loading-only while processing; Results default TAC Validation; Live validation + Live IWXXM in Preferences; Keep Remarks compresses leftover + national remarks.                                                                                                                     |
 | 2026-12-02 | UX-2026-12-02-drop-preview-notes                                                                                 | Drop Convert soft-preview / Validate guidance paragraph (and sibling About soft-preview guidance). TAC Validation Results remain the primary feedback surface; do not relocate the dropped copy.                                                                                    |
+| 2026-12-18 | UX-2026-12-18-ui-redesign-phase-2 | Convert, Results and History rebuilt to the design: one result panel with five sections, where-it-stopped on failure, separate Validate step, Recent work and Report options as drawers (reverses UX-2026-11-12-vertical-sidebar), Results page, History groups with a 30-day trash. |
 | 2026-12-18 | UX-2026-12-18-ui-redesign-phase-1 | Side menu replaces the primary tab strip and the brand banner; Beta pages hidden until "Show Beta features" is on; Glossary out of the menu; one-line page footer without collapse; four themes, four colour-vision modes, four text sizes, 44px controls, colour tokens. Retires the tab strip, banner and footer-collapse norms of UX-2026-11-07-convert-chrome-polish (footer part), UX-2026-12-02-prefs-banner-cog and UX-2026-12-04-beta-nav-live-map-station-health. |
 | 2026-12-03 | UX-2026-12-03-tac-validation-tab-only                                                                            | Fold under-TAC lint summary, jump list, and Failed-TAC cue into Results → TAC Validation; rename Conversion / validation log → TAC Validation log; no separate “issues raised” path beside the editor.                                                                              |
 | 2026-11-26 | [UX-2026-11-26-convert-optional-params](ui-ux-tweaks/UX-2026-11-26-convert-optional-params.md)                   | Convert optional parameters: one Conversion options block (filename full-width + compact label-first toggles); long option help in tooltip/`title` and About these options — not always-visible multi-line paragraphs.                                                               |

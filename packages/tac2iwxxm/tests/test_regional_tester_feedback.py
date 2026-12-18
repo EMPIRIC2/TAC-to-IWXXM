@@ -63,8 +63,8 @@ _KIT_PATHS = (
     "packages/tac-validate/tests/test_taf_amd_not_sked.py",
     "apps/backend/tests/unit/test_tc_f6_054_heading_convert.py",
     "apps/backend/tests/unit/test_tc_f6_051_output_validation_warning_catalog.py",
-    "src/app/components/ConvertResultStatus.test.tsx",
-    "src/app/components/FileConverter.test.tsx",
+    "src/app/components/convert/ConvertPage.test.tsx",
+    "src/app/components/results/ResultsPage.test.tsx",
 )
 
 

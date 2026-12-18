@@ -45,12 +45,16 @@ vi.mock('sonner', () => ({
   Toaster: () => null,
 }));
 
-vi.mock('@/app/components/FileConverter', () => ({
-  FileConverter: () => <div data-testid="file-converter" />,
+vi.mock('@/app/components/convert/ConvertPage', () => ({
+  ConvertPage: () => <div data-testid="file-converter" />,
 }));
 
-vi.mock('@/app/components/MyMetarsPage', () => ({
-  MyMetarsPage: () => <div data-testid="my-metars" />,
+vi.mock('@/app/components/results/ResultsPage', () => ({
+  ResultsPage: () => <div data-testid="results-view" />,
+}));
+
+vi.mock('@/app/components/history/HistoryPage', () => ({
+  HistoryPage: () => <div data-testid="my-metars" />,
 }));
 
 vi.mock('@/app/components/auth/Login', () => ({

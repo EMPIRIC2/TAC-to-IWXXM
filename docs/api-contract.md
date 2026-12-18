@@ -195,6 +195,13 @@ Work history: guest → IndexedDB; logged-in → separate session APIs (JWT).
 - Sessions may **store** `product`/`profile` in `conversion_params` for UI restore. on submit the UI
   **copies** them into multipart fields.
 - No `engine` field; converter is always `tac2iwxxm` after cutover.
+- **Where it stopped** (FR-085, UI redesign phase 2): the response (200, and the 400 "All
+  conversions failed" `detail`) carries `stopped_at` for pasted text: `code`, `message`,
+  `group_index` (one-based), `group_count`, `group_role` (for example `station identifier`,
+  `observation time`), `token`, `start`, `end` (offsets into `manual_text`), `fix_hint` and
+  `unchecked_groups`. It is built from the first critical or error finding (pre-convert lint
+  spans first). `null` when nothing blocks, for uploads, and for empty text. Additive field;
+  older clients ignore it.
 - **Manual entry split**: default is one TAC per non-empty line. For **`product=vaa`**,
   **`tca`**, **`swxa`**, or **`vona`** (VAA quality bar/TCA quality bar/SWXA quality bar/VONA quality bar), `manual_text` is kept as a **single multi-line
   advisory/notice document** (template fields must not be line-split).
@@ -820,6 +827,8 @@ POST /api/v1/decode-tac
 | `manual_text` or `files` | yes      | TAC text                                                                                   |
 | `product`                | yes\*    | Same enum as convert (\*API may accept omit only if 04 specifies auto , default: required) |
 
+| `include_iwxxm`          | no       | `false`. When `true`, each segment adds `iwxxm_element` (the IWXXM element local name the converter writes for the group, from `tac2iwxxm.group_trace`) and `iwxxm_fragment` (that element from the converted report, at most 12 lines / 900 characters). Both are `null` when the converter writes nothing for the group or the report does not convert (FR-087). |
+
 **Response**:
 
 ```json
@@ -936,7 +945,26 @@ GET /api/v1/work-sessions/{id}
 PATCH /api/v1/work-sessions/{id}
 DELETE /api/v1/work-sessions/{id}
 POST /api/v1/work-sessions/{id}/restore
+DELETE /api/v1/work-sessions/trash
+GET /api/v1/work-sessions/export
+POST /api/v1/work-sessions/import
 ```
+
+**Trash (FR-089)**: `DELETE /{id}` moves a session to the trash (`deleted_at`). Every session
+response also carries `trashed_at` (same instant as `deleted_at`) and `purge_after`
+(`deleted_at` + 30 days). A daily job in the API deletes sessions trashed more than 30 days ago
+for every operator (`WORK_SESSION_TRASH_PURGE_INTERVAL_SEC`, default 86400, `0` turns it off).
+`DELETE /trash` deletes the operator's trashed sessions now and answers `{"purged": n}`.
+
+**Export and import (FR-088)**: one JSON format for guests and signed-in operators, the one the
+browser store writes: `{"schema": "tac-work-sessions-export-v1", "exported_at": "...",
+"sessions": [...]}`. `GET /export` returns every session of the operator, trash included, newest
+first. `POST /import` (JSON body) adds the sessions as new sessions of the operator (ids and owners
+in the file are ignored; `wip` is stored as `draft`; titles are cleaned) and answers
+`{"imported": n}`. Not JSON, another `schema`, a bad session or more than 500 sessions: **422**
+with a plain `detail`. Body over 5 MB: **413** (checked from `Content-Length` and while reading). The global request-body cap (`MAX_REQUEST_BODY_BYTES`, 2 MB) is raised to 5 MB for this one route.
+These three routes are registered before `/{id}` so they are not read as session ids.
+
 
 **Auth**: Bearer JWT (Supabase Auth). Owner isolation by Auth `user_id`. Exact list/query/body
 shapes finalize in 04 (historical shapes are the starting point).

@@ -228,6 +228,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/work-sessions/trash:
+    delete:
+      tags:
+        - Work Sessions
+      summary: Empty Work Session Trash
+      description: "Delete the operator's trashed sessions for good."
+      operationId: empty_work_session_trash_api_v1_work_sessions_trash_delete
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkSessionTrashEmptied"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/work-sessions/export:
+    get:
+      tags:
+        - Work Sessions
+      summary: Export Work Sessions
+      description: "Every session of the operator, trash included, in the history file format."
+      operationId: export_work_sessions_api_v1_work_sessions_export_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkSessionExport"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/work-sessions/import:
+    post:
+      tags:
+        - Work Sessions
+      summary: Import Work Sessions
+      description: "Add the sessions of a history file as new sessions of the operator.\n\nThe body is read with a size cap before it is parsed, so an oversized\nfile is refused without being held whole in memory."
+      operationId: import_work_sessions_api_v1_work_sessions_import_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - schema
+                - sessions
+              description: "History file: the GET /export document (schema tac-work-sessions-export-v1)"
+        required: true
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkSessionImportResult"
+        413:
+          description: Import file is larger than 5 MB
+        422:
+          description: "Not a history file, or a session in it is not valid"
+      security:
+        -
+                    HTTPBearer: []
   /api/v1/work-sessions:
     get:
       tags:
@@ -3545,6 +3610,11 @@ components:
             -
                             type: null
           title: Files
+        include_iwxxm:
+          type: boolean
+          title: Include Iwxxm
+          description: Add the IWXXM element and excerpt per group
+          default: false
       type: object
       required:
         - product
@@ -4068,6 +4138,13 @@ components:
           type: array
           title: Raised Severities
           description: Severities considered raised for this response given Strict and step flags. All issues remain in issues arrays.
+        stopped_at:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/ConvertStopPoint"
+            -
+                            type: null
+          description: "Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks."
       type: object
       required:
         - total_processed
@@ -4547,6 +4624,70 @@ components:
         - bulletin_meta
       title: ConvertBulletinResponse
       description: Response for POST /api/v1/convert-bulletin.
+    ConvertStopPoint:
+      properties:
+        code:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Code
+          description: Rule code of the blocking finding
+        message:
+          type: string
+          title: Message
+          description: Plain message of the blocking finding
+        group_index:
+          type: integer
+          minimum: 1.0
+          title: Group Index
+          description: One-based position of the failing group
+        group_count:
+          type: integer
+          minimum: 1.0
+          title: Group Count
+          description: Number of groups in the report
+        group_role:
+          type: string
+          title: Group Role
+          description: Plain name of what the group holds
+        token:
+          type: string
+          title: Token
+          description: TAC text of the failing group
+        start:
+          type: integer
+          minimum: 0.0
+          title: Start
+          description: Inclusive character offset of the group
+        end:
+          type: integer
+          minimum: 0.0
+          title: End
+          description: Exclusive character offset of the group
+        fix_hint:
+          type: string
+          title: Fix Hint
+          description: How to fix the group
+        unchecked_groups:
+          type: integer
+          minimum: 0.0
+          title: Unchecked Groups
+          description: Groups after the failing group that were not checked
+      type: object
+      required:
+        - message
+        - group_index
+        - group_count
+        - group_role
+        - token
+        - start
+        - end
+        - fix_hint
+        - unchecked_groups
+      title: ConvertStopPoint
+      description: "First blocking finding of a convert, placed on one TAC group."
     DecodeResidualModel:
       properties:
         start:
@@ -4579,6 +4720,22 @@ components:
         explanation:
           type: string
           title: Explanation
+        iwxxm_element:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Iwxxm Element
+          description: IWXXM element the converter writes for this group (include_iwxxm=true)
+        iwxxm_fragment:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Iwxxm Fragment
+          description: Excerpt of that IWXXM element from the converted report (include_iwxxm=true)
       type: object
       required:
         - start
@@ -8586,6 +8743,26 @@ components:
           type: string
           format: date-time
           title: Updated At
+        trashed_at:
+          anyOf:
+            -
+                            type: string
+                            format: date-time
+            -
+                            type: null
+          title: Trashed At
+          description: When the session moved to the trash; same instant as deleted_at
+          readOnly: true
+        purge_after:
+          anyOf:
+            -
+                            type: string
+                            format: date-time
+            -
+                            type: null
+          title: Purge After
+          description: When the daily purge deletes a trashed session for good
+          readOnly: true
       type: object
       required:
         - id
@@ -8595,6 +8772,8 @@ components:
         - title
         - created_at
         - updated_at
+        - trashed_at
+        - purge_after
       title: WorkSession
       description: Persisted work session returned by the API.
     WorkSessionCreate:
@@ -8656,6 +8835,39 @@ components:
         - product
       title: WorkSessionCreate
       description: Body for POST /api/v1/work-sessions.
+    WorkSessionExport:
+      properties:
+        schema:
+          type: string
+          const: tac-work-sessions-export-v1
+          title: Schema
+          default: tac-work-sessions-export-v1
+        exported_at:
+          type: string
+          format: date-time
+          title: Exported At
+        sessions:
+          items:
+            $ref: "#/components/schemas/WorkSession"
+          type: array
+          title: Sessions
+      type: object
+      required:
+        - exported_at
+        - sessions
+      title: WorkSessionExport
+      description: "Response of ``GET /api/v1/work-sessions/export``."
+    WorkSessionImportResult:
+      properties:
+        imported:
+          type: integer
+          minimum: 0.0
+          title: Imported
+      type: object
+      required:
+        - imported
+      title: WorkSessionImportResult
+      description: "Response of ``POST /api/v1/work-sessions/import``."
     WorkSessionListResponse:
       properties:
         items:
@@ -8702,6 +8914,17 @@ components:
         - failed
       title: WorkSessionStatus
       description: "Lifecycle status for a user's TAC work session."
+    WorkSessionTrashEmptied:
+      properties:
+        purged:
+          type: integer
+          minimum: 0.0
+          title: Purged
+      type: object
+      required:
+        - purged
+      title: WorkSessionTrashEmptied
+      description: "Response of ``DELETE /api/v1/work-sessions/trash``."
     WorkSessionUpdate:
       properties:
         title:

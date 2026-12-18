@@ -611,6 +611,12 @@
             ],
             "title": "Files"
           },
+          "include_iwxxm": {
+            "default": false,
+            "description": "Add the IWXXM element and excerpt per group",
+            "title": "Include Iwxxm",
+            "type": "boolean"
+          },
           "manual_text": {
             "default": "",
             "description": "TAC text to decode",
@@ -1334,6 +1340,17 @@
             "title": "Results",
             "type": "array"
           },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConvertStopPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks."
+          },
           "successful": {
             "description": "Number of successful conversions",
             "examples": [
@@ -1996,6 +2013,86 @@
         "title": "ConvertBulletinResponse",
         "type": "object"
       },
+      "ConvertStopPoint": {
+        "description": "First blocking finding of a convert, placed on one TAC group.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rule code of the blocking finding",
+            "title": "Code"
+          },
+          "end": {
+            "description": "Exclusive character offset of the group",
+            "minimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "fix_hint": {
+            "description": "How to fix the group",
+            "title": "Fix Hint",
+            "type": "string"
+          },
+          "group_count": {
+            "description": "Number of groups in the report",
+            "minimum": 1.0,
+            "title": "Group Count",
+            "type": "integer"
+          },
+          "group_index": {
+            "description": "One-based position of the failing group",
+            "minimum": 1.0,
+            "title": "Group Index",
+            "type": "integer"
+          },
+          "group_role": {
+            "description": "Plain name of what the group holds",
+            "title": "Group Role",
+            "type": "string"
+          },
+          "message": {
+            "description": "Plain message of the blocking finding",
+            "title": "Message",
+            "type": "string"
+          },
+          "start": {
+            "description": "Inclusive character offset of the group",
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "token": {
+            "description": "TAC text of the failing group",
+            "title": "Token",
+            "type": "string"
+          },
+          "unchecked_groups": {
+            "description": "Groups after the failing group that were not checked",
+            "minimum": 0.0,
+            "title": "Unchecked Groups",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "message",
+          "group_index",
+          "group_count",
+          "group_role",
+          "token",
+          "start",
+          "end",
+          "fix_hint",
+          "unchecked_groups"
+        ],
+        "title": "ConvertStopPoint",
+        "type": "object"
+      },
       "DecodeResidualModel": {
         "description": "HTTP DTO for an undecoded TAC span (explicit residuals - G4).",
         "properties": {
@@ -2034,6 +2131,30 @@
           "explanation": {
             "title": "Explanation",
             "type": "string"
+          },
+          "iwxxm_element": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IWXXM element the converter writes for this group (include_iwxxm=true)",
+            "title": "Iwxxm Element"
+          },
+          "iwxxm_fragment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Excerpt of that IWXXM element from the converted report (include_iwxxm=true)",
+            "title": "Iwxxm Fragment"
           },
           "start": {
             "title": "Start",
@@ -7501,12 +7622,40 @@
           "product": {
             "$ref": "#/components/schemas/WorkSessionProduct"
           },
+          "purge_after": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the daily purge deletes a trashed session for good",
+            "readOnly": true,
+            "title": "Purge After"
+          },
           "status": {
             "$ref": "#/components/schemas/WorkSessionStatus"
           },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "trashed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the session moved to the trash; same instant as deleted_at",
+            "readOnly": true,
+            "title": "Trashed At"
           },
           "updated_at": {
             "format": "date-time",
@@ -7526,7 +7675,9 @@
           "status",
           "title",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "trashed_at",
+          "purge_after"
         ],
         "title": "WorkSession",
         "type": "object"
@@ -7616,6 +7767,50 @@
         "title": "WorkSessionCreate",
         "type": "object"
       },
+      "WorkSessionExport": {
+        "description": "Response of ``GET /api/v1/work-sessions/export``.",
+        "properties": {
+          "exported_at": {
+            "format": "date-time",
+            "title": "Exported At",
+            "type": "string"
+          },
+          "schema": {
+            "const": "tac-work-sessions-export-v1",
+            "default": "tac-work-sessions-export-v1",
+            "title": "Schema",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/WorkSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exported_at",
+          "sessions"
+        ],
+        "title": "WorkSessionExport",
+        "type": "object"
+      },
+      "WorkSessionImportResult": {
+        "description": "Response of ``POST /api/v1/work-sessions/import``.",
+        "properties": {
+          "imported": {
+            "minimum": 0.0,
+            "title": "Imported",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imported"
+        ],
+        "title": "WorkSessionImportResult",
+        "type": "object"
+      },
       "WorkSessionListResponse": {
         "description": "Paginated list of work sessions.",
         "properties": {
@@ -7673,6 +7868,21 @@
         ],
         "title": "WorkSessionStatus",
         "type": "string"
+      },
+      "WorkSessionTrashEmptied": {
+        "description": "Response of ``DELETE /api/v1/work-sessions/trash``.",
+        "properties": {
+          "purged": {
+            "minimum": 0.0,
+            "title": "Purged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "purged"
+        ],
+        "title": "WorkSessionTrashEmptied",
+        "type": "object"
       },
       "WorkSessionUpdate": {
         "description": "Body for PATCH /api/v1/work-sessions/{id}.",
@@ -12178,6 +12388,108 @@
           }
         ],
         "summary": "Create Work Session",
+        "tags": [
+          "Work Sessions"
+        ]
+      }
+    },
+    "/api/v1/work-sessions/export": {
+      "get": {
+        "description": "Every session of the operator, trash included, in the history file format.",
+        "operationId": "export_work_sessions_api_v1_work_sessions_export_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkSessionExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Work Sessions",
+        "tags": [
+          "Work Sessions"
+        ]
+      }
+    },
+    "/api/v1/work-sessions/import": {
+      "post": {
+        "description": "Add the sessions of a history file as new sessions of the operator.\n\nThe body is read with a size cap before it is parsed, so an oversized\nfile is refused without being held whole in memory.",
+        "operationId": "import_work_sessions_api_v1_work_sessions_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "History file: the GET /export document (schema tac-work-sessions-export-v1)",
+                "required": [
+                  "schema",
+                  "sessions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkSessionImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "413": {
+            "description": "Import file is larger than 5 MB"
+          },
+          "422": {
+            "description": "Not a history file, or a session in it is not valid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Work Sessions",
+        "tags": [
+          "Work Sessions"
+        ]
+      }
+    },
+    "/api/v1/work-sessions/trash": {
+      "delete": {
+        "description": "Delete the operator's trashed sessions for good.",
+        "operationId": "empty_work_session_trash_api_v1_work_sessions_trash_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkSessionTrashEmptied"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empty Work Session Trash",
         "tags": [
           "Work Sessions"
         ]

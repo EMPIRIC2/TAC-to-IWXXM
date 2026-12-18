@@ -299,6 +299,7 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         tac_quality=fake_tac_quality_router,
         validation=fake_router_module,
         work_sessions=fake_router_module,
+        work_sessions_trash=fake_router_module,
     )
 
     stubs = {

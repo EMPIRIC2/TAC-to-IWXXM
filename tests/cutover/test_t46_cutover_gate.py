@@ -30,7 +30,7 @@ US_TEST = (
     / "tests"
     / "test_tc_f6_003_metar_speci_iwxxm_us.py"
 )
-E2E_UJ001 = REPO_ROOT / "apps" / "e2e" / "tac-file-conversion.e2e.spec.ts"
+E2E_UJ001 = REPO_ROOT / "apps" / "e2e" / "ui-redesign-convert.e2e.spec.ts"
 
 
 def _python_files(root: Path) -> list[Path]:

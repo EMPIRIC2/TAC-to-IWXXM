@@ -1479,6 +1479,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/work-sessions/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Work Sessions
+         * @description Every session of the operator, trash included, in the history file format.
+         */
+        get: operations["export_work_sessions_api_v1_work_sessions_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-sessions/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Work Sessions
+         * @description Add the sessions of a history file as new sessions of the operator.
+         *
+         *     The body is read with a size cap before it is parsed, so an oversized
+         *     file is refused without being held whole in memory.
+         */
+        post: operations["import_work_sessions_api_v1_work_sessions_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-sessions/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Empty Work Session Trash
+         * @description Delete the operator's trashed sessions for good.
+         */
+        delete: operations["empty_work_session_trash_api_v1_work_sessions_trash_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/work-sessions/{session_id}": {
         parameters: {
             query?: never;
@@ -2048,6 +2111,12 @@ export interface components {
             /** Files */
             files?: string[] | null;
             /**
+             * Include Iwxxm
+             * @description Add the IWXXM element and excerpt per group
+             * @default false
+             */
+            include_iwxxm: boolean;
+            /**
              * Manual Text
              * @description TAC text to decode
              * @default
@@ -2454,6 +2523,8 @@ export interface components {
              * @description Successfully converted IWXXM XML documents
              */
             results?: components["schemas"]["ConversionResult"][];
+            /** @description Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks. */
+            stopped_at?: components["schemas"]["ConvertStopPoint"] | null;
             /**
              * Successful
              * @description Number of successful conversions
@@ -2729,6 +2800,62 @@ export interface components {
             results?: components["schemas"]["BulletinReportResultModel"][];
         };
         /**
+         * ConvertStopPoint
+         * @description First blocking finding of a convert, placed on one TAC group.
+         */
+        ConvertStopPoint: {
+            /**
+             * Code
+             * @description Rule code of the blocking finding
+             */
+            code?: string | null;
+            /**
+             * End
+             * @description Exclusive character offset of the group
+             */
+            end: number;
+            /**
+             * Fix Hint
+             * @description How to fix the group
+             */
+            fix_hint: string;
+            /**
+             * Group Count
+             * @description Number of groups in the report
+             */
+            group_count: number;
+            /**
+             * Group Index
+             * @description One-based position of the failing group
+             */
+            group_index: number;
+            /**
+             * Group Role
+             * @description Plain name of what the group holds
+             */
+            group_role: string;
+            /**
+             * Message
+             * @description Plain message of the blocking finding
+             */
+            message: string;
+            /**
+             * Start
+             * @description Inclusive character offset of the group
+             */
+            start: number;
+            /**
+             * Token
+             * @description TAC text of the failing group
+             */
+            token: string;
+            /**
+             * Unchecked Groups
+             * @description Groups after the failing group that were not checked
+             */
+            unchecked_groups: number;
+        };
+        /**
          * DecodeResidualModel
          * @description HTTP DTO for an undecoded TAC span (explicit residuals - G4).
          */
@@ -2751,6 +2878,16 @@ export interface components {
             end: number;
             /** Explanation */
             explanation: string;
+            /**
+             * Iwxxm Element
+             * @description IWXXM element the converter writes for this group (include_iwxxm=true)
+             */
+            iwxxm_element?: string | null;
+            /**
+             * Iwxxm Fragment
+             * @description Excerpt of that IWXXM element from the converted report (include_iwxxm=true)
+             */
+            iwxxm_fragment?: string | null;
             /** Start */
             start: number;
         };
@@ -5520,9 +5657,19 @@ export interface components {
             /** Pending Files */
             pending_files?: components["schemas"]["PendingFilePayload"][];
             product: components["schemas"]["WorkSessionProduct"];
+            /**
+             * Purge After
+             * @description When the daily purge deletes a trashed session for good
+             */
+            readonly purge_after: string | null;
             status: components["schemas"]["WorkSessionStatus"];
             /** Title */
             title: string;
+            /**
+             * Trashed At
+             * @description When the session moved to the trash; same instant as deleted_at
+             */
+            readonly trashed_at: string | null;
             /**
              * Updated At
              * Format: date-time
@@ -5568,6 +5715,33 @@ export interface components {
             title?: string | null;
         };
         /**
+         * WorkSessionExport
+         * @description Response of ``GET /api/v1/work-sessions/export``.
+         */
+        WorkSessionExport: {
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /**
+             * Schema
+             * @default tac-work-sessions-export-v1
+             * @constant
+             */
+            schema: "tac-work-sessions-export-v1";
+            /** Sessions */
+            sessions: components["schemas"]["WorkSession"][];
+        };
+        /**
+         * WorkSessionImportResult
+         * @description Response of ``POST /api/v1/work-sessions/import``.
+         */
+        WorkSessionImportResult: {
+            /** Imported */
+            imported: number;
+        };
+        /**
          * WorkSessionListResponse
          * @description Paginated list of work sessions.
          */
@@ -5593,6 +5767,14 @@ export interface components {
          * @enum {string}
          */
         WorkSessionStatus: "draft" | "wip" | "finished" | "failed";
+        /**
+         * WorkSessionTrashEmptied
+         * @description Response of ``DELETE /api/v1/work-sessions/trash``.
+         */
+        WorkSessionTrashEmptied: {
+            /** Purged */
+            purged: number;
+        };
         /**
          * WorkSessionUpdate
          * @description Body for PATCH /api/v1/work-sessions/{id}.
@@ -8451,6 +8633,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_work_sessions_api_v1_work_sessions_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSessionExport"];
+                };
+            };
+        };
+    };
+    import_work_sessions_api_v1_work_sessions_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSessionImportResult"];
+                };
+            };
+            /** @description Import file is larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a history file, or a session in it is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    empty_work_session_trash_api_v1_work_sessions_trash_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSessionTrashEmptied"];
                 };
             };
         };

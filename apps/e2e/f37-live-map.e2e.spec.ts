@@ -29,7 +29,7 @@ test.describe('F37 Live map', () => {
     await expect(page.getByTestId('live-map-canvas')).toBeVisible();
     await expect(page.getByTestId('live-map-mode-group')).toBeVisible();
     // Opposite state: Convert Settings stay off Live map.
-    await expect(page.getByTestId('convert-setup')).not.toBeVisible();
+    await expect(page.getByTestId('convert-shell')).toHaveCount(0);
   });
 
   test('TC-F37-MAP-002 red: live-map API failure shows error chrome', async ({

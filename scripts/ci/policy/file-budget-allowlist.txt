@@ -47,8 +47,6 @@ apps/backend/tests/unit/test_wmo_codelists_client_unit.py  # 914
 apps/backend/tests/unit/test_work_session_service_unit.py  # 575
 apps/e2e/uj072-conversion-profiles.e2e.spec.ts  # 557
 apps/frontend/src/app/App.test.tsx  # 872
-apps/frontend/src/app/components/FileConverter.test.tsx  # 9031
-apps/frontend/src/app/components/FileConverter.tsx  # 4909
 apps/frontend/src/app/components/LintValidationCatalogPage.tsx  # 946
 apps/frontend/src/app/components/LiveWorldMap.test.tsx  # 737
 apps/frontend/src/app/components/LiveWorldMap.tsx  # 867

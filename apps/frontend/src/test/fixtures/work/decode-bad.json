@@ -1,0 +1,77 @@
+{
+ "product": "METAR",
+ "segments": [
+  {
+   "start": 0,
+   "end": 5,
+   "code": "METAR",
+   "explanation": "Report type (routine meteorological aerodrome report)",
+   "iwxxm_element": "METAR",
+   "iwxxm_fragment": "<iwxxm:METAR gml:id=\"metar.translation.failed\" reportStatus=\"NORMAL\" permissibleUsage=\"OPERATIONAL\" translatedBulletinReceptionTime=\"2026-12-18T21:56:16Z\" translationTime=\"2026-12-18T21:56:16Z\" translationFailedTAC=\"METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"t.issue\">\n      <gml:timePosition>2026-12-18T21:56:16Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:observationTime>\n    <gml:TimeInstant gml:id=\"t.obs\">\n      <gml:timePosition>2026-12-18T21:56:16Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:observationTime>\n  <iwxxm:aerodrome>\n\u2026"
+  },
+  {
+   "start": 6,
+   "end": 10,
+   "code": "TTPP",
+   "explanation": "Station TTPP",
+   "iwxxm_element": "designator",
+   "iwxxm_fragment": "<aixm:designator>TTPP</aixm:designator>"
+  },
+  {
+   "start": 17,
+   "end": 24,
+   "code": "09012KT",
+   "explanation": "Surface wind from 90\u00b0 at 12 kt",
+   "iwxxm_element": "surfaceWind",
+   "iwxxm_fragment": null
+  },
+  {
+   "start": 25,
+   "end": 29,
+   "code": "9999",
+   "explanation": "Prevailing visibility 9999 m",
+   "iwxxm_element": "prevailingVisibility",
+   "iwxxm_fragment": null
+  },
+  {
+   "start": 30,
+   "end": 36,
+   "code": "FEW022",
+   "explanation": "Few clouds at 2,200 ft",
+   "iwxxm_element": "CloudLayer",
+   "iwxxm_fragment": null
+  },
+  {
+   "start": 37,
+   "end": 42,
+   "code": "31/24",
+   "explanation": "Temperature 31 \u00b0C, dewpoint 24 \u00b0C",
+   "iwxxm_element": "airTemperature",
+   "iwxxm_fragment": null
+  },
+  {
+   "start": 43,
+   "end": 48,
+   "code": "Q1013",
+   "explanation": "QNH 1013 hPa, the altimeter setting reduced to mean sea level",
+   "iwxxm_element": "qnh",
+   "iwxxm_fragment": null
+  },
+  {
+   "start": 48,
+   "end": 49,
+   "code": "=",
+   "explanation": "Report terminator",
+   "iwxxm_element": null,
+   "iwxxm_fragment": null
+  }
+ ],
+ "residuals": [
+  {
+   "start": 11,
+   "end": 16,
+   "text": "1118Z"
+  }
+ ],
+ "summary": "Report type (routine meteorological aerodrome report); Station TTPP; Surface wind from 90\u00b0 at 12 kt; Prevailing visibility 9999 m; Few clouds at 2,200 ft; Temperature 31 \u00b0C, dewpoint 24 \u00b0C; QNH 1013 hPa, the altimeter setting reduced to mean sea level. Not decoded: 1118Z."
+}

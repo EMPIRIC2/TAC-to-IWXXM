@@ -1881,6 +1881,111 @@
       "request_fields": [],
       "response_fields": [],
       "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/trash",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purged"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/export",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "exported_at",
+        "sessions"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 200,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [
+        "imported"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 413,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions",
+      "status": 201,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/{session_id}/restore",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
     }
   ],
   "source": "consumer-tests"

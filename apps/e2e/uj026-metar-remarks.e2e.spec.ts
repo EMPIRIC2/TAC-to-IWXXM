@@ -56,7 +56,8 @@ test.describe('UJ-026: METAR REMARKS retain / exclusion', () => {
   test('UI: annex3 convert with RMK still yields results', async ({ page }) => {
     await openPublicConverter(page);
     await openConvertSettings(page);
-    await page.locator('#param-product').selectOption('METAR');
+    await page.getByTestId('product-type-select').selectOption('METAR');
+    await page.keyboard.press('Escape');
     await openPreferencesFromShell(page);
     await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
     const conversionLib = page.getByTestId('conversion-library-select');

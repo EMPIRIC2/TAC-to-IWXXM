@@ -104,6 +104,14 @@ class DecodeSegmentModel(BaseModel):
     end: int
     code: str
     explanation: str
+    iwxxm_element: str | None = Field(
+        default=None,
+        description="IWXXM element the converter writes for this group (include_iwxxm=true)",
+    )
+    iwxxm_fragment: str | None = Field(
+        default=None,
+        description="Excerpt of that IWXXM element from the converted report (include_iwxxm=true)",
+    )
 
 
 class DecodeResidualModel(BaseModel):

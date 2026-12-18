@@ -27,7 +27,7 @@ const SHOTS_DIR = process.env.UI_REDESIGN_SHOTS_DIR ?? '';
 
 const PAGES = [
   { name: 'convert', path: '/', marker: 'convert-shell' },
-  { name: 'history', path: '/history', marker: 'export-sessions' },
+  { name: 'history', path: '/history', marker: 'history-page' },
   { name: 'preferences', path: '/preferences', marker: 'preferences-page' },
 ] as const;
 

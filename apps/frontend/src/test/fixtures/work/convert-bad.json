@@ -1,0 +1,105 @@
+{
+ "results": [
+  {
+   "name": "manual_input.txt",
+   "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:METAR xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" gml:id=\"metar.translation.failed\" reportStatus=\"NORMAL\" permissibleUsage=\"OPERATIONAL\" translatedBulletinReceptionTime=\"2026-12-18T21:56:16Z\" translationTime=\"2026-12-18T21:56:16Z\" translationFailedTAC=\"METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"t.issue\">\n      <gml:timePosition>2026-12-18T21:56:16Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:observationTime>\n    <gml:TimeInstant gml:id=\"t.obs\">\n      <gml:timePosition>2026-12-18T21:56:16Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:observationTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"ad.ttpp\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"ad.ts.ttpp\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:designator>TTPP</aixm:designator>\n          <aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>\n        </aixm:AirportHeliportTimeSlice>\n      </aixm:timeSlice>\n    </aixm:AirportHeliport>\n  </iwxxm:aerodrome>\n</iwxxm:METAR>\n",
+   "tac_input": "METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=",
+   "source": "manual_input",
+   "size_bytes": 1368
+  }
+ ],
+ "errors": [],
+ "issues": [
+  {
+   "source": "manual_input",
+   "message": "No valid timestamp found (DDHHMM format + Z)",
+   "hint": null,
+   "code": "MISSING_TIMESTAMP",
+   "severity": "warning",
+   "layer": "tac_syntax",
+   "location": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "source": "manual_input",
+   "message": "no METAR/SPECI report found in TAC",
+   "hint": null,
+   "code": "TRANSLATION_FAILED",
+   "severity": "warning",
+   "layer": null,
+   "location": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "source": "lint",
+   "message": "METAR missing observation time ddhhmmZ - A3-2 #3",
+   "hint": null,
+   "code": "MISSING_OBS_TIME",
+   "severity": "critical",
+   "layer": null,
+   "location": "time",
+   "start": null,
+   "end": null
+  },
+  {
+   "source": "lint",
+   "message": "METAR identification groups do not match an accepted METAR/SPECI \u00b1 COR/AUTO/NIL and CCCC YYGGggZ shape",
+   "hint": null,
+   "code": "FIRST_GROUPS_FORMAT",
+   "severity": "warning",
+   "layer": null,
+   "location": "identity",
+   "start": null,
+   "end": null
+  },
+  {
+   "source": "lint",
+   "message": "METAR directional minimum visibility '1118Z' should be four digits plus a direction (for example 1400SW)",
+   "hint": null,
+   "code": "DIRECTIONAL_VISIBILITY_FORMAT",
+   "severity": "warning",
+   "layer": null,
+   "location": "visibility",
+   "start": null,
+   "end": null
+  }
+ ],
+ "total_processed": 1,
+ "successful": 1,
+ "failed": 0,
+ "metadata": {
+  "bulletin_id": "",
+  "product": null,
+  "issuing_center": "",
+  "validation_level": "basic",
+  "stop_on_error": false,
+  "semantic_profile": "icao_2025",
+  "strict": false,
+  "strict_lint": true,
+  "strict_convert": true,
+  "strict_validate": true,
+  "raised_severities": [
+   "critical"
+  ]
+ },
+ "ok": null,
+ "failed_spans": [],
+ "group_trace": [],
+ "raised_severities": [
+  "critical"
+ ],
+ "stopped_at": {
+  "code": "MISSING_OBS_TIME",
+  "message": "METAR missing observation time ddhhmmZ - A3-2 #3",
+  "group_index": 3,
+  "group_count": 8,
+  "group_role": "observation time",
+  "token": "1118Z",
+  "start": 11,
+  "end": 16,
+  "fix_hint": "Write the day and time as six digits and Z, for example 111800Z.",
+  "unchecked_groups": 5
+ }
+}

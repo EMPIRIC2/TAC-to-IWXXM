@@ -74,9 +74,7 @@ test.describe('UJ-003 — Register and login', () => {
         exact: true,
       })
       .click();
-    await expect(
-      page.getByRole('heading', { name: 'TAC to IWXXM', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
     await expect(page.getByTestId('sign-in-button')).toBeVisible();
   });
 

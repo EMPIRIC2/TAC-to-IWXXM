@@ -325,9 +325,13 @@ async def database_lifespan(app: FastAPI) -> AsyncIterator[None]:
         map_stop = start_live_map_refresh(get_live_map_cache())
         eval_stop = start_live_map_eval()
         awc_stop = start_awc_provider_refresh()
+        from .work_session_trash import start_trash_purge, stop_trash_purge
+
+        trash_purge = start_trash_purge()
         try:
             yield
         finally:
+            await stop_trash_purge(trash_purge)
             await stop_live_map_eval(eval_stop)
             from .live_map_eval_store import close_live_map_eval_store
 

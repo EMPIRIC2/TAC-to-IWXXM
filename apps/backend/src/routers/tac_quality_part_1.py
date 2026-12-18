@@ -16,6 +16,7 @@ from src.schemas.validation import (
     LintIssueCatalogEntryModel,
     LintIssueCatalogResponse,
 )
+from src.utilities.decode_iwxxm_pairing import pair_segments
 from tac2iwxxm import decode_tac as tac2iwxxm_decode_tac
 
 from .conversion_api_surface import api_surface
@@ -419,6 +420,7 @@ async def decode_tac_endpoint(
     product: str = Form(..., description="TAC product (required)"),
     manual_text: str = Form(default="", description="TAC text to decode"),
     files: list[UploadFile] | None = File(None),
+    include_iwxxm: bool = Form(default=False, description="Add the IWXXM element and excerpt per group"),
 ) -> Response:
     """
     Decode TAC into annotated segments and a plain-language summary.
@@ -466,6 +468,7 @@ async def decode_tac_endpoint(
         residuals=list(result.residuals),
         summary=result.summary,
     )
+    paired = pair_segments(tac_text, product_u, segments) if include_iwxxm else [None] * len(segments)
     return api_surface.msgspec_json_response(
         DecodeTacResponse(
             product=result.product,
@@ -475,8 +478,10 @@ async def decode_tac_endpoint(
                     end=s.end,
                     code=s.code,
                     explanation=s.explanation,
+                    iwxxm_element=pair.element if pair else None,
+                    iwxxm_fragment=pair.fragment if pair else None,
                 )
-                for s in segments
+                for s, pair in zip(segments, paired, strict=True)
             ],
             residuals=[DecodeResidualModel(start=r.start, end=r.end, text=r.text) for r in residuals],
             summary=summary,

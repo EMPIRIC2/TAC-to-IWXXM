@@ -153,6 +153,7 @@ try:
         tac_quality,
         validation,
         work_sessions,
+        work_sessions_trash,
     )
 except ImportError:
     from routers import (
@@ -177,6 +178,7 @@ except ImportError:
         tac_quality,
         validation,
         work_sessions,
+        work_sessions_trash,
     )
 
 app = FastAPI(
@@ -318,6 +320,12 @@ except Exception as e:  # pragma: no cover - defensive
     logger.error(f"DEBUG: Failed to include evaluation router: {e}", exc_info=True)
 
 try:
+    # Trash, export and import first: /trash and /export are not session ids.
+    app.include_router(
+        work_sessions_trash.router,
+        prefix="/api/v1/work-sessions",
+        tags=["Work Sessions"],
+    )
     app.include_router(
         work_sessions.router,
         prefix="/api/v1/work-sessions",

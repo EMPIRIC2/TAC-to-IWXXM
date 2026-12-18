@@ -7,7 +7,6 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { PAGE_TITLE } from '@/utils/resultCard';
 import { OperatorFooter } from './OperatorFooter';
 import { PrivacySettingsDialog } from './PrivacySettingsDialog';
 import { SideNav } from './SideNav';
@@ -46,10 +45,6 @@ export function AppShell({ children, ...nav }: AppShellProps) {
         <SideNav {...nav} />
       </div>
       <div className="shell-main">
-        {/* Convert has no heading of its own until it is rebuilt. */}
-        {nav.activeView === 'converter' ? (
-          <h1 className="sr-only">{PAGE_TITLE}</h1>
-        ) : null}
         <div className="shell-content">{children}</div>
         <OperatorFooter
           onOpenPrivacy={() => setPrivacyOpen(true)}

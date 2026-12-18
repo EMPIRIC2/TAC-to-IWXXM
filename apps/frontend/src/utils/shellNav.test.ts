@@ -83,7 +83,6 @@ describe('side menu data', () => {
     ]);
     expect(SHELL_PROFILE_LINK_VIEWS).toEqual(['preferences', 'privacy', 'wis2']);
     expect(SHELL_PLACEHOLDER_VIEWS).toEqual([
-      'results',
       'feed',
       'dissemination',
       'help',

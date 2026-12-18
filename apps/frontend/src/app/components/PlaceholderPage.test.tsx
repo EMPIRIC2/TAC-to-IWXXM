@@ -34,18 +34,21 @@ describe('PlaceholderPage', () => {
 });
 
 describe('ShellPlaceholderPages', () => {
-  it.each(['converter', 'history', 'preferences', 'login', 'notFound'] as const)(
-    'renders nothing on %s, which has its own page',
-    (view) => {
-      const { container } = render(
-        <ShellPlaceholderPages view={view} onNavigate={vi.fn()} onOpenHelp={vi.fn()} />,
-      );
-      expect(container).toBeEmptyDOMElement();
-    },
-  );
+  it.each([
+    'converter',
+    'results',
+    'history',
+    'preferences',
+    'login',
+    'notFound',
+  ] as const)('renders nothing on %s, which has its own page', (view) => {
+    const { container } = render(
+      <ShellPlaceholderPages view={view} onNavigate={vi.fn()} onOpenHelp={vi.fn()} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
 
   it.each([
-    ['results', 'Results'],
     ['feed', 'Live feed'],
     ['dissemination', 'Dissemination'],
     ['privacy', 'Privacy'],

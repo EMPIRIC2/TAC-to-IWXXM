@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { StrictMode } from 'react';
 import {
   render,
   screen,
@@ -53,7 +52,7 @@ vi.mock('sonner', () => ({
   toast: toastMocks,
 }));
 
-vi.mock('./components/FileConverter', async () => {
+vi.mock('./components/convert/ConvertPage', async () => {
   const { useGlossaryScope } = await import('./components/glossary/GlossaryScope');
   function GlossaryOpenProbe() {
     const { openGlossaryEntry } = useGlossaryScope();
@@ -68,123 +67,99 @@ vi.mock('./components/FileConverter', async () => {
     );
   }
   return {
-    FileConverter: ({
-      onOpenHistory,
-      onOpenPreferences,
+    ConvertPage: ({
       onRequestLogin,
-      onLogout: _onLogout,
-      onLoadWorkSession,
-      onNewMetar,
-      onSessionUpdated,
-      onActiveSessionIdChange,
-      onOpenCatalog,
-      pendingMapTac,
-      onPendingMapTacConsumed,
-      isGuest: _isGuest,
+      onOpenRule,
+      onNavigate,
+      pendingTac,
+      onPendingTacConsumed,
+      accessToken,
     }: {
-      onOpenHistory?: () => void;
-      onOpenPreferences?: () => void;
-      onRequestLogin?: () => void;
-      onLogout?: () => void | Promise<void>;
-      onLoadWorkSession?: (s: WorkSession) => void;
-      onNewMetar?: () => void;
-      onSessionUpdated?: (s: WorkSession) => void;
-      onActiveSessionIdChange?: (id: string | null) => void;
-      onOpenCatalog?: (
-        family?: 'conversion' | 'lint' | 'iwxxm' | 'decoding',
-        code?: string,
-      ) => void;
-      pendingMapTac?: string | null;
-      onPendingMapTacConsumed?: () => void;
-      isGuest?: boolean;
+      onRequestLogin: () => void;
+      onOpenRule: (code: string) => void;
+      onNavigate: (target: 'results' | 'history' | 'dissemination') => void;
+      pendingTac?: string | null;
+      onPendingTacConsumed?: () => void;
+      accessToken?: string;
     }) => (
-      <div data-testid="file-converter">
+      <div data-testid="file-converter" data-token={accessToken ?? ''}>
         <GlossaryOpenProbe />
-        {pendingMapTac ? (
+        {pendingTac ? (
           <button
             type="button"
             data-testid="consume-pending-map-tac"
-            onClick={() => onPendingMapTacConsumed?.()}
+            onClick={() => onPendingTacConsumed?.()}
           >
-            {pendingMapTac}
+            {pendingTac}
           </button>
         ) : null}
         <button
           type="button"
           data-testid="open-history"
-          onClick={() => onOpenHistory?.()}
+          onClick={() => onNavigate('history')}
         >
           History
         </button>
-        {/* The side menu (SideNavTools) owns Sign in and Sign out. */}
         <button
           type="button"
-          data-testid="fc-open-preferences"
-          onClick={() => onOpenPreferences?.()}
+          data-testid="open-results"
+          onClick={() => onNavigate('results')}
         >
-          Preferences
+          Results
+        </button>
+        <button
+          type="button"
+          data-testid="open-dissemination"
+          onClick={() => onNavigate('dissemination')}
+        >
+          Send
         </button>
         <button
           type="button"
           data-testid="fc-request-login"
-          onClick={() => onRequestLogin?.()}
+          onClick={() => onRequestLogin()}
         >
           Request login
-        </button>
-        <button type="button" data-testid="new-metar" onClick={() => onNewMetar?.()}>
-          New
-        </button>
-        <button
-          type="button"
-          data-testid="open-catalog"
-          onClick={() => onOpenCatalog?.()}
-        >
-          Catalog
         </button>
         <button
           type="button"
           data-testid="open-catalog-with-code"
-          onClick={() => onOpenCatalog?.('lint', 'MISSING_TERMINATOR')}
+          onClick={() => onOpenRule('MISSING_TERMINATOR')}
         >
           Catalog with code
-        </button>
-        <button
-          type="button"
-          data-testid="session-updated"
-          onClick={() =>
-            onSessionUpdated?.({
-              id: 'updated-1',
-              status: 'wip',
-              deleted_at: null,
-            } as WorkSession)
-          }
-        >
-          Session updated
-        </button>
-        <button
-          type="button"
-          data-testid="active-session-id"
-          onClick={() => onActiveSessionIdChange?.('active-from-child')}
-        >
-          Set active
-        </button>
-        <button
-          type="button"
-          data-testid="load-session-fc"
-          onClick={() =>
-            onLoadWorkSession?.({
-              id: 'fc-sess',
-              status: 'wip',
-              deleted_at: null,
-            } as WorkSession)
-          }
-        >
-          Load FC
         </button>
       </div>
     ),
   };
 });
+
+vi.mock('./components/results/ResultsPage', () => ({
+  ResultsPage: ({
+    onEditInConvert,
+    onSend,
+    onOpenRule,
+  }: {
+    onEditInConvert: () => void;
+    onSend: () => void;
+    onOpenRule: (code: string) => void;
+  }) => (
+    <div data-testid="results-view">
+      <button type="button" data-testid="results-edit" onClick={onEditInConvert}>
+        Edit
+      </button>
+      <button type="button" data-testid="results-send" onClick={onSend}>
+        Send
+      </button>
+      <button
+        type="button"
+        data-testid="results-rule"
+        onClick={() => onOpenRule('X_RULE')}
+      >
+        Rule
+      </button>
+    </div>
+  ),
+}));
 
 vi.mock('./components/auth/Login', () => ({
   Login: ({
@@ -351,17 +326,33 @@ vi.mock('@/utils/workSessionApi', () => ({
   listWorkSessions: workSessionApiMocks.listWorkSessions,
 }));
 
-vi.mock('./components/MyMetarsPage', () => ({
-  MyMetarsPage: ({
-    onBack,
+vi.mock('./components/history/HistoryPage', () => ({
+  HistoryPage: ({
+    accessToken,
+    onNewConversion,
     onOpenSession,
+    onRequestLogin,
+    onOpenRule,
   }: {
-    onBack: () => void;
+    accessToken?: string;
+    onNewConversion: () => void;
     onOpenSession: (session: WorkSession) => void;
+    onRequestLogin: () => void;
+    onOpenRule: (code: string) => void;
   }) => (
-    <div data-testid="history-view">
-      <button type="button" data-testid="back-converter" onClick={onBack}>
+    <div data-testid="history-view" data-token={accessToken ?? ''}>
+      <button type="button" data-testid="back-converter" onClick={onNewConversion}>
         Back
+      </button>
+      <button type="button" data-testid="history-sign-in" onClick={onRequestLogin}>
+        Sign in
+      </button>
+      <button
+        type="button"
+        data-testid="history-rule"
+        onClick={() => onOpenRule('H_RULE')}
+      >
+        Rule
       </button>
       <button
         type="button"
@@ -369,8 +360,9 @@ vi.mock('./components/MyMetarsPage', () => ({
         onClick={() =>
           onOpenSession({
             id: 'sess-1',
-            status: 'wip',
+            status: 'draft',
             deleted_at: null,
+            manual_tac: 'METAR TTPP 111800Z=',
           } as WorkSession)
         }
       >
@@ -692,12 +684,9 @@ describe('App Component (F31 optional Auth)', () => {
     expect(currentMenuItems()).toEqual([]);
   });
 
-  it('opens Preferences and Sign in from the Convert page callbacks', async () => {
+  it('opens Sign in from the Convert page callback', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByTestId('fc-open-preferences'));
-    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
-    await user.click(screen.getByTestId('shell-nav-converter'));
     await user.click(screen.getByTestId('fc-request-login'));
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
   });
@@ -772,10 +761,9 @@ describe('App Component (F31 optional Auth)', () => {
   it('opens history view and returns to converter', async () => {
     const user = userEvent.setup();
     render(<App />);
-    const converter = document.querySelector('[data-testid="file-converter"]');
     await user.click(screen.getByTestId('open-history'));
     expect(screen.getByTestId('history-view')).toBeInTheDocument();
-    expect(document.querySelector('[data-testid="file-converter"]')).toBe(converter);
+    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('back-converter'));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
@@ -785,7 +773,9 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('open-history'));
     await user.click(screen.getByTestId('open-session'));
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
+      'METAR TTPP 111800Z=',
+    );
   });
 
   it('reaches catalog and history from the primary shell nav', async () => {
@@ -810,7 +800,7 @@ describe('App Component (F31 optional Auth)', () => {
 
     await user.click(screen.getByTestId('shell-nav-catalog'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
-    expect(screen.getByTestId('file-converter')).not.toBeVisible();
+    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-catalog')).toHaveAttribute(
       'aria-current',
       'page',
@@ -830,7 +820,7 @@ describe('App Component (F31 optional Auth)', () => {
     );
 
     await user.click(screen.getByTestId('shell-nav-results'));
-    expect(screen.getByTestId('results-page')).toBeInTheDocument();
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-results')).toHaveAttribute(
       'aria-current',
       'page',
@@ -964,7 +954,7 @@ describe('App Component (F31 optional Auth)', () => {
     ['/code-names', 'code-name-dictionary-page', 'dictionary'],
     ['/live-map', 'decode-visuals-page', 'visuals'],
     ['/station-health', 'station-health-page', 'stations'],
-    ['/results', 'results-page', 'results'],
+    ['/results', 'results-view', 'results'],
     ['/live-feed', 'feed-page', 'feed'],
     ['/dissemination', 'dissemination-page', 'dissemination'],
   ])(
@@ -1075,29 +1065,6 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('callback-view')).toBeInTheDocument();
   });
 
-  it('resumes an active draft from IndexedDB on load', async () => {
-    workSessionMocks.listLocalWorkSessions.mockResolvedValue({
-      items: [
-        {
-          id: 'active-1',
-          status: 'wip',
-          deleted_at: null,
-          title: 'Draft',
-        },
-      ],
-      total: 1,
-      page: 1,
-      limit: 20,
-    });
-
-    render(<App />);
-
-    await waitFor(() => {
-      expect(workSessionMocks.listLocalWorkSessions).toHaveBeenCalled();
-    });
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-  });
-
   it('runs one-time guest sessionStorage migrate on init (E17-14)', async () => {
     render(<App />);
     await waitFor(() => {
@@ -1105,47 +1072,40 @@ describe('App Component (F31 optional Auth)', () => {
     });
   });
 
-  it('logs work session init failures without crashing', async () => {
-    const consoleErrorSpy = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
-    workSessionMocks.listLocalWorkSessions.mockRejectedValueOnce(new Error('idb down'));
-    render(<App />);
-    await waitFor(() => {
-      expect(consoleErrorSpy).toHaveBeenCalled();
-    });
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    consoleErrorSpy.mockRestore();
-  });
-
-  it('hydrates logged-in user and resumes server work session', async () => {
+  it('hands the signed-in token to Convert and History', async () => {
+    const user = userEvent.setup();
     authMocks.isLoggedIn.mockReturnValue(true);
     authMocks.getAccessToken.mockReturnValue('server-jwt');
-    workSessionApiMocks.listWorkSessions.mockResolvedValue({
-      items: [
-        {
-          id: 'srv-1',
-          status: 'wip',
-          deleted_at: null,
-        },
-        {
-          id: 'finished',
-          status: 'finished',
-          deleted_at: null,
-        },
-      ],
-      total: 2,
-      page: 1,
-      limit: 20,
-    });
-
     render(<App />);
-    await waitFor(() => {
-      expect(workSessionApiMocks.listWorkSessions).toHaveBeenCalledWith('server-jwt', {
-        limit: 20,
-      });
-    });
     expect(screen.getByTestId('logout-button')).toBeInTheDocument();
+    expect(screen.getByTestId('file-converter')).toHaveAttribute(
+      'data-token',
+      'server-jwt',
+    );
+    await user.click(screen.getByTestId('open-history'));
+    expect(screen.getByTestId('history-view')).toHaveAttribute(
+      'data-token',
+      'server-jwt',
+    );
+  });
+
+  it('keeps loading when the guest storage move fails', async () => {
+    workSessionMocks.migrateGuestSessionStorageToIndexedDb.mockRejectedValueOnce(
+      new Error('idb'),
+    );
+    render(<App />);
+    await waitFor(() =>
+      expect(workSessionMocks.migrateGuestSessionStorageToIndexedDb).toHaveBeenCalled(),
+    );
+    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+  });
+
+  it('opens Results when signed in', () => {
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt');
+    window.history.replaceState({}, '', '/results');
+    render(<App />);
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
   });
 
   it('login success runs auto-upload hydration toasts', async () => {
@@ -1329,17 +1289,6 @@ describe('App Component (F31 optional Auth)', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('FileConverter session callbacks and new metar', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByTestId('session-updated'));
-    await user.click(screen.getByTestId('active-session-id'));
-    await user.click(screen.getByTestId('new-metar'));
-    await user.click(screen.getByTestId('load-session-fc'));
-    await user.click(screen.getByTestId('open-catalog'));
-    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
-  });
-
   it('opens catalog with focus code from console deep link', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -1368,34 +1317,33 @@ describe('App Component (F31 optional Auth)', () => {
     // Re-enter callback via layout path is already covered; drive register/verified via remount
   });
 
-  it('skips duplicate work-session init once marked done', async () => {
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('tok');
-    workSessionApiMocks.listWorkSessions.mockResolvedValue({
-      items: [],
-      total: 0,
-      page: 1,
-      limit: 20,
-    });
-    render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
-    await waitFor(() => {
-      expect(workSessionApiMocks.listWorkSessions).toHaveBeenCalled();
-    });
-  });
-
-  it('history view shows Operator email when authenticated with empty email', async () => {
+  it('opens Results, Dissemination and rules from Convert, Results and History', async () => {
     const user = userEvent.setup();
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('tok');
     render(<App />);
-    await waitFor(() => {
-      expect(screen.getByTestId('logout-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('open-history'));
-    expect(screen.getByTestId('history-view')).toBeInTheDocument();
+    await user.click(screen.getByTestId('open-results'));
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/results');
+    await user.click(screen.getByTestId('results-rule'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-code',
+      'X_RULE',
+    );
+    await user.click(screen.getByTestId('shell-nav-results'));
+    await user.click(screen.getByTestId('results-send'));
+    expect(window.location.pathname).toBe('/dissemination');
+    await user.click(screen.getByTestId('shell-nav-results'));
+    await user.click(screen.getByTestId('results-edit'));
+    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    await user.click(screen.getByTestId('open-dissemination'));
+    expect(window.location.pathname).toBe('/dissemination');
+    await user.click(screen.getByTestId('shell-nav-history'));
+    await user.click(screen.getByTestId('history-rule'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-code',
+      'H_RULE',
+    );
+    await user.click(screen.getByTestId('shell-nav-history'));
+    await user.click(screen.getByTestId('history-sign-in'));
+    expect(screen.getByTestId('login-view')).toBeInTheDocument();
   });
 });

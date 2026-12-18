@@ -51,19 +51,11 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
 
     await openPublicConverter(page);
     await expect(page.getByTestId('sign-in-button')).toBeVisible();
-    // Opposite state: the notice is visible after unsaved guest TAC.
-    await expect(page.getByTestId('guest-loss-notice')).toHaveCount(0);
-
     await fillManualTac(page, 'METAR KJFK');
-    await expect(page.getByTestId('guest-loss-notice')).toBeVisible();
-    await expect(page.getByTestId('guest-loss-notice')).toContainText(
-      /Progress may be lost without signing in/i,
-    );
 
     await convertManualMetar(page, SAMPLE_METAR);
     await openConvertDownloadsTab(page, 30_000);
     expect(authHeaders).toEqual([]);
-    await expect(page.getByTestId('guest-loss-notice')).toBeVisible();
   });
 
   test('TC-F31-003: Auth session gates work-sessions; convert stays public', async ({
@@ -167,16 +159,14 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
     await expect(page.getByTestId('privacy-settings-dialog')).toHaveCount(0);
   });
 
-  test('TC-F31-006 smoke: optional Sign in entry from guest notice', async ({
+  test('TC-F31-006 smoke: optional Sign in entry from Report options', async ({
     page,
   }) => {
     await openPublicConverter(page);
     await fillManualTac(page, 'METAR KJFK');
-    await expect(page.getByTestId('guest-loss-notice')).toBeVisible();
-    await page
-      .getByTestId('guest-loss-notice')
-      .getByRole('button', { name: 'Sign in', exact: true })
-      .click();
+    // The guest notice became "Drafts stay on this device" in Report options (FR-085).
+    await page.getByTestId('convert-settings-cog').click();
+    await page.getByTestId('convert-sign-in').click();
     await expect(page.getByTestId('login-view')).toBeVisible();
     await page
       .getByRole('button', {
@@ -184,8 +174,7 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
         exact: true,
       })
       .click();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
     await dismissPrivacyNoticeIfPresent(page);
   });
 });

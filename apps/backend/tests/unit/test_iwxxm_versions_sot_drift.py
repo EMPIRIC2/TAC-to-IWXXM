@@ -18,11 +18,10 @@ from src.config.iwxxm_versions import DEFAULT_VERSION, SUPPORTED_VERSIONS
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 GENERATED_JSON = _REPO_ROOT / "apps" / "frontend" / "src" / "generated" / "iwxxm_versions.json"
-# EV-040: UserPreferencesDialog no longer hosts IWXXM version (workbench FileConverter does).
+# EV-040: UserPreferencesDialog no longer hosts IWXXM version. UI redesign phase 2: Convert has no
+# IWXXM version picker (the design has none); the admin settings panel keeps the SoT options.
 _FE_PICKER_FILES = (
     _REPO_ROOT / "apps" / "frontend" / "src" / "app" / "components" / "admin" / "SystemSettingsPanel.tsx",
-    # Workbench SoT import + profile-scoped options after the FileConverter split.
-    _REPO_ROOT / "apps" / "frontend" / "src" / "hooks" / "fileConverterDeps.ts",
 )
 _API_SOURCES = (
     _REPO_ROOT / "apps" / "backend" / "src" / "api.py",

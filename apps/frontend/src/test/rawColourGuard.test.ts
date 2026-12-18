@@ -35,7 +35,11 @@ const SHELL_COMPONENTS = [
   'PreferencesDisplaySection',
   'PreferencesPage',
   'BetaBadge',
+  'TermsConsentGate',
 ];
+
+/** Page folders that use theme roles only (phase 2: Convert, Results, History). */
+const PAGE_DIRS = ['convert', 'results', 'history', 'workpages'];
 
 const PALETTE =
   'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
@@ -94,10 +98,17 @@ function guardedFiles(): string[] {
   const ui = readdirSync(UI_DIR)
     .filter((name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name))
     .map((name) => join(UI_DIR, name));
+  const pages = PAGE_DIRS.flatMap((dir) =>
+    readdirSync(join(COMPONENTS_DIR, dir))
+      .filter((name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name))
+      .map((name) => join(COMPONENTS_DIR, dir, name)),
+  );
   return [
     ...SHELL_COMPONENTS.map((name) => join(COMPONENTS_DIR, `${name}.tsx`)),
     ...ui,
+    ...pages,
     join(SRC_ROOT, 'styles', 'shell.css'),
+    join(SRC_ROOT, 'styles', 'workpages.css'),
   ];
 }
 

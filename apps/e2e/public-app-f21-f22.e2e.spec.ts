@@ -8,6 +8,7 @@ import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
   openConvertDownloadsTab,
+  openConvertIwxxmTab,
   openPublicConverter,
   openSignInFormThenReturn,
   playwrightApiFetch,
@@ -43,13 +44,10 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
   }) => {
     await openPublicConverter(page);
     await convertManualMetar(page, LOWER_ST_MAARTEN);
-    await openConvertDownloadsTab(page, 15_000);
-    const results = page.getByRole('region', {
-      name: 'Conversion results',
-      exact: true,
-    });
+    await openConvertIwxxmTab(page, 15_000);
+    const results = page.getByTestId('convert-result');
     await expect(results).not.toContainText(/no METAR\/SPECI report found/i);
-    await expect(results).toContainText(/TNCM/i);
+    await expect(page.getByTestId('iwxxm-preview-xml')).toContainText(/TNCM/i);
   });
 
   test('TC-F22-001: first-visit privacy notice discloses IndexedDB', async ({
@@ -74,10 +72,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
       );
     });
     await page.reload();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 10_000 });
 
     const notice = page.getByTestId('privacy-notice');
     await expect(notice).toBeVisible();
@@ -90,8 +85,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
     await expect(notice).toHaveCount(0);
 
     await page.reload();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
     // Opposite state: the same notice was visible before dismiss.
     await expect(page.getByTestId('privacy-notice')).toHaveCount(0);
   });
@@ -128,10 +122,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
     });
 
     await page.goto('/');
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 10_000 });
     const notice = page.getByTestId('privacy-notice');
     await expect(notice).toBeVisible();
     await page

@@ -43,7 +43,7 @@ const ORIGIN = routeTable.origin;
 /** Landed-page marker for each view that has its own URL. */
 const PAGE_MARKER: Record<string, string> = {
   converter: 'app-shell-nav',
-  history: 'export-sessions',
+  history: 'history-page',
   catalog: 'lint-validation-catalog-page',
   dictionary: 'code-name-dictionary-page',
   glossary: 'annex3-glossary-page',

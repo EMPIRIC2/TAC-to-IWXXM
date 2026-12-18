@@ -5,6 +5,21 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- UI redesign phase 2: Convert, Results and History rebuilt to the design canvas.
+  Convert shows one result panel (Notes, Decoded, IWXXM, Validation, Files), the
+  step while converting with Cancel, where a failed report stopped and how to fix
+  it, and what still works when the service is unreachable; Recent work and Report
+  options are drawers. Results is its own page (`/results`) with each decoded group
+  and its IWXXM element. History has Needs attention, In progress, Finished and a
+  30-day Trash with restore and empty trash, search, import and export. API:
+  `stopped_at` on convert, `include_iwxxm` on decode-tac, `trashed_at` and
+  `purge_after` on work sessions, `DELETE /work-sessions/trash`,
+  `GET /work-sessions/export`, `POST /work-sessions/import`, daily trash purge
+  (FR-085 to FR-089, TC-UIR-201 to TC-UIR-305). [Corpus: ui-style] [Corpus: api]
+  Hardened after an adversarial pass: incomplete history files and damaged tab
+  data no longer break the pages, leaving Convert stops its run, offsets stay
+  right after emoji, refused or unreadable answers show a lasting plain message,
+  and focus stays put while a step works and returns to the drawer opener.
 - Each page has its own URL: `/history`, `/rule-catalogs`, `/code-names`,
   `/glossary`, `/live-map`, `/station-health`, `/preferences`, `/login`,
   `/register`, `/reset-password` (Convert stays at `/`). Tab clicks change the

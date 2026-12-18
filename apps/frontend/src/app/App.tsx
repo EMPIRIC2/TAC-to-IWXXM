@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { FileConverter } from './components/FileConverter';
-import { MyMetarsPage } from './components/MyMetarsPage';
+import { useState, useEffect, useCallback } from 'react';
+import { ConvertPage, type ConvertTarget } from './components/convert/ConvertPage';
+import { HistoryPage } from './components/history/HistoryPage';
+import { ResultsPage } from './components/results/ResultsPage';
 import { LintValidationCatalogPage } from './components/LintValidationCatalogPage';
 import { DecodeVisualsPage } from './components/DecodeVisualsPage';
 import { CodeNameDictionaryPage } from './components/CodeNameDictionaryPage';
@@ -26,14 +27,10 @@ import { autoUploadEligibleLocalDrafts } from '@/utils/autoUploadLocalDrafts';
 
 import { requireApiBaseUrl } from '@/utils/apiBase';
 import type { WorkSession } from '@metar/shared';
-import {
-  listLocalWorkSessions,
-  migrateGuestSessionStorageToIndexedDb,
-} from '@/utils/localWorkSessionStore';
-import { listWorkSessions } from '@/utils/workSessionApi';
+import { migrateGuestSessionStorageToIndexedDb } from '@/utils/localWorkSessionStore';
+import { resetWorkStore } from '@/utils/workStore';
 import { useAppRoute } from '@/hooks/useAppRoute';
 import type { AppView } from '@/utils/appRoutes';
-import { isShellPrimaryView } from '@/utils/shellNav';
 import { liveMapSearchForStation, readStationFromUrl } from '@/utils/stationHealthUrl';
 
 /**
@@ -70,86 +67,33 @@ function App() {
   const [accessToken, setAccessToken] = useState(() =>
     initiallyLoggedIn ? getAccessToken() || '' : '',
   );
-  const [activeWorkSessionId, setActiveWorkSessionId] = useState<string | null>(null);
-  const [loadedWorkSession, setLoadedWorkSession] = useState<WorkSession | null>(null);
-  /** TAC handed off from Live map / Map Send → Convert. */
+  /** TAC handed off from Live map / Map Send or History → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
   const [helpChecklistOpen, setHelpChecklistOpen] = useState(false);
-  const sessionInitRef = useRef<string | null>(null);
 
   useEffect(() => {
     validateApiEnv();
+    void migrateGuestSessionStorageToIndexedDb().catch(() => undefined);
   }, []);
 
-  const initializeWorkSessions = useCallback(async (token?: string | null) => {
-    if (sessionInitRef.current === 'done') {
-      return;
-    }
-    sessionInitRef.current = 'done';
-
+  const runPostLoginHydration = useCallback(async (token: string) => {
     try {
-      await migrateGuestSessionStorageToIndexedDb();
-      if (token) {
-        const response = await listWorkSessions(token, { limit: 20 });
-        const activeSession =
-          response.items.find(
-            (session) => session.status !== 'finished' && session.deleted_at == null,
-          ) ?? null;
-        if (activeSession) {
-          setActiveWorkSessionId(activeSession.id);
-          setLoadedWorkSession(activeSession);
-        }
-        return;
+      const result = await autoUploadEligibleLocalDrafts(token);
+      if (result.uploaded > 0) {
+        toast.success(
+          `Uploaded ${result.uploaded} local draft${result.uploaded === 1 ? '' : 's'} to your account`,
+        );
       }
-
-      const response = await listLocalWorkSessions({ limit: 20 });
-      const activeSession =
-        response.items.find(
-          (session) => session.status !== 'finished' && session.deleted_at == null,
-        ) ?? null;
-
-      if (activeSession) {
-        setActiveWorkSessionId(activeSession.id);
-        setLoadedWorkSession(activeSession);
+      if (result.errors.length > 0) {
+        toast.error(
+          `Could not upload ${result.errors.length} local draft${result.errors.length === 1 ? '' : 's'}`,
+        );
       }
     } catch (error) {
-      console.error('[App] work session init failed:', error);
-      sessionInitRef.current = null;
+      console.error('[App] auto-upload on login failed:', error);
+      toast.error('Failed to upload local drafts after sign-in');
     }
   }, []);
-
-  /* eslint-disable react-hooks/set-state-in-effect -- F7.h resume IndexedDB on load */
-  useEffect(() => {
-    const token = initiallyLoggedIn ? getAccessToken() : null;
-    void initializeWorkSessions(token);
-  }, [initializeWorkSessions, initiallyLoggedIn]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  const runPostLoginHydration = useCallback(
-    async (token: string) => {
-      try {
-        const result = await autoUploadEligibleLocalDrafts(token);
-        if (result.uploaded > 0) {
-          toast.success(
-            `Uploaded ${result.uploaded} local draft${result.uploaded === 1 ? '' : 's'} to your account`,
-          );
-        }
-        if (result.errors.length > 0) {
-          toast.error(
-            `Could not upload ${result.errors.length} local draft${result.errors.length === 1 ? '' : 's'}`,
-          );
-        }
-      } catch (error) {
-        console.error('[App] auto-upload on login failed:', error);
-        toast.error('Failed to upload local drafts after sign-in');
-      }
-      sessionInitRef.current = null;
-      setActiveWorkSessionId(null);
-      setLoadedWorkSession(null);
-      await initializeWorkSessions(token);
-    },
-    [initializeWorkSessions],
-  );
 
   const handleLogin = (
     email: string,
@@ -197,23 +141,12 @@ function App() {
     setIsAuthenticated(false);
     setUserEmail('');
     setAccessToken('');
-    setActiveWorkSessionId(null);
-    setLoadedWorkSession(null);
-    sessionInitRef.current = null;
+    resetWorkStore();
     setCurrentView('converter');
-    void initializeWorkSessions(null);
   };
 
   const handleSwitchToConverter = () => {
     setCurrentView('converter');
-  };
-
-  const handleOpenHistory = () => {
-    setCurrentView('history');
-  };
-
-  const handleOpenPreferences = () => {
-    setCurrentView('preferences');
   };
 
   const handleOpenGlossaryEntry = useCallback(
@@ -245,19 +178,18 @@ function App() {
   };
 
   const handleLoadWorkSession = (session: WorkSession) => {
-    setActiveWorkSessionId(session.id);
-    setLoadedWorkSession(session);
+    setPendingMapTac(session.manual_tac);
     setCurrentView('converter');
   };
 
-  const handleNewMetar = () => {
-    setActiveWorkSessionId(null);
-    setLoadedWorkSession(null);
+  const handleOpenRule = (code: string) => {
+    setCatalogFocusCode(code);
+    setCatalogFocusFamily(null);
+    setCurrentView('catalog');
   };
 
-  const handleSessionUpdated = (session: WorkSession) => {
-    setLoadedWorkSession(session);
-    setActiveWorkSessionId(session.id);
+  const handleConvertTarget = (target: ConvertTarget) => {
+    setCurrentView(target);
   };
 
   const isGuest = !isAuthenticated;
@@ -295,40 +227,25 @@ function App() {
         />
       )}
 
-      {isShellPrimaryView(currentView) && (
-        <div hidden={currentView !== 'converter'}>
-          <FileConverter
-            onLogout={handleLogout}
-            userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
-            accessToken={isAuthenticated ? accessToken : undefined}
-            isGuest={isGuest}
-            suppressBrandBanner
-            onRequestLogin={() => setCurrentView('login')}
-            onOpenHistory={handleOpenHistory}
-            onOpenPreferences={handleOpenPreferences}
-            onLoadWorkSession={handleLoadWorkSession}
-            onNewMetar={handleNewMetar}
-            onSessionUpdated={handleSessionUpdated}
-            onActiveSessionIdChange={setActiveWorkSessionId}
-            activeWorkSessionId={activeWorkSessionId}
-            loadedWorkSession={loadedWorkSession}
-            pendingMapTac={pendingMapTac}
-            onPendingMapTacConsumed={() => setPendingMapTac(null)}
-            onOpenCatalog={(family, code) => {
-              if (code) {
-                setCatalogFocusCode(code);
-              } else {
-                setCatalogFocusCode(null);
-              }
-              if (family === 'lint' || family === 'iwxxm') {
-                setCatalogFocusFamily(family);
-              } else {
-                setCatalogFocusFamily(null);
-              }
-              setCurrentView('catalog');
-            }}
-          />
-        </div>
+      {currentView === 'converter' && (
+        <ConvertPage
+          accessToken={isAuthenticated ? accessToken : undefined}
+          isGuest={isGuest}
+          onRequestLogin={() => setCurrentView('login')}
+          onOpenRule={handleOpenRule}
+          onNavigate={handleConvertTarget}
+          pendingTac={pendingMapTac}
+          onPendingTacConsumed={() => setPendingMapTac(null)}
+        />
+      )}
+
+      {currentView === 'results' && (
+        <ResultsPage
+          accessToken={isAuthenticated ? accessToken : undefined}
+          onEditInConvert={handleSwitchToConverter}
+          onSend={() => setCurrentView('dissemination')}
+          onOpenRule={handleOpenRule}
+        />
       )}
 
       {currentView === 'visuals' && (
@@ -339,11 +256,12 @@ function App() {
       )}
 
       {currentView === 'history' && (
-        <MyMetarsPage
+        <HistoryPage
           accessToken={isAuthenticated ? accessToken : undefined}
-          userEmail={isAuthenticated ? userEmail || 'Operator' : 'Local history'}
-          onBack={handleSwitchToConverter}
+          onRequestLogin={() => setCurrentView('login')}
           onOpenSession={handleLoadWorkSession}
+          onNewConversion={handleSwitchToConverter}
+          onOpenRule={handleOpenRule}
         />
       )}
 

@@ -61,12 +61,10 @@ describe('AppShell', () => {
     expect(onNavigate).toHaveBeenCalledWith('help');
   });
 
-  it('adds a screen-reader heading and the shared footer on Convert', () => {
+  it('adds the shared footer and no heading of its own on Convert', () => {
     renderShell({ activeView: 'converter' });
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'TAC to IWXXM' }),
-    ).toBeInTheDocument();
-    // Convert uses the shared footer, like every page.
+    // Convert has its own heading now; the shell adds only the shared footer.
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByTestId('operator-footer')).toBeInTheDocument();
     expect(screen.getByTestId('page-content')).toBeInTheDocument();
   });

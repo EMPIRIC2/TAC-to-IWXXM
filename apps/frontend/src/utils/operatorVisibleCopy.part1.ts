@@ -8,18 +8,6 @@ import * as C from './operatorVisibleCopyConsts';
  * OPERATOR_VISIBLE_COPY_PART1.
  */
 export const OPERATOR_VISIBLE_COPY_PART1: OperatorVisibleCopyEntry[] = [
-  { id: 'soft-preview.label', text: C.SOFT_PREVIEW_LABEL },
-  { id: 'soft-preview.help', text: C.SOFT_PREVIEW_HELP },
-  { id: 'iwxxm-preview.expand', text: C.EXPAND_PREVIEW_LABEL },
-  { id: 'iwxxm-preview.collapse', text: C.COLLAPSE_PREVIEW_LABEL },
-  { id: 'propagate-residuals.label', text: C.PROPAGATE_RESIDUALS_LABEL },
-  { id: 'propagate-residuals.help', text: C.PROPAGATE_RESIDUALS_HELP },
-  { id: 'iwxxm-product.help', text: C.IWXXM_PRODUCT_HELP },
-  { id: 'iwxxm-product.convert-label', text: C.IWXXM_PRODUCT_CONVERT_LABEL },
-  { id: 'iwxxm-product.convert-aria', text: C.IWXXM_PRODUCT_CONVERT_ARIA },
-  { id: 'bulletin-id.field-error', text: C.BULLETIN_ID_FIELD_ERROR },
-  { id: 'issuing-center.field-error', text: C.ISSUING_CENTER_FIELD_ERROR },
-  { id: 'guest.loss-of-progress', text: C.GUEST_LOSS_OF_PROGRESS_MESSAGE },
   { id: 'help.one-pager-url', text: C.OPERATOR_ONE_PAGER_URL },
   { id: 'help.handbook-url', text: C.OPERATOR_HANDBOOK_URL },
   { id: 'code-names.title', text: C.CODE_NAME_DICTIONARY_PAGE_TITLE },

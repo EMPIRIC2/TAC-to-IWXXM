@@ -144,9 +144,11 @@ surfaces:
     measured_files_below_100: 0
     measured_artifact: apps/frontend/coverage/coverage-final.json
     # Historical M3 purge list (TC-EV080-001); no longer present in vitest exclude.
+    # TacEditor.tsx was retired in UI redesign phase 2 (FR-085); its replacement
+    # is the editor in convert/ConvertInputPanel.tsx.
     executable_excludes_to_remove:
       - src/utils/tacEditorSpans.ts
-      - src/app/components/TacEditor.tsx
+      - src/app/components/convert/ConvertInputPanel.tsx
       - src/utils/liveAssist.ts
       - src/hooks/useLiveWorkbenchAssist.ts
       - src/utils/gunzip.ts

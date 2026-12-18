@@ -17,9 +17,10 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
     await openConverterForE2e(page);
     await openConvertSettings(page);
 
-    await page.getByLabel('Expand parameters', { exact: true }).click();
-    await page.locator('#param-iwxxm-version').selectOption('2023-1');
-    await page.locator('#param-on-error').selectOption('warn');
+    // Report options (UI redesign phase 2): report type, Keep remarks, Multiple reports.
+    await page.getByTestId('product-type-select').selectOption('METAR');
+    await page.getByTestId('keep-remarks-toggle').uncheck();
+    await page.getByTestId('convert-options-done').click();
 
     await convertManualMetar(
       page,

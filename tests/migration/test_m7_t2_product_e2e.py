@@ -16,8 +16,8 @@ class TestM7T2ProductE2eGate:
     """TC-001 and TC-003 Playwright specs are wired for local T2 verification."""
 
     def test_tc001_spec_present(self) -> None:
-        spec = APPS_E2E / "tac-file-conversion.e2e.spec.ts"
-        assert spec.is_file(), "TC-001 maps to tac-file-conversion.e2e.spec.ts"
+        spec = APPS_E2E / "ui-redesign-convert.e2e.spec.ts"
+        assert spec.is_file(), "TC-001 maps to ui-redesign-convert.e2e.spec.ts"
 
     def test_tc003_spec_present(self) -> None:
         spec = APPS_E2E / "auth.e2e.spec.ts"
@@ -26,7 +26,7 @@ class TestM7T2ProductE2eGate:
     def test_makefile_exposes_t2_product_target(self) -> None:
         makefile = MAKEFILE.read_text(encoding="utf-8")
         assert "test-e2e-t2-product:" in makefile
-        assert "tac-file-conversion.e2e.spec.ts" in makefile
+        assert "ui-redesign-convert.e2e.spec.ts" in makefile
         assert "auth.e2e.spec.ts" in makefile
 
     def test_playwright_helpers_accept_root_admin_env_fallback(self) -> None:

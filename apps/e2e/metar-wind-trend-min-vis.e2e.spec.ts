@@ -88,7 +88,8 @@ test.describe('EV-cmo wind / TREND / visibility', () => {
   test('UI: T026 convert yields downloads', async ({ page }) => {
     await openPublicConverter(page);
     await openConvertSettings(page);
-    await page.locator('#param-product').selectOption('METAR');
+    await page.getByTestId('product-type-select').selectOption('METAR');
+    await page.keyboard.press('Escape');
     await convertManualMetar(page, T026);
     await openConvertDownloadsTab(page, 30_000);
   });
