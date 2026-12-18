@@ -38,7 +38,7 @@ Apply these norms when you change the operator UI.
 - `data-cv` on `<html>` selects the colour-vision mode: `std`, `rg` (red-green safe), `by` (blue-yellow safe), `mono` (shades only). The design defines these modes for the light theme only, so they apply only with the light theme.
 - Text size sets the root font size: Small 12.25px, Standard 14px, Large 16px, Extra large 18px. Write text and layout sizes in rem.
 - "Underline links" (default on), "Larger report text" and "Reduce motion" are data attributes on `<html>`. Motion runs only when the device allows motion and "Reduce motion" is off.
-- Display preferences are stored in the browser (`tac-to-iwxxm.display-preferences`). The Preferences page has the controls. A change applies at once.
+- Display preferences are stored in the browser (`tac-to-iwxxm.display-preferences`). The Preferences page has the controls. A change applies when the operator saves (phase 3).
 
 ### Shared controls
 
@@ -102,13 +102,13 @@ Apply these norms when you change the operator UI.
 - Live map TAC overlays (precip, temperature, wind vector, wind intensity, thunder, ice) are independent toggles beside product layers; same-station reports share one cluster point then a report picker — not fan-out pins.
 - Live map popups (station, same-station cluster, area shape) open centred in the map pane: one animated pan to the popup midpoint after open; no Leaflet autoPan or keepInView edge nudging.
 - Live map cluster chips (ICAO region at world zoom, ICAO sub-region at mid zoom) reuse the ICAO chip pill style with a station count; a chip click zooms to that cluster's bounds. Station chips appear at zoom 6 and closer.
-- **Preferences** is a first-class **page** (display controls, display name, output extension, glossary hover, Live validation, Live IWXXM, and Customize-each-step library pickers). The operator opens it from Profile in the side menu. The legacy Preferences dialog stays only as a fallback where no page handler is wired.
+- **Preferences** is a first-class **page**: Appearance, Accessibility (with glossary tips), Time, Converting (default report type, remarks, convert on paste, results collapsed, live checks and Live IWXXM, and the Conversion steps library pickers in a disclosure), Beta features, Dissemination while Beta is on, and Your data. The operator opens it from Profile. The display name is on Profile › Your details; the legacy Preferences dialog and the output-extension setting are removed (phase 3).
 - Convert Help dialog covers Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, and common pitfalls; depth link points at same-origin `/help-files/operator-one-pager.md` (not a broken GitHub guides path).
 - Convert optional parameters: one Conversion options block (filename full-width + compact label-first toggles). Long option help lives in tooltip/`title` and expandable About these options — not always-visible multi-line paragraphs under each checkbox.
 - Convert Results: after convert / live settle, land on **TAC Validation** (not IWXXM) unless the operator already chose another tab. While processing (hard convert or Live IWXXM), the IWXXM pane shows a **loading graphic only** — no partial/stale XML or incomplete chrome.
 - Do **not** show Convert soft-preview / Validate guidance prose (“Enter the report below. Preview is guidance only…”) above the TAC input or under the status strip. TAC Validation (Results) is the primary feedback surface; status pills stay there.
 - Convert TAC pane keeps editor span highlights only. Do **not** host a separate under-TAC issues list, lint summary line, or Failed-TAC cue beside the editor — those live in Results → **TAC Validation** (with the status strip and TAC Validation log). Operator copy must not present a second “issues raised” path that diverges from that tab.
-- Preferences **page content** (reached from Profile in the side menu) owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
+- Preferences › Converting owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
 - Keep Remarks / Live toggles stay label-first checkboxes; do not reintroduce dual remarks checkboxes on Convert.
 
 ## Copy / tone
