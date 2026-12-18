@@ -15,12 +15,10 @@ import {
   SHELL_NAV_BETA_VIEWS,
   SHELL_NAV_ITEMS,
   SHELL_NAV_LABELS,
-  SHELL_OPEN_HELP_CHECKLIST_LABEL,
   SHELL_OPEN_PROFILE_LABEL,
   SHELL_PLACEHOLDER_NOTE,
   SHELL_PLACEHOLDER_VIEWS,
   SHELL_PROFILE_AREA_VIEWS,
-  SHELL_PROFILE_LINK_VIEWS,
   SHELL_PYPI_URL,
   SHELL_SIGN_IN_LABEL,
   SHELL_SIGN_OUT_LABEL,
@@ -81,14 +79,10 @@ describe('side menu data', () => {
       'privacy',
       'wis2',
     ]);
-    expect(SHELL_PROFILE_LINK_VIEWS).toEqual(['preferences', 'privacy', 'wis2']);
     expect(SHELL_PLACEHOLDER_VIEWS).toEqual([
       'results',
       'feed',
       'dissemination',
-      'help',
-      'profile',
-      'privacy',
       'wis2',
     ]);
   });
@@ -96,7 +90,6 @@ describe('side menu data', () => {
   it('keeps the shell copy', () => {
     expect(SHELL_PLACEHOLDER_NOTE).toBe('This page is being built.');
     expect(SHELL_MENU_BUTTON_LABEL).toBe('Menu');
-    expect(SHELL_OPEN_HELP_CHECKLIST_LABEL).toBe('Open the help checklist');
     expect(SHELL_SIGN_IN_LABEL).toBe('Sign in');
     expect(SHELL_SIGN_OUT_LABEL).toBe('Sign out');
     expect(SHELL_SIGNED_IN_NOTE).toBe('Signed in');

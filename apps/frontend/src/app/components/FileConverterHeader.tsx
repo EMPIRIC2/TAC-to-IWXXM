@@ -2,9 +2,10 @@
 /** FileConverterHeader */
 import type { FileConverterViewProps } from './FileConverterViewProps';
 import * as S from './fileConverterViewScope';
+import { openAppPage } from '@/utils/openAppPage';
 
 /**
- * Open Preferences page when wired; otherwise open the legacy dialog.
+ * Open the Preferences page through the app callback, or by its path.
  * @example
  * const _ = true;
  */
@@ -13,7 +14,7 @@ function openPreferencesOrDialog(props: FileConverterViewProps): void {
     props.onOpenPreferences();
     return;
   }
-  props.setIsPreferencesDialogOpen(true);
+  openAppPage('/preferences');
 }
 
 /**
@@ -40,7 +41,6 @@ export function FileConverterHeader(props: FileConverterViewProps) {
     inputMode,
     isGuest,
     isLogoutMenuOpen,
-    setHelpChecklistOpen,
     onOpenPreferences,
     handleLogoutWithScope,
   } = props;
@@ -66,7 +66,7 @@ export function FileConverterHeader(props: FileConverterViewProps) {
             className="bg-transparent dark:bg-transparent dark:text-white focus-visible:ring-primary/40"
             aria-label="Open convert help checklist"
             data-testid="convert-help-open"
-            onClick={() => setHelpChecklistOpen(true)}
+            onClick={() => openAppPage('/help')}
           >
             <S.CircleHelp className="mr-0 h-4 w-4 sm:mr-2" aria-hidden="true" />
             <span className="hidden sm:inline">Help</span>

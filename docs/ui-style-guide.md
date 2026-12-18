@@ -59,7 +59,7 @@ Apply these norms when you change the operator UI.
 - The Beta tag sits at the right of the menu label. In the icon rail a dot on the icon replaces the tag. Reuse the `beta` variant of `Badge`.
 - Glossary is not in the menu. `/glossary` stays live.
 - Each menu item is a link with its own URL. The selected item has `aria-current="page"`.
-- Tools block, above the page list: Sign in (or the account card with Sign out), Help, Profile, and the Dark theme switch. Help is a page; until it is built, its button opens the help checklist. Profile is selected on Profile, Preferences, Privacy and WIS2 setup.
+- Tools block, above the page list: Sign in (or the account card with Sign out), Help, Profile, and the Dark theme switch. Help is a page. Profile is selected on Profile, Preferences, Privacy and WIS2 setup.
 - The Dark theme switch changes light and dark only. High contrast stays high contrast.
 
 ### Page frame
@@ -67,9 +67,18 @@ Apply these norms when you change the operator UI.
 - A new page uses the page frame: 24px by 32px padding (32px by 48px from 1600px, 16px at 640px and below), a 21px heading, and one muted line below it.
 - A page that is not built yet shows its heading and "This page is being built."
 
+### Settings and reference pages (phase 3)
+
+- Rule catalogs, Code names, Help, Preferences, Profile, Sign in and Privacy use the parts in `styles/settings-pages.css` and `app/components/page/PageParts.tsx`: a panel with a 4px left edge and a full-width head (small label, one answer line, chevron). One section is open at a time; the edge is the primary colour while open. Rule groups keep their level colour.
+- A dotted-underline term explains itself on hover, focus or tap (`Tip`); its text is in the accessible name.
+- Preferences apply on Save. The side panel previews the draft and shows "Unsaved changes" until it is saved. Reset puts the defaults in the draft.
+- Destructive actions (Delete analytics data, Clear local data, Delete account) ask first in an alert dialog with a red top edge; Escape cancels.
+- The first-visit consent banner is fixed to the bottom of the window: No thanks, Allow analytics, Choose. Analytics and error reports are off until allowed. The answer shows as a dark line with "Change in Privacy" and Close.
+- Values the operator has not supplied yet (retention period, hosting country, data controller, privacy contact, re-ask interval, sign-in providers) show in square brackets from `data/privacyNotice.json`. Do not replace them with invented values.
+
 ### Page footer
 
-- Every page ends with one line of links: GitHub, PyPI, API, Privacy, Feedback, Terms. The line stays at the bottom of the page. It has no collapse handle.
+- Every page ends with one line of links: GitHub, PyPI, API, Privacy (the Privacy page), Feedback, Terms. The line stays at the bottom of the page. It has no collapse handle.
 
 ## Layout / density
 

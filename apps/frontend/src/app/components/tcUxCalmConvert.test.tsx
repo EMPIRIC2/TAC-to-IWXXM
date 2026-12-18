@@ -9,7 +9,6 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 import { CalmConvertEmptyHero } from './CalmConvertEmptyHero';
-import { ConvertHelpChecklist } from './ConvertHelpChecklist';
 import { ConvertProfileDrawer } from './ConvertProfileDrawer';
 import { ConvertValidityStrip } from './ConvertValidityStrip';
 import { findInternalDocRefs } from '@/utils/internalDocRefGuard';
@@ -96,27 +95,6 @@ describe('TC-UX-CALM leaf components', () => {
     expect(
       Boolean(bar.compareDocumentPosition(tac) & Node.DOCUMENT_POSITION_FOLLOWING),
     ).toBe(true);
-  });
-
-  it('TC-UX-CALM-008: Help checklist opens, dismisses, and keeps one-pager link', async () => {
-    const user = userEvent.setup();
-    const onOpenChange = vi.fn();
-    const { rerender } = render(
-      <ConvertHelpChecklist open onOpenChange={onOpenChange} />,
-    );
-    const dialog = screen.getByTestId('convert-help-checklist');
-    expect(dialog).toBeInTheDocument();
-    expect(within(dialog).getByTestId('operator-help-link')).toHaveAttribute(
-      'href',
-      '/help-files/operator-one-pager.md',
-    );
-    expect(
-      within(dialog).getByTestId('convert-help-section-convert-vs-validate'),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Got it' }));
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    rerender(<ConvertHelpChecklist open={false} onOpenChange={onOpenChange} />);
-    expect(screen.queryByTestId('convert-help-checklist')).not.toBeInTheDocument();
   });
 
   it('TC-UX-CALM-005: profile drawer has Apply and collapsed output options', async () => {

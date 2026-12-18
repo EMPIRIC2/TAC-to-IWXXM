@@ -49,18 +49,12 @@ describe('FileConverterHeader preferences', () => {
     expect(onOpenPreferences).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the preferences dialog when onOpenPreferences is absent', async () => {
+  it('opens the Preferences page path when onOpenPreferences is absent', async () => {
     const user = userEvent.setup();
-    const setIsPreferencesDialogOpen = vi.fn();
-    render(
-      <FileConverterHeader
-        {...baseProps({
-          onOpenPreferences: undefined,
-          setIsPreferencesDialogOpen,
-        })}
-      />,
-    );
+    window.history.replaceState({}, '', '/');
+    render(<FileConverterHeader {...baseProps({ onOpenPreferences: undefined })} />);
     await user.click(screen.getByTestId('workbench-open-preferences'));
-    expect(setIsPreferencesDialogOpen).toHaveBeenCalledWith(true);
+    expect(window.location.pathname).toBe('/preferences');
+    window.history.replaceState({}, '', '/');
   });
 });

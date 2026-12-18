@@ -32,12 +32,30 @@ vi.mock('./FileConverterConsolePanel', () => ({
 vi.mock('./FileConverterDownloads', () => ({ FileConverterDownloads: () => null }));
 vi.mock('./FileConverterQueue', () => ({ FileConverterQueue: () => null }));
 vi.mock('./FileConverterRecentAside', () => ({ FileConverterRecentAside: () => null }));
-vi.mock('./PrivacyNotice', () => ({ PrivacyNotice: () => null }));
-vi.mock('./OperatorFooter', () => ({ OperatorFooter: () => null }));
-vi.mock('./UserPreferencesDialog', () => ({ UserPreferencesDialog: () => null }));
-vi.mock('./ConvertHelpChecklist', () => ({ ConvertHelpChecklist: () => null }));
-vi.mock('./PrivacySettingsDialog', () => ({ PrivacySettingsDialog: () => null }));
-vi.mock('./SiteTermsDialog', () => ({ SiteTermsDialog: () => null }));
+vi.mock('./OperatorFooter', () => ({
+  OperatorFooter: (props: { onOpenPrivacy: () => void; onOpenTerms: () => void }) => (
+    <div>
+      <button
+        type="button"
+        data-testid="mock-footer-privacy"
+        onClick={props.onOpenPrivacy}
+      >
+        Privacy
+      </button>
+      <button type="button" data-testid="mock-footer-terms" onClick={props.onOpenTerms}>
+        Terms
+      </button>
+    </div>
+  ),
+}));
+vi.mock('./SiteTermsDialog', () => ({
+  SiteTermsDialog: (props: { isOpen: boolean; onClose: () => void }) =>
+    props.isOpen ? (
+      <button type="button" data-testid="mock-terms-close" onClick={props.onClose}>
+        Close
+      </button>
+    ) : null,
+}));
 vi.mock('./ConvertResultsDrawer', () => ({ ConvertResultsDrawer: () => null }));
 vi.mock('./ConvertProfileDrawer', () => ({
   ConvertProfileDrawer: ({ nationalSection, onApply, onReset }: any) => (
@@ -155,19 +173,39 @@ describe('FileConverterView', () => {
 
   it('opens help and dismisses convert step prompts', () => {
     localStorage.removeItem('tac-iwxxm.convert.step-prompts.dismissed');
-    const setHelpChecklistOpen = vi.fn();
-    render(
+    window.history.replaceState({}, '', '/');
+    render(<FileConverterView {...(buildProps({ inputMode: 'tac' }) as any)} />);
+    expect(screen.getByTestId('convert-step-prompts')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('convert-step-prompts-help'));
+    expect(window.location.pathname).toBe('/help');
+    window.history.replaceState({}, '', '/');
+    fireEvent.click(screen.getByTestId('convert-step-prompts-dismiss'));
+    expect(screen.queryByTestId('convert-step-prompts')).not.toBeInTheDocument();
+  });
+
+  it('standalone footer opens the Privacy page path and the terms dialog', () => {
+    window.history.replaceState({}, '', '/');
+    const setIsSiteTermsOpen = vi.fn();
+    const { rerender } = render(
+      <FileConverterView
+        {...(buildProps({ suppressBrandBanner: false, setIsSiteTermsOpen }) as any)}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('mock-footer-privacy'));
+    expect(window.location.pathname).toBe('/privacy');
+    fireEvent.click(screen.getByTestId('mock-footer-terms'));
+    expect(setIsSiteTermsOpen).toHaveBeenCalledWith(true);
+    rerender(
       <FileConverterView
         {...(buildProps({
-          inputMode: 'tac',
-          setHelpChecklistOpen,
+          suppressBrandBanner: false,
+          isSiteTermsOpen: true,
+          setIsSiteTermsOpen,
         }) as any)}
       />,
     );
-    expect(screen.getByTestId('convert-step-prompts')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('convert-step-prompts-help'));
-    expect(setHelpChecklistOpen).toHaveBeenCalledWith(true);
-    fireEvent.click(screen.getByTestId('convert-step-prompts-dismiss'));
-    expect(screen.queryByTestId('convert-step-prompts')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('mock-terms-close'));
+    expect(setIsSiteTermsOpen).toHaveBeenCalledWith(false);
+    window.history.replaceState({}, '', '/');
   });
 });

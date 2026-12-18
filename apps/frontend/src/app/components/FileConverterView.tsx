@@ -1,6 +1,7 @@
 /* eslint-disable complexity -- FileConverter split */
 /** Presentational FileConverter view composed from extracted regions. */
 import { useState } from 'react';
+import { openAppPage } from '@/utils/openAppPage';
 import type { FileConverterViewProps } from './FileConverterViewProps';
 import * as S from './fileConverterViewScope';
 import { FileConverterHeader } from './FileConverterHeader';
@@ -45,24 +46,15 @@ export function FileConverterView(props: FileConverterViewProps) {
   const {
     liveLayout,
     showGuestLossNotice,
-    showPrivacyNotice,
-    setShowPrivacyNotice,
-    setIsPrivacySettingsOpen,
     setIsSiteTermsOpen,
     onLoadWorkSession,
     conversionParams,
     setConversionParams,
-    isPreferencesDialogOpen,
-    setIsPreferencesDialogOpen,
-    isPrivacySettingsOpen,
     isSiteTermsOpen,
     siteTermsConvertGateOpen,
     setSiteTermsConvertGateOpen,
     siteTermsAcknowledged,
     completeSiteTermsAcknowledgement,
-    userEmail,
-    helpChecklistOpen,
-    setHelpChecklistOpen,
     profileDrawerOpen,
     setProfileDrawerOpen,
     inputMode,
@@ -96,18 +88,6 @@ export function FileConverterView(props: FileConverterViewProps) {
           <FileConverterIntro {...props} />
           {!siteTermsAcknowledged ? <SiteTermsBanner /> : null}
           {showGuestLossNotice ? <FileConverterGuestNotice {...props} /> : null}
-          <S.PrivacyNotice
-            open={showPrivacyNotice}
-            onDismiss={() => {
-              S.acknowledgePrivacyNotice();
-              setShowPrivacyNotice(false);
-            }}
-            onOpenSettings={() => {
-              S.acknowledgePrivacyNotice();
-              setShowPrivacyNotice(false);
-              setIsPrivacySettingsOpen(true);
-            }}
-          />
         </div>
         <FileConverterActionStrip {...props} />
         <div
@@ -139,7 +119,7 @@ export function FileConverterView(props: FileConverterViewProps) {
               <ConvertStepPrompts
                 tutorial={CONVERT_TUTORIAL_FALLBACK}
                 open={stepPromptsOpen}
-                onOpenHelp={() => setHelpChecklistOpen(true)}
+                onOpenHelp={() => openAppPage('/help')}
                 onDismiss={() => {
                   try {
                     dismissStepPrompts(localStorage);
@@ -236,21 +216,11 @@ export function FileConverterView(props: FileConverterViewProps) {
         </div>
         {suppressBrandBanner ? null : (
           <S.OperatorFooter
-            onOpenPrivacy={() => setIsPrivacySettingsOpen(true)}
+            onOpenPrivacy={() => openAppPage('/privacy')}
             onOpenTerms={() => setIsSiteTermsOpen(true)}
           />
         )}
       </div>
-      <S.UserPreferencesDialog
-        isOpen={isPreferencesDialogOpen}
-        onClose={() => setIsPreferencesDialogOpen(false)}
-        userEmail={userEmail}
-        onPreferencesSaved={props.handlePreferencesSaved}
-      />
-      <S.ConvertHelpChecklist
-        open={helpChecklistOpen}
-        onOpenChange={setHelpChecklistOpen}
-      />
       <S.ConvertProfileDrawer
         open={profileDrawerOpen}
         onOpenChange={setProfileDrawerOpen}
@@ -320,10 +290,6 @@ export function FileConverterView(props: FileConverterViewProps) {
             ),
           }));
         }}
-      />
-      <S.PrivacySettingsDialog
-        isOpen={isPrivacySettingsOpen}
-        onClose={() => setIsPrivacySettingsOpen(false)}
       />
       <S.SiteTermsDialog
         isOpen={isSiteTermsOpen}

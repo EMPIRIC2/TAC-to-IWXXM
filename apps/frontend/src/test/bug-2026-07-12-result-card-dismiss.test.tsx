@@ -107,9 +107,6 @@ vi.mock('jszip', () => ({
 vi.mock('@/app/components/DatabaseUploadDialog', () => ({
   DatabaseUploadDialog: () => null,
 }));
-vi.mock('@/app/components/UserPreferencesDialog', () => ({
-  UserPreferencesDialog: () => null,
-}));
 vi.mock('@/app/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('@/app/components/IcaoAutocomplete', () => ({
   IcaoAutocomplete: () => null,

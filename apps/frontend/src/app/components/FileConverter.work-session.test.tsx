@@ -105,9 +105,6 @@ vi.mock('jszip', () => ({
 vi.mock('./DatabaseUploadDialog', () => ({
   DatabaseUploadDialog: () => null,
 }));
-vi.mock('./UserPreferencesDialog', () => ({
-  UserPreferencesDialog: () => null,
-}));
 vi.mock('./ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('./IcaoAutocomplete', () => ({ IcaoAutocomplete: () => null }));
 vi.mock('./AirportDetailsCard', () => ({ AirportDetailsCard: () => null }));

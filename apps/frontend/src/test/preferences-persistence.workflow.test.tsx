@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FileConverter } from '../app/components/FileConverter';
 import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
@@ -147,7 +147,7 @@ describe('UI Workflow: Preferences Persistence', () => {
     expect(issuingCenter.value).toBe('KDEN');
   });
 
-  it('applies saved preferences from dialog callback and updates converter parameters', async () => {
+  it('applies preferences saved on the Preferences page and updates converter parameters', async () => {
     const user = userEvent.setup();
     const { container } = render(<FileConverter {...defaultProps} />);
 
@@ -171,8 +171,9 @@ describe('UI Workflow: Preferences Persistence', () => {
       }),
     );
 
-    await user.click(screen.getByRole('button', { name: /open user preferences/i }));
-    await user.click(screen.getByRole('button', { name: /save preferences/i }));
+    act(() => {
+      window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+    });
 
     await waitFor(() => {
       expect(iwxxmVersion.value).toBe('2023-1');
@@ -201,8 +202,9 @@ describe('UI Workflow: Preferences Persistence', () => {
       }),
     );
 
-    await user.click(screen.getByRole('button', { name: /open user preferences/i }));
-    await user.click(screen.getByRole('button', { name: /save preferences/i }));
+    act(() => {
+      window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+    });
 
     const iwxxmVersion = container.querySelector(
       '#param-iwxxm-version',

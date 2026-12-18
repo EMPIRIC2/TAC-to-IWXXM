@@ -131,9 +131,6 @@ export {
   type WmoLibraryDefaultsSync,
 } from '@/utils/wmoLibraryDefaultsSync';
 export { optionalFormField } from '@/utils/optionalFormField';
-export { UserPreferencesDialog } from './UserPreferencesDialog';
-export { PrivacyNotice } from './PrivacyNotice';
-export { PrivacySettingsDialog } from './PrivacySettingsDialog';
 export { OperatorFooter } from './OperatorFooter';
 export { SiteTermsDialog } from './SiteTermsDialog';
 export {
@@ -245,7 +242,6 @@ export {
   CONVERT_AND_SEND_UPLOAD_OPTIONS,
   uploadConvertedFiles,
 } from '@/utils/databaseUpload';
-export { ConvertHelpChecklist } from './ConvertHelpChecklist';
 export { ConvertProfileDrawer } from './ConvertProfileDrawer';
 export { ErrorLogPanel, type ConversionLog } from './ErrorLogPanel';
 export { WorkHistorySidebar } from './WorkHistorySidebar';
@@ -284,7 +280,6 @@ export {
 export { ConvertResultStatus } from './ConvertResultStatus';
 export { ConvertValidityStrip } from './ConvertValidityStrip';
 export { ConvertStepPrompts } from './ConvertStepPrompts';
-export { ConvertTutorialPlayer } from './ConvertTutorialPlayer';
 export { deriveTacDisplayTitle, resolveOriginalTac } from '@/utils/resultTraceability';
 export {
   convertFieldsFromParamsBar,

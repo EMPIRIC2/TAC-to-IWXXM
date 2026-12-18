@@ -136,7 +136,7 @@ describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
     expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
   });
 
-  it('opens optional login UX from Sign in and returns via continue-as-guest', async () => {
+  it('opens optional login UX from Sign in and returns to Convert from the menu', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -144,9 +144,7 @@ describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
     expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole('button', { name: /continue without signing in/i }),
-    );
+    await user.click(screen.getByRole('link', { name: 'Convert' }));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
 

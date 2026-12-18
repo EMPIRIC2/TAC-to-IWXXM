@@ -1,6 +1,39 @@
 {
   "components": {
     "schemas": {
+      "AcceptedResponse": {
+        "description": "Count of stored items.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "title": "AcceptedResponse",
+        "type": "object"
+      },
+      "AccountDeleteResponse": {
+        "description": "Result of deleting the signed-in account.",
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "deleted_work_sessions": {
+            "title": "Deleted Work Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted",
+          "deleted_work_sessions"
+        ],
+        "title": "AccountDeleteResponse",
+        "type": "object"
+      },
       "AggregatedValidationResult": {
         "description": "Combined results from multiple validation layers.",
         "example": {
@@ -1105,6 +1138,97 @@
         ],
         "title": "ComparisonStatus",
         "type": "string"
+      },
+      "ConsentRecord": {
+        "description": "Stored consent choice.",
+        "properties": {
+          "analytics": {
+            "title": "Analytics",
+            "type": "boolean"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "dnt": {
+            "title": "Dnt",
+            "type": "boolean"
+          },
+          "error_reports": {
+            "title": "Error Reports",
+            "type": "boolean"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "banner",
+              "privacy_page",
+              "delete"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "analytics",
+          "error_reports",
+          "source",
+          "dnt",
+          "policy_version",
+          "recorded_at"
+        ],
+        "title": "ConsentRecord",
+        "type": "object"
+      },
+      "ConsentRequest": {
+        "additionalProperties": false,
+        "description": "One consent choice from the banner or the privacy page.",
+        "properties": {
+          "analytics": {
+            "title": "Analytics",
+            "type": "boolean"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "dnt": {
+            "default": false,
+            "title": "Dnt",
+            "type": "boolean"
+          },
+          "error_reports": {
+            "title": "Error Reports",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "banner",
+              "privacy_page"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "analytics",
+          "error_reports",
+          "source"
+        ],
+        "title": "ConsentRequest",
+        "type": "object"
       },
       "ConversionIssue": {
         "description": "Structured issue for a single conversion input item.",
@@ -2318,6 +2442,73 @@
           }
         },
         "title": "DisseminationTemplateUpdate",
+        "type": "object"
+      },
+      "ErrorReportRequest": {
+        "additionalProperties": false,
+        "description": "One error report (message and stack are scrubbed before storage).",
+        "properties": {
+          "browser": {
+            "anyOf": [
+              {
+                "description": "Browser family and major version only.",
+                "pattern": "^[A-Za-z]{1,20}( [0-9]{1,4})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Browser"
+          },
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "kind": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "page": {
+            "description": "App path only, no query string.",
+            "pattern": "^/[a-z0-9\\-/]{0,63}$",
+            "title": "Page",
+            "type": "string"
+          },
+          "stack": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stack"
+          }
+        },
+        "required": [
+          "client_id",
+          "kind",
+          "message",
+          "page",
+          "occurred_at"
+        ],
+        "title": "ErrorReportRequest",
         "type": "object"
       },
       "EvaluationJobResponse": {
@@ -3666,6 +3857,54 @@
             "title": "Code",
             "type": "string"
           },
+          "example_fail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verified TAC for which the linter reports this code; null = no example yet",
+            "title": "Example Fail"
+          },
+          "example_fail_why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One-line reason the fail example triggers this code",
+            "title": "Example Fail Why"
+          },
+          "example_pass": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verified TAC the linter accepts without this code; null = no example yet",
+            "title": "Example Pass"
+          },
+          "example_pass_why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One-line reason the pass example is right",
+            "title": "Example Pass Why"
+          },
           "exchange_profiles": {
             "description": "Canonical exchange profile ids for packaging-tagged rows; empty = shared",
             "items": {
@@ -3806,6 +4045,18 @@
             ],
             "description": "Section/table/page locator for the cited source",
             "title": "Source Locator"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Human name of the cited standard (from source_id); null when unknown",
+            "title": "Source Name"
           },
           "source_type": {
             "anyOf": [
@@ -4712,6 +4963,82 @@
         "title": "PresetUpdate",
         "type": "object"
       },
+      "PrivacyDeleteResponse": {
+        "description": "Result of deleting a client's data.",
+        "properties": {
+          "consent": {
+            "$ref": "#/components/schemas/ConsentRecord"
+          },
+          "deleted_error_reports": {
+            "title": "Deleted Error Reports",
+            "type": "integer"
+          },
+          "deleted_usage_events": {
+            "title": "Deleted Usage Events",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted_usage_events",
+          "deleted_error_reports",
+          "consent"
+        ],
+        "title": "PrivacyDeleteResponse",
+        "type": "object"
+      },
+      "PrivacyExportResponse": {
+        "description": "Everything stored for one client, newest first.",
+        "properties": {
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "consent_history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Consent History",
+            "type": "array"
+          },
+          "error_reports": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Error Reports",
+            "type": "array"
+          },
+          "exported_at": {
+            "format": "date-time",
+            "title": "Exported At",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "usage_events": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Usage Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "client_id",
+          "exported_at",
+          "consent_history",
+          "usage_events",
+          "error_reports",
+          "truncated"
+        ],
+        "title": "PrivacyExportResponse",
+        "type": "object"
+      },
       "ProfileCatalogEntry": {
         "description": "Read-only ConversionProfile catalog entry for the inspector.",
         "properties": {
@@ -5230,6 +5557,27 @@
           "items"
         ],
         "title": "RuleCatalogResponse",
+        "type": "object"
+      },
+      "RuleHitsResponse": {
+        "description": "Response for GET /api/v1/rule-hits.",
+        "properties": {
+          "hits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Issue code -> number of the caller's sessions with at least one issue of that code",
+            "title": "Hits",
+            "type": "object"
+          },
+          "sessions_scanned": {
+            "default": 0,
+            "description": "Non-deleted work sessions read",
+            "title": "Sessions Scanned",
+            "type": "integer"
+          }
+        },
+        "title": "RuleHitsResponse",
         "type": "object"
       },
       "RulePackCreate": {
@@ -6679,6 +7027,135 @@
         "title": "TranslationStatisticsRequest",
         "type": "object"
       },
+      "UsageEvent": {
+        "additionalProperties": false,
+        "description": "One usage event (no free-text fields).",
+        "properties": {
+          "browser": {
+            "anyOf": [
+              {
+                "description": "Browser family and major version only.",
+                "pattern": "^[A-Za-z]{1,20}( [0-9]{1,4})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Browser"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "maximum": 3600000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "name": {
+            "pattern": "^[a-z][a-z0-9_]{0,47}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "page": {
+            "description": "App path only, no query string.",
+            "pattern": "^/[a-z0-9\\-/]{0,63}$",
+            "title": "Page",
+            "type": "string"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "enum": [
+                  "METAR",
+                  "SPECI",
+                  "TAF",
+                  "SIGMET",
+                  "AIRMET",
+                  "VAA",
+                  "TCA",
+                  "SWXA",
+                  "VONA"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "viewport_h": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewport H"
+          },
+          "viewport_w": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewport W"
+          }
+        },
+        "required": [
+          "name",
+          "page",
+          "occurred_at"
+        ],
+        "title": "UsageEvent",
+        "type": "object"
+      },
+      "UsageEventsRequest": {
+        "additionalProperties": false,
+        "description": "Batch of usage events for one client.",
+        "properties": {
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/UsageEvent"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "client_id",
+          "events"
+        ],
+        "title": "UsageEventsRequest",
+        "type": "object"
+      },
       "ValidateIssueModel": {
         "description": "HTTP DTO for a validation orchestrator finding on /validate.",
         "properties": {
@@ -7800,6 +8277,64 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/account": {
+      "delete": {
+        "description": "Delete the signed-in account, its saved work sessions, and optional browser data.",
+        "operationId": "delete_account_api_v1_account_delete",
+        "parameters": [
+          {
+            "description": "Browser id whose usage data is also deleted.",
+            "in": "query",
+            "name": "client_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Browser id whose usage data is also deleted.",
+              "title": "Client Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeleteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Account",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
     "/api/v1/api-keys": {
       "post": {
         "description": "Issue an API key to anyone (hash stored; plaintext returned once).",
@@ -9347,6 +9882,268 @@
         "summary": "Station METAR/TAF, runways, and derived values",
         "tags": [
           "Live map"
+        ]
+      }
+    },
+    "/api/v1/privacy/consent": {
+      "get": {
+        "description": "Read the current consent choice for a browser.",
+        "operationId": "get_consent_api_v1_privacy_consent_get",
+        "parameters": [
+          {
+            "description": "Anonymous browser id (UUID).",
+            "in": "query",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "description": "Anonymous browser id (UUID).",
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Consent",
+        "tags": [
+          "Privacy"
+        ]
+      },
+      "post": {
+        "description": "Record a consent choice for usage analytics and error reports.",
+        "operationId": "post_consent_api_v1_privacy_consent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Consent",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/api/v1/privacy/data": {
+      "delete": {
+        "description": "Delete a browser's usage events and error reports and turn consent off.",
+        "operationId": "delete_data_api_v1_privacy_data_delete",
+        "parameters": [
+          {
+            "description": "Anonymous browser id (UUID).",
+            "in": "query",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "description": "Anonymous browser id (UUID).",
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyDeleteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Data",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/api/v1/privacy/error-reports": {
+      "post": {
+        "description": "Store one error report when the browser allowed error reports.\n\nEmail addresses, URL query strings, and report text are removed from the\nmessage and stack before storage.",
+        "operationId": "post_error_report_api_v1_privacy_error_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Error Report",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/api/v1/privacy/events": {
+      "post": {
+        "description": "Store usage events when the browser allowed usage analytics.",
+        "operationId": "post_events_api_v1_privacy_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageEventsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Events",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/api/v1/privacy/export": {
+      "get": {
+        "description": "Export everything stored for a browser, newest first.",
+        "operationId": "get_export_api_v1_privacy_export_get",
+        "parameters": [
+          {
+            "description": "Anonymous browser id (UUID).",
+            "in": "query",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "description": "Anonymous browser id (UUID).",
+              "format": "uuid",
+              "title": "Client Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyExportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Export",
+        "tags": [
+          "Privacy"
         ]
       }
     },
@@ -10999,6 +11796,39 @@
           }
         },
         "summary": "Get Rule Catalogs",
+        "tags": [
+          "Catalogs"
+        ]
+      }
+    },
+    "/api/v1/rule-hits": {
+      "get": {
+        "description": "Count how many of the caller's work sessions hit each rule.\n\nReads ``tac_work_sessions.issues`` for the caller's non-deleted sessions.\nEach ``issues`` value is the conversion log list the frontend saves\n(``conversionLog.issues``): objects shaped like ``ConversionIssue`` with\n``source`` and ``message`` and optional ``code``, ``severity``, ``level``,\n``hint``, ``layer``, ``location``, ``start``, ``end``. A session counts\nonce for each distinct non-empty ``code`` it holds, so a code that appears\ntwice in one session adds 1.",
+        "operationId": "rule_hits_api_v1_rule_hits_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleHitsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token"
+          },
+          "503": {
+            "description": "Work session database unavailable (code rule_hits_unavailable)"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Per-user rule hit counts",
         "tags": [
           "Catalogs"
         ]

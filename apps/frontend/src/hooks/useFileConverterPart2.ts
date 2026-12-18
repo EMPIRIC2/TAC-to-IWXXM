@@ -377,7 +377,7 @@ export function useFileConverterPart2(ctx: any) {
   }, [manualInput, pendingFiles, convertedFiles, conversionLog, outputFilename]);
 
   const handlePreferencesSaved = () => {
-    // Reload preferences after saving in the dialog
+    // Reload preferences after they are saved on the Preferences page
     try {
       const stored = localStorage.getItem('metar_converter_preferences');
       if (stored) {
@@ -401,6 +401,17 @@ export function useFileConverterPart2(ctx: any) {
       /* v8 ignore stop */
     }
   };
+
+  // Convert stays mounted on other pages: follow a Preferences save at once.
+  const preferencesSavedRef = D.useRef(handlePreferencesSaved);
+  D.useEffect(() => {
+    preferencesSavedRef.current = handlePreferencesSaved;
+  });
+  D.useEffect(() => {
+    const onSaved = () => preferencesSavedRef.current();
+    window.addEventListener('tac-app-preferences', onSaved);
+    return () => window.removeEventListener('tac-app-preferences', onSaved);
+  }, []);
 
   const applyLoadedReportName = (tac: string) => {
     setOutputFilename((current) =>

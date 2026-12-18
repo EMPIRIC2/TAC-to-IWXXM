@@ -78,7 +78,6 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 vi.mock('./DatabaseUploadDialog', () => ({ DatabaseUploadDialog: () => null }));
-vi.mock('./UserPreferencesDialog', () => ({ UserPreferencesDialog: () => null }));
 vi.mock('./ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('./IcaoAutocomplete', () => ({ IcaoAutocomplete: () => null }));
 vi.mock('./AirportDetailsCard', () => ({ AirportDetailsCard: () => null }));

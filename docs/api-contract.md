@@ -120,6 +120,72 @@ Header: `X-API-Key: <plaintext>`. CORS allow-list includes `X-API-Key`.
 Demo key: server env `DEMO_API_KEY` (and FE `/config.json` `api.demoApiKey`) for
 operator UI without minting (A-007).
 
+### Privacy: consent, usage events, error reports (TR-17)
+
+Base path `/api/v1/privacy`. **Auth**: none. The browser names itself with a
+random `client_id` (UUID v4) only. These routes follow the other product routes
+for `X-API-Key` (send it when `API_KEY_REQUIRED=true`). Errors use
+`{"detail": {"code": "<code>"}}`. Bad UUIDs, unknown fields, and out-of-range
+values give **422**. The store gives **503** `privacy_store_unavailable` when
+`DATABASE_URL` is unset or the database fails.
+
+| Method | Path | Body or query | Success | Other codes |
+|--------|------|---------------|---------|-------------|
+| POST | `/consent` | `{client_id, analytics, error_reports, source: "banner"\|"privacy_page", dnt?=false}` | **201** consent record | 422, 429, 503 |
+| GET | `/consent?client_id=` | | **200** newest consent record | 404 `consent_not_found` |
+| POST | `/events` | `{client_id, events: [1..50 events]}`, max 32 KB | **202** `{"accepted": n}` | 403 `analytics_consent_required`, 413 `payload_too_large` |
+| POST | `/error-reports` | `{client_id, kind, message, page, occurred_at, browser?, stack?}`, max 16 KB | **202** `{"accepted": 1}` | 403 `error_reports_consent_required`, 413 |
+| GET | `/export?client_id=` | | **200** export | 429, 503 |
+| DELETE | `/data?client_id=` | | **200** `{deleted_usage_events, deleted_error_reports, consent}` | 429, 503 |
+
+Consent record: `{client_id, analytics, error_reports, source, dnt, policy_version, recorded_at}`.
+Consent rows are append-only; the newest row is the current choice.
+`policy_version` comes from `PRIVACY_POLICY_VERSION`. Delete removes the
+client's events and reports and appends a consent row with both flags off and
+`source: "delete"`.
+
+Usage event (no free text): `name` from a fixed list (`page_view`, `nav_click`,
+`convert_started`, `convert_finished`, `convert_failed`, `validate_finished`,
+`download`, `preference_saved`, `consent_changed`, `help_opened`,
+`catalog_search`, `code_search`); `page` is an app path `^/[a-z0-9\-/]{0,63}$`
+(no query string); `occurred_at` is a timezone-aware time no older than 7 days
+and no more than 5 minutes ahead; optional `product` (METAR, SPECI, TAF, SIGMET,
+AIRMET, VAA, TCA, SWXA, VONA), `duration_ms` (0 to 3600000), `viewport_w` /
+`viewport_h` (0 to 10000), `browser` (family and major version, for example
+`Firefox 133`).
+
+Error report: `kind` `^[A-Za-z][A-Za-z0-9_]{0,63}$`, `message` 1 to 500
+characters, `stack` max 4000 characters. Before storage the server replaces
+email addresses with `[email]`, removes URL query strings, and replaces runs of
+three or more TAC-like tokens with `[report text removed]`.
+
+Export: `{client_id, exported_at, consent_history, usage_events, error_reports, truncated}`,
+newest first, max 5000 rows per list (`truncated: true` when a list hits the cap).
+
+Retention: `privacy_store.purge_expired(now, retention_days)` deletes events and
+reports older than `PRIVACY_RETENTION_DAYS`. When that variable is unset nothing
+is purged. No scheduler runs it.
+
+### Account deletion (TR-18)
+
+```
+DELETE /api/v1/account?client_id=<optional uuid>
+```
+
+**Auth**: `Authorization: Bearer <access token>` (401 without it). Deletes the
+caller's `tac_work_sessions` rows and the Auth user (Supabase Admin API). With
+`client_id`, also deletes that browser's privacy data. The row deletes and the
+Admin API call share one transaction: when the Admin API refuses, the rows stay.
+
+| Status | Body |
+|--------|------|
+| 200 | `{"deleted": true, "deleted_work_sessions": n}` |
+| 401 | missing or invalid token |
+| 502 | `{"detail": {"code": "auth_delete_failed"}}` (nothing deleted) |
+| 503 | `{"detail": {"code": "account_deletion_unavailable"}}` (Supabase URL, server secret key, or database missing) |
+
+Rate limit: 10 per minute per key and IP.
+
 ### Authentication (hybrid operator sessions — FE-direct)
 
 Operator login, register, email confirm, logout, and password reset run in the
@@ -697,6 +763,18 @@ unavailable marker (not thin research-only stubs). Prefer public primary `source
 lawful free citation exists. paywall rows keep `source_access=paywall` and may expose a
 public companion via `replacement_url`. Query params may add `issue_type` and
 `source_access` filters (additive).
+
+**Additive (Rule catalogs redesign)**: every row may carry `example_pass`,
+`example_pass_why`, `example_fail`, `example_fail_why` and `source_name` (all string or
+null; older clients ignore them). The examples come from `config/rules/rule_examples.json`,
+which `scripts/rules/build_rule_examples.py` builds from repo TAC fixtures. A unit test
+re-runs the linter on each pair: the fail TAC reports the code and the pass TAC does not.
+Null examples mean no verified example yet (IWXXM rows have none). `source_name` is the
+human name of the standard for `source_id` (for example `icao-annex-3` → `ICAO Annex 3`);
+null for unknown ids. The companion route `GET /api/v1/rule-hits` (Bearer JWT required)
+returns `{"hits": {CODE: n}, "sessions_scanned": m}`: for the caller's non-deleted work
+sessions, each distinct `issues[].code` counts once per session. It returns **401** without
+a valid token and **503** `{"code": "rule_hits_unavailable"}` when the database is down.
 
 ### Quality metrics corpus (operator workbench)
 

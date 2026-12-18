@@ -11,7 +11,6 @@ import userEvent from '@testing-library/user-event';
 import { ConvertSettingsCog } from './ConvertSettingsCog';
 import { OperatorFooter } from './OperatorFooter';
 import { deriveCalmConvertUi } from '@/utils/convertCalmState';
-import { UserPreferencesDialog } from './UserPreferencesDialog';
 
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -57,20 +56,6 @@ describe('UX-2026-11-07-convert-chrome-polish', () => {
     expect(links.className).toMatch(/\bflex-row\b/);
     expect(screen.queryByTestId('operator-footer-collapse')).not.toBeInTheDocument();
     expect(screen.queryByTestId('operator-footer-reveal')).not.toBeInTheDocument();
-  });
-
-  it('output-extension select caret is nudged left via custom background position', () => {
-    render(
-      <UserPreferencesDialog
-        isOpen
-        onClose={() => undefined}
-        userEmail="ada@example.com"
-      />,
-    );
-    const select = screen.getByLabelText('Output file extension');
-    expect(select.id).toBe('output-extension');
-    expect(select.className).toMatch(/appearance-none/);
-    expect(select.className).toMatch(/bg-\[position:|bg-no-repeat/);
   });
 });
 

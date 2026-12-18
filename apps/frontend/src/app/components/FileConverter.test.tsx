@@ -499,22 +499,6 @@ vi.mock('./DatabaseUploadDialog', () => ({
   ),
 }));
 
-vi.mock('./UserPreferencesDialog', () => ({
-  UserPreferencesDialog: ({ isOpen, onClose, onPreferencesSaved }: any) => (
-    <div
-      data-testid="preferences-dialog"
-      style={{ display: isOpen ? 'block' : 'none' }}
-    >
-      <button onClick={() => onPreferencesSaved?.()} data-testid="save-prefs-dialog">
-        Save
-      </button>
-      <button onClick={() => onClose()} data-testid="close-prefs-dialog">
-        Close
-      </button>
-    </div>
-  ),
-}));
-
 vi.mock('./IcaoAutocomplete', () => ({
   IcaoAutocomplete: ({ value, onChange }: any) => (
     <input
@@ -781,20 +765,14 @@ describe('FileConverter Component', () => {
       expect(frame.className).toContain('px-4');
     });
 
-    it('exposes Help checklist with one-pager link (UJ-054 / TC-EV047-011 / UJ-088)', async () => {
+    it('Help opens the Help page path (FR-101)', async () => {
       const user = userEvent.setup();
+      window.history.replaceState({}, '', '/');
       render(<FileConverter {...defaultProps} />);
       await user.click(screen.getByTestId('convert-help-open'));
-      const help = within(screen.getByTestId('convert-help-checklist')).getByTestId(
-        'operator-help-link',
-      );
-      expect(help).toHaveAttribute(
-        'href',
-        expect.stringContaining('/help-files/operator-one-pager.md'),
-      );
-      expect(help).toHaveAttribute('target', '_blank');
+      expect(window.location.pathname).toBe('/help');
+      window.history.replaceState({}, '', '/');
     });
-
     it('UJ-088: Settings input-mode tabs switch convert modes', async () => {
       mockReadGuestConverterState.mockReturnValue(null);
       const user = userEvent.setup();
@@ -1127,59 +1105,15 @@ describe('FileConverter Component', () => {
       expect(screen.queryByTestId('site-terms-banner')).not.toBeInTheDocument();
     });
 
-    it('shows first-visit privacy notice and opens settings from footer', async () => {
+    it('footer Privacy opens the Privacy page path (FR-100)', async () => {
       const user = userEvent.setup({ delay: null });
-      render(<FileConverter {...defaultProps} />);
-
-      expect(screen.getByTestId('privacy-notice')).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: /dismiss privacy notice/i }));
-      await waitFor(() => {
-        expect(screen.queryByTestId('privacy-notice')).not.toBeInTheDocument();
-      });
-
-      await user.click(screen.getByRole('button', { name: /open privacy settings/i }));
-      const privacyDialog = await screen.findByTestId('privacy-settings-dialog');
-      // Prefer Cancel over the shared dialog "Close" control — multiple dialogs
-      // can expose Close and make getByRole ambiguous under suite load.
-      await user.click(
-        within(privacyDialog).getByRole('button', { name: /^cancel$/i }),
-      );
-      await waitFor(() => {
-        expect(screen.queryByTestId('privacy-settings-dialog')).not.toBeInTheDocument();
-      });
-
-      await user.click(screen.getByRole('button', { name: /open terms of service/i }));
-      expect(await screen.findByTestId('site-terms-dialog')).toBeInTheDocument();
-      expect(
-        screen.getByText(/results can be incomplete or wrong/i),
-      ).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: /close terms of service/i }));
-      await waitFor(() => {
-        expect(screen.queryByTestId('site-terms-dialog')).not.toBeInTheDocument();
-      });
-    });
-
-    it('opens privacy settings from the first-visit notice CTA', async () => {
-      const user = userEvent.setup({ delay: null });
-      render(<FileConverter {...defaultProps} />);
-
-      await user.click(
-        screen.getByRole('button', { name: /open privacy settings from notice/i }),
-      );
-      expect(screen.queryByTestId('privacy-notice')).not.toBeInTheDocument();
-      expect(screen.getByTestId('privacy-settings-dialog')).toBeInTheDocument();
-    });
-
-    it('hides the privacy notice after it was previously acknowledged', async () => {
-      const { acknowledgePrivacyNotice } = await import('@/utils/privacyPreferences');
-      acknowledgePrivacyNotice();
+      window.history.replaceState({}, '', '/');
       render(<FileConverter {...defaultProps} />);
       expect(screen.queryByTestId('privacy-notice')).not.toBeInTheDocument();
-      expect(
-        screen.getByRole('button', { name: /open privacy settings/i }),
-      ).toBeInTheDocument();
+      await user.click(screen.getByTestId('footer-privacy'));
+      expect(window.location.pathname).toBe('/privacy');
+      window.history.replaceState({}, '', '/');
     });
-
     it('should display user email', () => {
       render(<FileConverter {...defaultProps} />);
       // User email is passed to UserPreferencesDialog but not directly displayed
@@ -1213,36 +1147,13 @@ describe('FileConverter Component', () => {
       expect(screen.queryByTestId('upload-to-database-button')).not.toBeInTheDocument();
     });
 
-    it('should open preferences dialog', async () => {
+    it('Preferences without an app callback opens the Preferences page path', async () => {
       const user = userEvent.setup({ delay: null });
+      window.history.replaceState({}, '', '/');
       render(<FileConverter {...defaultProps} />);
-
-      const settingsBtn = await screen.findByLabelText(/open user preferences/i);
-      await user.click(settingsBtn);
-
-      await waitFor(() => {
-        const dialog = screen.getByTestId('preferences-dialog');
-        expect(dialog.style.display).not.toBe('none');
-      });
-    });
-
-    it('should close preferences dialog', async () => {
-      const user = userEvent.setup({ delay: null });
-      render(<FileConverter {...defaultProps} />);
-
-      const settingsBtn = await screen.findByLabelText(/open user preferences/i);
-      await user.click(settingsBtn);
-
-      await waitFor(() => {
-        expect(screen.getByTestId('preferences-dialog').style.display).not.toBe('none');
-      });
-
-      const closeBtn = screen.getByTestId('close-prefs-dialog');
-      await user.click(closeBtn);
-
-      await waitFor(() => {
-        expect(screen.getByTestId('preferences-dialog').style.display).toBe('none');
-      });
+      await user.click(await screen.findByLabelText(/open user preferences/i));
+      expect(window.location.pathname).toBe('/preferences');
+      window.history.replaceState({}, '', '/');
     });
   });
 
@@ -1828,7 +1739,9 @@ describe('FileConverter Component', () => {
       );
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       await waitFor(() => {
         expect(versionSelect.value).toBe('2025-2');
@@ -1860,7 +1773,9 @@ describe('FileConverter Component', () => {
       expect(versionSelect.value).toBe('2023-1');
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       await waitFor(() => {
         expect(versionSelect.value).toBe('2023-1');
@@ -1875,7 +1790,9 @@ describe('FileConverter Component', () => {
       localStorage.setItem('metar_converter_preferences', '{invalid');
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       await waitFor(() => {
         expect(consoleSpy).toHaveBeenCalled();
@@ -5237,7 +5154,9 @@ describe('FileConverter Component', () => {
       render(<FileConverter {...defaultProps} />);
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       expect(mockToast.info).toHaveBeenCalledWith(
         'Conversion parameters updated from preferences',
@@ -6309,7 +6228,9 @@ describe('FileConverter Component', () => {
       render(<FileConverter {...defaultProps} />);
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       expect(mockToast.info).toHaveBeenCalledWith(
         'Conversion parameters updated from preferences',
@@ -6331,7 +6252,9 @@ describe('FileConverter Component', () => {
       render(<FileConverter {...defaultProps} />);
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       expect(mockToast.info).toHaveBeenCalledWith(
         'Conversion parameters updated from preferences',
@@ -6345,7 +6268,9 @@ describe('FileConverter Component', () => {
       render(<FileConverter {...defaultProps} />);
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       expect(consoleSpy).toHaveBeenCalled();
       consoleSpy.mockRestore();
@@ -6436,7 +6361,9 @@ describe('FileConverter Component', () => {
       render(<FileConverter {...defaultProps} />);
 
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
 
       expect(mockToast.info).not.toHaveBeenCalledWith(
         'Conversion parameters updated from preferences',
@@ -7194,7 +7121,9 @@ describe('FileConverter Component', () => {
       );
       render(<FileConverter {...defaultProps} />);
       await user.click(screen.getByLabelText(/open user preferences/i));
-      await user.click(screen.getByTestId('save-prefs-dialog'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent('tac-app-preferences'));
+      });
       await waitFor(() => {
         expect(mockToast.info).toHaveBeenCalled();
       });

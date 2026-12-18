@@ -100,7 +100,6 @@ vi.mock('./TacEditor', () => ({
 }));
 vi.mock('./DecodePanel', () => ({ DecodePanel: () => null }));
 vi.mock('./DatabaseUploadDialog', () => ({ DatabaseUploadDialog: () => null }));
-vi.mock('./UserPreferencesDialog', () => ({ UserPreferencesDialog: () => null }));
 vi.mock('./ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('./IcaoAutocomplete', () => ({ IcaoAutocomplete: () => null }));
 vi.mock('./WorkHistorySidebar', () => ({ WorkHistorySidebar: () => null }));

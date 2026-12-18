@@ -1,13 +1,24 @@
+/**
+ * Sign in: email and password, keep me signed in, links to reset and
+ * create an account, and "Continue with your organisation" drawn but not
+ * available yet. Side panels say what an account adds.
+ * [Corpus: fr FR-098 F31] [Corpus: ui-style §Sign in]
+ */
+
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Card } from '../ui/card';
-import { Mail, Lock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ThemeToggle } from '../ThemeToggle';
+
 import { login } from '@/utils/authService';
+import { rememberKeepSignedIn } from '@/utils/keepSignedIn';
+import { PRIVACY_NOTICE } from '@/utils/privacyPageCopy';
+import { Button } from '../ui/button';
+import {
+  AccountAddsPanel,
+  AuthField,
+  AuthFrame,
+  WithoutAccountPanel,
+} from './AuthFrame';
 
 interface LoginFormData {
   email: string;
@@ -23,21 +34,24 @@ interface LoginProps {
   ) => void;
   onSwitchToRegister: () => void;
   onForgotPassword: () => void;
-  onContinueAsGuest?: () => void;
+  /** Open the Privacy page. */
+  onOpenPrivacy?: () => void;
 }
 
 /**
- * Sign-in form with optional guest continuation.
+ * Sign-in page.
  * @example
  * const _ = true;
  */
 export function Login({
   onLogin,
   onSwitchToRegister,
-  onForgotPassword: _onForgotPassword,
-  onContinueAsGuest,
+  onForgotPassword,
+  onOpenPrivacy,
 }: LoginProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [keep, setKeep] = useState(true);
+  const [failure, setFailure] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -46,236 +60,126 @@ export function Login({
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
-
+    setFailure(null);
     try {
-      const response = await login({
-        email: data.email,
-        password: data.password,
-      });
-
+      const response = await login({ email: data.email, password: data.password });
       if (!response.user || !response.session) {
-        toast.error('Login failed. Please try again.');
+        setFailure('Sign-in failed. Try again.');
         setIsLoading(false);
         return;
       }
-
-      const isAdminUser =
-        response.user.metadata?.role === 'admin' ||
-        response.user.metadata?.username === 'admin' ||
-        response.user.email === 'admin@metar.local';
-
+      rememberKeepSignedIn(keep);
+      const isAdminUser = response.user.metadata?.role === 'admin';
       toast.success(
         `Welcome back, ${response.user.metadata?.name || response.user.email}!`,
       );
-
-      // Call parent handler with user info
-      onLogin(
-        response.user.email,
-        false, // needsVerification - auth service handles this
-        response.session.access_token,
-        isAdminUser,
-      );
+      onLogin(response.user.email, false, response.session.access_token, isAdminUser);
     } catch (error) {
-      console.error('Login error:', error);
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : 'An error occurred during login. Please try again.';
-      toast.error(errorMessage);
+      setFailure(error instanceof Error ? error.message : 'Sign-in failed. Try again.');
       setIsLoading(false);
     }
   };
 
+  const link = (label: string, onClick?: () => void, testId?: string) => (
+    <a
+      href="#"
+      data-testid={testId}
+      onClick={(event) => {
+        event.preventDefault();
+        onClick?.();
+      }}
+    >
+      {label}
+    </a>
+  );
+
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8 transition-colors">
-      <div className="w-full max-w-md">
-        {/* Theme Toggle */}
-        <div className="flex justify-end mb-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider">
-              Display Mode
-            </span>
-            <ThemeToggle />
-          </div>
-        </div>
-
-        <Card className="p-8 bg-card border-border" data-testid="login-view">
-          {/* Header */}
-          <div className="mb-8 border-b border-border pb-6">
-            <h1 className="text-xl font-semibold text-foreground mb-1 tracking-tight">
-              TAC-to-IWXXM
-            </h1>
-            <p className="text-sm text-muted-foreground font-mono">
-              Optional sign-in for long-term work history
-            </p>
-          </div>
-
-          {/* Auth Method Toggle */}
-          <div className="flex gap-2 mb-6">
-            <button
-              type="button"
-              disabled
-              className="flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors bg-blue-600 text-white"
-            >
-              Password Login
-            </button>
-          </div>
-
-          {/* Login Form */}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div>
-              <Label
-                htmlFor="email"
-                className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block"
-              >
-                Email Address
-              </Label>
-              <div className="relative">
-                <Mail
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4"
-                  aria-hidden="true"
-                />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="user@domain.com"
-                  className={`pl-10 h-10 text-sm font-mono bg-background border-border focus:border-primary ${errors.email ? 'border-destructive' : ''}`}
-                  {...register('email', {
-                    required: 'Email is required',
-                    pattern: {
-                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                      message: 'Please enter a valid email address',
-                    },
-                  })}
-                  aria-invalid={errors.email ? 'true' : 'false'}
-                  aria-describedby={errors.email ? 'email-error' : undefined}
-                />
-              </div>
-              {errors.email && (
-                <p
-                  id="email-error"
-                  className="text-xs text-destructive mt-1 font-mono"
-                  role="alert"
-                >
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label
-                htmlFor="password"
-                className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block"
-              >
-                Password
-              </Label>
-              <div className="relative">
-                <Lock
-                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4"
-                  aria-hidden="true"
-                />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  className={`pl-10 h-10 text-sm font-mono bg-background border-border focus:border-primary ${errors.password ? 'border-destructive' : ''}`}
-                  {...register('password', {
-                    required: 'Password is required',
-                    minLength: {
-                      value: 6,
-                      message: 'Password must be at least 6 characters',
-                    },
-                  })}
-                  aria-invalid={errors.password ? 'true' : 'false'}
-                  aria-describedby={errors.password ? 'password-error' : undefined}
-                />
-              </div>
-              {errors.password && (
-                <p
-                  id="password-error"
-                  className="text-xs text-destructive mt-1 font-mono"
-                  role="alert"
-                >
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <label className="flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary"
-                  aria-label="Remember me"
-                />
-                <span className="ml-2 text-xs text-muted-foreground uppercase tracking-wide">
-                  Remember
-                </span>
-              </label>
-              <button
-                type="button"
-                className="text-xs text-primary hover:text-primary/80 focus:outline-none focus:underline uppercase tracking-wide"
-                aria-label="Forgot password"
-              >
-                Reset Password
-              </button>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-10 text-xs"
-              aria-label={isLoading ? 'Signing in, please wait' : 'Sign in to account'}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-                  Authenticating...
-                </>
-              ) : (
-                'Authenticate'
-              )}
-            </Button>
-          </form>
-
-          {/* Register Link */}
-          <div className="mt-6 pt-6 border-t border-border space-y-3">
-            {onContinueAsGuest && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full h-10 text-xs"
-                onClick={onContinueAsGuest}
-                aria-label="Continue to converter without signing in"
-              >
-                Continue without signing in
-              </Button>
-            )}
-            <p className="text-xs text-center text-muted-foreground">
-              No account?{' '}
-              <button
-                type="button"
-                onClick={onSwitchToRegister}
-                className="text-primary hover:text-primary/80 font-medium focus:outline-none focus:underline uppercase tracking-wide"
-                aria-label="Go to registration page"
-              >
-                Register
-              </button>
-            </p>
-          </div>
-
-          <div className="mt-2 text-center">
-            <p className="text-xs text-muted-foreground font-mono">
-              Convert stays available without signing in
-            </p>
-          </div>
-        </Card>
-
-        {/* Footer */}
-        <p className="text-center text-xs text-muted-foreground mt-6 font-mono">
-          Terms of Service • Privacy Policy
+    <AuthFrame
+      testId="login-view"
+      title="Sign in"
+      sub="Optional. You can convert, validate and download without an account."
+      formLabel="Sign in"
+      aside={
+        <>
+          <AccountAddsPanel />
+          <WithoutAccountPanel privacyLink={link('Privacy', onOpenPrivacy)} />
+        </>
+      }
+    >
+      <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate>
+        <AuthField
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="username"
+          placeholder="name@met-office.example"
+          error={errors.email?.message}
+          {...register('email', {
+            required: 'Email is required',
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: 'Please enter a valid email address',
+            },
+          })}
+        />
+        <AuthField
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register('password', {
+            required: 'Password is required',
+            minLength: { value: 6, message: 'Password must be at least 6 characters' },
+          })}
+        />
+        <label className="pg-check" style={{ alignItems: 'center' }}>
+          <input
+            type="checkbox"
+            checked={keep}
+            data-testid="login-keep"
+            onChange={(event) => setKeep(event.target.checked)}
+          />
+          Keep me signed in on this device
+        </label>
+        {failure ? (
+          <p
+            className="pg-status"
+            data-tone="error"
+            role="alert"
+            data-testid="login-error"
+          >
+            {failure}
+          </p>
+        ) : null}
+        <Button
+          type="submit"
+          className="pg-btn-48"
+          disabled={isLoading}
+          aria-label="Sign in to account"
+        >
+          {isLoading ? 'Signing in…' : 'Sign in'}
+        </Button>
+      </form>
+      <p className="pg-m0">
+        {link('Forgot password', onForgotPassword, 'login-forgot')} ·{' '}
+        {link('Create an account', onSwitchToRegister, 'login-create')}
+      </p>
+      <div className="pg-auth-rule">
+        <Button
+          type="button"
+          variant="outline"
+          className="pg-btn-48"
+          style={{ width: '100%' }}
+          disabled
+          data-testid="login-organisation"
+        >
+          Continue with your organisation
+        </Button>
+        <p className="pg-hint" style={{ marginTop: 6 }}>
+          Not available yet. {PRIVACY_NOTICE.signInProviders}
         </p>
       </div>
-    </div>
+    </AuthFrame>
   );
 }

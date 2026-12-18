@@ -149,9 +149,6 @@ export {
   inferOperatorAhlHeading,
 } from '@/utils/ahlHeading';
 export { optionalFormField } from '@/utils/optionalFormField';
-export { UserPreferencesDialog } from '@/app/components/UserPreferencesDialog';
-export { PrivacyNotice } from '@/app/components/PrivacyNotice';
-export { PrivacySettingsDialog } from '@/app/components/PrivacySettingsDialog';
 export { OperatorFooter } from '@/app/components/OperatorFooter';
 export { SiteTermsDialog } from '@/app/components/SiteTermsDialog';
 export {
@@ -267,7 +264,6 @@ export {
   CONVERT_AND_SEND_UPLOAD_OPTIONS,
   uploadConvertedFiles,
 } from '@/utils/databaseUpload';
-export { ConvertHelpChecklist } from '@/app/components/ConvertHelpChecklist';
 export { ConvertProfileDrawer } from '@/app/components/ConvertProfileDrawer';
 export { ErrorLogPanel, type ConversionLog } from '@/app/components/ErrorLogPanel';
 export { WorkHistorySidebar } from '@/app/components/WorkHistorySidebar';

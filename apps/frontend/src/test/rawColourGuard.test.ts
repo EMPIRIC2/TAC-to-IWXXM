@@ -32,9 +32,28 @@ const SHELL_COMPONENTS = [
   'OperatorFooter',
   'ThemeToggle',
   'ThemeProvider',
-  'PreferencesDisplaySection',
   'PreferencesPage',
   'BetaBadge',
+  // UI redesign phase 3: settings and reference pages.
+  'ConsentBanner',
+  'HelpPage',
+  'PrivacyPage',
+  'PrivacyParts',
+  'ProfilePage',
+  'ProfileAccount',
+  'ProfileData',
+  'PreferencesSections',
+  'PreferencesPreview',
+  'PreferencesData',
+  'RulesCatalogPage',
+  'RuleRowItem',
+  'CodeNameDictionaryPage',
+  'page/PageParts',
+  'page/ConfirmDialog',
+  'auth/AuthFrame',
+  'auth/Login',
+  'auth/Register',
+  'auth/PasswordReset',
 ];
 
 const PALETTE =
@@ -98,6 +117,7 @@ function guardedFiles(): string[] {
     ...SHELL_COMPONENTS.map((name) => join(COMPONENTS_DIR, `${name}.tsx`)),
     ...ui,
     join(SRC_ROOT, 'styles', 'shell.css'),
+    join(SRC_ROOT, 'styles', 'settings-pages.css'),
   ];
 }
 
