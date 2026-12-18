@@ -160,10 +160,8 @@ test.describe('EV-060 T2 — UJ-060 IWXXM product pass-through', () => {
 });
 
 test.describe('EV-060 T2 — UJ-061 Conversion library at converter top', () => {
-  // App bug (phase 3): the conversion-step library pickers are no longer
-  // rendered anywhere (Preferences dropped them; Convert Settings still links
-  // "Change conversion steps in Preferences"). [Corpus: fr FR-099]
-  test.fixme('UJ-061: Conversion library at top is sent on convert (TC-EV060-1002)', async ({
+  // Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
+  test('UJ-061: Conversion library at top is sent on convert (TC-EV060-1002)', async ({
     page,
   }) => {
     await openPublicConverter(page);

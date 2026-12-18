@@ -5,7 +5,7 @@
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConsentBanner } from '@/app/components/ConsentBanner';
@@ -349,5 +349,61 @@ describe('phase 3 adversarial regressions', () => {
       expect(screen.getByTestId('rules-count')).toHaveTextContent('1 rules match.'),
     );
     expect(readConsent()).toBeNull();
+  });
+});
+
+describe('phase 3 adversarial regressions, round 2', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('E2E-KB-005: a confirm dialog gives focus back to what opened it', async () => {
+    const { ConfirmDialog } = await import('@/app/components/page/ConfirmDialog');
+    const user = userEvent.setup();
+    const Harness = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open it
+          </button>
+          <ConfirmDialog
+            open={open}
+            onOpenChange={setOpen}
+            testId="d"
+            title="Sure?"
+            body="Gone."
+            confirmLabel="Do it"
+            onConfirm={() => setOpen(false)}
+          />
+        </>
+      );
+    };
+    render(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'Open it' });
+    await user.click(trigger);
+    await waitFor(() =>
+      expect(screen.getByRole('alertdialog')).toContainElement(
+        document.activeElement as HTMLElement,
+      ),
+    );
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it('UI-F1: privacy preferences survive a store that throws on access', async () => {
+    const pp = await import('@/utils/privacyPreferences');
+    const original = Object.getOwnPropertyDescriptor(window, 'localStorage')!;
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+    try {
+      expect(pp.loadPrivacyPreferences().workHistoryLocal).toBe(true);
+      expect(() => pp.acknowledgeSiteTerms()).not.toThrow();
+      expect(() => pp.clearPrivacyPreferences()).not.toThrow();
+    } finally {
+      Object.defineProperty(window, 'localStorage', original);
+    }
   });
 });

@@ -12,6 +12,7 @@
  */
 import { test, type Page } from '@playwright/test';
 
+import { openConversionSteps } from './playwright-e2e-helpers';
 import {
   REFERENCE_WIDTHS,
   SLOW_MACHINE,
@@ -170,6 +171,21 @@ test.describe('UI redesign phase 3 screenshots', () => {
       await snap('profile', 'delete-dialog');
     });
   }
+});
+
+test.describe('UI redesign phase 3 Conversion steps screenshots', () => {
+  test.skip(SHOTS_DIR === '', 'Set UI_REDESIGN_SHOTS_DIR to save the screenshots');
+
+  test('TC-UIR3-SHOTS preferences converting 1440px light', async ({ page }) => {
+    await prepare(page, 1440, 'light');
+    const snap = shooter(page, 1440, 'light');
+    await openPage(page, '/preferences', 'preferences-page');
+    await openSection(page, 'prefs-section-c');
+    await snap('preferences', 'converting');
+    await openConversionSteps(page);
+    await expect(page.getByTestId('conversion-library-select')).toBeVisible();
+    await snap('preferences', 'converting-steps');
+  });
 });
 
 test.describe('UI redesign phase 3 consent screenshots', () => {

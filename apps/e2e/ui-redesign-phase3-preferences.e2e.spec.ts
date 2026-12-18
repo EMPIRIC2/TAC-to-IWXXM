@@ -18,6 +18,7 @@ import { test, type Page } from '@playwright/test';
 import {
   SLOW_MACHINE,
   expect,
+  fakePrivacyApi,
   KEYS,
   openPage,
   openSection,
@@ -221,9 +222,19 @@ test.describe('UI redesign phase 3 Preferences', () => {
     await page.getByTestId('pref-keep-remarks').uncheck();
     await page.getByTestId('pref-convert-on-paste').check();
     await page.getByTestId('pref-results-collapsed').uncheck();
+    // Live IWXXM needs the live checks: turning the checks off clears both.
+    await expect(page.getByTestId('live-validation-toggle')).toBeChecked();
+    await expect(page.getByTestId('live-iwxxm-toggle')).toBeChecked();
+    await page.getByTestId('live-validation-toggle').uncheck();
+    await expect(page.getByTestId('live-iwxxm-toggle')).not.toBeChecked();
     // Opposite state: storage is untouched before Save.
     expect(await storedJson(page, KEYS.app)).toBeNull();
+    expect(await storedJson(page, KEYS.liveWorkbench)).toBeNull();
     await savePreferences(page);
+    expect(await storedJson(page, KEYS.liveWorkbench)).toMatchObject({
+      liveValidation: false,
+      liveIwxxm: false,
+    });
 
     expect(await storedJson(page, KEYS.converter)).toMatchObject({ product: 'TAF' });
     expect(await storedJson(page, KEYS.app)).toMatchObject({
@@ -309,6 +320,22 @@ test.describe('UI redesign phase 3 Preferences', () => {
   test('TC-UIR3-PREF-011 Clear all local data asks, then wipes this browser and reloads', async ({
     page,
   }) => {
+    await fakePrivacyApi(page);
+    const order: string[] = [];
+    page.on('request', (request) => {
+      if (
+        request.method() === 'POST' &&
+        request.url().includes('/api/v1/privacy/consent')
+      ) {
+        const body = request.postDataJSON() as { analytics?: boolean };
+        order.push(body.analytics ? 'consent-on' : 'consent-off');
+      }
+    });
+    // Analytics on first, so Clear has a choice to withdraw.
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openPage(page, '/privacy', 'privacy-page');
+    await page.getByRole('switch', { name: 'Usage analytics' }).click();
+    await expect.poll(() => order.at(-1)).toBe('consent-on');
     await openPreferences(page);
     await page.getByTestId('pref-cv-mono').click();
     await savePreferences(page);
@@ -326,11 +353,24 @@ test.describe('UI redesign phase 3 Preferences', () => {
       colourVision: 'mono',
     });
 
-    await page.evaluate(() => localStorage.setItem('tac-to-iwxxm.e2e-marker', '1'));
+    await page.evaluate(
+      ([onlyKey, markKey]) => {
+        localStorage.setItem('tac-to-iwxxm.e2e-marker', '1');
+        // "Keep me signed in" off, and this session made the sign-in.
+        localStorage.setItem(onlyKey, '1');
+        sessionStorage.setItem(markKey, '1');
+        sessionStorage.setItem('tac-to-iwxxm.e2e-session-marker', '1');
+      },
+      [KEYS.signInSessionOnly, KEYS.signInSessionMark] as const,
+    );
     await page.getByTestId('prefs-clear').click();
-    const reloaded = page.waitForEvent('load');
+    // Count only what the confirm sends.
+    order.length = 0;
+    const reloaded = page.waitForEvent('load').then(() => order.push('reload'));
     await page.getByTestId('prefs-clear-dialog-confirm').click();
     await reloaded;
+    // Consent off reached the server before the browser forgot its id.
+    expect(order).toEqual(['consent-off', 'reload']);
     await expect(page.getByTestId('preferences-page')).toBeVisible({ timeout: 20_000 });
     const left = await page.evaluate(() => Object.keys(localStorage));
     for (const key of [
@@ -342,8 +382,81 @@ test.describe('UI redesign phase 3 Preferences', () => {
     ]) {
       expect(left, `${key} removed`).not.toContain(key);
     }
+    // The session-only sign-in flags stay, so the operator stays signed in.
+    expect(left).toContain(KEYS.signInSessionOnly);
+    const session = await page.evaluate(() => Object.keys(sessionStorage));
+    expect(session).toContain(KEYS.signInSessionMark);
+    expect(session).not.toContain('tac-to-iwxxm.e2e-session-marker');
     await expect(html(page)).toHaveAttribute('data-cv', 'std');
     // The consent choice was cleared too, so the banner asks again.
     await expect(page.getByTestId('consent-banner')).toBeVisible();
+  });
+
+  test('TC-UIR3-PREF-012 the side menu Dark theme switch is followed while nothing is unsaved', async ({
+    page,
+  }) => {
+    await openPreferences(page);
+    await openSection(page, 'prefs-section-a');
+    await expect(page.getByTestId('prefs-section-a')).toContainText('Theme: light.');
+    await expect(html(page)).toHaveAttribute('data-theme', 'light');
+
+    await page.getByRole('switch', { name: 'Dark theme' }).click();
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByTestId('prefs-section-a')).toContainText('Theme: dark.');
+    await expect(page.getByTestId('pref-theme-dark')).toBeChecked();
+    // The page follows the change: nothing becomes unsaved.
+    await expect(page.getByTestId('prefs-dirty')).toHaveText('No unsaved changes');
+
+    await page.getByTestId('prefs-save').click();
+    await expect(page.getByTestId('prefs-dirty')).toHaveText('No unsaved changes');
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('preferences-page')).toBeVisible();
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  });
+});
+
+test.describe('UI redesign phase 3 with browser storage blocked', () => {
+  // Known bug outside phase 3: Convert (FileConverter, mounted on every shell page) reads storage without a guard and throws; phase 2 rebuilds Convert.
+  test.fixme('TC-UIR3-PREF-013 settings pages render when localStorage and sessionStorage throw', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      for (const name of ['localStorage', 'sessionStorage']) {
+        Object.defineProperty(window, name, {
+          configurable: true,
+          get() {
+            throw new DOMException('The operation is insecure.', 'SecurityError');
+          },
+        });
+      }
+    });
+    await fakePrivacyApi(page);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const pages = [
+      ['/rule-catalogs', 'lint-validation-catalog-page', 'Rule catalogs'],
+      ['/preferences', 'preferences-page', 'Preferences'],
+      ['/privacy', 'privacy-page', 'Privacy'],
+      ['/profile', 'profile-page', 'Profile'],
+    ] as const;
+    for (const [path, marker, title] of pages) {
+      await openPage(page, path, marker);
+      await expect(
+        page.getByTestId(marker).getByRole('heading', { level: 1 }),
+      ).toHaveText(title);
+    }
+    // Opposite state: storage really is blocked in this page.
+    expect(
+      await page.evaluate(() => {
+        try {
+          return typeof window.localStorage;
+        } catch {
+          return 'blocked';
+        }
+      }),
+    ).toBe('blocked');
+    expect(errors, 'uncaught page errors').toEqual([]);
   });
 });

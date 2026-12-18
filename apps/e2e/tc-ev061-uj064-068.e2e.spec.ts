@@ -10,8 +10,8 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import {
   fillManualTac,
+  openConversionSteps,
   openConvertSettings,
-  openPreferencesFromShell,
   openPublicConverter,
   playwrightApiFetch,
   selectInputMode,
@@ -204,20 +204,22 @@ test.describe('EV-061 T2 — UJ-066 / UJ-067 converter bars', () => {
     await expect(paramsBar).toHaveCSS('flex-wrap', 'nowrap');
   });
 
-  // App bug (phase 3): Preferences no longer renders the conversion-step
-  // library pickers, yet Convert Settings still links there. [Corpus: fr FR-099]
-  test.fixme('UJ-067: Preferences shows the conversion-step library pickers', async ({
+  // Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
+  test('UJ-067: Preferences shows the conversion-step library pickers', async ({
     page,
   }) => {
-    test.info().annotations.push({
-      type: 'issue',
-      description:
-        'LibraryPickersBar is not rendered anywhere after phase 3; "Change conversion steps in Preferences" opens a page without them.',
-    });
     await openPublicConverter(page);
-    await openPreferencesFromShell(page);
-    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
+    await openConversionSteps(page);
     await expect(page.getByTestId('conversion-library-select')).toBeVisible();
+    await expect(page.getByTestId('reset-wmo-library-defaults')).toBeVisible();
+    // A change applies at once: nothing waits for Save.
+    await page
+      .getByTestId('conversion-library-select')
+      .selectOption('LIB.CONVERSION.ICAO_2025');
+    await expect(page.getByTestId('preferences-conversion-steps')).toContainText(
+      'Conversion steps updated.',
+    );
+    await expect(page.getByTestId('prefs-dirty')).toHaveText('No unsaved changes');
   });
 
   test('UJ-066: Settings bars remain usable below 1024px', async ({ page }) => {

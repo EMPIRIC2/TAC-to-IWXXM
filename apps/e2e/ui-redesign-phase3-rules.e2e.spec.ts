@@ -274,4 +274,31 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
     await expect(row).toHaveAttribute('data-highlighted', 'true');
     await expect(row.getByTestId('lint-validation-catalog-detail')).toBeVisible();
   });
+
+  test('TC-UIR3-RULES-007 the first load shows only "Loading rules…", no groups', async ({
+    page,
+  }) => {
+    // Hold the catalog replies until the loading state is checked.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/api/v1/lint-issue-catalog**', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openPage(page, '/rule-catalogs', 'lint-validation-catalog-page');
+    await expect(page.getByText('Loading rules…')).toBeVisible();
+    await expect(page.locator('[data-testid^="rules-group-"]')).toHaveCount(0);
+    await expect(page.getByTestId('rules-count')).toHaveText('');
+
+    release();
+    await expect(page.getByText('Loading rules…')).toHaveCount(0, { timeout: 30_000 });
+    // Opposite state: the groups come once the rules arrive.
+    for (const level of ['error', 'warning', 'info']) {
+      await expect(page.getByTestId(`rules-group-${level}`)).toBeVisible();
+    }
+    await expect(page.getByTestId('rules-count')).toHaveText(/rules match\.$/);
+  });
 });

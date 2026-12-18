@@ -53,10 +53,12 @@ async function openConvert(page: Page): Promise<void> {
 
 /** Click a banner answer and wait for the server to record it. */
 async function answer(page: Page, click: () => Promise<void>): Promise<void> {
+  // Long wait: a 429 from the shared API is retried every 15 s.
   const recorded = page.waitForResponse(
     (response) =>
       response.url().includes('/api/v1/privacy/consent') &&
       response.request().method() === 'POST',
+    { timeout: 90_000 },
   );
   await click();
   expect((await recorded).status()).toBe(201);
@@ -81,6 +83,8 @@ test.describe('UI redesign phase 3 consent banner', () => {
     await expect(page.getByTestId('consent-done')).toContainText(
       'Analytics is off. Nothing is sent.',
     );
+    // The answer buttons are gone: focus moves to the confirmation line.
+    await expect(page.getByTestId('consent-done')).toBeFocused();
     // Opposite state: the question was on the page before the answer.
     await expect(banner).toHaveCount(0);
     expect(await storedJson(page, KEYS.consent)).toMatchObject({
@@ -128,7 +132,7 @@ test.describe('UI redesign phase 3 consent banner', () => {
 
     const sent = page.waitForResponse(
       (response) => response.url().includes('/api/v1/privacy/events'),
-      { timeout: 20_000 },
+      { timeout: 90_000 },
     );
     await page.getByTestId('shell-nav-catalog').click();
     // Report text and an email typed into a search must never be sent.
@@ -192,6 +196,8 @@ test.describe('UI redesign phase 3 consent banner', () => {
       await banner.getByRole('button', { name: 'Choose', exact: true }).click();
       const choose = page.getByTestId('consent-choose');
       await expect(choose).toBeVisible();
+      // The Choose button is gone: focus moves to the first choice.
+      await expect(page.getByTestId('consent-usage')).toBeFocused();
       // Both start off; Essential is on and cannot change.
       await expect(page.getByTestId('consent-usage')).not.toBeChecked();
       await expect(page.getByTestId('consent-errors')).not.toBeChecked();
@@ -208,6 +214,7 @@ test.describe('UI redesign phase 3 consent banner', () => {
         choose.getByRole('button', { name: 'Save my choice', exact: true }).click(),
       );
       await expect(page.getByTestId('consent-done')).toContainText(combo.line);
+      await expect(page.getByTestId('consent-done')).toBeFocused();
       expect(await storedJson(page, KEYS.consent)).toMatchObject({
         analytics: combo.usage,
         errorReports: combo.errors,

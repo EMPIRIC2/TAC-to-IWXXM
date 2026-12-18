@@ -116,10 +116,8 @@ async function stubLibraryNoise(page: Page): Promise<void> {
 }
 
 test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
-  // App bug (phase 3): the conversion-step library pickers are no longer
-  // rendered anywhere (Preferences dropped them; Convert Settings still links
-  // "Change conversion steps in Preferences"). [Corpus: fr FR-099]
-  test.fixme('TC-EVBRIDGE-007: five Convert library pickers + Beta; hard-cut FormData', async ({
+  // Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
+  test('TC-EVBRIDGE-007: five Convert library pickers + Beta; hard-cut FormData', async ({
     page,
   }) => {
     let postedConversionLibrary: string | null = null;

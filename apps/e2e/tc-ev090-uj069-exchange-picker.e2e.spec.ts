@@ -16,10 +16,8 @@ METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
 `;
 
 test.describe('EV-090 / EV-bridge — UJ-069 Dissemination library picker', () => {
-  // App bug (phase 3): the conversion-step library pickers are no longer
-  // rendered anywhere (Preferences dropped them; Convert Settings still links
-  // "Change conversion steps in Preferences"). [Corpus: fr FR-099]
-  test.fixme('TC-EV090-004: Dissemination library id posted on AHL convert', async ({
+  // Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
+  test('TC-EV090-004: Dissemination library id posted on AHL convert', async ({
     page,
   }) => {
     let postedDissem: string | null = null;

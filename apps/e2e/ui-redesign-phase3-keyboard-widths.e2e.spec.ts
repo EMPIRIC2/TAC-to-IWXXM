@@ -257,10 +257,8 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
     await expect(page.getByTestId('shell-nav-visuals')).toBeVisible();
   });
 
-  // App bug: confirm dialogs leave focus on the page and Tab walks behind the
-  // dialog. ui/button.tsx is not forwardRef, so AlertDialog.Cancel asChild
-  // gets no ref (React warns "Function components cannot be given refs").
-  test.fixme('TC-UIR3-KB-004 the Privacy delete dialog keeps focus inside and Escape closes it', async ({
+  // Confirm dialogs take focus (ui/button.tsx forwards refs). [Corpus: tech-spec TR-U03]
+  test('TC-UIR3-KB-004 the Privacy delete dialog takes focus, keeps it inside, and Escape closes it', async ({
     page,
   }) => {
     await openPage(page, '/privacy', 'privacy-page');
@@ -269,12 +267,42 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
     await page.keyboard.press('Enter');
     const dialog = page.getByTestId('privacy-delete-dialog');
     await expect(dialog).toBeVisible();
-    for (let step = 0; step < 4; step += 1) {
-      await page.keyboard.press('Tab');
-      expect(
-        await dialog.evaluate((node) => node.contains(document.activeElement)),
-      ).toBe(true);
+    await expect(dialog).toHaveAttribute('role', 'alertdialog');
+    const inside = () =>
+      dialog.evaluate((node) => node.contains(document.activeElement));
+    // Focus moves into the dialog when it opens.
+    await expect.poll(inside).toBe(true);
+    await expect(open).not.toBeFocused();
+    // More presses than the dialog has controls, both ways: focus wraps.
+    for (const key of [
+      'Tab',
+      'Tab',
+      'Tab',
+      'Tab',
+      'Shift+Tab',
+      'Shift+Tab',
+      'Shift+Tab',
+    ]) {
+      await page.keyboard.press(key);
+      expect(await inside(), `focus inside after ${key}`).toBe(true);
     }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
+  // Regression: ConfirmDialog has no Radix trigger, so it remembers and
+  // restores the element that had focus.
+  test('TC-UIR3-KB-005 closing the Privacy delete dialog returns focus to Delete', async ({
+    page,
+  }) => {
+    await openPage(page, '/privacy', 'privacy-page');
+    const open = page.getByTestId('privacy-delete');
+    await open.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByTestId('privacy-delete-dialog');
+    await expect(dialog).toBeVisible();
+    // Escape only reaches the dialog once focus has moved into it.
+    await expect(dialog.locator(':focus')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(open).toBeFocused();

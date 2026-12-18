@@ -43,7 +43,6 @@ export function ConversionStepsField({ onOpenCatalog }: ConversionStepsFieldProp
   };
   return (
     <div data-testid="preferences-conversion-steps">
-      <span className="pg-lbl">Conversion steps</span>
       <span className="pg-hint" style={{ marginBottom: 8 }}>
         The rule set Convert uses for decoding, TAC checks, IWXXM mapping and IWXXM
         checks. These apply at once.

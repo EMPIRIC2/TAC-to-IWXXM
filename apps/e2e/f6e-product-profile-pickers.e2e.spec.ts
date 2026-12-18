@@ -11,23 +11,22 @@ import {
   fillManualTac,
   openConvertDownloadsTab,
   openConvertIwxxmTab,
+  openConvertLibraryPickers,
   openConvertSettings,
-  openPreferencesFromShell,
   openPublicConverter,
-  playwrightApiBaseUrl,
 } from './playwright-e2e-helpers';
 
 const METAR_TAC = 'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990';
 const SPECI_TAC = 'SPECI KJFK 122045Z 18012KT 5SM 15/07 A3005=';
 
 async function requireF6ePickers(page: import('@playwright/test').Page): Promise<void> {
-  // Product / params stay on Convert; library pickers live on Preferences.
+  // Product / params stay on Convert; library pickers live on Preferences
+  // › Converting › Conversion steps.
   await fillManualTac(page, 'METAR');
   await openConvertSettings(page);
   await expect(page.getByTestId('convert-setup')).toBeVisible();
   await expect(page.locator('#param-product')).toBeVisible();
-  await openPreferencesFromShell(page);
-  await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
+  await openConvertLibraryPickers(page);
   await expect(page.getByTestId('conversion-library-select')).toBeVisible();
   await page.getByTestId('shell-nav-converter').click();
   await openConvertSettings(page);
@@ -39,17 +38,15 @@ async function selectConversionLibraryOnPreferences(
   page: import('@playwright/test').Page,
   libraryId: string,
 ): Promise<void> {
-  await openPreferencesFromShell(page);
+  await openConvertLibraryPickers(page);
   await expect(page.getByTestId('conversion-library-select')).toBeVisible();
   await page.getByTestId('conversion-library-select').selectOption(libraryId);
   await page.getByTestId('shell-nav-converter').click();
   await openConvertSettings(page);
 }
 
-// App bug (phase 3): the conversion-step library pickers are no longer
-// rendered anywhere (Preferences dropped them; Convert Settings still links
-// "Change conversion steps in Preferences"). [Corpus: fr FR-099]
-test.describe.fixme('H6 / T8.4: F6.e product + Conversion library pickers', () => {
+// Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
+test.describe('H6 / T8.4: F6.e product + Conversion library pickers', () => {
   test('UJ-005: METAR ICAO Conversion library via product/library pickers', async ({
     page,
   }) => {
@@ -89,7 +86,7 @@ test.describe.fixme('H6 / T8.4: F6.e product + Conversion library pickers', () =
     await requireF6ePickers(page);
 
     await page.locator('#param-product').selectOption('METAR');
-    await openPreferencesFromShell(page);
+    await openConvertLibraryPickers(page);
     const conversionSelect = page.getByTestId('conversion-library-select');
     // <option> nodes are not reliably "visible" in Playwright; assert attachment + select.
     // Opposite state: US_FAA_NWS can match only if national seeds return (M1: count 0).
@@ -113,9 +110,9 @@ test.describe.fixme('H6 / T8.4: F6.e product + Conversion library pickers', () =
   }) => {
     await openPublicConverter(page);
     await requireF6ePickers(page);
-    const api = playwrightApiBaseUrl();
     let hit = false;
-    await page.route(`${api}/api/v1/convert`, async (route) => {
+    // Any API host: the app may call localhost while the run names 127.0.0.1.
+    await page.route('**/api/v1/convert', async (route) => {
       hit = true;
       await route.continue();
     });

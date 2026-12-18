@@ -273,12 +273,46 @@ export async function openBetaNavItem(
   await item.click();
 }
 
-/** Open Preferences → Conversion steps (library pickers). */
-export async function openConvertLibraryPickers(page: Page): Promise<void> {
-  await openPreferencesFromShell(page);
-  await expect(page.getByTestId('preferences-page')).toBeVisible();
+/**
+ * On Preferences: open the Converting section, then its "Conversion steps"
+ * disclosure, so the library pickers show. [Corpus: fr FR-099]
+ */
+async function revealConversionSteps(page: Page): Promise<void> {
+  await expect(page.getByTestId('preferences-page')).toBeVisible({ timeout: 20_000 });
+  const section = page.getByTestId('prefs-section-c');
+  if ((await section.getAttribute('data-open')) !== 'true') {
+    await section.locator('button[aria-expanded]').first().click();
+  }
+  await expect(section).toHaveAttribute('data-open', 'true');
+  const details = section.locator('details', {
+    has: page.locator('summary', { hasText: 'Conversion steps' }),
+  });
+  if ((await details.getAttribute('open')) === null) {
+    await details.locator('summary').click();
+  }
+  await expect(details).toHaveAttribute('open', '');
   await expect(page.getByTestId('preferences-conversion-steps')).toBeVisible();
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
+}
+
+/**
+ * Go to /preferences and show the conversion-step library pickers
+ * (Converting section, "Conversion steps"). Changes there apply at once.
+ * [Corpus: fr FR-099]
+ */
+export async function openConversionSteps(page: Page): Promise<void> {
+  await page.goto('/preferences', { waitUntil: 'domcontentloaded' });
+  await dismissPrivacyNoticeIfPresent(page);
+  await revealConversionSteps(page);
+}
+
+/**
+ * Open Preferences from the side menu (keeps the Convert state of the
+ * single-page app) and show the conversion-step library pickers.
+ */
+export async function openConvertLibraryPickers(page: Page): Promise<void> {
+  await openPreferencesFromShell(page);
+  await revealConversionSteps(page);
 }
 
 /** Choose TAC / AHL / collect / validate input mode (hero Other tasks or Settings). */

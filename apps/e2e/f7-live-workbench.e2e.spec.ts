@@ -9,6 +9,7 @@ import {
   openConvertDecoderTab,
   openConverterForE2e,
   openConvertSettings,
+  openPreferencesFromShell,
 } from './playwright-e2e-helpers';
 
 const METAR_TAC = 'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990';
@@ -77,9 +78,19 @@ test.describe('T4.4 / TC-F7-001 + TC-F7-004: live workbench', () => {
     await openConvertConsoleTab(page);
     await expect(page.getByTestId('convert-console-panel')).toBeVisible();
     await expect(page.getByTestId('convert-status-strip')).toBeVisible();
+    // Product default: live checks and live IWXXM are on (Preferences ›
+    // Converting). [Corpus: fr FR-099]
+    await openPreferencesFromShell(page);
+    await expect(page.getByTestId('preferences-page')).toBeVisible();
+    await page
+      .getByTestId('prefs-section-c')
+      .locator('button[aria-expanded]')
+      .first()
+      .click();
+    await expect(page.getByTestId('live-validation-toggle')).toBeChecked();
+    await expect(page.getByTestId('live-iwxxm-toggle')).toBeChecked();
+    await page.getByTestId('shell-nav-converter').click();
     await openConvertSettings(page);
-    // Phase 3: Preferences no longer has the Live IWXXM switch (FR-099), so
-    // its default-on check is gone from this test.
 
     const product = page.getByTestId('product-type-select');
     await expect(product).toBeVisible();

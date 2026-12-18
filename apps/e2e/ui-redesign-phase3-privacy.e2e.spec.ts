@@ -39,8 +39,12 @@ async function chooseOnBanner(
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const banner = page.getByTestId('consent-banner');
   await expect(banner).toBeVisible({ timeout: 20_000 });
-  const recorded = page.waitForResponse((response) =>
-    response.url().includes('/api/v1/privacy/consent'),
+  // Long wait: a 429 from the shared API is retried every 15 s.
+  const recorded = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/v1/privacy/consent') &&
+      response.request().method() === 'POST',
+    { timeout: 90_000 },
   );
   if (usage && !errors) {
     await banner.getByRole('button', { name: 'Allow analytics', exact: true }).click();
@@ -61,7 +65,7 @@ async function chooseOnBanner(
 async function browseAndSend(page: Page): Promise<void> {
   const sent = page.waitForResponse(
     (response) => response.url().includes('/api/v1/privacy/events'),
-    { timeout: 20_000 },
+    { timeout: 90_000 },
   );
   await page.getByTestId('shell-nav-catalog').click();
   await page.getByTestId('shell-nav-dictionary').click();
@@ -129,6 +133,10 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
     const dialog = page.getByTestId('privacy-delete-dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText('Delete your analytics data?');
+    // Escape is heard once the dialog has taken focus.
+    await expect
+      .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
+      .toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     // Opposite state: Escape changed nothing.
@@ -138,8 +146,9 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
     expect((await exportFor(request, clientId)).usage_events.length).toBeGreaterThan(0);
 
     await page.getByTestId('privacy-delete').click();
-    const deleted = page.waitForResponse((response) =>
-      response.url().includes('/api/v1/privacy/delete'),
+    const deleted = page.waitForResponse(
+      (response) => response.url().includes('/api/v1/privacy/delete'),
+      { timeout: 90_000 },
     );
     await page.getByTestId('privacy-delete-dialog-confirm').click();
     expect((await deleted).status()).toBe(200);
@@ -224,8 +233,9 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
     await expect(page.getByTestId('privacy-verdict')).toHaveText(
       'Usage analytics and error reports are on',
     );
-    const recorded = page.waitForResponse((response) =>
-      response.url().includes('/api/v1/privacy/consent'),
+    const recorded = page.waitForResponse(
+      (response) => response.url().includes('/api/v1/privacy/consent'),
+      { timeout: 90_000 },
     );
     await page.getByTestId('privacy-all-off').click();
     expect((await recorded).status()).toBe(201);

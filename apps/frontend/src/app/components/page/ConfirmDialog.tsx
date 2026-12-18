@@ -6,6 +6,7 @@
  */
 
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
+import { useLayoutEffect, useRef } from 'react';
 
 import { Button } from '../ui/button';
 
@@ -43,12 +44,23 @@ export interface ConfirmDialogProps {
  * const _ = true;
  */
 export function ConfirmDialog(props: ConfirmDialogProps) {
+  // The dialog has no Radix trigger, so remember what had focus and give it back.
+  const returnTo = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (props.open) {
+      returnTo.current = document.activeElement as HTMLElement | null;
+    }
+  }, [props.open]);
   return (
     <AlertDialogPrimitive.Root open={props.open} onOpenChange={props.onOpenChange}>
       <AlertDialogPrimitive.Portal>
         <div className="pg-modal">
           <AlertDialogPrimitive.Overlay className="pg-modal-scrim" />
           <AlertDialogPrimitive.Content
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              returnTo.current?.focus();
+            }}
             className="pg-modal-box"
             data-testid={props.testId}
           >

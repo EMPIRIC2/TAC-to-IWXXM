@@ -42,6 +42,11 @@ export const KEYS = {
   app: 'tac-to-iwxxm.app-preferences',
   converter: 'metar_converter_preferences',
   siteTerms: 'tac_privacy_preferences',
+  liveWorkbench: 'tac_live_workbench_preferences',
+  /** localStorage: "Keep me signed in" was off. */
+  signInSessionOnly: 'tac-to-iwxxm.sign-in-session-only',
+  /** sessionStorage: this browser session made the sign-in. */
+  signInSessionMark: 'tac-to-iwxxm.sign-in-session',
 } as const;
 
 /** Supabase project URL from apps/frontend/public/config.json. */
@@ -125,7 +130,10 @@ export async function storedJson(page: Page, key: string): Promise<unknown> {
 /** The browser's random analytics client id. */
 export async function browserClientId(page: Page): Promise<string> {
   const id = await page.evaluate((key) => localStorage.getItem(key), KEYS.clientId);
-  expect(id, 'client id stored after a consent choice').toMatch(/^[0-9a-f-]{36}$/);
+  // The privacy API takes only v4 UUIDs. [Corpus: api §Privacy]
+  expect(id, 'client id stored after a consent choice').toMatch(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+  );
   return id as string;
 }
 

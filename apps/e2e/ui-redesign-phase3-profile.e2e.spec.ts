@@ -85,8 +85,8 @@ test.describe('UI redesign phase 3 Profile (guest)', () => {
   }) => {
     await openPage(page, '/profile', 'profile-page');
     await openSection(page, 'profile-data');
-    // A guest has no account to delete.
-    await expect(page.getByTestId('profile-delete-account')).toHaveCount(0);
+    // A guest has no account to delete: the row stays, its button is off.
+    await expect(page.getByTestId('profile-delete-account')).toBeDisabled();
 
     const download = page.waitForEvent('download');
     await page.getByTestId('profile-export').click();
@@ -98,6 +98,10 @@ test.describe('UI redesign phase 3 Profile (guest)', () => {
     await page.getByTestId('profile-clear').click();
     const dialog = page.getByTestId('profile-clear-dialog');
     await expect(dialog).toBeVisible();
+    // Escape is heard once the dialog has taken focus.
+    await expect
+      .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
+      .toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
   });
