@@ -34,7 +34,7 @@ describe('UI Workflow: Theme Persistence', () => {
     const user = userEvent.setup();
     render(<ThemeToggle />);
 
-    const toggle = screen.getByRole('switch', { name: /switch to dark mode/i });
+    const toggle = screen.getByRole('switch', { name: 'Dark theme' });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
 
     await user.click(toggle);
@@ -53,7 +53,7 @@ describe('UI Workflow: Theme Persistence', () => {
 
     render(<ThemeToggle />);
 
-    const toggle = screen.getByRole('switch', { name: /switch to light mode/i });
+    const toggle = screen.getByRole('switch', { name: 'Dark theme' });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
 
     await user.click(toggle);
@@ -70,14 +70,14 @@ describe('UI Workflow: Theme Persistence', () => {
     });
 
     const { unmount } = render(<ThemeToggle />);
-    const darkToggle = screen.getByRole('switch', { name: /switch to light mode/i });
+    const darkToggle = screen.getByRole('switch', { name: 'Dark theme' });
     expect(darkToggle).toHaveAttribute('aria-checked', 'true');
 
     unmount();
 
     render(<ThemeToggle />);
     const darkToggleAfterRemount = screen.getByRole('switch', {
-      name: /switch to light mode/i,
+      name: 'Dark theme',
     });
     expect(darkToggleAfterRemount).toHaveAttribute('aria-checked', 'true');
   });

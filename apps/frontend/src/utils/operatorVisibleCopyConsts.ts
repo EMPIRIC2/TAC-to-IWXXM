@@ -1,6 +1,27 @@
 /** Re-exports operator-visible string constants for catalog parts. */
 export { EXAMPLES } from '@/fixtures/examples/examplesCatalog';
-export { SHELL_NAV_LABELS } from '@/app/components/AppShellNav';
+export {
+  SHELL_BETA_OFF_NOTE,
+  SHELL_BETA_TURN_ON_LABEL,
+  SHELL_DARK_THEME_LABEL,
+  SHELL_FOOTER_LABELS,
+  SHELL_MENU_BUTTON_LABEL,
+  SHELL_NAV_LABELS,
+  SHELL_HELP_LABEL,
+  SHELL_OPEN_HELP_LABEL,
+  SHELL_OPEN_PROFILE_LABEL,
+  SHELL_PLACEHOLDER_NOTE,
+  SHELL_SIGN_IN_LABEL,
+  SHELL_SIGN_OUT_LABEL,
+  SHELL_SIGN_OUT_SCOPES,
+  SHELL_SIGNED_IN_NOTE,
+} from '@/utils/shellNav';
+export {
+  COLOUR_VISION_OPTIONS,
+  DISPLAY_COPY,
+  TEXT_SIZE_OPTIONS,
+  THEME_OPTIONS,
+} from '@/utils/displayPreferences';
 export {
   CODE_NAME_DICTIONARY_AMENDMENT_LABEL,
   CODE_NAME_DICTIONARY_COL_AMENDMENT,

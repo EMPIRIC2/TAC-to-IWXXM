@@ -12,6 +12,7 @@ import {
   openConvertDownloadsTab,
   openConvertIwxxmTab,
   openConvertSettings,
+  openPreferencesFromShell,
   openPublicConverter,
   playwrightApiBaseUrl,
 } from './playwright-e2e-helpers';
@@ -25,7 +26,7 @@ async function requireF6ePickers(page: import('@playwright/test').Page): Promise
   await openConvertSettings(page);
   await expect(page.getByTestId('convert-setup')).toBeVisible();
   await expect(page.locator('#param-product')).toBeVisible();
-  await page.getByTestId('workbench-open-preferences').click();
+  await openPreferencesFromShell(page);
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
   await expect(page.getByTestId('conversion-library-select')).toBeVisible();
   await page.getByTestId('shell-nav-converter').click();
@@ -38,7 +39,7 @@ async function selectConversionLibraryOnPreferences(
   page: import('@playwright/test').Page,
   libraryId: string,
 ): Promise<void> {
-  await page.getByTestId('workbench-open-preferences').click();
+  await openPreferencesFromShell(page);
   await expect(page.getByTestId('conversion-library-select')).toBeVisible();
   await page.getByTestId('conversion-library-select').selectOption(libraryId);
   await page.getByTestId('shell-nav-converter').click();
@@ -85,7 +86,7 @@ test.describe('H6 / T8.4: F6.e product + Conversion library pickers', () => {
     await requireF6ePickers(page);
 
     await page.locator('#param-product').selectOption('METAR');
-    await page.getByTestId('workbench-open-preferences').click();
+    await openPreferencesFromShell(page);
     const conversionSelect = page.getByTestId('conversion-library-select');
     // <option> nodes are not reliably "visible" in Playwright; assert attachment + select.
     // Opposite state: US_FAA_NWS can match only if national seeds return (M1: count 0).

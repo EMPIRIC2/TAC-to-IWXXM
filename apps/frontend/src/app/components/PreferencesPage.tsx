@@ -34,6 +34,7 @@ import {
   type LiveWorkbenchPreferences,
 } from '@/utils/liveWorkbenchPreferences';
 import { LiveIwxxmToggle } from './LiveIwxxmToggle';
+import { PreferencesDisplaySection } from './PreferencesDisplaySection';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 /**
@@ -175,23 +176,25 @@ export function PreferencesPage({
       <header className="space-y-1">
         <h1
           id="preferences-page-title"
-          className="text-xl font-semibold text-gray-900 dark:text-gray-50"
+          className="text-xl font-semibold text-foreground"
         >
           Preferences
         </h1>
-        <p className="text-sm text-gray-600 dark:text-gray-300">
+        <p className="text-sm text-muted-foreground">
           Display settings and the libraries Convert uses for each step.
         </p>
       </header>
 
+      <PreferencesDisplaySection />
+
       <section
-        className="space-y-3 rounded-md border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+        className="space-y-3 rounded-lg border border-border bg-card p-4"
         data-testid="preferences-account-display"
         aria-labelledby="preferences-account-heading"
       >
         <h2
           id="preferences-account-heading"
-          className="text-lg font-medium text-gray-900 dark:text-gray-50"
+          className="text-lg font-medium text-foreground"
         >
           Account &amp; display
         </h2>
@@ -204,35 +207,35 @@ export function PreferencesPage({
       </section>
 
       <section
-        className="space-y-3 rounded-md border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+        className="space-y-3 rounded-lg border border-border bg-card p-4"
         data-testid="preferences-live-workbench"
         aria-labelledby="preferences-live-workbench-heading"
       >
         <h2
           id="preferences-live-workbench-heading"
-          className="text-lg font-medium text-gray-900 dark:text-gray-50"
+          className="text-lg font-medium text-foreground"
         >
           Live workbench
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-muted-foreground">
           Control live TAC checks and Live IWXXM while you type on Convert.
         </p>
         <div className="flex flex-col gap-3">
           <label
-            className="mb-0 flex cursor-pointer items-center gap-2 text-sm text-gray-800 dark:text-gray-200"
+            className="mb-0 flex min-h-control cursor-pointer items-center gap-2 text-sm text-foreground"
             data-testid="live-validation-toggle-label"
             title="When off, Convert does not run live lint or decode while you type. Hard Convert still works."
           >
             <input
               type="checkbox"
               data-testid="live-validation-toggle"
-              className="h-4 w-4 rounded border-gray-300"
+              className="size-[1.286rem] accent-primary"
               checked={livePrefs.liveValidation}
               onChange={(e) => persistLivePrefs({ liveValidation: e.target.checked })}
             />
             <span>
               <span className="font-medium">Live validation</span>
-              <span className="ml-1 text-gray-500 dark:text-gray-400">
+              <span className="ml-1 text-muted-foreground">
                 (lint and decode as you type)
               </span>
             </span>
@@ -246,17 +249,17 @@ export function PreferencesPage({
       </section>
 
       <section
-        className="space-y-3 rounded-md border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+        className="space-y-3 rounded-lg border border-border bg-card p-4"
         data-testid="preferences-conversion-steps"
         aria-labelledby="preferences-conversion-steps-heading"
       >
         <h2
           id="preferences-conversion-steps-heading"
-          className="text-lg font-medium text-gray-900 dark:text-gray-50"
+          className="text-lg font-medium text-foreground"
         >
           Conversion steps
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-muted-foreground">
           These libraries drive Decoding, TAC checks, IWXXM checks, and conversion on
           Convert.
         </p>
@@ -271,7 +274,7 @@ export function PreferencesPage({
             variant="ghost"
             size="sm"
             data-testid="reset-wmo-library-defaults"
-            className="text-xs text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="text-xs"
             onClick={handleResetLibraries}
           >
             {CONVERT_RESET_WMO_LIBRARY_DEFAULTS}
@@ -280,7 +283,7 @@ export function PreferencesPage({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="inline-flex h-6 w-6 items-center justify-center rounded text-gray-500 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-400 dark:hover:text-gray-100"
+                className="inline-flex size-control cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
                 aria-label="About reset to WMO defaults"
                 data-testid="reset-wmo-library-defaults-help"
               >

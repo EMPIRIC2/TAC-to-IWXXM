@@ -5,7 +5,11 @@
  * [Corpus: product §F7] [Corpus: journeys §UJ-089] [Corpus: tests]
  */
 import { expect, test, type Page } from '@playwright/test';
-import { convertManualMetar, openConverterForE2e } from './playwright-e2e-helpers';
+import {
+  convertManualMetar,
+  openBetaNavItem,
+  openConverterForE2e,
+} from './playwright-e2e-helpers';
 
 const METAR_TAC = 'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990=';
 
@@ -93,7 +97,7 @@ test.describe('UJ-089 — Convert results drawer declutter', () => {
     // Map remains on the dedicated Live map page only. Leaving Convert for Live
     // map hides the keep-mounted Convert Settings cog (TC-EV-TABCLR-010/011):
     // assert VISIBILITY, since the hidden wrapper keeps the node in the DOM.
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });

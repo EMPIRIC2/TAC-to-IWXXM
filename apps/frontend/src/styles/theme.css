@@ -1,87 +1,317 @@
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, [data-theme='dark'] *, [data-theme='hcd'] *));
 
-/* Scientific Theme - Optimized for data-intensive technical applications */
+/*
+ * Colour roles from the UI redesign (`colour-modes.json`).
+ * `data-theme` on <html> picks the theme (light, dark, hc, hcd).
+ * `data-cv` on <html> picks the colour-vision mode (std, rg, by, mono).
+ * Components use the Tailwind names in `@theme inline`, not raw values.
+ */
 
+/* Light theme, standard colour vision. */
 :root {
-  --font-size: 14px;
-
-  /* Scientific Color Palette - Light Mode */
   --background: #f8fafb;
   --foreground: #1e293b;
   --card: #ffffff;
-  --card-foreground: #1e293b;
-  --popover: #ffffff;
-  --popover-foreground: #1e293b;
-  --primary: #0066cc;
-  --primary-foreground: #ffffff;
-  --secondary: #00a3e0;
-  --secondary-foreground: #ffffff;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #0ea5e9;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
   --border: #cbd5e1;
-  --input: transparent;
-  --input-background: #ffffff;
-  --switch-background: #cbd5e1;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --ring: #0066cc;
-
-  /* Chart colors - scientific palette */
+  --rule: #e2e8f0;
+  --text-secondary: #364153;
+  --muted-foreground: #64748b;
+  --primary: #0066cc;
+  --primary-hover: #004f9e;
+  --link: #0066cc;
+  --selected: #101828;
+  --success-surface: #ecfdf5;
+  --success-border: #a4f4cf;
+  --success-text: #006045;
+  --success-solid: #009966;
+  --warning-surface: #fffbeb;
+  --warning-border: #ffd230;
+  --warning-text: #461901;
+  --warning-solid: #fe9a00;
+  --error-surface: #fef2f2;
+  --error-border: #fecaca;
+  --error-text: #b91c1c;
+  --error-solid: #e7000b;
+  --info-surface: #f0f9ff;
+  --info-border: #74d4ff;
+  --info-text: #052f4a;
+  --info-solid: #0066cc;
+  --error-text-on-card: var(--error-text);
+  --beta-fill: #ffd230;
+  --beta-text: #461901;
+  --on-solid: #ffffff;
+  --disabled: #94a3b8;
+  --overlay: rgb(16 24 40 / 0.4);
+  --focus: rgb(0 102 204 / 0.5);
   --chart-1: #0066cc;
   --chart-2: #00a3e0;
   --chart-3: #10b981;
   --chart-4: #f59e0b;
   --chart-5: #8b5cf6;
-
-  /* Minimal border radius for sharp, technical look */
-  --radius: 2px;
-
-  /* Sidebar colors */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1e293b;
-  --sidebar-primary: #0066cc;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #1e293b;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #0066cc;
+  --map-on-target: #009966;
+  --map-below-target: #e7000b;
+  --map-no-data: #64748b;
+  --map-sea: #e0f2fe;
+  --map-land: #f3f4f6;
+  --map-region-chip: #1e3a8a;
 }
 
-.dark {
-  /* Scientific Color Palette - Dark Mode (Deep space blue aesthetic) */
-  --background: #0a0e1a;
-  --foreground: #f8fafc;
-  --card: #131720;
-  --card-foreground: #f8fafc;
-  --popover: #1e293b;
-  --popover-foreground: #f8fafc;
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
-  --secondary: #06b6d4;
-  --secondary-foreground: #ffffff;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #0ea5e9;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #334155;
-  --input: #1e293b;
-  --ring: #3b82f6;
+/* Dark theme. */
+[data-theme='dark'] {
+  --background: #0b1220;
+  --foreground: #e8edf4;
+  --card: #131c2e;
+  --muted: #1c2638;
+  --border: #5d6f8a;
+  --rule: #2b384c;
+  --text-secondary: #cbd5e1;
+  --muted-foreground: #9aa8bc;
+  --primary: #5aa9ff;
+  --primary-hover: #8cc4ff;
+  --link: #5aa9ff;
+  --selected: #e2e8f0;
+  --success-surface: #06281e;
+  --success-border: #0f6b4f;
+  --success-text: #6ee7b7;
+  --success-solid: #34d399;
+  --warning-surface: #2e2108;
+  --warning-border: #8a5a00;
+  --warning-text: #fcd34d;
+  --warning-solid: #f59e0b;
+  --error-surface: #35100f;
+  --error-border: #8f2427;
+  --error-text: #fca5a5;
+  --error-solid: #f87171;
+  --info-surface: #0c2540;
+  --info-border: #1d5f99;
+  --info-text: #a5d0ff;
+  --info-solid: #5aa9ff;
+  --error-text-on-card: var(--error-text);
+  --beta-fill: #5c3d00;
+  --beta-text: #fde68a;
+  --on-solid: #0b1220;
+  --disabled: #64748b;
+  --overlay: rgb(0 0 0 / 0.6);
+  --focus: rgb(90 169 255 / 0.6);
+}
 
-  /* Sidebar colors - dark mode */
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #3b82f6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #334155;
-  --sidebar-ring: #3b82f6;
+/* High contrast theme. */
+[data-theme='hc'] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --muted: #ffffff;
+  --border: #000000;
+  --rule: #595959;
+  --text-secondary: #000000;
+  --muted-foreground: #262626;
+  --primary: #003d99;
+  --primary-hover: #002766;
+  --link: #003d99;
+  --selected: #000000;
+  --success-surface: #ffffff;
+  --success-border: #00573f;
+  --success-text: #003d2c;
+  --success-solid: #00573f;
+  --warning-surface: #ffffff;
+  --warning-border: #7a4b00;
+  --warning-text: #3d2600;
+  --warning-solid: #7a4b00;
+  --error-surface: #ffffff;
+  --error-border: #a30008;
+  --error-text: #7a0006;
+  --error-solid: #a30008;
+  --info-surface: #ffffff;
+  --info-border: #003d99;
+  --info-text: #00264d;
+  --info-solid: #003d99;
+  --error-text-on-card: var(--error-text);
+  --beta-fill: #ffe58a;
+  --beta-text: #3d2600;
+  --on-solid: #ffffff;
+  --disabled: #595959;
+  --overlay: rgb(0 0 0 / 0.6);
+  --focus: rgb(0 61 153 / 0.9);
+}
+
+/* High contrast dark theme. */
+[data-theme='hcd'] {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #000000;
+  --muted: #000000;
+  --border: #ffffff;
+  --rule: #8c8c8c;
+  --text-secondary: #ffffff;
+  --muted-foreground: #d9d9d9;
+  --primary: #8cc8ff;
+  --primary-hover: #bfe0ff;
+  --link: #8cc8ff;
+  --selected: #ffffff;
+  --success-surface: #000000;
+  --success-border: #5cf2b0;
+  --success-text: #5cf2b0;
+  --success-solid: #5cf2b0;
+  --warning-surface: #000000;
+  --warning-border: #ffd24a;
+  --warning-text: #ffd24a;
+  --warning-solid: #ffd24a;
+  --error-surface: #000000;
+  --error-border: #ff9a9a;
+  --error-text: #ff9a9a;
+  --error-solid: #ff9a9a;
+  --info-surface: #000000;
+  --info-border: #8cc8ff;
+  --info-text: #bfe0ff;
+  --info-solid: #8cc8ff;
+  --error-text-on-card: var(--error-text);
+  --beta-fill: #4a3500;
+  --beta-text: #ffd24a;
+  --on-solid: #000000;
+  --disabled: #8c8c8c;
+  --overlay: rgb(0 0 0 / 0.75);
+  --focus: rgb(140 200 255 / 0.9);
+}
+
+/* Red-green safe colour vision (light theme). */
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='rg'] {
+  --success-surface: #ebf5f6;
+  --success-border: #8cc7cd;
+  --success-text: #005861;
+  --success-solid: #00838f;
+  --warning-surface: #fffbec;
+  --warning-border: #fde896;
+  --warning-text: #645208;
+  --warning-solid: #facc15;
+  --error-surface: #f9eded;
+  --error-border: #e09999;
+  --error-text: #9d1818;
+  --error-solid: #b91c1c;
+  --beta-fill: #fde896;
+  --beta-text: #645208;
+  --chart-1: #e69f00;
+  --chart-2: #009e73;
+  --chart-3: #56b4e9;
+  --chart-4: #000000;
+  --chart-5: #332288;
+  --map-on-target: #00838f;
+  --map-below-target: #b91c1c;
+}
+
+/* Blue-yellow safe colour vision (light theme). */
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='by'] {
+  --success-surface: #f0f2ec;
+  --success-border: #a9b894;
+  --success-text: #395810;
+  --success-solid: #3f6212;
+  --warning-surface: #fff7eb;
+  --warning-border: #ffd28c;
+  --warning-text: #794900;
+  --error-surface: #fdebeb;
+  --error-border: #f48c91;
+  --error-text: #a20008;
+  --beta-fill: #ffd28c;
+  --beta-text: #794900;
+  --chart-1: #e69f00;
+  --chart-2: #56b4e9;
+  --chart-3: #000000;
+  --chart-4: #882255;
+  --chart-5: #117733;
+  --map-on-target: #3f6212;
+}
+
+/* Shades only colour vision (light theme). */
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='mono'] {
+  --primary: #475569;
+  --primary-hover: #334155;
+  --link: #475569;
+  --success-surface: #f1f5f9;
+  --success-border: #94a3b8;
+  --success-text: #1e293b;
+  --success-solid: #cbd5e1;
+  --warning-surface: #e2e8f0;
+  --warning-border: #64748b;
+  --warning-text: #1e293b;
+  --warning-solid: #94a3b8;
+  --error-surface: #1e293b;
+  --error-border: #0f172a;
+  --error-text: #ffffff;
+  --error-solid: #0f172a;
+  --info-surface: #ffffff;
+  --info-border: #cbd5e1;
+  --info-text: #364153;
+  --info-solid: #334155;
+  --error-text-on-card: #0f172a;
+  --beta-fill: #e2e8f0;
+  --beta-text: #1e293b;
+  --chart-1: #0f172a;
+  --chart-2: #334155;
+  --chart-3: #64748b;
+  --chart-4: #94a3b8;
+  --chart-5: #cbd5e1;
+  --map-on-target: #cbd5e1;
+  --map-below-target: #0f172a;
+  --map-sea: #f1f5f9;
+  --map-land: #ffffff;
+  --map-region-chip: #1e293b;
+}
+
+/* Roles that follow the theme roles above. Do not set per theme. */
+:root {
+  --font-size: 14px;
+  --report-font-size: calc(1rem - 1px);
+  --control-height: max(44px, 3.143rem);
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --radius: 2px;
+
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary-foreground: var(--on-solid);
+  --secondary: var(--chart-2);
+  --secondary-foreground: var(--on-solid);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--error-solid);
+  --destructive-foreground: var(--on-solid);
+  --input: var(--muted-foreground);
+  --input-background: var(--card);
+  --switch-background: var(--rule);
+  --ring: var(--primary);
+
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-solid);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--primary);
+}
+
+[data-theme='hc'],
+[data-theme='hcd'] {
+  --secondary: var(--primary);
+}
+
+/* Text size: the root font size. Layout uses rem. */
+[data-text-size='small'] {
+  --font-size: 12.25px;
+}
+
+[data-text-size='large'] {
+  --font-size: 16px;
+}
+
+[data-text-size='extra-large'] {
+  --font-size: 18px;
+}
+
+/* Larger report text: TAC and IWXXM two sizes above other text. */
+[data-report-text='large'] {
+  --report-font-size: calc(1rem + 3px);
 }
 
 @theme inline {
@@ -93,8 +323,13 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-link: var(--link);
+  --color-selected: var(--selected);
+  --color-on-solid: var(--on-solid);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-text: var(--text-secondary);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -102,15 +337,44 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-rule: var(--rule);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
+  --color-focus: var(--focus);
+  --color-disabled: var(--disabled);
+  --color-overlay: var(--overlay);
+  --color-success-surface: var(--success-surface);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+  --color-success-solid: var(--success-solid);
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+  --color-warning-solid: var(--warning-solid);
+  --color-error-surface: var(--error-surface);
+  --color-error-border: var(--error-border);
+  --color-error-text: var(--error-text);
+  --color-error-text-on-card: var(--error-text-on-card);
+  --color-error-solid: var(--error-solid);
+  --color-info-surface: var(--info-surface);
+  --color-info-border: var(--info-border);
+  --color-info-text: var(--info-text);
+  --color-info-solid: var(--info-solid);
+  --color-beta-fill: var(--beta-fill);
+  --color-beta-text: var(--beta-text);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-map-on-target: var(--map-on-target);
+  --color-map-below-target: var(--map-below-target);
+  --color-map-no-data: var(--map-no-data);
+  --color-map-sea: var(--map-sea);
+  --color-map-land: var(--map-land);
+  --color-map-region-chip: var(--map-region-chip);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -123,15 +387,41 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Design type sizes at the 14px root: 11, 12, 13 and 19px, and report text. */
+  --text-tag: 0.786rem;
+  --text-control: 0.857rem;
+  --text-nav: 0.929rem;
+  --text-brand: 1.357rem;
+  --text-report: var(--report-font-size);
+  --spacing-control: var(--control-height);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  a {
+    color: var(--link);
+  }
+
+  a:hover {
+    color: var(--primary-hover);
+  }
+
+  [data-underline-links='true'] :is(a, .link-underline) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /**
@@ -184,4 +474,28 @@
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
   }
+}
+
+/*
+ * Motion runs only when the system allows it and "Reduce motion" is off.
+ * Unlayered and !important so that it beats every utility.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

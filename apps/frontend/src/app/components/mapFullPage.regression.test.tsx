@@ -1,22 +1,38 @@
 /**
- * Map-as-full-page regressions: shell Live map nav + DecodeVisualsPage map.
+ * Map-as-full-page regressions: side menu Live map link + DecodeVisualsPage map.
  *
  * [Corpus: ui-style] [Corpus: tests] [Corpus: product §F37]
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { AppShellNav, SHELL_NAV_LABELS } from './AppShellNav';
 import { DecodeVisualsPage } from './DecodeVisualsPage';
+import { SideNav } from './SideNav';
+import type { AppView } from '@/utils/appRoutes';
 import { publishDecodeVisuals } from '@/utils/decodeVisualsStore';
+import { DISPLAY_PREFERENCES_STORAGE_KEY } from '@/utils/displayPreferences';
+import { SHELL_NAV_LABELS } from '@/utils/shellNav';
 
 vi.mock('@/app/components/LiveWorldMap', () => ({
   LiveWorldMap: ({ focusStation }: { focusStation?: string }) => (
     <div data-testid="live-world-map" data-focus-station={focusStation ?? ''} />
   ),
 }));
+
+function Nav(props: { onNavigate?: (view: AppView) => void }) {
+  return (
+    <SideNav
+      activeView="converter"
+      onNavigate={props.onNavigate ?? (() => undefined)}
+      isGuest
+      userEmail=""
+      onLogout={() => undefined}
+      onOpenHelp={() => undefined}
+    />
+  );
+}
 
 function expectNoStationFinder(): void {
   expect(screen.queryByTestId('decode-visuals-station')).not.toBeInTheDocument();
@@ -26,10 +42,19 @@ function expectNoStationFinder(): void {
 describe('mapFullPage regression', () => {
   beforeEach(() => {
     publishDecodeVisuals({ station: '', segments: [] });
+    // Live map is a Beta page: the menu lists it when Beta features are on.
+    window.localStorage.setItem(
+      DISPLAY_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ showBeta: true }),
+    );
   });
 
-  it('AppShellNav exposes shell-nav-visuals with Live map label', () => {
-    render(<AppShellNav activeView="converter" onNavigate={() => undefined} />);
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('SideNav exposes shell-nav-visuals with Live map label', () => {
+    render(<Nav />);
 
     expect(screen.getByTestId('shell-nav-visuals')).toHaveTextContent(
       SHELL_NAV_LABELS.visuals,
@@ -82,7 +107,7 @@ describe('mapFullPage regression', () => {
     const onNavigate = vi.fn();
     render(
       <>
-        <AppShellNav activeView="converter" onNavigate={onNavigate} />
+        <Nav onNavigate={onNavigate} />
         <DecodeVisualsPage />
       </>,
     );

@@ -11,6 +11,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
 import {
   fillManualTac,
   openConvertSettings,
+  openPreferencesFromShell,
   openPublicConverter,
   playwrightApiFetch,
   selectInputMode,
@@ -201,7 +202,7 @@ test.describe('EV-061 T2 — UJ-066 / UJ-067 converter bars', () => {
     // Product bar is wrap-capable at ≥1024. Params bar stacks in Settings.
     await expect(productBar).toHaveCSS('flex-wrap', 'wrap');
     await expect(paramsBar).toHaveCSS('flex-wrap', 'nowrap');
-    await page.getByTestId('workbench-open-preferences').click();
+    await openPreferencesFromShell(page);
     await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
     await expect(page.getByTestId('conversion-library-select')).toBeVisible();
   });

@@ -45,20 +45,18 @@ describe('UX-2026-11-07-convert-chrome-polish', () => {
     expect(card).toBeInTheDocument();
   });
 
-  it('operator footer is full-bleed and collapses to a right-edge reveal bar', async () => {
-    const user = userEvent.setup();
+  it('operator footer is the shared one-line page footer with no collapse handle', () => {
     render(<OperatorFooter onOpenPrivacy={vi.fn()} onOpenTerms={vi.fn()} />);
 
     const footer = screen.getByTestId('operator-footer');
-    expect(footer.className).toMatch(/\bw-full\b|\binset-x-0\b|\bleft-0\b/);
-    expect(footer.className).toMatch(/\bbottom-0\b|\bfixed\b|\bsticky\b/);
+    expect(footer.tagName).toBe('FOOTER');
+    expect(footer.className.split(/\s+/)).toContain('shell-footer');
+    expect(footer.className).not.toMatch(/\bfixed\b|\bsticky\b/);
 
-    await user.click(screen.getByTestId('operator-footer-collapse'));
-    expect(screen.queryByTestId('operator-footer')).not.toBeInTheDocument();
-    const reveal = screen.getByTestId('operator-footer-reveal');
-    expect(reveal.className).toMatch(/\bright-0\b/);
-    await user.click(reveal);
-    expect(screen.getByTestId('operator-footer')).toBeInTheDocument();
+    const links = within(footer).getByTestId('operator-footer-links');
+    expect(links.className).toMatch(/\bflex-row\b/);
+    expect(screen.queryByTestId('operator-footer-collapse')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('operator-footer-reveal')).not.toBeInTheDocument();
   });
 
   it('output-extension select caret is nudged left via custom background position', () => {

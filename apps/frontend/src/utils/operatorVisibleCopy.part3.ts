@@ -71,4 +71,44 @@ export const OPERATOR_VISIBLE_COPY_PART3: OperatorVisibleCopyEntry[] = [
     id: 'convert.library-shipped-fallback-note',
     text: C.CONVERT_LIBRARY_SHIPPED_FALLBACK_NOTE,
   },
+  ...Object.entries(C.SHELL_NAV_LABELS).map(([view, text]) => ({
+    id: `shell.nav.${view}`,
+    text,
+  })),
+  ...Object.entries(C.SHELL_FOOTER_LABELS).map(([link, text]) => ({
+    id: `shell.footer.${link}`,
+    text,
+  })),
+  ...C.SHELL_SIGN_OUT_SCOPES.flatMap((item) => [
+    { id: `shell.sign-out.${item.scope}.label`, text: item.label },
+    { id: `shell.sign-out.${item.scope}.hint`, text: item.hint },
+    { id: `shell.sign-out.${item.scope}.aria`, text: item.aria },
+  ]),
+  { id: 'shell.menu-button', text: C.SHELL_MENU_BUTTON_LABEL },
+  { id: 'shell.sign-in', text: C.SHELL_SIGN_IN_LABEL },
+  { id: 'shell.sign-out', text: C.SHELL_SIGN_OUT_LABEL },
+  { id: 'shell.signed-in', text: C.SHELL_SIGNED_IN_NOTE },
+  { id: 'shell.open-profile', text: C.SHELL_OPEN_PROFILE_LABEL },
+  { id: 'shell.dark-theme', text: C.SHELL_DARK_THEME_LABEL },
+  { id: 'shell.beta-off', text: C.SHELL_BETA_OFF_NOTE },
+  { id: 'shell.beta-turn-on', text: C.SHELL_BETA_TURN_ON_LABEL },
+  { id: 'shell.placeholder', text: C.SHELL_PLACEHOLDER_NOTE },
+  { id: 'shell.help', text: C.SHELL_HELP_LABEL },
+  { id: 'shell.open-help', text: C.SHELL_OPEN_HELP_LABEL },
+  ...C.THEME_OPTIONS.map((option) => ({
+    id: `display.theme.${option.id}`,
+    text: option.label,
+  })),
+  ...C.COLOUR_VISION_OPTIONS.flatMap((option) => [
+    { id: `display.colour-vision.${option.id}.label`, text: option.label },
+    { id: `display.colour-vision.${option.id}.hint`, text: option.hint },
+  ]),
+  ...C.TEXT_SIZE_OPTIONS.map((option) => ({
+    id: `display.text-size.${option.id}`,
+    text: option.label,
+  })),
+  ...Object.entries(C.DISPLAY_COPY).map(([key, text]) => ({
+    id: `display.${key}`,
+    text,
+  })),
 ];

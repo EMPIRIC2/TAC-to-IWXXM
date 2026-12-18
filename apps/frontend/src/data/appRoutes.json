@@ -10,6 +10,14 @@
       "index": true
     },
     {
+      "view": "results",
+      "path": "/results",
+      "heading": "Results",
+      "title": "Results — TAC to IWXXM",
+      "description": "Read one converted report at a time: validation steps, notes, decoded groups, and files.",
+      "index": false
+    },
+    {
       "view": "history",
       "path": "/history",
       "heading": "History",
@@ -58,11 +66,51 @@
       "index": true
     },
     {
+      "view": "feed",
+      "path": "/live-feed",
+      "heading": "Live feed",
+      "title": "Live feed (beta) — TAC to IWXXM",
+      "description": "Evaluated aviation weather reports, newest first, with the conversion result. Beta.",
+      "index": false
+    },
+    {
+      "view": "dissemination",
+      "path": "/dissemination",
+      "heading": "Dissemination",
+      "title": "Dissemination (beta) — TAC to IWXXM",
+      "description": "Prepare bulletins from your converted reports. Beta.",
+      "index": false
+    },
+    {
       "view": "preferences",
       "path": "/preferences",
       "heading": "Preferences",
       "title": "Preferences — TAC to IWXXM",
       "description": "Set your TAC to IWXXM display, conversion, and privacy preferences.",
+      "index": false
+    },
+    {
+      "view": "profile",
+      "path": "/profile",
+      "heading": "Profile",
+      "title": "Profile — TAC to IWXXM",
+      "description": "Your TAC to IWXXM account, preferences, and data.",
+      "index": false
+    },
+    {
+      "view": "privacy",
+      "path": "/privacy",
+      "heading": "Privacy",
+      "title": "Privacy — TAC to IWXXM",
+      "description": "Choose what TAC to IWXXM may collect, and see what is stored.",
+      "index": false
+    },
+    {
+      "view": "wis2",
+      "path": "/wis2-setup",
+      "heading": "WIS2 setup",
+      "title": "WIS2 setup (beta) — TAC to IWXXM",
+      "description": "Describe your centre and what it publishes for WIS2. Beta.",
       "index": false
     },
     {

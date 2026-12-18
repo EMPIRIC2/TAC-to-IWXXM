@@ -454,12 +454,18 @@ build, the sitemap check, and the live gate.
 | Live map | `/live-map` (optional `?station=<ICAO>`) | yes |
 | Station health | `/station-health` (optional `?station=<ICAO>`) | yes |
 | Preferences | `/preferences` | no |
+| Results | `/results` | no |
+| Live feed | `/live-feed` | no |
+| Dissemination | `/dissemination` | no |
+| Profile | `/profile` | no |
+| Privacy | `/privacy` | no |
+| WIS2 setup | `/wis2-setup` | no |
 | Sign in / Create account / Reset password | `/login`, `/register`, `/reset-password` | no |
 
 - **App**: `useAppRoute` reads the view from the path, writes the path on
   navigation (History API), follows Back and Forward, and sets the document
-  title, description, canonical URL, and `noindex` tag (`pageMeta.ts`). Shell
-  tabs are links (`<a href>`). Email verification keeps the current URL.
+  title, description, canonical URL, and `noindex` tag (`pageMeta.ts`). Side
+  menu items are links (`<a href>`). Email verification keeps the current URL.
   `/auth/callback` and `/auth/confirm` are unchanged.
 - **Build**: the `seo-route-pages` Vite plugin writes `<path>/index.html` for
   each page and `404.html`, each with that page's title, description,
@@ -470,6 +476,11 @@ build, the sitemap check, and the live gate.
   gets the app shell. There is no catch-all fallback to the Convert shell.
 - **Sitemap**: `public/sitemap.xml` lists the indexed pages only. Canonical
   URLs always use the production origin `https://app.tac-to-iwxxm.com`.
+- **Not built yet**: Results, Live feed, Dissemination, Profile, Privacy and
+  WIS2 setup show a heading and one sentence, and are not indexed. `/help` is
+  not a page: the static folder `public/help/` has that name. [Corpus: tech-spec TR-U07]
+- **Shell**: every page except the auth callback renders in `AppShell` (side
+  menu, page, page footer). [Corpus: fr FR-082] [Corpus: ui-style §Side menu]
 - **Tests**: TC-EV-PAGEURL-001..005. [Corpus: tests] [Corpus: journeys §UJ-097]
 
 ### live TAC map

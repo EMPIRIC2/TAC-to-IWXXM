@@ -6,6 +6,7 @@
 import { expect, test } from '@playwright/test';
 import {
   dismissPrivacyNoticeIfPresent,
+  openPreferencesFromShell,
   openPublicConverter,
 } from './playwright-e2e-helpers';
 
@@ -15,7 +16,8 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
   }) => {
     await openPublicConverter(page);
     await dismissPrivacyNoticeIfPresent(page);
-    await page.getByTestId('shell-nav-glossary').click();
+    // Glossary is not in the side menu; its URL stays live. [Corpus: fr FR-084]
+    await page.goto('/glossary', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('annex3-glossary-page')).toBeVisible();
     await expect(page.getByTestId('glossary-beta-badge')).toBeVisible();
     await expect(page.getByTestId('glossary-citation')).toBeVisible();
@@ -28,7 +30,8 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
   }) => {
     await openPublicConverter(page);
     await dismissPrivacyNoticeIfPresent(page);
-    await page.getByTestId('shell-nav-glossary').click();
+    // Glossary is not in the side menu; its URL stays live. [Corpus: fr FR-084]
+    await page.goto('/glossary', { waitUntil: 'domcontentloaded' });
     // Opposite state: SIGMET entry is visible before a no-match search.
     await expect(page.getByTestId('glossary-entry-sigmet')).toBeVisible();
     await page.getByTestId('glossary-search').fill('zzzz-no-match-xyz');
@@ -41,7 +44,7 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
   }) => {
     await openPublicConverter(page);
     await dismissPrivacyNoticeIfPresent(page);
-    await page.getByTestId('workbench-open-preferences').click();
+    await openPreferencesFromShell(page);
     await expect(page.getByTestId('preferences-page')).toBeVisible();
     await expect(page.getByTestId('glossary-hover-enabled')).toBeVisible();
     await expect(page.getByTestId('glossary-hover-enabled')).toBeChecked();

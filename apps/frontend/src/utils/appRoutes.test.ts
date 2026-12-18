@@ -14,13 +14,19 @@ import {
 /** Paths agreed with the operator (EV-page-urls-seo). A change here is a URL break. */
 const EXPECTED_PATHS: Record<string, string> = {
   converter: '/',
+  results: '/results',
   history: '/history',
   catalog: '/rule-catalogs',
   dictionary: '/code-names',
   glossary: '/glossary',
   visuals: '/live-map',
   stations: '/station-health',
+  feed: '/live-feed',
+  dissemination: '/dissemination',
   preferences: '/preferences',
+  profile: '/profile',
+  privacy: '/privacy',
+  wis2: '/wis2-setup',
   login: '/login',
   register: '/register',
   reset: '/reset-password',
@@ -42,7 +48,7 @@ describe('appRoutes table', () => {
 
   it('uses lower-case paths with no trailing slash, query, or fragment', () => {
     for (const route of APP_ROUTES) {
-      expect(route.path, route.view).toMatch(/^\/$|^\/[a-z]+(-[a-z]+)*$/);
+      expect(route.path, route.view).toMatch(/^\/$|^\/[a-z0-9]+(-[a-z0-9]+)*$/);
     }
   });
 

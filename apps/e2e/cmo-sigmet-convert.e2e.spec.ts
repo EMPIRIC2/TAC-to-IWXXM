@@ -8,9 +8,10 @@ import {
   convertManualMetar,
   fillManualTac,
   openConvertConsoleTab,
+  openConverterForE2e,
   openConvertIwxxmTab,
   openConvertSettings,
-  openConverterForE2e,
+  openPreferencesFromShell,
 } from './playwright-e2e-helpers';
 
 const KKCI_ALFA =
@@ -30,7 +31,7 @@ async function selectSigmetIcao(page: import('@playwright/test').Page): Promise<
   await openConvertSettings(page);
   await expect(page.getByTestId('convert-setup')).toBeVisible();
   await page.locator('#param-product').selectOption('SIGMET');
-  await page.getByTestId('workbench-open-preferences').click();
+  await openPreferencesFromShell(page);
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
   await page
     .getByTestId('conversion-library-select')

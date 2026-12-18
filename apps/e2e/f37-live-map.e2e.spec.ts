@@ -4,7 +4,7 @@
  * [Corpus: product §F37] [Corpus: api §Live map] [Corpus: tests]
  */
 import { expect, test } from '@playwright/test';
-import { openPublicConverter } from './playwright-e2e-helpers';
+import { openBetaNavItem, openPublicConverter } from './playwright-e2e-helpers';
 
 test.describe('F37 Live map', () => {
   test('TC-F37-MAP-001 green: Live map page shows canvas and map chrome', async ({
@@ -19,7 +19,7 @@ test.describe('F37 Live map', () => {
     });
 
     await openPublicConverter(page);
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });
@@ -44,7 +44,7 @@ test.describe('F37 Live map', () => {
     });
 
     await openPublicConverter(page);
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });
@@ -89,7 +89,7 @@ test.describe('F37 Live map', () => {
     });
 
     await openPublicConverter(page);
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });
@@ -140,7 +140,7 @@ test.describe('F37 Live map', () => {
     });
 
     await openPublicConverter(page);
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });
@@ -208,7 +208,7 @@ test.describe('F37 Live map', () => {
     });
 
     await openPublicConverter(page);
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('live-map-canvas')).toBeVisible();
     const onScreenChips = page.locator(
       '[data-testid="live-map-region-chip"][data-world-copy="0"]',
@@ -278,7 +278,7 @@ test.describe('F37 Live map stations table', () => {
 
   const openLiveMap = async (page: import('@playwright/test').Page) => {
     await openPublicConverter(page);
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('live-map-canvas')).toBeVisible({ timeout: 15_000 });
   };
 

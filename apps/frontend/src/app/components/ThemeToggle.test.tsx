@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -10,9 +9,23 @@ vi.mock('next-themes', () => ({
   useTheme: vi.fn(() => ({ theme: 'light', setTheme: vi.fn() })),
 }));
 
+/** Make `useTheme` report a theme; returns the `setTheme` spy. */
+function mockTheme(resolvedTheme: string | undefined, theme = resolvedTheme) {
+  const setTheme = vi.fn();
+  vi.mocked(nextThemes.useTheme).mockReturnValue({
+    theme,
+    setTheme,
+    themes: ['light', 'dark', 'hc', 'hcd'],
+    systemTheme: undefined,
+    resolvedTheme,
+  } as unknown as ReturnType<typeof nextThemes.useTheme>);
+  return setTheme;
+}
+
 describe('ThemeToggle Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTheme('light');
     localStorage.clear();
     document.documentElement.removeAttribute('class');
   });
@@ -29,46 +42,51 @@ describe('ThemeToggle Component', () => {
       expect(button).toBeTruthy();
     });
 
-    it('should render button with icon', () => {
-      const { container } = render(<ThemeToggle />);
-      const button = container.querySelector('button');
-      expect(button?.querySelector('svg')).toBeTruthy();
+    it('renders a switch named "Dark theme" with the test id', () => {
+      render(<ThemeToggle />);
+      const toggle = screen.getByRole('switch', { name: 'Dark theme' });
+      expect(toggle).toBe(screen.getByTestId('theme-toggle'));
+      expect(toggle).toHaveAttribute('type', 'button');
     });
 
-    it('renders moon icon and aria-checked=true when theme is dark', () => {
-      const mockUseTheme = vi.mocked(nextThemes.useTheme);
-      mockUseTheme.mockReturnValueOnce({
-        theme: 'dark',
-        setTheme: vi.fn(),
-        themes: [],
-        systemTheme: undefined,
-        resolvedTheme: undefined,
-      } as unknown as ReturnType<typeof nextThemes.useTheme>);
-
-      const { container } = render(<ThemeToggle />);
-      const button = container.querySelector('button');
-
-      expect(button?.getAttribute('aria-checked')).toBe('true');
-      expect(button?.getAttribute('aria-label')).toContain('light');
-      expect(button?.querySelector('svg')).toBeTruthy(); // Has moon icon
+    it('is off when no theme is resolved yet and turns dark on click', async () => {
+      const setTheme = mockTheme(undefined);
+      const user = userEvent.setup();
+      render(<ThemeToggle />);
+      const toggle = screen.getByRole('switch', { name: 'Dark theme' });
+      expect(toggle).toHaveAttribute('aria-checked', 'false');
+      await user.click(toggle);
+      expect(setTheme).toHaveBeenCalledWith('dark');
     });
 
-    it('renders sun icon and aria-checked=false when theme is light', () => {
-      const mockUseTheme = vi.mocked(nextThemes.useTheme);
-      mockUseTheme.mockReturnValueOnce({
-        theme: 'light',
-        setTheme: vi.fn(),
-        themes: [],
-        systemTheme: undefined,
-        resolvedTheme: undefined,
-      } as unknown as ReturnType<typeof nextThemes.useTheme>);
+    // [Corpus: ui-style §Side menu] — high contrast stays high contrast.
+    it.each([
+      ['light', 'false', 'dark'],
+      ['dark', 'true', 'light'],
+      ['hc', 'false', 'hcd'],
+      ['hcd', 'true', 'hc'],
+      ['sepia', 'false', 'dark'],
+    ])(
+      'resolved theme %s: aria-checked=%s and a click sets %s',
+      async (resolvedTheme, checked, next) => {
+        const setTheme = mockTheme(resolvedTheme);
+        const user = userEvent.setup();
+        render(<ThemeToggle />);
+        const toggle = screen.getByRole('switch', { name: 'Dark theme' });
+        expect(toggle).toHaveAttribute('aria-checked', checked);
+        await user.click(toggle);
+        expect(setTheme).toHaveBeenCalledTimes(1);
+        expect(setTheme).toHaveBeenCalledWith(next);
+      },
+    );
 
-      const { container } = render(<ThemeToggle />);
-      const button = container.querySelector('button');
-
-      expect(button?.getAttribute('aria-checked')).toBe('false');
-      expect(button?.getAttribute('aria-label')).toContain('dark');
-      expect(button?.querySelector('svg')).toBeTruthy(); // Has sun icon
+    it('follows the resolved theme, not the stored "system" choice', () => {
+      mockTheme('dark', 'system');
+      render(<ThemeToggle />);
+      expect(screen.getByRole('switch', { name: 'Dark theme' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
     });
 
     it('should have accessible button attributes', () => {
@@ -80,7 +98,9 @@ describe('ThemeToggle Component', () => {
     it('should have proper aria attributes', () => {
       const { container } = render(<ThemeToggle />);
       const button = container.querySelector('button');
-      expect(button).toHaveAttribute('aria-label');
+      expect(button).toHaveAttribute('role', 'switch');
+      expect(button).toHaveAttribute('aria-checked', 'false');
+      expect(button).toHaveAccessibleName('Dark theme');
     });
   });
 
@@ -193,12 +213,12 @@ describe('ThemeToggle Component', () => {
     });
   });
 
-  describe('Icon Display', () => {
-    it('should show appropriate icon for current theme', () => {
+  describe('Switch track', () => {
+    it('hides the decorative track from assistive technology', () => {
       const { container } = render(<ThemeToggle />);
-      const svg = container.querySelector('button svg');
-
-      expect(svg).toBeTruthy();
+      const track = container.querySelector('button > span');
+      expect(track).toHaveAttribute('aria-hidden', 'true');
+      expect(track).toHaveTextContent('');
     });
   });
 

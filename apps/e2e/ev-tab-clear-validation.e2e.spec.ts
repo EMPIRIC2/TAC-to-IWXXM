@@ -27,8 +27,10 @@ import {
   convertManualMetar,
   ensureConvertResultsDrawerOpen,
   fillManualTac,
+  openBetaNavItem,
   openConvertConsoleTab,
   openConverterForE2e,
+  openPreferencesFromShell,
 } from './playwright-e2e-helpers';
 
 /** Incomplete METAR (missing terminator) — drives a live lint error span. */
@@ -37,14 +39,28 @@ const BAD_METAR = 'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 
 const GOOD_METAR =
   'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990=';
 
-/** Peer shell tabs (AppShellNav) mapped to their landed page markers. */
+/**
+ * Side menu pages (SideNav) mapped to their landed page markers. Glossary is
+ * not in the menu. Beta pages are in the menu after openBetaNavItem turns on
+ * "Show Beta features". [Corpus: fr FR-082 FR-083 FR-084]
+ */
 const PEER_TABS: ReadonlyArray<{ nav: string; marker: string }> = [
   { nav: 'shell-nav-visuals', marker: 'decode-visuals-page' },
   { nav: 'shell-nav-catalog', marker: 'lint-validation-catalog-page' },
   { nav: 'shell-nav-dictionary', marker: 'code-name-dictionary-page' },
-  { nav: 'shell-nav-glossary', marker: 'annex3-glossary-page' },
   { nav: 'shell-nav-stations', marker: 'station-health-page' },
 ];
+
+/** Open a side menu page; Beta pages go through openBetaNavItem. */
+async function openPeerTab(page: Page, nav: string): Promise<void> {
+  if (nav === 'shell-nav-visuals') {
+    await openBetaNavItem(page, 'visuals');
+  } else if (nav === 'shell-nav-stations') {
+    await openBetaNavItem(page, 'stations');
+  } else {
+    await page.getByTestId(nav).click();
+  }
+}
 
 /**
  * Stub the live Convert APIs so lint / decode / convert are deterministic on
@@ -158,7 +174,7 @@ test.describe('EV-e2e-tab-clear-validation — A: entries stay adjustable', () =
     await openConvertWithTac(page, BAD_METAR);
     await expectEditorEditable(page);
 
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });
@@ -181,7 +197,7 @@ test.describe('EV-e2e-tab-clear-validation — A: entries stay adjustable', () =
     await openConvertWithTac(page, BAD_METAR);
 
     for (const tab of PEER_TABS) {
-      await page.getByTestId(tab.nav).click();
+      await openPeerTab(page, tab.nav);
       await expect(page.getByTestId(tab.marker)).toBeVisible({ timeout: 15_000 });
 
       await page.getByTestId('shell-nav-converter').click();
@@ -190,16 +206,16 @@ test.describe('EV-e2e-tab-clear-validation — A: entries stay adjustable', () =
     }
   });
 
-  test('TC-EV-TABCLR-003: Convert → Preferences (banner) → Convert keeps TAC editable', async ({
+  test('TC-EV-TABCLR-003: Convert → Preferences (Profile) → Convert keeps TAC editable', async ({
     page,
   }) => {
     await stubConvertApis(page, true);
     await openConvertWithTac(page, BAD_METAR);
 
-    // Opposite state: shell-nav-preferences can match if prefs returns as a peer tab.
+    // Opposite state: shell-nav-preferences can match if prefs returns as a menu item.
     await expect(page.getByTestId('shell-nav-preferences')).toHaveCount(0);
 
-    await page.getByTestId('workbench-open-preferences').click();
+    await openPreferencesFromShell(page);
     await expect(page.getByTestId('preferences-page')).toBeVisible({ timeout: 15_000 });
     await expectConvertValidationHidden(page);
 
@@ -226,7 +242,7 @@ test.describe('EV-e2e-tab-clear-validation — A: entries stay adjustable', () =
       .evaluate((el: HTMLElement) => el.click());
     await expectEditorEditable(page);
 
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });
@@ -267,7 +283,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
     await expect(page.getByTestId('tac-lint-summary')).toContainText(/error/i);
     await expect(page.getByTestId('tac-validation-findings')).toBeVisible();
 
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });
@@ -365,7 +381,7 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
     await expect(page.getByTestId('convert-status-strip')).toBeVisible();
 
     for (const tab of PEER_TABS.slice(0, 3)) {
-      await page.getByTestId(tab.nav).click();
+      await openPeerTab(page, tab.nav);
       await expect(page.getByTestId(tab.marker)).toBeVisible({ timeout: 15_000 });
       await expectConvertValidationHidden(page);
     }
@@ -395,7 +411,7 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
   }) => {
     await stubConvertApis(page, true);
     await openConvertWithTac(page, BAD_METAR);
-    await page.getByTestId('shell-nav-visuals').click();
+    await openBetaNavItem(page, 'visuals');
     await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
       timeout: 15_000,
     });

@@ -4,7 +4,7 @@
  * [Corpus: product §F39] [Corpus: api §Station health] [Corpus: tests]
  */
 import { expect, test, type Page } from '@playwright/test';
-import { openPublicConverter } from './playwright-e2e-helpers';
+import { openBetaNavItem, openPublicConverter } from './playwright-e2e-helpers';
 
 const TIER1_IDS = [
   'metar_availability',
@@ -201,7 +201,7 @@ async function mockStationHealth(page: Page): Promise<void> {
 async function openStationHealth(page: Page): Promise<void> {
   await mockStationHealth(page);
   await openPublicConverter(page);
-  await page.getByTestId('shell-nav-stations').click();
+  await openBetaNavItem(page, 'stations');
   await expect(page.getByTestId('station-health-page')).toBeVisible({
     timeout: 15_000,
   });

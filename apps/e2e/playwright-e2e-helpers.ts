@@ -241,9 +241,40 @@ export async function openConvertSettings(page: Page): Promise<void> {
   await expect(settings).toHaveAttribute('open', '');
 }
 
+/**
+ * Open Preferences through the side menu: Profile, then Preferences.
+ * [Corpus: ui-style §Side menu]
+ */
+export async function openPreferencesFromShell(page: Page): Promise<void> {
+  await page.getByTestId('shell-tool-profile').click();
+  await page.getByTestId('workbench-open-preferences').click();
+}
+
+/**
+ * Open a Beta page from the side menu. Beta pages are hidden until
+ * "Show Beta features" is on, so the preference is turned on first when the
+ * item is absent. [Corpus: fr FR-083]
+ */
+export async function openBetaNavItem(
+  page: Page,
+  view: 'visuals' | 'feed' | 'stations' | 'dissemination',
+): Promise<void> {
+  const item = page.getByTestId(`shell-nav-${view}`);
+  if ((await item.count()) === 0) {
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'tac-to-iwxxm.display-preferences',
+        JSON.stringify({ showBeta: true }),
+      );
+      window.dispatchEvent(new StorageEvent('storage'));
+    });
+  }
+  await item.click();
+}
+
 /** Open Preferences → Conversion steps (library pickers). */
 export async function openConvertLibraryPickers(page: Page): Promise<void> {
-  await page.getByTestId('workbench-open-preferences').click();
+  await openPreferencesFromShell(page);
   await expect(page.getByTestId('preferences-page')).toBeVisible();
   await expect(page.getByTestId('preferences-conversion-steps')).toBeVisible();
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
