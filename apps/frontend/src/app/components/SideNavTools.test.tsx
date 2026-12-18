@@ -25,7 +25,6 @@ function renderTools(overrides: Partial<SideNavToolsProps> = {}) {
     isGuest: true,
     userEmail: 'operator@example.org',
     onLogout: vi.fn(),
-    onOpenHelp: vi.fn(),
     ...overrides,
   };
   render(<SideNavTools {...props} />);
@@ -169,19 +168,29 @@ describe('SideNavTools', () => {
   });
 
   describe('Help and Profile tools', () => {
-    it('Help is a button that opens the help checklist and does not navigate', async () => {
+    it('Help is a link to the Help page and is selected only there', async () => {
       const user = userEvent.setup();
-      const { onOpenHelp, onNavigate } = renderTools();
-      const help = screen.getByTestId('convert-help-open');
-      expect(help).toBe(
-        screen.getByRole('button', { name: 'Open convert help checklist' }),
-      );
+      const { onNavigate } = renderTools();
+      const help = screen.getByTestId('shell-tool-help');
+      expect(help).toHaveAttribute('href', '/help');
       expect(help).toHaveTextContent('Help');
-      expect(screen.queryByTestId('shell-tool-help')).not.toBeInTheDocument();
+      expect(help).toHaveAttribute('data-selected', 'false');
+      expect(help).not.toHaveAttribute('aria-current');
 
       await user.click(help);
-      expect(onOpenHelp).toHaveBeenCalledTimes(1);
-      expect(onNavigate).not.toHaveBeenCalled();
+      expect(onNavigate).toHaveBeenCalledWith('help');
+    });
+
+    it('marks Help as the current page on the Help page', () => {
+      renderTools({ activeView: 'help' });
+      const help = screen.getByTestId('shell-tool-help');
+      expect(help).toHaveAttribute('data-selected', 'true');
+      expect(help).toHaveAttribute('aria-current', 'page');
+      // Opposite state: Profile is not selected on the Help page.
+      expect(screen.getByTestId('shell-tool-profile')).toHaveAttribute(
+        'data-selected',
+        'false',
+      );
     });
 
     it('Profile links to /profile and opens it without a reload', async () => {

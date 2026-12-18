@@ -399,7 +399,11 @@ function App() {
         />
       )}
 
-      <ShellPlaceholderPages view={currentView} onNavigate={openView} />
+      <ShellPlaceholderPages
+        view={currentView}
+        onNavigate={openView}
+        onOpenHelp={() => setHelpChecklistOpen(true)}
+      />
     </>
   );
 
@@ -413,7 +417,6 @@ function App() {
             isGuest={isGuest}
             userEmail={userEmail || 'Operator'}
             onLogout={handleLogout}
-            onOpenHelp={() => setHelpChecklistOpen(true)}
           >
             {pages}
           </AppShell>

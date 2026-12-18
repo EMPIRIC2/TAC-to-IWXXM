@@ -90,6 +90,14 @@
       "index": false
     },
     {
+      "view": "help",
+      "path": "/help",
+      "heading": "Help",
+      "title": "Help — TAC to IWXXM",
+      "description": "How to paste, convert, and check an aviation weather report in TAC to IWXXM.",
+      "index": false
+    },
+    {
       "view": "profile",
       "path": "/profile",
       "heading": "Profile",

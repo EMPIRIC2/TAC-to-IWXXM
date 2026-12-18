@@ -93,8 +93,7 @@ export const OPERATOR_VISIBLE_COPY_PART3: OperatorVisibleCopyEntry[] = [
   { id: 'shell.beta-off', text: C.SHELL_BETA_OFF_NOTE },
   { id: 'shell.beta-turn-on', text: C.SHELL_BETA_TURN_ON_LABEL },
   { id: 'shell.placeholder', text: C.SHELL_PLACEHOLDER_NOTE },
-  { id: 'shell.help', text: C.SHELL_HELP_LABEL },
-  { id: 'shell.open-help', text: C.SHELL_OPEN_HELP_LABEL },
+  { id: 'shell.open-help-checklist', text: C.SHELL_OPEN_HELP_CHECKLIST_LABEL },
   ...C.THEME_OPTIONS.map((option) => ({
     id: `display.theme.${option.id}`,
     text: option.label,

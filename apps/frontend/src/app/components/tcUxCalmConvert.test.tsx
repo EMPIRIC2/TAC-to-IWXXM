@@ -15,8 +15,8 @@ import { ConvertValidityStrip } from './ConvertValidityStrip';
 import { findInternalDocRefs } from '@/utils/internalDocRefGuard';
 
 vi.mock('@/utils/operatorHelp', () => ({
-  OPERATOR_ONE_PAGER_URL: '/help/operator-one-pager.md',
-  OPERATOR_HANDBOOK_URL: '/help/operator-handbook.md',
+  OPERATOR_ONE_PAGER_URL: '/help-files/operator-one-pager.md',
+  OPERATOR_HANDBOOK_URL: '/help-files/operator-handbook.md',
 }));
 
 describe('TC-UX-CALM leaf components', () => {
@@ -108,7 +108,7 @@ describe('TC-UX-CALM leaf components', () => {
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByTestId('operator-help-link')).toHaveAttribute(
       'href',
-      '/help/operator-one-pager.md',
+      '/help-files/operator-one-pager.md',
     );
     expect(
       within(dialog).getByTestId('convert-help-section-convert-vs-validate'),

@@ -1,7 +1,6 @@
 /**
  * Side menu tools block: Sign in or the account card, Help, Profile, and
- * the Dark theme switch. Help opens the help checklist until Help has a
- * page of its own.
+ * the Dark theme switch.
  * [Corpus: ui-style §Side menu] [Corpus: product §F21 §F31]
  */
 
@@ -10,9 +9,7 @@ import { CircleHelp, User } from 'lucide-react';
 
 import type { AppView } from '@/utils/appRoutes';
 import {
-  SHELL_HELP_LABEL,
   SHELL_NAV_LABELS,
-  SHELL_OPEN_HELP_LABEL,
   SHELL_OPEN_PROFILE_LABEL,
   SHELL_PROFILE_AREA_VIEWS,
   SHELL_SIGN_IN_LABEL,
@@ -40,14 +37,13 @@ export interface SideNavToolsProps {
   userEmail: string;
   /** Clear the app session after sign-out. */
   onLogout: () => void | Promise<void>;
-  /** Open the help checklist. */
-  onOpenHelp: () => void;
 }
 
 const TOOL_LINK_CLASS =
   'inline-flex min-h-control flex-1 items-center justify-center gap-[0.429rem] border text-nav no-underline';
 
 const TOOL_IDLE_CLASS = 'border-rule bg-card text-secondary-text';
+const TOOL_SELECTED_CLASS = 'border-selected bg-selected text-card';
 
 /**
  * Account card for a signed-in operator: initials, email, and Sign out
@@ -130,13 +126,13 @@ function AccountCard({
  * @param props.isGuest - No account is signed in
  * @param props.userEmail - Email of the signed-in operator
  * @param props.onLogout - Clear the app session after sign-out
- * @param props.onOpenHelp - Open the help checklist
  * @example
  * const _ = true;
  */
 export function SideNavTools(props: SideNavToolsProps) {
   const { activeView, onNavigate } = props;
   const profileSelected = SHELL_PROFILE_AREA_VIEWS.has(activeView);
+  const helpSelected = activeView === 'help';
   return (
     <div className="shell-nav__tools" data-testid="shell-nav-tools">
       {props.isGuest ? (
@@ -156,16 +152,17 @@ export function SideNavTools(props: SideNavToolsProps) {
         />
       )}
       <div className="flex gap-[0.429rem]">
-        <button
-          type="button"
-          aria-label={SHELL_OPEN_HELP_LABEL}
-          data-testid="convert-help-open"
-          className={`${TOOL_LINK_CLASS} cursor-pointer font-normal ${TOOL_IDLE_CLASS}`}
-          onClick={props.onOpenHelp}
+        <ShellLink
+          view="help"
+          onNavigate={onNavigate}
+          aria-current={helpSelected ? 'page' : undefined}
+          data-testid="shell-tool-help"
+          data-selected={helpSelected ? 'true' : 'false'}
+          className={`${TOOL_LINK_CLASS} ${helpSelected ? TOOL_SELECTED_CLASS : TOOL_IDLE_CLASS}`}
         >
           <CircleHelp className="size-4" aria-hidden="true" />
-          {SHELL_HELP_LABEL}
-        </button>
+          {SHELL_NAV_LABELS.help}
+        </ShellLink>
         <ShellLink
           view="profile"
           onNavigate={onNavigate}
@@ -173,7 +170,7 @@ export function SideNavTools(props: SideNavToolsProps) {
           data-testid="shell-tool-profile"
           data-selected={profileSelected ? 'true' : 'false'}
           className={`${TOOL_LINK_CLASS} ${
-            profileSelected ? 'border-selected bg-selected text-card' : TOOL_IDLE_CLASS
+            profileSelected ? TOOL_SELECTED_CLASS : TOOL_IDLE_CLASS
           }`}
         >
           <User className="size-4" aria-hidden="true" />

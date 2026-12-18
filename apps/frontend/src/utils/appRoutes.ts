@@ -27,6 +27,7 @@ export type ShellPrimaryView =
   | 'stations'
   | 'dissemination'
   | 'preferences'
+  | 'help'
   | 'profile'
   | 'privacy'
   | 'wis2';

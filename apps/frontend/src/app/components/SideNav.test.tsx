@@ -51,7 +51,6 @@ function renderNav(overrides: Partial<SideNavToolsProps> = {}) {
     isGuest: true,
     userEmail: 'operator@example.org',
     onLogout: vi.fn(),
-    onOpenHelp: vi.fn(),
     ...overrides,
   };
   const view = render(<SideNav {...props} />);
@@ -176,9 +175,9 @@ describe('SideNav', () => {
       expect(onNavigate).toHaveBeenCalledWith('converter');
     });
 
-    it('passes the tools block its props, navigation and help', async () => {
+    it('passes the tools block its props and navigation', async () => {
       const user = userEvent.setup();
-      const { onNavigate, onOpenHelp } = renderNav({
+      const { onNavigate } = renderNav({
         isGuest: false,
         activeView: 'profile',
       });
@@ -191,8 +190,8 @@ describe('SideNav', () => {
       );
       await user.click(screen.getByTestId('shell-tool-profile'));
       expect(onNavigate).toHaveBeenCalledWith('profile');
-      await user.click(screen.getByTestId('convert-help-open'));
-      expect(onOpenHelp).toHaveBeenCalledTimes(1);
+      await user.click(screen.getByTestId('shell-tool-help'));
+      expect(onNavigate).toHaveBeenCalledWith('help');
     });
   });
 
@@ -243,7 +242,6 @@ describe('SideNav', () => {
           isGuest
           userEmail=""
           onLogout={props.onLogout}
-          onOpenHelp={props.onOpenHelp}
         />,
       );
       expect(menuViews()).toEqual(STABLE_VIEWS);

@@ -58,8 +58,8 @@ controls are marked beta. Send feedback through
 
 Operator notes:
 
-- [One-pager](apps/frontend/public/help/operator-one-pager.md)
-- [Handbook](apps/frontend/public/help/operator-handbook.md)
+- [One-pager](apps/frontend/public/help-files/operator-one-pager.md)
+- [Handbook](apps/frontend/public/help-files/operator-handbook.md)
 
 The Help control in the converter header opens in-app instructions and links the one-pager.
 

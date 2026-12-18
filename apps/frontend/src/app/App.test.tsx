@@ -702,13 +702,15 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
   });
 
-  it('opens and closes the help checklist from the side menu Help tool', async () => {
+  it('opens the Help page from the side menu and the help checklist from that page', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.queryByTestId('help-checklist')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-tool-help'));
+    expect(window.location.pathname).toBe('/help');
+    expect(screen.getByTestId('help-page')).toBeInTheDocument();
     await user.click(screen.getByTestId('convert-help-open'));
     expect(screen.getByTestId('help-checklist')).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/');
     await user.click(screen.getByTestId('help-checklist-close'));
     expect(screen.queryByTestId('help-checklist')).not.toBeInTheDocument();
   });
@@ -988,6 +990,7 @@ describe('App Component (F31 optional Auth)', () => {
     ['/profile', 'profile-page'],
     ['/privacy', 'privacy-page'],
     ['/wis2-setup', 'wis2-page'],
+    ['/help', 'help-page'],
   ])('opens %s directly with no menu item selected', (path, marker) => {
     window.history.replaceState({}, '', path);
     render(<App />);

@@ -133,6 +133,7 @@ describe('renderAllRoutePages', () => {
       'live-feed/index.html',
       'dissemination/index.html',
       'preferences/index.html',
+      'help/index.html',
       'profile/index.html',
       'privacy/index.html',
       'wis2-setup/index.html',

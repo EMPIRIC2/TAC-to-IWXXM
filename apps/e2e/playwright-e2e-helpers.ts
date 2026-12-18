@@ -251,6 +251,15 @@ export async function openPreferencesFromShell(page: Page): Promise<void> {
 }
 
 /**
+ * Open the help checklist: Help in the side menu, then the checklist button
+ * on the Help page.
+ */
+export async function openHelpChecklist(page: Page): Promise<void> {
+  await page.getByTestId('shell-tool-help').click();
+  await page.getByTestId('convert-help-open').click();
+}
+
+/**
  * Open a Beta page from the side menu. Beta pages are hidden until
  * "Show Beta features" is on, so the preference is turned on first when the
  * item is absent. [Corpus: fr FR-083]

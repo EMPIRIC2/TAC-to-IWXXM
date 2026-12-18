@@ -23,7 +23,6 @@ function renderShell(overrides: Partial<AppShellProps> = {}) {
     isGuest: true,
     userEmail: 'operator@example.org',
     onLogout: vi.fn(),
-    onOpenHelp: vi.fn(),
     children: <p data-testid="page-content">Page content</p>,
     ...overrides,
   };
@@ -43,9 +42,9 @@ describe('AppShell', () => {
     expect(within(shell).getByTestId('page-content')).toHaveTextContent('Page content');
   });
 
-  it('passes the open page, navigation and help to the side menu', async () => {
+  it('passes the open page and navigation to the side menu', async () => {
     const user = userEvent.setup();
-    const { onNavigate, onOpenHelp } = renderShell({
+    const { onNavigate } = renderShell({
       activeView: 'catalog',
       isGuest: false,
     });
@@ -58,8 +57,8 @@ describe('AppShell', () => {
     );
     await user.click(screen.getByTestId('shell-nav-history'));
     expect(onNavigate).toHaveBeenCalledWith('history');
-    await user.click(screen.getByTestId('convert-help-open'));
-    expect(onOpenHelp).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByTestId('shell-tool-help'));
+    expect(onNavigate).toHaveBeenCalledWith('help');
   });
 
   it('adds a screen-reader heading and no footer on Convert', () => {

@@ -457,6 +457,7 @@ build, the sitemap check, and the live gate.
 | Results | `/results` | no |
 | Live feed | `/live-feed` | no |
 | Dissemination | `/dissemination` | no |
+| Help | `/help` | no |
 | Profile | `/profile` | no |
 | Privacy | `/privacy` | no |
 | WIS2 setup | `/wis2-setup` | no |
@@ -476,9 +477,10 @@ build, the sitemap check, and the live gate.
   gets the app shell. There is no catch-all fallback to the Convert shell.
 - **Sitemap**: `public/sitemap.xml` lists the indexed pages only. Canonical
   URLs always use the production origin `https://app.tac-to-iwxxm.com`.
-- **Not built yet**: Results, Live feed, Dissemination, Profile, Privacy and
-  WIS2 setup show a heading and one sentence, and are not indexed. `/help` is
-  not a page: the static folder `public/help/` has that name. [Corpus: tech-spec TR-U07]
+- **Not built yet**: Results, Live feed, Dissemination, Help, Profile, Privacy
+  and WIS2 setup show a heading and one sentence, and are not indexed. The
+  operator one-pager and handbook are static files under `/help-files/`, so
+  that `/help` is free for the Help page. [Corpus: tech-spec TR-U07]
 - **Shell**: every page except the auth callback renders in `AppShell` (side
   menu, page, page footer). [Corpus: fr FR-082] [Corpus: ui-style §Side menu]
 - **Tests**: TC-EV-PAGEURL-001..005. [Corpus: tests] [Corpus: journeys §UJ-097]

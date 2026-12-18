@@ -39,7 +39,6 @@ function Nav(props: { activeView: AppView; onNavigate?: (view: AppView) => void 
       isGuest
       userEmail=""
       onLogout={() => undefined}
-      onOpenHelp={() => undefined}
     />
   );
 }

@@ -11,12 +11,11 @@ import {
   SHELL_DARK_THEME_LABEL,
   SHELL_FOOTER_LABELS,
   SHELL_GITHUB_URL,
-  SHELL_HELP_LABEL,
   SHELL_MENU_BUTTON_LABEL,
   SHELL_NAV_BETA_VIEWS,
   SHELL_NAV_ITEMS,
   SHELL_NAV_LABELS,
-  SHELL_OPEN_HELP_LABEL,
+  SHELL_OPEN_HELP_CHECKLIST_LABEL,
   SHELL_OPEN_PROFILE_LABEL,
   SHELL_PLACEHOLDER_NOTE,
   SHELL_PLACEHOLDER_VIEWS,
@@ -55,6 +54,7 @@ describe('side menu data', () => {
       stations: 'Station health',
       dissemination: 'Dissemination',
       preferences: 'Preferences',
+      help: 'Help',
       profile: 'Profile',
       privacy: 'Privacy',
       wis2: 'WIS2 setup',
@@ -86,6 +86,7 @@ describe('side menu data', () => {
       'results',
       'feed',
       'dissemination',
+      'help',
       'profile',
       'privacy',
       'wis2',
@@ -95,8 +96,7 @@ describe('side menu data', () => {
   it('keeps the shell copy', () => {
     expect(SHELL_PLACEHOLDER_NOTE).toBe('This page is being built.');
     expect(SHELL_MENU_BUTTON_LABEL).toBe('Menu');
-    expect(SHELL_HELP_LABEL).toBe('Help');
-    expect(SHELL_OPEN_HELP_LABEL).toBe('Open convert help checklist');
+    expect(SHELL_OPEN_HELP_CHECKLIST_LABEL).toBe('Open the help checklist');
     expect(SHELL_SIGN_IN_LABEL).toBe('Sign in');
     expect(SHELL_SIGN_OUT_LABEL).toBe('Sign out');
     expect(SHELL_SIGNED_IN_NOTE).toBe('Signed in');

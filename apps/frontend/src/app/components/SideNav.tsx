@@ -118,7 +118,6 @@ function NavItem(props: {
  * @param props.isGuest - No account is signed in
  * @param props.userEmail - Email of the signed-in operator
  * @param props.onLogout - Clear the app session after sign-out
- * @param props.onOpenHelp - Open the help checklist
  * @example
  * const _ = true;
  */

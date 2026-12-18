@@ -24,6 +24,7 @@ export const SHELL_NAV_LABELS: Record<ShellPrimaryView, string> = {
   stations: 'Station health',
   dissemination: 'Dissemination',
   preferences: 'Preferences',
+  help: 'Help',
   profile: 'Profile',
   privacy: 'Privacy',
   wis2: 'WIS2 setup',
@@ -63,6 +64,7 @@ export const SHELL_PLACEHOLDER_VIEWS = [
   'results',
   'feed',
   'dissemination',
+  'help',
   'profile',
   'privacy',
   'wis2',
@@ -74,9 +76,7 @@ export const SHELL_PLACEHOLDER_NOTE = 'This page is being built.';
 /** Accessible name of the menu button. */
 export const SHELL_MENU_BUTTON_LABEL = 'Menu';
 
-/** Tools block copy. Help opens the help checklist; it has no page yet. */
-export const SHELL_HELP_LABEL = 'Help';
-export const SHELL_OPEN_HELP_LABEL = 'Open convert help checklist';
+/** Tools block copy. */
 export const SHELL_SIGN_IN_LABEL = 'Sign in';
 export const SHELL_SIGN_OUT_LABEL = 'Sign out';
 export const SHELL_SIGNED_IN_NOTE = 'Signed in';
@@ -122,6 +122,9 @@ export const SHELL_FOOTER_LABELS = {
 /** Public project links in the page footer. */
 export const SHELL_GITHUB_URL = 'https://github.com/EMPIRIC2/TAC-to-IWXXM';
 export const SHELL_PYPI_URL = 'https://pypi.org/project/tac2iwxxm/';
+
+/** Button on the Help page that keeps the current help checklist reachable. */
+export const SHELL_OPEN_HELP_CHECKLIST_LABEL = 'Open the help checklist';
 
 /** Links on the Profile page until the page is built. */
 export const SHELL_PROFILE_LINK_VIEWS: ShellPrimaryView[] = [

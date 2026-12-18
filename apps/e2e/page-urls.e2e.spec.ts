@@ -53,6 +53,7 @@ const PAGE_MARKER: Record<string, string> = {
   results: 'results-page',
   feed: 'feed-page',
   dissemination: 'dissemination-page',
+  help: 'help-page',
   profile: 'profile-page',
   privacy: 'privacy-page',
   wis2: 'wis2-page',

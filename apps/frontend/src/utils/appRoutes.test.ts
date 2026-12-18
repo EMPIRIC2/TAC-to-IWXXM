@@ -24,6 +24,7 @@ const EXPECTED_PATHS: Record<string, string> = {
   feed: '/live-feed',
   dissemination: '/dissemination',
   preferences: '/preferences',
+  help: '/help',
   profile: '/profile',
   privacy: '/privacy',
   wis2: '/wis2-setup',

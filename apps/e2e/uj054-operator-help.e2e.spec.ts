@@ -4,14 +4,14 @@
  * [Corpus: journeys §UJ-054] [Corpus: tests]
  */
 import { expect, test } from '@playwright/test';
-import { openPublicConverter } from './playwright-e2e-helpers';
+import { openHelpChecklist, openPublicConverter } from './playwright-e2e-helpers';
 
 test.describe('UJ-054 operator Help', () => {
   test('Help opens required instruction sections and one-pager link', async ({
     page,
   }) => {
     await openPublicConverter(page);
-    await page.getByTestId('convert-help-open').click();
+    await openHelpChecklist(page);
     const dialog = page.getByTestId('convert-help-checklist');
     await expect(dialog).toBeVisible();
 
@@ -40,7 +40,7 @@ test.describe('UJ-054 operator Help', () => {
     await page.keyboard.press('Escape');
     // Opposite state: checklist visible before Escape.
     await expect(dialog).toHaveCount(0);
-    await page.getByTestId('convert-help-open').click();
+    await openHelpChecklist(page);
     await expect(page.getByTestId('convert-help-checklist')).toBeVisible();
     await expect(
       page.getByTestId('convert-help-section-caribbean-pitfalls'),
