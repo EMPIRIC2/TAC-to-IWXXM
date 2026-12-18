@@ -148,6 +148,210 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dissemination/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Contacts
+         * @description List the caller's address book.
+         */
+        get: operations["list_contacts_api_v1_dissemination_contacts_get"];
+        put?: never;
+        /**
+         * Create Contact
+         * @description Add a contact.
+         */
+        post: operations["create_contact_api_v1_dissemination_contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Contact
+         * @description Delete a contact.
+         */
+        delete: operations["delete_contact_api_v1_dissemination_contacts__contact_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Contact
+         * @description Change a contact; the merged contact is checked again.
+         */
+        patch: operations["patch_contact_api_v1_dissemination_contacts__contact_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/dissemination/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Drafts
+         * @description List the caller's drafts, newest first.
+         */
+        get: operations["list_drafts_api_v1_dissemination_drafts_get"];
+        put?: never;
+        /**
+         * Create Draft
+         * @description Save a new draft.
+         */
+        post: operations["create_draft_api_v1_dissemination_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Draft
+         * @description Read one draft.
+         */
+        get: operations["get_draft_api_v1_dissemination_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Draft
+         * @description Delete a draft.
+         */
+        delete: operations["delete_draft_api_v1_dissemination_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Draft
+         * @description Change a draft; the merged draft is checked again.
+         */
+        patch: operations["patch_draft_api_v1_dissemination_drafts__draft_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/dissemination/heading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Heading
+         * @description Build the bulletin heading for the reports (WMO-386, posture Key Findings 8).
+         */
+        post: operations["heading_api_v1_dissemination_heading_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/heading/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Heading Check
+         * @description Check heading parts and return per-field errors.
+         */
+        post: operations["heading_check_api_v1_dissemination_heading_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/station-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Station Defaults
+         * @description List the caller's station defaults.
+         */
+        get: operations["list_station_defaults_api_v1_dissemination_station_defaults_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/station-defaults/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Station Default
+         * @description Delete one station's defaults.
+         */
+        delete: operations["delete_station_default_api_v1_dissemination_station_defaults__icao__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Station Default
+         * @description Create or change one station's defaults.
+         */
+        patch: operations["patch_station_default_api_v1_dissemination_station_defaults__icao__patch"];
+        trace?: never;
+    };
+    "/api/v1/dissemination/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dissemination Status
+         * @description Report that sending is not connected (no channel is live).
+         */
+        get: operations["dissemination_status_api_v1_dissemination_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/eval/jobs": {
         parameters: {
             query?: never;
@@ -430,6 +634,26 @@ export interface paths {
          * @description Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.
          */
         get: operations["live_check_api_v1_live_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reports from the latest live-map snapshot
+         * @description Reports from the last live-map evaluation snapshot (about every 15 minutes), newest first. The body says when the snapshot was made and whether it is stale.
+         */
+        get: operations["read_feed_api_v1_live_feed_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1092,6 +1316,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/station-health/audit-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the Station health audit report (CSV or PDF)
+         * @description Build and return the audit report as a file download.
+         */
+        get: operations["get_audit_report_api_v1_station_health_audit_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/station-health/eval-benchmark": {
         parameters: {
             query?: never;
@@ -1112,6 +1356,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/station-health/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station incidents
+         * @description List incidents, open ones first, then newest first (at most 500).
+         */
+        get: operations["get_incidents_api_v1_station_health_incidents_get"];
+        put?: never;
+        /**
+         * Open an incident
+         * @description Open an incident for a station metric.
+         */
+        post: operations["post_incident_api_v1_station_health_incidents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/incidents/{incident_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change, close or reopen an incident you opened
+         * @description Change an incident the caller opened.
+         */
+        patch: operations["patch_incident_api_v1_station_health_incidents__incident_id__patch"];
+        trace?: never;
+    };
     "/api/v1/station-health/metrics": {
         parameters: {
             query?: never;
@@ -1130,6 +1418,74 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station health overview with verdicts at the target
+         * @description Serve every station with reports in the period, its nine metrics and verdicts.
+         */
+        get: operations["get_station_health_overview_api_v1_station_health_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station schedules
+         * @description List operator schedules, then file-registry schedules they do not replace.
+         */
+        get: operations["get_schedules_api_v1_station_health_schedules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/schedules/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station schedule
+         * @description Return the schedule for one station (operator first, then file registry).
+         */
+        get: operations["get_one_schedule_api_v1_station_health_schedules__icao__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a station schedule you set
+         * @description Delete the schedule when the caller set it last.
+         */
+        delete: operations["remove_schedule_api_v1_station_health_schedules__icao__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Set a station schedule
+         * @description Create or replace the schedule for one station.
+         */
+        patch: operations["patch_schedule_api_v1_station_health_schedules__icao__patch"];
         trace?: never;
     };
     "/api/v1/station-health/stations": {
@@ -1455,6 +1811,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wis2-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Setup
+         * @description Return the caller's setup, or the defaults when none is saved.
+         */
+        get: operations["get_setup_api_v1_wis2_setup_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Setup
+         * @description Delete the caller's setup.
+         */
+        delete: operations["delete_setup_api_v1_wis2_setup_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Setup
+         * @description Change the caller's setup (omitted keys keep their value).
+         */
+        patch: operations["patch_setup_api_v1_wis2_setup_patch"];
+        trace?: never;
+    };
     "/api/v1/work-sessions": {
         parameters: {
             query?: never;
@@ -1699,6 +2083,18 @@ export interface components {
              * @description Total items requested
              */
             total_items: number;
+        };
+        /**
+         * BelowTargetModel
+         * @description One station metric below the target.
+         */
+        BelowTargetModel: {
+            /** Icao */
+            icao: string;
+            /** Metric Id */
+            metric_id: string;
+            /** Pct */
+            pct: number;
         };
         /** Body_convert_api_v1_convert_post */
         Body_convert_api_v1_convert_post: {
@@ -2221,6 +2617,18 @@ export interface components {
             xml?: string | null;
         };
         /**
+         * CmoCriteriaModel
+         * @description CMO criteria setting (owner to confirm).
+         */
+        CmoCriteriaModel: {
+            /** Configured */
+            configured: boolean;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+        };
+        /**
          * CodeNameDictionaryFacets
          * @description Facet values for dictionary filters.
          */
@@ -2319,6 +2727,37 @@ export interface components {
          * @enum {string}
          */
         ComparisonStatus: "pass" | "fail" | "error";
+        /**
+         * ContactIn
+         * @description One address book contact.
+         */
+        ContactIn: {
+            /** Address */
+            address: string;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "edis" | "wis2" | "email" | "amhs";
+            /** Name */
+            name: string;
+            /** Products */
+            products: ("METAR" | "SPECI" | "TAF" | "SIGMET" | "AIRMET" | "ALL")[];
+        };
+        /**
+         * ContactPatch
+         * @description Partial contact update (the merged result is checked as ``ContactIn``).
+         */
+        ContactPatch: {
+            /** Address */
+            address?: string | null;
+            /** Channel */
+            channel?: ("edis" | "wis2" | "email" | "amhs") | null;
+            /** Name */
+            name?: string | null;
+            /** Products */
+            products?: ("METAR" | "SPECI" | "TAF" | "SIGMET" | "AIRMET" | "ALL")[] | null;
+        };
         /**
          * ConversionIssue
          * @description Structured issue for a single conversion input item.
@@ -2873,6 +3312,81 @@ export interface components {
             slug?: string | null;
         };
         /**
+         * DraftHeading
+         * @description Heading parts saved with a draft (each may still be empty).
+         */
+        DraftHeading: {
+            /** A1A2 */
+            a1a2?: string | null;
+            /** Bbb */
+            bbb?: string | null;
+            /** Cccc */
+            cccc?: string | null;
+            /** Ii */
+            ii?: string | null;
+            /** T1T2 */
+            t1t2?: string | null;
+            /** Yygggg */
+            yygggg?: string | null;
+        };
+        /**
+         * DraftIn
+         * @description A full draft bulletin.
+         */
+        DraftIn: {
+            /**
+             * Channel
+             * @default wis2
+             * @enum {string}
+             */
+            channel: "wis2" | "edis";
+            /** Contact Id */
+            contact_id?: string | null;
+            /**
+             * Format
+             * @default tac
+             * @enum {string}
+             */
+            format: "tac" | "iwxxm" | "both";
+            heading?: components["schemas"]["DraftHeading"];
+            /** Overrides */
+            overrides?: ("t1t2" | "a1a2" | "ii" | "cccc" | "yygggg" | "bbb")[];
+            /** Reports */
+            reports?: components["schemas"]["ReportIn"][];
+            /** Subject */
+            subject?: string | null;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Topic */
+            topic?: string | null;
+        };
+        /**
+         * DraftPatch
+         * @description Partial draft update; the merged draft is checked as ``DraftIn``.
+         */
+        DraftPatch: {
+            /** Channel */
+            channel?: ("wis2" | "edis") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Format */
+            format?: ("tac" | "iwxxm" | "both") | null;
+            heading?: components["schemas"]["DraftHeading"] | null;
+            /** Overrides */
+            overrides?: ("t1t2" | "a1a2" | "ii" | "cccc" | "yygggg" | "bbb")[] | null;
+            /** Reports */
+            reports?: components["schemas"]["ReportIn"][] | null;
+            /** Subject */
+            subject?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Topic */
+            topic?: string | null;
+        };
+        /**
          * EvaluationJobResponse
          * @description Response when creating an evaluation job.
          * @example {
@@ -3188,6 +3702,34 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * HeadingCheckRequest
+         * @description Heading fields to check. Field errors come back in the response, not as 422.
+         */
+        HeadingCheckRequest: {
+            /** A1A2 */
+            a1a2?: string | null;
+            /** Bbb */
+            bbb?: string | null;
+            /** Cccc */
+            cccc?: string | null;
+            /** Ii */
+            ii?: string | null;
+            /** T1T2 */
+            t1t2?: string | null;
+            /** Yygggg */
+            yygggg?: string | null;
+        };
+        /**
+         * HeadingRequest
+         * @description Input of the heading builder.
+         */
+        HeadingRequest: {
+            /** Reports */
+            reports: components["schemas"]["ReportIn"][];
+            /** Station Override */
+            station_override?: string | null;
+        };
+        /**
          * HealthResponse
          * @description Health check response.
          */
@@ -3215,6 +3757,77 @@ export interface components {
          * @enum {string}
          */
         ICAORegion: "AFI" | "APAC" | "ESAF" | "EUR" | "MID" | "NAM" | "NAT" | "SAM" | "WAFR";
+        /**
+         * IncidentCreateRequest
+         * @description Body of ``POST /station-health/incidents``.
+         */
+        IncidentCreateRequest: {
+            /**
+             * Corrective Action
+             * @default
+             */
+            corrective_action: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Icao */
+            icao: string;
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "metar_availability" | "metar_timeliness" | "taf_availability" | "taf_timeliness" | "tac_syntax_validity" | "iwxxm_xsd_pass" | "iwxxm_schematron_pass" | "metar_rule_conformance" | "taf_rule_conformance";
+            /** Title */
+            title: string;
+        };
+        /**
+         * IncidentListResponse
+         * @description Incident list.
+         */
+        IncidentListResponse: {
+            /** Incidents */
+            incidents: components["schemas"]["IncidentModel"][];
+        };
+        /**
+         * IncidentModel
+         * @description One incident.
+         */
+        IncidentModel: {
+            /** Closed At */
+            closed_at: string | null;
+            /** Corrective Action */
+            corrective_action: string;
+            /** Detail */
+            detail: string;
+            /** Icao */
+            icao: string;
+            /** Id */
+            id: string;
+            /** Metric Id */
+            metric_id: string;
+            /** Opened At */
+            opened_at: string;
+            /** Opened By Me */
+            opened_by_me: boolean;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * IncidentUpdateRequest
+         * @description Body of ``PATCH /station-health/incidents/{id}``.
+         */
+        IncidentUpdateRequest: {
+            /** Corrective Action */
+            corrective_action?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Status */
+            status?: ("open" | "closed") | null;
+        };
         /**
          * IssueApiKeyRequest
          * @description Optional label for a newly issued key.
@@ -3786,6 +4399,111 @@ export interface components {
             source_tac: string;
         };
         /**
+         * LiveFeedCounts
+         * @description Tab counts over rows that match ``q``, ``product`` and ``station``.
+         */
+        LiveFeedCounts: {
+            /** All */
+            all: number;
+            /** Err */
+            err: number;
+            /** Late */
+            late: number;
+            /** Warn */
+            warn: number;
+        };
+        /**
+         * LiveFeedItem
+         * @description One report row in the feed.
+         */
+        LiveFeedItem: {
+            /** Delay Basis */
+            delay_basis: ("observation" | "validity") | null;
+            /** Delay Minutes */
+            delay_minutes: number | null;
+            /** Id */
+            id: string;
+            /** Issues */
+            issues: string[];
+            /** Late */
+            late: boolean | null;
+            /** Observed At */
+            observed_at: string;
+            /** Place */
+            place: string | null;
+            /** Product */
+            product: string;
+            /** Received At */
+            received_at: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "ok" | "warn" | "err";
+            /** Station */
+            station: string;
+            /** Tac */
+            tac: string;
+            /** Time */
+            time: string;
+            /** Warning Count */
+            warning_count: number;
+        };
+        /**
+         * LiveFeedLastHour
+         * @description Totals for the 60 minutes before the snapshot time.
+         *
+         *     The totals count rows in the snapshot, which keeps at most 500 reports;
+         *     ``capped`` says the snapshot hit that cap, so the real totals are at
+         *     least these numbers.
+         */
+        LiveFeedLastHour: {
+            /** Capped */
+            capped: boolean;
+            /** Errors */
+            errors: number;
+            /** Late */
+            late: number;
+            /** Reports */
+            reports: number;
+            /** Stations */
+            stations: number;
+            /** Warnings */
+            warnings: number;
+        };
+        /**
+         * LiveFeedResponse
+         * @description Body of ``GET /api/v1/live-feed``.
+         */
+        LiveFeedResponse: {
+            /** Age Seconds */
+            age_seconds: number | null;
+            /** Computed At */
+            computed_at: string | null;
+            counts: components["schemas"]["LiveFeedCounts"];
+            /** Interval Seconds */
+            interval_seconds: number;
+            /** Items */
+            items: components["schemas"]["LiveFeedItem"][];
+            last_hour: components["schemas"]["LiveFeedLastHour"];
+            /** Retention Hours */
+            retention_hours: number;
+            /** Stale */
+            stale: boolean;
+            /** Total */
+            total: number;
+        };
+        /**
+         * LowestMetricModel
+         * @description Weakest metric of a station.
+         */
+        LowestMetricModel: {
+            /** Metric Id */
+            metric_id: string;
+            /** Pct */
+            pct: number;
+        };
+        /**
          * MetarFamilyVariant
          * @description Read-only METAR-family variant row projected from the profile catalog.
          */
@@ -3806,6 +4524,20 @@ export interface components {
             rule_id_prefix?: string | null;
             /** Tac Lead */
             tac_lead: string;
+        };
+        /**
+         * NeedsActionModel
+         * @description Needs-action counts.
+         */
+        NeedsActionModel: {
+            /** Below Target */
+            below_target: components["schemas"]["BelowTargetModel"][];
+            /** Open Incidents */
+            open_incidents: number;
+            /** Schematron Not Run */
+            schematron_not_run: boolean;
+            /** Stations Without Schedule */
+            stations_without_schedule: number;
         };
         /**
          * OverlayCreate
@@ -3887,6 +4619,35 @@ export interface components {
             shared?: boolean | null;
             /** Slug */
             slug?: string | null;
+        };
+        /**
+         * OverviewRangeModel
+         * @description Period bounds.
+         */
+        OverviewRangeModel: {
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
+        };
+        /**
+         * OverviewSummaryModel
+         * @description Summary over the stations in scope.
+         */
+        OverviewSummaryModel: {
+            /** Error Station Count */
+            error_station_count: number;
+            /** Error Total */
+            error_total: number;
+            /** Met Count */
+            met_count: number;
+            /** Quality Met Count */
+            quality_met_count: number;
+            /** Reporting Met Count */
+            reporting_met_count: number;
+            /** Station Count */
+            station_count: number;
+            worst_error_station: components["schemas"]["WorstErrorStationModel"] | null;
         };
         /**
          * PackageIssueModel
@@ -4241,6 +5002,19 @@ export interface components {
             validate_fail: number;
         };
         /**
+         * ReportIn
+         * @description One report to put in a bulletin.
+         */
+        ReportIn: {
+            /**
+             * Product
+             * @enum {string}
+             */
+            product: "METAR" | "SPECI" | "TAF";
+            /** Tac */
+            tac: string;
+        };
+        /**
          * RuleCatalogItem
          * @description One package-owned trust-catalog row.
          *
@@ -4388,6 +5162,62 @@ export interface components {
             when?: string | null;
         };
         /**
+         * ScheduleListResponse
+         * @description Schedule list.
+         */
+        ScheduleListResponse: {
+            /** Schedules */
+            schedules: components["schemas"]["ScheduleModel"][];
+        };
+        /**
+         * ScheduleModel
+         * @description One station schedule.
+         */
+        ScheduleModel: {
+            /** Icao */
+            icao: string;
+            /** Metar Interval Minutes */
+            metar_interval_minutes: number;
+            /** Operating */
+            operating: string;
+            /** Operating Hours Utc */
+            operating_hours_utc: number[][] | null;
+            /** Set By Me */
+            set_by_me: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "operator" | "registry";
+            /** Taf Type Hours */
+            taf_type_hours: number | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /**
+         * ScheduleWriteRequest
+         * @description Body of ``PATCH /station-health/schedules/{icao}``.
+         */
+        ScheduleWriteRequest: {
+            /**
+             * Metar Interval Minutes
+             * @enum {integer}
+             */
+            metar_interval_minutes: 30 | 60;
+            /**
+             * Operating
+             * @enum {string}
+             */
+            operating: "F" | "P";
+            /** Operating Hours Utc */
+            operating_hours_utc?: [
+                number,
+                number
+            ][] | null;
+            /** Taf Type Hours */
+            taf_type_hours?: (9 | 24 | 30) | null;
+        };
+        /**
          * SelectionOption
          * @description Dropdown option from a deployed registry.
          */
@@ -4428,6 +5258,18 @@ export interface components {
              * @description available or insufficient_data
              */
             status: string;
+        };
+        /**
+         * StationDefaultPatch
+         * @description Partial update of one station's bulletin defaults.
+         */
+        StationDefaultPatch: {
+            /** Cccc */
+            cccc?: string | null;
+            /** Metar Ttaaii */
+            metar_ttaaii?: string | null;
+            /** Taf Ttaaii */
+            taf_ttaaii?: string | null;
         };
         /**
          * StationEvalFailureModel
@@ -4593,6 +5435,30 @@ export interface components {
             metrics?: components["schemas"]["StationMetricDefinitionModel"][];
         };
         /**
+         * StationHealthOverviewResponse
+         * @description Station health overview payload.
+         */
+        StationHealthOverviewResponse: {
+            cmo_criteria: components["schemas"]["CmoCriteriaModel"];
+            /** Computed At */
+            computed_at: string;
+            /** Countries */
+            countries: string[];
+            needs_action: components["schemas"]["NeedsActionModel"];
+            range: components["schemas"]["OverviewRangeModel"];
+            /** Schematron In Monitoring */
+            schematron_in_monitoring: boolean;
+            /** Stations */
+            stations: components["schemas"]["StationOverviewModel"][];
+            summary: components["schemas"]["OverviewSummaryModel"];
+            /** Target Note */
+            target_note: string;
+            /** Target Pct */
+            target_pct: number;
+            /** Window */
+            window: string;
+        };
+        /**
          * StationHealthSeriesPointModel
          * @description One bucket on a per-station Tier 1 metric series.
          */
@@ -4750,6 +5616,46 @@ export interface components {
             unit?: string | null;
         };
         /**
+         * StationOverviewModel
+         * @description One station row.
+         */
+        StationOverviewModel: {
+            /** Cmo Member */
+            cmo_member: boolean;
+            /** Converted Pct */
+            converted_pct: number | null;
+            /** Country */
+            country: string | null;
+            /** Errors */
+            errors: number;
+            /** Has Schedule */
+            has_schedule: boolean;
+            /** Icao */
+            icao: string;
+            /** Icao Region */
+            icao_region: string;
+            lowest: components["schemas"]["LowestMetricModel"] | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: number | null;
+            };
+            /** Name */
+            name: string | null;
+            /** Quality Met */
+            quality_met: boolean;
+            /** Received */
+            received: number;
+            /** Reporting Met */
+            reporting_met: boolean;
+            top_issue: components["schemas"]["TopIssueModel"] | null;
+            /** Warnings */
+            warnings: number;
+            /** Wmo Met */
+            wmo_met: boolean;
+            /** Wmo Region */
+            wmo_region: string;
+        };
+        /**
          * StationProductGradeModel
          * @description One product grade inside a station window.
          */
@@ -4877,6 +5783,18 @@ export interface components {
             tier2_counts?: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * TopIssueModel
+         * @description Most common issue of a station.
+         */
+        TopIssueModel: {
+            /** Code */
+            code: string;
+            /** Count */
+            count: number;
+            /** Label */
+            label: string | null;
         };
         /**
          * TranslationCentreInfo
@@ -5480,6 +6398,63 @@ export interface components {
             validated_at?: string;
         };
         /**
+         * Wis2Catalogue
+         * @description Catalogue description (WCMP2 record text).
+         */
+        Wis2Catalogue: {
+            /**
+             * Data Policy
+             * @default recommended
+             * @enum {string}
+             */
+            data_policy: "recommended" | "core";
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
+        /**
+         * Wis2Publish
+         * @description What to publish.
+         */
+        Wis2Publish: {
+            /**
+             * Format
+             * @default iwxxm_tac
+             * @enum {string}
+             */
+            format: "iwxxm_tac" | "iwxxm" | "tac";
+            /** Products */
+            products?: ("metar_speci" | "taf" | "sigmet")[];
+            /**
+             * Stations
+             * @default all
+             */
+            stations: "all" | string[];
+        };
+        /**
+         * Wis2SetupPatch
+         * @description Partial WIS2 setup update. Omitted keys keep their value.
+         */
+        Wis2SetupPatch: {
+            catalogue?: components["schemas"]["Wis2Catalogue"] | null;
+            /** Centre Id */
+            centre_id?: string | null;
+            /** Centre Name */
+            centre_name?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Country */
+            country?: string | null;
+            publish?: components["schemas"]["Wis2Publish"] | null;
+        };
+        /**
          * WorkSession
          * @description Persisted work session returned by the API.
          */
@@ -5625,6 +6600,16 @@ export interface components {
             status?: components["schemas"]["WorkSessionStatus"] | null;
             /** Title */
             title?: string | null;
+        };
+        /**
+         * WorstErrorStationModel
+         * @description Station with the most converter errors.
+         */
+        WorstErrorStationModel: {
+            /** Errors */
+            errors: number;
+            /** Icao */
+            icao: string;
         };
         /**
          * ValidationLayer
@@ -5895,6 +6880,465 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list_contacts_api_v1_dissemination_contacts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    create_contact_api_v1_dissemination_contacts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_contact_api_v1_dissemination_contacts__contact_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_contact_api_v1_dissemination_contacts__contact_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drafts_api_v1_dissemination_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    create_draft_api_v1_dissemination_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_draft_api_v1_dissemination_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_draft_api_v1_dissemination_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_draft_api_v1_dissemination_drafts__draft_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    heading_api_v1_dissemination_heading_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeadingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    heading_check_api_v1_dissemination_heading_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeadingCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_station_defaults_api_v1_dissemination_station_defaults_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    delete_station_default_api_v1_dissemination_station_defaults__icao__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_station_default_api_v1_dissemination_station_defaults__icao__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StationDefaultPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dissemination_status_api_v1_dissemination_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
             };
         };
     };
@@ -6402,6 +7846,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_feed_api_v1_live_feed_get: {
+        parameters: {
+            query?: {
+                /** @description Station, place name or product. Letters, digits and spaces only. */
+                q?: string;
+                /** @description One product. */
+                product?: ("metar" | "speci" | "taf" | "sigmet" | "airmet" | "vaa" | "tca" | "vona") | null;
+                /** @description err, warn, late or ok. */
+                result?: ("err" | "warn" | "late" | "ok") | null;
+                /** @description ICAO location indicator. */
+                station?: string | null;
+                /** @description Rows per page. */
+                limit?: number;
+                /** @description Rows to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveFeedResponse"];
                 };
             };
             /** @description Validation Error */
@@ -7844,6 +9330,43 @@ export interface operations {
             };
         };
     };
+    get_audit_report_api_v1_station_health_audit_report_get: {
+        parameters: {
+            query?: {
+                /** @description 30d or 90d (the store keeps 90 days) */
+                window?: string;
+                format?: string;
+                measures?: string;
+                include?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get: {
         parameters: {
             query?: {
@@ -7883,6 +9406,141 @@ export interface operations {
             };
         };
     };
+    get_incidents_api_v1_station_health_incidents_get: {
+        parameters: {
+            query?: {
+                status?: string;
+                icao?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_incident_api_v1_station_health_incidents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentModel"];
+                };
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Incident limit reached */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_incident_api_v1_station_health_incidents__incident_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentModel"];
+                };
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No incident you opened */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_station_health_metrics_api_v1_station_health_metrics_get: {
         parameters: {
             query?: never;
@@ -7899,6 +9557,207 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StationHealthMetricsResponse"];
+                };
+            };
+        };
+    };
+    get_station_health_overview_api_v1_station_health_overview_get: {
+        parameters: {
+            query?: {
+                /** @description 6h, 1d, 30d or 90d */
+                window?: string;
+                /** @description Custom start, YYYY-MM-DD */
+                from?: string | null;
+                /** @description Custom end (inclusive) */
+                to?: string | null;
+                icao_region?: string | null;
+                wmo_region?: string | null;
+                country?: string | null;
+                group?: string | null;
+                product?: string | null;
+                q?: string | null;
+                status?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthOverviewResponse"];
+                };
+            };
+            /** @description Custom period the store cannot aggregate, or a bad date range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_schedules_api_v1_station_health_schedules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleListResponse"];
+                };
+            };
+        };
+    };
+    get_one_schedule_api_v1_station_health_schedules__icao__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleModel"];
+                };
+            };
+            /** @description No schedule for this station */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_schedule_api_v1_station_health_schedules__icao__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No schedule you set */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_schedule_api_v1_station_health_schedules__icao__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleModel"];
+                };
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -8380,6 +10239,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_setup_api_v1_wis2_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    delete_setup_api_v1_wis2_setup_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_setup_api_v1_wis2_setup_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Wis2SetupPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

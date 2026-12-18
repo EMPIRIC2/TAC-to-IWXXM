@@ -82,15 +82,7 @@ describe('side menu data', () => {
       'wis2',
     ]);
     expect(SHELL_PROFILE_LINK_VIEWS).toEqual(['preferences', 'privacy', 'wis2']);
-    expect(SHELL_PLACEHOLDER_VIEWS).toEqual([
-      'results',
-      'feed',
-      'dissemination',
-      'help',
-      'profile',
-      'privacy',
-      'wis2',
-    ]);
+    expect(SHELL_PLACEHOLDER_VIEWS).toEqual(['results', 'help', 'profile', 'privacy']);
   });
 
   it('keeps the shell copy', () => {

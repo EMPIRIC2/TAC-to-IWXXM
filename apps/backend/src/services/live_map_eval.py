@@ -1,4 +1,9 @@
-"""Build and schedule live-map evaluation snapshots (FR-045 / D-027)."""
+"""Build and schedule live-map evaluation snapshots (FR-045 / D-027).
+
+The snapshot also carries a ``reports`` list (newest first, at most
+:data:`SNAPSHOT_REPORT_CAP`) that the Live feed reads (FR-090, D-027).
+[Corpus: fr FR-090..FR-097] [Corpus: api]
+"""
 
 from __future__ import annotations
 
@@ -24,6 +29,10 @@ logger = logging.getLogger(__name__)
 # here — that creates a circular import with ``live_map`` → ``live_map_eval``).
 _MAP_PRODUCTS = frozenset({"metar", "speci", "taf", "airmet", "sigmet", "vaa", "tca", "vona"})
 _WORLD = {"west": -180.0, "south": -90.0, "east": 180.0, "north": 90.0}
+SNAPSHOT_REPORT_CAP = 500
+# Live feed rows are aerodrome reports; area products (SIGMET, advisories) have no station.
+_FEED_PRODUCTS = frozenset({"metar", "speci", "taf"})
+_FEED_ISSUE_CAP = 5
 _eval_stop: asyncio.Event | None = None
 _eval_task: asyncio.Task[None] | None = None
 
@@ -165,6 +174,89 @@ def _accumulate_report(
     return lint_delta, 0, 0, 0, 1
 
 
+def _parse_time(raw: object) -> datetime | None:
+    """Parse an ISO time string from a cache report.
+
+    Parameters
+    ----------
+    raw : object
+        ISO text (``Z`` or offset), or anything else.
+
+    Returns
+    -------
+    datetime | None
+        UTC time, or None when the value is missing or not a valid time.
+    """
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        value = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
+def _feed_row(
+    report: Mapping[str, object],
+    *,
+    place_key: str,
+    product: str,
+    convert_failed: bool,
+) -> dict[str, Any]:
+    """Build one Live feed row for the snapshot ``reports`` list.
+
+    Parameters
+    ----------
+    report :
+        One report mapping from a live-map place payload.
+    place_key :
+        Station or place id.
+    product :
+        Map product id.
+    convert_failed :
+        True when the snapshot counts this report as a convert failure.
+
+    Returns
+    -------
+    dict[str, Any]
+        ``station``, ``product``, ``tac``, ``observed_at``, ``received_at``,
+        ``result`` (``ok``, ``warn`` or ``err``), ``warning_count`` and up to
+        five ``issues``.
+    """
+    issues = [item for item in _report_issues(report) if item.strip()]
+    result = "err" if convert_failed else ("warn" if issues else "ok")
+    received = report.get("received_at")
+    return {
+        "station": place_key,
+        "product": product,
+        "tac": str(report.get("tac") or ""),
+        "observed_at": str(report.get("observed_at") or ""),
+        "received_at": received if isinstance(received, str) and received else None,
+        "result": result,
+        "warning_count": len(issues) if result == "warn" else 0,
+        "issues": issues[:_FEED_ISSUE_CAP],
+    }
+
+
+def _feed_sort_key(row: Mapping[str, Any]) -> datetime:
+    """Sort key for feed rows: receive time, else observation time.
+
+    Parameters
+    ----------
+    row :
+        Row from :func:`_feed_row`.
+
+    Returns
+    -------
+    datetime
+        Time to sort by; unknown times sort last.
+    """
+    stamp = _parse_time(row.get("received_at")) or _parse_time(row.get("observed_at"))
+    return stamp or datetime.min.replace(tzinfo=UTC)
+
+
 def build_snapshot_from_places(
     places: Sequence[Mapping[str, Any]],
     *,
@@ -197,6 +289,7 @@ def build_snapshot_from_places(
     iwxxm_pass = 0
     iwxxm_fail = 0
     partial = 0
+    feed_rows: list[dict[str, Any]] = []
 
     for place in places:
         place_key = str(place.get("place_key") or "")
@@ -207,13 +300,16 @@ def build_snapshot_from_places(
         for report_raw in cast(list[object], reports_raw):
             if not isinstance(report_raw, Mapping):
                 continue
+            report = cast(Mapping[str, object], report_raw)
             lint_d, conv_d, pass_d, fail_d, part_d = _accumulate_report(
-                cast(Mapping[str, object], report_raw),
+                report,
                 place_key=place_key,
                 product=product,
                 code_counts=code_counts,
                 failures=failures,
             )
+            if product.lower() in _FEED_PRODUCTS:
+                feed_rows.append(_feed_row(report, place_key=place_key, product=product, convert_failed=conv_d > 0))
             lint_total += lint_d
             convert_fail += conv_d
             iwxxm_pass += pass_d
@@ -230,6 +326,8 @@ def build_snapshot_from_places(
         "skip": partial,
     }
     body["failure_locations"] = failures[:100]
+    feed_rows.sort(key=_feed_sort_key, reverse=True)
+    body["reports"] = feed_rows[:SNAPSHOT_REPORT_CAP]
     return body
 
 

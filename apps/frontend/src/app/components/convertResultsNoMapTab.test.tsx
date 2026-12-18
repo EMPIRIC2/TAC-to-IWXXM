@@ -11,7 +11,6 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { ConvertResultsDrawer } from './ConvertResultsDrawer';
-import { DecodeVisualsPage } from './DecodeVisualsPage';
 import {
   CONVERT_RESULTS_TABS,
   type ConvertResultsTab,
@@ -77,13 +76,6 @@ describe('Results drawer without Map tab', () => {
     await user.click(screen.getByTestId('convert-results-tab-downloads'));
     expect(onTabChange).toHaveBeenCalledWith('downloads');
     assertNoMapInResults();
-  });
-
-  it('success: Live map page still renders the map', () => {
-    publishDecodeVisuals({ station: 'KJFK', segments: [] });
-    render(<DecodeVisualsPage />);
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
-    expect(screen.getByTestId('live-world-map')).toBeInTheDocument();
   });
 
   it('failure: empty / missing result bodies still omit Map from chrome', () => {
@@ -202,12 +194,9 @@ describe('Results drawer without Map tab', () => {
           onHeightChange={() => undefined}
           {...bodies}
         />
-        <DecodeVisualsPage />
       </>,
     );
     assertNoMapInResults(screen.getByTestId('convert-results-drawer'));
-    expect(screen.getByTestId('live-world-map')).toBeInTheDocument();
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
     unmount();
   });
 });

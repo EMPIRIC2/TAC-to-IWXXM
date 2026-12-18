@@ -46,10 +46,7 @@ describe('ShellPlaceholderPages', () => {
 
   it.each([
     ['results', 'Results'],
-    ['feed', 'Live feed'],
-    ['dissemination', 'Dissemination'],
     ['privacy', 'Privacy'],
-    ['wis2', 'WIS2 setup'],
   ] as const)('shows only the heading and sentence on %s', (view, heading) => {
     render(
       <ShellPlaceholderPages view={view} onNavigate={vi.fn()} onOpenHelp={vi.fn()} />,

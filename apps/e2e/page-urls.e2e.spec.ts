@@ -47,12 +47,12 @@ const PAGE_MARKER: Record<string, string> = {
   catalog: 'lint-validation-catalog-page',
   dictionary: 'code-name-dictionary-page',
   glossary: 'annex3-glossary-page',
-  visuals: 'decode-visuals-page',
-  stations: 'station-health-page',
+  visuals: 'map-page',
+  stations: 'health-page',
   preferences: 'preferences-page',
   results: 'results-page',
   feed: 'feed-page',
-  dissemination: 'dissemination-page',
+  dissemination: 'dissem-page',
   help: 'help-page',
   profile: 'profile-page',
   privacy: 'privacy-page',
@@ -143,7 +143,7 @@ test.describe('Page URLs', () => {
       '/code-names',
     ]);
     await openBetaNavItem(page, 'visuals');
-    await expect(page.getByTestId('decode-visuals-page')).toBeVisible();
+    await expect(page.getByTestId('map-page')).toBeVisible();
     expect(await menuHrefs()).toEqual([
       '/',
       '/results',
@@ -173,7 +173,7 @@ test.describe('Page URLs', () => {
       );
       expect(new URL(page.url()).pathname).toBe(path);
       // Opposite state: no page content behind the not-found message.
-      await expect(page.getByTestId('decode-visuals-page')).toHaveCount(0);
+      await expect(page.getByTestId('map-page')).toHaveCount(0);
 
       await page.getByTestId('not-found-open-convert').click();
       await expect(page).toHaveURL(/\/$/);

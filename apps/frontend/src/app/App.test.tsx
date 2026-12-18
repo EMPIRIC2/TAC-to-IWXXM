@@ -412,20 +412,71 @@ vi.mock('./components/CodeNameDictionaryPage', () => ({
   ),
 }));
 
-vi.mock('./components/StationHealthPage', () => ({
-  StationHealthPage: ({
-    onOpenLiveMap,
+vi.mock('./components/beta/health/StationHealthBetaPage', () => ({
+  StationHealthBetaPage: ({
+    onNavigate,
+    accessToken,
   }: {
-    onOpenLiveMap?: (icao: string) => void;
+    onNavigate: (view: string, search?: string) => void;
+    accessToken?: string;
   }) => (
-    <div data-testid="station-health-page">
+    <div data-testid="health-page" data-token={accessToken ?? ''}>
       Station health
       <button
         type="button"
         data-testid="station-health-open-live-map"
-        onClick={() => onOpenLiveMap?.('TTPP')}
+        onClick={() => onNavigate('visuals', '?station=ttpp')}
       >
         Live map
+      </button>
+      <button
+        type="button"
+        data-testid="station-health-open-feed"
+        onClick={() => onNavigate('feed', '?station=TTPP&product=TAF')}
+      >
+        Live feed
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock('./components/beta/feed/LiveFeedPage', () => ({
+  LiveFeedPage: ({ onOpenResults }: { onOpenResults: (tac: string) => void }) => (
+    <div data-testid="feed-page">
+      <button
+        type="button"
+        data-testid="feed-open-results"
+        onClick={() =>
+          onOpenResults('METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=')
+        }
+      >
+        Open in Results
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock('./components/beta/dissem/DisseminationPage', () => ({
+  DisseminationPage: ({ accessToken }: { accessToken?: string }) => (
+    <div data-testid="dissem-page" data-token={accessToken ?? ''} />
+  ),
+}));
+
+vi.mock('./components/beta/wis2/Wis2SetupPage', () => ({
+  Wis2SetupPage: ({
+    accessToken,
+    onNavigate,
+  }: {
+    accessToken?: string;
+    onNavigate: (view: string, search?: string) => void;
+  }) => (
+    <div data-testid="wis2-page" data-token={accessToken ?? ''}>
+      <button
+        type="button"
+        data-testid="wis2-open-map"
+        onClick={() => onNavigate('visuals')}
+      >
+        Map
       </button>
     </div>
   ),
@@ -504,8 +555,8 @@ vi.mock('./components/ui/sonner', () => ({
   Toaster: () => <div data-testid="toaster" />,
 }));
 
-vi.mock('./components/LiveWorldMap', () => ({
-  LiveWorldMap: ({
+vi.mock('./components/beta/map/LiveMapPage', () => ({
+  LiveMapPage: ({
     onOpenPlace,
     focusStation,
   }: {
@@ -518,7 +569,7 @@ vi.mock('./components/LiveWorldMap', () => ({
       reports: { tac: string; observed_at: string }[];
     }) => void;
   }) => (
-    <div data-testid="live-world-map" data-focus-station={focusStation ?? ''}>
+    <div data-testid="map-page" data-focus-station={focusStation ?? ''}>
       <button
         type="button"
         data-testid="mock-map-send"
@@ -797,7 +848,7 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.queryByTestId('shell-nav-quality')).not.toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toBeInTheDocument();
     await user.click(screen.getByTestId('shell-nav-visuals'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
       'aria-current',
       'page',
@@ -845,7 +896,7 @@ describe('App Component (F31 optional Auth)', () => {
     );
 
     await user.click(screen.getByTestId('shell-nav-stations'));
-    expect(screen.getByTestId('station-health-page')).toBeInTheDocument();
+    expect(screen.getByTestId('health-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-stations')).toHaveAttribute(
       'aria-current',
       'page',
@@ -858,13 +909,48 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-stations'));
     await user.click(screen.getByTestId('station-health-open-live-map'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
-    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toHaveAttribute(
       'data-focus-station',
       'TTPP',
     );
     expect(`${window.location.pathname}${window.location.search}`).toBe(
-      '/live-map?station=TTPP',
+      '/live-map?station=ttpp',
+    );
+  });
+
+  it('opens the Live feed for a station from Station health', async () => {
+    const user = userEvent.setup();
+    showBetaPages();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-stations'));
+    await user.click(screen.getByTestId('station-health-open-feed'));
+    expect(screen.getByTestId('feed-page')).toBeInTheDocument();
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      '/live-feed?station=TTPP&product=TAF',
+    );
+  });
+
+  it('opens the Live map with no station when no station is given', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/wis2-setup');
+    render(<App />);
+    await user.click(screen.getByTestId('wis2-open-map'));
+    expect(screen.getByTestId('map-page')).toHaveAttribute('data-focus-station', '');
+  });
+
+  it('hands a Live feed report to Convert and shows Results', async () => {
+    const user = userEvent.setup();
+    showBetaPages();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-feed'));
+    await user.click(screen.getByTestId('feed-open-results'));
+    expect(screen.getByTestId('shell-nav-results')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
+      'METAR TTPP',
     );
   });
 
@@ -913,18 +999,18 @@ describe('App Component (F31 optional Auth)', () => {
     showBetaPages();
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-visuals'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
       'aria-current',
       'page',
     );
 
     await user.click(screen.getByTestId('mock-map-send-empty'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
     expect(screen.queryByTestId('consume-pending-map-tac')).not.toBeInTheDocument();
 
     await user.click(screen.getByTestId('mock-map-send-no-reports'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('mock-map-send'));
     expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
@@ -962,11 +1048,11 @@ describe('App Component (F31 optional Auth)', () => {
     ['/history', 'history-view', 'history'],
     ['/rule-catalogs', 'lint-validation-catalog-page', 'catalog'],
     ['/code-names', 'code-name-dictionary-page', 'dictionary'],
-    ['/live-map', 'decode-visuals-page', 'visuals'],
-    ['/station-health', 'station-health-page', 'stations'],
+    ['/live-map', 'map-page', 'visuals'],
+    ['/station-health', 'health-page', 'stations'],
     ['/results', 'results-page', 'results'],
     ['/live-feed', 'feed-page', 'feed'],
-    ['/dissemination', 'dissemination-page', 'dissemination'],
+    ['/dissemination', 'dissem-page', 'dissemination'],
   ])(
     'opens %s directly on its page with its menu item selected',
     (path, marker, tab) => {
@@ -1018,7 +1104,7 @@ describe('App Component (F31 optional Auth)', () => {
   it('opens /live-map?station= centred on that station', () => {
     window.history.replaceState({}, '', '/live-map?station=mzbz');
     render(<App />);
-    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
+    expect(screen.getByTestId('map-page')).toHaveAttribute(
       'data-focus-station',
       'MZBZ',
     );
@@ -1027,10 +1113,7 @@ describe('App Component (F31 optional Auth)', () => {
   it('ignores an invalid ?station= on /live-map', () => {
     window.history.replaceState({}, '', '/live-map?station=%3Cscript%3E');
     render(<App />);
-    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
-      'data-focus-station',
-      '',
-    );
+    expect(screen.getByTestId('map-page')).toHaveAttribute('data-focus-station', '');
   });
 
   it('does not read ?station= as a map focus on other pages', async () => {
@@ -1038,10 +1121,7 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await userEvent.setup().click(screen.getByTestId('shell-nav-visuals'));
     expect(window.location.search).toBe('');
-    expect(screen.getByTestId('live-world-map')).toHaveAttribute(
-      'data-focus-station',
-      '',
-    );
+    expect(screen.getByTestId('map-page')).toHaveAttribute('data-focus-station', '');
   });
 
   it('handles popstate for auth callback paths', async () => {

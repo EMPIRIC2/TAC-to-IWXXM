@@ -81,6 +81,7 @@ docs.
 | Live map import cap (live TAC map) | `LIVE_MAP_IMPORT_LIMIT` | API timer only, default `40` |
 | Live map cache (live TAC map) | `LIVE_MAP_CACHE_URL` | Same product database as `DATABASE_URL` |
 | Live map eval cron interval (FR-045) | `LIVE_MAP_EVAL_INTERVAL_SEC` | API or worker schedule; default **900** (15 minutes); staging and prod |
+| Station health verdict config (FR-091) | `STATION_HEALTH_VERDICT_CONFIG_PATH` | API; optional path override for `config/station-health/verdict.json` (target, CMO members, CMO criteria) |
 | Live map eval refresh route (FR-045) | `LIVE_MAP_EVAL_REFRESH_ENABLED` | API; default **false** (public POST refresh off; cron owns writes) |
 | AWC map provider warm loop (F37) | `AWC_MAP_PROVIDER_REFRESH` | API / map-translator; default **1** (bulk METAR + stations on ~5m TTL) |
 | AWC live METAR/TAF API cache TTL | `AWC_MAP_DATA_API_TTL_SEC` | Default **240** seconds |

@@ -98,10 +98,10 @@ test.describe('UJ-089 — Convert results drawer declutter', () => {
     // map hides the keep-mounted Convert Settings cog (TC-EV-TABCLR-010/011):
     // assert VISIBILITY, since the hidden wrapper keeps the node in the DOM.
     await openBetaNavItem(page, 'visuals');
-    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+    await expect(page.getByTestId('map-page')).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByTestId('live-world-map')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('map-canvas')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('convert-settings-cog')).not.toBeVisible();
     await expect(page.getByTestId('convert-setup')).not.toBeVisible();
   });

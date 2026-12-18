@@ -45,10 +45,10 @@ const GOOD_METAR =
  * "Show Beta features". [Corpus: fr FR-082 FR-083 FR-084]
  */
 const PEER_TABS: ReadonlyArray<{ nav: string; marker: string }> = [
-  { nav: 'shell-nav-visuals', marker: 'decode-visuals-page' },
+  { nav: 'shell-nav-visuals', marker: 'map-page' },
   { nav: 'shell-nav-catalog', marker: 'lint-validation-catalog-page' },
   { nav: 'shell-nav-dictionary', marker: 'code-name-dictionary-page' },
-  { nav: 'shell-nav-stations', marker: 'station-health-page' },
+  { nav: 'shell-nav-stations', marker: 'health-page' },
 ];
 
 /** Open a side menu page; Beta pages go through openBetaNavItem. */
@@ -175,7 +175,7 @@ test.describe('EV-e2e-tab-clear-validation — A: entries stay adjustable', () =
     await expectEditorEditable(page);
 
     await openBetaNavItem(page, 'visuals');
-    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+    await expect(page.getByTestId('map-page')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -243,7 +243,7 @@ test.describe('EV-e2e-tab-clear-validation — A: entries stay adjustable', () =
     await expectEditorEditable(page);
 
     await openBetaNavItem(page, 'visuals');
-    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+    await expect(page.getByTestId('map-page')).toBeVisible({
       timeout: 15_000,
     });
     await page.getByTestId('shell-nav-converter').click();
@@ -284,10 +284,10 @@ test.describe('EV-e2e-tab-clear-validation — B: validation cleared when absent
     await expect(page.getByTestId('tac-validation-findings')).toBeVisible();
 
     await openBetaNavItem(page, 'visuals');
-    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+    await expect(page.getByTestId('map-page')).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByTestId('live-world-map')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('map-canvas')).toBeVisible({ timeout: 15_000 });
     await expectConvertValidationHidden(page);
   });
 
@@ -402,8 +402,8 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
       timeout: 20_000,
     });
     await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 15_000 });
-    // Opposite state: decode-visuals-page can match when Live map is the primary view.
-    await expect(page.getByTestId('decode-visuals-page')).toHaveCount(0);
+    // Opposite state: map-page can match when Live map is the primary view.
+    await expect(page.getByTestId('map-page')).toHaveCount(0);
   });
 
   test('TC-EV-TABCLR-021: reload on Live map keeps Live map as the single context', async ({
@@ -412,7 +412,7 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
     await stubConvertApis(page, true);
     await openConvertWithTac(page, BAD_METAR);
     await openBetaNavItem(page, 'visuals');
-    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+    await expect(page.getByTestId('map-page')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -420,7 +420,7 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
 
     // Each page has its own URL (D-033): reload stays on /live-map.
     await expect(page).toHaveURL(/\/live-map$/);
-    await expect(page.getByTestId('decode-visuals-page')).toBeVisible({
+    await expect(page.getByTestId('map-page')).toBeVisible({
       timeout: 20_000,
     });
     // Single context: Convert stays mounted but is not on screen.
@@ -428,8 +428,8 @@ test.describe('EV-e2e-tab-clear-validation — C: refresh / related navigation',
 
     await page.getByTestId('shell-nav-converter').click();
     await expect(page).toHaveURL(/\/$/);
-    // Opposite state: decode-visuals-page was visible before this click.
-    await expect(page.getByTestId('decode-visuals-page')).toHaveCount(0);
+    // Opposite state: map-page was visible before this click.
+    await expect(page.getByTestId('map-page')).toHaveCount(0);
   });
 
   test('TC-EV-TABCLR-022: New TAC clears validation and keeps the editor editable', async ({

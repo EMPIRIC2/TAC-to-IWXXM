@@ -2753,6 +2753,1067 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/live-feed:
+    get:
+      tags:
+        - Live feed
+      summary: Reports from the latest live-map snapshot
+      description: "Reports from the last live-map evaluation snapshot (about every 15 minutes), newest first. The body says when the snapshot was made and whether it is stale."
+      operationId: read_feed_api_v1_live_feed_get
+      parameters:
+        -
+                    name: q
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      maxLength: 32
+                      pattern: "^[A-Za-z0-9 ]*$"
+                      description: "Station, place name or product. Letters, digits and spaces only."
+                      default: ""
+                      title: Q
+                    description: "Station, place name or product. Letters, digits and spaces only."
+        -
+                    name: product
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          enum:
+                                            - metar
+                                            - speci
+                                            - taf
+                                            - sigmet
+                                            - airmet
+                                            - vaa
+                                            - tca
+                                            - vona
+                                          type: string
+                        -
+                                          type: null
+                      description: One product.
+                      title: Product
+                    description: One product.
+        -
+                    name: result
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          enum:
+                                            - err
+                                            - warn
+                                            - late
+                                            - ok
+                                          type: string
+                        -
+                                          type: null
+                      description: "err, warn, late or ok."
+                      title: Result
+                    description: "err, warn, late or ok."
+        -
+                    name: station
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          pattern: "^[A-Za-z][A-Za-z0-9]{3}$"
+                        -
+                                          type: null
+                      description: ICAO location indicator.
+                      title: Station
+                    description: ICAO location indicator.
+        -
+                    name: limit
+                    in: query
+                    required: false
+                    schema:
+                      type: integer
+                      maximum: 200
+                      minimum: 1
+                      description: Rows per page.
+                      default: 50
+                      title: Limit
+                    description: Rows per page.
+        -
+                    name: offset
+                    in: query
+                    required: false
+                    schema:
+                      type: integer
+                      maximum: 500
+                      minimum: 0
+                      description: Rows to skip.
+                      default: 0
+                      title: Offset
+                    description: Rows to skip.
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveFeedResponse"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/dissemination/station-defaults:
+    get:
+      tags:
+        - Dissemination
+      summary: List Station Defaults
+      description: "List the caller's station defaults."
+      operationId: list_station_defaults_api_v1_dissemination_station_defaults_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response List Station Defaults Api V1 Dissemination Station Defaults Get
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/dissemination/station-defaults/{icao}:
+    patch:
+      tags:
+        - Dissemination
+      summary: Patch Station Default
+      description: "Create or change one station's defaults."
+      operationId: patch_station_default_api_v1_dissemination_station_defaults__icao__patch
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: icao
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      maxLength: 8
+                      title: Icao
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StationDefaultPatch"
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Patch Station Default Api V1 Dissemination Station Defaults  Icao  Patch
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    delete:
+      tags:
+        - Dissemination
+      summary: Delete Station Default
+      description: "Delete one station's defaults."
+      operationId: delete_station_default_api_v1_dissemination_station_defaults__icao__delete
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: icao
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      maxLength: 8
+                      title: Icao
+      responses:
+        204:
+          description: Successful Response
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/dissemination/contacts:
+    get:
+      tags:
+        - Dissemination
+      summary: List Contacts
+      description: "List the caller's address book."
+      operationId: list_contacts_api_v1_dissemination_contacts_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response List Contacts Api V1 Dissemination Contacts Get
+      security:
+        -
+                    HTTPBearer: []
+    post:
+      tags:
+        - Dissemination
+      summary: Create Contact
+      description: Add a contact.
+      operationId: create_contact_api_v1_dissemination_contacts_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactIn"
+        required: true
+      responses:
+        201:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Create Contact Api V1 Dissemination Contacts Post
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/dissemination/contacts/{contact_id}:
+    patch:
+      tags:
+        - Dissemination
+      summary: Patch Contact
+      description: Change a contact; the merged contact is checked again.
+      operationId: patch_contact_api_v1_dissemination_contacts__contact_id__patch
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: contact_id
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      format: uuid
+                      title: Contact Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactPatch"
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Patch Contact Api V1 Dissemination Contacts  Contact Id  Patch
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    delete:
+      tags:
+        - Dissemination
+      summary: Delete Contact
+      description: Delete a contact.
+      operationId: delete_contact_api_v1_dissemination_contacts__contact_id__delete
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: contact_id
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      format: uuid
+                      title: Contact Id
+      responses:
+        204:
+          description: Successful Response
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/dissemination/heading:
+    post:
+      tags:
+        - Dissemination
+      summary: Heading
+      description: "Build the bulletin heading for the reports (WMO-386, posture Key Findings 8)."
+      operationId: heading_api_v1_dissemination_heading_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeadingRequest"
+        required: true
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Heading Api V1 Dissemination Heading Post
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/dissemination/heading/check:
+    post:
+      tags:
+        - Dissemination
+      summary: Heading Check
+      description: Check heading parts and return per-field errors.
+      operationId: heading_check_api_v1_dissemination_heading_check_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeadingCheckRequest"
+        required: true
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Heading Check Api V1 Dissemination Heading Check Post
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/dissemination/status:
+    get:
+      tags:
+        - Dissemination
+      summary: Dissemination Status
+      description: Report that sending is not connected (no channel is live).
+      operationId: dissemination_status_api_v1_dissemination_status_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Dissemination Status Api V1 Dissemination Status Get
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/dissemination/drafts:
+    get:
+      tags:
+        - Dissemination
+      summary: List Drafts
+      description: "List the caller's drafts, newest first."
+      operationId: list_drafts_api_v1_dissemination_drafts_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response List Drafts Api V1 Dissemination Drafts Get
+      security:
+        -
+                    HTTPBearer: []
+    post:
+      tags:
+        - Dissemination
+      summary: Create Draft
+      description: Save a new draft.
+      operationId: create_draft_api_v1_dissemination_drafts_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftIn"
+        required: true
+      responses:
+        201:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Create Draft Api V1 Dissemination Drafts Post
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/dissemination/drafts/{draft_id}:
+    get:
+      tags:
+        - Dissemination
+      summary: Get Draft
+      description: Read one draft.
+      operationId: get_draft_api_v1_dissemination_drafts__draft_id__get
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: draft_id
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      format: uuid
+                      title: Draft Id
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Draft Api V1 Dissemination Drafts  Draft Id  Get
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    patch:
+      tags:
+        - Dissemination
+      summary: Patch Draft
+      description: Change a draft; the merged draft is checked again.
+      operationId: patch_draft_api_v1_dissemination_drafts__draft_id__patch
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: draft_id
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      format: uuid
+                      title: Draft Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftPatch"
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Patch Draft Api V1 Dissemination Drafts  Draft Id  Patch
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    delete:
+      tags:
+        - Dissemination
+      summary: Delete Draft
+      description: Delete a draft.
+      operationId: delete_draft_api_v1_dissemination_drafts__draft_id__delete
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: draft_id
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      format: uuid
+                      title: Draft Id
+      responses:
+        204:
+          description: Successful Response
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/wis2-setup:
+    get:
+      tags:
+        - WIS2 setup
+      summary: Get Setup
+      description: "Return the caller's setup, or the defaults when none is saved."
+      operationId: get_setup_api_v1_wis2_setup_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Get Setup Api V1 Wis2 Setup Get
+      security:
+        -
+                    HTTPBearer: []
+    delete:
+      tags:
+        - WIS2 setup
+      summary: Delete Setup
+      description: "Delete the caller's setup."
+      operationId: delete_setup_api_v1_wis2_setup_delete
+      responses:
+        204:
+          description: Successful Response
+      security:
+        -
+                    HTTPBearer: []
+    patch:
+      tags:
+        - WIS2 setup
+      summary: Patch Setup
+      description: "Change the caller's setup (omitted keys keep their value)."
+      operationId: patch_setup_api_v1_wis2_setup_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Wis2SetupPatch"
+        required: true
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Patch Setup Api V1 Wis2 Setup Patch
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/station-health/overview:
+    get:
+      tags:
+        - Station health
+      summary: Station health overview with verdicts at the target
+      description: "Serve every station with reports in the period, its nine metrics and verdicts."
+      operationId: get_station_health_overview_api_v1_station_health_overview_get
+      parameters:
+        -
+                    name: window
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      pattern: "^(6h|1d|30d|90d)$"
+                      description: "6h, 1d, 30d or 90d"
+                      default: 30d
+                      title: Window
+                    description: "6h, 1d, 30d or 90d"
+        -
+                    name: from
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        -
+                                          type: null
+                      description: "Custom start, YYYY-MM-DD"
+                      title: From
+                    description: "Custom start, YYYY-MM-DD"
+        -
+                    name: to
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        -
+                                          type: null
+                      description: Custom end (inclusive)
+                      title: To
+                    description: Custom end (inclusive)
+        -
+                    name: icao_region
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          pattern: "^(CAR|NAM|SAM|EUR/NAT|AFI|MID|APAC|Other)$"
+                        -
+                                          type: null
+                      title: Icao Region
+        -
+                    name: wmo_region
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          pattern: "^(I|II|III|IV|V|VI)$"
+                        -
+                                          type: null
+                      title: Wmo Region
+        -
+                    name: country
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          minLength: 1
+                                          maxLength: 80
+                                          pattern: "^[A-Za-z0-9 .,'()\\-]+$"
+                        -
+                                          type: null
+                      title: Country
+        -
+                    name: group
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          pattern: ^cmo$
+                        -
+                                          type: null
+                      title: Group
+        -
+                    name: product
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          pattern: "^(metar|taf)$"
+                        -
+                                          type: null
+                      title: Product
+        -
+                    name: q
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          maxLength: 32
+                                          pattern: "^[A-Za-z0-9 .'\\-]*$"
+                        -
+                                          type: null
+                      title: Q
+        -
+                    name: status
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      pattern: "^(all|ok|bad|rep|qual|conv)$"
+                      default: all
+                      title: Status
+        -
+                    name: limit
+                    in: query
+                    required: false
+                    schema:
+                      type: integer
+                      maximum: 5000
+                      minimum: 1
+                      default: 5000
+                      title: Limit
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StationHealthOverviewResponse"
+        400:
+          description: "Custom period the store cannot aggregate, or a bad date range"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/station-health/audit-report:
+    get:
+      tags:
+        - Station health
+      summary: Download the Station health audit report (CSV or PDF)
+      description: Build and return the audit report as a file download.
+      operationId: get_audit_report_api_v1_station_health_audit_report_get
+      parameters:
+        -
+                    name: window
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      pattern: "^(30d|90d)$"
+                      description: 30d or 90d (the store keeps 90 days)
+                      default: 30d
+                      title: Window
+                    description: 30d or 90d (the store keeps 90 days)
+        -
+                    name: format
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      pattern: "^(csv|pdf)$"
+                      default: pdf
+                      title: Format
+        -
+                    name: measures
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      maxLength: 64
+                      default: "icao_opmet,wdqms"
+                      title: Measures
+        -
+                    name: include
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      maxLength: 96
+                      default: "metrics,below_target,incidents,definitions"
+                      title: Include
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+            text/csv: {}
+            application/pdf: {}
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/station-health/schedules:
+    get:
+      tags:
+        - Station health
+      summary: List station schedules
+      description: "List operator schedules, then file-registry schedules they do not replace."
+      operationId: get_schedules_api_v1_station_health_schedules_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleListResponse"
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/station-health/schedules/{icao}:
+    get:
+      tags:
+        - Station health
+      summary: Station schedule
+      description: "Return the schedule for one station (operator first, then file registry)."
+      operationId: get_one_schedule_api_v1_station_health_schedules__icao__get
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: icao
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      title: Icao
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleModel"
+        404:
+          description: No schedule for this station
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    patch:
+      tags:
+        - Station health
+      summary: Set a station schedule
+      description: Create or replace the schedule for one station.
+      operationId: patch_schedule_api_v1_station_health_schedules__icao__patch
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: icao
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      title: Icao
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleWriteRequest"
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleModel"
+        401:
+          description: Sign in
+        413:
+          description: Body too large
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    delete:
+      tags:
+        - Station health
+      summary: Delete a station schedule you set
+      description: Delete the schedule when the caller set it last.
+      operationId: remove_schedule_api_v1_station_health_schedules__icao__delete
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: icao
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      title: Icao
+      responses:
+        204:
+          description: Successful Response
+        401:
+          description: Sign in
+        404:
+          description: No schedule you set
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/station-health/incidents:
+    get:
+      tags:
+        - Station health
+      summary: List station incidents
+      description: "List incidents, open ones first, then newest first (at most 500)."
+      operationId: get_incidents_api_v1_station_health_incidents_get
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: status
+                    in: query
+                    required: false
+                    schema:
+                      type: string
+                      pattern: "^(open|closed|all)$"
+                      default: all
+                      title: Status
+        -
+                    name: icao
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          maxLength: 8
+                        -
+                                          type: null
+                      title: Icao
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentListResponse"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    post:
+      tags:
+        - Station health
+      summary: Open an incident
+      description: Open an incident for a station metric.
+      operationId: post_incident_api_v1_station_health_incidents_post
+      security:
+        -
+                    HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentCreateRequest"
+      responses:
+        201:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentModel"
+        401:
+          description: Sign in
+        409:
+          description: Incident limit reached
+        413:
+          description: Body too large
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/station-health/incidents/{incident_id}:
+    patch:
+      tags:
+        - Station health
+      summary: "Change, close or reopen an incident you opened"
+      description: Change an incident the caller opened.
+      operationId: patch_incident_api_v1_station_health_incidents__incident_id__patch
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: incident_id
+                    in: path
+                    required: true
+                    schema:
+                      type: string
+                      format: uuid
+                      title: Incident Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentUpdateRequest"
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentModel"
+        401:
+          description: Sign in
+        404:
+          description: No incident you opened
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /api/v1/station-health/eval-benchmark:
     get:
       tags:
@@ -3208,6 +4269,24 @@ components:
                         total_issues: 0
         total_execution_time_ms: 30.5
         total_items: 2
+    BelowTargetModel:
+      properties:
+        icao:
+          type: string
+          title: Icao
+        metric_id:
+          type: string
+          title: Metric Id
+        pct:
+          type: number
+          title: Pct
+      type: object
+      required:
+        - icao
+        - metric_id
+        - pct
+      title: BelowTargetModel
+      description: One station metric below the target.
     Body_convert_api_v1_convert_post:
       properties:
         manual_text:
@@ -3766,6 +4845,24 @@ components:
         - tac_input
       title: BulletinReportResultModel
       description: Per-report convert-bulletin result (partial success allowed).
+    CmoCriteriaModel:
+      properties:
+        label:
+          type: string
+          title: Label
+        configured:
+          type: boolean
+          title: Configured
+        note:
+          type: string
+          title: Note
+      type: object
+      required:
+        - label
+        - configured
+        - note
+      title: CmoCriteriaModel
+      description: CMO criteria setting (owner to confirm).
     CodeNameDictionaryFacets:
       properties:
         products:
@@ -3902,6 +4999,100 @@ components:
         - error
       title: ComparisonStatus
       description: Comparison result status.
+    ContactIn:
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 1
+          title: Name
+        channel:
+          type: string
+          enum:
+            - edis
+            - wis2
+            - email
+            - amhs
+          title: Channel
+        address:
+          type: string
+          maxLength: 320
+          minLength: 1
+          title: Address
+        products:
+          items:
+            type: string
+            enum:
+              - METAR
+              - SPECI
+              - TAF
+              - SIGMET
+              - AIRMET
+              - ALL
+          type: array
+          maxItems: 6
+          minItems: 1
+          title: Products
+      additionalProperties: false
+      type: object
+      required:
+        - name
+        - channel
+        - address
+        - products
+      title: ContactIn
+      description: One address book contact.
+    ContactPatch:
+      properties:
+        name:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 80
+            -
+                            type: null
+          title: Name
+        channel:
+          anyOf:
+            -
+                            type: string
+                            enum:
+                              - edis
+                              - wis2
+                              - email
+                              - amhs
+            -
+                            type: null
+          title: Channel
+        address:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 320
+            -
+                            type: null
+          title: Address
+        products:
+          anyOf:
+            -
+                            items:
+                              type: string
+                              enum:
+                                - METAR
+                                - SPECI
+                                - TAF
+                                - SIGMET
+                                - AIRMET
+                                - ALL
+                            type: array
+                            maxItems: 6
+            -
+                            type: null
+          title: Products
+      additionalProperties: false
+      type: object
+      title: ContactPatch
+      description: "Partial contact update (the merged result is checked as ``ContactIn``)."
     ConversionIssue:
       properties:
         source:
@@ -4784,6 +5975,223 @@ components:
       type: object
       title: DisseminationTemplateUpdate
       description: Partial update for a saved dissemination template.
+    DraftHeading:
+      properties:
+        t1t2:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^[A-Z]{2}$"
+            -
+                            type: null
+          title: T1T2
+        a1a2:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^[A-Z]{2}$"
+            -
+                            type: null
+          title: A1A2
+        ii:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^(?:0[1-9]|[1-9][0-9])$"
+            -
+                            type: null
+          title: Ii
+        cccc:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^[A-Z]{4}$"
+            -
+                            type: null
+          title: Cccc
+        yygggg:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^(?:0[1-9]|[12][0-9]|3[01])(?:[01][0-9]|2[0-3])[0-5][0-9]$"
+            -
+                            type: null
+          title: Yygggg
+        bbb:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^(?:RR|CC|AA)[A-X]$"
+            -
+                            type: null
+          title: Bbb
+      additionalProperties: false
+      type: object
+      title: DraftHeading
+      description: Heading parts saved with a draft (each may still be empty).
+    DraftIn:
+      properties:
+        title:
+          type: string
+          maxLength: 120
+          title: Title
+          default: ""
+        reports:
+          items:
+            $ref: "#/components/schemas/ReportIn"
+          type: array
+          maxItems: 20
+          title: Reports
+        format:
+          type: string
+          enum:
+            - tac
+            - iwxxm
+            - both
+          title: Format
+          default: tac
+        heading:
+          $ref: "#/components/schemas/DraftHeading"
+        overrides:
+          items:
+            type: string
+            enum:
+              - t1t2
+              - a1a2
+              - ii
+              - cccc
+              - yygggg
+              - bbb
+          type: array
+          maxItems: 6
+          title: Overrides
+        channel:
+          type: string
+          enum:
+            - wis2
+            - edis
+          title: Channel
+          default: wis2
+        contact_id:
+          anyOf:
+            -
+                            type: string
+                            format: uuid
+            -
+                            type: null
+          title: Contact Id
+        topic:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 200
+            -
+                            type: null
+          title: Topic
+        subject:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 200
+            -
+                            type: null
+          title: Subject
+      additionalProperties: false
+      type: object
+      title: DraftIn
+      description: A full draft bulletin.
+    DraftPatch:
+      properties:
+        title:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 120
+            -
+                            type: null
+          title: Title
+        reports:
+          anyOf:
+            -
+                            items:
+                              $ref: "#/components/schemas/ReportIn"
+                            type: array
+                            maxItems: 20
+            -
+                            type: null
+          title: Reports
+        format:
+          anyOf:
+            -
+                            type: string
+                            enum:
+                              - tac
+                              - iwxxm
+                              - both
+            -
+                            type: null
+          title: Format
+        heading:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/DraftHeading"
+            -
+                            type: null
+        overrides:
+          anyOf:
+            -
+                            items:
+                              type: string
+                              enum:
+                                - t1t2
+                                - a1a2
+                                - ii
+                                - cccc
+                                - yygggg
+                                - bbb
+                            type: array
+                            maxItems: 6
+            -
+                            type: null
+          title: Overrides
+        channel:
+          anyOf:
+            -
+                            type: string
+                            enum:
+                              - wis2
+                              - edis
+            -
+                            type: null
+          title: Channel
+        contact_id:
+          anyOf:
+            -
+                            type: string
+                            format: uuid
+            -
+                            type: null
+          title: Contact Id
+        topic:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 200
+            -
+                            type: null
+          title: Topic
+        subject:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 200
+            -
+                            type: null
+          title: Subject
+      additionalProperties: false
+      type: object
+      title: DraftPatch
+      description: "Partial draft update; the merged draft is checked as ``DraftIn``."
     EvaluationJobResponse:
       properties:
         job_id:
@@ -5167,6 +6575,83 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
+    HeadingCheckRequest:
+      properties:
+        t1t2:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 8
+            -
+                            type: null
+          title: T1T2
+        a1a2:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 8
+            -
+                            type: null
+          title: A1A2
+        ii:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 8
+            -
+                            type: null
+          title: Ii
+        cccc:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 8
+            -
+                            type: null
+          title: Cccc
+        yygggg:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 8
+            -
+                            type: null
+          title: Yygggg
+        bbb:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 8
+            -
+                            type: null
+          title: Bbb
+      additionalProperties: false
+      type: object
+      title: HeadingCheckRequest
+      description: "Heading fields to check. Field errors come back in the response, not as 422."
+    HeadingRequest:
+      properties:
+        reports:
+          items:
+            $ref: "#/components/schemas/ReportIn"
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Reports
+        station_override:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 4
+            -
+                            type: null
+          title: Station Override
+      additionalProperties: false
+      type: object
+      required:
+        - reports
+      title: HeadingRequest
+      description: Input of the heading builder.
     HealthResponse:
       properties:
         status:
@@ -5207,6 +6692,142 @@ components:
         - WAFR
       title: ICAORegion
       description: ICAO Regional Offices as per user decision 3.
+    IncidentCreateRequest:
+      properties:
+        icao:
+          type: string
+          maxLength: 8
+          minLength: 4
+          title: Icao
+        metric_id:
+          type: string
+          enum:
+            - metar_availability
+            - metar_timeliness
+            - taf_availability
+            - taf_timeliness
+            - tac_syntax_validity
+            - iwxxm_xsd_pass
+            - iwxxm_schematron_pass
+            - metar_rule_conformance
+            - taf_rule_conformance
+          title: Metric Id
+        title:
+          type: string
+          maxLength: 160
+          title: Title
+        detail:
+          type: string
+          maxLength: 2000
+          title: Detail
+          default: ""
+        corrective_action:
+          type: string
+          maxLength: 2000
+          title: Corrective Action
+          default: ""
+      additionalProperties: false
+      type: object
+      required:
+        - icao
+        - metric_id
+        - title
+      title: IncidentCreateRequest
+      description: "Body of ``POST /station-health/incidents``."
+    IncidentListResponse:
+      properties:
+        incidents:
+          items:
+            $ref: "#/components/schemas/IncidentModel"
+          type: array
+          title: Incidents
+      type: object
+      required:
+        - incidents
+      title: IncidentListResponse
+      description: Incident list.
+    IncidentModel:
+      properties:
+        id:
+          type: string
+          title: Id
+        icao:
+          type: string
+          title: Icao
+        metric_id:
+          type: string
+          title: Metric Id
+        title:
+          type: string
+          title: Title
+        detail:
+          type: string
+          title: Detail
+        corrective_action:
+          type: string
+          title: Corrective Action
+        status:
+          type: string
+          title: Status
+        opened_at:
+          type: string
+          title: Opened At
+        opened_by_me:
+          type: boolean
+          title: Opened By Me
+        closed_at:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Closed At
+      type: object
+      required:
+        - id
+        - icao
+        - metric_id
+        - title
+        - detail
+        - corrective_action
+        - status
+        - opened_at
+        - opened_by_me
+        - closed_at
+      title: IncidentModel
+      description: One incident.
+    IncidentUpdateRequest:
+      properties:
+        detail:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 2000
+            -
+                            type: null
+          title: Detail
+        corrective_action:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 2000
+            -
+                            type: null
+          title: Corrective Action
+        status:
+          anyOf:
+            -
+                            type: string
+                            enum:
+                              - open
+                              - closed
+            -
+                            type: null
+          title: Status
+      additionalProperties: false
+      type: object
+      title: IncidentUpdateRequest
+      description: "Body of ``PATCH /station-health/incidents/{id}``."
     IssueApiKeyRequest:
       properties:
         label:
@@ -6077,6 +7698,228 @@ components:
         - convert_ok
       title: LiveCheckResponse
       description: GET /api/v1/live-check payload.
+    LiveFeedCounts:
+      properties:
+        all:
+          type: integer
+          minimum: 0.0
+          title: All
+        err:
+          type: integer
+          minimum: 0.0
+          title: Err
+        warn:
+          type: integer
+          minimum: 0.0
+          title: Warn
+        late:
+          type: integer
+          minimum: 0.0
+          title: Late
+      additionalProperties: false
+      type: object
+      required:
+        - all
+        - err
+        - warn
+        - late
+      title: LiveFeedCounts
+      description: "Tab counts over rows that match ``q``, ``product`` and ``station``."
+    LiveFeedItem:
+      properties:
+        id:
+          type: string
+          title: Id
+        time:
+          type: string
+          title: Time
+        observed_at:
+          type: string
+          title: Observed At
+        received_at:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Received At
+        station:
+          type: string
+          title: Station
+        place:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Place
+        product:
+          type: string
+          title: Product
+        tac:
+          type: string
+          title: Tac
+        result:
+          type: string
+          enum:
+            - ok
+            - warn
+            - err
+          title: Result
+        warning_count:
+          type: integer
+          minimum: 0.0
+          title: Warning Count
+        late:
+          anyOf:
+            -
+                            type: boolean
+            -
+                            type: null
+          title: Late
+        delay_minutes:
+          anyOf:
+            -
+                            type: integer
+            -
+                            type: null
+          title: Delay Minutes
+        delay_basis:
+          anyOf:
+            -
+                            type: string
+                            enum:
+                              - observation
+                              - validity
+            -
+                            type: null
+          title: Delay Basis
+        issues:
+          items:
+            type: string
+          type: array
+          title: Issues
+      additionalProperties: false
+      type: object
+      required:
+        - id
+        - time
+        - observed_at
+        - received_at
+        - station
+        - place
+        - product
+        - tac
+        - result
+        - warning_count
+        - late
+        - delay_minutes
+        - delay_basis
+        - issues
+      title: LiveFeedItem
+      description: One report row in the feed.
+    LiveFeedLastHour:
+      properties:
+        reports:
+          type: integer
+          minimum: 0.0
+          title: Reports
+        stations:
+          type: integer
+          minimum: 0.0
+          title: Stations
+        errors:
+          type: integer
+          minimum: 0.0
+          title: Errors
+        warnings:
+          type: integer
+          minimum: 0.0
+          title: Warnings
+        late:
+          type: integer
+          minimum: 0.0
+          title: Late
+        capped:
+          type: boolean
+          title: Capped
+      additionalProperties: false
+      type: object
+      required:
+        - reports
+        - stations
+        - errors
+        - warnings
+        - late
+        - capped
+      title: LiveFeedLastHour
+      description: "Totals for the 60 minutes before the snapshot time.\n\nThe totals count rows in the snapshot, which keeps at most 500 reports;\n``capped`` says the snapshot hit that cap, so the real totals are at\nleast these numbers."
+    LiveFeedResponse:
+      properties:
+        computed_at:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Computed At
+        age_seconds:
+          anyOf:
+            -
+                            type: integer
+            -
+                            type: null
+          title: Age Seconds
+        interval_seconds:
+          type: integer
+          title: Interval Seconds
+        stale:
+          type: boolean
+          title: Stale
+        retention_hours:
+          type: integer
+          title: Retention Hours
+        last_hour:
+          $ref: "#/components/schemas/LiveFeedLastHour"
+        counts:
+          $ref: "#/components/schemas/LiveFeedCounts"
+        total:
+          type: integer
+          minimum: 0.0
+          title: Total
+        items:
+          items:
+            $ref: "#/components/schemas/LiveFeedItem"
+          type: array
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+        - computed_at
+        - age_seconds
+        - interval_seconds
+        - stale
+        - retention_hours
+        - last_hour
+        - counts
+        - total
+        - items
+      title: LiveFeedResponse
+      description: "Body of ``GET /api/v1/live-feed``."
+    LowestMetricModel:
+      properties:
+        metric_id:
+          type: string
+          title: Metric Id
+        pct:
+          type: number
+          title: Pct
+      type: object
+      required:
+        - metric_id
+        - pct
+      title: LowestMetricModel
+      description: Weakest metric of a station.
     MetarFamilyVariant:
       properties:
         tac_lead:
@@ -6130,6 +7973,30 @@ components:
         - iwxxm_root
       title: MetarFamilyVariant
       description: Read-only METAR-family variant row projected from the profile catalog.
+    NeedsActionModel:
+      properties:
+        below_target:
+          items:
+            $ref: "#/components/schemas/BelowTargetModel"
+          type: array
+          title: Below Target
+        stations_without_schedule:
+          type: integer
+          title: Stations Without Schedule
+        open_incidents:
+          type: integer
+          title: Open Incidents
+        schematron_not_run:
+          type: boolean
+          title: Schematron Not Run
+      type: object
+      required:
+        - below_target
+        - stations_without_schedule
+        - open_incidents
+        - schematron_not_run
+      title: NeedsActionModel
+      description: Needs-action counts.
     OverlayCreate:
       properties:
         slug:
@@ -6251,6 +8118,57 @@ components:
       type: object
       title: OverlayUpdate
       description: Partial update for an overlay (re-signed on write).
+    OverviewRangeModel:
+      properties:
+        start:
+          type: string
+          title: Start
+        end:
+          type: string
+          title: End
+      type: object
+      required:
+        - start
+        - end
+      title: OverviewRangeModel
+      description: Period bounds.
+    OverviewSummaryModel:
+      properties:
+        station_count:
+          type: integer
+          title: Station Count
+        met_count:
+          type: integer
+          title: Met Count
+        reporting_met_count:
+          type: integer
+          title: Reporting Met Count
+        quality_met_count:
+          type: integer
+          title: Quality Met Count
+        error_total:
+          type: integer
+          title: Error Total
+        error_station_count:
+          type: integer
+          title: Error Station Count
+        worst_error_station:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/WorstErrorStationModel"
+            -
+                            type: null
+      type: object
+      required:
+        - station_count
+        - met_count
+        - reporting_met_count
+        - quality_met_count
+        - error_total
+        - error_station_count
+        - worst_error_station
+      title: OverviewSummaryModel
+      description: Summary over the stations in scope.
     PackageIssueModel:
       properties:
         layer:
@@ -6825,6 +8743,27 @@ components:
         - product
       title: QualityMetricsSummaryModel
       description: Per-product aggregate counts for the corpus browser.
+    ReportIn:
+      properties:
+        product:
+          type: string
+          enum:
+            - METAR
+            - SPECI
+            - TAF
+          title: Product
+        tac:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Tac
+      additionalProperties: false
+      type: object
+      required:
+        - product
+        - tac
+      title: ReportIn
+      description: One report to put in a bulletin.
     RuleCatalogItem:
       properties:
         id:
@@ -7103,6 +9042,124 @@ components:
       type: object
       title: RulePackUpdate
       description: Partial update for a rule pack.
+    ScheduleListResponse:
+      properties:
+        schedules:
+          items:
+            $ref: "#/components/schemas/ScheduleModel"
+          type: array
+          title: Schedules
+      type: object
+      required:
+        - schedules
+      title: ScheduleListResponse
+      description: Schedule list.
+    ScheduleModel:
+      properties:
+        icao:
+          type: string
+          title: Icao
+        metar_interval_minutes:
+          type: integer
+          title: Metar Interval Minutes
+        operating:
+          type: string
+          title: Operating
+        operating_hours_utc:
+          anyOf:
+            -
+                            items:
+                              items:
+                                type: integer
+                              type: array
+                            type: array
+            -
+                            type: null
+          title: Operating Hours Utc
+        taf_type_hours:
+          anyOf:
+            -
+                            type: integer
+            -
+                            type: null
+          title: Taf Type Hours
+        source:
+          type: string
+          enum:
+            - operator
+            - registry
+          title: Source
+        updated_at:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Updated At
+        set_by_me:
+          type: boolean
+          title: Set By Me
+      type: object
+      required:
+        - icao
+        - metar_interval_minutes
+        - operating
+        - operating_hours_utc
+        - taf_type_hours
+        - source
+        - updated_at
+        - set_by_me
+      title: ScheduleModel
+      description: One station schedule.
+    ScheduleWriteRequest:
+      properties:
+        metar_interval_minutes:
+          type: integer
+          enum:
+            - 30
+            - 60
+          title: Metar Interval Minutes
+        operating:
+          type: string
+          enum:
+            - F
+            - P
+          title: Operating
+        operating_hours_utc:
+          anyOf:
+            -
+                            items:
+                              prefixItems:
+                                -
+                                                      type: integer
+                                -
+                                                      type: integer
+                              type: array
+                              maxItems: 2
+                              minItems: 2
+                            type: array
+                            maxItems: 4
+            -
+                            type: null
+          title: Operating Hours Utc
+        taf_type_hours:
+          anyOf:
+            -
+                            type: integer
+                            enum:
+                              - 9
+                              - 24
+                              - 30
+            -
+                            type: null
+          title: Taf Type Hours
+      additionalProperties: false
+      type: object
+      required:
+        - metar_interval_minutes
+        - operating
+      title: ScheduleWriteRequest
+      description: "Body of ``PATCH /station-health/schedules/{icao}``."
     SelectionOption:
       properties:
         id:
@@ -7163,6 +9220,36 @@ components:
         - status
       title: StationCentennialMetricModel
       description: One Centennial recognition-criteria proxy or insufficient-data row.
+    StationDefaultPatch:
+      properties:
+        metar_ttaaii:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 6
+            -
+                            type: null
+          title: Metar Ttaaii
+        taf_ttaaii:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 6
+            -
+                            type: null
+          title: Taf Ttaaii
+        cccc:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 4
+            -
+                            type: null
+          title: Cccc
+      additionalProperties: false
+      type: object
+      title: StationDefaultPatch
+      description: "Partial update of one station's bulletin defaults."
     StationEvalFailureModel:
       properties:
         place_key:
@@ -7367,6 +9454,56 @@ components:
       type: object
       title: StationHealthMetricsResponse
       description: Response for GET /api/v1/station-health/metrics.
+    StationHealthOverviewResponse:
+      properties:
+        window:
+          type: string
+          title: Window
+        range:
+          $ref: "#/components/schemas/OverviewRangeModel"
+        computed_at:
+          type: string
+          title: Computed At
+        target_pct:
+          type: number
+          title: Target Pct
+        target_note:
+          type: string
+          title: Target Note
+        cmo_criteria:
+          $ref: "#/components/schemas/CmoCriteriaModel"
+        schematron_in_monitoring:
+          type: boolean
+          title: Schematron In Monitoring
+        stations:
+          items:
+            $ref: "#/components/schemas/StationOverviewModel"
+          type: array
+          title: Stations
+        summary:
+          $ref: "#/components/schemas/OverviewSummaryModel"
+        needs_action:
+          $ref: "#/components/schemas/NeedsActionModel"
+        countries:
+          items:
+            type: string
+          type: array
+          title: Countries
+      type: object
+      required:
+        - window
+        - range
+        - computed_at
+        - target_pct
+        - target_note
+        - cmo_criteria
+        - schematron_in_monitoring
+        - stations
+        - summary
+        - needs_action
+        - countries
+      title: StationHealthOverviewResponse
+      description: Station health overview payload.
     StationHealthSeriesPointModel:
       properties:
         t:
@@ -7579,6 +9716,104 @@ components:
         - description
       title: StationMetricDefinitionModel
       description: One extensible dashboard metric card.
+    StationOverviewModel:
+      properties:
+        icao:
+          type: string
+          title: Icao
+        name:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Name
+        country:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Country
+        icao_region:
+          type: string
+          title: Icao Region
+        wmo_region:
+          type: string
+          title: Wmo Region
+        cmo_member:
+          type: boolean
+          title: Cmo Member
+        metrics:
+          additionalProperties:
+            anyOf:
+              -
+                                type: number
+              -
+                                type: null
+          type: object
+          title: Metrics
+        reporting_met:
+          type: boolean
+          title: Reporting Met
+        quality_met:
+          type: boolean
+          title: Quality Met
+        wmo_met:
+          type: boolean
+          title: Wmo Met
+        lowest:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/LowestMetricModel"
+            -
+                            type: null
+        received:
+          type: integer
+          title: Received
+        converted_pct:
+          anyOf:
+            -
+                            type: number
+            -
+                            type: null
+          title: Converted Pct
+        errors:
+          type: integer
+          title: Errors
+        warnings:
+          type: integer
+          title: Warnings
+        top_issue:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/TopIssueModel"
+            -
+                            type: null
+        has_schedule:
+          type: boolean
+          title: Has Schedule
+      type: object
+      required:
+        - icao
+        - name
+        - country
+        - icao_region
+        - wmo_region
+        - cmo_member
+        - metrics
+        - reporting_met
+        - quality_met
+        - wmo_met
+        - lowest
+        - received
+        - converted_pct
+        - errors
+        - warnings
+        - top_issue
+        - has_schedule
+      title: StationOverviewModel
+      description: One station row.
     StationProductGradeModel:
       properties:
         product:
@@ -7725,6 +9960,28 @@ components:
         - overall_grade
       title: StationWindowModel
       description: One window block on the station detail page.
+    TopIssueModel:
+      properties:
+        code:
+          type: string
+          title: Code
+        label:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Label
+        count:
+          type: integer
+          title: Count
+      type: object
+      required:
+        - code
+        - label
+        - count
+      title: TopIssueModel
+      description: Most common issue of a station.
     TranslationCentreInfo:
       properties:
         centre_name:
@@ -8516,6 +10773,115 @@ components:
         issues: []
         layer: airport_icao
         passed: true
+    Wis2Catalogue:
+      properties:
+        title:
+          type: string
+          maxLength: 160
+          title: Title
+          default: ""
+        data_policy:
+          type: string
+          enum:
+            - recommended
+            - core
+          title: Data Policy
+          default: recommended
+        description:
+          type: string
+          maxLength: 2000
+          title: Description
+          default: ""
+      additionalProperties: false
+      type: object
+      title: Wis2Catalogue
+      description: Catalogue description (WCMP2 record text).
+    Wis2Publish:
+      properties:
+        products:
+          items:
+            type: string
+            enum:
+              - metar_speci
+              - taf
+              - sigmet
+          type: array
+          maxItems: 3
+          title: Products
+        format:
+          type: string
+          enum:
+            - iwxxm_tac
+            - iwxxm
+            - tac
+          title: Format
+          default: iwxxm_tac
+        stations:
+          anyOf:
+            -
+                            type: string
+                            const: all
+            -
+                            items:
+                              type: string
+                            type: array
+          title: Stations
+          default: all
+      additionalProperties: false
+      type: object
+      title: Wis2Publish
+      description: What to publish.
+    Wis2SetupPatch:
+      properties:
+        centre_name:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 120
+            -
+                            type: null
+          title: Centre Name
+        country:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 80
+            -
+                            type: null
+          title: Country
+        centre_id:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 64
+                            pattern: "^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$"
+            -
+                            type: null
+          title: Centre Id
+        contact_email:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 320
+            -
+                            type: null
+          title: Contact Email
+        publish:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/Wis2Publish"
+            -
+                            type: null
+        catalogue:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/Wis2Catalogue"
+            -
+                            type: null
+      additionalProperties: false
+      type: object
+      title: Wis2SetupPatch
+      description: Partial WIS2 setup update. Omitted keys keep their value.
     WorkSession:
       properties:
         id:
@@ -8763,6 +11129,20 @@ components:
       type: object
       title: WorkSessionUpdate
       description: "Body for PATCH /api/v1/work-sessions/{id}."
+    WorstErrorStationModel:
+      properties:
+        icao:
+          type: string
+          title: Icao
+        errors:
+          type: integer
+          title: Errors
+      type: object
+      required:
+        - icao
+        - errors
+      title: WorstErrorStationModel
+      description: Station with the most converter errors.
     src__models__icao_opmet__ValidationLayer:
       type: string
       enum:
