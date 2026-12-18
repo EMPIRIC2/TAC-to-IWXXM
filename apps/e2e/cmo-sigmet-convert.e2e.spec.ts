@@ -59,12 +59,9 @@ test.describe('CMO SIGMET convert UI', () => {
     const errorLog = page.getByLabel('Conversion error log', { exact: true });
     const preview = page.getByTestId('iwxxm-preview-xml');
     // Either console error copy or quarantine XML must surface to the operator.
-    const consoleVisible = await errorLog.isVisible().catch(() => false);
-    if (consoleVisible) {
-      await expect(errorLog).toContainText(
-        /translation|missing location|failed|error/i,
-      );
-    } else {
+    // The log can hold notes only, so its text decides (not only that it shows).
+    const consoleText = await errorLog.innerText().catch(() => '');
+    if (!/translation|missing location|failed|error/i.test(consoleText)) {
       await openConvertIwxxmTab(page, 30_000);
       await expect(preview).toContainText(/translationFailedTAC|nilReason/i);
     }

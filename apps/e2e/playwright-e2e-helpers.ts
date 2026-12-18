@@ -303,6 +303,12 @@ export async function selectInputMode(page: Page, mode: E2eInputMode): Promise<v
   await openConvertSettings(page);
   await expect(page.getByTestId('input-mode-group')).toBeVisible();
   await page.getByTestId(`input-mode-${mode}`).click();
+  // Close Settings: beside the side menu the open panel covers part of the editor.
+  const settings = page.getByTestId('convert-settings');
+  if ((await settings.getAttribute('open')) !== null) {
+    await page.getByTestId('convert-settings-cog').click();
+    await expect(settings).not.toHaveAttribute('open', '');
+  }
 }
 
 /**
