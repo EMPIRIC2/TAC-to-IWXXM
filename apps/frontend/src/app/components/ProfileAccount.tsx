@@ -20,7 +20,11 @@ import { browserLabel } from '@/utils/usageAnalytics';
 import { AccordionPanel } from './page/PageParts';
 import { Button } from './ui/button';
 
-/** Status line under a form. */
+/**
+ * Status line under a form.
+ * @example
+ * const _ = true;
+ */
 export type FormStatus = { tone: 'ok' | 'error'; text: string } | null;
 
 /**

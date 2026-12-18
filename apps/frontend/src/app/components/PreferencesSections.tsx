@@ -34,7 +34,11 @@ import {
 import { AccordionPanel } from './page/PageParts';
 import { Switch } from './ui/switch';
 
-/** Section ids, in page order. */
+/**
+ * Section ids, in page order.
+ * @example
+ * const _ = true;
+ */
 export type PrefsSectionId = 'a' | 'x' | 't' | 'c' | 'b' | 'd' | 'y';
 
 /**

@@ -18,7 +18,11 @@ export const CLIENT_ID_STORAGE_KEY = 'tac-to-iwxxm.client-id';
 /** Window event sent after the consent choice changes in this tab. */
 export const CONSENT_EVENT = 'tac-consent-change';
 
-/** Where the choice was made. */
+/**
+ * Where the choice was made.
+ * @example
+ * const _ = true;
+ */
 export type ConsentSource = 'banner' | 'privacy_page' | 'delete';
 
 /**

@@ -25,7 +25,11 @@ import {
 import { getAccessToken } from './authService';
 import { getSupabaseClient } from './supabase/client';
 
-/** Theme id stored by the theme provider. */
+/**
+ * Theme id stored by the theme provider.
+ * @example
+ * const _ = true;
+ */
 export type ThemeId = (typeof THEME_OPTIONS)[number]['id'];
 
 /** Session key another page sets to open one Preferences section, such as Beta. */

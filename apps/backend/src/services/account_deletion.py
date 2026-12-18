@@ -25,7 +25,14 @@ ADMIN_TIMEOUT_SECONDS = 10.0
 
 
 class AuthDeleteFailedError(RuntimeError):
-    """The Auth Admin API did not delete the user."""
+    """
+    The Auth Admin API did not delete the user.
+
+    Attributes
+    ----------
+    args : tuple
+        Message with the HTTP status or the network error (no token, no email).
+    """
 
 
 def admin_delete_auth_user(user_id: UUID, *, supabase_url: str, secret_key: str) -> None:

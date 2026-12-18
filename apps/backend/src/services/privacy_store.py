@@ -29,7 +29,14 @@ _metadata = MetaData()
 
 
 class PrivacyStoreUnavailableError(RuntimeError):
-    """``DATABASE_URL`` is unset, so the privacy store cannot run."""
+    """
+    ``DATABASE_URL`` is unset, so the privacy store cannot run.
+
+    Attributes
+    ----------
+    args : tuple
+        Message naming the missing setting.
+    """
 
 
 def get_engine() -> Engine:

@@ -225,6 +225,11 @@ def store_guard() -> Generator[None]:
     """
     Map store failures to 503 ``privacy_store_unavailable``.
 
+    Returns
+    -------
+    Generator[None]
+        Context manager; the body runs inside the guard.
+
     Yields
     ------
     None
