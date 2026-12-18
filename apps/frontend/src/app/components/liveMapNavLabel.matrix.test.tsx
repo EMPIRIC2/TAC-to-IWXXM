@@ -2,7 +2,9 @@
  * Evolve-auto test matrix: shell Live map label (was Decode visuals).
  *
  * Covers success, failure chrome, published empty/complete station, and
- * theme × selected mutations. Keeps data-testid="shell-nav-visuals".
+ * theme × selected mutations. Keeps data-testid="shell-nav-visuals" on the
+ * side menu link. Live map is a Beta page: the menu shows it when "Show Beta
+ * features" is on or when Live map is open.
  * Station comes from publishDecodeVisuals — no Live map station finder.
  *
  * [Corpus: product §F37] [Corpus: ui-style] [Corpus: tests]
@@ -12,10 +14,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { AppShellNav, SHELL_NAV_LABELS } from './AppShellNav';
 import { DecodeVisualsPage } from './DecodeVisualsPage';
+import { SideNav } from './SideNav';
+import type { AppView } from '@/utils/appRoutes';
 import { DECODE_VISUALS_OPEN, DECODE_VISUALS_TITLE } from '@/utils/decodeVisualsCopy';
 import { publishDecodeVisuals } from '@/utils/decodeVisualsStore';
+import { DISPLAY_PREFERENCES_STORAGE_KEY } from '@/utils/displayPreferences';
+import { SHELL_NAV_LABELS } from '@/utils/shellNav';
 
 vi.mock('@/app/components/LiveWorldMap', () => ({
   LiveWorldMap: ({ focusStation }: { focusStation?: string }) => (
@@ -26,6 +31,18 @@ vi.mock('@/app/components/LiveWorldMap', () => ({
 const OLD_LABEL = 'Decode visuals';
 const NEW_LABEL = 'Live map';
 
+function Nav(props: { activeView: AppView; onNavigate?: (view: AppView) => void }) {
+  return (
+    <SideNav
+      activeView={props.activeView}
+      onNavigate={props.onNavigate ?? (() => undefined)}
+      isGuest
+      userEmail=""
+      onLogout={() => undefined}
+    />
+  );
+}
+
 function assertLiveMapLabel(el: HTMLElement): void {
   expect(el).toHaveTextContent(NEW_LABEL);
   expect(el.textContent ?? '').not.toContain(OLD_LABEL);
@@ -35,38 +52,50 @@ describe('Live map nav label matrix', () => {
   beforeEach(() => {
     publishDecodeVisuals({ station: '', segments: [] });
     document.documentElement.classList.remove('dark');
+    window.localStorage.setItem(
+      DISPLAY_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ showBeta: true }),
+    );
   });
 
   afterEach(() => {
     document.documentElement.classList.remove('dark');
+    window.localStorage.clear();
   });
 
   describe('S — success paths', () => {
     it('shows Live map on shell-nav-visuals and selects the page', async () => {
       const user = userEvent.setup();
       const onNavigate = vi.fn();
-      render(<AppShellNav activeView="converter" onNavigate={onNavigate} />);
+      render(<Nav activeView="converter" onNavigate={onNavigate} />);
 
       const tab = screen.getByTestId('shell-nav-visuals');
       assertLiveMapLabel(tab);
       expect(SHELL_NAV_LABELS.visuals).toBe(NEW_LABEL);
-      expect(tab).toHaveAttribute('aria-selected', 'false');
+      expect(tab).toHaveAttribute('href', '/live-map');
+      expect(tab).not.toHaveAttribute('aria-current');
 
       await user.click(tab);
       expect(onNavigate).toHaveBeenCalledWith('visuals');
     });
 
+    it('shows Live map while it is open with Beta features off', () => {
+      window.localStorage.clear();
+      render(<Nav activeView="visuals" />);
+      assertLiveMapLabel(screen.getByTestId('shell-nav-visuals'));
+    });
+
     it('page heading uses Live map when the visuals view is active', () => {
       render(
         <>
-          <AppShellNav activeView="visuals" onNavigate={() => undefined} />
+          <Nav activeView="visuals" />
           <DecodeVisualsPage />
         </>,
       );
       assertLiveMapLabel(screen.getByTestId('shell-nav-visuals'));
       expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
-        'aria-selected',
-        'true',
+        'aria-current',
+        'page',
       );
       expect(
         screen.getByRole('heading', { name: DECODE_VISUALS_TITLE }),
@@ -76,6 +105,13 @@ describe('Live map nav label matrix', () => {
   });
 
   describe('F — failure / empty chrome still shows Live map', () => {
+    it('leaves Live map out of the menu when Beta features are off', () => {
+      window.localStorage.clear();
+      render(<Nav activeView="converter" />);
+      expect(screen.queryByTestId('shell-nav-visuals')).not.toBeInTheDocument();
+      expect(screen.queryByText(OLD_LABEL)).not.toBeInTheDocument();
+    });
+
     it('empty station state keeps Live map title and never Decode visuals', () => {
       render(<DecodeVisualsPage />);
       expect(
@@ -136,10 +172,10 @@ describe('Live map nav label matrix', () => {
           } else {
             document.documentElement.classList.remove('dark');
           }
-          render(<AppShellNav activeView={activeView} onNavigate={() => undefined} />);
+          render(<Nav activeView={activeView} />);
           const tab = screen.getByTestId('shell-nav-visuals');
           assertLiveMapLabel(tab);
-          expect(tab).toHaveAttribute('aria-selected', selected ? 'true' : 'false');
+          expect(tab.getAttribute('aria-current')).toBe(selected ? 'page' : null);
           expect(within(tab).queryByText(OLD_LABEL)).not.toBeInTheDocument();
         });
       }

@@ -61,7 +61,7 @@ export function DecodeVisualsPage({
 
   return (
     <section
-      className={`mx-auto flex min-h-[calc(100dvh-4rem)] w-full flex-col gap-4 px-4 py-6 ${shellFrameClass(layout.span)}`}
+      className={`flex min-h-[calc(100dvh-8rem)] w-full flex-col gap-4 ${shellFrameClass(layout.span)}`}
       data-testid="decode-visuals-page"
     >
       <h1 className="text-xl font-semibold text-gray-900 dark:text-white">

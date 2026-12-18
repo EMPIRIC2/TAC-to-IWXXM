@@ -2,7 +2,7 @@
  * EV-page-urls-seo — one URL per page.
  *
  * Proves in a real browser that each page opens directly from its own URL
- * with its own title and canonical link, that tab clicks write the URL, that
+ * with its own title and canonical link, that menu clicks write the URL, that
  * Back / Forward / Reload keep the page, and that an unknown URL shows the
  * not-found page (HTTP 404 on the deployed nginx; the Vite dev server has no
  * status codes, so the status is asserted on https hosts only).
@@ -20,6 +20,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import {
   dismissPrivacyNoticeIfPresent,
+  openBetaNavItem,
   openPublicConverter,
 } from './playwright-e2e-helpers';
 
@@ -49,6 +50,13 @@ const PAGE_MARKER: Record<string, string> = {
   visuals: 'decode-visuals-page',
   stations: 'station-health-page',
   preferences: 'preferences-page',
+  results: 'results-page',
+  feed: 'feed-page',
+  dissemination: 'dissemination-page',
+  help: 'help-page',
+  profile: 'profile-page',
+  privacy: 'privacy-page',
+  wis2: 'wis2-page',
   login: 'login-view',
   register: 'register-view',
 };
@@ -84,7 +92,7 @@ test.describe('Page URLs', () => {
     });
   }
 
-  test('TC-EV-PAGEURL-004 tab clicks write the URL; Back, Forward, Reload keep the page', async ({
+  test('TC-EV-PAGEURL-004 menu clicks write the URL; Back, Forward, Reload keep the page', async ({
     page,
   }) => {
     await openPublicConverter(page);
@@ -92,44 +100,60 @@ test.describe('Page URLs', () => {
     await expect(page).toHaveURL(/\/rule-catalogs$/);
     await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible();
 
-    await page.getByTestId('shell-nav-glossary').click();
-    await expect(page).toHaveURL(/\/glossary$/);
-    await expect(page.getByTestId('annex3-glossary-page')).toBeVisible();
-    await expect(page).toHaveTitle(/^Glossary/);
+    await page.getByTestId('shell-nav-dictionary').click();
+    await expect(page).toHaveURL(/\/code-names$/);
+    await expect(page.getByTestId('code-name-dictionary-page')).toBeVisible();
+    await expect(page).toHaveTitle(/^Code names/);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/rule-catalogs$/);
     await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible();
-    // Opposite state: the Glossary page was visible before Back.
-    await expect(page.getByTestId('annex3-glossary-page')).toHaveCount(0);
+    // Opposite state: the Code names page was visible before Back.
+    await expect(page.getByTestId('code-name-dictionary-page')).toHaveCount(0);
 
     await page.goForward();
-    await expect(page).toHaveURL(/\/glossary$/);
+    await expect(page).toHaveURL(/\/code-names$/);
 
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('annex3-glossary-page')).toBeVisible({
+    await expect(page.getByTestId('code-name-dictionary-page')).toBeVisible({
       timeout: 20_000,
     });
-    await expect(page.getByTestId('shell-nav-glossary')).toHaveAttribute(
-      'aria-selected',
-      'true',
+    await expect(page.getByTestId('shell-nav-dictionary')).toHaveAttribute(
+      'aria-current',
+      'page',
     );
   });
 
-  test('TC-EV-PAGEURL-004 every tab is a link to its own URL', async ({ page }) => {
+  test('TC-EV-PAGEURL-004 every menu item is a link to its own URL', async ({
+    page,
+  }) => {
     await openPublicConverter(page);
-    const hrefs = await page
-      .getByTestId('app-shell-nav')
-      .getByRole('tab')
-      .evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute('href')));
-    expect(hrefs).toEqual([
+    const menuHrefs = () =>
+      page
+        .getByTestId('app-shell-nav')
+        .getByRole('listitem')
+        .getByRole('link')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    // Beta pages are out of the menu until "Show Beta features" is on.
+    expect(await menuHrefs()).toEqual([
       '/',
+      '/results',
       '/history',
       '/rule-catalogs',
       '/code-names',
-      '/glossary',
+    ]);
+    await openBetaNavItem(page, 'visuals');
+    await expect(page.getByTestId('decode-visuals-page')).toBeVisible();
+    expect(await menuHrefs()).toEqual([
+      '/',
+      '/results',
+      '/history',
+      '/rule-catalogs',
+      '/code-names',
       '/live-map',
+      '/live-feed',
       '/station-health',
+      '/dissemination',
     ]);
   });
 

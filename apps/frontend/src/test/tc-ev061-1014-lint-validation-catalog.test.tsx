@@ -152,7 +152,7 @@ describe('T5.1 / TC-EV061-1014: Validation Issues Catalog', () => {
     await user.click(catalogTab);
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
     expect(screen.getByTestId('file-converter')).not.toBeVisible();
-    expect(catalogTab).toHaveAttribute('aria-selected', 'true');
+    expect(catalogTab).toHaveAttribute('aria-current', 'page');
   });
 
   it('lists code, description, level, and clickable source hrefs (TC-EV061-1014-002)', async () => {

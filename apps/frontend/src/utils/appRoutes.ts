@@ -11,19 +11,26 @@
 import routesData from '../data/appRoutes.json';
 
 /**
- * Primary shell pages (peer tabs plus Preferences).
+ * Pages that render inside the app shell with the side menu.
  * @example
  * const _ = true;
  */
 export type ShellPrimaryView =
   | 'converter'
-  | 'visuals'
+  | 'results'
   | 'history'
   | 'catalog'
   | 'dictionary'
   | 'glossary'
+  | 'visuals'
+  | 'feed'
+  | 'stations'
+  | 'dissemination'
   | 'preferences'
-  | 'stations';
+  | 'help'
+  | 'profile'
+  | 'privacy'
+  | 'wis2';
 
 /**
  * Every view the app shell can show.

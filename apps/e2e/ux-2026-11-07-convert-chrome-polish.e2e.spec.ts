@@ -28,12 +28,14 @@ test.describe('UX-2026-11-07 convert chrome polish', () => {
       expect(cogBox.x).toBeGreaterThan(productBox.x);
     }
 
-    await expect(page.getByTestId('operator-footer')).toBeVisible();
-    await page.getByTestId('operator-footer-collapse').click();
-    // Opposite state: footer visible before collapse.
-    await expect(page.getByTestId('operator-footer')).toHaveCount(0);
-    await expect(page.getByTestId('operator-footer-reveal')).toBeVisible();
-    await page.getByTestId('operator-footer-reveal').click();
-    await expect(page.getByTestId('operator-footer')).toBeVisible();
+    // The shared page footer is one line of links. [Corpus: ui-style §Page footer]
+    const footer = page.getByTestId('operator-footer');
+    await expect(footer).toBeVisible();
+    await expect(
+      footer.getByRole('link', { name: 'GitHub', exact: true }),
+    ).toBeVisible();
+    await expect(footer.getByTestId('footer-feedback')).toBeVisible();
+    // Opposite state: the collapse handle left with the full-width bar.
+    await expect(page.getByTestId('operator-footer-collapse')).toHaveCount(0);
   });
 });

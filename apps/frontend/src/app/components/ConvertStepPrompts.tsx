@@ -37,7 +37,7 @@ export function ConvertStepPrompts({
   }
   return (
     <aside
-      className="mb-3 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-950 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-50"
+      className="mb-3 rounded-lg border border-info-border bg-info-surface px-3 py-2 text-sm text-info-text"
       data-testid="convert-step-prompts"
       aria-label="Convert step tips"
     >

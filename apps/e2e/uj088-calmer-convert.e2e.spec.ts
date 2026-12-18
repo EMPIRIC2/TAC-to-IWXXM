@@ -7,6 +7,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  openHelpChecklist,
   convertManualMetar,
   openConvertDownloadsTab,
   openPublicConverter,
@@ -83,7 +84,7 @@ test.describe('UJ-088 — Calmer Convert + Help checklist', () => {
       timeout: 15_000,
     });
     await expect(page.getByTestId('product-type-select')).toBeVisible();
-    await expect(page.getByTestId('convert-help-open')).toBeVisible();
+    await expect(page.getByTestId('shell-tool-help')).toBeVisible();
 
     // G4 — profile Change opens drawer; Apply dismisses (TC-UX-CALM-005 H4–H5).
     await page.getByTestId('convert-settings-cog').click();
@@ -93,7 +94,8 @@ test.describe('UJ-088 — Calmer Convert + Help checklist', () => {
     // Opposite state: drawer visible before Apply.
     await expect(page.getByTestId('convert-profile-drawer')).toHaveCount(0);
 
-    await page.getByTestId('convert-help-open').click();
+    // Help is a page in the side menu; its button opens the checklist.
+    await openHelpChecklist(page);
     await expect(page.getByTestId('convert-help-checklist')).toBeVisible();
     await expect(page.getByTestId('operator-help-link')).toBeVisible();
     await expect(

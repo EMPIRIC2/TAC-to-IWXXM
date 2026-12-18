@@ -790,7 +790,7 @@ describe('FileConverter Component', () => {
       );
       expect(help).toHaveAttribute(
         'href',
-        expect.stringContaining('/help/operator-one-pager.md'),
+        expect.stringContaining('/help-files/operator-one-pager.md'),
       );
       expect(help).toHaveAttribute('target', '_blank');
     });

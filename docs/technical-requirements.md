@@ -1,7 +1,7 @@
 # Technical requirements
 
 > Index: [README.md](README.md) 
-> Last updated: 2026-11-24
+> Last updated: 2026-12-18
 
 This document states functional and technical requirements, required decisions,
 and pass criteria. Behavioral product scope lives in
@@ -84,6 +84,25 @@ repository root.
 Vulture, jscpd, and Radon stay advisory until a clean baseline exists. Add a TR row
 when one of them becomes fail-closed. Tools not listed here are deferred and have no
 requirement id.
+
+## Operator UI (redesign)
+
+Session `ui-redesign-2026-12-18`, items TR-1 to TR-10 of the session brief.
+Phase 1 delivers TR-U01 to TR-U04, TR-U06, TR-U07 and TR-U10 for the shell and
+the shared controls. The pages follow in later phases.
+
+| ID | Requirement | Pass criterion |
+|----|-------------|----------------|
+| TR-U01 | Colour roles from the redesign file `colour-modes.json` are CSS variables in `apps/frontend/src/styles/theme.css`. `data-theme` (`light`, `dark`, `hc`, `hcd`) and `data-cv` (`std`, `rg`, `by`, `mono`) on `<html>` select them. No component uses a raw gray, slate or zinc class or a hex value. | `rawColourGuard.test.ts` passes for the shell and shared-control files (TC-UIR-003). Later phases add each page to the guard. |
+| TR-U02 | Text size sets the root font size (12.25, 14, 16, 18px). Text and layout sizes use rem. | `data-text-size` changes the root size; shell sizes are rem (TC-UIR-002). |
+| TR-U03 | Every control is at least 44px tall. Focus is a 3px outline. | Shared controls use `min-h-control` or `size-control`; the base stylesheet sets the focus outline. |
+| TR-U04 | The page is a container (`container-type: inline-size`) with rules at 1600, 1100, 900 and 640px. Reference widths 390, 820, 1280, 1440 and 1920px each get an e2e screenshot. | `ui-redesign-shell.e2e.spec.ts` (TC-UIR-004). Phase 1 uses the 1600, 1100 and 640px rules; 900px is a page rule for later phases. |
+| TR-U05 | Status never relies on colour: each status has a word and a shape. | Review of each page as it is rebuilt. |
+| TR-U06 | Motion runs only under `prefers-reduced-motion: no-preference` and when "Reduce motion" is off. | `theme.css` stops animation and transition in both cases (TC-UIR-002). |
+| TR-U07 | New paths `/results`, `/live-feed`, `/dissemination`, `/profile`, `/privacy`, `/wis2-setup` and `/help` join `appRoutes.json`, the per-page HTML and the sitemap check. | The seven paths are in the route table (TC-EV-PAGEURL-001, TC-EV-PAGEURL-004). The static help files moved from `public/help/` to `public/help-files/`, because a route must not have the name of a static folder (`tests/unit/test_frontend_page_urls.py`). |
+| TR-U08 | Existing gates hold: 500 lines per file, complexity 10, 100% coverage, jsdoc, operator copy catalog. Existing e2e test ids stay where the element stays; specs change in the same pull request where it does not. | `make validate-fast` and the frontend gates pass. |
+| TR-U09 | Use the repository shadcn components (Button, Badge, StatusBanner, ValidityStrip) restyled to the tokens. lucide icons at 16px. | No look-alike component is added. |
+| TR-U10 | Preferences persist in browser storage for guests and in the account when the operator is signed in. | Phase 1 stores them in the browser for every operator. Account storage needs a backend change and comes with the Preferences page. |
 
 ## Conversion and validation
 

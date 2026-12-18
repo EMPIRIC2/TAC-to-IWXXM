@@ -1,0 +1,271 @@
+/*
+ * App shell: page frame, side menu, and page footer.
+ * The page is a container; the menu is 260px with labels, a 68px icon rail
+ * from 641 to 1100px, and a top bar with a menu button at 640px and below.
+ * Sizes are the design's px values at the 14px root, written in rem
+ * (`--px`) so that they follow the text-size preference.
+ * [Corpus: ui-style §Side menu] [Corpus: tech-spec TR-U02 TR-U04 TR-U06]
+ */
+
+@layer components {
+  .shell-page {
+    --px: calc(1rem / 14);
+
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  .shell-navwrap {
+    display: flex;
+    flex: 0 0 auto;
+    border-right: 1px solid var(--rule);
+    background: var(--card);
+  }
+
+  /* Page frame: every page and the footer share this padding. */
+  .shell-main {
+    display: flex;
+    flex: 999 1 calc(560 * var(--px));
+    flex-direction: column;
+    gap: calc(16 * var(--px));
+    box-sizing: border-box;
+    min-width: 0;
+    padding: calc(24 * var(--px)) calc(32 * var(--px));
+  }
+
+  .shell-main > * {
+    max-width: calc(1440 * var(--px));
+  }
+
+  .shell-content {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .shell-content--framed {
+    display: flex;
+    flex-direction: column;
+    gap: calc(16 * var(--px));
+  }
+
+  .shell-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: auto 0 0;
+    border-top: 1px solid var(--rule);
+    padding: calc(10 * var(--px)) 0;
+    background: var(--background);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .shell-nav {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--px));
+    align-self: flex-start;
+    box-sizing: border-box;
+    /* 260px with the 1px border of the wrapper. */
+    width: calc(260 * var(--px) - 1px);
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding: calc(18 * var(--px)) calc(12 * var(--px));
+    color: var(--foreground);
+  }
+
+  .shell-nav__hd {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: calc(8 * var(--px));
+  }
+
+  .shell-nav__tools {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--px));
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: calc(14 * var(--px));
+  }
+
+  .shell-nav__dot {
+    position: absolute;
+    top: calc(9 * var(--px));
+    left: calc(25 * var(--px));
+    display: none;
+    box-sizing: border-box;
+    width: calc(10 * var(--px));
+    height: calc(10 * var(--px));
+    border: 2px solid var(--warning-solid);
+    border-radius: 9999px;
+    background: var(--warning-solid);
+  }
+
+  /* Menu button pressed above 1100px: icon rail. */
+  .shell-nav.is-toggled {
+    width: calc(68 * var(--px) - 1px);
+  }
+
+  .shell-nav.is-toggled .shell-nav__label,
+  .shell-nav.is-toggled .shell-nav__tools {
+    display: none;
+  }
+
+  .shell-nav.is-toggled .shell-nav__dot {
+    display: block;
+  }
+
+  .shell-nav.is-toggled .shell-nav__hd {
+    flex-direction: column;
+  }
+
+  @container (min-width: 1600px) {
+    .shell-main {
+      padding: calc(32 * var(--px)) calc(48 * var(--px));
+    }
+  }
+
+  /* 641 to 1100px: icon rail; the menu button opens the full menu. */
+  @container (min-width: 641px) and (max-width: 1100px) {
+    .shell-nav {
+      width: calc(68 * var(--px) - 1px);
+    }
+
+    .shell-nav .shell-nav__label,
+    .shell-nav .shell-nav__tools {
+      display: none;
+    }
+
+    .shell-nav .shell-nav__dot {
+      display: block;
+    }
+
+    .shell-nav.is-toggled .shell-nav__dot {
+      display: none;
+    }
+
+    .shell-nav .shell-nav__hd {
+      flex-direction: column;
+    }
+
+    .shell-nav.is-toggled {
+      width: calc(260 * var(--px) - 1px);
+    }
+
+    .shell-nav.is-toggled .shell-nav__label {
+      display: inline;
+    }
+
+    .shell-nav.is-toggled .shell-nav__tools {
+      display: flex;
+    }
+
+    .shell-nav.is-toggled .shell-nav__hd {
+      flex-direction: row;
+    }
+  }
+
+  /* 640px and below: top bar; the menu button opens tools and menu. */
+  @container (max-width: 640px) {
+    .shell-navwrap {
+      display: block;
+      flex-basis: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .shell-nav,
+    .shell-nav.is-toggled {
+      position: static;
+      gap: calc(8 * var(--px));
+      width: 100%;
+      max-height: none;
+      padding: calc(8 * var(--px)) calc(16 * var(--px));
+    }
+
+    .shell-nav .shell-nav__label,
+    .shell-nav.is-toggled .shell-nav__label {
+      display: inline;
+    }
+
+    .shell-nav .shell-nav__hd,
+    .shell-nav.is-toggled .shell-nav__hd {
+      flex-direction: row;
+    }
+
+    .shell-nav .shell-nav__dot,
+    .shell-nav.is-toggled .shell-nav__dot {
+      display: none;
+    }
+
+    .shell-nav .shell-nav__tools,
+    .shell-nav .shell-nav__menu {
+      display: none;
+    }
+
+    .shell-nav.is-toggled .shell-nav__tools {
+      display: flex;
+    }
+
+    .shell-nav.is-toggled .shell-nav__menu {
+      display: block;
+    }
+
+    .shell-main {
+      padding: calc(16 * var(--px));
+    }
+  }
+
+  /* The page is the container, so its own rule is a media query: the top
+     bar keeps its height and the page below fills the rest. */
+  @media (max-width: 640px) {
+    .shell-page {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+
+    .shell-main {
+      flex: 1 0 auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes shell-page-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .shell-content {
+      animation: shell-page-in 0.22s ease-out;
+    }
+
+    .shell-nav {
+      transition: width 0.2s ease;
+    }
+
+    .shell-nav a,
+    .shell-nav button {
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+    }
+  }
+}

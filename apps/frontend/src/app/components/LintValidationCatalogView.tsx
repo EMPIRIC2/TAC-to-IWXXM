@@ -120,11 +120,8 @@ export function LintValidationCatalogView({
   detail,
 }: LintValidationCatalogViewProps) {
   return (
-    <div
-      className="min-h-screen bg-gray-50 dark:bg-gray-900"
-      data-testid="lint-validation-catalog-page"
-    >
-      <div className={`mx-auto w-full space-y-6 px-4 py-6 ${shellFrameClass('roomy')}`}>
+    <div className="w-full" data-testid="lint-validation-catalog-page">
+      <div className={`w-full space-y-6 ${shellFrameClass('roomy')}`}>
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
             {LINT_VALIDATION_CATALOG_PAGE_TITLE}

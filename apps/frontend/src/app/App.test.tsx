@@ -70,8 +70,8 @@ vi.mock('./components/FileConverter', async () => {
   return {
     FileConverter: ({
       onOpenHistory,
-      onOpenPreferences: _onOpenPreferences,
-      onRequestLogin: _onRequestLogin,
+      onOpenPreferences,
+      onRequestLogin,
       onLogout: _onLogout,
       onLoadWorkSession,
       onNewMetar,
@@ -116,7 +116,21 @@ vi.mock('./components/FileConverter', async () => {
         >
           History
         </button>
-        {/* Brand banner (ShellBrandBanner) owns Preferences + Sign in / Logout. */}
+        {/* The side menu (SideNavTools) owns Sign in and Sign out. */}
+        <button
+          type="button"
+          data-testid="fc-open-preferences"
+          onClick={() => onOpenPreferences?.()}
+        >
+          Preferences
+        </button>
+        <button
+          type="button"
+          data-testid="fc-request-login"
+          onClick={() => onRequestLogin?.()}
+        >
+          Request login
+        </button>
         <button type="button" data-testid="new-metar" onClick={() => onNewMetar?.()}>
           New
         </button>
@@ -462,7 +476,24 @@ vi.mock('./components/ThemeToggle', () => ({
 }));
 
 vi.mock('./components/ConvertHelpChecklist', () => ({
-  ConvertHelpChecklist: () => null,
+  ConvertHelpChecklist: ({
+    open,
+    onOpenChange,
+  }: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+  }) =>
+    open ? (
+      <div data-testid="help-checklist">
+        <button
+          type="button"
+          data-testid="help-checklist-close"
+          onClick={() => onOpenChange(false)}
+        >
+          Close
+        </button>
+      </div>
+    ) : null,
 }));
 
 vi.mock('@/utils/supabase/logout', () => ({
@@ -544,6 +575,28 @@ vi.mock('./components/LiveWorldMap', () => ({
 
 import App from './App';
 import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
+import { DISPLAY_PREFERENCES_STORAGE_KEY } from '@/utils/displayPreferences';
+
+/** Turn on "Show Beta features" so the menu lists the Beta pages (FR-083). */
+function showBetaPages() {
+  localStorage.setItem(
+    DISPLAY_PREFERENCES_STORAGE_KEY,
+    JSON.stringify({ showBeta: true }),
+  );
+}
+
+/** Open Preferences the way an operator does: Profile, then Preferences. */
+async function openPreferences(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByTestId('shell-tool-profile'));
+  await user.click(screen.getByTestId('workbench-open-preferences'));
+}
+
+/** Menu items marked as the open page. */
+function currentMenuItems() {
+  return within(screen.getByTestId('app-shell-nav'))
+    .queryAllByRole('link')
+    .filter((link) => link.getAttribute('aria-current') === 'page');
+}
 
 describe('App Component (F31 optional Auth)', () => {
   beforeEach(() => {
@@ -585,13 +638,16 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
   });
 
-  it('shows converter and glossary without a full-app terms gate', async () => {
+  it('shows converter and glossary without a full-app terms gate', () => {
     localStorage.clear();
-    const user = userEvent.setup();
     render(<App />);
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
     expect(screen.queryByTestId('site-terms-gate')).not.toBeInTheDocument();
-    await user.click(screen.getByTestId('shell-nav-glossary'));
+    expect(screen.queryByTestId('shell-nav-glossary')).not.toBeInTheDocument();
+    act(() => {
+      window.history.pushState({}, '', '/glossary');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
     expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
   });
 
@@ -601,45 +657,100 @@ describe('App Component (F31 optional Auth)', () => {
     await user.click(screen.getByTestId('sign-in-button'));
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
     expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
-    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-tools')).toBeInTheDocument();
     expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
-    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'false',
+    expect(screen.getByTestId('shell-nav-converter')).not.toHaveAttribute(
+      'aria-current',
     );
+    expect(window.location.pathname).toBe('/login');
     await user.click(
       screen.getByRole('button', { name: /continue without signing in/i }),
     );
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
 
-  it('keeps brand banner under tabs on Preferences with Preferences dark-selected', async () => {
+  it('keeps the side menu on Preferences with the Profile tool selected', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await user.click(screen.getByTestId('shell-tool-profile'));
+    expect(screen.getByTestId('profile-page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-tool-profile')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await user.click(screen.getByTestId('workbench-open-preferences'));
     expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/preferences');
     expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
-    const bar = screen.getByTestId('workbench-top-bar');
-    expect(bar).toBeInTheDocument();
-    expect(bar.compareDocumentPosition(screen.getByTestId('app-shell-nav'))).toBe(
-      Node.DOCUMENT_POSITION_PRECEDING,
-    );
-    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+    expect(screen.getByTestId('shell-tool-profile')).toHaveAttribute(
       'data-selected',
       'true',
     );
-    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'false',
+    expect(screen.getByTestId('shell-tool-profile')).not.toHaveAttribute(
+      'aria-current',
     );
+    expect(currentMenuItems()).toEqual([]);
   });
 
-  it('opens help checklist from brand banner Help control', async () => {
+  it('opens Preferences and Sign in from the Convert page callbacks', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await user.click(screen.getByTestId('fc-open-preferences'));
+    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-nav-converter'));
+    await user.click(screen.getByTestId('fc-request-login'));
+    expect(screen.getByTestId('login-view')).toBeInTheDocument();
+  });
+
+  it('opens the Help page from the side menu and the help checklist from that page', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByTestId('help-checklist')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-tool-help'));
+    expect(window.location.pathname).toBe('/help');
+    expect(screen.getByTestId('help-page')).toBeInTheDocument();
     await user.click(screen.getByTestId('convert-help-open'));
-    // ConvertHelpChecklist is mocked; coverage needs the onOpenHelp wiring.
-    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('help-checklist')).toBeInTheDocument();
+    await user.click(screen.getByTestId('help-checklist-close'));
+    expect(screen.queryByTestId('help-checklist')).not.toBeInTheDocument();
+  });
+
+  it('opens Privacy and WIS2 setup from the Profile page', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-tool-profile'));
+    await user.click(screen.getByTestId('profile-open-privacy'));
+    expect(screen.getByTestId('privacy-page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/privacy');
+    await user.click(screen.getByTestId('shell-tool-profile'));
+    await user.click(screen.getByTestId('profile-open-wis2'));
+    expect(screen.getByTestId('wis2-page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/wis2-setup');
+  });
+
+  it('hides the Beta pages from the menu until Show Beta features is on', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByTestId('shell-nav-visuals')).not.toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-beta-off')).toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-nav-beta-turn-on'));
+    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+  });
+
+  it('renders the one shell footer on every page except the auth callback', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByTestId('app-shell')).toBeInTheDocument();
+    expect(screen.getAllByTestId('operator-footer')).toHaveLength(1);
+    await user.click(screen.getByTestId('shell-nav-catalog'));
+    expect(screen.getAllByTestId('operator-footer')).toHaveLength(1);
+    act(() => {
+      window.history.pushState({}, '', '/auth/callback');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.getByTestId('callback-view')).toBeInTheDocument();
+    expect(screen.queryByTestId('app-shell')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('operator-footer')).not.toBeInTheDocument();
   });
 
   it('shows toaster and reports missing API base env in production', () => {
@@ -679,6 +790,7 @@ describe('App Component (F31 optional Auth)', () => {
 
   it('reaches catalog and history from the primary shell nav', async () => {
     const user = userEvent.setup();
+    showBetaPages();
     render(<App />);
 
     expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
@@ -687,21 +799,21 @@ describe('App Component (F31 optional Auth)', () => {
     await user.click(screen.getByTestId('shell-nav-visuals'));
     expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
     await user.click(screen.getByTestId('shell-nav-converter'));
     expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
     await user.click(screen.getByTestId('shell-nav-catalog'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
     expect(screen.getByTestId('file-converter')).not.toBeVisible();
     expect(screen.getByTestId('shell-nav-catalog')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
     await user.click(screen.getByTestId('shell-nav-history'));
@@ -713,21 +825,21 @@ describe('App Component (F31 optional Auth)', () => {
     await user.click(screen.getByTestId('shell-nav-dictionary'));
     expect(screen.getByTestId('code-name-dictionary-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-dictionary')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
-    await user.click(screen.getByTestId('shell-nav-glossary'));
-    expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
-    expect(screen.getByTestId('shell-nav-glossary')).toHaveAttribute(
-      'aria-selected',
-      'true',
+    await user.click(screen.getByTestId('shell-nav-results'));
+    expect(screen.getByTestId('results-page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-results')).toHaveAttribute(
+      'aria-current',
+      'page',
     );
 
-    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
     expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
-    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+    expect(screen.getByTestId('shell-tool-profile')).toHaveAttribute(
       'data-selected',
       'true',
     );
@@ -735,13 +847,14 @@ describe('App Component (F31 optional Auth)', () => {
     await user.click(screen.getByTestId('shell-nav-stations'));
     expect(screen.getByTestId('station-health-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-stations')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
   });
 
   it('opens the Live map centred on the station chosen in Station health', async () => {
     const user = userEvent.setup();
+    showBetaPages();
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-stations'));
     await user.click(screen.getByTestId('station-health-open-live-map'));
@@ -755,18 +868,18 @@ describe('App Component (F31 optional Auth)', () => {
     );
   });
 
-  it('opens Preferences from Convert header and catalog deep-links from Preferences', async () => {
+  it('opens Preferences from Profile and catalog deep-links from Preferences', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.queryByTestId('preferences-page')).not.toBeInTheDocument();
-    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
       'data-user-email',
       'Guest',
     );
     await user.click(screen.getByTestId('preferences-open-catalog-lint'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
-    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await openPreferences(user);
     await user.click(screen.getByTestId('preferences-open-catalog-conversion'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
   });
@@ -776,7 +889,7 @@ describe('App Component (F31 optional Auth)', () => {
     authMocks.isLoggedIn.mockReturnValue(true);
     authMocks.getAccessToken.mockReturnValue('jwt-pref');
     render(<App />);
-    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
       'data-user-email',
       'Operator',
@@ -788,10 +901,8 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('open-glossary-entry'));
     expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
-    expect(screen.getByTestId('shell-nav-glossary')).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(window.location.pathname).toBe('/glossary');
+    expect(currentMenuItems()).toEqual([]);
     await waitFor(() => {
       expect(document.getElementById('glossary-entry-sigmet')).toBeTruthy();
     });
@@ -799,12 +910,13 @@ describe('App Component (F31 optional Auth)', () => {
 
   it('opens Live map from shell nav and sends map TAC into the converter', async () => {
     const user = userEvent.setup();
+    showBetaPages();
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-visuals'));
     expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
     await user.click(screen.getByTestId('mock-map-send-empty'));
@@ -816,8 +928,8 @@ describe('App Component (F31 optional Auth)', () => {
 
     await user.click(screen.getByTestId('mock-map-send'));
     expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
     expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
       'METAR KJFK',
@@ -850,37 +962,44 @@ describe('App Component (F31 optional Auth)', () => {
     ['/history', 'history-view', 'history'],
     ['/rule-catalogs', 'lint-validation-catalog-page', 'catalog'],
     ['/code-names', 'code-name-dictionary-page', 'dictionary'],
-    ['/glossary', 'annex3-glossary-page', 'glossary'],
     ['/live-map', 'decode-visuals-page', 'visuals'],
     ['/station-health', 'station-health-page', 'stations'],
-  ])('opens %s directly on its page with its tab selected', (path, marker, tab) => {
-    window.history.replaceState({}, '', path);
-    render(<App />);
-    expect(screen.getByTestId(marker)).toBeVisible();
-    expect(screen.getByTestId(`shell-nav-${tab}`)).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    expect(window.location.pathname).toBe(path);
-  });
+    ['/results', 'results-page', 'results'],
+    ['/live-feed', 'feed-page', 'feed'],
+    ['/dissemination', 'dissemination-page', 'dissemination'],
+  ])(
+    'opens %s directly on its page with its menu item selected',
+    (path, marker, tab) => {
+      window.history.replaceState({}, '', path);
+      render(<App />);
+      expect(screen.getByTestId(marker)).toBeVisible();
+      expect(screen.getByTestId(`shell-nav-${tab}`)).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(window.location.pathname).toBe(path);
+    },
+  );
 
   it.each([
     ['/preferences', 'preferences-page'],
     ['/login', 'login-view'],
     ['/register', 'register-view'],
     ['/reset-password', 'reset-view'],
-  ])('opens %s directly with no tab selected', (path, marker) => {
+    ['/glossary', 'annex3-glossary-page'],
+    ['/profile', 'profile-page'],
+    ['/privacy', 'privacy-page'],
+    ['/wis2-setup', 'wis2-page'],
+    ['/help', 'help-page'],
+  ])('opens %s directly with no menu item selected', (path, marker) => {
     window.history.replaceState({}, '', path);
     render(<App />);
     expect(screen.getByTestId(marker)).toBeInTheDocument();
-    expect(
-      within(screen.getByTestId('app-shell-nav')).queryByRole('tab', {
-        selected: true,
-      }),
-    ).not.toBeInTheDocument();
+    expect(currentMenuItems()).toEqual([]);
+    expect(window.location.pathname).toBe(path);
   });
 
-  it('writes the page URL and title on tab clicks and follows Back', async () => {
+  it('writes the page URL and title on menu clicks and follows Back', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-catalog'));

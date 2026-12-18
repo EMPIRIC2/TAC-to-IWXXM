@@ -32,6 +32,10 @@ import {
 
 export type { FileConverterViewProps } from './FileConverterViewProps';
 
+/** Page background and padding when Convert runs without the app shell. */
+const STANDALONE_PAGE_CLASS = 'min-h-screen bg-background transition-colors';
+const STANDALONE_FRAME_CLASS = 'mx-auto w-full px-4 py-4 pb-28';
+
 /**
  * FileConverterView.
  * @example
@@ -79,11 +83,11 @@ export function FileConverterView(props: FileConverterViewProps) {
   const suppressBrandBanner = Boolean(props.suppressBrandBanner);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
+    <div className={suppressBrandBanner ? undefined : STANDALONE_PAGE_CLASS}>
       {suppressBrandBanner ? null : <FileConverterHeader {...props} />}
       <div
         data-testid="workbench-frame"
-        className={`mx-auto w-full px-4 py-4 pb-28 ${S.shellFrameClass(
+        className={`${suppressBrandBanner ? 'w-full' : STANDALONE_FRAME_CLASS} ${S.shellFrameClass(
           /* v8 ignore next -- optional liveLayout span defaults in shell frame */
           liveLayout?.span ?? 'tight',
         )}`}
@@ -230,10 +234,12 @@ export function FileConverterView(props: FileConverterViewProps) {
           </div>
           {onLoadWorkSession ? <FileConverterRecentAside {...props} /> : null}
         </div>
-        <S.OperatorFooter
-          onOpenPrivacy={() => setIsPrivacySettingsOpen(true)}
-          onOpenTerms={() => setIsSiteTermsOpen(true)}
-        />
+        {suppressBrandBanner ? null : (
+          <S.OperatorFooter
+            onOpenPrivacy={() => setIsPrivacySettingsOpen(true)}
+            onOpenTerms={() => setIsSiteTermsOpen(true)}
+          />
+        )}
       </div>
       <S.UserPreferencesDialog
         isOpen={isPreferencesDialogOpen}

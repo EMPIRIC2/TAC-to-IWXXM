@@ -118,7 +118,15 @@ describe('FileConverterView', () => {
     render(
       <FileConverterView {...(buildProps({ suppressBrandBanner: true }) as any)} />,
     );
-    expect(screen.getByTestId('workbench-frame')).toBeInTheDocument();
+    const frame = screen.getByTestId('workbench-frame');
+    expect(frame).toBeInTheDocument();
+    // Inside the app shell the shell owns the padding and background.
+    expect(frame.className).not.toMatch(/(^|\s)px-4(\s|$)/);
+  });
+
+  it('keeps its own padding when it runs without the app shell', () => {
+    render(<FileConverterView {...(buildProps() as any)} />);
+    expect(screen.getByTestId('workbench-frame').className).toMatch(/(^|\s)px-4(\s|$)/);
   });
 
   it('applies the national profile radio selection', () => {

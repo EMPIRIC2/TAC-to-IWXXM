@@ -8,9 +8,10 @@ import {
   convertManualMetar,
   fillManualTac,
   openConvertConsoleTab,
+  openConverterForE2e,
   openConvertIwxxmTab,
   openConvertSettings,
-  openConverterForE2e,
+  openPreferencesFromShell,
 } from './playwright-e2e-helpers';
 
 const KKCI_ALFA =
@@ -30,7 +31,7 @@ async function selectSigmetIcao(page: import('@playwright/test').Page): Promise<
   await openConvertSettings(page);
   await expect(page.getByTestId('convert-setup')).toBeVisible();
   await page.locator('#param-product').selectOption('SIGMET');
-  await page.getByTestId('workbench-open-preferences').click();
+  await openPreferencesFromShell(page);
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
   await page
     .getByTestId('conversion-library-select')
@@ -58,12 +59,9 @@ test.describe('CMO SIGMET convert UI', () => {
     const errorLog = page.getByLabel('Conversion error log', { exact: true });
     const preview = page.getByTestId('iwxxm-preview-xml');
     // Either console error copy or quarantine XML must surface to the operator.
-    const consoleVisible = await errorLog.isVisible().catch(() => false);
-    if (consoleVisible) {
-      await expect(errorLog).toContainText(
-        /translation|missing location|failed|error/i,
-      );
-    } else {
+    // The log can hold notes only, so its text decides (not only that it shows).
+    const consoleText = await errorLog.innerText().catch(() => '');
+    if (!/translation|missing location|failed|error/i.test(consoleText)) {
       await openConvertIwxxmTab(page, 30_000);
       await expect(preview).toContainText(/translationFailedTAC|nilReason/i);
     }

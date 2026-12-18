@@ -26,6 +26,51 @@ Apply these norms when you change the operator UI.
 - Prefer existing CSS variables and theme tokens under `apps/frontend/src/styles/` over one-off hex.
 - Match surrounding surface density. avoid introducing a second visual system on a single screen.
 
+### Colour tokens
+
+- Colour roles come from the redesign file `colour-modes.json`. `apps/frontend/src/styles/theme.css` holds them as CSS variables and maps them to Tailwind names in `@theme inline` (for example `bg-card`, `text-secondary-text`, `border-rule`, `bg-selected`, `text-success-text`, `bg-beta-fill`).
+- Shell and shared-control files must not use a raw `gray`, `slate`, `zinc` or other palette class, `white`, `black`, or a hex or `rgb()` value. `src/test/rawColourGuard.test.ts` fails on one. Other pages move to tokens in later phases.
+- Status never relies on colour alone. Each status has a word and a shape.
+
+### Themes and display preferences
+
+- `data-theme` on `<html>` selects the theme: `light`, `dark`, `hc` (high contrast), `hcd` (high contrast dark). The default follows the device setting. The theme provider also writes the theme as a class, so `dark:` variants apply for `dark` and `hcd`.
+- `data-cv` on `<html>` selects the colour-vision mode: `std`, `rg` (red-green safe), `by` (blue-yellow safe), `mono` (shades only). The design defines these modes for the light theme only, so they apply only with the light theme.
+- Text size sets the root font size: Small 12.25px, Standard 14px, Large 16px, Extra large 18px. Write text and layout sizes in rem.
+- "Underline links" (default on), "Larger report text" and "Reduce motion" are data attributes on `<html>`. Motion runs only when the device allows motion and "Reduce motion" is off.
+- Display preferences are stored in the browser (`tac-to-iwxxm.display-preferences`). The Preferences page has the controls. A change applies at once.
+
+### Shared controls
+
+- Use the components in `apps/frontend/src/app/components/ui`. Do not add a look-alike.
+- Every control is at least 44px tall (`min-h-control`, `size-control`). The switch is drawn 52 by 28px with a 44px target.
+- Buttons have no radius. Inputs, selects, panels and tooltips have a 2px radius.
+- Focus is a 3px outline in the focus colour with a 1px offset. Do not remove the outline.
+- Tag: `Badge`. Panel: `Card`. Segmented control: `ToggleGroup` or `Tabs`. Accordion row: `AccordionTrigger`.
+
+## Shell
+
+### Side menu
+
+- The side menu replaces the primary tab strip and the brand banner. Do not add a top tab strip or a banner back.
+- Width: 260px with labels. From 641 to 1100px it is a 68px icon rail. At 640px and below it is a top bar with the menu button; the button opens the tools block and the page list. The page is a container (`container-type: inline-size`); the rules are container queries in `styles/shell.css`.
+- Order: Convert, Results, History, Rule catalogs, Code names, then the Beta pages Live map, Live feed, Station health, Dissemination.
+- Beta pages are not in the menu until "Show Beta features" is on (default off). A Beta page that the operator opens by URL shows the Beta pages in the menu. While they are hidden, the menu shows "Beta features are off. Turn on".
+- The Beta tag sits at the right of the menu label. In the icon rail a dot on the icon replaces the tag. Reuse the `beta` variant of `Badge`.
+- Glossary is not in the menu. `/glossary` stays live.
+- Each menu item is a link with its own URL. The selected item has `aria-current="page"`.
+- Tools block, above the page list: Sign in (or the account card with Sign out), Help, Profile, and the Dark theme switch. Help is a page; until it is built, its button opens the help checklist. Profile is selected on Profile, Preferences, Privacy and WIS2 setup.
+- The Dark theme switch changes light and dark only. High contrast stays high contrast.
+
+### Page frame
+
+- A new page uses the page frame: 24px by 32px padding (32px by 48px from 1600px, 16px at 640px and below), a 21px heading, and one muted line below it.
+- A page that is not built yet shows its heading and "This page is being built."
+
+### Page footer
+
+- Every page ends with one line of links: GitHub, PyPI, API, Privacy, Feedback, Terms. The line stays at the bottom of the page. It has no collapse handle.
+
 ## Layout / density
 
 - One job per panel/section. prefer calm empty states over stacked chrome.
@@ -34,7 +79,6 @@ Apply these norms when you change the operator UI.
 - Convert primary action strip (New TAC Convert Download latest): full-width three equal columns on `sm+` so Convert stays in the middle column. Do not left-pack unequal `min-w-*` widths.
 - Convert TAC notes: no Groups chip strip under the editor. group selection lives in Decoder, not as horizontal chips above the notes summary.
 - Convert empty state uses the same bordered converter chrome as the filled state (no marketing hero). Product type stays on the toolbar. Settings cog is rightmost. icon affordances use slow-fade hover cards.
-- Operator footer is full-bleed across the bottom and collapsible to a right-edge reveal handle.
 - Results Console does not show the conversion/validation log shell or lint issue catalog panel (status strip / error log may remain).
 - Convert catalog Examples sit in a compact bar above the TAC editor , not inside the Settings product/profile panel.
 - Results → Downloads is file management only. conversion XML and result assessment details belong on Results → IWXXM.
@@ -43,20 +87,19 @@ Apply these norms when you change the operator UI.
 - Results IWXXM preview fills the drawer body by default (no squat max-height). Expand may grow further. Collapse returns to fill.
 - Collapsed Recent work is a sticky ~½″ vertical rail on the right spanning the workbench up to the primary action strip. expand restores the 280px panel and the main column reclaims width when collapsed.
 - Recent work stays a right-column sidebar at every viewport width (collapsed rail or expanded panel). Do not stack it under the convert body on narrow / portrait layouts.
-- Shell primary nav includes Live map for the full-page live TAC map; Convert Results has no Map tab (map is page-only).
-- Shell primary nav includes Station health for the public station availability and quality report card. Use plain grade letters and product names; no planning ids.
-- Shell primary tab order (left → right): Convert, History, Rule catalogs, Code names, Glossary, then **Live map** and **Station health** as the two rightmost tabs. Live map and Station health show a compact amber outline **Beta** badge on the tab (reuse shared `BetaBadge`); other primary tabs do not.
+- The side menu has Live map for the full-page live TAC map; Convert Results has no Map tab (map is page-only).
+- The side menu has Station health for the public station availability and quality report card. Use plain grade letters and product names; no planning ids.
 - Live map station cards: product + station in a compact header, observation-time select (not Newer/Earlier pills), TAC collapsed by default, explicit Send to converter via the existing map→workbench handoff.
 - Live map TAC overlays (precip, temperature, wind vector, wind intensity, thunder, ice) are independent toggles beside product layers; same-station reports share one cluster point then a report picker — not fan-out pins.
 - Live map popups (station, same-station cluster, area shape) open centred in the map pane: one animated pan to the popup midpoint after open; no Leaflet autoPan or keepInView edge nudging.
 - Live map cluster chips (ICAO region at world zoom, ICAO sub-region at mid zoom) reuse the ICAO chip pill style with a station count; a chip click zooms to that cluster's bounds. Station chips appear at zoom 6 and closer.
-- Shared brand banner (TAC to IWXXM title + Help + Preferences + Theme + Sign In/Logout) sits **below** the primary tab strip on every shell route and Sign In. Help and Preferences use dark outline controls (primary blue border, transparent fill) when idle. **Preferences** is a first-class **page** (display-name + output-extension + glossary hover; plus Customize-each-step library pickers), entered from the brand-bar Preferences control — **not** a primary nav peer tab. When Preferences is active, that brand-bar control is **dark-selected** (same selected language as primary tabs). Do not rely on a popup-only Preferences path.
-- Convert Help dialog covers Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, and common pitfalls; depth link points at same-origin `/help/operator-one-pager.md` (not a broken GitHub guides path).
+- **Preferences** is a first-class **page** (display controls, display name, output extension, glossary hover, Live validation, Live IWXXM, and Customize-each-step library pickers). The operator opens it from Profile in the side menu. The legacy Preferences dialog stays only as a fallback where no page handler is wired.
+- Convert Help dialog covers Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, and common pitfalls; depth link points at same-origin `/help-files/operator-one-pager.md` (not a broken GitHub guides path).
 - Convert optional parameters: one Conversion options block (filename full-width + compact label-first toggles). Long option help lives in tooltip/`title` and expandable About these options — not always-visible multi-line paragraphs under each checkbox.
 - Convert Results: after convert / live settle, land on **TAC Validation** (not IWXXM) unless the operator already chose another tab. While processing (hard convert or Live IWXXM), the IWXXM pane shows a **loading graphic only** — no partial/stale XML or incomplete chrome.
 - Do **not** show Convert soft-preview / Validate guidance prose (“Enter the report below. Preview is guidance only…”) above the TAC input or under the status strip. TAC Validation (Results) is the primary feedback surface; status pills stay there.
 - Convert TAC pane keeps editor span highlights only. Do **not** host a separate under-TAC issues list, lint summary line, or Failed-TAC cue beside the editor — those live in Results → **TAC Validation** (with the status strip and TAC Validation log). Operator copy must not present a second “issues raised” path that diverges from that tab.
-- Preferences **page content** (reached from the brand-bar Preferences control) owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
+- Preferences **page content** (reached from Profile in the side menu) owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
 - Keep Remarks / Live toggles stay label-first checkboxes; do not reintroduce dual remarks checkboxes on Convert.
 
 ## Copy / tone
@@ -148,7 +191,8 @@ Record the test path and red/green dates on `docs/ui-ux-tweaks/UX-YYYY-MM-DD-*.m
 | 2026-12-04 | UX-2026-12-04-beta-nav-live-map-station-health                                                                   | Live map + Station health are the rightmost primary tabs and show a compact Beta badge; other primary tabs have no nav beta.                                                                                                                                                          |
 | 2026-12-02 | UX-2026-12-02-live-iwxxm-remarks-ux                                                                              | Loading-only while processing; Results default TAC Validation; Live validation + Live IWXXM in Preferences; Keep Remarks compresses leftover + national remarks.                                                                                                                     |
 | 2026-12-02 | UX-2026-12-02-drop-preview-notes                                                                                 | Drop Convert soft-preview / Validate guidance paragraph (and sibling About soft-preview guidance). TAC Validation Results remain the primary feedback surface; do not relocate the dropped copy.                                                                                    |
+| 2026-12-18 | UX-2026-12-18-ui-redesign-phase-1 | Side menu replaces the primary tab strip and the brand banner; Beta pages hidden until "Show Beta features" is on; Glossary out of the menu; one-line page footer without collapse; four themes, four colour-vision modes, four text sizes, 44px controls, colour tokens. Retires the tab strip, banner and footer-collapse norms of UX-2026-11-07-convert-chrome-polish (footer part), UX-2026-12-02-prefs-banner-cog and UX-2026-12-04-beta-nav-live-map-station-health. |
 | 2026-12-03 | UX-2026-12-03-tac-validation-tab-only                                                                            | Fold under-TAC lint summary, jump list, and Failed-TAC cue into Results → TAC Validation; rename Conversion / validation log → TAC Validation log; no separate “issues raised” path beside the editor.                                                                              |
 | 2026-11-26 | [UX-2026-11-26-convert-optional-params](ui-ux-tweaks/UX-2026-11-26-convert-optional-params.md)                   | Convert optional parameters: one Conversion options block (filename full-width + compact label-first toggles); long option help in tooltip/`title` and About these options — not always-visible multi-line paragraphs.                                                               |
-| 2026-11-30 | UX-2026-11-30-expound-operator-instructions                                                                     | Convert Help dialog expounds Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, Caribbean pitfalls; one-pager served from `apps/frontend/public/help/`.                                                                                                |
+| 2026-11-30 | UX-2026-11-30-expound-operator-instructions                                                                     | Convert Help dialog expounds Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, Caribbean pitfalls; one-pager served from `apps/frontend/public/help-files/`.                                                                                                |
 | 2026-12-01 | [UX-2026-12-01-cmo-ux-streamline-remarks](ui-ux-tweaks/UX-2026-12-01-cmo-ux-streamline-remarks.md)               | Convert validation failures use danger/red chrome (status label, Errors list, conversion log). Soft/live IWXXM preview never claims Valid; Validate IWXXM remains the full-check path. Remarks toggles may show a short outcome toast after convert.                                 |

@@ -4,9 +4,10 @@
 import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
+  openConverterForE2e,
   openConvertIwxxmTab,
   openConvertSettings,
-  openConverterForE2e,
+  openPreferencesFromShell,
 } from './playwright-e2e-helpers';
 
 test.describe('Workflow: Conversion Parameters And Preferences', () => {
@@ -32,7 +33,7 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
   test('preferences save display name and output extension', async ({ page }) => {
     await openConverterForE2e(page);
 
-    await page.getByTestId('workbench-open-preferences').click();
+    await openPreferencesFromShell(page);
     await expect(page.getByTestId('preferences-page')).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'Preferences', exact: true }),
@@ -55,7 +56,7 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
     // Opposite state: preferences-page was visible after save (above).
     await expect(page.getByTestId('preferences-page')).toHaveCount(0);
 
-    await page.getByTestId('workbench-open-preferences').click();
+    await openPreferencesFromShell(page);
     await expect(page.getByTestId('preferences-display-name')).toHaveValue(
       'E2E Operator',
     );

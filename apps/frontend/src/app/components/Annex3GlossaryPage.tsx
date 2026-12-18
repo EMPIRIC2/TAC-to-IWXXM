@@ -62,13 +62,8 @@ export function Annex3GlossaryPage({
   }, [focusTermId, onFocusHandled]);
 
   return (
-    <div
-      className="min-h-screen bg-gray-50 dark:bg-gray-900"
-      data-testid="annex3-glossary-page"
-    >
-      <div
-        className={`mx-auto w-full space-y-6 px-4 py-6 ${shellFrameClass(layout.span)}`}
-      >
+    <div className="w-full" data-testid="annex3-glossary-page">
+      <div className={`w-full space-y-6 ${shellFrameClass(layout.span)}`}>
         <header className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">

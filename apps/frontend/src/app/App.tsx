@@ -9,8 +9,8 @@ import { GlossaryScope } from './components/glossary/GlossaryScope';
 import { StationHealthPage } from './components/StationHealthPage';
 import { PreferencesPage } from './components/PreferencesPage';
 import { NotFoundPage } from './components/NotFoundPage';
-import { AppShellNav, type ShellPrimaryView } from './components/AppShellNav';
-import { ShellBrandBanner } from './components/ShellBrandBanner';
+import { AppShell } from './components/AppShell';
+import { ShellPlaceholderPages } from './components/PlaceholderPage';
 import { ConvertHelpChecklist } from './components/ConvertHelpChecklist';
 import type { LivePlace } from '@/utils/liveMap';
 import { Login } from './components/auth/Login';
@@ -33,6 +33,7 @@ import {
 import { listWorkSessions } from '@/utils/workSessionApi';
 import { useAppRoute } from '@/hooks/useAppRoute';
 import type { AppView } from '@/utils/appRoutes';
+import { isShellPrimaryView } from '@/utils/shellNav';
 import { liveMapSearchForStation, readStationFromUrl } from '@/utils/stationHealthUrl';
 
 /**
@@ -50,22 +51,6 @@ function validateApiEnv() {
     toast.error(errorMsg);
     return false;
   }
-}
-
-/**
- * Function `isPrimaryShellView`.
- */
-function isPrimaryShellView(view: AppView): view is ShellPrimaryView {
-  return (
-    view === 'converter' ||
-    view === 'visuals' ||
-    view === 'history' ||
-    view === 'catalog' ||
-    view === 'dictionary' ||
-    view === 'glossary' ||
-    view === 'preferences' ||
-    view === 'stations'
-  );
 }
 
 /**
@@ -231,10 +216,6 @@ function App() {
     setCurrentView('preferences');
   };
 
-  const handleShellNavigate = (view: ShellPrimaryView) => {
-    setCurrentView(view);
-  };
-
   const handleOpenGlossaryEntry = useCallback(
     (entryId: string) => {
       setGlossaryFocusTermId(entryId);
@@ -259,10 +240,6 @@ function App() {
     setCurrentView('converter');
   };
 
-  const handleRequestLogin = () => {
-    setCurrentView('login');
-  };
-
   const handleContinueAsGuest = () => {
     setCurrentView('converter');
   };
@@ -284,186 +261,172 @@ function App() {
   };
 
   const isGuest = !isAuthenticated;
-  const showShellNav =
-    isPrimaryShellView(currentView) ||
-    currentView === 'login' ||
-    currentView === 'register' ||
-    currentView === 'reset' ||
-    currentView === 'verify' ||
-    currentView === 'notFound';
-  const showBrandBanner = showShellNav;
-  /** Preferences and auth views leave every peer tab unselected. */
-  const shellNavActiveView: ShellPrimaryView | null = isPrimaryShellView(currentView)
-    ? currentView
-    : null;
+  /** Every page except the auth callback renders inside the shell. */
+  const showShell = currentView !== 'callback';
+  const openView = (view: AppView) => setCurrentView(view);
+
+  const pages = (
+    <>
+      {currentView === 'login' && (
+        <Login
+          onLogin={handleLogin}
+          onSwitchToRegister={() => setCurrentView('register')}
+          onForgotPassword={() => setCurrentView('reset')}
+          onContinueAsGuest={handleContinueAsGuest}
+        />
+      )}
+
+      {currentView === 'register' && (
+        <Register
+          onRegister={handleRegister}
+          onSwitchToLogin={() => setCurrentView('login')}
+        />
+      )}
+
+      {currentView === 'reset' && (
+        <PasswordReset onBackToLogin={() => setCurrentView('login')} />
+      )}
+
+      {currentView === 'verify' && (
+        <EmailVerification
+          email={userEmail}
+          onVerified={handleVerified}
+          onBackToLogin={() => setCurrentView('login')}
+        />
+      )}
+
+      {isShellPrimaryView(currentView) && (
+        <div hidden={currentView !== 'converter'}>
+          <FileConverter
+            onLogout={handleLogout}
+            userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
+            accessToken={isAuthenticated ? accessToken : undefined}
+            isGuest={isGuest}
+            suppressBrandBanner
+            onRequestLogin={() => setCurrentView('login')}
+            onOpenHistory={handleOpenHistory}
+            onOpenPreferences={handleOpenPreferences}
+            onLoadWorkSession={handleLoadWorkSession}
+            onNewMetar={handleNewMetar}
+            onSessionUpdated={handleSessionUpdated}
+            onActiveSessionIdChange={setActiveWorkSessionId}
+            activeWorkSessionId={activeWorkSessionId}
+            loadedWorkSession={loadedWorkSession}
+            pendingMapTac={pendingMapTac}
+            onPendingMapTacConsumed={() => setPendingMapTac(null)}
+            onOpenCatalog={(family, code) => {
+              if (code) {
+                setCatalogFocusCode(code);
+              } else {
+                setCatalogFocusCode(null);
+              }
+              if (family === 'lint' || family === 'iwxxm') {
+                setCatalogFocusFamily(family);
+              } else {
+                setCatalogFocusFamily(null);
+              }
+              setCurrentView('catalog');
+            }}
+          />
+        </div>
+      )}
+
+      {currentView === 'visuals' && (
+        <DecodeVisualsPage
+          onOpenPlace={handleMapOpenPlace}
+          focusStation={mapFocusStation}
+        />
+      )}
+
+      {currentView === 'history' && (
+        <MyMetarsPage
+          accessToken={isAuthenticated ? accessToken : undefined}
+          userEmail={isAuthenticated ? userEmail || 'Operator' : 'Local history'}
+          onBack={handleSwitchToConverter}
+          onOpenSession={handleLoadWorkSession}
+        />
+      )}
+
+      {currentView === 'catalog' && (
+        <LintValidationCatalogPage
+          focusCode={catalogFocusCode ?? undefined}
+          initialFamily={catalogFocusFamily ?? undefined}
+          onFocusHandled={() => {
+            setCatalogFocusCode(null);
+            setCatalogFocusFamily(null);
+          }}
+        />
+      )}
+
+      {currentView === 'dictionary' && <CodeNameDictionaryPage />}
+
+      {currentView === 'glossary' && (
+        <Annex3GlossaryPage
+          focusTermId={glossaryFocusTermId}
+          onFocusHandled={() => setGlossaryFocusTermId(null)}
+        />
+      )}
+
+      {currentView === 'stations' && (
+        <StationHealthPage onOpenLiveMap={handleOpenLiveMapStation} />
+      )}
+
+      {currentView === 'preferences' && (
+        <PreferencesPage
+          userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
+          onOpenConvert={handleSwitchToConverter}
+          onOpenCatalog={(family) => {
+            if (family === 'lint' || family === 'iwxxm') {
+              setCatalogFocusFamily(family);
+            } else {
+              setCatalogFocusFamily(null);
+            }
+            setCatalogFocusCode(null);
+            setCurrentView('catalog');
+          }}
+        />
+      )}
+
+      {currentView === 'notFound' && (
+        <NotFoundPage onOpenConvert={handleSwitchToConverter} />
+      )}
+
+      {currentView === 'callback' && (
+        <AuthCallback
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          onVerified={handleVerified}
+        />
+      )}
+
+      <ShellPlaceholderPages
+        view={currentView}
+        onNavigate={openView}
+        onOpenHelp={() => setHelpChecklistOpen(true)}
+      />
+    </>
+  );
 
   return (
     <ThemeProvider>
       <GlossaryScope openGlossaryEntry={handleOpenGlossaryEntry}>
-        <>
-          {showShellNav && (
-            <AppShellNav
-              activeView={shellNavActiveView}
-              onNavigate={handleShellNavigate}
-            />
-          )}
-
-          {showBrandBanner && (
-            <ShellBrandBanner
-              preferencesSelected={currentView === 'preferences'}
-              onOpenPreferences={handleOpenPreferences}
-              onOpenHelp={() => setHelpChecklistOpen(true)}
-              isGuest={isGuest}
-              onRequestLogin={handleRequestLogin}
-              onLogout={handleLogout}
-            />
-          )}
-
-          <ConvertHelpChecklist
-            open={helpChecklistOpen}
-            onOpenChange={setHelpChecklistOpen}
-          />
-
-          {currentView === 'login' && (
-            <Login
-              onLogin={handleLogin}
-              onSwitchToRegister={() => setCurrentView('register')}
-              onForgotPassword={() => setCurrentView('reset')}
-              onContinueAsGuest={handleContinueAsGuest}
-            />
-          )}
-
-          {currentView === 'register' && (
-            <Register
-              onRegister={handleRegister}
-              onSwitchToLogin={() => setCurrentView('login')}
-            />
-          )}
-
-          {currentView === 'reset' && (
-            <PasswordReset onBackToLogin={() => setCurrentView('login')} />
-          )}
-
-          {currentView === 'verify' && (
-            <EmailVerification
-              email={userEmail}
-              onVerified={handleVerified}
-              onBackToLogin={() => setCurrentView('login')}
-            />
-          )}
-
-          {(currentView === 'converter' ||
-            currentView === 'visuals' ||
-            currentView === 'history' ||
-            currentView === 'catalog' ||
-            currentView === 'dictionary' ||
-            currentView === 'glossary' ||
-            currentView === 'preferences' ||
-            currentView === 'stations') && (
-            <div hidden={currentView !== 'converter'}>
-              <FileConverter
-                onLogout={handleLogout}
-                userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
-                accessToken={isAuthenticated ? accessToken : undefined}
-                isGuest={isGuest}
-                suppressBrandBanner
-                onRequestLogin={handleRequestLogin}
-                onOpenHistory={handleOpenHistory}
-                onOpenPreferences={handleOpenPreferences}
-                onLoadWorkSession={handleLoadWorkSession}
-                onNewMetar={handleNewMetar}
-                onSessionUpdated={handleSessionUpdated}
-                onActiveSessionIdChange={setActiveWorkSessionId}
-                activeWorkSessionId={activeWorkSessionId}
-                loadedWorkSession={loadedWorkSession}
-                pendingMapTac={pendingMapTac}
-                onPendingMapTacConsumed={() => setPendingMapTac(null)}
-                onOpenCatalog={(family, code) => {
-                  if (code) {
-                    setCatalogFocusCode(code);
-                  } else {
-                    setCatalogFocusCode(null);
-                  }
-                  if (family === 'lint' || family === 'iwxxm') {
-                    setCatalogFocusFamily(family);
-                  } else {
-                    setCatalogFocusFamily(null);
-                  }
-                  setCurrentView('catalog');
-                }}
-              />
-            </div>
-          )}
-
-          {currentView === 'visuals' && (
-            <DecodeVisualsPage
-              onOpenPlace={handleMapOpenPlace}
-              focusStation={mapFocusStation}
-            />
-          )}
-
-          {currentView === 'history' && (
-            <MyMetarsPage
-              accessToken={isAuthenticated ? accessToken : undefined}
-              userEmail={isAuthenticated ? userEmail || 'Operator' : 'Local history'}
-              onBack={handleSwitchToConverter}
-              onOpenSession={handleLoadWorkSession}
-            />
-          )}
-
-          {currentView === 'catalog' && (
-            <LintValidationCatalogPage
-              focusCode={catalogFocusCode ?? undefined}
-              initialFamily={catalogFocusFamily ?? undefined}
-              onFocusHandled={() => {
-                setCatalogFocusCode(null);
-                setCatalogFocusFamily(null);
-              }}
-            />
-          )}
-
-          {currentView === 'dictionary' && <CodeNameDictionaryPage />}
-
-          {currentView === 'glossary' && (
-            <Annex3GlossaryPage
-              focusTermId={glossaryFocusTermId}
-              onFocusHandled={() => setGlossaryFocusTermId(null)}
-            />
-          )}
-
-          {currentView === 'stations' && (
-            <StationHealthPage onOpenLiveMap={handleOpenLiveMapStation} />
-          )}
-
-          {currentView === 'preferences' && (
-            <PreferencesPage
-              userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
-              onOpenConvert={handleSwitchToConverter}
-              onOpenCatalog={(family) => {
-                if (family === 'lint' || family === 'iwxxm') {
-                  setCatalogFocusFamily(family);
-                } else {
-                  setCatalogFocusFamily(null);
-                }
-                setCatalogFocusCode(null);
-                setCurrentView('catalog');
-              }}
-            />
-          )}
-
-          {currentView === 'notFound' && (
-            <NotFoundPage onOpenConvert={handleSwitchToConverter} />
-          )}
-
-          {currentView === 'callback' && (
-            <AuthCallback
-              onLogin={handleLogin}
-              onRegister={handleRegister}
-              onVerified={handleVerified}
-            />
-          )}
-        </>
-
+        {showShell ? (
+          <AppShell
+            activeView={currentView}
+            onNavigate={openView}
+            isGuest={isGuest}
+            userEmail={userEmail || 'Operator'}
+            onLogout={handleLogout}
+          >
+            {pages}
+          </AppShell>
+        ) : (
+          pages
+        )}
+        <ConvertHelpChecklist
+          open={helpChecklistOpen}
+          onOpenChange={setHelpChecklistOpen}
+        />
         <Toaster />
       </GlossaryScope>
     </ThemeProvider>

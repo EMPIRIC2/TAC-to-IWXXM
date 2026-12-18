@@ -232,10 +232,7 @@ export function StationHealthPage({ onOpenLiveMap }: StationHealthPageProps = {}
   }, []);
 
   return (
-    <main
-      className={`mx-auto w-full px-4 py-6 ${frame}`}
-      data-testid="station-health-page"
-    >
+    <main className={`w-full ${frame}`} data-testid="station-health-page">
       <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
         {STATION_HEALTH_PAGE_TITLE}
       </h1>
