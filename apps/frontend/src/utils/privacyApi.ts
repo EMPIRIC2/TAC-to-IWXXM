@@ -1,7 +1,7 @@
 /**
  * Client for the privacy API: consent record, usage events, error reports,
  * copy of the data, and delete. Every call names the browser by its random
- * client id only. [Corpus: api §Privacy] [Corpus: tech-spec TR-17]
+ * client id only, always in the body so it stays out of URLs and access logs. [Corpus: api §Privacy] [Corpus: tech-spec TR-17]
  */
 
 import { apiUrl, productApiHeaders } from './apiBase';
@@ -119,13 +119,6 @@ async function call<T>(path: string, init: RequestInit): Promise<T> {
 }
 
 /**
- * Query string with the client id.
- */
-function clientQuery(clientId: string): string {
-  return `?client_id=${encodeURIComponent(clientId)}`;
-}
-
-/**
  * Record a consent choice on the server.
  *
  * @param clientId - Browser's random id
@@ -140,6 +133,8 @@ export function postConsent(
 ): Promise<ApiConsent> {
   return call<ApiConsent>('/privacy/consent', {
     method: 'POST',
+    // A withdrawal must reach the server even when the page closes next.
+    keepalive: true,
     body: JSON.stringify({
       client_id: clientId,
       analytics: choice.analytics,
@@ -148,6 +143,28 @@ export function postConsent(
       dnt: choice.dnt,
     }),
   });
+}
+
+/**
+ * Read the consent the server holds for this browser.
+ *
+ * @param clientId - Browser's random id
+ * @returns The record, or null when the server has none (404)
+ * @example
+ * const _ = true;
+ */
+export async function getServerConsent(clientId: string): Promise<ApiConsent | null> {
+  try {
+    return await call<ApiConsent>(
+      `/privacy/consent?client_id=${encodeURIComponent(clientId)}`,
+      { method: 'GET' },
+    );
+  } catch (error) {
+    if (error instanceof PrivacyApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /**
@@ -200,8 +217,9 @@ export function postErrorReport(
  * const _ = true;
  */
 export function exportPrivacyData(clientId: string): Promise<PrivacyExport> {
-  return call<PrivacyExport>(`/privacy/export${clientQuery(clientId)}`, {
-    method: 'GET',
+  return call<PrivacyExport>('/privacy/export', {
+    method: 'POST',
+    body: JSON.stringify({ client_id: clientId }),
   });
 }
 
@@ -214,7 +232,8 @@ export function exportPrivacyData(clientId: string): Promise<PrivacyExport> {
  * const _ = true;
  */
 export function deletePrivacyData(clientId: string): Promise<PrivacyDeleteResult> {
-  return call<PrivacyDeleteResult>(`/privacy/data${clientQuery(clientId)}`, {
-    method: 'DELETE',
+  return call<PrivacyDeleteResult>('/privacy/delete', {
+    method: 'POST',
+    body: JSON.stringify({ client_id: clientId }),
   });
 }

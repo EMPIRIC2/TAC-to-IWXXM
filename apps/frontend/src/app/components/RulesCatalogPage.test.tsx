@@ -280,6 +280,7 @@ describe('RulesCatalogPage', () => {
     issues.mockRejectedValueOnce(new Error('down'));
     render(<RulesCatalogPage onNavigate={onNavigate} />);
     expect(screen.getByText('Loading rules…')).toBeInTheDocument();
+    expect(screen.queryByTestId('rules-group-error')).toBeNull();
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded');
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(

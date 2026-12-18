@@ -76,7 +76,8 @@ describe('ProfilePage signed out', () => {
     expect(within(setup).getAllByText('To do')).toHaveLength(4);
     expect(setup).toHaveTextContent('Sign in to sync settings and to send bulletins.');
     await user.click(head('profile-data'));
-    expect(screen.queryByTestId('profile-delete-account')).toBeNull();
+    expect(screen.getByTestId('profile-delete-account')).toBeDisabled();
+    expect(screen.getByText(/Sign in to delete your account/)).toBeInTheDocument();
   });
 
   it('opens Preferences at Beta from the Beta row', async () => {

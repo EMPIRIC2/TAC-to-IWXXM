@@ -122,10 +122,11 @@ def test_rule_hits_empty_history(sqlite_sessions: Any) -> None:
     assert response.json() == {"hits": {}, "sessions_scanned": 0}
 
 
-def test_rule_hits_non_uuid_subject_returns_empty() -> None:
-    response = _app({"sub": "not-a-uuid"}).get("/api/v1/rule-hits")
-    assert response.status_code == 200
-    assert response.json() == {"hits": {}, "sessions_scanned": 0}
+def test_adv_12_rule_hits_non_uuid_subject_is_401() -> None:
+    for claims in ({"sub": "not-a-uuid"}, {}):
+        response = _app(claims).get("/api/v1/rule-hits")
+        assert response.status_code == 401
+        assert response.json() == {"detail": {"code": "invalid_subject"}}
 
 
 def test_rule_hits_db_error_503(monkeypatch: pytest.MonkeyPatch) -> None:

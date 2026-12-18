@@ -9,7 +9,6 @@ import {
   convertManualMetar,
   openConvertDownloadsTab,
   openConvertSettings,
-  openPreferencesFromShell,
   openPublicConverter,
   playwrightApiBaseUrl,
 } from './playwright-e2e-helpers';
@@ -57,13 +56,8 @@ test.describe('UJ-026: METAR REMARKS retain / exclusion', () => {
     await openPublicConverter(page);
     await openConvertSettings(page);
     await page.locator('#param-product').selectOption('METAR');
-    await openPreferencesFromShell(page);
-    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
-    const conversionLib = page.getByTestId('conversion-library-select');
-    if (await conversionLib.isVisible().catch(() => false)) {
-      await conversionLib.selectOption('LIB.CONVERSION.ICAO_2025');
-    }
-    await page.getByTestId('shell-nav-converter').click();
+    // Phase 3: Preferences has no conversion-step library pickers any more,
+    // so the default conversion library is used. [Corpus: fr FR-099]
     await convertManualMetar(page, TAC_RMK);
     await openConvertDownloadsTab(page, 30_000);
   });

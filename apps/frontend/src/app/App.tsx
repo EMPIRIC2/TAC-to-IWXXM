@@ -26,6 +26,7 @@ import { ThemeProvider } from './components/ThemeProvider';
 import { getAccessToken, isLoggedIn, logout } from '@/utils/authService';
 import { autoUploadEligibleLocalDrafts } from '@/utils/autoUploadLocalDrafts';
 import { endExpiredSessionOnlySignIn } from '@/utils/keepSignedIn';
+import { dropUnknownStoredTheme } from '@/utils/storedTheme';
 
 import { requireApiBaseUrl } from '@/utils/apiBase';
 import type { WorkSession } from '@metar/shared';
@@ -61,8 +62,12 @@ function validateApiEnv() {
  * login is available for long-term server sessions (F31 / F21 Amended).
  */
 function App() {
-  // A sign-in that was to end with the browser session is removed first.
-  useState(endExpiredSessionOnlySignIn);
+  // Before anything reads storage: a sign-in that was to end with the
+  // browser session goes, and so does a stored theme that is not a theme.
+  useState(() => {
+    endExpiredSessionOnlySignIn();
+    dropUnknownStoredTheme();
+  });
   const initiallyLoggedIn = isLoggedIn();
   const [currentView, setCurrentView] = useAppRoute();
   const [catalogFocusCode, setCatalogFocusCode] = useState<string | null>(null);
@@ -378,6 +383,13 @@ function App() {
           onNavigate={openView}
           signedIn={isAuthenticated}
           accessToken={isAuthenticated ? accessToken : undefined}
+          onOpenCatalog={(family) => {
+            setCatalogFocusFamily(
+              family === 'lint' || family === 'iwxxm' ? family : null,
+            );
+            setCatalogFocusCode(null);
+            setCurrentView('catalog');
+          }}
         />
       )}
 

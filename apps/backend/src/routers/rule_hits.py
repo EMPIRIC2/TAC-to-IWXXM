@@ -20,6 +20,7 @@ from ..utilities.security import verify_supabase_token
 
 router = APIRouter(prefix="/api/v1", tags=["Catalogs"])
 
+_INVALID_SUBJECT = {"code": "invalid_subject"}
 _UNAVAILABLE = {
     "code": "rule_hits_unavailable",
     "message": "Rule hit counts are unavailable because the work session database cannot be reached.",
@@ -119,7 +120,9 @@ def _load_issue_columns(user_id: UUID) -> list[object]:
     response_model=RuleHitsResponse,
     summary="Per-user rule hit counts",
     responses={
-        401: {"description": "Missing or invalid Bearer token"},
+        401: {
+            "description": "Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject)"
+        },
         503: {"description": "Work session database unavailable (code rule_hits_unavailable)"},
     },
 )
@@ -148,13 +151,14 @@ def rule_hits(user: dict[str, Any] = Depends(verify_supabase_token)) -> RuleHits
     Raises
     ------
     HTTPException
-        401 without a valid token; 503 ``rule_hits_unavailable`` when the
-        database cannot be read.
+        401 without a valid token or when ``sub`` is not a UUID
+        (``invalid_subject``); 503 ``rule_hits_unavailable`` when the database
+        cannot be read.
     """
     try:
         user_id = UUID(str(user.get("sub") or user.get("user_id")))
-    except ValueError:
-        return RuleHitsResponse()
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_INVALID_SUBJECT) from exc
     try:
         columns = _load_issue_columns(user_id)
     except (HTTPException, SQLAlchemyError) as exc:

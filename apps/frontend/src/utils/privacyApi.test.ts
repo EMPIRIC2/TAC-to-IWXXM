@@ -76,9 +76,15 @@ describe('privacy API client', () => {
     expect(urls[0]).toMatch(/\/privacy\/events$/);
     expect((fetchMock.mock.calls[0] as [string, RequestInit])[1].keepalive).toBe(true);
     expect(urls[1]).toMatch(/\/privacy\/error-reports$/);
-    expect(urls[2]).toMatch(/\/privacy\/export\?client_id=a%20b$/);
-    expect(urls[3]).toMatch(/\/privacy\/data\?client_id=a%26b$/);
-    expect((fetchMock.mock.calls[3] as [string, RequestInit])[1].method).toBe('DELETE');
+    expect(urls[2]).toMatch(/\/privacy\/export$/);
+    expect(urls[3]).toMatch(/\/privacy\/delete$/);
+    const exportInit = (fetchMock.mock.calls[2] as [string, RequestInit])[1];
+    expect(exportInit.method).toBe('POST');
+    expect(JSON.parse(exportInit.body as string)).toEqual({ client_id: 'a b' });
+    const deleteInit = (fetchMock.mock.calls[3] as [string, RequestInit])[1];
+    expect(deleteInit.method).toBe('POST');
+    expect(JSON.parse(deleteInit.body as string)).toEqual({ client_id: 'a&b' });
+    expect(urls.every((url) => !url.includes('client_id'))).toBe(true);
   });
 
   it('raises a status error for a refused call and 0 when unreachable', async () => {

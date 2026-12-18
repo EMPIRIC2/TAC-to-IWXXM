@@ -81,6 +81,7 @@ describe('app preferences', () => {
     ).toEqual({
       outputFileExtension: '.iwxxm',
       product: 'TAF',
+      glossaryHoverEnabled: true,
     });
     expect(heard).toHaveBeenCalled();
   });
@@ -90,7 +91,7 @@ describe('app preferences', () => {
     writeAppPreferences(defaultAppPreferences());
     expect(
       JSON.parse(localStorage.getItem(CONVERTER_PREFERENCES_STORAGE_KEY) as string),
-    ).toEqual({ product: 'auto' });
+    ).toEqual({ product: 'auto', glossaryHoverEnabled: true });
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });

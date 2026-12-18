@@ -2037,9 +2037,9 @@ paths:
                     schema:
                       type: string
                       format: uuid
-                      description: Anonymous browser id (UUID).
+                      description: Anonymous browser id (UUID version 4).
                       title: Client Id
-                    description: Anonymous browser id (UUID).
+                    description: Anonymous browser id (UUID version 4).
       responses:
         200:
           description: Successful Response
@@ -2106,23 +2106,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
   /api/v1/privacy/export:
-    get:
+    post:
       tags:
         - Privacy
-      summary: Get Export
+      summary: Post Export
       description: "Export everything stored for a browser, newest first."
-      operationId: get_export_api_v1_privacy_export_get
-      parameters:
-        -
-                    name: client_id
-                    in: query
-                    required: true
-                    schema:
-                      type: string
-                      format: uuid
-                      description: Anonymous browser id (UUID).
-                      title: Client Id
-                    description: Anonymous browser id (UUID).
+      operationId: post_export_api_v1_privacy_export_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientIdRequest"
+        required: true
       responses:
         200:
           description: Successful Response
@@ -2136,24 +2131,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
-  /api/v1/privacy/data:
-    delete:
+  /api/v1/privacy/delete:
+    post:
       tags:
         - Privacy
-      summary: Delete Data
-      description: "Delete a browser's usage events and error reports and turn consent off."
-      operationId: delete_data_api_v1_privacy_data_delete
-      parameters:
-        -
-                    name: client_id
-                    in: query
-                    required: true
-                    schema:
-                      type: string
-                      format: uuid
-                      description: Anonymous browser id (UUID).
-                      title: Client Id
-                    description: Anonymous browser id (UUID).
+      summary: Post Delete
+      description: "Delete a browser's usage events and error reports and turn consent off.\n\nA ``delete`` consent row is appended only when the browser already has a\nconsent record; otherwise ``consent`` is null."
+      operationId: post_delete_api_v1_privacy_delete_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientIdRequest"
+        required: true
       responses:
         200:
           description: Successful Response
@@ -2182,7 +2172,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/RuleHitsResponse"
         401:
-          description: Missing or invalid Bearer token
+          description: "Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject)"
         503:
           description: Work session database unavailable (code rule_hits_unavailable)
       security:
@@ -4019,6 +4009,19 @@ components:
         - tac_input
       title: BulletinReportResultModel
       description: Per-report convert-bulletin result (partial success allowed).
+    ClientIdRequest:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+          description: Anonymous browser id (UUID version 4).
+      additionalProperties: false
+      type: object
+      required:
+        - client_id
+      title: ClientIdRequest
+      description: Body naming one browser (export and delete).
     CodeNameDictionaryFacets:
       properties:
         products:
@@ -4201,6 +4204,7 @@ components:
           type: string
           format: uuid
           title: Client Id
+          description: Anonymous browser id (UUID version 4).
         analytics:
           type: boolean
           title: Analytics
@@ -5114,9 +5118,11 @@ components:
           type: string
           format: uuid
           title: Client Id
+          description: Anonymous browser id (UUID version 4).
         kind:
           type: string
-          pattern: "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          maxLength: 64
+          minLength: 1
           title: Kind
         message:
           type: string
@@ -5125,9 +5131,27 @@ components:
           title: Message
         page:
           type: string
-          pattern: "^/[a-z0-9\\-/]{0,63}$"
+          enum:
+            - /
+            - /results
+            - /history
+            - /rule-catalogs
+            - /code-names
+            - /glossary
+            - /live-map
+            - /station-health
+            - /live-feed
+            - /dissemination
+            - /preferences
+            - /help
+            - /profile
+            - /privacy
+            - /wis2-setup
+            - /login
+            - /register
+            - /reset-password
+            - /other
           title: Page
-          description: "App path only, no query string."
         occurred_at:
           type: string
           format: date-time
@@ -5136,8 +5160,8 @@ components:
           anyOf:
             -
                             type: string
-                            pattern: "^[A-Za-z]{1,20}( [0-9]{1,4})?$"
-                            description: Browser family and major version only.
+                            pattern: "^(Chrome|Edge|Firefox|Safari|Other)( [0-9]{1,4})?$"
+                            description: "Chrome, Edge, Firefox, Safari, or Other, then an optional major version."
             -
                             type: null
           title: Browser
@@ -6965,7 +6989,11 @@ components:
           type: integer
           title: Deleted Error Reports
         consent:
-          $ref: "#/components/schemas/ConsentRecord"
+          anyOf:
+            -
+                            $ref: "#/components/schemas/ConsentRecord"
+            -
+                            type: null
       type: object
       required:
         - deleted_usage_events
@@ -8479,9 +8507,27 @@ components:
           title: Name
         page:
           type: string
-          pattern: "^/[a-z0-9\\-/]{0,63}$"
+          enum:
+            - /
+            - /results
+            - /history
+            - /rule-catalogs
+            - /code-names
+            - /glossary
+            - /live-map
+            - /station-health
+            - /live-feed
+            - /dissemination
+            - /preferences
+            - /help
+            - /profile
+            - /privacy
+            - /wis2-setup
+            - /login
+            - /register
+            - /reset-password
+            - /other
           title: Page
-          description: "App path only, no query string."
         occurred_at:
           type: string
           format: date-time
@@ -8534,8 +8580,8 @@ components:
           anyOf:
             -
                             type: string
-                            pattern: "^[A-Za-z]{1,20}( [0-9]{1,4})?$"
-                            description: Browser family and major version only.
+                            pattern: "^(Chrome|Edge|Firefox|Safari|Other)( [0-9]{1,4})?$"
+                            description: "Chrome, Edge, Firefox, Safari, or Other, then an optional major version."
             -
                             type: null
           title: Browser
@@ -8553,6 +8599,7 @@ components:
           type: string
           format: uuid
           title: Client Id
+          description: Anonymous browser id (UUID version 4).
         events:
           items:
             $ref: "#/components/schemas/UsageEvent"

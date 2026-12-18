@@ -282,43 +282,51 @@ export function RulesCatalogPage(props: RulesCatalogPageProps) {
           Loading rules…
         </p>
       ) : null}
+      <p className="sr-only" role="status" data-testid="rules-count">
+        {catalog.loading
+          ? ''
+          : `${groups.error.length + groups.warning.length + groups.info.length} rules match.`}
+      </p>
       <div className="pg-stack" data-testid="lint-validation-catalog-list">
-        {RULE_LEVELS.map((level) => {
-          const rows = groups[level];
-          return (
-            <AccordionPanel
-              key={level}
-              testId={`rules-group-${level}`}
-              edgeStyle={`pg-edge--${level}`}
-              lead={
-                <span
-                  className={`pg-tag ${rows.length ? `pg-tag--${level}` : 'pg-tag--empty'}`}
-                >
-                  {rows.length}
-                </span>
-              }
-              label={RULE_LEVEL_TEXT[level].label}
-              answer={groupHint(level, rows.length)}
-              open={openGroup === level}
-              onToggle={() => toggleGroup(level)}
-            >
-              {rows.map((row) => (
-                <RuleRowItem
-                  key={row.code}
-                  row={row}
-                  open={openRow === row.code}
-                  onToggle={() => toggleRow(row.code)}
-                  hits={hits[row.code] ?? 0}
-                  highlighted={highlighted === row.code}
-                  onNavigate={props.onNavigate}
-                />
-              ))}
-              {rows.length === 0 ? (
-                <p className="pg-empty">{EMPTY_TEXT[level]}</p>
-              ) : null}
-            </AccordionPanel>
-          );
-        })}
+        {/* Before the first reply there is nothing to count: show no groups. */}
+        {(catalog.loading && catalog.rows.length === 0 ? [] : RULE_LEVELS).map(
+          (level) => {
+            const rows = groups[level];
+            return (
+              <AccordionPanel
+                key={level}
+                testId={`rules-group-${level}`}
+                edgeStyle={`pg-edge--${level}`}
+                lead={
+                  <span
+                    className={`pg-tag ${rows.length ? `pg-tag--${level}` : 'pg-tag--empty'}`}
+                  >
+                    {rows.length}
+                  </span>
+                }
+                label={RULE_LEVEL_TEXT[level].label}
+                answer={groupHint(level, rows.length)}
+                open={openGroup === level}
+                onToggle={() => toggleGroup(level)}
+              >
+                {rows.map((row) => (
+                  <RuleRowItem
+                    key={row.code}
+                    row={row}
+                    open={openRow === row.code}
+                    onToggle={() => toggleRow(row.code)}
+                    hits={hits[row.code] ?? 0}
+                    highlighted={highlighted === row.code}
+                    onNavigate={props.onNavigate}
+                  />
+                ))}
+                {rows.length === 0 ? (
+                  <p className="pg-empty">{EMPTY_TEXT[level]}</p>
+                ) : null}
+              </AccordionPanel>
+            );
+          },
+        )}
         <p className="pg-m0" style={{ marginTop: 4 }}>
           Missing a rule?{' '}
           <a

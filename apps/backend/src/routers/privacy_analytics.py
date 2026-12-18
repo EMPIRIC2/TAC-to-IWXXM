@@ -1,14 +1,15 @@
 """Privacy consent, usage analytics, error reports, export, delete (TR-17 / FR-100).
 
 Server-side consent gate: events and error reports are refused unless the
-newest consent row for the client allows them.
+newest consent row for the client allows them. Export and delete take the
+``client_id`` in a JSON body, so it does not reach access logs.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine, Generator
 from contextlib import contextmanager
-from typing import Any, cast
+from typing import Annotated, Any, cast
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
@@ -20,6 +21,7 @@ from sqlalchemy.exc import SQLAlchemyError
 try:
     from ..schemas.privacy import (
         AcceptedResponse,
+        ClientIdRequest,
         ConsentRecord,
         ConsentRequest,
         ErrorReportRequest,
@@ -27,12 +29,14 @@ try:
         PrivacyExportResponse,
         UsageEventsRequest,
     )
+    from ..schemas.privacy_fields import ClientId
     from ..services import privacy_store
     from ..services.privacy_scrub import scrub_optional, scrub_text
     from ..utilities.abuse_controls import _positive_int, get_limiter
 except ImportError:  # pragma: no cover - script load
     from schemas.privacy import (  # type: ignore[no-redef]
         AcceptedResponse,
+        ClientIdRequest,
         ConsentRecord,
         ConsentRequest,
         ErrorReportRequest,
@@ -40,17 +44,24 @@ except ImportError:  # pragma: no cover - script load
         PrivacyExportResponse,
         UsageEventsRequest,
     )
+    from schemas.privacy_fields import ClientId  # type: ignore[no-redef]
     from services import privacy_store  # type: ignore[no-redef]
     from services.privacy_scrub import scrub_optional, scrub_text  # type: ignore[no-redef]
     from utilities.abuse_controls import _positive_int, get_limiter  # type: ignore[no-redef]
 
 PREFIX = "/api/v1/privacy"
+CONSENT_MAX_BYTES = 4 * 1024
 EVENTS_MAX_BYTES = 32 * 1024
 ERROR_REPORT_MAX_BYTES = 16 * 1024
+CLIENT_ID_MAX_BYTES = 1024
 BODY_CAPS = {
+    f"{PREFIX}/consent": CONSENT_MAX_BYTES,
     f"{PREFIX}/events": EVENTS_MAX_BYTES,
     f"{PREFIX}/error-reports": ERROR_REPORT_MAX_BYTES,
+    f"{PREFIX}/export": CLIENT_ID_MAX_BYTES,
+    f"{PREFIX}/delete": CLIENT_ID_MAX_BYTES,
 }
+"""Per-route body caps; every POST route of this router must be listed."""
 
 _Handler = Callable[[Request], Coroutine[Any, Any, Response]]
 
@@ -93,9 +104,35 @@ def _declared_length(request: Request) -> int:
     return int(raw) if raw.isdigit() else -1
 
 
+async def read_capped_body(request: Request, cap: int) -> bytes | None:
+    """
+    Read the body chunk by chunk and stop as soon as it passes ``cap``.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming request.
+    cap : int
+        Max bytes.
+
+    Returns
+    -------
+    bytes or None
+        The body, or None when it is larger than ``cap``.
+    """
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > cap:
+            return None
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 class BodyCapRoute(APIRoute):
     """
-    Route that rejects bodies over ``BODY_CAPS`` before JSON parsing.
+    Route that rejects bodies over ``BODY_CAPS`` while streaming, before JSON parsing.
 
     Attributes
     ----------
@@ -113,13 +150,13 @@ class BodyCapRoute(APIRoute):
             Request handler.
         """
         handler = super().get_route_handler()
-        cap = BODY_CAPS.get(self.path)
+        cap = BODY_CAPS.get(self.path) if "POST" in self.methods else None
         if cap is None:
             return handler
 
         async def capped(request: Request) -> Response:
             """
-            Check Content-Length and the read size, then run the handler.
+            Check Content-Length, stream the body up to the cap, then run the handler.
 
             Parameters
             ----------
@@ -133,9 +170,11 @@ class BodyCapRoute(APIRoute):
             """
             if _declared_length(request) > cap:
                 return _too_large(cap)
-            # Starlette caches the body, so the handler reuses these bytes.
-            if len(await request.body()) > cap:
+            body = await read_capped_body(request, cap)
+            if body is None:
                 return _too_large(cap)
+            # Starlette's ``Request.body()`` returns ``_body`` when set, so FastAPI parses these bytes.
+            request._body = body
             return await handler(request)
 
         return capped
@@ -270,7 +309,7 @@ def _require_consent(client_id: UUID, flag: str, code: str) -> None:
         raise _error(status.HTTP_403_FORBIDDEN, code)
 
 
-ClientIdQuery = Query(description="Anonymous browser id (UUID).")
+ClientIdQuery = Annotated[ClientId, Query(description="Anonymous browser id (UUID version 4).")]
 
 
 @router.post("/consent", status_code=status.HTTP_201_CREATED, response_model=ConsentRecord)
@@ -303,7 +342,7 @@ def post_consent(request: Request, body: ConsentRequest) -> dict[str, Any]:
 
 @router.get("/consent", response_model=ConsentRecord)
 @_typed_limit(_limiter, _privacy_limit)
-def get_consent(request: Request, client_id: UUID = ClientIdQuery) -> dict[str, Any]:
+def get_consent(request: Request, client_id: ClientIdQuery) -> dict[str, Any]:
     """
     Read the current consent choice for a browser.
 
@@ -390,9 +429,9 @@ def post_error_report(request: Request, body: ErrorReportRequest) -> dict[str, i
     return {"accepted": 1}
 
 
-@router.get("/export", response_model=PrivacyExportResponse)
+@router.post("/export", response_model=PrivacyExportResponse)
 @_typed_limit(_limiter, _privacy_limit)
-def get_export(request: Request, client_id: UUID = ClientIdQuery) -> dict[str, Any]:
+def post_export(request: Request, body: ClientIdRequest) -> dict[str, Any]:
     """
     Export everything stored for a browser, newest first.
 
@@ -400,8 +439,8 @@ def get_export(request: Request, client_id: UUID = ClientIdQuery) -> dict[str, A
     ----------
     request : Request
         Incoming request (rate limit).
-    client_id : UUID
-        Browser id.
+    body : ClientIdRequest
+        ``{"client_id": ...}``.
 
     Returns
     -------
@@ -409,21 +448,24 @@ def get_export(request: Request, client_id: UUID = ClientIdQuery) -> dict[str, A
         Consent history, usage events, and error reports.
     """
     with store_guard():
-        return privacy_store.export_client_data(client_id)
+        return privacy_store.export_client_data(body.client_id)
 
 
-@router.delete("/data", response_model=PrivacyDeleteResponse)
+@router.post("/delete", response_model=PrivacyDeleteResponse)
 @_typed_limit(_limiter, _privacy_limit)
-def delete_data(request: Request, client_id: UUID = ClientIdQuery) -> dict[str, Any]:
+def post_delete(request: Request, body: ClientIdRequest) -> dict[str, Any]:
     """
     Delete a browser's usage events and error reports and turn consent off.
+
+    A ``delete`` consent row is appended only when the browser already has a
+    consent record; otherwise ``consent`` is null.
 
     Parameters
     ----------
     request : Request
         Incoming request (rate limit).
-    client_id : UUID
-        Browser id.
+    body : ClientIdRequest
+        ``{"client_id": ...}``.
 
     Returns
     -------
@@ -431,7 +473,7 @@ def delete_data(request: Request, client_id: UUID = ClientIdQuery) -> dict[str, 
         Deleted counts and the new consent record.
     """
     with store_guard():
-        return privacy_store.delete_client_data(client_id)
+        return privacy_store.delete_client_data(body.client_id)
 
 
 # Tests may rebind the process limiter.

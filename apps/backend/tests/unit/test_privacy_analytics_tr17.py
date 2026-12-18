@@ -44,7 +44,7 @@ def _iso(delta: timedelta = timedelta()) -> str:
 
 
 def _event(**overrides: Any) -> dict[str, Any]:
-    event: dict[str, Any] = {"name": "page_view", "page": "/convert", "occurred_at": _iso()}
+    event: dict[str, Any] = {"name": "page_view", "page": "/", "occurred_at": _iso()}
     event.update(overrides)
     return event
 
@@ -63,7 +63,7 @@ def _report(cid: UUID, **overrides: Any) -> dict[str, Any]:
         "client_id": str(cid),
         "kind": "TypeError",
         "message": "boom",
-        "page": "/convert",
+        "page": "/",
         "occurred_at": _iso(),
     }
     body.update(overrides)
@@ -147,11 +147,15 @@ def test_consent_validation_failures(client: TestClient, body: dict[str, Any]) -
     assert client.post(f"{BASE}/consent", json=body).status_code == 422
 
 
-@pytest.mark.parametrize("path", ["consent", "export", "data"])
-def test_query_client_id_must_be_uuid(client: TestClient, path: str) -> None:
-    method = client.delete if path == "data" else client.get
-    assert method(f"{BASE}/{path}", params={"client_id": "abc"}).status_code == 422
-    assert method(f"{BASE}/{path}").status_code == 422
+def test_query_client_id_must_be_uuid(client: TestClient) -> None:
+    assert client.get(f"{BASE}/consent", params={"client_id": "abc"}).status_code == 422
+    assert client.get(f"{BASE}/consent").status_code == 422
+
+
+@pytest.mark.parametrize("path", ["export", "delete"])
+def test_body_client_id_must_be_uuid(client: TestClient, path: str) -> None:
+    assert client.post(f"{BASE}/{path}", json={"client_id": "abc"}).status_code == 422
+    assert client.post(f"{BASE}/{path}", json={}).status_code == 422
 
 
 # --- usage events ------------------------------------------------------------
@@ -277,7 +281,7 @@ def test_error_reports_gate_scrub_and_export(client: TestClient) -> None:
     assert accepted.json() == {"accepted": 1}
     client.post(f"{BASE}/events", json={"client_id": str(cid), "events": [_event()]})
 
-    export = client.get(f"{BASE}/export", params={"client_id": str(cid)})
+    export = client.post(f"{BASE}/export", json={"client_id": str(cid)})
     assert export.status_code == 200
     data = export.json()
     assert data["client_id"] == str(cid)
@@ -296,8 +300,8 @@ def test_error_reports_gate_scrub_and_export(client: TestClient) -> None:
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"kind": "1Error"},
-        {"kind": "Type Error"},
+        {"kind": ""},
+        {"kind": "x" * 65},
         {"message": ""},
         {"message": "x" * 501},
         {"stack": "x" * 4001},
@@ -331,7 +335,7 @@ def test_delete_then_export_is_empty(client: TestClient) -> None:
     client.post(f"{BASE}/events", json={"client_id": str(other), "events": [_event()]})
     client.post(f"{BASE}/error-reports", json=_report(cid))
 
-    deleted = client.delete(f"{BASE}/data", params={"client_id": str(cid)})
+    deleted = client.post(f"{BASE}/delete", json={"client_id": str(cid)})
     assert deleted.status_code == 200
     body = deleted.json()
     assert body["deleted_usage_events"] == 2
@@ -340,13 +344,13 @@ def test_delete_then_export_is_empty(client: TestClient) -> None:
     assert body["consent"]["analytics"] is False
     assert body["consent"]["error_reports"] is False
 
-    data = client.get(f"{BASE}/export", params={"client_id": str(cid)}).json()
+    data = client.post(f"{BASE}/export", json={"client_id": str(cid)}).json()
     assert data["usage_events"] == []
     assert data["error_reports"] == []
     assert data["consent_history"][0]["source"] == "delete"
     assert client.post(f"{BASE}/events", json={"client_id": str(cid), "events": [_event()]}).status_code == 403
     # Other clients keep their data.
-    assert len(client.get(f"{BASE}/export", params={"client_id": str(other)}).json()["usage_events"]) == 1
+    assert len(client.post(f"{BASE}/export", json={"client_id": str(other)}).json()["usage_events"]) == 1
 
 
 def test_export_truncates_at_cap(client: TestClient) -> None:
@@ -373,8 +377,8 @@ def test_503_without_database_url(client: TestClient, monkeypatch: pytest.Monkey
         client.get(f"{BASE}/consent", params={"client_id": cid}),
         client.post(f"{BASE}/events", json={"client_id": cid, "events": [_event()]}),
         client.post(f"{BASE}/error-reports", json=_report(UUID(cid))),
-        client.get(f"{BASE}/export", params={"client_id": cid}),
-        client.delete(f"{BASE}/data", params={"client_id": cid}),
+        client.post(f"{BASE}/export", json={"client_id": cid}),
+        client.post(f"{BASE}/delete", json={"client_id": cid}),
     ]
     for response in calls:
         assert response.status_code == 503
@@ -406,8 +410,8 @@ def test_rate_limits_return_429(client: TestClient, monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("RATE_LIMIT_PRIVACY_ERRORS_PER_MIN", "1")
     cid = str(uuid4())
     for _ in range(2):
-        assert client.get(f"{BASE}/export", params={"client_id": cid}).status_code == 200
-    assert client.get(f"{BASE}/export", params={"client_id": cid}).status_code == 429
+        assert client.post(f"{BASE}/export", json={"client_id": cid}).status_code == 200
+    assert client.post(f"{BASE}/export", json={"client_id": cid}).status_code == 429
     events = {"client_id": cid, "events": [_event()]}
     assert client.post(f"{BASE}/events", json=events).status_code == 403
     assert client.post(f"{BASE}/events", json=events).status_code == 429

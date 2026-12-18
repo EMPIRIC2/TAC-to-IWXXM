@@ -25,7 +25,14 @@ vi.mock('next-themes', () => ({
 
 const onNavigate = vi.fn();
 const renderPage = (props: Partial<Parameters<typeof PreferencesPage>[0]> = {}) =>
-  render(<PreferencesPage onNavigate={onNavigate} signedIn={false} {...props} />);
+  render(
+    <PreferencesPage
+      onOpenCatalog={vi.fn()}
+      onNavigate={onNavigate}
+      signedIn={false}
+      {...props}
+    />,
+  );
 
 const section = (id: string) => screen.getByTestId(`prefs-section-${id}`);
 const openSection = async (user: ReturnType<typeof userEvent.setup>, id: string) => {
@@ -41,6 +48,9 @@ describe('PreferencesPage', () => {
     sessionStorage.clear();
     themeMock.theme = 'system';
     themeMock.setTheme.mockClear();
+    themeMock.setTheme.mockImplementation((next: string) => {
+      themeMock.theme = next;
+    });
     onNavigate.mockClear();
   });
   afterEach(() => vi.restoreAllMocks());
@@ -198,7 +208,13 @@ describe('PreferencesPage', () => {
     const save = vi.spyOn(download, 'downloadJson').mockImplementation(() => undefined);
     const clear = vi.spyOn(localData, 'clearLocalData').mockResolvedValue(3);
     const onCleared = vi.fn();
-    render(<PreferencesPage onNavigate={onNavigate} signedIn={false} />);
+    render(
+      <PreferencesPage
+        onOpenCatalog={vi.fn()}
+        onNavigate={onNavigate}
+        signedIn={false}
+      />,
+    );
     await openSection(user, 'y');
     expect(screen.getByText('Stored in this browser only.')).toBeInTheDocument();
     await user.click(screen.getByTestId('prefs-export'));

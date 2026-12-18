@@ -1,12 +1,14 @@
 """Consent, usage-event, and error-report storage on DO Postgres (TR-17 / FR-100).
 
 Tables come from migration ``20261218_0014``. Consent rows are append-only:
-the newest row per ``client_id`` is the current choice.
+the newest row per ``client_id`` (by ``recorded_at``, then ``seq``) is the
+current choice. Tables are reflected once under a lock.
 """
 
 from __future__ import annotations
 
 import os
+import threading
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -14,6 +16,7 @@ from uuid import UUID
 
 from sqlalchemy import Connection, MetaData, RowMapping, Table, create_engine, delete, insert, select
 from sqlalchemy.engine import Engine
+from sqlalchemy.pool import NullPool
 
 from .api_key_store import _sync_database_url
 
@@ -23,9 +26,12 @@ ERRORS_TABLE = "error_reports"
 DEFAULT_POLICY_VERSION = "2026-12-18"
 EXPORT_CAP = 5000
 
+HIDDEN_COLUMNS = ("id", "seq")
+
 _engine: Engine | None = None
 _tables: dict[str, Table] = {}
 _metadata = MetaData()
+_lock = threading.Lock()
 
 
 class PrivacyStoreUnavailableError(RuntimeError):
@@ -65,7 +71,12 @@ def get_engine() -> Engine:
 
 def table(name: str) -> Table:
     """
-    Reflect one table once.
+    Reflect one table once (thread-safe).
+
+    Concurrent first use after a reload must not see a half-built table, so
+    reflection runs under a lock with a second check inside it. Reflection
+    uses its own unpooled connection: callers that wait on the lock may hold
+    every pooled connection, so borrowing from the pool could time out.
 
     Parameters
     ----------
@@ -78,9 +89,18 @@ def table(name: str) -> Table:
         SQLAlchemy table.
     """
     found = _tables.get(name)
-    if found is None:
-        found = Table(name, _metadata, autoload_with=get_engine())
-        _tables[name] = found
+    if found is not None:
+        return found
+    engine = get_engine()
+    with _lock:
+        found = _tables.get(name)
+        if found is None:
+            reflector = create_engine(engine.url, poolclass=NullPool)
+            try:
+                found = Table(name, _metadata, autoload_with=reflector)
+            finally:
+                reflector.dispose()
+            _tables[name] = found
     return found
 
 
@@ -146,7 +166,7 @@ def _json_value(value: object) -> object:
     return value
 
 
-def _row_dict(row: RowMapping, *, drop: Iterable[str] = ("id",)) -> dict[str, Any]:
+def _row_dict(row: RowMapping, *, drop: Iterable[str] = HIDDEN_COLUMNS) -> dict[str, Any]:
     """
     Convert one row mapping to JSON-safe output.
 
@@ -210,7 +230,7 @@ def _insert_consent(
                 dnt=dnt,
                 policy_version=policy_version(),
             )
-            .returning(*[c for c in consent.c if c.name != "id"])
+            .returning(*[c for c in consent.c if c.name not in HIDDEN_COLUMNS])
         )
         .mappings()
         .one()
@@ -274,9 +294,9 @@ def latest_consent(client_id: UUID) -> dict[str, Any] | None:
     """
     consent = table(CONSENT_TABLE)
     stmt = (
-        select(*[c for c in consent.c if c.name != "id"])
+        select(*[c for c in consent.c if c.name not in HIDDEN_COLUMNS])
         .where(consent.c.client_id == client_id)
-        .order_by(consent.c.recorded_at.desc())
+        .order_by(consent.c.recorded_at.desc(), consent.c.seq.desc())
         .limit(1)
     )
     with get_engine().connect() as conn:
@@ -342,10 +362,11 @@ def _client_rows(conn: Connection, name: str, client_id: UUID, cap: int) -> tupl
         ``(rows, truncated)``.
     """
     tbl = table(name)
-    order_col = tbl.c.recorded_at if name == CONSENT_TABLE else tbl.c.occurred_at
-    stmt = select(tbl).where(tbl.c.client_id == client_id).order_by(order_col.desc()).limit(cap + 1)
+    consent = name == CONSENT_TABLE
+    order = (tbl.c.recorded_at.desc(), tbl.c.seq.desc()) if consent else (tbl.c.occurred_at.desc(),)
+    stmt = select(tbl).where(tbl.c.client_id == client_id).order_by(*order).limit(cap + 1)
     rows = conn.execute(stmt).mappings().all()
-    return [_row_dict(r, drop=("id", "client_id")) for r in rows[:cap]], len(rows) > cap
+    return [_row_dict(r, drop=(*HIDDEN_COLUMNS, "client_id")) for r in rows[:cap]], len(rows) > cap
 
 
 def export_client_data(client_id: UUID, *, cap: int = EXPORT_CAP) -> dict[str, Any]:
@@ -383,6 +404,9 @@ def delete_client_rows(conn: Connection, client_id: UUID) -> dict[str, Any]:
     """
     Delete a client's events and reports, then record consent withdrawal.
 
+    The ``delete`` consent row is written only when the client already has a
+    consent row, so a delete for an unknown id stores nothing.
+
     Parameters
     ----------
     conn : Connection
@@ -393,13 +417,17 @@ def delete_client_rows(conn: Connection, client_id: UUID) -> dict[str, Any]:
     Returns
     -------
     dict
-        Deleted counts and the new consent record.
+        Deleted counts and the new consent record (None when none was written).
     """
     events = table(EVENTS_TABLE)
     errors = table(ERRORS_TABLE)
+    consent_tbl = table(CONSENT_TABLE)
     deleted_events = conn.execute(delete(events).where(events.c.client_id == client_id)).rowcount
     deleted_errors = conn.execute(delete(errors).where(errors.c.client_id == client_id)).rowcount
-    consent = _insert_consent(conn, client_id, analytics=False, error_reports=False, source="delete", dnt=False)
+    known = conn.execute(select(consent_tbl.c.client_id).where(consent_tbl.c.client_id == client_id).limit(1)).first()
+    consent = None
+    if known is not None:
+        consent = _insert_consent(conn, client_id, analytics=False, error_reports=False, source="delete", dnt=False)
     return {
         "deleted_usage_events": int(deleted_events),
         "deleted_error_reports": int(deleted_errors),
@@ -419,7 +447,7 @@ def delete_client_data(client_id: UUID) -> dict[str, Any]:
     Returns
     -------
     dict
-        Deleted counts and the new consent record.
+        Deleted counts and the new consent record (None when none was written).
     """
     with get_engine().begin() as conn:
         return delete_client_rows(conn, client_id)

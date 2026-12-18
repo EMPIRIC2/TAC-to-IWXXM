@@ -1,5 +1,7 @@
 /**
- * UJ-088 — Calmer Convert empty → Help checklist + CTA choreography (H4–H5).
+ * UJ-088 — Calmer Convert empty → Help page + CTA choreography (H4–H5).
+ *
+ * Phase 3: the Help checklist dialog is gone; Help is a page with sections.
  *
  * Spec: docs/user-journeys.md UJ-088; docs/test-plan.md TC-UX-CALM-*; F7 deepen.
  * [Corpus: product §F7] [Corpus: journeys §UJ-088] [Corpus: tests]
@@ -7,7 +9,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
-  openHelpChecklist,
+  openHelpPage,
   convertManualMetar,
   openConvertDownloadsTab,
   openPublicConverter,
@@ -94,23 +96,16 @@ test.describe('UJ-088 — Calmer Convert + Help checklist', () => {
     // Opposite state: drawer visible before Apply.
     await expect(page.getByTestId('convert-profile-drawer')).toHaveCount(0);
 
-    // Help is a page in the side menu; its button opens the checklist.
-    await openHelpChecklist(page);
-    await expect(page.getByTestId('convert-help-checklist')).toBeVisible();
-    await expect(page.getByTestId('operator-help-link')).toBeVisible();
-    await expect(
-      page.getByTestId('convert-help-section-convert-vs-validate'),
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
-    // Opposite state: checklist visible before Escape.
-    await expect(page.getByTestId('convert-help-checklist')).toHaveCount(0);
-
-    await page.getByTestId('convert-help-open').click();
-    await expect(page.getByTestId('convert-help-checklist')).toBeVisible();
-    await expect(page.getByTestId('convert-help-section-paste-tac')).toBeVisible();
-    await page.keyboard.press('Escape');
-    // Opposite state: checklist visible before the second Escape.
-    await expect(page.getByTestId('convert-help-checklist')).toHaveCount(0);
+    // Help is a page in the side menu (phase 3: sections, no checklist dialog).
+    await openHelpPage(page);
+    const quick = page.getByTestId('help-section-quick-path');
+    await quick.locator('button[aria-expanded]').click();
+    await expect(quick).toHaveAttribute('data-open', 'true');
+    // Help links back to Convert.
+    await quick.getByRole('link', { name: 'Convert' }).click();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
+    // Opposite state: the Help page was open before the link.
+    await expect(page.getByTestId('help-page')).toHaveCount(0);
 
     await expect(page.getByTestId('convert-button')).toBeVisible();
 

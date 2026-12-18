@@ -281,6 +281,15 @@ export function AccessibilitySection(props: SectionProps) {
         testId="pref-reduce-motion"
         onChange={(on) => setDisplay({ reduceMotion: on })}
       />
+      <CheckRow
+        label="Glossary tips"
+        hint="Explain aviation terms when you point at or focus them"
+        checked={draft.app.glossaryTips}
+        testId="pref-glossary-tips"
+        onChange={(on) =>
+          onChange({ ...draft, app: { ...draft.app, glossaryTips: on } })
+        }
+      />
     </Section>
   );
 }
@@ -324,7 +333,7 @@ export function TimeSection(props: SectionProps) {
  * @example
  * const _ = true;
  */
-export function ConvertingSection(props: SectionProps) {
+export function ConvertingSection(props: SectionProps & { stepsField?: ReactNode }) {
   const setApp = appSetter(props);
   const { app } = props.draft;
   return (
@@ -359,6 +368,28 @@ export function ConvertingSection(props: SectionProps) {
         testId="pref-results-collapsed"
         onChange={(on) => setApp({ startResultsCollapsed: on })}
       />
+      <CheckRow
+        label="Check the report while I type"
+        hint="Run TAC checks and the decode as you type. Convert still checks everything."
+        checked={app.liveValidation}
+        testId="live-validation-toggle"
+        onChange={(on) =>
+          setApp({ liveValidation: on, liveIwxxm: on ? app.liveIwxxm : false })
+        }
+      />
+      <CheckRow
+        label="Show IWXXM while I type"
+        hint="A preview of the IWXXM; it needs the checks while typing"
+        checked={app.liveIwxxm}
+        testId="live-iwxxm-toggle"
+        onChange={(on) =>
+          setApp({ liveIwxxm: on, liveValidation: on || app.liveValidation })
+        }
+      />
+      <details className="pg-details pg-details--plain">
+        <summary>Conversion steps</summary>
+        <div className="pg-pbody">{props.stepsField}</div>
+      </details>
     </Section>
   );
 }

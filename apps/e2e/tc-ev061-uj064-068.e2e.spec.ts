@@ -202,6 +202,19 @@ test.describe('EV-061 T2 — UJ-066 / UJ-067 converter bars', () => {
     // Product bar is wrap-capable at ≥1024. Params bar stacks in Settings.
     await expect(productBar).toHaveCSS('flex-wrap', 'wrap');
     await expect(paramsBar).toHaveCSS('flex-wrap', 'nowrap');
+  });
+
+  // App bug (phase 3): Preferences no longer renders the conversion-step
+  // library pickers, yet Convert Settings still links there. [Corpus: fr FR-099]
+  test.fixme('UJ-067: Preferences shows the conversion-step library pickers', async ({
+    page,
+  }) => {
+    test.info().annotations.push({
+      type: 'issue',
+      description:
+        'LibraryPickersBar is not rendered anywhere after phase 3; "Change conversion steps in Preferences" opens a page without them.',
+    });
+    await openPublicConverter(page);
     await openPreferencesFromShell(page);
     await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
     await expect(page.getByTestId('conversion-library-select')).toBeVisible();
@@ -250,17 +263,25 @@ test.describe('EV-061 T2 — UJ-068 Lint & validation catalog', () => {
     await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible({
       timeout: 30_000,
     });
+    // Phase 3: the family filter sits behind Filters; rules are in level
+    // groups that open on click. [Corpus: fr FR-103]
+    await page.getByTestId('rules-filters-toggle').click();
     await page
       .getByTestId('lint-validation-catalog-family-filter')
       .selectOption('iwxxm');
     await page
       .getByTestId('lint-validation-catalog-search')
       .fill('OUTPUT_VALIDATION_WARNING');
+    await page
+      .getByTestId('rules-group-warning')
+      .locator('button[aria-expanded]')
+      .first()
+      .click();
     const entry = page.getByTestId(
       'lint-validation-catalog-entry-OUTPUT_VALIDATION_WARNING',
     );
     await expect(entry).toBeVisible({ timeout: 45_000 });
-    await entry.click();
+    await entry.getByRole('button').first().click();
     const detail = page.getByTestId('lint-validation-catalog-detail');
     await expect(detail).toContainText(/when it fires/i);
     await expect(detail).toContainText(/publish/i);

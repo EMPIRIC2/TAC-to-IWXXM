@@ -125,25 +125,27 @@ export function DataSection(props: DataSectionProps) {
             {PROFILE_COPY.clear}
           </Button>
         </div>
-        {props.accessToken ? (
-          <div className="pg-row-split">
-            <span>
-              <span style={{ display: 'block' }}>{PROFILE_COPY.deleteRow}</span>
-              <span className="pg-hint">{PROFILE_COPY.deleteHint}</span>
+        <div className="pg-row-split">
+          <span>
+            <span style={{ display: 'block' }}>{PROFILE_COPY.deleteRow}</span>
+            <span className="pg-hint">
+              {props.accessToken
+                ? PROFILE_COPY.deleteHint
+                : PROFILE_COPY.deleteSignedOut}
             </span>
-            <Button
-              type="button"
-              variant="outline"
-              className="pg-btn-danger"
-              disabled={busy}
-              aria-haspopup="dialog"
-              data-testid="profile-delete-account"
-              onClick={() => setAsk('delete')}
-            >
-              {PROFILE_COPY.deleteAccount}
-            </Button>
-          </div>
-        ) : null}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            className="pg-btn-danger"
+            disabled={busy || !props.accessToken}
+            aria-haspopup="dialog"
+            data-testid="profile-delete-account"
+            onClick={() => setAsk('delete')}
+          >
+            {PROFILE_COPY.deleteAccount}
+          </Button>
+        </div>
         {status ? (
           <p
             className="pg-status"

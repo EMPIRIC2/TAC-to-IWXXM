@@ -56,7 +56,7 @@ describe('ConsentBanner', () => {
     await waitFor(() => expect(postConsent).toHaveBeenCalled());
     await user.click(screen.getByRole('link', { name: 'Change in Privacy' }));
     expect(onNavigate).toHaveBeenCalledWith('privacy');
-    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByTestId('consent-done')).toBeNull();
   });
 

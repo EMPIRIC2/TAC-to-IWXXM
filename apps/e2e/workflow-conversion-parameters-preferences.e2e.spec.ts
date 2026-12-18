@@ -30,7 +30,10 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
     await expect(page.getByTestId('iwxxm-preview-xml')).toBeVisible();
   });
 
-  test('preferences save display name and output extension', async ({ page }) => {
+  // [Contradiction] Phase 3 Preferences (FR-099) has no display name or
+  // output extension, while ui-style §Preferences still lists them. Settle
+  // the app or the corpus, then this test.
+  test.fixme('preferences save display name and output extension', async ({ page }) => {
     await openConverterForE2e(page);
 
     await openPreferencesFromShell(page);

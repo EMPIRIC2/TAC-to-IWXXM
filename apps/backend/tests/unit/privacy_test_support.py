@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from itertools import count
 from uuid import uuid4
 
 import pytest
@@ -11,9 +12,15 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.pool import StaticPool
 from src.services import privacy_store
 
+_SEQ = count(1)
+
 
 def _now() -> datetime:
     return datetime.now(UTC)
+
+
+def _next_seq() -> int:
+    return next(_SEQ)
 
 
 def build_tables(metadata: MetaData) -> dict[str, Table]:
@@ -29,6 +36,7 @@ def build_tables(metadata: MetaData) -> dict[str, Table]:
         Column("dnt", Boolean(), nullable=False, default=False),
         Column("policy_version", Text(), nullable=False),
         Column("recorded_at", DateTime(timezone=True), nullable=False, default=_now),
+        Column("seq", Integer(), nullable=False, default=_next_seq),
     )
     events = Table(
         "usage_events",

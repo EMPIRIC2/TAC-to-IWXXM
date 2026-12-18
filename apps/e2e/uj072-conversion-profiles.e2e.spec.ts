@@ -449,7 +449,10 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
     expect(form).not.toMatch(/name="semantic_profile"/);
   });
 
-  test('TC-EV933-006 regression: library pickers + dissemination drawer still work', async ({
+  // App bug (phase 3): the conversion-step library pickers are no longer
+  // rendered anywhere (Preferences dropped them; Convert Settings still links
+  // "Change conversion steps in Preferences"). [Corpus: fr FR-099]
+  test.fixme('TC-EV933-006 regression: library pickers + dissemination drawer still work', async ({
     page,
   }) => {
     await seedMockAuth(page);

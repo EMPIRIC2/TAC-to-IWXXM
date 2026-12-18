@@ -80,24 +80,20 @@ export async function playwrightApiFetch(
   return request.fetch(url, { ...options, headers });
 }
 
-/** Dismiss the F22 first-visit privacy notice when present. */
+/**
+ * Answer the first-visit consent banner with "No thanks" when it shows, then
+ * close the confirmation line. (The F22 privacy notice it replaced is gone.)
+ * [Corpus: fr FR-100]
+ */
 export async function dismissPrivacyNoticeIfPresent(page: Page): Promise<void> {
-  const notice = page.getByTestId('privacy-notice');
-  if ((await notice.count()) === 0) {
+  const banner = page.getByTestId('consent-banner');
+  if ((await banner.count()) === 0) {
     return;
   }
-  try {
-    await page
-      .getByRole('button', { name: 'Dismiss privacy notice', exact: true })
-      .click();
-  } catch (error) {
-    if ((await notice.count()) === 0) {
-      return;
-    }
-    throw error;
-  }
-  // Opposite state: the notice was on the page before dismiss.
-  await expect(notice).toHaveCount(0);
+  await banner.getByRole('button', { name: 'No thanks', exact: true }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  // Opposite state: the banner was on the page before the answer.
+  await expect(banner).toHaveCount(0);
 }
 
 /** Open the public converter shell (F21 — no login / JWT). */
@@ -157,12 +153,8 @@ export async function openSignInFormThenReturn(page: Page): Promise<void> {
   await expect(
     page.getByRole('button', { name: 'Sign in to account', exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole('button', {
-      name: 'Continue to converter without signing in',
-      exact: true,
-    })
-    .click();
+  // Sign in has no guest button in the redesign: the menu goes back to Convert.
+  await page.getByTestId('shell-nav-converter').click();
   // targets the TAC to IWXXM heading
   await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
     timeout: 10_000,
@@ -172,9 +164,8 @@ export async function openSignInFormThenReturn(page: Page): Promise<void> {
 /** Open the optional register view from the public converter (F31 / UJ-003). */
 export async function gotoRegister(page: Page): Promise<void> {
   await gotoLogin(page);
-  await page
-    .getByRole('button', { name: 'Go to registration page', exact: true })
-    .click();
+  // Sign in links to Create account (phase 3 restyle). [Corpus: fr FR-098]
+  await page.getByTestId('login-create').click();
   await expect(page.getByTestId('register-view')).toBeVisible({ timeout: 10_000 });
 }
 
@@ -251,12 +242,13 @@ export async function openPreferencesFromShell(page: Page): Promise<void> {
 }
 
 /**
- * Open the help checklist: Help in the side menu, then the checklist button
- * on the Help page.
+ * Open the Help page from the side menu. The help checklist dialog it used
+ * to open is gone: Help is a page of sections (phase 3).
+ * [Corpus: ui-style §Help]
  */
-export async function openHelpChecklist(page: Page): Promise<void> {
+export async function openHelpPage(page: Page): Promise<void> {
   await page.getByTestId('shell-tool-help').click();
-  await page.getByTestId('convert-help-open').click();
+  await expect(page.getByTestId('help-page')).toBeVisible();
 }
 
 /**

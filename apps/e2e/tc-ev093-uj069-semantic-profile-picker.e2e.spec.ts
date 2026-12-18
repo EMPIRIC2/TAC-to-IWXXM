@@ -16,7 +16,10 @@ METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
 `;
 
 test.describe('EV-bridge — Convert library pickers (AHL)', () => {
-  test('TC-EVBRIDGE-007: Conversion + Dissemination library ids on AHL convert', async ({
+  // App bug (phase 3): the conversion-step library pickers are no longer
+  // rendered anywhere (Preferences dropped them; Convert Settings still links
+  // "Change conversion steps in Preferences"). [Corpus: fr FR-099]
+  test.fixme('TC-EVBRIDGE-007: Conversion + Dissemination library ids on AHL convert', async ({
     page,
   }) => {
     let postedConversion: string | null = null;

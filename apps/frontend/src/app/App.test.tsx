@@ -438,15 +438,32 @@ vi.mock('./components/PreferencesPage', () => ({
   PreferencesPage: ({
     signedIn,
     accessToken,
+    onOpenCatalog,
   }: {
     signedIn?: boolean;
     accessToken?: string;
+    onOpenCatalog: (family: 'conversion' | 'lint') => void;
   }) => (
     <div
       data-testid="preferences-page"
       data-signed-in={String(signedIn)}
       data-token={accessToken ?? ''}
-    />
+    >
+      <button
+        type="button"
+        data-testid="prefs-catalog-lint"
+        onClick={() => onOpenCatalog('lint')}
+      >
+        Lint
+      </button>
+      <button
+        type="button"
+        data-testid="prefs-catalog-conversion"
+        onClick={() => onOpenCatalog('conversion')}
+      >
+        Conversion
+      </button>
+    </div>
   ),
 }));
 
@@ -841,6 +858,17 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
       'data-signed-in',
       'false',
+    );
+    await user.click(screen.getByTestId('prefs-catalog-lint'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-family',
+      'lint',
+    );
+    await openPreferences(user);
+    await user.click(screen.getByTestId('prefs-catalog-conversion'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-family',
+      '',
     );
   });
 

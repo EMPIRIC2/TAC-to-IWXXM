@@ -4,8 +4,10 @@
  */
 
 import { readAppPreferences } from './appPreferences';
-import { readConsent } from './consent';
-import { forgetLocalConsent } from './consentActions';
+import { doNotTrackSignal, getClientId, readConsent } from './consent';
+import { forgetLocalConsent, sendInOrder } from './consentActions';
+import { SESSION_MARK_KEY, SESSION_ONLY_KEY } from './keepSignedIn';
+import { postConsent } from './privacyApi';
 import { readDisplayPreferences } from './displayPreferences';
 import {
   clearLocalWorkSessions,
@@ -14,7 +16,13 @@ import {
 import { listWorkSessions } from './workSessionApi';
 
 /** Sign-in keys kept by Clear local data, so the operator stays signed in. */
-const SIGN_IN_KEYS = new Set(['access_token', 'refresh_token', 'expires_at']);
+const SIGN_IN_KEYS = new Set([
+  'access_token',
+  'refresh_token',
+  'expires_at',
+  // "Keep me signed in" off must stay off.
+  SESSION_ONLY_KEY,
+]);
 
 /** Key prefixes that belong to this app. */
 const APP_KEY_PATTERN = /^(tac[-_.]|metar_|theme$)/;
@@ -84,6 +92,24 @@ export async function buildDataExport(accessToken?: string): Promise<DataExport>
 }
 
 /**
+ * Record both off on the server when this browser had allowed anything.
+ */
+async function withdrawBeforeForgetting(): Promise<void> {
+  const record = readConsent();
+  if (!record || (!record.analytics && !record.errorReports)) {
+    return;
+  }
+  await sendInOrder(() =>
+    postConsent(getClientId(), {
+      analytics: false,
+      errorReports: false,
+      source: 'privacy_page',
+      dnt: doNotTrackSignal(),
+    }),
+  );
+}
+
+/**
  * Remove this app's keys from browser storage, except sign-in, then the
  * history in this browser and the consent choice.
  *
@@ -92,6 +118,9 @@ export async function buildDataExport(accessToken?: string): Promise<DataExport>
  * const _ = true;
  */
 export async function clearLocalData(): Promise<number> {
+  // The browser's id is forgotten below: turn analytics off on the server
+  // first, so data under the old id is not left marked as allowed.
+  await withdrawBeforeForgetting();
   let removed = 0;
   try {
     const keys = Object.keys(localStorage).filter(
@@ -101,7 +130,11 @@ export async function clearLocalData(): Promise<number> {
       localStorage.removeItem(key);
       removed += 1;
     }
+    const mark = sessionStorage.getItem(SESSION_MARK_KEY);
     sessionStorage.clear();
+    if (mark !== null) {
+      sessionStorage.setItem(SESSION_MARK_KEY, mark);
+    }
   } catch {
     // Storage blocked: nothing is stored, so nothing to remove.
   }

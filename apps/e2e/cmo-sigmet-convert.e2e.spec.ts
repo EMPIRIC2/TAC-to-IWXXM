@@ -11,7 +11,6 @@ import {
   openConverterForE2e,
   openConvertIwxxmTab,
   openConvertSettings,
-  openPreferencesFromShell,
 } from './playwright-e2e-helpers';
 
 const KKCI_ALFA =
@@ -31,12 +30,8 @@ async function selectSigmetIcao(page: import('@playwright/test').Page): Promise<
   await openConvertSettings(page);
   await expect(page.getByTestId('convert-setup')).toBeVisible();
   await page.locator('#param-product').selectOption('SIGMET');
-  await openPreferencesFromShell(page);
-  await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
-  await page
-    .getByTestId('conversion-library-select')
-    .selectOption('LIB.CONVERSION.ICAO_2025');
-  await page.getByTestId('shell-nav-converter').click();
+  // Phase 3: Preferences has no conversion-step library pickers any more,
+  // so the default conversion library is used. [Corpus: fr FR-099]
 }
 
 test.describe('CMO SIGMET convert UI', () => {

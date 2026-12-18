@@ -97,7 +97,7 @@ export function PreferencesDataSection(props: PreferencesDataSectionProps) {
           <Button
             type="button"
             variant="outline"
-            className="pg-btn-danger"
+            className="pg-btn-danger pg-btn-danger--solid-edge"
             aria-haspopup="dialog"
             disabled={busy}
             data-testid="prefs-clear"
@@ -125,7 +125,7 @@ export function PreferencesDataSection(props: PreferencesDataSectionProps) {
         onOpenChange={setAsk}
         busy={busy}
         title="Clear all local data?"
-        body="This removes history, drafts, preferences and your analytics choice from this browser. Your sign-in is kept. It cannot be undone."
+        body="This removes history, drafts, preferences and your analytics choice from this browser, and turns analytics off. Your sign-in stays as it is. It cannot be undone."
         confirmLabel="Clear all local data"
         onConfirm={() => void clear()}
       />

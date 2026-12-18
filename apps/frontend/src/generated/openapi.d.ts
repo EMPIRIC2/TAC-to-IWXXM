@@ -622,7 +622,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/privacy/data': {
+  '/api/v1/privacy/delete': {
     parameters: {
       query?: never;
       header?: never;
@@ -631,12 +631,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post?: never;
     /**
-     * Delete Data
+     * Post Delete
      * @description Delete a browser's usage events and error reports and turn consent off.
+     *
+     *     A ``delete`` consent row is appended only when the browser already has a
+     *     consent record; otherwise ``consent`` is null.
      */
-    delete: operations['delete_data_api_v1_privacy_data_delete'];
+    post: operations['post_delete_api_v1_privacy_delete_post'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -692,13 +695,13 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
+    get?: never;
+    put?: never;
     /**
-     * Get Export
+     * Post Export
      * @description Export everything stored for a browser, newest first.
      */
-    get: operations['get_export_api_v1_privacy_export_get'];
-    put?: never;
-    post?: never;
+    post: operations['post_export_api_v1_privacy_export_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2394,6 +2397,18 @@ export interface components {
       xml?: string | null;
     };
     /**
+     * ClientIdRequest
+     * @description Body naming one browser (export and delete).
+     */
+    ClientIdRequest: {
+      /**
+       * Client Id
+       * Format: uuid
+       * @description Anonymous browser id (UUID version 4).
+       */
+      client_id: string;
+    };
+    /**
      * CodeNameDictionaryFacets
      * @description Facet values for dictionary filters.
      */
@@ -2531,6 +2546,7 @@ export interface components {
       /**
        * Client Id
        * Format: uuid
+       * @description Anonymous browser id (UUID version 4).
        */
       client_id: string;
       /**
@@ -3109,6 +3125,7 @@ export interface components {
       /**
        * Client Id
        * Format: uuid
+       * @description Anonymous browser id (UUID version 4).
        */
       client_id: string;
       /** Kind */
@@ -3122,9 +3139,28 @@ export interface components {
       occurred_at: string;
       /**
        * Page
-       * @description App path only, no query string.
+       * @enum {string}
        */
-      page: string;
+      page:
+        | '/'
+        | '/results'
+        | '/history'
+        | '/rule-catalogs'
+        | '/code-names'
+        | '/glossary'
+        | '/live-map'
+        | '/station-health'
+        | '/live-feed'
+        | '/dissemination'
+        | '/preferences'
+        | '/help'
+        | '/profile'
+        | '/privacy'
+        | '/wis2-setup'
+        | '/login'
+        | '/register'
+        | '/reset-password'
+        | '/other';
       /** Stack */
       stack?: string | null;
     };
@@ -4356,7 +4392,7 @@ export interface components {
      * @description Result of deleting a client's data.
      */
     PrivacyDeleteResponse: {
-      consent: components['schemas']['ConsentRecord'];
+      consent: components['schemas']['ConsentRecord'] | null;
       /** Deleted Error Reports */
       deleted_error_reports: number;
       /** Deleted Usage Events */
@@ -5488,9 +5524,28 @@ export interface components {
       occurred_at: string;
       /**
        * Page
-       * @description App path only, no query string.
+       * @enum {string}
        */
-      page: string;
+      page:
+        | '/'
+        | '/results'
+        | '/history'
+        | '/rule-catalogs'
+        | '/code-names'
+        | '/glossary'
+        | '/live-map'
+        | '/station-health'
+        | '/live-feed'
+        | '/dissemination'
+        | '/preferences'
+        | '/help'
+        | '/profile'
+        | '/privacy'
+        | '/wis2-setup'
+        | '/login'
+        | '/register'
+        | '/reset-password'
+        | '/other';
       /** Product */
       product?:
         | (
@@ -5518,6 +5573,7 @@ export interface components {
       /**
        * Client Id
        * Format: uuid
+       * @description Anonymous browser id (UUID version 4).
        */
       client_id: string;
       /** Events */
@@ -7119,7 +7175,7 @@ export interface operations {
   get_consent_api_v1_privacy_consent_get: {
     parameters: {
       query: {
-        /** @description Anonymous browser id (UUID). */
+        /** @description Anonymous browser id (UUID version 4). */
         client_id: string;
       };
       header?: never;
@@ -7181,17 +7237,18 @@ export interface operations {
       };
     };
   };
-  delete_data_api_v1_privacy_data_delete: {
+  post_delete_api_v1_privacy_delete_post: {
     parameters: {
-      query: {
-        /** @description Anonymous browser id (UUID). */
-        client_id: string;
-      };
+      query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClientIdRequest'];
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {
@@ -7279,17 +7336,18 @@ export interface operations {
       };
     };
   };
-  get_export_api_v1_privacy_export_get: {
+  post_export_api_v1_privacy_export_post: {
     parameters: {
-      query: {
-        /** @description Anonymous browser id (UUID). */
-        client_id: string;
-      };
+      query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClientIdRequest'];
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {
@@ -8443,7 +8501,7 @@ export interface operations {
           'application/json': components['schemas']['RuleHitsResponse'];
         };
       };
-      /** @description Missing or invalid Bearer token */
+      /** @description Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject) */
       401: {
         headers: {
           [name: string]: unknown;

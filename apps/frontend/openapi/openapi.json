@@ -955,6 +955,23 @@
         "title": "BulletinReportResultModel",
         "type": "object"
       },
+      "ClientIdRequest": {
+        "additionalProperties": false,
+        "description": "Body naming one browser (export and delete).",
+        "properties": {
+          "client_id": {
+            "description": "Anonymous browser id (UUID version 4).",
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id"
+        ],
+        "title": "ClientIdRequest",
+        "type": "object"
+      },
       "CodeNameDictionaryFacets": {
         "description": "Facet values for dictionary filters.",
         "properties": {
@@ -1199,6 +1216,7 @@
             "type": "boolean"
           },
           "client_id": {
+            "description": "Anonymous browser id (UUID version 4).",
             "format": "uuid",
             "title": "Client Id",
             "type": "string"
@@ -2451,8 +2469,8 @@
           "browser": {
             "anyOf": [
               {
-                "description": "Browser family and major version only.",
-                "pattern": "^[A-Za-z]{1,20}( [0-9]{1,4})?$",
+                "description": "Chrome, Edge, Firefox, Safari, or Other, then an optional major version.",
+                "pattern": "^(Chrome|Edge|Firefox|Safari|Other)( [0-9]{1,4})?$",
                 "type": "string"
               },
               {
@@ -2462,12 +2480,14 @@
             "title": "Browser"
           },
           "client_id": {
+            "description": "Anonymous browser id (UUID version 4).",
             "format": "uuid",
             "title": "Client Id",
             "type": "string"
           },
           "kind": {
-            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Kind",
             "type": "string"
           },
@@ -2483,8 +2503,27 @@
             "type": "string"
           },
           "page": {
-            "description": "App path only, no query string.",
-            "pattern": "^/[a-z0-9\\-/]{0,63}$",
+            "enum": [
+              "/",
+              "/results",
+              "/history",
+              "/rule-catalogs",
+              "/code-names",
+              "/glossary",
+              "/live-map",
+              "/station-health",
+              "/live-feed",
+              "/dissemination",
+              "/preferences",
+              "/help",
+              "/profile",
+              "/privacy",
+              "/wis2-setup",
+              "/login",
+              "/register",
+              "/reset-password",
+              "/other"
+            ],
             "title": "Page",
             "type": "string"
           },
@@ -4967,7 +5006,14 @@
         "description": "Result of deleting a client's data.",
         "properties": {
           "consent": {
-            "$ref": "#/components/schemas/ConsentRecord"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "deleted_error_reports": {
             "title": "Deleted Error Reports",
@@ -7034,8 +7080,8 @@
           "browser": {
             "anyOf": [
               {
-                "description": "Browser family and major version only.",
-                "pattern": "^[A-Za-z]{1,20}( [0-9]{1,4})?$",
+                "description": "Chrome, Edge, Firefox, Safari, or Other, then an optional major version.",
+                "pattern": "^(Chrome|Edge|Firefox|Safari|Other)( [0-9]{1,4})?$",
                 "type": "string"
               },
               {
@@ -7068,8 +7114,27 @@
             "type": "string"
           },
           "page": {
-            "description": "App path only, no query string.",
-            "pattern": "^/[a-z0-9\\-/]{0,63}$",
+            "enum": [
+              "/",
+              "/results",
+              "/history",
+              "/rule-catalogs",
+              "/code-names",
+              "/glossary",
+              "/live-map",
+              "/station-health",
+              "/live-feed",
+              "/dissemination",
+              "/preferences",
+              "/help",
+              "/profile",
+              "/privacy",
+              "/wis2-setup",
+              "/login",
+              "/register",
+              "/reset-password",
+              "/other"
+            ],
             "title": "Page",
             "type": "string"
           },
@@ -7135,6 +7200,7 @@
         "description": "Batch of usage events for one client.",
         "properties": {
           "client_id": {
+            "description": "Anonymous browser id (UUID version 4).",
             "format": "uuid",
             "title": "Client Id",
             "type": "string"
@@ -9891,12 +9957,12 @@
         "operationId": "get_consent_api_v1_privacy_consent_get",
         "parameters": [
           {
-            "description": "Anonymous browser id (UUID).",
+            "description": "Anonymous browser id (UUID version 4).",
             "in": "query",
             "name": "client_id",
             "required": true,
             "schema": {
-              "description": "Anonymous browser id (UUID).",
+              "description": "Anonymous browser id (UUID version 4).",
               "format": "uuid",
               "title": "Client Id",
               "type": "string"
@@ -9971,24 +10037,20 @@
         ]
       }
     },
-    "/api/v1/privacy/data": {
-      "delete": {
-        "description": "Delete a browser's usage events and error reports and turn consent off.",
-        "operationId": "delete_data_api_v1_privacy_data_delete",
-        "parameters": [
-          {
-            "description": "Anonymous browser id (UUID).",
-            "in": "query",
-            "name": "client_id",
-            "required": true,
-            "schema": {
-              "description": "Anonymous browser id (UUID).",
-              "format": "uuid",
-              "title": "Client Id",
-              "type": "string"
+    "/api/v1/privacy/delete": {
+      "post": {
+        "description": "Delete a browser's usage events and error reports and turn consent off.\n\nA ``delete`` consent row is appended only when the browser already has a\nconsent record; otherwise ``consent`` is null.",
+        "operationId": "post_delete_api_v1_privacy_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientIdRequest"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -10011,7 +10073,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Delete Data",
+        "summary": "Post Delete",
         "tags": [
           "Privacy"
         ]
@@ -10102,23 +10164,19 @@
       }
     },
     "/api/v1/privacy/export": {
-      "get": {
+      "post": {
         "description": "Export everything stored for a browser, newest first.",
-        "operationId": "get_export_api_v1_privacy_export_get",
-        "parameters": [
-          {
-            "description": "Anonymous browser id (UUID).",
-            "in": "query",
-            "name": "client_id",
-            "required": true,
-            "schema": {
-              "description": "Anonymous browser id (UUID).",
-              "format": "uuid",
-              "title": "Client Id",
-              "type": "string"
+        "operationId": "post_export_api_v1_privacy_export_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientIdRequest"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -10141,7 +10199,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Get Export",
+        "summary": "Post Export",
         "tags": [
           "Privacy"
         ]
@@ -11817,7 +11875,7 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "Missing or invalid Bearer token"
+            "description": "Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject)"
           },
           "503": {
             "description": "Work session database unavailable (code rule_hits_unavailable)"

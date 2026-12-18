@@ -8,12 +8,73 @@ import {
   doNotTrackSignal,
   forgetConsent,
   getClientId,
+  readConsent,
   storeConsent,
   type ConsentRecord,
   type ConsentSource,
 } from './consent';
-import { deletePrivacyData, postConsent, type PrivacyDeleteResult } from './privacyApi';
+import {
+  deletePrivacyData,
+  getServerConsent,
+  postConsent,
+  type PrivacyDeleteResult,
+} from './privacyApi';
 import { clearUsageQueue, trackUsage } from './usageAnalytics';
+
+/** Consent posts run one after another, so the last choice is the last stored. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Run a consent call after the ones before it.
+ *
+ * @param send - The call
+ * @returns Whether it succeeded
+ * @example
+ * const _ = true;
+ */
+export function sendInOrder(send: () => Promise<unknown>): Promise<boolean> {
+  const result = queue.then(send).then(
+    () => true,
+    () => false,
+  );
+  queue = result;
+  return result;
+}
+
+/**
+ * Bring the server's record in line with this browser's choice (a post that
+ * was lost to a closed page or a rate limit). The browser's choice wins.
+ *
+ * @returns Whether the server now holds the browser's choice
+ * @example
+ * const _ = true;
+ */
+export async function reconcileConsent(): Promise<boolean> {
+  const local = readConsent();
+  if (!local) {
+    return true;
+  }
+  try {
+    const server = await getServerConsent(getClientId());
+    if (
+      server &&
+      server.analytics === local.analytics &&
+      server.error_reports === local.errorReports
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return sendInOrder(() =>
+    postConsent(getClientId(), {
+      analytics: local.analytics,
+      errorReports: local.errorReports,
+      source: local.source === 'banner' ? 'banner' : 'privacy_page',
+      dnt: doNotTrackSignal(),
+    }),
+  );
+}
 
 /**
  * Result of a choice: the record, and whether the server has it.
@@ -44,17 +105,14 @@ export async function chooseConsent(
   if (!analytics) {
     clearUsageQueue();
   }
-  let recordedOnServer = true;
-  try {
-    await postConsent(getClientId(), {
+  const recordedOnServer = await sendInOrder(() =>
+    postConsent(getClientId(), {
       analytics,
       errorReports,
       source,
       dnt: doNotTrackSignal(),
-    });
-  } catch {
-    recordedOnServer = false;
-  }
+    }),
+  );
   if (analytics) {
     trackUsage('consent_changed', source === 'banner' ? '/' : '/privacy');
   }

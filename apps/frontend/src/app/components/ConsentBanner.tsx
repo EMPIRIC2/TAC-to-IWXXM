@@ -4,7 +4,8 @@
  * Asks once: No thanks, Allow analytics, or Choose. Choose shows Essential
  * (always on), Usage analytics and Error reports with Reject all and Save my
  * choice. After a choice a dark line confirms it and links to Privacy.
- * Also counts page views when analytics is allowed.
+ * Also counts page views when analytics is allowed, and re-sends a choice
+ * the server missed.
  * [Corpus: fr FR-100] [Corpus: ui-style §Consent banner]
  */
 
@@ -18,7 +19,7 @@ import {
   consentResultText,
   doNotTrackSignal,
 } from '@/utils/consent';
-import { chooseConsent } from '@/utils/consentActions';
+import { chooseConsent, reconcileConsent } from '@/utils/consentActions';
 import { CONSENT_COPY } from '@/utils/privacyPageCopy';
 import { installErrorReporting, trackUsage } from '@/utils/usageAnalytics';
 import { ShellLink } from './ShellLink';
@@ -30,7 +31,7 @@ import { Button } from './ui/button';
  * const _ = true;
  */
 export interface ConsentBannerProps {
-  /** Page that is open (for page views and to hide on Privacy). */
+  /** Page that is open (for page views). */
   activeView: AppView;
   /** Open a page without a reload. */
   onNavigate: (view: AppView) => void;
@@ -60,6 +61,9 @@ function ChooseStep({
 }) {
   const [usage, setUsage] = useState(false);
   const [errors, setErrors] = useState(false);
+  const first = useRef<HTMLInputElement>(null);
+  // The Choose button goes away: move focus to the first choice.
+  useEffect(() => first.current?.focus(), []);
   return (
     <div className="pg-consent-choose" data-testid="consent-choose">
       <label className="pg-consent-item" style={{ cursor: 'default' }}>
@@ -73,6 +77,7 @@ function ChooseStep({
       <label className="pg-consent-item">
         <input
           type="checkbox"
+          ref={first}
           checked={usage}
           data-testid="consent-usage"
           onChange={() => setUsage(!usage)}
@@ -119,8 +124,34 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
   const [mode, setMode] = useState<'ask' | 'choose'>('ask');
   const [result, setResult] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
+  const done = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // The page ends above the banner, whatever height the banner wraps to.
+  useEffect(() => {
+    const node = root.current;
+    if (!node) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() =>
+      document.body.style.setProperty(
+        '--consent-height',
+        `${node.offsetHeight + 16}px`,
+      ),
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      document.body.style.removeProperty('--consent-height');
+    };
+  });
   usePageViews(activeView, record?.analytics === true);
   useEffect(() => installErrorReporting(), []);
+  // A choice that never reached the server (closed page, rate limit) is sent again.
+  useEffect(() => {
+    void reconcileConsent();
+  }, []);
+  // The answer buttons go away: move focus to the confirmation line.
+  useEffect(() => done.current?.focus(), [result]);
 
   const finish = (analytics: boolean, errors: boolean) => {
     setResult(consentResultText(analytics, errors));
@@ -135,8 +166,14 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
   }
   if (result !== null) {
     return portal(
-      <div className="pg-consent">
-        <div className="pg-consent-done" role="status" data-testid="consent-done">
+      <div className="pg-consent" ref={root}>
+        <div
+          ref={done}
+          tabIndex={-1}
+          className="pg-consent-done"
+          role="status"
+          data-testid="consent-done"
+        >
           <span>{result}</span>
           <ShellLink view="privacy" onNavigate={onNavigate}>
             {CONSENT_COPY.change}
@@ -144,7 +181,6 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
           <button
             type="button"
             className="pg-consent-close"
-            aria-label="Dismiss"
             onClick={() => setGone(true)}
           >
             {CONSENT_COPY.close}
@@ -157,7 +193,7 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
     return null;
   }
   return portal(
-    <div className="pg-consent">
+    <div className="pg-consent" ref={root}>
       <section
         className="pg-consent-box"
         role="region"
@@ -198,7 +234,6 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
                 type="button"
                 variant="outline"
                 className="border-transparent"
-                aria-expanded={false}
                 onClick={() => setMode('choose')}
               >
                 {CONSENT_COPY.choose}

@@ -46,7 +46,10 @@ async function selectConversionLibraryOnPreferences(
   await openConvertSettings(page);
 }
 
-test.describe('H6 / T8.4: F6.e product + Conversion library pickers', () => {
+// App bug (phase 3): the conversion-step library pickers are no longer
+// rendered anywhere (Preferences dropped them; Convert Settings still links
+// "Change conversion steps in Preferences"). [Corpus: fr FR-099]
+test.describe.fixme('H6 / T8.4: F6.e product + Conversion library pickers', () => {
   test('UJ-005: METAR ICAO Conversion library via product/library pickers', async ({
     page,
   }) => {

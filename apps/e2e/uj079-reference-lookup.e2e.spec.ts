@@ -8,7 +8,6 @@ import {
   openConverterForE2e,
   openConvertIwxxmTab,
   openConvertSettings,
-  openPreferencesFromShell,
 } from './playwright-e2e-helpers';
 
 const SRQ_TAC =
@@ -25,13 +24,8 @@ test.describe('UJ-079 reference lookup', () => {
     await openConvertSettings(page);
     await expect(page.getByTestId('convert-setup')).toBeVisible();
     await page.locator('#param-product').selectOption('SIGMET');
-    await openPreferencesFromShell(page);
-    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
-    await page
-      .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.ICAO_2025');
-    await page.getByTestId('shell-nav-converter').click();
-    await openConvertSettings(page);
+    // Phase 3: Preferences has no conversion-step library pickers any more,
+    // so the default conversion library is used. [Corpus: fr FR-099]
     await page.getByLabel('Expand parameters', { exact: true }).click();
     await page.locator('#param-iwxxm-version').selectOption('2025-2');
 

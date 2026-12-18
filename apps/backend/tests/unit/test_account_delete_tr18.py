@@ -62,6 +62,11 @@ def _seed(engine: Engine, tables: dict[str, Table], cid: UUID) -> None:
                 client_id=cid, name="page_view", page="/", occurred_at=datetime.now(UTC)
             )
         )
+        conn.execute(
+            insert(tables["privacy_consent_records"]).values(
+                client_id=cid, analytics=True, error_reports=True, source="banner", policy_version="2026-12-18"
+            )
+        )
 
 
 def _count(engine: Engine, table: Table, **where: object) -> int:

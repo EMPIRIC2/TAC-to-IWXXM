@@ -119,7 +119,7 @@ export function AccordionPanel(props: AccordionPanelProps) {
           type="button"
           className={`pg-acc ${props.headClass ?? ''}`}
           aria-expanded={props.open}
-          aria-controls={bodyId}
+          aria-controls={props.open ? bodyId : undefined}
           onClick={props.onToggle}
         >
           {props.lead}

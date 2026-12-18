@@ -14,6 +14,7 @@
     flex-direction: column;
     gap: calc(16 * var(--px));
     min-width: 0;
+    line-height: normal;
   }
 
   .pg-head {
@@ -23,6 +24,12 @@
     justify-content: space-between;
     gap: calc(12 * var(--px));
     min-height: calc(56 * var(--px));
+  }
+
+  /* The title block shrinks first, so controls stay on the heading row. */
+  .pg-head > div:first-child {
+    flex: 1 1 0;
+    min-width: min(100%, calc(240 * var(--px)));
   }
 
   .pg-h1 {
@@ -420,7 +427,7 @@
   }
 
   .pg-example--fail {
-    border: 1px dashed color-mix(in srgb, var(--error-solid) 60%, var(--card));
+    border: 1px dashed color-mix(in srgb, var(--error-solid) 45%, var(--card));
   }
 
   .pg-example-head {
@@ -484,6 +491,7 @@
   }
 
   .pg-table :is(td, th) {
+    box-sizing: content-box;
     height: calc(24 * var(--px));
     border-top: 1px solid var(--rule);
     padding: calc(10 * var(--px)) calc(12 * var(--px));
@@ -569,7 +577,7 @@
     flex-shrink: 0;
     width: calc(18 * var(--px));
     height: calc(18 * var(--px));
-    margin-top: 2px;
+    margin: 2px 3px 3px 4px;
     accent-color: var(--primary);
   }
 
@@ -580,6 +588,7 @@
   }
 
   .pg-opt {
+    box-sizing: content-box;
     display: flex;
     align-items: center;
     gap: calc(8 * var(--px));
@@ -599,6 +608,7 @@
   }
 
   .pg-opt input {
+    margin: 3px 3px 0 5px;
     accent-color: var(--primary);
   }
 
@@ -726,6 +736,10 @@
     color: var(--error-text) !important;
   }
 
+  .pg-btn-danger.pg-btn-danger--solid-edge {
+    border-color: var(--error-solid) !important;
+  }
+
   .pg-btn-danger:hover {
     background: var(--error-surface) !important;
   }
@@ -832,6 +846,7 @@
 
   .pg-big {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 1.5rem;
     font-weight: 600;
     line-height: 1.3;
@@ -950,6 +965,14 @@
     cursor: pointer;
   }
 
+  .pg-details--plain {
+    margin: 0 calc(-16 * var(--px));
+  }
+
+  .pg-details--plain {
+    margin: 0 calc(-16 * var(--px));
+  }
+
   .pg-dl2 {
     display: grid;
     grid-template-columns: calc(140 * var(--px)) minmax(0, 1fr);
@@ -976,6 +999,8 @@
   /* Dialogs drawn on the page (confirm delete). */
   .pg-modal {
     --px: calc(1rem / 14);
+
+    line-height: normal;
 
     position: fixed;
     inset: 0;
@@ -1125,6 +1150,7 @@
   }
 
   .pg-consent-close {
+    padding: 1px 6px;
     min-width: 44px;
     min-height: 36px;
     border: 1px solid var(--card);
@@ -1134,9 +1160,14 @@
     cursor: pointer;
   }
 
-  /* The banner covers the page foot; keep the footer reachable. */
+  /* While the banner shows, the footer scrolls with the page (not pinned
+     under the banner) and the page ends above the banner's height. */
   body:has(.pg-consent) .shell-main {
-    padding-bottom: calc(160 * var(--px));
+    padding-bottom: var(--consent-height, calc(160 * var(--px)));
+  }
+
+  body:has(.pg-consent) .shell-footer {
+    position: static;
   }
 
   @container (min-width: 1600px) {

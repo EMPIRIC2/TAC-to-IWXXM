@@ -57,11 +57,13 @@ describe('usage analytics', () => {
 
   it.each([
     ['/rule-catalogs?q=KJFK#x', '/rule-catalogs'],
-    ['/History/../ABC', '/history//abc'],
-    ['help', '/help'],
-    ['/' + 'a'.repeat(100), '/' + 'a'.repeat(63)],
-    ['/p<script>', '/pscript'],
-  ])('cleans the page path %s', (path, clean) => {
+    ['/help/', '/help'],
+    ['/', '/'],
+    ['/john-doe-example-org/kjfk-metar', '/other'],
+    ['/History/../ABC', '/other'],
+    ['help', '/other'],
+    ['/p<script>', '/other'],
+  ])('maps the page path %s to an app route', (path, clean) => {
     expect(safePagePath(path)).toBe(clean);
   });
 
@@ -171,7 +173,7 @@ describe('usage analytics', () => {
     ).toBe(true);
     const [, payload] = errors.mock.calls[0] as [string, api.ErrorReportPayload];
     expect(payload).toMatchObject({
-      kind: 'TypeError',
+      kind: 'Error',
       message: 'bad [report text removed] from [email]',
       page: '/history',
       stack: 'at f (https://a/b)',

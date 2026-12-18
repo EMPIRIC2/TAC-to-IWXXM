@@ -1,8 +1,9 @@
 """Request bodies for privacy consent, usage events, and error reports (TR-17).
 
 Usage events carry no free text: every field is an enum, a bounded number,
-an app path, or a browser family. Report text, station ids, and email
-addresses cannot be sent in a usage event.
+an app route path from a fixed list, or a browser family. Report text, station
+ids, and email addresses cannot be sent in a usage event. Field rules live in
+``privacy_fields``.
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator
+
+from .privacy_fields import AppPage, BrowserFamily, ClientId, check_single_line, clean_message, clean_stack, error_kind
 
 USAGE_EVENT_NAMES: frozenset[str] = frozenset(
     {
@@ -35,16 +38,8 @@ EVENT_MAX_AGE = timedelta(days=7)
 EVENT_MAX_FUTURE = timedelta(minutes=5)
 MAX_EVENTS_PER_BATCH = 50
 
-PAGE_PATTERN = r"^/[a-z0-9\-/]{0,63}$"
-BROWSER_PATTERN = r"^[A-Za-z]{1,20}( [0-9]{1,4})?$"
-
 ProductCode = Literal["METAR", "SPECI", "TAF", "SIGMET", "AIRMET", "VAA", "TCA", "SWXA", "VONA"]
 ConsentSource = Literal["banner", "privacy_page"]
-AppPage = Annotated[str, Field(pattern=PAGE_PATTERN, description="App path only, no query string.")]
-BrowserFamily = Annotated[
-    str,
-    Field(pattern=BROWSER_PATTERN, description="Browser family and major version only."),
-]
 
 
 def check_occurred_at(value: datetime) -> datetime:
@@ -107,7 +102,7 @@ class ConsentRequest(_Strict):
         Browser sent Do Not Track or Global Privacy Control.
     """
 
-    client_id: UUID
+    client_id: ClientId
     analytics: StrictBool
     error_reports: StrictBool
     source: ConsentSource
@@ -123,7 +118,7 @@ class UsageEvent(_Strict):
     name : str
         Event name from ``USAGE_EVENT_NAMES``.
     page : str
-        App path.
+        App route path from ``AppPage``.
     occurred_at : datetime
         Client time (timezone-aware).
     product : str or None
@@ -204,7 +199,7 @@ class UsageEventsRequest(_Strict):
         1 to 50 events.
     """
 
-    client_id: UUID
+    client_id: ClientId
     events: Annotated[list[UsageEvent], Field(min_length=1, max_length=MAX_EVENTS_PER_BATCH)]
 
 
@@ -217,11 +212,11 @@ class ErrorReportRequest(_Strict):
     client_id : UUID
         Anonymous browser id.
     kind : str
-        Error class name.
+        JS error name; names outside ``ERROR_KINDS`` are stored as ``Error``.
     message : str
-        Error message (1 to 500 characters).
+        Error message (1 to 500 characters); line breaks become spaces.
     page : str
-        App path.
+        App route path from ``AppPage``.
     occurred_at : datetime
         Client time (timezone-aware).
     browser : str or None
@@ -230,13 +225,67 @@ class ErrorReportRequest(_Strict):
         Stack trace (max 4000 characters).
     """
 
-    client_id: UUID
-    kind: Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_]{0,63}$")]
+    client_id: ClientId
+    kind: Annotated[str, Field(min_length=1, max_length=64)]
     message: Annotated[str, Field(min_length=1, max_length=500)]
     page: AppPage
     occurred_at: AwareDatetime
     browser: BrowserFamily | None = None
     stack: Annotated[str, Field(max_length=4000)] | None = None
+
+    @field_validator("kind")
+    @classmethod
+    def _allowed_kind(cls, value: str) -> str:
+        """
+        Refuse hidden characters, then map the name to the allowlist.
+
+        Parameters
+        ----------
+        value : str
+            Client error name.
+
+        Returns
+        -------
+        str
+            Allowlisted name or ``Error``.
+        """
+        return error_kind(check_single_line(value))
+
+    @field_validator("message")
+    @classmethod
+    def _one_line_message(cls, value: str) -> str:
+        """
+        Make the message one line without hidden characters.
+
+        Parameters
+        ----------
+        value : str
+            Raw message.
+
+        Returns
+        -------
+        str
+            Cleaned message.
+        """
+        return clean_message(value)
+
+    @field_validator("stack")
+    @classmethod
+    def _clean_stack(cls, value: str | None) -> str | None:
+        """
+        Drop hidden characters from the stack.
+
+        Parameters
+        ----------
+        value : str or None
+            Raw stack.
+
+        Returns
+        -------
+        str or None
+            Cleaned stack.
+        """
+        return None if value is None else clean_stack(value)
 
     @field_validator("occurred_at")
     @classmethod
@@ -255,6 +304,19 @@ class ErrorReportRequest(_Strict):
             UTC time.
         """
         return check_occurred_at(value)
+
+
+class ClientIdRequest(_Strict):
+    """
+    Body naming one browser (export and delete).
+
+    Attributes
+    ----------
+    client_id : UUID
+        Anonymous browser id.
+    """
+
+    client_id: ClientId
 
 
 class ConsentRecord(BaseModel):
@@ -339,10 +401,11 @@ class PrivacyDeleteResponse(BaseModel):
         Usage events deleted.
     deleted_error_reports : int
         Error reports deleted.
-    consent : ConsentRecord
-        New consent record (everything off, source ``delete``).
+    consent : ConsentRecord or None
+        New consent record (everything off, source ``delete``); None when the
+        client had no consent record, so nothing was written.
     """
 
     deleted_usage_events: int
     deleted_error_reports: int
-    consent: ConsentRecord
+    consent: ConsentRecord | None

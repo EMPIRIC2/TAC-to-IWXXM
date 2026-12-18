@@ -7,6 +7,12 @@
  * [Corpus: fr FR-099] [Corpus: tech-spec TR-10]
  */
 
+import { isGlossaryHoverEnabled } from './glossaryHoverPrefs';
+import {
+  readLiveWorkbenchPreferences,
+  writeLiveWorkbenchPreferences,
+} from './liveWorkbenchPreferences';
+
 /** Browser storage key. */
 export const APP_PREFERENCES_STORAGE_KEY = 'tac-to-iwxxm.app-preferences';
 
@@ -70,6 +76,12 @@ export interface AppPreferences {
   channel: (typeof CHANNEL_OPTIONS)[number]['id'];
   /** Default dissemination format. */
   format: (typeof FORMAT_OPTIONS)[number]['id'];
+  /** Glossary tips on hover over terms. */
+  glossaryTips: boolean;
+  /** TAC checks and decode while typing on Convert. */
+  liveValidation: boolean;
+  /** Live IWXXM preview while typing (needs live checks). */
+  liveIwxxm: boolean;
 }
 
 /**
@@ -86,6 +98,9 @@ export function defaultAppPreferences(): AppPreferences {
     startResultsCollapsed: true,
     channel: 'wis2',
     format: 'tac',
+    glossaryTips: true,
+    liveValidation: true,
+    liveIwxxm: true,
   };
 }
 
@@ -133,6 +148,9 @@ export function normalizeAppPreferences(input: unknown): AppPreferences {
     startResultsCollapsed: flag(raw.startResultsCollapsed, d.startResultsCollapsed),
     channel: pick(CHANNEL_OPTIONS, raw.channel, d.channel),
     format: pick(FORMAT_OPTIONS, raw.format, d.format),
+    glossaryTips: flag(raw.glossaryTips, d.glossaryTips),
+    liveValidation: flag(raw.liveValidation, d.liveValidation),
+    liveIwxxm: flag(raw.liveValidation, true) && flag(raw.liveIwxxm, d.liveIwxxm),
   };
 }
 
@@ -156,7 +174,15 @@ function readJson(key: string): unknown {
  * const _ = true;
  */
 export function readAppPreferences(): AppPreferences {
-  return normalizeAppPreferences(readJson(APP_PREFERENCES_STORAGE_KEY));
+  const live = readLiveWorkbenchPreferences();
+  const stored = readJson(APP_PREFERENCES_STORAGE_KEY);
+  // Settings that older pages stored elsewhere are the starting values.
+  return normalizeAppPreferences({
+    glossaryTips: isGlossaryHoverEnabled(),
+    liveValidation: live.liveValidation,
+    liveIwxxm: live.liveIwxxm,
+    ...(typeof stored === 'object' && stored !== null ? stored : {}),
+  });
 }
 
 /**
@@ -176,11 +202,20 @@ export function writeAppPreferences(next: AppPreferences): AppPreferences {
     const base = typeof prior === 'object' && prior !== null ? prior : {};
     localStorage.setItem(
       CONVERTER_PREFERENCES_STORAGE_KEY,
-      JSON.stringify({ ...base, product: value.defaultReportType }),
+      JSON.stringify({
+        ...base,
+        product: value.defaultReportType,
+        glossaryHoverEnabled: value.glossaryTips,
+      }),
     );
   } catch {
     // Storage blocked: the change applies in this tab only.
   }
+  writeLiveWorkbenchPreferences({
+    liveValidation: value.liveValidation,
+    liveIwxxm: value.liveIwxxm,
+  });
+  window.dispatchEvent(new Event('metar-glossary-prefs-changed'));
   window.dispatchEvent(new CustomEvent(APP_PREFERENCES_EVENT, { detail: value }));
   return value;
 }

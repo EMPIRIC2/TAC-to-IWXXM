@@ -57,13 +57,15 @@ export const PROFILE_COPY = {
   clear: 'Clear local data',
   deleteRow: 'Delete your account',
   deleteHint: 'Removes your account and synced history. It cannot be undone.',
+  deleteSignedOut:
+    'Sign in to delete your account. Without one, there is nothing to delete.',
   deleteAccount: 'Delete account',
   deleteTitle: 'Delete your account?',
   deleteBody:
     'This removes your account and the history synced to it. Reports kept only in this browser stay here. It cannot be undone.',
   clearTitle: 'Clear what is stored in this browser?',
   clearBody:
-    'This removes history, drafts, preferences and your analytics choice from this browser. Your sign-in is kept. It cannot be undone.',
+    'This removes history, drafts, preferences and your analytics choice from this browser, and turns analytics off. Your sign-in stays as it is. It cannot be undone.',
   setupHeading: 'Setup',
   setupSignedIn: 'Signed in',
   setupDetails: 'Your details',

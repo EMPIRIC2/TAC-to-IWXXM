@@ -10,7 +10,10 @@ import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 
 import type { AppView } from '@/utils/appRoutes';
+import { useAppPreferences } from '@/hooks/useAppPreferences';
+import { useDisplayPreferences } from '@/hooks/useDisplayPreferences';
 import {
+  coerceTheme,
   defaultDraft,
   draftsDiffer,
   newerAccountDraft,
@@ -23,6 +26,7 @@ import {
 import { trackUsage } from '@/utils/usageAnalytics';
 import { PageHead } from './page/PageParts';
 import { useSingleOpen } from '@/hooks/useSingleOpen';
+import { ConversionStepsField } from './ConversionStepsField';
 import { PreferencesAside } from './PreferencesPreview';
 import { PreferencesDataSection } from './PreferencesData';
 import {
@@ -47,6 +51,29 @@ export interface PreferencesPageProps {
   signedIn: boolean;
   /** Bearer token for the export when signed in. */
   accessToken?: string;
+  /** Open Rule catalogs for a conversion step's family. */
+  onOpenCatalog: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
+}
+
+/**
+ * While nothing is unsaved, follow changes made elsewhere: the side menu's
+ * Dark theme switch, or a save in another tab. With unsaved changes the
+ * draft is the operator's and stays.
+ */
+function useFollowOutsideChanges(
+  theme: string | undefined,
+  dirty: boolean,
+  saved: PreferencesDraft,
+  apply: (next: PreferencesDraft) => void,
+): void {
+  const [display] = useDisplayPreferences();
+  const app = useAppPreferences();
+  useEffect(() => {
+    const outside = { theme: coerceTheme(theme), display, app };
+    if (!dirty && draftsDiffer(outside, saved)) {
+      apply(outside);
+    }
+  }, [theme, display, app, dirty, saved, apply]);
 }
 
 /**
@@ -73,6 +100,7 @@ export function PreferencesPage({
   onNavigate,
   signedIn,
   accessToken,
+  onOpenCatalog,
 }: PreferencesPageProps) {
   const { theme, setTheme } = useTheme();
   const [saved, setSaved] = useState<PreferencesDraft>(() => savedDraft(theme));
@@ -81,6 +109,10 @@ export function PreferencesPage({
   const [saving, setSaving] = useState(false);
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const dirty = draftsDiffer(draft, saved);
+  useFollowOutsideChanges(theme, dirty, saved, (next) => {
+    setSaved(next);
+    setDraft(next);
+  });
 
   useEffect(() => {
     if (!signedIn) {
@@ -164,7 +196,10 @@ export function PreferencesPage({
           <AppearanceSection {...sectionProps} />
           <AccessibilitySection {...sectionProps} />
           <TimeSection {...sectionProps} />
-          <ConvertingSection {...sectionProps} />
+          <ConvertingSection
+            {...sectionProps}
+            stepsField={<ConversionStepsField onOpenCatalog={onOpenCatalog} />}
+          />
           <BetaSection {...sectionProps} />
           {draft.display.showBeta ? (
             <DisseminationSection

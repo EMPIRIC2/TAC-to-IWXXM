@@ -5,7 +5,8 @@ Revises: 20261127_0013
 Create Date: 2026-12-18
 
 Consent records are append-only: the newest row per ``client_id`` is the
-current choice. Usage events and error reports hold no free report text.
+current choice, ordered by ``recorded_at`` then the identity column ``seq``
+(two rows in the same transaction share ``NOW()``). Usage events and error reports hold no free report text.
 """
 
 from __future__ import annotations
@@ -85,11 +86,12 @@ def upgrade() -> None:
         sa.Column("dnt", sa.Boolean(), nullable=False, server_default=sa.false()),
         sa.Column("policy_version", sa.Text(), nullable=False),
         _received_column("recorded_at"),
+        sa.Column("seq", sa.BigInteger(), sa.Identity(always=True), nullable=False),
     )
     op.create_index(
         "ix_privacy_consent_records_client_recorded",
         "privacy_consent_records",
-        ["client_id", "recorded_at"],
+        ["client_id", "recorded_at", "seq"],
     )
     op.create_table(
         "usage_events",

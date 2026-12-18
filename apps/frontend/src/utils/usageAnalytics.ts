@@ -8,6 +8,7 @@
  * [Corpus: fr FR-100] [Corpus: tech-spec TR-17]
  */
 
+import { APP_ROUTES } from './appRoutes';
 import { getClientId, readConsent } from './consent';
 import {
   postErrorReport,
@@ -88,22 +89,48 @@ export function browserLabel(userAgent: string): string | null {
 }
 
 /**
- * App path without query string, fragment or anything after a safe length.
+ * The app route of a path, without query string or fragment. A path that is
+ * not an app route (a deep link with a name in it, say) becomes `/other`.
  *
  * @param path - Path to clean
- * @returns A path the server accepts
+ * @returns An app route path, or `/other`
  * @example
  * const _ = true;
  */
 export function safePagePath(path: string): string {
-  const bare = path.split(/[?#]/)[0]!.toLowerCase();
-  const cleaned = bare.replace(/[^a-z0-9\-/]/g, '').slice(0, 64);
-  return cleaned.startsWith('/') ? cleaned : `/${cleaned}`.slice(0, 64);
+  const bare = path.split(/[?#]/)[0]!;
+  const trimmed = bare.length > 1 ? bare.replace(/\/+$/, '') : bare;
+  return APP_ROUTES.some((route) => route.path === trimmed) ? trimmed : '/other';
 }
+
+/** Error names the server keeps; any other name is sent as `Error`. */
+export const ERROR_KINDS = new Set([
+  'Error',
+  'TypeError',
+  'RangeError',
+  'SyntaxError',
+  'ReferenceError',
+  'EvalError',
+  'URIError',
+  'AggregateError',
+  'AbortError',
+  'NetworkError',
+  'ChunkLoadError',
+  'SecurityError',
+  'NotAllowedError',
+  'QuotaExceededError',
+  'DOMException',
+  'UnhandledRejection',
+]);
+
+/** Control, zero-width and bidi characters. */
+const CONTROL_CHARS =
+  // eslint-disable-next-line no-control-regex -- the point is to remove them
+  /[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 /** Three or more report-like tokens in a row, such as `METAR TTPP 021200Z`. */
-const TAC_RUN = /\b[A-Z0-9/]{2,}(?:[ \t]+[A-Z0-9/]{2,}){2,}=?/g;
+const TAC_RUN = /\b[A-Z0-9/]{2,}(?:[ \t,]+[A-Z0-9/]{2,}){2,}=?/g;
 const URL_QUERY = /(https?:\/\/[^\s?#)'"]+)[?#][^\s)'"]*/g;
 
 /**
@@ -116,6 +143,8 @@ const URL_QUERY = /(https?:\/\/[^\s?#)'"]+)[?#][^\s)'"]*/g;
  */
 export function scrubErrorText(text: string): string {
   return text
+    .normalize('NFKC')
+    .replace(CONTROL_CHARS, '')
     .replace(EMAIL, '[email]')
     .replace(URL_QUERY, '$1')
     .replace(TAC_RUN, '[report text removed]');
@@ -251,7 +280,7 @@ export async function reportError(
   }
   errorTimes.push(now);
   const payload: ErrorReportPayload = {
-    kind: error.kind.replace(/[^A-Za-z0-9_]/g, '').slice(0, 64) || 'Error',
+    kind: ERROR_KINDS.has(error.kind) ? error.kind : 'Error',
     message: scrubErrorText(error.message).slice(0, 500) || 'Unknown error',
     page: safePagePath(page),
     occurred_at: new Date(now).toISOString(),

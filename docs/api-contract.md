@@ -123,41 +123,86 @@ operator UI without minting (A-007).
 ### Privacy: consent, usage events, error reports (TR-17)
 
 Base path `/api/v1/privacy`. **Auth**: none. The browser names itself with a
-random `client_id` (UUID v4) only. These routes follow the other product routes
-for `X-API-Key` (send it when `API_KEY_REQUIRED=true`). Errors use
-`{"detail": {"code": "<code>"}}`. Bad UUIDs, unknown fields, and out-of-range
-values give **422**. The store gives **503** `privacy_store_unavailable` when
-`DATABASE_URL` is unset or the database fails.
+random `client_id` only. `client_id` must be a hyphenated UUID version 4 with
+the RFC 4122 variant (any letter case; stored lower case). The nil UUID, other
+versions, braces, `urn:uuid:`, and unhyphenated forms give **422**. These
+routes follow the other product routes for `X-API-Key` (send it when
+`API_KEY_REQUIRED=true`). Errors use `{"detail": {"code": "<code>"}}`. Bad
+UUIDs, unknown fields, out-of-range values, and control, zero-width, or bidi
+characters in one-line fields give **422**. The store gives **503**
+`privacy_store_unavailable` when `DATABASE_URL` is unset or the database fails.
+
+Every POST route has a body cap. The server counts bytes while it reads the
+body (chunked bodies too, with no `Content-Length`) and stops with **413**
+`{"detail": {"code": "payload_too_large", "max_bytes": n}}` as soon as the cap
+is passed.
 
 | Method | Path | Body or query | Success | Other codes |
 |--------|------|---------------|---------|-------------|
-| POST | `/consent` | `{client_id, analytics, error_reports, source: "banner"\|"privacy_page", dnt?=false}` | **201** consent record | 422, 429, 503 |
+| POST | `/consent` | `{client_id, analytics, error_reports, source: "banner"\|"privacy_page", dnt?=false}`, max 4 KB | **201** consent record | 413, 422, 429, 503 |
 | GET | `/consent?client_id=` | | **200** newest consent record | 404 `consent_not_found` |
 | POST | `/events` | `{client_id, events: [1..50 events]}`, max 32 KB | **202** `{"accepted": n}` | 403 `analytics_consent_required`, 413 `payload_too_large` |
 | POST | `/error-reports` | `{client_id, kind, message, page, occurred_at, browser?, stack?}`, max 16 KB | **202** `{"accepted": 1}` | 403 `error_reports_consent_required`, 413 |
-| GET | `/export?client_id=` | | **200** export | 429, 503 |
-| DELETE | `/data?client_id=` | | **200** `{deleted_usage_events, deleted_error_reports, consent}` | 429, 503 |
+| POST | `/export` | `{client_id}`, max 1 KB | **200** export | 413, 422, 429, 503 |
+| POST | `/delete` | `{client_id}`, max 1 KB | **200** `{deleted_usage_events, deleted_error_reports, consent}` | 413, 422, 429, 503 |
+
+Export and delete take `client_id` in the JSON body, not the query string, so
+it does not reach access logs.
 
 Consent record: `{client_id, analytics, error_reports, source, dnt, policy_version, recorded_at}`.
-Consent rows are append-only; the newest row is the current choice.
-`policy_version` comes from `PRIVACY_POLICY_VERSION`. Delete removes the
-client's events and reports and appends a consent row with both flags off and
-`source: "delete"`.
+Consent rows are append-only; the newest row (by `recorded_at`, then an
+insert sequence for ties) is the current choice. `policy_version` comes from
+`PRIVACY_POLICY_VERSION`. Delete removes the client's events and reports. When
+the client has at least one consent row, delete also appends a consent row with
+both flags off and `source: "delete"`; otherwise it writes nothing and
+`consent` is `null`.
 
 Usage event (no free text): `name` from a fixed list (`page_view`, `nav_click`,
 `convert_started`, `convert_finished`, `convert_failed`, `validate_finished`,
 `download`, `preference_saved`, `consent_changed`, `help_opened`,
-`catalog_search`, `code_search`); `page` is an app path `^/[a-z0-9\-/]{0,63}$`
-(no query string); `occurred_at` is a timezone-aware time no older than 7 days
+`catalog_search`, `code_search`); `page` is one of the app route paths `/`,
+`/results`, `/history`, `/rule-catalogs`, `/code-names`, `/glossary`,
+`/live-map`, `/station-health`, `/live-feed`, `/dissemination`, `/preferences`,
+`/help`, `/profile`, `/privacy`, `/wis2-setup`, `/login`, `/register`,
+`/reset-password`, or `/other` (the client sends `/other` for any other path);
+`occurred_at` is a timezone-aware time no older than 7 days
 and no more than 5 minutes ahead; optional `product` (METAR, SPECI, TAF, SIGMET,
 AIRMET, VAA, TCA, SWXA, VONA), `duration_ms` (0 to 3600000), `viewport_w` /
-`viewport_h` (0 to 10000), `browser` (family and major version, for example
+`viewport_h` (0 to 10000), `browser` (`Chrome`, `Edge`, `Firefox`, `Safari`, or
+`Other`, then optionally a space and a 1 to 4 digit major version, for example
 `Firefox 133`).
 
-Error report: `kind` `^[A-Za-z][A-Za-z0-9_]{0,63}$`, `message` 1 to 500
-characters, `stack` max 4000 characters. Before storage the server replaces
-email addresses with `[email]`, removes URL query strings, and replaces runs of
-three or more TAC-like tokens with `[report text removed]`.
+Error report: `page` and `browser` follow the usage event rules. `kind` is 1
+to 64 characters; the server stores it only when it is one of `Error`,
+`TypeError`, `RangeError`, `SyntaxError`, `ReferenceError`, `EvalError`,
+`URIError`, `AggregateError`, `AbortError`, `NetworkError`, `ChunkLoadError`,
+`SecurityError`, `NotAllowedError`, `QuotaExceededError`, `DOMException`, or
+`UnhandledRejection`, and stores `Error` for any other value. `message` is 1 to
+500 characters; the server turns line breaks and tabs into spaces and drops
+other control, zero-width, and bidi characters. `stack` is max 4000
+characters; the server keeps `\n` and `\t` and drops the other hidden
+characters.
+
+Before storage the server scrubs `message` and `stack`, removing too much
+rather than too little:
+
+1. Normalize: NFKC (fullwidth `＠` becomes `@`), drop zero-width and bidi
+   characters.
+2. URLs: remove `user:pass@` userinfo, fragments, and query strings (with or
+   without a scheme, for example `x.org?token=` or `foo?token=`).
+3. Secrets: `Bearer <token>`, JWT-like `eyJ...` strings, and `token=` /
+   `password=` style values become `[token]`.
+4. Email addresses become `[email]`, including `(at)` / `[at]` / `[dot]`
+   forms, `%40`, non-ASCII parts, `@localhost`, and quoted local parts.
+5. Home directories: the user name in `/Users/<name>/`, `/home/<name>/`, and
+   `C:\Users\<name>\` becomes `[user]`.
+6. Report text: a run of 2 or more TAC-like tokens (any case; split by
+   whitespace, commas, quotes, brackets, or JSON punctuation) that holds a TAC
+   group (product keyword, `DDHHMMZ`, wind, cloud, `Q`/`A` pressure,
+   `TT/DD`, `CAVOK`, `NOSIG`, `RMK`, and others) becomes
+   `[report text removed]`, as does a token glued from TAC groups. A
+   4-letter id after `station` / `airport` / `aerodrome` / `icao` becomes
+   `[station]`.
 
 Export: `{client_id, exported_at, consent_history, usage_events, error_reports, truncated}`,
 newest first, max 5000 rows per list (`truncated: true` when a list hits the cap).
