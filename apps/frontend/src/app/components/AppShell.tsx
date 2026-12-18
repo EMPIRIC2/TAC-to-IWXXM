@@ -25,8 +25,7 @@ export interface AppShellProps extends SideNavToolsProps {
 }
 
 /**
- * Side menu beside the page. Convert renders its own footer, so the shell
- * adds the footer on every other page.
+ * Side menu beside the page, with the one shared footer below every page.
  *
  * @param props.activeView - Page that is open
  * @param props.onNavigate - Open a page without a reload
@@ -52,12 +51,10 @@ export function AppShell({ children, ...nav }: AppShellProps) {
           <h1 className="sr-only">{PAGE_TITLE}</h1>
         ) : null}
         <div className="shell-content">{children}</div>
-        {nav.activeView === 'converter' ? null : (
-          <OperatorFooter
-            onOpenPrivacy={() => setPrivacyOpen(true)}
-            onOpenTerms={() => setTermsOpen(true)}
-          />
-        )}
+        <OperatorFooter
+          onOpenPrivacy={() => setPrivacyOpen(true)}
+          onOpenTerms={() => setTermsOpen(true)}
+        />
       </div>
       <PrivacySettingsDialog
         isOpen={privacyOpen}

@@ -115,7 +115,7 @@ export function CodeNameDictionaryPage() {
 
   return (
     <main
-      className={`mx-auto w-full px-4 py-6 ${frame}`}
+      className={`w-full ${frame}`}
       data-testid="code-name-dictionary-page"
       aria-labelledby="code-name-dictionary-title"
     >

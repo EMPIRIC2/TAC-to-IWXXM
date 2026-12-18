@@ -6,30 +6,35 @@
  * [Corpus: tech-spec TR-U01 TR-U02 TR-U06 TR-U10]
  */
 
+import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import { useTheme } from 'next-themes';
 
 import { useDisplayPreferences } from '@/hooks/useDisplayPreferences';
 import {
+  BETA_FEATURE_NOTES,
   COLOUR_VISION_OPTIONS,
   DISPLAY_COPY,
   TEXT_SIZE_OPTIONS,
   THEME_OPTIONS,
+  type ColourVision,
   type DisplayPreferences,
 } from '@/utils/displayPreferences';
 import { Switch } from './ui/switch';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 
 const LABEL_CLASS = 'mb-[0.286rem] block text-sm font-normal text-muted-foreground';
+/** Text size buttons are 48px tall as drawn, above the shared 44px minimum. */
+const TEXT_SIZE_ITEM_STYLE = { minHeight: 'max(48px, 3.429rem)' };
+const SWATCH_CLASS = 'h-[1.714rem] w-[1rem]';
 const HINT_CLASS = 'block text-sm font-normal text-muted-foreground';
 
 /**
- * One radio option drawn as a 44px row with a border.
+ * One theme option drawn as a 44px row with a border.
  */
 function RadioOption(props: {
   name: string;
   value: string;
   label: string;
-  hint?: string;
   checked: boolean;
   onSelect: (value: string) => void;
 }) {
@@ -50,10 +55,7 @@ function RadioOption(props: {
         data-testid={`${props.name}-${props.value}`}
         onChange={() => props.onSelect(props.value)}
       />
-      <span>
-        {props.label}
-        {props.hint ? <span className={HINT_CLASS}>{props.hint}</span> : null}
-      </span>
+      <span>{props.label}</span>
     </label>
   );
 }
@@ -134,23 +136,39 @@ export function PreferencesDisplaySection() {
         <span className={LABEL_CLASS} id="pref-cv-label">
           {DISPLAY_COPY.colourVision}
         </span>
-        <div
-          role="radiogroup"
+        <RadioGroupPrimitive.Root
           aria-labelledby="pref-cv-label"
           className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-[0.571rem]"
+          value={preferences.colourVision}
+          onValueChange={(value) => update({ colourVision: value as ColourVision })}
         >
           {COLOUR_VISION_OPTIONS.map((option) => (
-            <RadioOption
+            <RadioGroupPrimitive.Item
               key={option.id}
-              name="pref-cv"
               value={option.id}
-              label={option.label}
-              hint={option.hint}
-              checked={preferences.colourVision === option.id}
-              onSelect={() => update({ colourVision: option.id })}
-            />
+              data-testid={`pref-cv-${option.id}`}
+              className="flex min-h-[4.571rem] cursor-pointer items-center gap-[0.857rem] border border-border bg-card px-[0.857rem] py-[0.571rem] text-left text-base font-normal text-foreground data-[state=checked]:border-2 data-[state=checked]:border-primary data-[state=checked]:bg-info-surface"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{option.label}</span>
+                <span className={HINT_CLASS}>{option.hint}</span>
+              </span>
+              {/* The nested data-cv shows this option's own colours. */}
+              <span
+                aria-hidden="true"
+                data-cv={option.id}
+                className="flex shrink-0 gap-[0.143rem]"
+              >
+                <span className={`${SWATCH_CLASS} bg-success-solid`} />
+                <span className={`${SWATCH_CLASS} bg-warning-solid`} />
+                <span className={`${SWATCH_CLASS} bg-error-solid`} />
+                <span
+                  className={`${SWATCH_CLASS} border border-border bg-info-solid`}
+                />
+              </span>
+            </RadioGroupPrimitive.Item>
           ))}
-        </div>
+        </RadioGroupPrimitive.Root>
         <span className={`${HINT_CLASS} mt-[0.429rem]`}>
           {DISPLAY_COPY.colourVisionHint}
         </span>
@@ -178,6 +196,7 @@ export function PreferencesDisplaySection() {
               value={option.id}
               data-testid={`pref-text-size-${option.id}`}
               className="flex-none items-baseline gap-[0.571rem] pt-[0.714rem]"
+              style={TEXT_SIZE_ITEM_STYLE}
             >
               <span
                 aria-hidden="true"
@@ -232,6 +251,17 @@ export function PreferencesDisplaySection() {
           data-testid="pref-show-beta"
           onCheckedChange={(checked) => update({ showBeta: checked })}
         />
+      </div>
+      <div>
+        <span className={LABEL_CLASS}>{DISPLAY_COPY.betaAdds}</span>
+        <ul className="m-0 list-none p-0" data-testid="pref-beta-adds">
+          {BETA_FEATURE_NOTES.map((note) => (
+            <li key={note.id} className="border-t border-rule py-[0.571rem]">
+              <span className="font-semibold">{note.label}</span>
+              <span className={HINT_CLASS}>{note.hint}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -28,16 +28,23 @@
     background: var(--card);
   }
 
+  /* Page frame: every page and the footer share this padding. */
   .shell-main {
     display: flex;
     flex: 999 1 calc(560 * var(--px));
     flex-direction: column;
+    gap: calc(16 * var(--px));
     box-sizing: border-box;
     min-width: 0;
+    padding: calc(24 * var(--px)) calc(32 * var(--px));
+  }
+
+  .shell-main > * {
+    max-width: calc(1440 * var(--px));
   }
 
   .shell-content {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
   }
 
@@ -45,19 +52,13 @@
     display: flex;
     flex-direction: column;
     gap: calc(16 * var(--px));
-    box-sizing: border-box;
-    padding: calc(24 * var(--px)) calc(32 * var(--px));
-  }
-
-  .shell-content--framed > * {
-    max-width: calc(1440 * var(--px));
   }
 
   .shell-footer {
     position: sticky;
     bottom: 0;
     z-index: 5;
-    margin: auto calc(32 * var(--px)) 0;
+    margin: auto 0 0;
     border-top: 1px solid var(--rule);
     padding: calc(10 * var(--px)) 0;
     background: var(--background);
@@ -74,7 +75,8 @@
     gap: calc(14 * var(--px));
     align-self: flex-start;
     box-sizing: border-box;
-    width: calc(260 * var(--px));
+    /* 260px with the 1px border of the wrapper. */
+    width: calc(260 * var(--px) - 1px);
     max-height: 100dvh;
     overflow-y: auto;
     padding: calc(18 * var(--px)) calc(12 * var(--px));
@@ -111,7 +113,7 @@
 
   /* Menu button pressed above 1100px: icon rail. */
   .shell-nav.is-toggled {
-    width: calc(68 * var(--px));
+    width: calc(68 * var(--px) - 1px);
   }
 
   .shell-nav.is-toggled .shell-nav__label,
@@ -128,19 +130,15 @@
   }
 
   @container (min-width: 1600px) {
-    .shell-content--framed {
+    .shell-main {
       padding: calc(32 * var(--px)) calc(48 * var(--px));
-    }
-
-    .shell-footer {
-      margin-inline: calc(48 * var(--px));
     }
   }
 
   /* 641 to 1100px: icon rail; the menu button opens the full menu. */
   @container (min-width: 641px) and (max-width: 1100px) {
     .shell-nav {
-      width: calc(68 * var(--px));
+      width: calc(68 * var(--px) - 1px);
     }
 
     .shell-nav .shell-nav__label,
@@ -161,7 +159,7 @@
     }
 
     .shell-nav.is-toggled {
-      width: calc(260 * var(--px));
+      width: calc(260 * var(--px) - 1px);
     }
 
     .shell-nav.is-toggled .shell-nav__label {
@@ -223,12 +221,21 @@
       display: block;
     }
 
-    .shell-content--framed {
+    .shell-main {
       padding: calc(16 * var(--px));
     }
+  }
 
-    .shell-footer {
-      margin-inline: calc(16 * var(--px));
+  /* The page is the container, so its own rule is a media query: the top
+     bar keeps its height and the page below fills the rest. */
+  @media (max-width: 640px) {
+    .shell-page {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+
+    .shell-main {
+      flex: 1 0 auto;
     }
   }
 
@@ -245,7 +252,7 @@
       }
     }
 
-    .shell-content--framed {
+    .shell-content {
       animation: shell-page-in 0.22s ease-out;
     }
 

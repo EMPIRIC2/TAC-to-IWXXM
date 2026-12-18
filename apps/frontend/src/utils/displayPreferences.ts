@@ -62,7 +62,32 @@ export const DISPLAY_COPY = {
   showBetaHint: 'Still being tested. Do not rely on them for operational decisions.',
   betaOn: 'On',
   betaOff: 'Off',
+  betaAdds: 'Turning this on adds to the menu',
 } as const;
+
+/** What "Show Beta features" adds to the menu, with one line each. */
+export const BETA_FEATURE_NOTES = [
+  {
+    id: 'live-map',
+    label: 'Live map',
+    hint: 'Stations on a map, coloured by the metric you pick.',
+  },
+  {
+    id: 'live-feed',
+    label: 'Live feed',
+    hint: 'Reports as they arrive, with the conversion result.',
+  },
+  {
+    id: 'station-health',
+    label: 'Station health',
+    hint: 'Which stations met ICAO and WMO standards, and compare them.',
+  },
+  {
+    id: 'dissemination',
+    label: 'Dissemination and WIS2 setup',
+    hint: 'Send bulletins through the CMO WIS2 node or EDIS. Needs sign-in.',
+  },
+] as const;
 
 /**
  * Colour-vision mode id.

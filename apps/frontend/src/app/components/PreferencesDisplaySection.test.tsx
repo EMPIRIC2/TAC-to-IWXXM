@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event';
 
 import { PreferencesDisplaySection } from './PreferencesDisplaySection';
 import {
+  BETA_FEATURE_NOTES,
   COLOUR_VISION_OPTIONS,
   DISPLAY_COPY,
   DISPLAY_PREFERENCES_STORAGE_KEY,
@@ -32,6 +33,12 @@ vi.mock('next-themes', () => ({
 function checkedIds(prefix: string, ids: readonly string[]): string[] {
   return ids.filter(
     (id) => (screen.getByTestId(`${prefix}-${id}`) as HTMLInputElement).checked,
+  );
+}
+
+function checkedCards(ids: readonly string[]): string[] {
+  return ids.filter(
+    (id) => screen.getByTestId(`pref-cv-${id}`).getAttribute('aria-checked') === 'true',
   );
 }
 
@@ -112,11 +119,16 @@ describe('PreferencesDisplaySection', () => {
 
     it('selects Standard by default and shows a hint for each mode', () => {
       render(<PreferencesDisplaySection />);
-      expect(checkedIds('pref-cv', ids)).toEqual(['std']);
+      expect(checkedCards(ids)).toEqual(['std']);
       for (const option of COLOUR_VISION_OPTIONS) {
-        const row = screen.getByTestId(`pref-cv-${option.id}`).closest('label');
-        expect(row).toHaveTextContent(option.label);
-        expect(row).toHaveTextContent(option.hint);
+        const card = screen.getByTestId(`pref-cv-${option.id}`);
+        expect(card).toHaveAttribute('role', 'radio');
+        expect(card).toHaveTextContent(option.label);
+        expect(card).toHaveTextContent(option.hint);
+        // Four swatches that show this option's own colours.
+        const swatches = card.querySelector(`[data-cv="${option.id}"]`);
+        expect(swatches?.children).toHaveLength(4);
+        expect(swatches).toHaveAttribute('aria-hidden', 'true');
       }
     });
 
@@ -125,7 +137,7 @@ describe('PreferencesDisplaySection', () => {
       render(<PreferencesDisplaySection />);
       await user.click(screen.getByTestId(`pref-cv-${id}`));
       expect(readDisplayPreferences().colourVision).toBe(id);
-      expect(checkedIds('pref-cv', ids)).toEqual([id]);
+      expect(checkedCards(ids)).toEqual([id]);
       expect(themeMock.setTheme).not.toHaveBeenCalled();
     });
 
@@ -133,7 +145,7 @@ describe('PreferencesDisplaySection', () => {
       writeDisplayPreferences({ colourVision: 'mono' });
       const user = userEvent.setup();
       render(<PreferencesDisplaySection />);
-      expect(checkedIds('pref-cv', ids)).toEqual(['mono']);
+      expect(checkedCards(ids)).toEqual(['mono']);
       await user.click(screen.getByTestId('pref-cv-std'));
       expect(readDisplayPreferences().colourVision).toBe('std');
     });
@@ -214,6 +226,20 @@ describe('PreferencesDisplaySection', () => {
   });
 
   describe('Beta features', () => {
+    it('lists what the switch adds to the menu', () => {
+      render(<PreferencesDisplaySection />);
+      expect(screen.getByText(DISPLAY_COPY.betaAdds)).toBeVisible();
+      const items = within(screen.getByTestId('pref-beta-adds')).getAllByRole(
+        'listitem',
+      );
+      expect(items.map((item) => item.firstChild?.textContent)).toEqual(
+        BETA_FEATURE_NOTES.map((note) => note.label),
+      );
+      for (const note of BETA_FEATURE_NOTES) {
+        expect(screen.getByText(note.hint)).toBeVisible();
+      }
+    });
+
     it('is off by default and says Off', () => {
       render(<PreferencesDisplaySection />);
       const toggle = screen.getByRole('switch', { name: DISPLAY_COPY.showBeta });

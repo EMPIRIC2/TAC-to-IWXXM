@@ -169,7 +169,7 @@ export function PreferencesPage({
 
   return (
     <main
-      className={`mx-auto w-full space-y-8 px-4 py-6 ${frame}`}
+      className={`w-full space-y-8 ${frame}`}
       data-testid="preferences-page"
       aria-labelledby="preferences-page-title"
     >

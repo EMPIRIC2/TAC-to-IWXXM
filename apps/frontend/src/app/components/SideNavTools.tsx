@@ -160,7 +160,7 @@ export function SideNavTools(props: SideNavToolsProps) {
           data-selected={helpSelected ? 'true' : 'false'}
           className={`${TOOL_LINK_CLASS} ${helpSelected ? TOOL_SELECTED_CLASS : TOOL_IDLE_CLASS}`}
         >
-          <CircleHelp className="size-4" aria-hidden="true" />
+          <CircleHelp className="size-[1.143rem]" aria-hidden="true" />
           {SHELL_NAV_LABELS.help}
         </ShellLink>
         <ShellLink
@@ -173,7 +173,7 @@ export function SideNavTools(props: SideNavToolsProps) {
             profileSelected ? TOOL_SELECTED_CLASS : TOOL_IDLE_CLASS
           }`}
         >
-          <User className="size-4" aria-hidden="true" />
+          <User className="size-[1.143rem]" aria-hidden="true" />
           {SHELL_NAV_LABELS.profile}
         </ShellLink>
       </div>

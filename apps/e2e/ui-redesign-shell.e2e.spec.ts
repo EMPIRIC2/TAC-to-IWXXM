@@ -224,4 +224,26 @@ test.describe('UI redesign shell screenshots', () => {
       }
     });
   }
+
+  test('TC-UIR-004 screenshots of the open menus and Beta on', async ({ page }) => {
+    await seedDisplay(page, 'light');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, PAGES[0]);
+    await page.getByTestId('shell-nav-menu-button').click();
+    await expect(page.getByTestId('shell-nav-history')).toBeVisible();
+    await shoot(page, 'menu-open-390-light.png');
+
+    await page.setViewportSize({ width: 820, height: 1000 });
+    await openPage(page, PAGES[1]);
+    await page.getByTestId('shell-nav-menu-button').click();
+    await expect(page.getByTestId('sign-in-button')).toBeVisible();
+    await shoot(page, 'rail-expanded-820-light.png');
+
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openPage(page, PAGES[2]);
+    await page.getByTestId('pref-show-beta').click();
+    await expect(page.getByTestId('shell-nav-visuals')).toBeVisible();
+    await page.getByTestId('pref-beta-adds').scrollIntoViewIfNeeded();
+    await shoot(page, 'preferences-1440-beta-on.png');
+  });
 });

@@ -93,7 +93,7 @@ function NavItem(props: {
         }`}
       >
         <Icon
-          className={`size-4 shrink-0 ${selected ? 'text-card' : 'text-primary'}`}
+          className={`size-[1.143rem] shrink-0 ${selected ? 'text-card' : 'text-primary'}`}
           aria-hidden="true"
         />
         <span className="shell-nav__label grow">{SHELL_NAV_LABELS[view]}</span>

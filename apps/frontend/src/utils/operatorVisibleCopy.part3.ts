@@ -106,6 +106,10 @@ export const OPERATOR_VISIBLE_COPY_PART3: OperatorVisibleCopyEntry[] = [
     id: `display.text-size.${option.id}`,
     text: option.label,
   })),
+  ...C.BETA_FEATURE_NOTES.flatMap((note) => [
+    { id: `display.beta-adds.${note.id}.label`, text: note.label },
+    { id: `display.beta-adds.${note.id}.hint`, text: note.hint },
+  ]),
   ...Object.entries(C.DISPLAY_COPY).map(([key, text]) => ({
     id: `display.${key}`,
     text,

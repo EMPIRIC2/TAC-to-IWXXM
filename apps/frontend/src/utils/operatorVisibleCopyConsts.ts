@@ -16,6 +16,7 @@ export {
   SHELL_SIGNED_IN_NOTE,
 } from '@/utils/shellNav';
 export {
+  BETA_FEATURE_NOTES,
   COLOUR_VISION_OPTIONS,
   DISPLAY_COPY,
   TEXT_SIZE_OPTIONS,

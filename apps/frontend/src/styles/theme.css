@@ -174,8 +174,48 @@
   --focus: rgb(140 200 255 / 0.9);
 }
 
+/*
+ * A nested `data-cv` shows one mode inside the page (the Preferences swatches).
+ * This block puts the standard values back below a page in another mode.
+ */
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd']) [data-cv='std'] {
+  --primary: #0066cc;
+  --primary-hover: #004f9e;
+  --link: #0066cc;
+  --success-surface: #ecfdf5;
+  --success-border: #a4f4cf;
+  --success-text: #006045;
+  --success-solid: #009966;
+  --warning-surface: #fffbeb;
+  --warning-border: #ffd230;
+  --warning-text: #461901;
+  --warning-solid: #fe9a00;
+  --error-surface: #fef2f2;
+  --error-border: #fecaca;
+  --error-text: #b91c1c;
+  --error-solid: #e7000b;
+  --info-surface: #f0f9ff;
+  --info-border: #74d4ff;
+  --info-text: #052f4a;
+  --info-solid: #0066cc;
+  --error-text-on-card: var(--error-text);
+  --beta-fill: #ffd230;
+  --beta-text: #461901;
+  --chart-1: #0066cc;
+  --chart-2: #00a3e0;
+  --chart-3: #10b981;
+  --chart-4: #f59e0b;
+  --chart-5: #8b5cf6;
+  --map-on-target: #009966;
+  --map-below-target: #e7000b;
+  --map-sea: #e0f2fe;
+  --map-land: #f3f4f6;
+  --map-region-chip: #1e3a8a;
+}
+
 /* Red-green safe colour vision (light theme). */
-:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='rg'] {
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='rg'],
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd']) [data-cv='rg'] {
   --success-surface: #ebf5f6;
   --success-border: #8cc7cd;
   --success-text: #005861;
@@ -200,7 +240,8 @@
 }
 
 /* Blue-yellow safe colour vision (light theme). */
-:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='by'] {
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='by'],
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd']) [data-cv='by'] {
   --success-surface: #f0f2ec;
   --success-border: #a9b894;
   --success-text: #395810;
@@ -222,7 +263,8 @@
 }
 
 /* Shades only colour vision (light theme). */
-:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='mono'] {
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd'])[data-cv='mono'],
+:root:not([data-theme='dark'], [data-theme='hc'], [data-theme='hcd']) [data-cv='mono'] {
   --primary: #475569;
   --primary-hover: #334155;
   --link: #475569;

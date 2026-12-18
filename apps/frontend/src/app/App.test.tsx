@@ -737,13 +737,13 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
   });
 
-  it('renders the shell footer on every page except Convert and the auth callback', async () => {
+  it('renders the one shell footer on every page except the auth callback', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.getByTestId('app-shell')).toBeInTheDocument();
-    expect(screen.queryByTestId('operator-footer')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('operator-footer')).toHaveLength(1);
     await user.click(screen.getByTestId('shell-nav-catalog'));
-    expect(screen.getByTestId('operator-footer')).toBeInTheDocument();
+    expect(screen.getAllByTestId('operator-footer')).toHaveLength(1);
     act(() => {
       window.history.pushState({}, '', '/auth/callback');
       window.dispatchEvent(new PopStateEvent('popstate'));
