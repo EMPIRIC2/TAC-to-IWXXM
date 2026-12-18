@@ -33,7 +33,7 @@ test.describe('UJ-054 operator Help', () => {
 
     const help = dialog.getByTestId('operator-help-link');
     await expect(help).toBeVisible();
-    await expect(help).toHaveAttribute('href', /\/help\/operator-one-pager\.md/);
+    await expect(help).toHaveAttribute('href', /\/help-files\/operator-one-pager\.md/);
     await expect(help).toHaveAttribute('target', '_blank');
 
     // Mutation: close then re-open.
