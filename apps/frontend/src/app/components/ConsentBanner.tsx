@@ -8,7 +8,8 @@
  * [Corpus: fr FR-100] [Corpus: ui-style §Consent banner]
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useConsent } from '@/hooks/useConsent';
 import { pathForView, type AppView } from '@/utils/appRoutes';
@@ -126,11 +127,14 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
     void chooseConsent(analytics, errors, 'banner');
   };
 
+  // The page is a size container, which would pin a fixed child to the page
+  // instead of the window, so the banner renders into <body>.
+  const portal = (node: ReactNode) => createPortal(node, document.body);
   if (gone) {
     return null;
   }
   if (result !== null) {
-    return (
+    return portal(
       <div className="pg-consent">
         <div className="pg-consent-done" role="status" data-testid="consent-done">
           <span>{result}</span>
@@ -146,13 +150,13 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
             {CONSENT_COPY.close}
           </button>
         </div>
-      </div>
+      </div>,
     );
   }
   if (!consentNeedsAsking(record, new Date(), doNotTrackSignal())) {
     return null;
   }
-  return (
+  return portal(
     <div className="pg-consent">
       <section
         className="pg-consent-box"
@@ -204,6 +208,6 @@ export function ConsentBanner({ activeView, onNavigate }: ConsentBannerProps) {
         </div>
         {mode === 'choose' ? <ChooseStep onDone={finish} /> : null}
       </section>
-    </div>
+    </div>,
   );
 }

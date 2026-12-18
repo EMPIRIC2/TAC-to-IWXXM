@@ -344,6 +344,8 @@
   }
 
   .pg-tipb {
+    --px: calc(1rem / 14);
+
     position: fixed;
     z-index: 60;
     box-sizing: border-box;
@@ -1133,7 +1135,7 @@
   }
 
   /* The banner covers the page foot; keep the footer reachable. */
-  .shell-page:has(.pg-consent) .shell-main {
+  body:has(.pg-consent) .shell-main {
     padding-bottom: calc(160 * var(--px));
   }
 

@@ -6,6 +6,7 @@
  */
 
 import { useId, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 import { tipPosition } from '@/utils/tipPosition';
 
@@ -185,16 +186,19 @@ export function Tip({ children, tip, testId }: TipProps) {
         {children}
         <span className="sr-only"> ({tip})</span>
       </button>
-      {box ? (
-        <span
-          className="pg-tipb"
-          aria-hidden="true"
-          data-testid={testId ? `${testId}-bubble` : undefined}
-          style={{ left: box.left, top: box.top, maxWidth: box.width }}
-        >
-          {tip}
-        </span>
-      ) : null}
+      {box
+        ? createPortal(
+            <span
+              className="pg-tipb"
+              aria-hidden="true"
+              data-testid={testId ? `${testId}-bubble` : undefined}
+              style={{ left: box.left, top: box.top, maxWidth: box.width }}
+            >
+              {tip}
+            </span>,
+            document.body,
+          )
+        : null}
     </>
   );
 }
