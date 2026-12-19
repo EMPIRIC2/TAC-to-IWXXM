@@ -5,6 +5,36 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- UI redesign phase 2: Convert, Results and History rebuilt to the design canvas.
+  Convert shows one result panel (Notes, Decoded, IWXXM, Validation, Files), the
+  step while converting with Cancel, where a failed report stopped and how to fix
+  it, and what still works when the service is unreachable; Recent work and Report
+  options are drawers. Results is its own page (`/results`) with each decoded group
+  and its IWXXM element. History has Needs attention, In progress, Finished and a
+  30-day Trash with restore and empty trash, search, import and export. API:
+  `stopped_at` on convert, `include_iwxxm` on decode-tac, `trashed_at` and
+  `purge_after` on work sessions, `DELETE /work-sessions/trash`,
+  `GET /work-sessions/export`, `POST /work-sessions/import`, daily trash purge
+  (FR-085 to FR-089, TC-UIR-201 to TC-UIR-305). [Corpus: ui-style] [Corpus: api]
+  Hardened after an adversarial pass: incomplete history files and damaged tab
+  data no longer break the pages, leaving Convert stops its run, offsets stay
+  right after emoji, refused or unreadable answers show a lasting plain message,
+  and focus stays put while a step works and returns to the drawer opener.
+- UI redesign phase 4, Beta pages (behind "Show Beta features"; direct URLs
+  work): Live map rebuilt to the design (filters panel, verdict, colour by,
+  Selected station, Stations in view with All columns and CSV); new Live feed
+  at `/live-feed` over the 15-minute evaluation snapshots, with freshness,
+  pause, filters and lateness (`GET /api/v1/live-feed`); Station health rebuilt
+  around the "met WMO standards" verdict with five column views, compare up to
+  four stations, CSV and PDF audit report, expected METAR and TAF schedules and
+  an incident log (sign-in to write); Dissemination at `/dissemination` to
+  choose reports, build the bulletin heading with station defaults and
+  overrides, keep an address book and save drafts, with sending not connected;
+  WIS2 setup at `/wis2-setup` for centre details, what to publish and the
+  catalogue description, with no credentials collected. Grade letters are gone
+  from Station health. New tables by migrations `20261218_0040` to
+  `20261218_0042` (FR-090 to FR-097, TC-BETA-001..008). [Corpus: fr] [Corpus: api]
+  [Corpus: dissemination-posture]
 - Each page has its own URL: `/history`, `/rule-catalogs`, `/code-names`,
   `/glossary`, `/live-map`, `/station-health`, `/preferences`, `/login`,
   `/register`, `/reset-password` (Convert stays at `/`). Tab clicks change the

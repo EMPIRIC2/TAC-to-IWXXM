@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .conversion_stop_point import ConvertStopPoint
+
 
 class ConversionIssueSeverity(StrEnum):
     """Severity level for conversion and validation issues."""
@@ -286,6 +288,13 @@ class ConversionResponse(BaseModel):
             "All issues remain in issues arrays."
         ),
     )
+    stopped_at: ConvertStopPoint | None = Field(
+        default=None,
+        description=(
+            "Where a single pasted report stopped: the failing group, its position and "
+            "role, and how to fix it. Null when nothing blocks."
+        ),
+    )
 
 
 class ErrorDetail(BaseModel):
@@ -303,6 +312,10 @@ class ErrorDetail(BaseModel):
     errors: list[str] = Field(default_factory=list)
     issues: list[ConversionIssue] = Field(default_factory=list)
     total_errors: int = Field(..., ge=0)
+    stopped_at: ConvertStopPoint | None = Field(
+        default=None,
+        description="Where a single pasted report stopped, when it can be placed on one group",
+    )
 
 
 class HealthResponse(BaseModel):

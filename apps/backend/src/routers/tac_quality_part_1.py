@@ -16,6 +16,7 @@ from src.schemas.validation import (
     LintIssueCatalogEntryModel,
     LintIssueCatalogResponse,
 )
+from src.utilities.decode_iwxxm_pairing import pair_segments
 from tac2iwxxm import decode_tac as tac2iwxxm_decode_tac
 
 from .conversion_api_surface import api_surface
@@ -296,6 +297,7 @@ async def lint_issue_catalog(
         row_matches_profile,
         semantic_profiles_from_tags,
     )
+    from src.services.rule_examples import example_fields, source_name
     from src.utilities.profile_wire import resolve_route_profiles
 
     family_key = (family or "").strip().lower() or None
@@ -357,7 +359,8 @@ async def lint_issue_catalog(
                     source_access=attr.get("source_access"),
                     semantic_profiles=semantic_profiles_from_tags(tags),
                     exchange_profiles=exchange_profiles_from_tags(tags),
-                )
+                    source_name=source_name(attr.get("source_id")),
+                ).model_copy(update=example_fields(spec.code))
             )
 
     if family_key in (None, "iwxxm"):
@@ -384,6 +387,7 @@ async def lint_issue_catalog(
                     source_access=row.get("source_access"),
                     semantic_profiles=semantic_profiles_from_tags(tags),
                     exchange_profiles=exchange_profiles_from_tags(tags),
+                    source_name=source_name(row.get("source_id")),
                 )
             )
     if issue_type_key or source_access_key:
@@ -419,6 +423,7 @@ async def decode_tac_endpoint(
     product: str = Form(..., description="TAC product (required)"),
     manual_text: str = Form(default="", description="TAC text to decode"),
     files: list[UploadFile] | None = File(None),
+    include_iwxxm: bool = Form(default=False, description="Add the IWXXM element and excerpt per group"),
 ) -> Response:
     """
     Decode TAC into annotated segments and a plain-language summary.
@@ -466,6 +471,7 @@ async def decode_tac_endpoint(
         residuals=list(result.residuals),
         summary=result.summary,
     )
+    paired = pair_segments(tac_text, product_u, segments) if include_iwxxm else [None] * len(segments)
     return api_surface.msgspec_json_response(
         DecodeTacResponse(
             product=result.product,
@@ -475,8 +481,10 @@ async def decode_tac_endpoint(
                     end=s.end,
                     code=s.code,
                     explanation=s.explanation,
+                    iwxxm_element=pair.element if pair else None,
+                    iwxxm_fragment=pair.fragment if pair else None,
                 )
-                for s in segments
+                for s, pair in zip(segments, paired, strict=True)
             ],
             residuals=[DecodeResidualModel(start=r.start, end=r.end, text=r.text) for r in residuals],
             summary=summary,

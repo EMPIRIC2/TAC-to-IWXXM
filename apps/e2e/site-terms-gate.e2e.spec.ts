@@ -14,12 +14,13 @@ test.describe('Site terms gate', () => {
     });
 
     await page.goto('/');
-    await expect(page.getByTestId('site-terms-banner')).toBeVisible();
-    // Opposite state: banner is visible; the modal stays closed until Convert.
+    // The modal stays closed until Convert (the Convert page draws no banner).
+    // Opposite state: the gate opens after the Convert click below.
     await expect(page.getByTestId('site-terms-gate')).toHaveCount(0);
     await expect(page.getByTestId('convert-button')).toBeVisible();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Convert', exact: true }),
+    ).toBeVisible();
 
     await fillManualTac(page, 'METAR KJFK 010000Z 00000KT 10SM SKC 10/00 A2992=');
     await page.getByTestId('convert-button').click();
@@ -28,16 +29,16 @@ test.describe('Site terms gate', () => {
 
     await page.getByTestId('site-terms-ack').check();
     await page.getByTestId('site-terms-continue').click();
-    // Opposite state: gate and banner were visible before acknowledgement.
+    // Opposite state: the gate was visible before acknowledgement; Convert runs.
     await expect(page.getByTestId('site-terms-gate')).toHaveCount(0);
-    await expect(page.getByTestId('site-terms-banner')).toHaveCount(0);
+    await expect(page.getByTestId('convert-result')).toBeVisible({ timeout: 45_000 });
 
     await page.evaluate(() => sessionStorage.setItem('e2e-keep-site-terms', '1'));
     await page.reload();
     // Opposite state: terms were acknowledged before reload (e2e-keep-site-terms).
     await expect(page.getByTestId('site-terms-gate')).toHaveCount(0);
-    await expect(page.getByTestId('site-terms-banner')).toHaveCount(0);
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Convert', exact: true }),
+    ).toBeVisible();
   });
 });

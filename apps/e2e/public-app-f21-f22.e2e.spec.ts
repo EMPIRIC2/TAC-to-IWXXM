@@ -3,11 +3,16 @@
  *
  * Spec: docs/test-plan.md TC-F21-auth-gone, TC-F22-001..003, TC-004;
  * docs/user-journeys.md UJ-001 / UJ-033; S023 / EV-017.
+ *
+ * Phase 3: the F22 privacy notice and privacy settings dialog are replaced by
+ * the consent banner and the Privacy page; TC-F22-001..003 check those.
+ * [Corpus: fr FR-100]
  */
 import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
   openConvertDownloadsTab,
+  openConvertIwxxmTab,
   openPublicConverter,
   openSignInFormThenReturn,
   playwrightApiFetch,
@@ -43,81 +48,76 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
   }) => {
     await openPublicConverter(page);
     await convertManualMetar(page, LOWER_ST_MAARTEN);
-    await openConvertDownloadsTab(page, 15_000);
-    const results = page.getByRole('region', {
-      name: 'Conversion results',
-      exact: true,
-    });
+    await openConvertIwxxmTab(page, 15_000);
+    const results = page.getByTestId('convert-result');
     await expect(results).not.toContainText(/no METAR\/SPECI report found/i);
-    await expect(results).toContainText(/TNCM/i);
+    await expect(page.getByTestId('iwxxm-preview-xml')).toContainText(/TNCM/i);
   });
 
-  test('TC-F22-001: first-visit privacy notice discloses IndexedDB', async ({
+  test('TC-F22-001: first-visit consent banner; Privacy discloses browser storage', async ({
     page,
   }) => {
+    // The seeded storage answers the banner; remove that answer once so this
+    // visit is a first visit (a reload keeps the operator's answer).
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('e2e-consent-cleared') !== '1') {
+        sessionStorage.setItem('e2e-consent-cleared', '1');
+        localStorage.removeItem('tac-to-iwxxm.consent');
+      }
+    });
+    // The banner answer is recorded on the API; it is not under test here.
+    await page.route('**/api/v1/privacy/**', (route) =>
+      route.fulfill({
+        status: 201,
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        contentType: 'application/json',
+        body: '{}',
+      }),
+    );
     await page.goto('/');
-    await page.evaluate(() => {
-      localStorage.setItem(
-        'tac_privacy_preferences',
-        JSON.stringify({
-          schemaVersion: 2,
-          necessary: true,
-          analytics: false,
-          marketing: false,
-          workHistoryLocal: true,
-          saleOrSharingOptOut: false,
-          targetedAdvertisingOptOut: false,
-          noticeAcknowledgedAt: null,
-          noticeSchemaVersion: null,
-          termsAcknowledgedAt: '2026-01-01T00:00:00.000Z',
-        }),
-      );
-    });
-    await page.reload();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 20_000 });
 
-    const notice = page.getByTestId('privacy-notice');
-    await expect(notice).toBeVisible();
-    await expect(notice).toContainText(/IndexedDB/i);
-
-    await page
-      .getByRole('button', { name: 'Dismiss privacy notice', exact: true })
-      .click();
-    // Opposite state: the notice is visible before dismiss.
-    await expect(notice).toHaveCount(0);
+    const banner = page.getByTestId('consent-banner');
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText('We never collect report text');
+    await banner.getByRole('button', { name: 'No thanks', exact: true }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    // Opposite state: the banner was visible before the answer.
+    await expect(banner).toHaveCount(0);
 
     await page.reload();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
-    // Opposite state: the same notice was visible before dismiss.
-    await expect(page.getByTestId('privacy-notice')).toHaveCount(0);
+    await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 20_000 });
+    // Opposite state: the same banner was visible before the answer.
+    await expect(page.getByTestId('consent-banner')).toHaveCount(0);
+
+    // History storage (IndexedDB) is disclosed under Essential on Privacy.
+    await page.getByTestId('footer-privacy').click();
+    const essential = page.getByTestId('privacy-essential');
+    await essential.getByText('What is collected').click();
+    await expect(essential).toContainText(
+      'Reports in History stay in this browser unless you sign in.',
+    );
   });
 
-  test('TC-F22-002: Privacy settings opens from footer and discloses storage', async ({
+  test('TC-F22-002: Privacy opens from the footer and discloses storage', async ({
     page,
   }) => {
     await openPublicConverter(page);
 
-    // Footer control (exact) — notice also has "Open privacy settings from notice".
-    await page
-      .getByRole('button', { name: 'Open privacy settings', exact: true })
-      .click();
-    await expect(page.getByTestId('privacy-settings-dialog')).toBeVisible();
-    await expect(page.getByText(/Work history and converter sessions/i)).toBeVisible();
-    await expect(
-      page.getByLabel('Necessary storage always enabled', { exact: true }),
-    ).toBeDisabled();
-
-    // Footer Cancel can sit below the viewport on provisional DOKS layouts.
-    await page.keyboard.press('Escape');
-    // Opposite state: the dialog is open before Escape.
-    await expect(page.getByTestId('privacy-settings-dialog')).toHaveCount(0);
+    // The footer link opens the Privacy page (the settings dialog is gone).
+    await page.getByTestId('footer-privacy').click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByTestId('privacy-page')).toBeVisible();
+    await expect(page.getByTestId('privacy-essential')).toContainText('Always on');
+    // Essential storage has no switch; the two optional categories do.
+    await expect(page.getByTestId('privacy-essential').getByRole('switch')).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole('switch', { name: 'Usage analytics' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Error reports' })).toBeVisible();
   });
 
-  test('TC-F22-003: GPC signal shows enforced opt-outs in settings', async ({
+  test('TC-F22-003: GPC signal is detected; the banner does not ask', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -125,26 +125,21 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
         configurable: true,
         get: () => true,
       });
+      if (sessionStorage.getItem('e2e-consent-cleared') !== '1') {
+        sessionStorage.setItem('e2e-consent-cleared', '1');
+        localStorage.removeItem('tac-to-iwxxm.consent');
+      }
     });
 
     await page.goto('/');
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
-      timeout: 10_000,
-    });
-    const notice = page.getByTestId('privacy-notice');
-    await expect(notice).toBeVisible();
-    await page
-      .getByRole('button', { name: 'Dismiss privacy notice', exact: true })
-      .click();
-    // Opposite state: the notice is visible on first visit before dismiss.
-    await expect(notice).toHaveCount(0);
+    await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 20_000 });
+    // No stored answer, but the browser signal means the app does not ask.
+    await page.waitForTimeout(1_000);
+    await expect(page.getByTestId('consent-banner')).toHaveCount(0);
 
-    await page
-      .getByRole('button', { name: 'Open privacy settings', exact: true })
-      .click();
-    await expect(page.getByTestId('privacy-settings-dialog')).toBeVisible();
-    await expect(page.getByTestId('privacy-gpc-active')).toBeVisible();
+    await page.getByTestId('footer-privacy').click();
+    await expect(page.getByTestId('privacy-dnt')).toContainText('detected');
+    await expect(page.getByTestId('privacy-verdict')).toHaveText('Analytics is off');
   });
 
   test('TC-F31-003: API /auth/login is gone (FE-direct Auth)', async ({ request }) => {

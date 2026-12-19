@@ -59,7 +59,7 @@ jobs:
           pnpm --filter @metar/frontend exec vitest run \
             src/utils/resultCard.test.ts \
             src/utils/inputKind.test.ts \
-            src/app/components/IwxxmPreviewPane.test.tsx \
-            src/app/components/ConvertResultStatus.test.tsx \
-            src/app/components/FileConverter.test.tsx \
-            -t "says do not publish|accumulates prior result cards|keeps Help, Preferences|blocks publish when output validation|flags TAC paste|never shows Valid on soft-preview"
+            src/utils/convertFlow.test.ts \
+            src/app/components/convert/ConvertPage.test.tsx \
+            src/app/components/results/ResultsPage.test.tsx \
+            -t "shows the not-valid strip|a not-valid report|fails on a failed Schematron layer|lists, downloads, removes and zips|blocks publish|flags TAC paste"

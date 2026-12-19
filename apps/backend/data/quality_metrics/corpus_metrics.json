@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T19:24:50Z",
+  "generated_at": "2026-12-18T23:36:01Z",
   "iwxxm_pin": "2025-2",
   "summaries": [
     {
@@ -331,7 +331,14 @@
           "end": 117
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "speci-A3-2": {
       "stem": "speci-A3-2",
@@ -385,7 +392,14 @@
           "end": 108
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "taf-A5-1": {
       "stem": "taf-A5-1",
@@ -423,7 +437,14 @@
           "end": 85
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "taf-A5-2": {
       "stem": "taf-A5-2",
@@ -453,7 +474,14 @@
           "end": 34
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-A6-1a-TS": {
       "stem": "sigmet-A6-1a-TS",
@@ -507,7 +535,14 @@
           "end": 121
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-A6-1b-CNL": {
       "stem": "sigmet-A6-1b-CNL",
@@ -529,7 +564,14 @@
           "end": 64
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-VA-EGGX": {
       "stem": "sigmet-VA-EGGX",
@@ -599,7 +641,14 @@
           "end": 70
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-multi-location-VA": {
       "stem": "sigmet-multi-location-VA",
@@ -669,7 +718,14 @@
           "end": 71
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-A6-2-TC": {
       "stem": "sigmet-A6-2-TC",
@@ -747,7 +803,14 @@
           "end": 59
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "airmet-A6-1a-TS": {
       "stem": "airmet-A6-1a-TS",
@@ -809,7 +872,14 @@
           "end": 114
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "va-advisory-A7-2": {
       "stem": "va-advisory-A7-2",
@@ -831,7 +901,14 @@
           "end": 1099
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "tc-advisory-A2-2": {
       "stem": "tc-advisory-A2-2",
@@ -853,7 +930,14 @@
           "end": 777
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "spacewx-A7-3": {
       "stem": "spacewx-A7-3",
@@ -875,7 +959,14 @@
           "end": 240
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "vona-A7-1": {
       "stem": "vona-A7-1",
@@ -905,7 +996,14 @@
           "end": 249
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "spacewx-A7-4": {
       "stem": "spacewx-A7-4",

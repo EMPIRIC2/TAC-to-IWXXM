@@ -8,8 +8,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    // Coverage + FileConverter workflows routinely exceed Vitest's default 5s
-    // (user.type of METAR lines, preference dialogs). Matches FileConverter.test.tsx.
+    // Coverage + Convert page workflows routinely exceed Vitest's default 5s
+    // (user.type of METAR lines, preference dialogs).
     testTimeout: 20_000,
     hookTimeout: 20_000,
     env: {
@@ -41,8 +41,6 @@ export default defineConfig({
         'src/generated/**',
         'src/data/**/*.json',
         // Mechanical re-export barrels from the models/split (no runtime logic).
-        'src/hooks/fileConverterDeps.ts',
-        'src/app/components/fileConverterViewScope.tsx',
         'src/models/index.ts',
         'src/utils/operatorVisibleCopyConsts.ts',
         'src/utils/conversionProfilesApi.ts',

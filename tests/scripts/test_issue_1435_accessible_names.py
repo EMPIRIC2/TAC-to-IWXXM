@@ -3,7 +3,8 @@
 [Corpus: tests] [Corpus: product]
 
 ``make test-coverage-scripts`` collects this file on every pull request.
-``tc-ev060-uj059-063.e2e.spec.ts`` stays off this guard.
+The ``tc-ev060-uj059-063.e2e.spec.ts`` exemption ended when that spec was
+retired with the old Convert workbench in UI redesign phase 2 (FR-085).
 """
 
 from __future__ import annotations
@@ -14,7 +15,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 E2E = ROOT / "apps" / "e2e"
 _SKIP = {"node_modules", "dist", "test-results", "playwright-report"}
-_OFF_BOARD = "tc-ev060-uj059-063.e2e.spec.ts"
 _CALL = re.compile(r"\.(getBy(?:Role|Label))\s*\(")
 _REGEX = re.compile(r"/((?:\\.|[^/\n])*)/[a-z]*")
 
@@ -66,7 +66,7 @@ def test_substring_accessible_names_are_rejected() -> None:
 def test_e2e_accessible_names_are_exact_or_anchored() -> None:
     offenders: list[str] = []
     for path in E2E.rglob("*.ts"):
-        if path.name == _OFF_BOARD or any(part in _SKIP for part in path.parts):
+        if any(part in _SKIP for part in path.parts):
             continue
         text = path.read_text(encoding="utf-8")
         relative = path.relative_to(ROOT)

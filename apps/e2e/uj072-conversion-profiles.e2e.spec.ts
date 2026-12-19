@@ -424,7 +424,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
 
     await page.getByTestId('shell-nav-converter').click();
     // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
     await dismissPrivacyNoticeIfPresent(page);
 
     await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
@@ -449,6 +449,7 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
     expect(form).not.toMatch(/name="semantic_profile"/);
   });
 
+  // Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
   test('TC-EV933-006 regression: library pickers + dissemination drawer still work', async ({
     page,
   }) => {

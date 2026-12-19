@@ -119,6 +119,8 @@ surfaces:
       - "src/utils/gunzip.ts — DecompressionStream happy-path needs Chromium"
       - "src/app/App.tsx — Playwright smoke + UJ live"
       # FileConverter.tsx removed from excludes (EV-053 / D-S062-fc-strategy=1)
+      # FileConverter.tsx retired in UI redesign phase 2 (FR-085); its
+      # replacement src/app/components/convert/ stays in the coverage set.
     notes: "EV-053 — D-S061-cov-branches closed; FileConverter in coverage set; branches ≥95"
 
   - id: per-file-checker

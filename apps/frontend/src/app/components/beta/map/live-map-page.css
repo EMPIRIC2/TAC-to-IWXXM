@@ -1,0 +1,261 @@
+/*
+ * Live map page parts the shared Beta classes do not cover: the map box,
+ * station markers (design `.mk`), region chip, zoom buttons and legend.
+ * Every colour is a token from `styles/theme.css`.
+ * [Corpus: ui-style §Live map] [Corpus: tech-spec TR-U03]
+ */
+
+@layer components {
+  /* An explicit width keeps max-height from capping the width through
+     the aspect ratio: the map spans the panel, at most 460 px tall. */
+  .lmp-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 800 / 440;
+    max-height: calc(460 * var(--px));
+    overflow: hidden;
+    background: var(--map-sea);
+  }
+
+  .lmp-host {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .lmp-chip {
+    position: absolute;
+    top: calc(12 * var(--px));
+    right: calc(12 * var(--px));
+    z-index: 1;
+    padding: calc(4 * var(--px)) calc(12 * var(--px));
+    border-radius: 9999px;
+    /* --selected on --on-solid passes 4.5:1 in light, dark, hc and hcd. */
+    background: var(--selected);
+    color: var(--on-solid);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--foreground) 45%, transparent);
+  }
+
+  .lmp-zoom {
+    position: absolute;
+    top: calc(12 * var(--px));
+    left: calc(12 * var(--px));
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lmp-zoom button {
+    width: calc(44 * var(--px));
+    height: calc(44 * var(--px));
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 1.286rem;
+    cursor: pointer;
+  }
+
+  .lmp-zoom button + button {
+    border-top: none;
+  }
+
+  .lmp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(6 * var(--px)) calc(18 * var(--px));
+    padding: calc(10 * var(--px)) calc(14 * var(--px));
+    border-top: 1px solid var(--rule);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  /* The label wraps the 36 px select, so the whole 44 px row is the target. */
+  .lmp-legend__by {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--px));
+    min-height: calc(44 * var(--px));
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lmp-legend__by .bp-in {
+    width: auto;
+    min-height: calc(36 * var(--px));
+    font-weight: 400;
+  }
+
+  .lmp-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+  }
+
+  .lmp-legend__attr {
+    color: var(--muted-foreground);
+  }
+
+  /* Shapes: on target circle, below target triangle, no data ring. */
+  .lmp-shape {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: calc(16 * var(--px));
+    height: calc(16 * var(--px));
+  }
+
+  .lmp-legend .lmp-shape {
+    width: calc(12 * var(--px));
+    height: calc(12 * var(--px));
+  }
+
+  .lmp-shape--ok {
+    border-radius: 9999px;
+    background: var(--map-on-target);
+  }
+
+  .lmp-shape--bad {
+    background: var(--map-below-target);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .lmp-shape--none {
+    border: 2px solid var(--map-no-data);
+    border-radius: 9999px;
+    background: var(--card);
+  }
+
+  /* Leaflet div icon that holds one marker. */
+  .leaflet-marker-icon.lmp-mk-icon {
+    border: none;
+    background: transparent;
+  }
+
+  .lmp-mk {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 8px 0 6px;
+    background: color-mix(in srgb, var(--card) 70%, transparent);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translate(-14px, -50%);
+  }
+
+  /* Selected: the label background turns solid card (no outline; the
+     focus ring below is the only outline). */
+  .lmp-mk--on {
+    background: var(--card);
+  }
+
+  .lmp-mk__val {
+    font-weight: 500;
+  }
+
+  .leaflet-marker-icon.lmp-mk-icon:focus-visible {
+    outline: none;
+  }
+
+  .leaflet-marker-icon.lmp-mk-icon:focus-visible .lmp-mk {
+    outline: 3px solid color-mix(in srgb, var(--primary) 50%, transparent);
+  }
+
+  .lmp-mbody {
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--px));
+    padding: 0 calc(16 * var(--px)) calc(16 * var(--px)) calc(68 * var(--px));
+  }
+
+  .lmp-dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin: 0;
+  }
+
+  .lmp-dl dt,
+  .lmp-dl dd {
+    margin: 0;
+    padding: calc(8 * var(--px)) 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .lmp-dl dd {
+    text-align: right;
+  }
+
+  .lmp-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(8 * var(--px));
+    padding: 0 calc(16 * var(--px)) calc(12 * var(--px));
+  }
+
+  .lmp-tools label {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  .lmp-tools .bp-in {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .lmp-filters {
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--px));
+    padding: calc(16 * var(--px));
+  }
+
+  .lmp-more > summary {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--px));
+    min-height: calc(44 * var(--px));
+    color: var(--link);
+    font-size: var(--text-control);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .lmp-more__body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--px));
+    padding-top: calc(4 * var(--px));
+  }
+
+  .lmp-layers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(4 * var(--px)) calc(20 * var(--px));
+  }
+
+  .lmp-layers > label {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--px));
+    min-height: calc(44 * var(--px));
+  }
+
+  @container (max-width: 640px) {
+    .lmp-mbody {
+      padding-left: calc(16 * var(--px));
+    }
+  }
+}

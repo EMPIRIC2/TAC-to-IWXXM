@@ -780,30 +780,26 @@ test-e2e-playwright:
 
 test-e2e-playwright-smoke:
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
-		tac-file-conversion.e2e.spec.ts \
-		uj079-reference-lookup.e2e.spec.ts \
-		site-terms-gate.e2e.spec.ts \
+		ui-redesign-convert.e2e.spec.ts \
+		ui-redesign-results-history.e2e.spec.ts \
+		ui-redesign-convert-regressions.e2e.spec.ts \
+		ui-redesign-adversarial.e2e.spec.ts \
 		site-terms-gate.e2e.spec.ts \
 		tc-ev060-1006-auth.e2e.spec.ts \
-		f6e-product-profile-pickers.e2e.spec.ts \
 		f37-live-map.e2e.spec.ts \
 		page-urls.e2e.spec.ts
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
-		tc-ev061-uj064-068.e2e.spec.ts --grep "required decode rows"
+		ui-redesign-convert.e2e.spec.ts --grep "required decode rows"
 
 # CMO Caribbean Playwright (stage/main dedicated job; not in smoke budget)
 test-e2e-cmo:
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
-		cmo-taf-change-heading.e2e.spec.ts \
-		cmo-sigmet-convert.e2e.spec.ts \
-		cmo-ux-streamline-remarks.e2e.spec.ts \
+		ui-redesign-convert-regressions.e2e.spec.ts \
 		t025-rmks-remarks.e2e.spec.ts \
-		metar-wind-trend-min-vis.e2e.spec.ts \
-		belize-taf-multiline.e2e.spec.ts \
-		f7-manual-tac-input-modes.e2e.spec.ts
+		metar-wind-trend-min-vis.e2e.spec.ts
 
 test-e2e-t2-product:
-	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test tac-file-conversion.e2e.spec.ts
+	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test ui-redesign-convert.e2e.spec.ts
 
 # CMO / Caribbean tester Python kit (Tester regression + CI/CD bugs matrix)
 test-cmo-regression:

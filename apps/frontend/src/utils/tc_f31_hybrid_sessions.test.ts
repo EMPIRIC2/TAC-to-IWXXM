@@ -1,12 +1,9 @@
 /**
- * T4.1 / TC-F31-002..005 — guest notice, auto-upload, privacy gates (UJ-045..047).
+ * T4.1 / TC-F31-004..005 — auto-upload and privacy gates (TC-F31-002 guest notice superseded by the
+ * Convert Report options line "Drafts stay on this device", FR-085) (UJ-045..047).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkSession } from '@metar/shared';
-import {
-  GUEST_LOSS_OF_PROGRESS_MESSAGE,
-  shouldShowGuestLossOfProgressNotice,
-} from './guestLossNotice';
 import { autoUploadEligibleLocalDrafts } from './autoUploadLocalDrafts';
 import {
   STORAGE_INVENTORY,
@@ -51,36 +48,6 @@ function makeLocalSession(
     ...overrides,
   };
 }
-
-describe('TC-F31-002 guest loss-of-progress notice', () => {
-  it('shows only for guests with local unsaved work', () => {
-    expect(
-      shouldShowGuestLossOfProgressNotice({
-        isLoggedIn: false,
-        hasLocalUnsavedWork: true,
-      }),
-    ).toBe(true);
-    expect(
-      shouldShowGuestLossOfProgressNotice({
-        isLoggedIn: false,
-        hasLocalUnsavedWork: false,
-      }),
-    ).toBe(false);
-    expect(
-      shouldShowGuestLossOfProgressNotice({
-        isLoggedIn: true,
-        hasLocalUnsavedWork: true,
-      }),
-    ).toBe(false);
-  });
-
-  it('exposes persistent banner copy without trailing log-in phrase', () => {
-    expect(GUEST_LOSS_OF_PROGRESS_MESSAGE.toLowerCase()).toMatch(/lost|sign/);
-    expect(GUEST_LOSS_OF_PROGRESS_MESSAGE.toLowerCase()).not.toMatch(
-      /until you log in/,
-    );
-  });
-});
 
 describe('TC-F31-004 auto-upload local drafts on login', () => {
   beforeEach(() => {

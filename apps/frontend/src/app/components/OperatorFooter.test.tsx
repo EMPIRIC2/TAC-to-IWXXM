@@ -47,7 +47,7 @@ describe('OperatorFooter layout', () => {
       'A:GitHub',
       'A:PyPI',
       'A:API',
-      'BUTTON:Privacy',
+      'A:Privacy',
       'BUTTON:Feedback',
       'BUTTON:Terms',
     ]);
@@ -58,9 +58,13 @@ describe('OperatorFooter layout', () => {
     ).toEqual(['·', '·', '·', '·', '·']);
     expect(group.firstElementChild?.tagName).toBe('A');
 
-    expect(
-      within(group).getByRole('button', { name: 'Open privacy settings' }),
-    ).toHaveTextContent(SHELL_FOOTER_LABELS.privacy);
+    expect(within(group).getByRole('link', { name: 'Privacy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
+    expect(within(group).getByTestId('footer-privacy')).toHaveTextContent(
+      SHELL_FOOTER_LABELS.privacy,
+    );
     expect(within(group).getByTestId('footer-feedback')).toHaveTextContent(
       SHELL_FOOTER_LABELS.feedback,
     );
@@ -93,7 +97,7 @@ describe('OperatorFooter layout', () => {
     const onOpenTerms = vi.fn();
     render(<OperatorFooter onOpenPrivacy={onOpenPrivacy} onOpenTerms={onOpenTerms} />);
 
-    await user.click(screen.getByRole('button', { name: 'Open privacy settings' }));
+    await user.click(screen.getByRole('link', { name: 'Privacy' }));
     expect(onOpenPrivacy).toHaveBeenCalledOnce();
     expect(onOpenTerms).not.toHaveBeenCalled();
 

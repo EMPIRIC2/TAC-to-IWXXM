@@ -339,7 +339,7 @@ test.describe('UJ-074: semantic presets + dissemination templates (EV-1051)', ()
 
     await page.getByTestId('shell-nav-converter').click();
     // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
     await dismissPrivacyNoticeIfPresent(page);
 
     await expect(page.getByTestId('library-pickers-bar')).toBeVisible({

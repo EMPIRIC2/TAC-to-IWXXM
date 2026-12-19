@@ -15,6 +15,11 @@ Exclusions (explicit - not silent large skips):
 - Dissemination **ops** JWT/DB routes (plans / audit / mappings / gateways) —
   need Postgres ``DATABASE_URL`` + UUID ``sub`` (EV-936). Public
   ``/dissemination/preflight`` + ``/send`` stay in scope.
+- UI redesign phase 3 / 4 store routes (privacy consent / delete / export,
+  dissemination contacts / drafts / station defaults, WIS2 setup, Station
+  health incidents / schedules) - read and write Postgres tables; with no
+  database they cannot answer. Covered by their backend unit tests listed in
+  ``tests/contracts/openapi-interactions.json``.
 
 Those surfaces stay covered by unit/integration tests.
 """
@@ -52,6 +57,15 @@ _EXCLUDED_PATH_PREFIXES: tuple[str, ...] = (
     "/api/v1/dissemination/audit",
     "/api/v1/dissemination/mappings",
     "/api/v1/dissemination/gateways",
+    "/api/v1/privacy/consent",
+    "/api/v1/privacy/delete",
+    "/api/v1/privacy/export",
+    "/api/v1/dissemination/contacts",
+    "/api/v1/dissemination/drafts",
+    "/api/v1/dissemination/station-defaults",
+    "/api/v1/wis2-setup",
+    "/api/v1/station-health/incidents",
+    "/api/v1/station-health/schedules",
 )
 
 
@@ -117,6 +131,15 @@ def api_schema(schemathesis_app: object) -> object:
         .exclude(path_regex=r"^/api/v1/dissemination/audit")
         .exclude(path_regex=r"^/api/v1/dissemination/mappings")
         .exclude(path_regex=r"^/api/v1/dissemination/gateways")
+        .exclude(path_regex=r"^/api/v1/privacy/consent")
+        .exclude(path_regex=r"^/api/v1/privacy/delete")
+        .exclude(path_regex=r"^/api/v1/privacy/export")
+        .exclude(path_regex=r"^/api/v1/dissemination/contacts")
+        .exclude(path_regex=r"^/api/v1/dissemination/drafts")
+        .exclude(path_regex=r"^/api/v1/dissemination/station-defaults")
+        .exclude(path_regex=r"^/api/v1/wis2-setup")
+        .exclude(path_regex=r"^/api/v1/station-health/incidents")
+        .exclude(path_regex=r"^/api/v1/station-health/schedules")
     )
 
 

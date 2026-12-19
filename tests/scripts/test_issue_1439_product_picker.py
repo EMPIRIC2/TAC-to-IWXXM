@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = ROOT / "apps" / "e2e" / "f6e-product-profile-pickers.e2e.spec.ts"
+SPEC = ROOT / "apps" / "e2e" / "ui-redesign-convert.e2e.spec.ts"
 
 
 def picker_absence_still_passes(helper: str) -> bool:
@@ -33,11 +33,11 @@ def test_product_picker_spec_fails_when_the_picker_is_absent() -> None:
     spec = SPEC.read_text(encoding="utf-8")
     helper = spec.split("function requireF6ePickers", 1)[1].split("test.describe", 1)[0]
     assert not picker_absence_still_passes(helper)
-    assert "#param-product" in helper
+    assert "#convert-report-type" in helper
     assert "toBeVisible" in helper
     assert "if (!(await requireF6ePickers" not in spec
     smoke = (ROOT / "Makefile").read_text(encoding="utf-8")
     recipe = smoke.split("test-e2e-playwright-smoke:", 1)[1].split(
         "\ntest-e2e-t2-product:", 1
     )[0]
-    assert "f6e-product-profile-pickers.e2e.spec.ts" in recipe
+    assert "ui-redesign-convert.e2e.spec.ts" in recipe

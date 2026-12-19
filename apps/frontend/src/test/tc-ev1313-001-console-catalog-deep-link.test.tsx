@@ -1,12 +1,13 @@
 /**
  * TC-EV1313-001 — Console lint code deep-links into Rule catalogs focus.
+ * [Corpus: fr FR-103] [Corpus: tests]
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WorkbenchConsole } from '../app/components/WorkbenchConsole';
-import { LintValidationCatalogPage } from '../app/components/LintValidationCatalogPage';
+import { RulesCatalogPage } from '../app/components/RulesCatalogPage';
 import type { LintIssueCatalogEntry } from '@/utils/api';
 
 const fetchLintIssueCatalog = vi.hoisted(() => vi.fn());
@@ -16,6 +17,7 @@ vi.mock('@/utils/api', () => ({
   fetchLintIssueCatalog: (...args: unknown[]) => fetchLintIssueCatalog(...args),
   fetchRuleCatalog: (...args: unknown[]) => fetchRuleCatalog(...args),
 }));
+vi.mock('@/utils/ruleHits', () => ({ loadRuleHits: () => Promise.resolve({}) }));
 
 const ENTRY: LintIssueCatalogEntry = {
   code: 'MISSING_TERMINATOR',
@@ -91,13 +93,15 @@ describe('TC-EV1313-001 console → catalog deep link', () => {
     expect(onOpenCatalog).toHaveBeenCalledWith('lint', 'MISSING_TERMINATOR');
   });
 
-  it('focuses and highlights the matching catalog row', async () => {
+  it('opens the group and row of the code on Rule catalogs, once', async () => {
+    const user = userEvent.setup();
     const onFocusHandled = vi.fn();
-    const scrollIntoView = vi.fn();
-    HTMLElement.prototype.scrollIntoView = scrollIntoView;
-
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(
+      () => undefined,
+    );
     render(
-      <LintValidationCatalogPage
+      <RulesCatalogPage
+        onNavigate={vi.fn()}
         focusCode="MISSING_TERMINATOR"
         initialFamily="lint"
         onFocusHandled={onFocusHandled}
@@ -106,48 +110,9 @@ describe('TC-EV1313-001 console → catalog deep link', () => {
     const row = await screen.findByTestId(
       'lint-validation-catalog-entry-MISSING_TERMINATOR',
     );
-    expect(scrollIntoView).toHaveBeenCalled();
-    expect(row.className).toMatch(/ring-sky/);
-    expect(onFocusHandled).toHaveBeenCalled();
-  });
-
-  it('still calls onFocusHandled when focus code is absent from the list', async () => {
-    const onFocusHandled = vi.fn();
-    fetchLintIssueCatalog.mockResolvedValue({ issues: [ENTRY] });
-    render(
-      <LintValidationCatalogPage
-        focusCode="NOT_IN_CATALOG"
-        onFocusHandled={onFocusHandled}
-      />,
-    );
-    await screen.findByTestId('lint-validation-catalog-list');
-    await vi.waitFor(() => {
-      expect(onFocusHandled).toHaveBeenCalled();
-    });
-  });
-
-  it('ignores a repeated focusCode after it was already handled', async () => {
-    const user = userEvent.setup();
-    const onFocusHandled = vi.fn();
-    HTMLElement.prototype.scrollIntoView = vi.fn();
-    render(
-      <LintValidationCatalogPage
-        focusCode="MISSING_TERMINATOR"
-        initialFamily="lint"
-        onFocusHandled={onFocusHandled}
-      />,
-    );
-    await screen.findByTestId('lint-validation-catalog-entry-MISSING_TERMINATOR');
-    await vi.waitFor(() => {
-      expect(onFocusHandled).toHaveBeenCalledTimes(1);
-    });
-    // Changing a client filter re-runs the focus effect with the same code; ref short-circuits.
-    await user.selectOptions(
-      screen.getByTestId('lint-validation-catalog-level-filter'),
-      'error',
-    );
-    await vi.waitFor(() => {
-      expect(onFocusHandled).toHaveBeenCalledTimes(1);
-    });
+    expect(row).toHaveAttribute('data-highlighted', 'true');
+    await vi.waitFor(() => expect(onFocusHandled).toHaveBeenCalledTimes(1));
+    await user.selectOptions(screen.getByLabelText('Sort'), 'Level');
+    expect(onFocusHandled).toHaveBeenCalledTimes(1);
   });
 });
