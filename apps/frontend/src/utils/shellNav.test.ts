@@ -17,7 +17,6 @@ import {
   SHELL_NAV_LABELS,
   SHELL_OPEN_PROFILE_LABEL,
   SHELL_PLACEHOLDER_NOTE,
-  SHELL_PLACEHOLDER_VIEWS,
   SHELL_PROFILE_AREA_VIEWS,
   SHELL_PYPI_URL,
   SHELL_SIGN_IN_LABEL,
@@ -72,14 +71,13 @@ describe('side menu data', () => {
     }
   });
 
-  it('lists the Profile area, its links, and the pages still being built', () => {
+  it('lists the Profile area', () => {
     expect([...SHELL_PROFILE_AREA_VIEWS]).toEqual([
       'profile',
       'preferences',
       'privacy',
       'wis2',
     ]);
-    expect(SHELL_PLACEHOLDER_VIEWS).toEqual([]);
   });
 
   it('keeps the shell copy', () => {

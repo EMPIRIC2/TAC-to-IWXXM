@@ -75,10 +75,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
       }),
     );
     await page.goto('/');
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
-      timeout: 20_000,
-    });
+    await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 20_000 });
 
     const banner = page.getByTestId('consent-banner');
     await expect(banner).toBeVisible();

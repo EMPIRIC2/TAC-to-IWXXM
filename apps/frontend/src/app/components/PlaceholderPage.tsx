@@ -6,12 +6,8 @@
 
 import type { ReactNode } from 'react';
 
-import type { AppView, ShellPrimaryView } from '@/utils/appRoutes';
-import {
-  SHELL_NAV_LABELS,
-  SHELL_PLACEHOLDER_NOTE,
-  SHELL_PLACEHOLDER_VIEWS,
-} from '@/utils/shellNav';
+import type { ShellPrimaryView } from '@/utils/appRoutes';
+import { SHELL_NAV_LABELS, SHELL_PLACEHOLDER_NOTE } from '@/utils/shellNav';
 
 /**
  * Props for {@link PlaceholderPage}.
@@ -54,26 +50,4 @@ export function PlaceholderPage({ view, children }: PlaceholderPageProps) {
       {children}
     </main>
   );
-}
-
-/**
- * Props for {@link ShellPlaceholderPages}.
- * @example
- * const _ = true;
- */
-export interface ShellPlaceholderPagesProps {
-  /** Page that is open. */
-  view: AppView;
-}
-
-/**
- * Render the open page when it is one of the pages that are not built yet.
- *
- * @param props.view - Page that is open
- * @example
- * const _ = true;
- */
-export function ShellPlaceholderPages({ view }: ShellPlaceholderPagesProps) {
-  const page = SHELL_PLACEHOLDER_VIEWS.find((candidate) => candidate === view);
-  return page ? <PlaceholderPage view={page} /> : null;
 }

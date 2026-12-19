@@ -263,11 +263,12 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
       page,
       'METAR TTPP 021200Z 09010KT 9999 FEW020 30/24 Q1012 AUTO=',
     );
-    await openConvertConsoleTab(page);
     const code = 'AUTO_MISPLACED';
-    const link = page.getByTestId(`log-issue-catalog-${code}`);
+    // A failed convert names the stopping rule in the failed panel.
+    const link = page.getByTestId('convert-stop-rule');
+    await expect(link).toHaveText(code);
     await expect(link).toBeVisible({ timeout: 30_000 });
-    await expect(link).toHaveAccessibleName(`Open ${code} in the rules catalog`);
+    await expect(link).toHaveAccessibleName(code);
     await link.click();
     await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible();
     const row = page.getByTestId(`lint-validation-catalog-entry-${code}`);

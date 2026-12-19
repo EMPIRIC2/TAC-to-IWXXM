@@ -9,7 +9,6 @@ import { GlossaryScope } from './components/glossary/GlossaryScope';
 import { PreferencesPage } from './components/PreferencesPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { AppShell } from './components/AppShell';
-import { ShellPlaceholderPages } from './components/PlaceholderPage';
 import { HelpPage } from './components/HelpPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { ProfilePage } from './components/ProfilePage';
@@ -369,8 +368,6 @@ function App() {
           onSignedOut={handleLogout}
         />
       )}
-
-      <ShellPlaceholderPages view={currentView} />
     </>
   );
 

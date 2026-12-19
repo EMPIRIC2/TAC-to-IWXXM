@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 
-import { PlaceholderPage, ShellPlaceholderPages } from './PlaceholderPage';
+import { PlaceholderPage } from './PlaceholderPage';
 
 describe('PlaceholderPage', () => {
   it('shows the page name as the heading and the being-built sentence', () => {
@@ -28,32 +28,5 @@ describe('PlaceholderPage', () => {
     expect(
       within(screen.getByTestId('profile-page')).getByTestId('extra'),
     ).toHaveTextContent('More');
-  });
-});
-
-describe('ShellPlaceholderPages', () => {
-  it.each([
-    'converter',
-    'results',
-    'history',
-    'preferences',
-    'login',
-    'notFound',
-    'help',
-    'profile',
-    'privacy',
-  ] as const)('renders nothing on %s, which has its own page', (view) => {
-    const { container } = render(<ShellPlaceholderPages view={view} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it.each([] as const)('shows only the heading and sentence on %s', (view, heading) => {
-    render(<ShellPlaceholderPages view={view} />);
-    const page = screen.getByTestId(`${view}-page`);
-    expect(
-      within(page).getByRole('heading', { level: 1, name: heading }),
-    ).toBeInTheDocument();
-    expect(page).toHaveTextContent('This page is being built.');
-    expect(within(page).queryByRole('link')).not.toBeInTheDocument();
   });
 });
