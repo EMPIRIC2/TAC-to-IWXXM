@@ -7,7 +7,7 @@
  */
 import { test, type Page } from '@playwright/test';
 
-import { convertManualMetar, openConvertConsoleTab } from './playwright-e2e-helpers';
+import { convertManualMetar } from './playwright-e2e-helpers';
 import {
   SLOW_MACHINE,
   expect,
