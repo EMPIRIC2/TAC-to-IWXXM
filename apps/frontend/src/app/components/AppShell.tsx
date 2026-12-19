@@ -7,7 +7,6 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { PAGE_TITLE } from '@/utils/resultCard';
 import { ConsentBanner } from './ConsentBanner';
 import { OperatorFooter } from './OperatorFooter';
 import { SideNav } from './SideNav';

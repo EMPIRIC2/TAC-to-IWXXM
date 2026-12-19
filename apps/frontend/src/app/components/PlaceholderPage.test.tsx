@@ -47,8 +47,7 @@ describe('ShellPlaceholderPages', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it.each([
-  ] as const)('shows only the heading and sentence on %s', (view, heading) => {
+  it.each([] as const)('shows only the heading and sentence on %s', (view, heading) => {
     render(<ShellPlaceholderPages view={view} />);
     const page = screen.getByTestId(`${view}-page`);
     expect(

@@ -1,7 +1,7 @@
 """Live map report received time (FR-090, D-027).
 
 Revision ID: 20261218_0040
-Revises: 20261127_0013
+Revises: 20261218_0014
 Create Date: 2026-12-18
 
 Adds ``received_at`` to ``live_map_reports`` so the Live feed can say when
@@ -18,7 +18,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "20261218_0040"
-down_revision: str | None = "20261127_0013"
+down_revision: str | None = "20261218_0014"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

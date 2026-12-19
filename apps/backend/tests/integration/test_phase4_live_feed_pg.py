@@ -40,13 +40,13 @@ def migrated(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Config, sa.Engin
     engine = engine_for_url(PG_URL)
     yield cfg, engine
     engine.dispose()
-    command.downgrade(cfg, "20261127_0013")
+    command.downgrade(cfg, "20261218_0014")
 
 
 def test_upgrade_adds_and_downgrade_drops_received_at(migrated: tuple[Config, sa.Engine]) -> None:
     cfg, engine = migrated
     assert "received_at" in _columns(engine)
-    command.downgrade(cfg, "20261127_0013")
+    command.downgrade(cfg, "20261218_0014")
     assert "received_at" not in _columns(engine)
     command.upgrade(cfg, "head")
     assert "received_at" in _columns(engine)

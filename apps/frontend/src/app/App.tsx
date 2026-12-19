@@ -38,8 +38,7 @@ import { migrateGuestSessionStorageToIndexedDb } from '@/utils/localWorkSessionS
 import { resetWorkStore } from '@/utils/workStore';
 import { useAppRoute } from '@/hooks/useAppRoute';
 import type { AppView } from '@/utils/appRoutes';
-import { isShellPrimaryView } from '@/utils/shellNav';
-import { liveMapSearchForStation, readStationFromUrl } from '@/utils/stationHealthUrl';
+import { readStationFromUrl } from '@/utils/stationHealthUrl';
 
 /**
  * Validate required environment variables on app load.
