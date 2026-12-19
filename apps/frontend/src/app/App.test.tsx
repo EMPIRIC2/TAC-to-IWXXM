@@ -163,12 +163,12 @@ vi.mock('./components/results/ResultsPage', () => ({
 
 vi.mock('./components/auth/Login', () => ({
   Login: ({
-    onContinueAsGuest,
+    onOpenPrivacy,
     onLogin,
     onSwitchToRegister,
     onForgotPassword,
   }: {
-    onContinueAsGuest?: () => void;
+    onOpenPrivacy?: () => void;
     onLogin?: (
       email: string,
       needsVerification: boolean,
@@ -179,8 +179,8 @@ vi.mock('./components/auth/Login', () => ({
     onForgotPassword?: () => void;
   }) => (
     <div data-testid="login-view">
-      <button type="button" onClick={onContinueAsGuest}>
-        Continue without signing in
+      <button type="button" data-testid="login-privacy" onClick={onOpenPrivacy}>
+        Privacy
       </button>
       <button
         type="button"
@@ -372,12 +372,14 @@ vi.mock('./components/history/HistoryPage', () => ({
   ),
 }));
 
-vi.mock('./components/LintValidationCatalogPage', () => ({
-  LintValidationCatalogPage: ({
+vi.mock('./components/RulesCatalogPage', () => ({
+  RulesCatalogPage: ({
     focusCode,
     initialFamily,
     onFocusHandled,
+    accessToken,
   }: {
+    accessToken?: string;
     focusCode?: string;
     initialFamily?: 'lint' | 'iwxxm';
     onFocusHandled?: () => void;
@@ -386,6 +388,7 @@ vi.mock('./components/LintValidationCatalogPage', () => ({
       data-testid="lint-validation-catalog-page"
       data-focus-code={focusCode ?? ''}
       data-focus-family={initialFamily ?? ''}
+      data-token={accessToken ?? ''}
     >
       <button
         type="button"
@@ -425,35 +428,32 @@ vi.mock('./components/StationHealthPage', () => ({
 
 vi.mock('./components/PreferencesPage', () => ({
   PreferencesPage: ({
-    userEmail,
-    onOpenConvert,
+    signedIn,
+    accessToken,
     onOpenCatalog,
   }: {
-    userEmail?: string;
-    onOpenConvert?: () => void;
-    onOpenCatalog?: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
+    signedIn?: boolean;
+    accessToken?: string;
+    onOpenCatalog: (family: 'conversion' | 'lint') => void;
   }) => (
-    <div data-testid="preferences-page" data-user-email={userEmail ?? ''}>
+    <div
+      data-testid="preferences-page"
+      data-signed-in={String(signedIn)}
+      data-token={accessToken ?? ''}
+    >
       <button
         type="button"
-        data-testid="preferences-open-convert"
-        onClick={() => onOpenConvert?.()}
+        data-testid="prefs-catalog-lint"
+        onClick={() => onOpenCatalog('lint')}
       >
-        Open Convert
+        Lint
       </button>
       <button
         type="button"
-        data-testid="preferences-open-catalog-lint"
-        onClick={() => onOpenCatalog?.('lint')}
+        data-testid="prefs-catalog-conversion"
+        onClick={() => onOpenCatalog('conversion')}
       >
-        Catalog lint
-      </button>
-      <button
-        type="button"
-        data-testid="preferences-open-catalog-conversion"
-        onClick={() => onOpenCatalog?.('conversion')}
-      >
-        Catalog conversion
+        Conversion
       </button>
     </div>
   ),
@@ -465,27 +465,6 @@ vi.mock('./components/ThemeProvider', () => ({
 
 vi.mock('./components/ThemeToggle', () => ({
   ThemeToggle: () => <div data-testid="theme-toggle" />,
-}));
-
-vi.mock('./components/ConvertHelpChecklist', () => ({
-  ConvertHelpChecklist: ({
-    open,
-    onOpenChange,
-  }: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-  }) =>
-    open ? (
-      <div data-testid="help-checklist">
-        <button
-          type="button"
-          data-testid="help-checklist-close"
-          onClick={() => onOpenChange(false)}
-        >
-          Close
-        </button>
-      </div>
-    ) : null,
 }));
 
 vi.mock('@/utils/supabase/logout', () => ({
@@ -655,9 +634,9 @@ describe('App Component (F31 optional Auth)', () => {
       'aria-current',
     );
     expect(window.location.pathname).toBe('/login');
-    await user.click(
-      screen.getByRole('button', { name: /continue without signing in/i }),
-    );
+    await user.click(screen.getByTestId('login-privacy'));
+    expect(screen.getByTestId('privacy-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-nav-converter'));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
 
@@ -691,26 +670,29 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
   });
 
-  it('opens the Help page from the side menu and the help checklist from that page', async () => {
+  it('opens the Help page from the side menu', async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.queryByTestId('help-checklist')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('shell-tool-help'));
     expect(window.location.pathname).toBe('/help');
     expect(screen.getByTestId('help-page')).toBeInTheDocument();
-    await user.click(screen.getByTestId('convert-help-open'));
-    expect(screen.getByTestId('help-checklist')).toBeInTheDocument();
-    await user.click(screen.getByTestId('help-checklist-close'));
-    expect(screen.queryByTestId('help-checklist')).not.toBeInTheDocument();
   });
 
   it('opens Privacy and WIS2 setup from the Profile page', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByTestId('shell-tool-profile'));
+    expect(screen.getByTestId('profile-wis2-out')).toBeInTheDocument();
     await user.click(screen.getByTestId('profile-open-privacy'));
     expect(screen.getByTestId('privacy-page')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/privacy');
+  });
+
+  it('opens WIS2 setup from the Profile page when signed in', async () => {
+    const user = userEvent.setup();
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt-profile');
+    render(<App />);
     await user.click(screen.getByTestId('shell-tool-profile'));
     await user.click(screen.getByTestId('profile-open-wis2'));
     expect(screen.getByTestId('wis2-page')).toBeInTheDocument();
@@ -858,31 +840,49 @@ describe('App Component (F31 optional Auth)', () => {
     );
   });
 
-  it('opens Preferences from Profile and catalog deep-links from Preferences', async () => {
+  it('passes the sign-in state to Preferences', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.queryByTestId('preferences-page')).not.toBeInTheDocument();
     await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
-      'data-user-email',
-      'Guest',
+      'data-signed-in',
+      'false',
     );
-    await user.click(screen.getByTestId('preferences-open-catalog-lint'));
-    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('prefs-catalog-lint'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-family',
+      'lint',
+    );
     await openPreferences(user);
-    await user.click(screen.getByTestId('preferences-open-catalog-conversion'));
-    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('prefs-catalog-conversion'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-family',
+      '',
+    );
   });
 
-  it('passes signed-in email into Preferences', async () => {
+  it('passes the signed-in token to Rule catalogs', async () => {
+    const user = userEvent.setup();
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt-cat');
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-catalog'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-token',
+      'jwt-cat',
+    );
+  });
+
+  it('passes the signed-in token into Preferences', async () => {
     const user = userEvent.setup();
     authMocks.isLoggedIn.mockReturnValue(true);
     authMocks.getAccessToken.mockReturnValue('jwt-pref');
     render(<App />);
     await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
-      'data-user-email',
-      'Operator',
+      'data-token',
+      'jwt-pref',
     );
   });
 

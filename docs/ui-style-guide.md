@@ -38,7 +38,7 @@ Apply these norms when you change the operator UI.
 - `data-cv` on `<html>` selects the colour-vision mode: `std`, `rg` (red-green safe), `by` (blue-yellow safe), `mono` (shades only). The design defines these modes for the light theme only, so they apply only with the light theme.
 - Text size sets the root font size: Small 12.25px, Standard 14px, Large 16px, Extra large 18px. Write text and layout sizes in rem.
 - "Underline links" (default on), "Larger report text" and "Reduce motion" are data attributes on `<html>`. Motion runs only when the device allows motion and "Reduce motion" is off.
-- Display preferences are stored in the browser (`tac-to-iwxxm.display-preferences`). The Preferences page has the controls. A change applies at once.
+- Display preferences are stored in the browser (`tac-to-iwxxm.display-preferences`). The Preferences page has the controls. A change applies when the operator saves (phase 3).
 
 ### Shared controls
 
@@ -59,7 +59,7 @@ Apply these norms when you change the operator UI.
 - The Beta tag sits at the right of the menu label. In the icon rail a dot on the icon replaces the tag. Reuse the `beta` variant of `Badge`.
 - Glossary is not in the menu. `/glossary` stays live.
 - Each menu item is a link with its own URL. The selected item has `aria-current="page"`.
-- Tools block, above the page list: Sign in (or the account card with Sign out), Help, Profile, and the Dark theme switch. Help is a page; until it is built, its button opens the help checklist. Profile is selected on Profile, Preferences, Privacy and WIS2 setup.
+- Tools block, above the page list: Sign in (or the account card with Sign out), Help, Profile, and the Dark theme switch. Help is a page. Profile is selected on Profile, Preferences, Privacy and WIS2 setup.
 - The Dark theme switch changes light and dark only. High contrast stays high contrast.
 
 ### Page frame
@@ -67,9 +67,18 @@ Apply these norms when you change the operator UI.
 - A new page uses the page frame: 24px by 32px padding (32px by 48px from 1600px, 16px at 640px and below), a 21px heading, and one muted line below it.
 - A page that is not built yet shows its heading and "This page is being built."
 
+### Settings and reference pages (phase 3)
+
+- Rule catalogs, Code names, Help, Preferences, Profile, Sign in and Privacy use the parts in `styles/settings-pages.css` and `app/components/page/PageParts.tsx`: a panel with a 4px left edge and a full-width head (small label, one answer line, chevron). One section is open at a time; the edge is the primary colour while open. Rule groups keep their level colour.
+- A dotted-underline term explains itself on hover, focus or tap (`Tip`); its text is in the accessible name.
+- Preferences apply on Save. The side panel previews the draft and shows "Unsaved changes" until it is saved. Reset puts the defaults in the draft.
+- Destructive actions (Delete analytics data, Clear local data, Delete account) ask first in an alert dialog with a red top edge; Escape cancels.
+- The first-visit consent banner is fixed to the bottom of the window: No thanks, Allow analytics, Choose. Analytics and error reports are off until allowed. The answer shows as a dark line with "Change in Privacy" and Close.
+- Values the operator has not supplied yet (retention period, hosting country, data controller, privacy contact, re-ask interval, sign-in providers) show in square brackets from `data/privacyNotice.json`. Do not replace them with invented values.
+
 ### Page footer
 
-- Every page ends with one line of links: GitHub, PyPI, API, Privacy, Feedback, Terms. The line stays at the bottom of the page. It has no collapse handle.
+- Every page ends with one line of links: GitHub, PyPI, API, Privacy (the Privacy page), Feedback, Terms. The line stays at the bottom of the page. It has no collapse handle.
 
 ## Layout / density
 
@@ -82,9 +91,9 @@ Apply these norms when you change the operator UI.
 - Live map TAC overlays (precip, temperature, wind vector, wind intensity, thunder, ice) are independent toggles beside product layers; same-station reports share one cluster point then a report picker — not fan-out pins.
 - Live map popups (station, same-station cluster, area shape) open centred in the map pane: one animated pan to the popup midpoint after open; no Leaflet autoPan or keepInView edge nudging.
 - Live map cluster chips (ICAO region at world zoom, ICAO sub-region at mid zoom) reuse the ICAO chip pill style with a station count; a chip click zooms to that cluster's bounds. Station chips appear at zoom 6 and closer.
-- **Preferences** is a first-class **page** (display controls, display name, output extension, glossary hover, Live validation, Live IWXXM, and Customize-each-step library pickers). The operator opens it from Profile in the side menu. The legacy Preferences dialog stays only as a fallback where no page handler is wired.
+- **Preferences** is a first-class **page**: Appearance, Accessibility (with glossary tips), Time, Converting (default report type, remarks, convert on paste, results collapsed, live checks and Live IWXXM, and the Conversion steps library pickers in a disclosure), Beta features, Dissemination while Beta is on, and Your data. The operator opens it from Profile. The display name is on Profile › Your details; the legacy Preferences dialog and the output-extension setting are removed (phase 3).
 - Convert Help dialog covers Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, and common pitfalls; depth link points at same-origin `/help-files/operator-one-pager.md` (not a broken GitHub guides path).
-- Preferences **page content** (reached from Profile in the side menu) owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
+- Preferences › Converting owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
 - Keep Remarks / Live toggles stay label-first checkboxes; do not reintroduce dual remarks checkboxes on Convert.
 
 ### Convert, Results and History (UI redesign phase 2)

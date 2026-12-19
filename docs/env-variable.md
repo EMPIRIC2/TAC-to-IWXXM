@@ -56,6 +56,12 @@ docs.
 | Public API key (demo) | `DEMO_API_KEY` | API / `.env`; plaintext demo key accepted without DB row (A-007); FE may mirror as `api.demoApiKey` |
 | API key enforcement | `API_KEY_REQUIRED` | API / `.env` (default **false** until set); staging/prod set **true** (NFR-007) |
 | API key issue rate limit | `RATE_LIMIT_API_KEY_ISSUE_PER_MIN` | API / `.env` (default **5** per IP) |
+| Privacy policy version (TR-17) | `PRIVACY_POLICY_VERSION` | API / `.env` (default **2026-12-18**); stamped on each consent record |
+| Privacy data retention (TR-17) | `PRIVACY_RETENTION_DAYS` | API / `.env`; unset = nothing is purged (period not chosen yet); used by `purge_expired` |
+| Privacy usage-event rate limit | `RATE_LIMIT_PRIVACY_EVENTS_PER_MIN` | API / `.env` (default **60**) |
+| Privacy error-report rate limit | `RATE_LIMIT_PRIVACY_ERRORS_PER_MIN` | API / `.env` (default **20**) |
+| Privacy consent / export / delete rate limit | `RATE_LIMIT_PRIVACY_PER_MIN` | API / `.env` (default **20**) |
+| Account deletion Admin API key (TR-18) | `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_ROLE_KEY`) | API secret only, never FE; with `SUPABASE_URL`; unset = `DELETE /api/v1/account` answers 503 |
 | Public rate limit (per key+IP) | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **60**) |
 | mass file ingest rate limit | `RATE_LIMIT_MASS_INGEST_PER_MIN` | API / `.env` (default **10**) |
 | Dissemination rate limit | `RATE_LIMIT_DISSEMINATION_PER_MIN` | API / `.env` (default **10**) |

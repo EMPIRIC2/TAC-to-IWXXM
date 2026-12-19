@@ -116,6 +116,7 @@ async function stubLibraryNoise(page: Page): Promise<void> {
 }
 
 test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
+  // Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
   test('TC-EVBRIDGE-007: five Convert library pickers + Beta; hard-cut FormData', async ({
     page,
   }) => {

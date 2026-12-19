@@ -2062,6 +2062,225 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/privacy/consent:
+    post:
+      tags:
+        - Privacy
+      summary: Post Consent
+      description: Record a consent choice for usage analytics and error reports.
+      operationId: post_consent_api_v1_privacy_consent_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentRequest"
+      responses:
+        201:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentRecord"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+    get:
+      tags:
+        - Privacy
+      summary: Get Consent
+      description: Read the current consent choice for a browser.
+      operationId: get_consent_api_v1_privacy_consent_get
+      parameters:
+        -
+                    name: client_id
+                    in: query
+                    required: true
+                    schema:
+                      type: string
+                      format: uuid
+                      description: Anonymous browser id (UUID version 4).
+                      title: Client Id
+                    description: Anonymous browser id (UUID version 4).
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentRecord"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/privacy/events:
+    post:
+      tags:
+        - Privacy
+      summary: Post Events
+      description: Store usage events when the browser allowed usage analytics.
+      operationId: post_events_api_v1_privacy_events_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsageEventsRequest"
+        required: true
+      responses:
+        202:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/privacy/error-reports:
+    post:
+      tags:
+        - Privacy
+      summary: Post Error Report
+      description: "Store one error report when the browser allowed error reports.\n\nEmail addresses, URL query strings, and report text are removed from the\nmessage and stack before storage."
+      operationId: post_error_report_api_v1_privacy_error_reports_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorReportRequest"
+        required: true
+      responses:
+        202:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/privacy/export:
+    post:
+      tags:
+        - Privacy
+      summary: Post Export
+      description: "Export everything stored for a browser, newest first."
+      operationId: post_export_api_v1_privacy_export_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientIdRequest"
+        required: true
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacyExportResponse"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/privacy/delete:
+    post:
+      tags:
+        - Privacy
+      summary: Post Delete
+      description: "Delete a browser's usage events and error reports and turn consent off.\n\nA ``delete`` consent row is appended only when the browser already has a\nconsent record; otherwise ``consent`` is null."
+      operationId: post_delete_api_v1_privacy_delete_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientIdRequest"
+        required: true
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacyDeleteResponse"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/rule-hits:
+    get:
+      tags:
+        - Catalogs
+      summary: Per-user rule hit counts
+      description: "Count how many of the caller's work sessions hit each rule.\n\nReads ``tac_work_sessions.issues`` for the caller's non-deleted sessions.\nEach ``issues`` value is the conversion log list the frontend saves\n(``conversionLog.issues``): objects shaped like ``ConversionIssue`` with\n``source`` and ``message`` and optional ``code``, ``severity``, ``level``,\n``hint``, ``layer``, ``location``, ``start``, ``end``. A session counts\nonce for each distinct non-empty ``code`` it holds, so a code that appears\ntwice in one session adds 1."
+      operationId: rule_hits_api_v1_rule_hits_get
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuleHitsResponse"
+        401:
+          description: "Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject)"
+        503:
+          description: Work session database unavailable (code rule_hits_unavailable)
+      security:
+        -
+                    HTTPBearer: []
+  /api/v1/account:
+    delete:
+      tags:
+        - Account
+      summary: Delete Account
+      description: "Delete the signed-in account, its saved work sessions, and optional browser data."
+      operationId: delete_account_api_v1_account_delete
+      security:
+        -
+                    HTTPBearer: []
+      parameters:
+        -
+                    name: client_id
+                    in: query
+                    required: false
+                    schema:
+                      anyOf:
+                        -
+                                          type: string
+                                          format: uuid
+                        -
+                                          type: null
+                      description: Browser id whose usage data is also deleted.
+                      title: Client Id
+                    description: Browser id whose usage data is also deleted.
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountDeleteResponse"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /health:
     get:
       tags:
@@ -3121,6 +3340,30 @@ paths:
                 $ref: "#/components/schemas/HTTPValidationError"
 components:
   schemas:
+    AcceptedResponse:
+      properties:
+        accepted:
+          type: integer
+          title: Accepted
+      type: object
+      required:
+        - accepted
+      title: AcceptedResponse
+      description: Count of stored items.
+    AccountDeleteResponse:
+      properties:
+        deleted:
+          type: boolean
+          title: Deleted
+        deleted_work_sessions:
+          type: integer
+          title: Deleted Work Sessions
+      type: object
+      required:
+        - deleted
+        - deleted_work_sessions
+      title: AccountDeleteResponse
+      description: Result of deleting the signed-in account.
     AggregatedValidationResult:
       properties:
         passed:
@@ -3836,6 +4079,19 @@ components:
         - tac_input
       title: BulletinReportResultModel
       description: Per-report convert-bulletin result (partial success allowed).
+    ClientIdRequest:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+          description: Anonymous browser id (UUID version 4).
+      additionalProperties: false
+      type: object
+      required:
+        - client_id
+      title: ClientIdRequest
+      description: Body naming one browser (export and delete).
     CodeNameDictionaryFacets:
       properties:
         products:
@@ -3972,6 +4228,78 @@ components:
         - error
       title: ComparisonStatus
       description: Comparison result status.
+    ConsentRecord:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+        analytics:
+          type: boolean
+          title: Analytics
+        error_reports:
+          type: boolean
+          title: Error Reports
+        source:
+          type: string
+          enum:
+            - banner
+            - privacy_page
+            - delete
+          title: Source
+        dnt:
+          type: boolean
+          title: Dnt
+        policy_version:
+          type: string
+          title: Policy Version
+        recorded_at:
+          type: string
+          format: date-time
+          title: Recorded At
+      type: object
+      required:
+        - client_id
+        - analytics
+        - error_reports
+        - source
+        - dnt
+        - policy_version
+        - recorded_at
+      title: ConsentRecord
+      description: Stored consent choice.
+    ConsentRequest:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+          description: Anonymous browser id (UUID version 4).
+        analytics:
+          type: boolean
+          title: Analytics
+        error_reports:
+          type: boolean
+          title: Error Reports
+        source:
+          type: string
+          enum:
+            - banner
+            - privacy_page
+          title: Source
+        dnt:
+          type: boolean
+          title: Dnt
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+        - client_id
+        - analytics
+        - error_reports
+        - source
+      title: ConsentRequest
+      description: One consent choice from the banner or the privacy page.
     ConversionIssue:
       properties:
         source:
@@ -4941,6 +5269,77 @@ components:
       type: object
       title: DisseminationTemplateUpdate
       description: Partial update for a saved dissemination template.
+    ErrorReportRequest:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+          description: Anonymous browser id (UUID version 4).
+        kind:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Kind
+        message:
+          type: string
+          maxLength: 500
+          minLength: 1
+          title: Message
+        page:
+          type: string
+          enum:
+            - /
+            - /results
+            - /history
+            - /rule-catalogs
+            - /code-names
+            - /glossary
+            - /live-map
+            - /station-health
+            - /live-feed
+            - /dissemination
+            - /preferences
+            - /help
+            - /profile
+            - /privacy
+            - /wis2-setup
+            - /login
+            - /register
+            - /reset-password
+            - /other
+          title: Page
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        browser:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^(Chrome|Edge|Firefox|Safari|Other)( [0-9]{1,4})?$"
+                            description: "Chrome, Edge, Firefox, Safari, or Other, then an optional major version."
+            -
+                            type: null
+          title: Browser
+        stack:
+          anyOf:
+            -
+                            type: string
+                            maxLength: 4000
+            -
+                            type: null
+          title: Stack
+      additionalProperties: false
+      type: object
+      required:
+        - client_id
+        - kind
+        - message
+        - page
+        - occurred_at
+      title: ErrorReportRequest
+      description: One error report (message and stack are scrubbed before storage).
     EvaluationJobResponse:
       properties:
         job_id:
@@ -6078,6 +6477,46 @@ components:
           type: array
           title: Exchange Profiles
           description: Canonical exchange profile ids for packaging-tagged rows; empty = shared
+        example_pass:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Example Pass
+          description: Verified TAC the linter accepts without this code; null = no example yet
+        example_pass_why:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Example Pass Why
+          description: One-line reason the pass example is right
+        example_fail:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Example Fail
+          description: Verified TAC for which the linter reports this code; null = no example yet
+        example_fail_why:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Example Fail Why
+          description: One-line reason the fail example triggers this code
+        source_name:
+          anyOf:
+            -
+                            type: string
+            -
+                            type: null
+          title: Source Name
+          description: Human name of the cited standard (from source_id); null when unknown
       type: object
       required:
         - code
@@ -6698,6 +7137,68 @@ components:
       type: object
       title: PresetUpdate
       description: Partial update for a saved semantic preset.
+    PrivacyDeleteResponse:
+      properties:
+        deleted_usage_events:
+          type: integer
+          title: Deleted Usage Events
+        deleted_error_reports:
+          type: integer
+          title: Deleted Error Reports
+        consent:
+          anyOf:
+            -
+                            $ref: "#/components/schemas/ConsentRecord"
+            -
+                            type: null
+      type: object
+      required:
+        - deleted_usage_events
+        - deleted_error_reports
+        - consent
+      title: PrivacyDeleteResponse
+      description: "Result of deleting a client's data."
+    PrivacyExportResponse:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+        exported_at:
+          type: string
+          format: date-time
+          title: Exported At
+        consent_history:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Consent History
+        usage_events:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Usage Events
+        error_reports:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Error Reports
+        truncated:
+          type: boolean
+          title: Truncated
+      type: object
+      required:
+        - client_id
+        - exported_at
+        - consent_history
+        - usage_events
+        - error_reports
+        - truncated
+      title: PrivacyExportResponse
+      description: "Everything stored for one client, newest first."
     ProfileCatalogEntry:
       properties:
         id:
@@ -7070,6 +7571,22 @@ components:
         - items
       title: RuleCatalogResponse
       description: Response for GET /rule-catalogs.
+    RuleHitsResponse:
+      properties:
+        hits:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Hits
+          description: "Issue code -> number of the caller's sessions with at least one issue of that code"
+        sessions_scanned:
+          type: integer
+          title: Sessions Scanned
+          description: Non-deleted work sessions read
+          default: 0
+      type: object
+      title: RuleHitsResponse
+      description: Response for GET /api/v1/rule-hits.
     RulePackCreate:
       properties:
         slug:
@@ -8139,6 +8656,121 @@ components:
         include_airport_breakdown: true
         iwxxm_version: 2025-2
         start_date: "2026-02-01T00:00:00Z"
+    UsageEvent:
+      properties:
+        name:
+          type: string
+          pattern: "^[a-z][a-z0-9_]{0,47}$"
+          title: Name
+        page:
+          type: string
+          enum:
+            - /
+            - /results
+            - /history
+            - /rule-catalogs
+            - /code-names
+            - /glossary
+            - /live-map
+            - /station-health
+            - /live-feed
+            - /dissemination
+            - /preferences
+            - /help
+            - /profile
+            - /privacy
+            - /wis2-setup
+            - /login
+            - /register
+            - /reset-password
+            - /other
+          title: Page
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        product:
+          anyOf:
+            -
+                            type: string
+                            enum:
+                              - METAR
+                              - SPECI
+                              - TAF
+                              - SIGMET
+                              - AIRMET
+                              - VAA
+                              - TCA
+                              - SWXA
+                              - VONA
+            -
+                            type: null
+          title: Product
+        duration_ms:
+          anyOf:
+            -
+                            type: integer
+                            maximum: 3600000.0
+                            minimum: 0.0
+            -
+                            type: null
+          title: Duration Ms
+        viewport_w:
+          anyOf:
+            -
+                            type: integer
+                            maximum: 10000.0
+                            minimum: 0.0
+            -
+                            type: null
+          title: Viewport W
+        viewport_h:
+          anyOf:
+            -
+                            type: integer
+                            maximum: 10000.0
+                            minimum: 0.0
+            -
+                            type: null
+          title: Viewport H
+        browser:
+          anyOf:
+            -
+                            type: string
+                            pattern: "^(Chrome|Edge|Firefox|Safari|Other)( [0-9]{1,4})?$"
+                            description: "Chrome, Edge, Firefox, Safari, or Other, then an optional major version."
+            -
+                            type: null
+          title: Browser
+      additionalProperties: false
+      type: object
+      required:
+        - name
+        - page
+        - occurred_at
+      title: UsageEvent
+      description: One usage event (no free-text fields).
+    UsageEventsRequest:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+          description: Anonymous browser id (UUID version 4).
+        events:
+          items:
+            $ref: "#/components/schemas/UsageEvent"
+          type: array
+          maxItems: 50
+          minItems: 1
+          title: Events
+      additionalProperties: false
+      type: object
+      required:
+        - client_id
+        - events
+      title: UsageEventsRequest
+      description: Batch of usage events for one client.
     ValidateIssueModel:
       properties:
         layer:

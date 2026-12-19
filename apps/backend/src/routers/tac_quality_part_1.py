@@ -297,6 +297,7 @@ async def lint_issue_catalog(
         row_matches_profile,
         semantic_profiles_from_tags,
     )
+    from src.services.rule_examples import example_fields, source_name
     from src.utilities.profile_wire import resolve_route_profiles
 
     family_key = (family or "").strip().lower() or None
@@ -358,7 +359,8 @@ async def lint_issue_catalog(
                     source_access=attr.get("source_access"),
                     semantic_profiles=semantic_profiles_from_tags(tags),
                     exchange_profiles=exchange_profiles_from_tags(tags),
-                )
+                    source_name=source_name(attr.get("source_id")),
+                ).model_copy(update=example_fields(spec.code))
             )
 
     if family_key in (None, "iwxxm"):
@@ -385,6 +387,7 @@ async def lint_issue_catalog(
                     source_access=row.get("source_access"),
                     semantic_profiles=semantic_profiles_from_tags(tags),
                     exchange_profiles=exchange_profiles_from_tags(tags),
+                    source_name=source_name(row.get("source_id")),
                 )
             )
     if issue_type_key or source_access_key:

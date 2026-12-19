@@ -84,19 +84,12 @@ describe('AppShell', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
-  it('opens and closes privacy settings from the footer', async () => {
+  it('opens the Privacy page from the footer and shows the consent banner', async () => {
     const user = userEvent.setup();
-    renderShell();
-    expect(screen.queryByTestId('privacy-settings-dialog')).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Open privacy settings' }));
-    const dialog = await screen.findByTestId('privacy-settings-dialog');
-    expect(screen.queryByTestId('site-terms-dialog')).not.toBeInTheDocument();
-
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => {
-      expect(screen.queryByTestId('privacy-settings-dialog')).not.toBeInTheDocument();
-    });
+    const props = renderShell();
+    expect(screen.getByTestId('consent-banner')).toBeInTheDocument();
+    await user.click(screen.getByTestId('footer-privacy'));
+    expect(props.onNavigate).toHaveBeenCalledWith('privacy');
   });
 
   it('opens and closes the terms of service from the footer', async () => {
@@ -106,7 +99,6 @@ describe('AppShell', () => {
 
     await user.click(screen.getByRole('button', { name: 'Open terms of service' }));
     const dialog = await screen.findByTestId('site-terms-dialog');
-    expect(screen.queryByTestId('privacy-settings-dialog')).not.toBeInTheDocument();
 
     await user.click(
       within(dialog).getByRole('button', { name: 'Close terms of service' }),

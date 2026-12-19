@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { ConvertPage, type ConvertTarget } from './components/convert/ConvertPage';
 import { HistoryPage } from './components/history/HistoryPage';
 import { ResultsPage } from './components/results/ResultsPage';
-import { LintValidationCatalogPage } from './components/LintValidationCatalogPage';
+import { RulesCatalogPage } from './components/RulesCatalogPage';
 import { DecodeVisualsPage } from './components/DecodeVisualsPage';
 import { CodeNameDictionaryPage } from './components/CodeNameDictionaryPage';
 import { Annex3GlossaryPage } from './components/Annex3GlossaryPage';
@@ -12,7 +12,9 @@ import { PreferencesPage } from './components/PreferencesPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { AppShell } from './components/AppShell';
 import { ShellPlaceholderPages } from './components/PlaceholderPage';
-import { ConvertHelpChecklist } from './components/ConvertHelpChecklist';
+import { HelpPage } from './components/HelpPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { ProfilePage } from './components/ProfilePage';
 import type { LivePlace } from '@/utils/liveMap';
 import { Login } from './components/auth/Login';
 import { Register } from './components/auth/Register';
@@ -24,6 +26,8 @@ import { toast } from 'sonner';
 import { ThemeProvider } from './components/ThemeProvider';
 import { getAccessToken, isLoggedIn, logout } from '@/utils/authService';
 import { autoUploadEligibleLocalDrafts } from '@/utils/autoUploadLocalDrafts';
+import { endExpiredSessionOnlySignIn } from '@/utils/keepSignedIn';
+import { dropUnknownStoredTheme } from '@/utils/storedTheme';
 
 import { requireApiBaseUrl } from '@/utils/apiBase';
 import type { WorkSession } from '@metar/shared';
@@ -55,6 +59,12 @@ function validateApiEnv() {
  * login is available for long-term server sessions (F31 / F21 Amended).
  */
 function App() {
+  // Before anything reads storage: a sign-in that was to end with the
+  // browser session goes, and so does a stored theme that is not a theme.
+  useState(() => {
+    endExpiredSessionOnlySignIn();
+    dropUnknownStoredTheme();
+  });
   const initiallyLoggedIn = isLoggedIn();
   const [currentView, setCurrentView] = useAppRoute();
   const [catalogFocusCode, setCatalogFocusCode] = useState<string | null>(null);
@@ -69,7 +79,6 @@ function App() {
   );
   /** TAC handed off from Live map / Map Send or History → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
-  const [helpChecklistOpen, setHelpChecklistOpen] = useState(false);
 
   useEffect(() => {
     validateApiEnv();
@@ -173,10 +182,6 @@ function App() {
     setCurrentView('converter');
   };
 
-  const handleContinueAsGuest = () => {
-    setCurrentView('converter');
-  };
-
   const handleLoadWorkSession = (session: WorkSession) => {
     setPendingMapTac(session.manual_tac);
     setCurrentView('converter');
@@ -204,7 +209,7 @@ function App() {
           onLogin={handleLogin}
           onSwitchToRegister={() => setCurrentView('register')}
           onForgotPassword={() => setCurrentView('reset')}
-          onContinueAsGuest={handleContinueAsGuest}
+          onOpenPrivacy={() => setCurrentView('privacy')}
         />
       )}
 
@@ -266,9 +271,11 @@ function App() {
       )}
 
       {currentView === 'catalog' && (
-        <LintValidationCatalogPage
+        <RulesCatalogPage
+          onNavigate={openView}
           focusCode={catalogFocusCode ?? undefined}
           initialFamily={catalogFocusFamily ?? undefined}
+          accessToken={isAuthenticated ? accessToken : undefined}
           onFocusHandled={() => {
             setCatalogFocusCode(null);
             setCatalogFocusFamily(null);
@@ -276,7 +283,7 @@ function App() {
         />
       )}
 
-      {currentView === 'dictionary' && <CodeNameDictionaryPage />}
+      {currentView === 'dictionary' && <CodeNameDictionaryPage onNavigate={openView} />}
 
       {currentView === 'glossary' && (
         <Annex3GlossaryPage
@@ -291,14 +298,13 @@ function App() {
 
       {currentView === 'preferences' && (
         <PreferencesPage
-          userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
-          onOpenConvert={handleSwitchToConverter}
+          onNavigate={openView}
+          signedIn={isAuthenticated}
+          accessToken={isAuthenticated ? accessToken : undefined}
           onOpenCatalog={(family) => {
-            if (family === 'lint' || family === 'iwxxm') {
-              setCatalogFocusFamily(family);
-            } else {
-              setCatalogFocusFamily(null);
-            }
+            setCatalogFocusFamily(
+              family === 'lint' || family === 'iwxxm' ? family : null,
+            );
             setCatalogFocusCode(null);
             setCurrentView('catalog');
           }}
@@ -317,11 +323,21 @@ function App() {
         />
       )}
 
-      <ShellPlaceholderPages
-        view={currentView}
-        onNavigate={openView}
-        onOpenHelp={() => setHelpChecklistOpen(true)}
-      />
+      {currentView === 'help' && <HelpPage onNavigate={openView} />}
+
+      {currentView === 'privacy' && <PrivacyPage onNavigate={openView} />}
+
+      {currentView === 'profile' && (
+        <ProfilePage
+          onNavigate={openView}
+          isGuest={isGuest}
+          userEmail={userEmail}
+          accessToken={isAuthenticated ? accessToken : undefined}
+          onSignedOut={handleLogout}
+        />
+      )}
+
+      <ShellPlaceholderPages view={currentView} />
     </>
   );
 
@@ -341,10 +357,6 @@ function App() {
         ) : (
           pages
         )}
-        <ConvertHelpChecklist
-          open={helpChecklistOpen}
-          onOpenChange={setHelpChecklistOpen}
-        />
         <Toaster />
       </GlossaryScope>
     </ThemeProvider>

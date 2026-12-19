@@ -43,7 +43,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 
 /**
  * Footer links on every page. Feedback opens a dialog.
- * @param props.onOpenPrivacy - Open privacy settings
+ * @param props.onOpenPrivacy - Open the Privacy page
  * @param props.onOpenTerms - Open terms of service
  * @example
  * const _ = true;
@@ -61,15 +61,17 @@ export function OperatorFooter({ onOpenPrivacy, onOpenTerms }: OperatorFooterPro
     <ExternalLink key="api" href={`${getApiBaseUrl()}/docs`}>
       {SHELL_FOOTER_LABELS.api}
     </ExternalLink>,
-    <button
+    <a
       key="privacy"
-      type="button"
-      className={FOOTER_BUTTON_CLASS}
-      onClick={onOpenPrivacy}
-      aria-label="Open privacy settings"
+      href="/privacy"
+      data-testid="footer-privacy"
+      onClick={(event) => {
+        event.preventDefault();
+        onOpenPrivacy();
+      }}
     >
       {SHELL_FOOTER_LABELS.privacy}
-    </button>,
+    </a>,
     <button
       key="feedback"
       type="button"

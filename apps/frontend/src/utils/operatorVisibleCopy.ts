@@ -14,11 +14,11 @@ import {
 } from '@/utils/liveMapModes';
 import { LIVE_MAP_ACTIVE_EMPTY, LIVE_MAP_FILTER_ACTIVE } from '@/utils/liveMapValidity';
 import * as C from './operatorVisibleCopyConsts';
-import { collectOperatorInstructionCopy } from './operatorInstructionsContent';
 import { OPERATOR_VISIBLE_COPY_PART1 } from './operatorVisibleCopy.part1';
 import { OPERATOR_VISIBLE_COPY_PART2 } from './operatorVisibleCopy.part2';
 import { OPERATOR_VISIBLE_COPY_PART3 } from './operatorVisibleCopy.part3';
 import { workPagesCopyEntries } from './workPagesCopy';
+import { collectPhase3Copy } from './operatorVisibleCopy.part4';
 
 export type { OperatorVisibleCopyEntry } from '@/models/operatorCopy';
 
@@ -33,6 +33,7 @@ export function collectOperatorVisibleCopy(): OperatorVisibleCopyEntry[] {
     ...OPERATOR_VISIBLE_COPY_PART2,
     ...OPERATOR_VISIBLE_COPY_PART3,
     ...workPagesCopyEntries(),
+    ...collectPhase3Copy(),
     { id: 'decode-visuals.no-station', text: DECODE_VISUALS_NO_STATION },
     { id: 'live-map.filter-active', text: LIVE_MAP_FILTER_ACTIVE },
     { id: 'live-map.active-empty', text: LIVE_MAP_ACTIVE_EMPTY },
@@ -61,8 +62,6 @@ export function collectOperatorVisibleCopy(): OperatorVisibleCopyEntry[] {
       text: example.label,
     });
   }
-
-  entries.push(...collectOperatorInstructionCopy());
 
   return entries;
 }

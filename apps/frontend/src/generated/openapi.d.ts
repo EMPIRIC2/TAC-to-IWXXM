@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Account
+         * @description Delete the signed-in account, its saved work sessions, and optional browser data.
+         */
+        delete: operations["delete_account_api_v1_account_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/api-keys": {
         parameters: {
             query?: never;
@@ -578,6 +598,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/privacy/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Consent
+         * @description Read the current consent choice for a browser.
+         */
+        get: operations["get_consent_api_v1_privacy_consent_get"];
+        put?: never;
+        /**
+         * Post Consent
+         * @description Record a consent choice for usage analytics and error reports.
+         */
+        post: operations["post_consent_api_v1_privacy_consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Delete
+         * @description Delete a browser's usage events and error reports and turn consent off.
+         *
+         *     A ``delete`` consent row is appended only when the browser already has a
+         *     consent record; otherwise ``consent`` is null.
+         */
+        post: operations["post_delete_api_v1_privacy_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/error-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Error Report
+         * @description Store one error report when the browser allowed error reports.
+         *
+         *     Email addresses, URL query strings, and report text are removed from the
+         *     message and stack before storage.
+         */
+        post: operations["post_error_report_api_v1_privacy_error_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Events
+         * @description Store usage events when the browser allowed usage analytics.
+         */
+        post: operations["post_events_api_v1_privacy_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Export
+         * @description Export everything stored for a browser, newest first.
+         */
+        post: operations["post_export_api_v1_privacy_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/catalog": {
         parameters: {
             query?: never;
@@ -1022,6 +1152,34 @@ export interface paths {
          * @description Export a package-owned trust catalog by family.
          */
         get: operations["get_rule_catalogs_api_v1_rule_catalogs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rule-hits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Per-user rule hit counts
+         * @description Count how many of the caller's work sessions hit each rule.
+         *
+         *     Reads ``tac_work_sessions.issues`` for the caller's non-deleted sessions.
+         *     Each ``issues`` value is the conversion log list the frontend saves
+         *     (``conversionLog.issues``): objects shaped like ``ConversionIssue`` with
+         *     ``source`` and ``message`` and optional ``code``, ``severity``, ``level``,
+         *     ``hint``, ``layer``, ``location``, ``start``, ``end``. A session counts
+         *     once for each distinct non-empty ``code`` it holds, so a code that appears
+         *     twice in one session adds 1.
+         */
+        get: operations["rule_hits_api_v1_rule_hits_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1614,6 +1772,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AcceptedResponse
+         * @description Count of stored items.
+         */
+        AcceptedResponse: {
+            /** Accepted */
+            accepted: number;
+        };
+        /**
+         * AccountDeleteResponse
+         * @description Result of deleting the signed-in account.
+         */
+        AccountDeleteResponse: {
+            /** Deleted */
+            deleted: boolean;
+            /** Deleted Work Sessions */
+            deleted_work_sessions: number;
+        };
         /**
          * AggregatedValidationResult
          * @description Combined results from multiple validation layers.
@@ -2290,6 +2466,18 @@ export interface components {
             xml?: string | null;
         };
         /**
+         * ClientIdRequest
+         * @description Body naming one browser (export and delete).
+         */
+        ClientIdRequest: {
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+        };
+        /**
          * CodeNameDictionaryFacets
          * @description Facet values for dictionary filters.
          */
@@ -2388,6 +2576,61 @@ export interface components {
          * @enum {string}
          */
         ComparisonStatus: "pass" | "fail" | "error";
+        /**
+         * ConsentRecord
+         * @description Stored consent choice.
+         */
+        ConsentRecord: {
+            /** Analytics */
+            analytics: boolean;
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Dnt */
+            dnt: boolean;
+            /** Error Reports */
+            error_reports: boolean;
+            /** Policy Version */
+            policy_version: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "banner" | "privacy_page" | "delete";
+        };
+        /**
+         * ConsentRequest
+         * @description One consent choice from the banner or the privacy page.
+         */
+        ConsentRequest: {
+            /** Analytics */
+            analytics: boolean;
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+            /**
+             * Dnt
+             * @default false
+             */
+            dnt: boolean;
+            /** Error Reports */
+            error_reports: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "banner" | "privacy_page";
+        };
         /**
          * ConversionIssue
          * @description Structured issue for a single conversion input item.
@@ -3008,6 +3251,36 @@ export interface components {
             sinkType?: string | null;
             /** Slug */
             slug?: string | null;
+        };
+        /**
+         * ErrorReportRequest
+         * @description One error report (message and stack are scrubbed before storage).
+         */
+        ErrorReportRequest: {
+            /** Browser */
+            browser?: string | null;
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+            /** Kind */
+            kind: string;
+            /** Message */
+            message: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Page
+             * @enum {string}
+             */
+            page: "/" | "/results" | "/history" | "/rule-catalogs" | "/code-names" | "/glossary" | "/live-map" | "/station-health" | "/live-feed" | "/dissemination" | "/preferences" | "/help" | "/profile" | "/privacy" | "/wis2-setup" | "/login" | "/register" | "/reset-password" | "/other";
+            /** Stack */
+            stack?: string | null;
         };
         /**
          * EvaluationJobResponse
@@ -3746,6 +4019,26 @@ export interface components {
             /** Code */
             code: string;
             /**
+             * Example Fail
+             * @description Verified TAC for which the linter reports this code; null = no example yet
+             */
+            example_fail?: string | null;
+            /**
+             * Example Fail Why
+             * @description One-line reason the fail example triggers this code
+             */
+            example_fail_why?: string | null;
+            /**
+             * Example Pass
+             * @description Verified TAC the linter accepts without this code; null = no example yet
+             */
+            example_pass?: string | null;
+            /**
+             * Example Pass Why
+             * @description One-line reason the pass example is right
+             */
+            example_pass_why?: string | null;
+            /**
              * Exchange Profiles
              * @description Canonical exchange profile ids for packaging-tagged rows; empty = shared
              */
@@ -3800,6 +4093,11 @@ export interface components {
              * @description Section/table/page locator for the cited source
              */
             source_locator?: string | null;
+            /**
+             * Source Name
+             * @description Human name of the cited standard (from source_id); null when unknown
+             */
+            source_name?: string | null;
             /**
              * Source Type
              * @description tier1, tier2, or tier3 source policy
@@ -4176,6 +4474,47 @@ export interface components {
             slug?: string | null;
         };
         /**
+         * PrivacyDeleteResponse
+         * @description Result of deleting a client's data.
+         */
+        PrivacyDeleteResponse: {
+            consent: components["schemas"]["ConsentRecord"] | null;
+            /** Deleted Error Reports */
+            deleted_error_reports: number;
+            /** Deleted Usage Events */
+            deleted_usage_events: number;
+        };
+        /**
+         * PrivacyExportResponse
+         * @description Everything stored for one client, newest first.
+         */
+        PrivacyExportResponse: {
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Consent History */
+            consent_history: {
+                [key: string]: unknown;
+            }[];
+            /** Error Reports */
+            error_reports: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /** Truncated */
+            truncated: boolean;
+            /** Usage Events */
+            usage_events: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
          * ProfileCatalogEntry
          * @description Read-only ConversionProfile catalog entry for the inspector.
          */
@@ -4420,6 +4759,25 @@ export interface components {
             family: string;
             /** Items */
             items: components["schemas"]["RuleCatalogItem"][];
+        };
+        /**
+         * RuleHitsResponse
+         * @description Response for GET /api/v1/rule-hits.
+         */
+        RuleHitsResponse: {
+            /**
+             * Hits
+             * @description Issue code -> number of the caller's sessions with at least one issue of that code
+             */
+            hits?: {
+                [key: string]: number;
+            };
+            /**
+             * Sessions Scanned
+             * @description Non-deleted work sessions read
+             * @default 0
+             */
+            sessions_scanned: number;
         };
         /**
          * RulePackCreate
@@ -5233,6 +5591,48 @@ export interface components {
             start_date: string;
         };
         /**
+         * UsageEvent
+         * @description One usage event (no free-text fields).
+         */
+        UsageEvent: {
+            /** Browser */
+            browser?: string | null;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Page
+             * @enum {string}
+             */
+            page: "/" | "/results" | "/history" | "/rule-catalogs" | "/code-names" | "/glossary" | "/live-map" | "/station-health" | "/live-feed" | "/dissemination" | "/preferences" | "/help" | "/profile" | "/privacy" | "/wis2-setup" | "/login" | "/register" | "/reset-password" | "/other";
+            /** Product */
+            product?: ("METAR" | "SPECI" | "TAF" | "SIGMET" | "AIRMET" | "VAA" | "TCA" | "SWXA" | "VONA") | null;
+            /** Viewport H */
+            viewport_h?: number | null;
+            /** Viewport W */
+            viewport_w?: number | null;
+        };
+        /**
+         * UsageEventsRequest
+         * @description Batch of usage events for one client.
+         */
+        UsageEventsRequest: {
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+            /** Events */
+            events: components["schemas"]["UsageEvent"][];
+        };
+        /**
          * ValidateIssueModel
          * @description HTTP DTO for a validation orchestrator finding on /validate.
          */
@@ -5829,6 +6229,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    delete_account_api_v1_account_delete: {
+        parameters: {
+            query?: {
+                /** @description Browser id whose usage data is also deleted. */
+                client_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeleteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_api_key_api_v1_api_keys_post: {
         parameters: {
             query?: never;
@@ -6796,6 +7228,203 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_consent_api_v1_privacy_consent_get: {
+        parameters: {
+            query: {
+                /** @description Anonymous browser id (UUID version 4). */
+                client_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_consent_api_v1_privacy_consent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_delete_api_v1_privacy_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientIdRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyDeleteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_error_report_api_v1_privacy_error_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ErrorReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_events_api_v1_privacy_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsageEventsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_export_api_v1_privacy_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientIdRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyExportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -7920,6 +8549,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    rule_hits_api_v1_rule_hits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleHitsResponse"];
+                };
+            };
+            /** @description Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Work session database unavailable (code rule_hits_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -132,6 +132,7 @@ webhook_service = api_deps.webhook_service
 # Routers import ``src.api`` as api_surface; load after wire/deps re-exports (TD-3b).
 try:
     from .routers import (
+        account,
         api_keys,
         comprehensive_validation,
         conversion,
@@ -145,8 +146,10 @@ try:
         live_map,
         live_map_data,
         mass_ingest,
+        privacy_analytics,
         quality_metrics,
         rule_catalogs,
+        rule_hits,
         station_health,
         station_health_eval,
         station_health_station,
@@ -157,6 +160,7 @@ try:
     )
 except ImportError:
     from routers import (
+        account,
         api_keys,
         comprehensive_validation,
         conversion,
@@ -170,8 +174,10 @@ except ImportError:
         live_map,
         live_map_data,
         mass_ingest,
+        privacy_analytics,
         quality_metrics,
         rule_catalogs,
+        rule_hits,
         station_health,
         station_health_eval,
         station_health_station,
@@ -371,6 +377,9 @@ except Exception as e:  # pragma: no cover - defensive
 
 try:
     app.include_router(api_keys.router)
+    app.include_router(privacy_analytics.router)
+    app.include_router(rule_hits.router)
+    app.include_router(account.router)
     app.include_router(health.router)
     app.include_router(conversion_meta.router)
     app.include_router(tac_quality.router)

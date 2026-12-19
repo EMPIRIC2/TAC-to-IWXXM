@@ -277,6 +277,7 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
     fake_routers = _stub_module(
         "routers",
         comprehensive_validation=fake_comprehensive_validation_router,
+        account=fake_router_module,
         api_keys=fake_router_module,
         conversion=fake_conversion_router,
         conversion_meta=fake_conversion_meta_router,
@@ -291,6 +292,8 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         live_map=fake_router_module,
         live_map_data=fake_router_module,
         mass_ingest=fake_mass_ingest_router,
+        privacy_analytics=fake_router_module,
+        rule_hits=fake_router_module,
         quality_metrics=fake_router_module,
         rule_catalogs=fake_router_module,
         station_health=fake_router_module,

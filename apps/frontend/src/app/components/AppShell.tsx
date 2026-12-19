@@ -7,8 +7,9 @@
 
 import { useState, type ReactNode } from 'react';
 
+import { PAGE_TITLE } from '@/utils/resultCard';
+import { ConsentBanner } from './ConsentBanner';
 import { OperatorFooter } from './OperatorFooter';
-import { PrivacySettingsDialog } from './PrivacySettingsDialog';
 import { SideNav } from './SideNav';
 import type { SideNavToolsProps } from './SideNavTools';
 import { SiteTermsDialog } from './SiteTermsDialog';
@@ -36,7 +37,6 @@ export interface AppShellProps extends SideNavToolsProps {
  * const _ = true;
  */
 export function AppShell({ children, ...nav }: AppShellProps) {
-  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
 
   return (
@@ -47,14 +47,11 @@ export function AppShell({ children, ...nav }: AppShellProps) {
       <div className="shell-main">
         <div className="shell-content">{children}</div>
         <OperatorFooter
-          onOpenPrivacy={() => setPrivacyOpen(true)}
+          onOpenPrivacy={() => nav.onNavigate('privacy')}
           onOpenTerms={() => setTermsOpen(true)}
         />
       </div>
-      <PrivacySettingsDialog
-        isOpen={privacyOpen}
-        onClose={() => setPrivacyOpen(false)}
-      />
+      <ConsentBanner activeView={nav.activeView} onNavigate={nav.onNavigate} />
       <SiteTermsDialog isOpen={termsOpen} onClose={() => setTermsOpen(false)} />
     </div>
   );

@@ -32,10 +32,29 @@ const SHELL_COMPONENTS = [
   'OperatorFooter',
   'ThemeToggle',
   'ThemeProvider',
-  'PreferencesDisplaySection',
   'PreferencesPage',
   'BetaBadge',
   'TermsConsentGate',
+  // UI redesign phase 3: settings and reference pages.
+  'ConsentBanner',
+  'HelpPage',
+  'PrivacyPage',
+  'PrivacyParts',
+  'ProfilePage',
+  'ProfileAccount',
+  'ProfileData',
+  'PreferencesSections',
+  'PreferencesPreview',
+  'PreferencesData',
+  'RulesCatalogPage',
+  'RuleRowItem',
+  'CodeNameDictionaryPage',
+  'page/PageParts',
+  'page/ConfirmDialog',
+  'auth/AuthFrame',
+  'auth/Login',
+  'auth/Register',
+  'auth/PasswordReset',
 ];
 
 /** Page folders that use theme roles only (phase 2: Convert, Results, History). */
@@ -109,6 +128,7 @@ function guardedFiles(): string[] {
     ...pages,
     join(SRC_ROOT, 'styles', 'shell.css'),
     join(SRC_ROOT, 'styles', 'workpages.css'),
+    join(SRC_ROOT, 'styles', 'settings-pages.css'),
   ];
 }
 

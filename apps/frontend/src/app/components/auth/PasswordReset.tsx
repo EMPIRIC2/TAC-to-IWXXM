@@ -1,11 +1,8 @@
-import { useState } from 'react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Card } from '../ui/card';
-import { Mail, ArrowLeft, Loader2, Lock } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
-import { ThemeToggle } from '../ThemeToggle';
+
+import { Button } from '../ui/button';
+import { AuthField, AuthFrame } from './AuthFrame';
 import { requestPasswordReset, confirmPasswordReset } from '@/utils/authService';
 
 interface PasswordResetProps {
@@ -28,7 +25,7 @@ export function PasswordReset({ onBackToLogin, resetToken }: PasswordResetProps)
   const [isLoading, setIsLoading] = useState(false);
 
   // Step 1: Request password reset email
-  const handleResetRequest = async (e: React.FormEvent) => {
+  const handleResetRequest = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!email) {
@@ -53,7 +50,7 @@ export function PasswordReset({ onBackToLogin, resetToken }: PasswordResetProps)
   };
 
   // Step 2: Update password (called after user clicks reset link)
-  const handlePasswordUpdate = async (e: React.FormEvent) => {
+  const handlePasswordUpdate = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!newPassword) {
@@ -95,169 +92,79 @@ export function PasswordReset({ onBackToLogin, resetToken }: PasswordResetProps)
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8 transition-colors">
-      <div className="w-full max-w-md">
-        {/* Theme Toggle */}
-        <div className="flex justify-end mb-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider">
-              Display Mode
-            </span>
-            <ThemeToggle />
-          </div>
-        </div>
-
-        <Card className="p-8 bg-card border-border">
-          {/* Header */}
-          <div className="mb-8 border-b border-border pb-6">
-            <h1 className="text-xl font-semibold text-foreground mb-1 tracking-tight uppercase">
-              Reset Password
-            </h1>
-            <p className="text-sm text-muted-foreground font-mono">
-              {step === 'request'
-                ? 'Recover your account access'
-                : 'Create a new password'}
-            </p>
-          </div>
-
-          {/* Step 1: Request Reset Email */}
-          {step === 'request' && (
-            <form onSubmit={handleResetRequest} className="space-y-4">
-              <div>
-                <Label
-                  htmlFor="email"
-                  className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block"
-                >
-                  Email Address
-                </Label>
-                <div className="relative">
-                  <Mail
-                    className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="user@domain.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-10 text-sm font-mono bg-background border-border focus:border-primary"
-                    aria-label="Email address"
-                    required
-                  />
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground font-mono">
-                We'll send a recovery link to your email address.
-              </p>
-
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full h-10 text-xs"
-                aria-label={isLoading ? 'Sending reset email' : 'Send reset email'}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-                    Sending...
-                  </>
-                ) : (
-                  'Send Reset Email'
-                )}
-              </Button>
-            </form>
-          )}
-
-          {/* Step 2: Update Password (After clicking reset link) */}
-          {step === 'reset' && (
-            <form onSubmit={handlePasswordUpdate} className="space-y-4">
-              <div>
-                <Label
-                  htmlFor="newPassword"
-                  className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block"
-                >
-                  New Password
-                </Label>
-                <div className="relative">
-                  <Lock
-                    className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="pl-10 h-10 text-sm font-mono bg-background border-border focus:border-primary"
-                    aria-label="New password"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label
-                  htmlFor="confirmPassword"
-                  className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block"
-                >
-                  Confirm Password
-                </Label>
-                <div className="relative">
-                  <Lock
-                    className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="pl-10 h-10 text-sm font-mono bg-background border-border focus:border-primary"
-                    aria-label="Confirm password"
-                    required
-                  />
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                disabled={isLoading || !newPassword || !confirmPassword}
-                className="w-full h-10 text-xs"
-                aria-label={isLoading ? 'Updating password' : 'Update password'}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-                    Updating...
-                  </>
-                ) : (
-                  '✓ Update Password'
-                )}
-              </Button>
-            </form>
-          )}
-
-          {/* Back to Login */}
-          <button
-            type="button"
-            onClick={onBackToLogin}
-            className="w-full mt-6 flex items-center justify-center text-xs text-primary hover:text-primary/80 font-medium focus:outline-none focus:underline uppercase tracking-wide"
-            aria-label="Back to login"
+    <AuthFrame
+      testId="reset-view"
+      title="Reset password"
+      sub={
+        step === 'request'
+          ? 'We send a link to set a new password.'
+          : 'Choose a new password.'
+      }
+      formLabel="Reset password"
+    >
+      {step === 'request' ? (
+        <form onSubmit={(event) => void handleResetRequest(event)}>
+          <AuthField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@met-office.example"
+            value={email}
+            required
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          <Button
+            type="submit"
+            className="pg-btn-48"
+            disabled={isLoading}
+            aria-label={isLoading ? 'Sending reset email' : 'Send reset email'}
           >
-            <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
-            Back to Sign In
-          </button>
-        </Card>
-
-        {/* Footer */}
-        <p className="text-center text-xs text-muted-foreground mt-6 font-mono">
-          Terms of Service • Privacy Policy
-        </p>
-      </div>
-    </div>
+            {isLoading ? 'Sending…' : 'Send reset email'}
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={(event) => void handlePasswordUpdate(event)}>
+          <AuthField
+            id="newPassword"
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            value={newPassword}
+            required
+            onChange={(event) => setNewPassword(event.target.value)}
+          />
+          <AuthField
+            id="confirmPassword"
+            label="Type the new password again"
+            type="password"
+            autoComplete="new-password"
+            value={confirmPassword}
+            required
+            onChange={(event) => setConfirmPassword(event.target.value)}
+          />
+          <Button
+            type="submit"
+            className="pg-btn-48"
+            disabled={isLoading}
+            aria-label={isLoading ? 'Updating password' : 'Update password'}
+          >
+            {isLoading ? 'Updating…' : 'Update password'}
+          </Button>
+        </form>
+      )}
+      <p className="pg-m0">
+        <a
+          href="/login"
+          aria-label="Back to login"
+          onClick={(event) => {
+            event.preventDefault();
+            onBackToLogin();
+          }}
+        >
+          Back to sign in
+        </a>
+      </p>
+    </AuthFrame>
   );
 }
