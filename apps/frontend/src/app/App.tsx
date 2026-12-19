@@ -82,6 +82,8 @@ function App() {
   );
   /** TAC handed off from Live map / Map Send or History → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
+  /** The pending report came from Live feed: convert it and open Results. */
+  const [pendingOpensResults, setPendingOpensResults] = useState(false);
 
   useEffect(() => {
     validateApiEnv();
@@ -178,11 +180,13 @@ function App() {
       return;
     }
     setPendingMapTac(tac);
+    setPendingOpensResults(false);
     setCurrentView('converter');
   };
 
   const handleLoadWorkSession = (session: WorkSession) => {
     setPendingMapTac(session.manual_tac);
+    setPendingOpensResults(false);
     setCurrentView('converter');
   };
 
@@ -213,7 +217,8 @@ function App() {
   /** Live feed hands a report to Convert, then shows Results. */
   const handleOpenInResults = (tac: string) => {
     setPendingMapTac(tac);
-    setCurrentView('results');
+    setPendingOpensResults(true);
+    setCurrentView('converter');
   };
 
   const pages = (
@@ -255,6 +260,7 @@ function App() {
           onNavigate={handleConvertTarget}
           pendingTac={pendingMapTac}
           onPendingTacConsumed={() => setPendingMapTac(null)}
+          pendingOpensResults={pendingOpensResults}
         />
       )}
 

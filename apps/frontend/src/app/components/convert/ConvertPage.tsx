@@ -25,7 +25,12 @@ import {
   downloadReportsZip,
 } from '@/utils/workDownloads';
 import { WORK_COPY, recentLabel } from '@/utils/workPagesCopy';
-import { activeReport, removeReport, setWorkState } from '@/utils/workStore';
+import {
+  activeReport,
+  getWorkState,
+  removeReport,
+  setWorkState,
+} from '@/utils/workStore';
 import { TermsConsentGate } from '../TermsConsentGate';
 import { WorkIcon } from '../workpages/WorkIcons';
 import { ConvertInputPanel } from './ConvertInputPanel';
@@ -55,6 +60,8 @@ export interface ConvertPageProps {
   /** Report handed over from Live map or History. */
   pendingTac?: string | null;
   onPendingTacConsumed?: () => void;
+  /** Convert the handed-over report at once and open Results (Live feed). */
+  pendingOpensResults?: boolean;
 }
 
 /** The panel under the input for the current state. */
@@ -114,13 +121,35 @@ export function ConvertPage(props: ConvertPageProps) {
   const [inputError, setInputError] = useState<string | null>(null);
   const report = activeReport(store);
 
-  const { load } = draft;
+  const { load, cancelPendingSave } = draft;
+  const { run: runConvert } = run;
+  const { pendingOpensResults, onNavigate } = props;
   useEffect(() => {
-    if (pendingTac) {
-      load(pendingTac);
-      onPendingTacConsumed?.();
+    if (!pendingTac) {
+      return;
     }
-  }, [pendingTac, onPendingTacConsumed, load]);
+    load(pendingTac);
+    onPendingTacConsumed?.();
+    if (!pendingOpensResults || !hasAcknowledgedSiteTerms()) {
+      return;
+    }
+    // Live feed: convert now and open Results when a report was made.
+    cancelPendingSave();
+    const before = getWorkState().reports.length;
+    void runConvert(pendingTac, getWorkState().options).then(() => {
+      if (getWorkState().reports.length > before) {
+        onNavigate('results');
+      }
+    });
+  }, [
+    pendingTac,
+    onPendingTacConsumed,
+    load,
+    pendingOpensResults,
+    runConvert,
+    cancelPendingSave,
+    onNavigate,
+  ]);
 
   const convert = () => {
     if (run.phase === 'working') {

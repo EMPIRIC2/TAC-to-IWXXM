@@ -73,6 +73,7 @@ vi.mock('./components/convert/ConvertPage', async () => {
       onNavigate,
       pendingTac,
       onPendingTacConsumed,
+      pendingOpensResults,
       accessToken,
     }: {
       onRequestLogin: () => void;
@@ -80,9 +81,14 @@ vi.mock('./components/convert/ConvertPage', async () => {
       onNavigate: (target: 'results' | 'history' | 'dissemination') => void;
       pendingTac?: string | null;
       onPendingTacConsumed?: () => void;
+      pendingOpensResults?: boolean;
       accessToken?: string;
     }) => (
-      <div data-testid="file-converter" data-token={accessToken ?? ''}>
+      <div
+        data-testid="file-converter"
+        data-token={accessToken ?? ''}
+        data-opens-results={String(Boolean(pendingOpensResults))}
+      >
         <GlossaryOpenProbe />
         {pendingTac ? (
           <button
@@ -917,12 +923,21 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-feed'));
     await user.click(screen.getByTestId('feed-open-results'));
-    expect(screen.getByTestId('shell-nav-results')).toHaveAttribute(
-      'aria-current',
-      'page',
+    // Convert takes the report, converts it and opens Results itself.
+    expect(screen.getByTestId('file-converter')).toHaveAttribute(
+      'data-opens-results',
+      'true',
     );
     expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
       'METAR TTPP',
+    );
+    // Opposite state: a History hand-off does not convert on its own.
+    await user.click(screen.getByTestId('consume-pending-map-tac'));
+    await user.click(screen.getByTestId('open-history'));
+    await user.click(screen.getByTestId('open-session'));
+    expect(screen.getByTestId('file-converter')).toHaveAttribute(
+      'data-opens-results',
+      'false',
     );
   });
 

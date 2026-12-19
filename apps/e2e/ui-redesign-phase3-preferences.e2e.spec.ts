@@ -417,8 +417,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
 });
 
 test.describe('UI redesign phase 3 with browser storage blocked', () => {
-  // Known bug outside phase 3: Convert (FileConverter, mounted on every shell page) reads storage without a guard and throws; phase 2 rebuilds Convert.
-  test.fixme('TC-UIR3-PREF-013 settings pages render when localStorage and sessionStorage throw', async ({
+  test('TC-UIR3-PREF-013 settings pages render when localStorage and sessionStorage throw', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -438,7 +437,7 @@ test.describe('UI redesign phase 3 with browser storage blocked', () => {
     const pages = [
       ['/rule-catalogs', 'lint-validation-catalog-page', 'Rule catalogs'],
       ['/preferences', 'preferences-page', 'Preferences'],
-      ['/privacy', 'privacy-page', 'Privacy'],
+      ['/privacy', 'privacy-page', 'Privacy and analytics'],
       ['/profile', 'profile-page', 'Profile'],
     ] as const;
     for (const [path, marker, title] of pages) {
@@ -446,6 +445,15 @@ test.describe('UI redesign phase 3 with browser storage blocked', () => {
       await expect(
         page.getByTestId(marker).getByRole('heading', { level: 1 }),
       ).toHaveText(title);
+    }
+    // Integration (phases 2 + 3): the rebuilt Convert, Results and History
+    // also render with storage blocked. [Corpus: fr FR-085] [Corpus: fr FR-087]
+    for (const [path, marker] of [
+      ['/', 'convert-shell'],
+      ['/results', 'results-empty'],
+      ['/history', 'history-page'],
+    ] as const) {
+      await openPage(page, path, marker);
     }
     // Opposite state: storage really is blocked in this page.
     expect(
