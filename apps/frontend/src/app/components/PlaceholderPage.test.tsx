@@ -48,9 +48,6 @@ describe('ShellPlaceholderPages', () => {
   });
 
   it.each([
-    ['feed', 'Live feed'],
-    ['dissemination', 'Dissemination'],
-    ['wis2', 'WIS2 setup'],
   ] as const)('shows only the heading and sentence on %s', (view, heading) => {
     render(<ShellPlaceholderPages view={view} />);
     const page = screen.getByTestId(`${view}-page`);

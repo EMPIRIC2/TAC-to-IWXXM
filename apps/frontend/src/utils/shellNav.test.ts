@@ -79,11 +79,8 @@ describe('side menu data', () => {
       'privacy',
       'wis2',
     ]);
-    expect(SHELL_PLACEHOLDER_VIEWS).toEqual([
-      'feed',
-      'dissemination',
-      'wis2',
-    ]);
+    expect(SHELL_PROFILE_LINK_VIEWS).toEqual(['preferences', 'privacy', 'wis2']);
+    expect(SHELL_PLACEHOLDER_VIEWS).toEqual([]);
   });
 
   it('keeps the shell copy', () => {

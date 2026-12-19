@@ -4,8 +4,8 @@
  * Covers success, failure chrome, published empty/complete station, and
  * theme × selected mutations. Keeps data-testid="shell-nav-visuals" on the
  * side menu link. Live map is a Beta page: the menu shows it when "Show Beta
- * features" is on or when Live map is open.
- * Station comes from publishDecodeVisuals — no Live map station finder.
+ * features" is on or when Live map is open. The page is the Beta
+ * LiveMapPage; it has no station finder (the station comes from focusStation).
  *
  * [Corpus: product §F37] [Corpus: ui-style] [Corpus: tests]
  */
@@ -14,19 +14,44 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { DecodeVisualsPage } from './DecodeVisualsPage';
+import { LiveMapPage } from './beta/map/LiveMapPage';
 import { SideNav } from './SideNav';
 import type { AppView } from '@/utils/appRoutes';
 import { DECODE_VISUALS_OPEN, DECODE_VISUALS_TITLE } from '@/utils/decodeVisualsCopy';
-import { publishDecodeVisuals } from '@/utils/decodeVisualsStore';
 import { DISPLAY_PREFERENCES_STORAGE_KEY } from '@/utils/displayPreferences';
 import { SHELL_NAV_LABELS } from '@/utils/shellNav';
 
-vi.mock('@/app/components/LiveWorldMap', () => ({
-  LiveWorldMap: ({ focusStation }: { focusStation?: string }) => (
-    <div data-testid="live-world-map" data-focus-station={focusStation ?? ''} />
-  ),
-}));
+vi.mock('leaflet', () => {
+  const map = {
+    setView: () => map,
+    on: () => map,
+    remove: () => undefined,
+    invalidateSize: () => undefined,
+    getBounds: () => ({
+      getWest: () => -70,
+      getSouth: () => 5,
+      getEast: () => -55,
+      getNorth: () => 20,
+    }),
+  };
+  return {
+    default: {
+      map: () => map,
+      canvas: () => ({}),
+      tileLayer: () => ({ addTo: () => undefined }),
+    },
+  };
+});
+vi.mock('leaflet/dist/leaflet.css', () => ({}));
+
+/**
+ * The Live map page with a no-op navigate.
+ *
+ * @param props.focusStation - Station to open on
+ */
+function Page(props: { focusStation?: string }) {
+  return <LiveMapPage onNavigate={() => undefined} focusStation={props.focusStation} />;
+}
 
 const OLD_LABEL = 'Decode visuals';
 const NEW_LABEL = 'Live map';
@@ -50,7 +75,10 @@ function assertLiveMapLabel(el: HTMLElement): void {
 
 describe('Live map nav label matrix', () => {
   beforeEach(() => {
-    publishDecodeVisuals({ station: '', segments: [] });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ places: [] }), { status: 200 })),
+    );
     document.documentElement.classList.remove('dark');
     window.localStorage.setItem(
       DISPLAY_PREFERENCES_STORAGE_KEY,
@@ -59,6 +87,7 @@ describe('Live map nav label matrix', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     document.documentElement.classList.remove('dark');
     window.localStorage.clear();
   });
@@ -89,7 +118,7 @@ describe('Live map nav label matrix', () => {
       render(
         <>
           <Nav activeView="visuals" />
-          <DecodeVisualsPage />
+          <Page />
         </>,
       );
       assertLiveMapLabel(screen.getByTestId('shell-nav-visuals'));
@@ -98,9 +127,12 @@ describe('Live map nav label matrix', () => {
         'page',
       );
       expect(
-        screen.getByRole('heading', { name: DECODE_VISUALS_TITLE }),
+        screen.getByRole('heading', {
+          level: 1,
+          name: new RegExp(DECODE_VISUALS_TITLE),
+        }),
       ).toHaveTextContent(NEW_LABEL);
-      expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+      expect(screen.getByTestId('map-page')).toBeInTheDocument();
     });
   });
 
@@ -112,47 +144,34 @@ describe('Live map nav label matrix', () => {
       expect(screen.queryByText(OLD_LABEL)).not.toBeInTheDocument();
     });
 
-    it('empty station state keeps Live map title and never Decode visuals', () => {
-      render(<DecodeVisualsPage />);
+    it('empty map keeps the Live map title and never Decode visuals', () => {
+      render(<Page />);
       expect(
-        screen.getByRole('heading', { name: DECODE_VISUALS_TITLE }),
+        screen.getByRole('heading', { level: 1, name: /Live map/ }),
       ).toHaveTextContent(NEW_LABEL);
-      expect(screen.getByTestId('decode-visuals-empty')).toBeInTheDocument();
-      expect(screen.queryByText(OLD_LABEL)).not.toBeInTheDocument();
-    });
-
-    it('page still labeled Live map when the map region is present without a station', () => {
-      render(<DecodeVisualsPage />);
-      expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
-      expect(screen.getByTestId('live-world-map')).toBeInTheDocument();
-      expect(screen.getByRole('heading', { name: NEW_LABEL })).toBeInTheDocument();
+      expect(screen.getByTestId('map-canvas')).toBeInTheDocument();
       expect(document.body.textContent ?? '').not.toContain(OLD_LABEL);
     });
   });
 
-  describe('V — published station chrome (no Live map station finder)', () => {
-    it('V+: complete published ICAO keeps Live map title while heading shows station', () => {
-      publishDecodeVisuals({
-        station: 'KJFK',
-        segments: [{ code: '27015KT', explanation: 'Wind' }],
-      });
-      render(<DecodeVisualsPage />);
+  describe('V — focus station chrome (no Live map station finder)', () => {
+    it('V+: a complete ICAO keeps the Live map title and no station finder', () => {
+      render(<Page focusStation="KJFK" />);
       expect(
-        screen.getByRole('heading', { name: DECODE_VISUALS_TITLE }),
+        screen.getByRole('heading', { level: 1, name: /Live map/ }),
       ).toHaveTextContent(NEW_LABEL);
-      expect(screen.getByTestId('decode-visuals-heading')).toBeInTheDocument();
       expect(screen.queryByTestId('decode-visuals-station')).not.toBeInTheDocument();
       expect(screen.queryByText(OLD_LABEL)).not.toBeInTheDocument();
     });
 
-    it('V−: empty published station keeps empty chrome and Live map title', () => {
-      publishDecodeVisuals({ station: '', segments: [] });
-      render(<DecodeVisualsPage />);
-      expect(screen.getByTestId('decode-visuals-empty')).toBeInTheDocument();
+    it('V−: an incomplete ICAO keeps the default region and the title', () => {
+      render(<Page focusStation="KJ" />);
+      expect(screen.getByTestId('map-region-chip')).toHaveTextContent(
+        'CAR · Caribbean',
+      );
       expect(
-        screen.getByRole('heading', { name: DECODE_VISUALS_TITLE }),
+        screen.getByRole('heading', { level: 1, name: /Live map/ }),
       ).toHaveTextContent(NEW_LABEL);
-      expect(screen.queryByTestId('decode-visuals-station')).not.toBeInTheDocument();
       expect(screen.queryByText(OLD_LABEL)).not.toBeInTheDocument();
     });
   });

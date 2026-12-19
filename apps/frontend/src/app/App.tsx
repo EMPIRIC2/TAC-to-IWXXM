@@ -3,11 +3,9 @@ import { ConvertPage, type ConvertTarget } from './components/convert/ConvertPag
 import { HistoryPage } from './components/history/HistoryPage';
 import { ResultsPage } from './components/results/ResultsPage';
 import { RulesCatalogPage } from './components/RulesCatalogPage';
-import { DecodeVisualsPage } from './components/DecodeVisualsPage';
 import { CodeNameDictionaryPage } from './components/CodeNameDictionaryPage';
 import { Annex3GlossaryPage } from './components/Annex3GlossaryPage';
 import { GlossaryScope } from './components/glossary/GlossaryScope';
-import { StationHealthPage } from './components/StationHealthPage';
 import { PreferencesPage } from './components/PreferencesPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { AppShell } from './components/AppShell';
@@ -15,6 +13,11 @@ import { ShellPlaceholderPages } from './components/PlaceholderPage';
 import { HelpPage } from './components/HelpPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { ProfilePage } from './components/ProfilePage';
+import { LiveFeedPage } from './components/beta/feed/LiveFeedPage';
+import { LiveMapPage } from './components/beta/map/LiveMapPage';
+import { StationHealthBetaPage } from './components/beta/health/StationHealthBetaPage';
+import { DisseminationPage } from './components/beta/dissem/DisseminationPage';
+import { Wis2SetupPage } from './components/beta/wis2/Wis2SetupPage';
 import type { LivePlace } from '@/utils/liveMap';
 import { Login } from './components/auth/Login';
 import { Register } from './components/auth/Register';
@@ -35,6 +38,7 @@ import { migrateGuestSessionStorageToIndexedDb } from '@/utils/localWorkSessionS
 import { resetWorkStore } from '@/utils/workStore';
 import { useAppRoute } from '@/hooks/useAppRoute';
 import type { AppView } from '@/utils/appRoutes';
+import { isShellPrimaryView } from '@/utils/shellNav';
 import { liveMapSearchForStation, readStationFromUrl } from '@/utils/stationHealthUrl';
 
 /**
@@ -169,10 +173,6 @@ function App() {
   const [mapFocusStation, setMapFocusStation] = useState(() =>
     currentView === 'visuals' ? readStationFromUrl() : '',
   );
-  const handleOpenLiveMapStation = (icao: string) => {
-    setMapFocusStation(icao);
-    setCurrentView('visuals', liveMapSearchForStation(icao));
-  };
   const handleMapOpenPlace = (place: LivePlace) => {
     const tac = place.reports[0]?.tac?.trim() ?? '';
     if (!tac) {
@@ -201,6 +201,21 @@ function App() {
   /** Every page except the auth callback renders inside the shell. */
   const showShell = currentView !== 'callback';
   const openView = (view: AppView) => setCurrentView(view);
+  /** Beta pages open other pages, some with a query such as `?station=TTPP`. */
+  const openBetaView = (view: AppView, search?: string) => {
+    if (view === 'visuals') {
+      setMapFocusStation(
+        new URLSearchParams(search ?? '').get('station')?.toUpperCase() ?? '',
+      );
+    }
+    setCurrentView(view, search);
+  };
+  const betaToken = isAuthenticated ? accessToken : undefined;
+  /** Live feed hands a report to Convert, then shows Results. */
+  const handleOpenInResults = (tac: string) => {
+    setPendingMapTac(tac);
+    setCurrentView('results');
+  };
 
   const pages = (
     <>
@@ -254,7 +269,8 @@ function App() {
       )}
 
       {currentView === 'visuals' && (
-        <DecodeVisualsPage
+        <LiveMapPage
+          onNavigate={openBetaView}
           onOpenPlace={handleMapOpenPlace}
           focusStation={mapFocusStation}
         />
@@ -293,7 +309,7 @@ function App() {
       )}
 
       {currentView === 'stations' && (
-        <StationHealthPage onOpenLiveMap={handleOpenLiveMapStation} />
+        <StationHealthBetaPage onNavigate={openBetaView} accessToken={betaToken} />
       )}
 
       {currentView === 'preferences' && (
@@ -309,6 +325,18 @@ function App() {
             setCurrentView('catalog');
           }}
         />
+      )}
+
+      {currentView === 'feed' && (
+        <LiveFeedPage onNavigate={openBetaView} onOpenResults={handleOpenInResults} />
+      )}
+
+      {currentView === 'dissemination' && (
+        <DisseminationPage onNavigate={openBetaView} accessToken={betaToken} />
+      )}
+
+      {currentView === 'wis2' && (
+        <Wis2SetupPage onNavigate={openBetaView} accessToken={betaToken} />
       )}
 
       {currentView === 'notFound' && (

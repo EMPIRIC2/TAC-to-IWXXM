@@ -1,7 +1,12 @@
-"""Part 1 of ``live_map_cache.py`` (line-cap split)."""
+"""Part 1 of ``live_map_cache.py`` (line-cap split).
+
+``received_at`` records when this app first stored a report (FR-090, D-027,
+migration ``20261218_0040``). [Corpus: fr FR-090..FR-097] [Corpus: tech-spec TR-13..TR-16]
+"""
 
 from __future__ import annotations
 
+import datetime as _dt
 import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -9,6 +14,7 @@ from typing import TypedDict, cast
 
 from sqlalchemy import (
     Column,
+    DateTime,
     Engine,
     Float,
     Integer,
@@ -17,6 +23,7 @@ from sqlalchemy import (
     Table,
     Text,
     create_engine,
+    func,
 )
 from sqlalchemy.pool import StaticPool
 
@@ -48,6 +55,13 @@ _issues_json: Column[str] = Column("issues_json", Text, nullable=True)
 
 _translation_status: Column[str] = Column("translation_status", String(16), nullable=True)
 
+_received_at: Column[datetime] = Column(
+    "received_at",
+    DateTime(timezone=True),
+    nullable=True,
+    server_default=func.now(),
+)
+
 live_map_reports = Table(
     "live_map_reports",
     _metadata,
@@ -64,6 +78,7 @@ live_map_reports = Table(
     _iwxxm,
     _issues_json,
     _translation_status,
+    _received_at,
 )
 
 _KEEP = 3
@@ -80,6 +95,40 @@ def _utc_now() -> datetime:
         Current UTC time.
     """
     return datetime.now(UTC)
+
+
+def received_now() -> datetime:
+    """UTC time to record as ``received_at`` for a newly stored report.
+
+    Returns
+    -------
+    datetime
+        Current UTC time from :func:`_utc_now`.
+    """
+    return _utc_now()
+
+
+def received_text(value: object) -> str | None:
+    """Return a stored ``received_at`` value as UTC ISO text.
+
+    SQLite gives back a naive time; it was written as UTC, so it is read as UTC.
+    The type check uses the stdlib class because tests may swap ``datetime``.
+
+    Parameters
+    ----------
+    value : object
+        Column value from a query row.
+
+    Returns
+    -------
+    str | None
+        ISO text with a ``+00:00`` offset, or None when the value is unknown.
+    """
+    if not isinstance(value, _dt.datetime):
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=UTC)
+    return value.astimezone(UTC).isoformat()
 
 
 def retention_cutoff(*, now: datetime | None = None) -> datetime:
@@ -172,6 +221,7 @@ class _ReportJson(TypedDict):
     tac: str
     iwxxm: str | None
     issues: list[str]
+    received_at: str | None
 
 
 class _PlaceJson(TypedDict):

@@ -2,10 +2,11 @@ import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
 /**
- * `tailwind-merge` that knows the design type sizes from `theme.css`
- * (`text-tag`, `text-control`, `text-nav`, `text-brand`, `text-report`).
+ * `tailwind-merge` that knows the design's font-size names (`text-tag`,
+ * `text-control`, `text-nav`, `text-brand`, `text-report` from `theme.css`).
  * Without this it reads them as colours and drops `text-control` when a
- * variant adds a text colour, so buttons rendered at 14px instead of 12px.
+ * colour class such as `text-primary` follows, so buttons lost their 12px
+ * size. [Corpus: ui-style §Buttons]
  */
 const twMerge = extendTailwindMerge({
   extend: {

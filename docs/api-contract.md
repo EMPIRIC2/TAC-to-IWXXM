@@ -1101,6 +1101,26 @@ depth. UI still renders titles as text nodes). Operators should not rely on stor
 
 - persistent loss-of-progress notice.
 
+### Beta pages (Live feed, Station health additions, Dissemination preparation, WIS2 setup)
+
+[Corpus: fr FR-090 to FR-097] [Corpus: dissemination-posture] Beta. All routes are under `/api/v1`. Writes and per-operator data need a Bearer token (401 without one); one operator's rows are never visible to another (404, so ids do not leak). Request bodies reject unknown keys (422) and bodies over the stated size (413). There is **no send or publish route**: nothing here sends a bulletin, and no WIS2 credential is collected or stored.
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/live-feed` | public | Reports of the latest 15-minute live-map evaluation (aerodrome reports only, newest first, at most 500): result, warning count, lateness against the Station health timeliness rules, `computed_at`, `age_seconds`, `stale`. Query `q`, `product`, `result` (err, warn, late, ok), `station`, `limit` 1–200, `offset` 0–500. |
+| GET | `/station-health/overview` | public | Per-station "met WMO standards" verdict at the configured target, the nine metrics, converter figures, summary, needs-action list. Query `window` (6h, 1d, 30d, 90d) or `from`/`to` (within the 90 days kept), filters. |
+| GET | `/station-health/audit-report` | public | CSV or PDF audit report (`window` 30d, 90d, 365d; `measures`; `include`). Formula-leading CSV cells are escaped. |
+| GET, PATCH, DELETE | `/station-health/schedules[/{icao}]` | GET public; writes need sign-in | Expected METAR interval, operating hours and TAF validity per station. Shared station settings; only the last writer can delete. Body limit 4 KB. |
+| GET, POST, PATCH | `/station-health/incidents[/{id}]` | GET public; writes need sign-in | Incident log for below-target metrics; only the opener can edit, close or reopen. Body limit 16 KB. |
+| GET, PATCH, DELETE | `/dissemination/station-defaults[/{icao}]` | sign-in | Bulletin heading defaults per station (METAR and TAF TTAAii, CCCC). |
+| GET, POST, PATCH, DELETE | `/dissemination/contacts[/{id}]` | sign-in | Address book (EDIS, WIS2, email, AMHS). |
+| POST | `/dissemination/heading`, `/dissemination/heading/check` | sign-in | Build the abbreviated heading from reports and defaults; check one. |
+| GET, POST, PATCH, DELETE | `/dissemination/drafts[/{id}]` | sign-in | Saved bulletin drafts. EDIS with IWXXM is refused (EDIS takes TAC only). Body limit 64 KB. |
+| GET | `/dissemination/status` | sign-in | `sending_connected: false`, channel states, empty sent log. |
+| GET, PATCH, DELETE | `/wis2-setup` | sign-in | Centre details, what to publish, catalogue description; computed topics use the `recommended` data policy. Credential-like keys are refused. |
+
+Config values the owner must confirm: `config/station-health/verdict.json` (target, CMO member list, CMO criteria, Schematron in monitoring).
+
 ## CORS
 
 | Header                         | Value                                   |

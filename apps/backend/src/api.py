@@ -13,9 +13,13 @@ import sys
 from collections.abc import Awaitable, Callable
 
 try:
+    from .api_body_limit import BodyLimitMiddleware
     from .api_http_helpers import ConvertRequestLoggingMiddleware, make_custom_openapi
+    from .api_validation_errors import install_validation_errors
 except ImportError:  # pragma: no cover - standalone script load
+    from api_body_limit import BodyLimitMiddleware
     from api_http_helpers import ConvertRequestLoggingMiddleware, make_custom_openapi
+    from api_validation_errors import install_validation_errors
 
 # Add src directory to path for imports (for local uvicorn execution)
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -134,6 +138,7 @@ try:
     from .routers import (
         account,
         api_keys,
+        beta_pages,
         comprehensive_validation,
         conversion,
         conversion_meta,
@@ -162,6 +167,7 @@ except ImportError:
     from routers import (
         account,
         api_keys,
+        beta_pages,
         comprehensive_validation,
         conversion,
         conversion_meta,
@@ -223,6 +229,8 @@ app = FastAPI(
 install_fastapi_observability(app=app, service_name="backend")
 install_abuse_controls(app)
 install_api_key_auth(app)
+install_validation_errors(app)  # 422 without input echo (NaN, deep nesting, surrogates, secrets)
+app.add_middleware(BodyLimitMiddleware)  # 64 KB cap on Beta write paths, before the body is read
 
 
 allowed_origins = get_cors_origins()
@@ -389,6 +397,8 @@ try:
     app.include_router(live_map_data.router)
     app.include_router(live_map.router)
     app.include_router(live_check.router)
+    # Beta page APIs: fixed station-health paths must mount before station_health/{icao}.
+    app.include_router(beta_pages.router)
     # Eval-benchmark must mount before station_health/{icao} or "eval-benchmark"
     # is captured as an ICAO path param.
     app.include_router(station_health_eval.router)
