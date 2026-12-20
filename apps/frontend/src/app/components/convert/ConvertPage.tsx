@@ -177,6 +177,8 @@ export function ConvertPage(props: ConvertPageProps) {
   const openItem = (session: WorkSession) => {
     setDrawer('none');
     draft.load(session.manual_tac);
+    // The text is already in History: only an edit saves a draft.
+    draft.cancelPendingSave();
     setWorkState({ draftSessionId: session.status === 'draft' ? session.id : null });
   };
   const copy = async (item: WorkReport) => {
