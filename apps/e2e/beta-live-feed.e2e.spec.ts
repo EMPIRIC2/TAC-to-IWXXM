@@ -118,8 +118,16 @@ test.describe('Beta Live feed', () => {
     }
     const seeded = await getFeed(request, `?q=${SEEDED}&product=metar&limit=1`);
     if (seeded.total === 0) {
-      const any = await getFeed(request, '?product=metar&limit=1');
-      searchStation = any.items[0]?.station ?? SEEDED;
+      // Search also matches place names, so a code such as EGYP finds Egypt's
+      // stations too. Take a live station whose search finds only itself.
+      const any = await getFeed(request, '?product=metar&limit=40');
+      for (const station of new Set(any.items.map((item) => item.station))) {
+        const found = await getFeed(request, `?q=${station}&limit=50`);
+        if (found.items.every((item) => item.station === station)) {
+          searchStation = station;
+          break;
+        }
+      }
     }
   });
 
