@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from html import unescape
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, computed_field, field_validator
 
 _HTML_TAG_RE = re.compile(r"<[^>]*>")
+
+#: Days a trashed work session is kept before the daily purge deletes it (FR-089).
+TRASH_RETENTION_DAYS = 30
 
 
 class WorkSessionStatus(StrEnum):
@@ -259,6 +262,34 @@ class WorkSession(BaseModel):
         """
         cleaned = sanitize_work_session_title(value)
         return "" if cleaned is None else cleaned
+
+    @computed_field(description="When the session moved to the trash; same instant as deleted_at")  # type: ignore[prop-decorator]
+    @property
+    def trashed_at(self) -> datetime | None:
+        """
+        When the session moved to the trash.
+
+        Returns
+        -------
+        datetime | None
+            ``deleted_at``, or None when the session is not in the trash.
+        """
+        return self.deleted_at
+
+    @computed_field(description="When the daily purge deletes a trashed session for good")  # type: ignore[prop-decorator]
+    @property
+    def purge_after(self) -> datetime | None:
+        """
+        When the daily purge deletes this trashed session.
+
+        Returns
+        -------
+        datetime | None
+            ``deleted_at`` plus the trash retention, or None when not trashed.
+        """
+        if self.deleted_at is None:
+            return None
+        return self.deleted_at + timedelta(days=TRASH_RETENTION_DAYS)
 
 
 class WorkSessionListResponse(BaseModel):

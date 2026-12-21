@@ -39,6 +39,8 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
     await expect(page.getByTestId('glossary-entry-list')).toBeVisible();
   });
 
+  // Glossary tips: Preferences › Accessibility checkbox, applied on Save.
+  // [Corpus: fr FR-099] [Corpus: ui-style §Preferences]
   test('validation mode: prefs opt-out control is reachable from converter', async ({
     page,
   }) => {
@@ -46,7 +48,23 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
     await dismissPrivacyNoticeIfPresent(page);
     await openPreferencesFromShell(page);
     await expect(page.getByTestId('preferences-page')).toBeVisible();
-    await expect(page.getByTestId('glossary-hover-enabled')).toBeVisible();
-    await expect(page.getByTestId('glossary-hover-enabled')).toBeChecked();
+    // Accessibility is the section that opens first.
+    const tips = page.getByTestId('pref-glossary-tips');
+    await expect(tips).toBeVisible();
+    await expect(tips).toBeChecked();
+    const stored = () =>
+      page.evaluate(() => {
+        const raw = localStorage.getItem('metar_converter_preferences');
+        return raw
+          ? (JSON.parse(raw) as { glossaryHoverEnabled?: boolean }).glossaryHoverEnabled
+          : undefined;
+      });
+    await tips.uncheck();
+    await expect(page.getByTestId('prefs-dirty')).toHaveText('Unsaved changes');
+    // Opposite state: nothing is written before Save.
+    expect(await stored()).not.toBe(false);
+    await page.getByTestId('prefs-save').click();
+    await expect(page.getByTestId('prefs-dirty')).toHaveText('No unsaved changes');
+    expect(await stored()).toBe(false);
   });
 });

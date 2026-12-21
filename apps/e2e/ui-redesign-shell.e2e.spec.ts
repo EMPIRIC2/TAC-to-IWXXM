@@ -27,7 +27,7 @@ const SHOTS_DIR = process.env.UI_REDESIGN_SHOTS_DIR ?? '';
 
 const PAGES = [
   { name: 'convert', path: '/', marker: 'convert-shell' },
-  { name: 'history', path: '/history', marker: 'export-sessions' },
+  { name: 'history', path: '/history', marker: 'history-page' },
   { name: 'preferences', path: '/preferences', marker: 'preferences-page' },
 ] as const;
 
@@ -153,25 +153,43 @@ test.describe('UI redesign shell', () => {
     await expect(html).toHaveAttribute('data-theme', 'light');
     await expect(html).toHaveAttribute('data-cv', 'std');
 
+    // The Dark theme switch in the menu applies at once.
     await page.getByTestId('theme-toggle').click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
+    await page.getByTestId('theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    // Phase 3: Preferences changes apply on Save. [Corpus: fr FR-099]
+    const save = async () => {
+      await page.getByTestId('prefs-save').click();
+      await expect(page.getByTestId('prefs-dirty')).toHaveText('No unsaved changes');
+    };
+    await page.getByTestId('prefs-section-a').locator('button[aria-expanded]').click();
     await page.getByTestId('pref-theme-hc').check();
+    // Opposite state: not applied before Save.
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await save();
     await expect(html).toHaveAttribute('data-theme', 'hc');
     await page.getByTestId('theme-toggle').click();
     await expect(html).toHaveAttribute('data-theme', 'hcd');
     await page.getByTestId('pref-theme-light').check();
+    await save();
+    await expect(html).toHaveAttribute('data-theme', 'light');
 
-    await page.getByTestId('pref-cv-mono').check();
-    await expect(html).toHaveAttribute('data-cv', 'mono');
-
+    await page.getByTestId('prefs-section-x').locator('button[aria-expanded]').click();
+    await page.getByTestId('pref-cv-mono').click();
     await page.getByTestId('pref-text-size-large').click();
+    await save();
+    await expect(html).toHaveAttribute('data-cv', 'mono');
     await expect(html).toHaveAttribute('data-text-size', 'large');
     expect(await html.evaluate((node) => getComputedStyle(node).fontSize)).toBe('16px');
 
     // Opposite state: Beta pages are out of the menu before the switch is on.
     await expect(page.getByTestId('shell-nav-visuals')).toHaveCount(0);
     await expect(page.getByTestId('shell-nav-beta-off')).toBeVisible();
+    await page.getByTestId('prefs-section-b').locator('button[aria-expanded]').click();
     await page.getByTestId('pref-show-beta').click();
+    await save();
     await expect(page.getByTestId('shell-nav-visuals')).toBeVisible();
     await expect(page.getByTestId('shell-nav-dissemination')).toBeVisible();
     await expect(page.getByTestId('shell-nav-beta-off')).toHaveCount(0);
@@ -241,7 +259,9 @@ test.describe('UI redesign shell screenshots', () => {
 
     await page.setViewportSize({ width: 1440, height: 1000 });
     await openPage(page, PAGES[2]);
+    await page.getByTestId('prefs-section-b').locator('button[aria-expanded]').click();
     await page.getByTestId('pref-show-beta').click();
+    await page.getByTestId('prefs-save').click();
     await expect(page.getByTestId('shell-nav-visuals')).toBeVisible();
     await page.getByTestId('pref-beta-adds').scrollIntoViewIfNeeded();
     await shoot(page, 'preferences-1440-beta-on.png');

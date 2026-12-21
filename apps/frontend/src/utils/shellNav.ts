@@ -59,17 +59,6 @@ export const SHELL_PROFILE_AREA_VIEWS = new Set<AppView>([
   'wis2',
 ]);
 
-/** Pages that are a heading and one sentence until they are built. */
-export const SHELL_PLACEHOLDER_VIEWS = [
-  'results',
-  'feed',
-  'dissemination',
-  'help',
-  'profile',
-  'privacy',
-  'wis2',
-] as const;
-
 /** Sentence on a page that is not built yet. */
 export const SHELL_PLACEHOLDER_NOTE = 'This page is being built.';
 
@@ -122,16 +111,6 @@ export const SHELL_FOOTER_LABELS = {
 /** Public project links in the page footer. */
 export const SHELL_GITHUB_URL = 'https://github.com/EMPIRIC2/TAC-to-IWXXM';
 export const SHELL_PYPI_URL = 'https://pypi.org/project/tac2iwxxm/';
-
-/** Button on the Help page that keeps the current help checklist reachable. */
-export const SHELL_OPEN_HELP_CHECKLIST_LABEL = 'Open the help checklist';
-
-/** Links on the Profile page until the page is built. */
-export const SHELL_PROFILE_LINK_VIEWS: ShellPrimaryView[] = [
-  'preferences',
-  'privacy',
-  'wis2',
-];
 
 /**
  * True when the view renders inside the app shell as a page of its own.

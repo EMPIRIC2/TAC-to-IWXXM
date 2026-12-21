@@ -63,15 +63,16 @@ class StationSchedule:
     operating_hours_utc : tuple[tuple[int, int], ...] | None
         Inclusive UTC hour ranges ``(start, end)`` for partial stations.
         Both ends inclusive (0800-1700 → ``(8, 17)`` → 10 hourly slots).
-    taf_type_hours : int
-        Routine TAF validity length (9, 24, or 30).
+    taf_type_hours : int | None
+        Routine TAF validity length (9, 24, or 30). ``None`` (operator
+        schedules only) means the station issues no routine TAF.
     """
 
     icao: str
     interval_minutes: int
     operating: OperatingKind
     operating_hours_utc: tuple[tuple[int, int], ...] | None
-    taf_type_hours: int
+    taf_type_hours: int | None
 
 
 def _repo_schedule_path() -> Path:
@@ -177,13 +178,19 @@ def load_schedule_registry(path_str: str | None = None) -> dict[str, StationSche
 
 
 def clear_schedule_cache() -> None:
-    """Clear the schedule registry LRU cache (tests)."""
+    """Clear the schedule registry LRU cache and the operator schedule snapshot (tests)."""
+    from src.services.station_schedule_store import clear_schedule_snapshot
+
     load_schedule_registry.cache_clear()
+    clear_schedule_snapshot()
 
 
 def get_station_schedule(icao: str) -> StationSchedule | None:
     """
     Return the schedule for ``icao``, or None when absent (SH-001 grey).
+
+    Operator schedules stored in the database (FR-094) come first; the file
+    registry is the fallback. [Corpus: fr FR-094]
 
     Parameters
     ----------
@@ -195,7 +202,10 @@ def get_station_schedule(icao: str) -> StationSchedule | None:
     StationSchedule | None
         Schedule row or None.
     """
-    return load_schedule_registry().get(icao.strip().upper())
+    from src.services.station_schedule_store import schedule_snapshot
+
+    code = icao.strip().upper()
+    return schedule_snapshot().get(code) or load_schedule_registry().get(code)
 
 
 def _hour_in_operating(hour: int, schedule: StationSchedule) -> bool:
@@ -288,7 +298,7 @@ def expected_taf_cycles(
     """
     start = window_start.astimezone(UTC)
     end = window_end.astimezone(UTC)
-    if end <= start:
+    if end <= start or schedule.taf_type_hours is None:
         return 0
     hours = (0, 6, 12, 18) if schedule.taf_type_hours in {24, 30} else tuple(range(0, 24, 3))
     cursor = start.replace(minute=0, second=0, microsecond=0)

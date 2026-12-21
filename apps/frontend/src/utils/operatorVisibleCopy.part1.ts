@@ -8,45 +8,8 @@ import * as C from './operatorVisibleCopyConsts';
  * OPERATOR_VISIBLE_COPY_PART1.
  */
 export const OPERATOR_VISIBLE_COPY_PART1: OperatorVisibleCopyEntry[] = [
-  { id: 'soft-preview.label', text: C.SOFT_PREVIEW_LABEL },
-  { id: 'soft-preview.help', text: C.SOFT_PREVIEW_HELP },
-  { id: 'iwxxm-preview.expand', text: C.EXPAND_PREVIEW_LABEL },
-  { id: 'iwxxm-preview.collapse', text: C.COLLAPSE_PREVIEW_LABEL },
-  { id: 'propagate-residuals.label', text: C.PROPAGATE_RESIDUALS_LABEL },
-  { id: 'propagate-residuals.help', text: C.PROPAGATE_RESIDUALS_HELP },
-  { id: 'iwxxm-product.help', text: C.IWXXM_PRODUCT_HELP },
-  { id: 'iwxxm-product.convert-label', text: C.IWXXM_PRODUCT_CONVERT_LABEL },
-  { id: 'iwxxm-product.convert-aria', text: C.IWXXM_PRODUCT_CONVERT_ARIA },
-  { id: 'bulletin-id.field-error', text: C.BULLETIN_ID_FIELD_ERROR },
-  { id: 'issuing-center.field-error', text: C.ISSUING_CENTER_FIELD_ERROR },
-  { id: 'guest.loss-of-progress', text: C.GUEST_LOSS_OF_PROGRESS_MESSAGE },
   { id: 'help.one-pager-url', text: C.OPERATOR_ONE_PAGER_URL },
   { id: 'help.handbook-url', text: C.OPERATOR_HANDBOOK_URL },
-  { id: 'code-names.title', text: C.CODE_NAME_DICTIONARY_PAGE_TITLE },
-  { id: 'code-names.intro', text: C.CODE_NAME_DICTIONARY_INTRO },
-  { id: 'code-names.search', text: C.CODE_NAME_DICTIONARY_SEARCH_LABEL },
-  {
-    id: 'code-names.search-placeholder',
-    text: C.CODE_NAME_DICTIONARY_SEARCH_PLACEHOLDER,
-  },
-  { id: 'code-names.product', text: C.CODE_NAME_DICTIONARY_PRODUCT_LABEL },
-  { id: 'code-names.country', text: C.CODE_NAME_DICTIONARY_COUNTRY_LABEL },
-  { id: 'code-names.amendment', text: C.CODE_NAME_DICTIONARY_AMENDMENT_LABEL },
-  { id: 'code-names.filter-all', text: C.CODE_NAME_DICTIONARY_FILTER_ALL },
-  { id: 'code-names.col-code', text: C.CODE_NAME_DICTIONARY_COL_CODE },
-  { id: 'code-names.col-meaning', text: C.CODE_NAME_DICTIONARY_COL_MEANING },
-  { id: 'code-names.col-products', text: C.CODE_NAME_DICTIONARY_COL_PRODUCTS },
-  {
-    id: 'code-names.col-countries',
-    text: C.CODE_NAME_DICTIONARY_COL_COUNTRIES,
-  },
-  {
-    id: 'code-names.col-amendment',
-    text: C.CODE_NAME_DICTIONARY_COL_AMENDMENT,
-  },
-  { id: 'code-names.empty', text: C.CODE_NAME_DICTIONARY_EMPTY },
-  { id: 'code-names.load-error', text: C.CODE_NAME_DICTIONARY_LOAD_ERROR },
-  { id: 'code-names.loading', text: C.CODE_NAME_DICTIONARY_LOADING },
   { id: 'decode-visuals.title', text: C.DECODE_VISUALS_TITLE },
   { id: 'decode-visuals.intro', text: C.DECODE_VISUALS_INTRO },
   { id: 'decode-visuals.beta', text: C.DECODE_VISUALS_BETA },
@@ -103,99 +66,6 @@ export const OPERATOR_VISIBLE_COPY_PART1: OperatorVisibleCopyEntry[] = [
     text: layer.label,
   })),
   { id: 'live-map.panel', text: C.LIVE_MAP_PANEL },
-  {
-    id: 'lint-validation-catalog.title',
-    text: C.LINT_VALIDATION_CATALOG_PAGE_TITLE,
-  },
-  {
-    id: 'lint-validation-catalog.subtitle',
-    text: C.LINT_VALIDATION_CATALOG_PAGE_SUBTITLE,
-  },
-  { id: 'lint-validation-catalog.empty', text: C.LINT_VALIDATION_CATALOG_EMPTY },
-  {
-    id: 'lint-validation-catalog.loading',
-    text: C.LINT_VALIDATION_CATALOG_LOADING,
-  },
-  {
-    id: 'lint-validation-catalog.search',
-    text: C.LINT_VALIDATION_CATALOG_SEARCH,
-  },
-  {
-    id: 'lint-validation-catalog.detail',
-    text: C.LINT_VALIDATION_CATALOG_DETAIL,
-  },
-  {
-    id: 'lint-validation-catalog.example-pass',
-    text: C.LINT_VALIDATION_CATALOG_EXAMPLE_PASS,
-  },
-  {
-    id: 'lint-validation-catalog.example-fail',
-    text: C.LINT_VALIDATION_CATALOG_EXAMPLE_FAIL,
-  },
-  {
-    id: 'lint-validation-catalog.example-pass-unavailable',
-    text: C.LINT_VALIDATION_CATALOG_EXAMPLE_PASS_UNAVAILABLE,
-  },
-  {
-    id: 'lint-validation-catalog.example-fail-unavailable',
-    text: C.LINT_VALIDATION_CATALOG_EXAMPLE_FAIL_UNAVAILABLE,
-  },
-  {
-    id: 'lint-validation-catalog.example-note',
-    text: C.LINT_VALIDATION_CATALOG_EXAMPLE_NOTE,
-  },
-  {
-    id: 'lint-validation-catalog.examples',
-    text: C.LINT_VALIDATION_CATALOG_EXAMPLES,
-  },
-  {
-    id: 'lint-validation-catalog.examples-unavailable',
-    text: C.LINT_VALIDATION_CATALOG_EXAMPLES_UNAVAILABLE,
-  },
-  {
-    id: 'lint-validation-catalog.missing-rule-lead',
-    text: C.LINT_VALIDATION_CATALOG_MISSING_RULE_LEAD,
-  },
-  {
-    id: 'lint-validation-catalog.missing-rule-link',
-    text: C.LINT_VALIDATION_CATALOG_MISSING_RULE_LINK,
-  },
-  {
-    id: 'lint-validation-catalog.view',
-    text: C.LINT_VALIDATION_CATALOG_VIEW_LABEL,
-  },
-  {
-    id: 'lint-validation-catalog.view-detailed',
-    text: C.LINT_VALIDATION_CATALOG_VIEW_DETAILED,
-  },
-  {
-    id: 'lint-validation-catalog.view-compact',
-    text: C.LINT_VALIDATION_CATALOG_VIEW_COMPACT,
-  },
-  {
-    id: 'lint-validation-catalog.family',
-    text: C.LINT_VALIDATION_CATALOG_FAMILY_LABEL,
-  },
-  {
-    id: 'lint-validation-catalog.family-all',
-    text: C.LINT_VALIDATION_CATALOG_FAMILY_ALL,
-  },
-  {
-    id: 'lint-validation-catalog.load-error',
-    text: C.LINT_VALIDATION_CATALOG_LOAD_ERROR,
-  },
-  {
-    id: 'lint-validation-catalog.retry',
-    text: C.LINT_VALIDATION_CATALOG_RETRY,
-  },
-  ...Object.entries(C.LINT_VALIDATION_CATALOG_TYPE_LABELS).map(([value, text]) => ({
-    id: `lint-validation-catalog.type.${value}`,
-    text,
-  })),
-  ...Object.entries(C.LINT_VALIDATION_CATALOG_ACCESS_LABELS).map(([value, text]) => ({
-    id: `lint-validation-catalog.access.${value}`,
-    text,
-  })),
   { id: 'issue-detail.title', text: C.ISSUE_DETAIL_TITLE },
   { id: 'issue-detail.close', text: C.ISSUE_DETAIL_CLOSE },
   { id: 'issue-detail.open', text: C.ISSUE_DETAIL_OPEN },
@@ -211,22 +81,6 @@ export const OPERATOR_VISIBLE_COPY_PART1: OperatorVisibleCopyEntry[] = [
   { id: 'issue-detail.location', text: C.ISSUE_DETAIL_LOCATION },
   { id: 'issue-detail.empty', text: C.ISSUE_DETAIL_EMPTY },
   {
-    id: 'lint-validation-catalog.type',
-    text: C.LINT_VALIDATION_CATALOG_TYPE_LABEL,
-  },
-  {
-    id: 'lint-validation-catalog.level',
-    text: C.LINT_VALIDATION_CATALOG_LEVEL_LABEL,
-  },
-  {
-    id: 'lint-validation-catalog.access',
-    text: C.LINT_VALIDATION_CATALOG_ACCESS_LABEL,
-  },
-  {
-    id: 'lint-validation-catalog.sort',
-    text: C.LINT_VALIDATION_CATALOG_SORT_LABEL,
-  },
-  {
     id: 'site-terms.title',
     text: C.SITE_TERMS_TITLE,
   },
@@ -241,26 +95,6 @@ export const OPERATOR_VISIBLE_COPY_PART1: OperatorVisibleCopyEntry[] = [
   {
     id: 'site-terms.continue',
     text: C.SITE_TERMS_CONTINUE,
-  },
-  {
-    id: 'lint-validation-catalog.col-code',
-    text: C.LINT_VALIDATION_CATALOG_COL_CODE,
-  },
-  {
-    id: 'lint-validation-catalog.col-type',
-    text: C.LINT_VALIDATION_CATALOG_COL_TYPE,
-  },
-  {
-    id: 'lint-validation-catalog.col-level',
-    text: C.LINT_VALIDATION_CATALOG_COL_LEVEL,
-  },
-  {
-    id: 'lint-validation-catalog.col-description',
-    text: C.LINT_VALIDATION_CATALOG_COL_DESCRIPTION,
-  },
-  {
-    id: 'lint-validation-catalog.col-source',
-    text: C.LINT_VALIDATION_CATALOG_COL_SOURCE,
   },
   { id: 'profiles.title', text: C.PROFILES_EDITOR_TITLE },
   { id: 'profiles.subtitle', text: C.PROFILES_EDITOR_SUBTITLE },

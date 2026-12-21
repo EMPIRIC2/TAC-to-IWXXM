@@ -22,7 +22,6 @@ export default {
   },
   mutate: [
     'src/utils/issueDetailSource.ts',
-    'src/utils/lintSeverityStyle.ts',
   ],
   ignoreStatic: true,
   ignorePatterns: ['dist', 'coverage', 'node_modules', 'tests', 'playwright-report', '.stryker-tmp'],

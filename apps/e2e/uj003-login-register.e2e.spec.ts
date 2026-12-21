@@ -68,15 +68,13 @@ test.describe('UJ-003 — Register and login', () => {
 
   test('guest can continue without signing in (must-not-break)', async ({ page }) => {
     await gotoLogin(page);
-    await page
-      .getByRole('button', {
-        name: 'Continue to converter without signing in',
-        exact: true,
-      })
-      .click();
-    await expect(
-      page.getByRole('heading', { name: 'TAC to IWXXM', exact: true }),
-    ).toBeVisible();
+    // Sign in says it is optional; the menu goes back to Convert (the
+    // "Continue to converter" button is gone in the phase 3 restyle).
+    await expect(page.getByTestId('login-view')).toContainText(
+      'Optional. You can convert, validate and download without an account.',
+    );
+    await page.getByTestId('shell-nav-converter').click();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
     await expect(page.getByTestId('sign-in-button')).toBeVisible();
   });
 

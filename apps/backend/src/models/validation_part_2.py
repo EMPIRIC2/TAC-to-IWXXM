@@ -73,6 +73,27 @@ class LintIssueCatalogEntryModel(BaseModel):
         default_factory=list,
         description=("Canonical exchange profile ids for packaging-tagged rows; empty = shared"),
     )
+    # Additive rule catalogs redesign (optional; older clients ignore).
+    example_pass: str | None = Field(
+        default=None,
+        description="Verified TAC the linter accepts without this code; null = no example yet",
+    )
+    example_pass_why: str | None = Field(
+        default=None,
+        description="One-line reason the pass example is right",
+    )
+    example_fail: str | None = Field(
+        default=None,
+        description="Verified TAC for which the linter reports this code; null = no example yet",
+    )
+    example_fail_why: str | None = Field(
+        default=None,
+        description="One-line reason the fail example triggers this code",
+    )
+    source_name: str | None = Field(
+        default=None,
+        description="Human name of the cited standard (from source_id); null when unknown",
+    )
 
 
 class LintIssueCatalogResponse(BaseModel):
@@ -104,6 +125,14 @@ class DecodeSegmentModel(BaseModel):
     end: int
     code: str
     explanation: str
+    iwxxm_element: str | None = Field(
+        default=None,
+        description="IWXXM element the converter writes for this group (include_iwxxm=true)",
+    )
+    iwxxm_fragment: str | None = Field(
+        default=None,
+        description="Excerpt of that IWXXM element from the converted report (include_iwxxm=true)",
+    )
 
 
 class DecodeResidualModel(BaseModel):

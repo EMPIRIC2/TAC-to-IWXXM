@@ -68,8 +68,10 @@ class TestTcEv052CoverageGates:
         )
         assert waiver.get("child_issue") == 968
         assert waiver.get("resolve_cycle") == "EV-053"
+        # FileConverter.tsx was retired in UI redesign phase 2 (FR-085); the
+        # Convert page under convert/ must stay in the coverage set.
         assert (
-            "FileConverter.tsx"
+            "convert/ConvertPage.tsx"
             not in (
                 FRONTEND_VITEST.read_text(encoding="utf-8")
                 .split("exclude:")[1]

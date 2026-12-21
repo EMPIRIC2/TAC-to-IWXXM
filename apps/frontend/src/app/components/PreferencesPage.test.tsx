@@ -1,336 +1,314 @@
 /**
- * Preferences shell page — success / mutation / failure / validation matrix.
- * TC-PREF-TAB-* seeds from EV-ui-nav-prefs-eval SPEC-2.
+ * Preferences page: every section and state of the design, the live
+ * preview, Save, Reset, Beta and Dissemination, Your data, and account sync.
+ * [Corpus: fr FR-099 FR-083] [Corpus: tech-spec TR-10] [Corpus: tests TC-UIR3-PREFS]
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-  PreferencesPage,
-  initialLibraryValuesFromStorage,
-  persistConversionStepLibraries,
-} from './PreferencesPage';
-import {
-  defaultWmoLibraryDefaultsSync,
-  readWmoLibraryDefaultsSync,
-  WMO_LIBRARY_DEFAULTS_SYNC_KEY,
-} from '@/utils/wmoLibraryDefaultsSync';
-import { defaultLibraryId } from '@/utils/libraryIds';
-import { PREFERENCES_STORAGE_KEY } from './UserPreferencesDialog';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockToast = vi.hoisted(() => ({
-  success: vi.fn(),
-  error: vi.fn(),
+import { readAppPreferences } from '@/utils/appPreferences';
+import { readDisplayPreferences } from '@/utils/displayPreferences';
+import * as localData from '@/utils/localData';
+import * as draftModule from '@/utils/preferencesDraft';
+import { PREFS_OPEN_SECTION_KEY, previewSizes } from '@/utils/preferencesDraft';
+import * as download from '@/utils/downloadJson';
+import { PreferencesPage } from './PreferencesPage';
+
+const themeMock = vi.hoisted(() => ({
+  theme: 'system' as string | undefined,
+  setTheme: vi.fn(),
+}));
+vi.mock('next-themes', () => ({
+  useTheme: () => ({ theme: themeMock.theme, setTheme: themeMock.setTheme }),
 }));
 
-const selectionOptionsMock = vi.hoisted(() => ({
-  fetchSelectionOptions: vi.fn().mockImplementation(async (kind: string) => {
-    if (kind === 'conversion') {
-      return {
-        options: [
-          { id: 'LIB.CONVERSION.ICAO_2025', label: 'ICAO conversion' },
-          { id: 'LIB.CONVERSION.US_FAA_NWS', label: 'US conversion' },
-        ],
-      };
-    }
-    return {
-      options: [
-        { id: 'LIB.DECODING.ICAO_2025', label: 'ICAO decoding' },
-        { id: 'LIB.DECODING.US_FAA_NWS', label: 'US decoding' },
-      ],
-    };
-  }),
-}));
+const onNavigate = vi.fn();
+const renderPage = (props: Partial<Parameters<typeof PreferencesPage>[0]> = {}) =>
+  render(
+    <PreferencesPage
+      onOpenCatalog={vi.fn()}
+      onNavigate={onNavigate}
+      signedIn={false}
+      {...props}
+    />,
+  );
 
-vi.mock('sonner', () => ({
-  toast: mockToast,
-}));
-
-vi.mock('../../utils/api', () => ({
-  fetchSelectionOptions: selectionOptionsMock.fetchSelectionOptions,
-}));
-
-vi.mock('./LibraryPickersBar', () => ({
-  LibraryPickersBar: ({
-    onChange,
-  }: {
-    onChange: (
-      next: Record<string, string>,
-      conversionEngineProfileId?: string,
-    ) => void;
-  }) => (
-    <div data-testid="library-pickers-bar">
-      <button
-        type="button"
-        data-testid="decoding-library-select"
-        onClick={() =>
-          onChange({
-            decodingLibraryId: 'LIB.DECODING.US_FAA_NWS',
-            tacValidationLibraryId: 'LIB.TAC_VALIDATION.ICAO_2025',
-            iwxxmValidationLibraryId: 'LIB.IWXXM_VALIDATION.ICAO_2025',
-            conversionLibraryId: 'LIB.CONVERSION.ICAO_2025',
-            disseminationLibraryId: '',
-          })
-        }
-      >
-        Change decoding
-      </button>
-      <select data-testid="conversion-library-select" aria-label="Conversion" />
-      <button
-        type="button"
-        data-testid="force-conversion-profile-change"
-        onClick={() =>
-          onChange(
-            {
-              decodingLibraryId: 'LIB.DECODING.ICAO_2025',
-              tacValidationLibraryId: 'LIB.TAC_VALIDATION.ICAO_2025',
-              iwxxmValidationLibraryId: 'LIB.IWXXM_VALIDATION.ICAO_2025',
-              conversionLibraryId: 'LIB.CONVERSION.US_FAA_NWS',
-              disseminationLibraryId: '',
-            },
-            'US_FAA_NWS',
-          )
-        }
-      >
-        Change conversion profile
-      </button>
-    </div>
-  ),
-}));
+const section = (id: string) => screen.getByTestId(`prefs-section-${id}`);
+const openSection = async (user: ReturnType<typeof userEvent.setup>, id: string) => {
+  const head = within(section(id)).getAllByRole('button')[0]!;
+  if (head.getAttribute('aria-expanded') !== 'true') {
+    await user.click(head);
+  }
+};
 
 describe('PreferencesPage', () => {
   beforeEach(() => {
-    vi.restoreAllMocks();
-    vi.clearAllMocks();
     localStorage.clear();
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    sessionStorage.clear();
+    themeMock.theme = 'system';
+    themeMock.setTheme.mockClear();
+    themeMock.setTheme.mockImplementation((next: string) => {
+      themeMock.theme = next;
+    });
+    onNavigate.mockClear();
   });
+  afterEach(() => vi.restoreAllMocks());
 
-  it('renders Account & display and Conversion steps (TC-PREF-TAB-006 success)', async () => {
-    render(<PreferencesPage userEmail="ops@example.com" onOpenConvert={vi.fn()} />);
-
-    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
-    expect(screen.getByTestId('preferences-account-display')).toHaveTextContent(
-      /account & display/i,
-    );
-    expect(screen.getByTestId('preferences-conversion-steps')).toHaveTextContent(
-      /conversion steps/i,
-    );
-    expect(await screen.findByTestId('library-pickers-bar')).toBeInTheDocument();
-    expect(screen.getByTestId('preferences-open-convert')).toBeInTheDocument();
-  });
-
-  it('saves Account & display preferences (TC-PREF-TAB-001 create / TC-PREF-TAB-002 update)', async () => {
-    const onPreferencesSaved = vi.fn();
+  it('shows the heading, breadcrumb, sign-in line, and Accessibility open', async () => {
     const user = userEvent.setup();
+    renderPage();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Preferences' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Saved on this device ·', { exact: false }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByTestId('prefs-sign-in'));
+    expect(onNavigate).toHaveBeenCalledWith('login');
+    await user.click(screen.getByRole('link', { name: 'Profile' }));
+    expect(onNavigate).toHaveBeenCalledWith('profile');
+    expect(within(section('x')).getAllByRole('button')[0]).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(within(section('a')).getByRole('button')).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(screen.getByText('Theme: match system.')).toBeInTheDocument();
+    expect(screen.getByText('Standard colours. Standard text.')).toBeInTheDocument();
+    expect(screen.getByTestId('prefs-dirty')).toHaveTextContent('No unsaved changes');
+    expect(screen.queryByTestId('prefs-section-d')).toBeNull();
+  });
+
+  it('opens the Beta section when another page asked for it', () => {
+    sessionStorage.setItem(PREFS_OPEN_SECTION_KEY, 'b');
+    renderPage({ signedIn: false });
+    expect(within(section('b')).getAllByRole('button')[0]).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(sessionStorage.getItem(PREFS_OPEN_SECTION_KEY)).toBeNull();
+  });
+
+  it('opens Accessibility when session storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    renderPage();
+    expect(within(section('x')).getAllByRole('button')[0]).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('edits a draft, shows Unsaved changes, previews, and applies only on Save', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('pref-cv-rg'));
+    await user.click(screen.getByTestId('pref-text-size-large'));
+    await user.click(screen.getByTestId('pref-larger-report-text'));
+    await user.click(screen.getByTestId('pref-underline-links'));
+    await user.click(screen.getByTestId('pref-reduce-motion'));
+    expect(
+      screen.getByText('Red-green safe colours. Large text, larger report text.'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('prefs-dirty')).toHaveTextContent('Unsaved changes');
+    expect(screen.getByTestId('prefs-preview')).toHaveAttribute('data-cv', 'rg');
+    expect(screen.getByTestId('prefs-preview-tac')).toHaveStyle({ fontSize: '19px' });
+    expect(readDisplayPreferences().colourVision).toBe('std');
+
+    await openSection(user, 'a');
+    await user.click(screen.getByTestId('pref-theme-hcd'));
+    await openSection(user, 't');
+    await user.click(screen.getByTestId('pref-local-time'));
+    expect(screen.getByText('UTC only.')).toBeInTheDocument();
+    await openSection(user, 'c');
+    await user.selectOptions(screen.getByTestId('pref-report-type'), 'TAF');
+    await user.click(screen.getByTestId('pref-keep-remarks'));
+    await user.click(screen.getByTestId('pref-convert-on-paste'));
+    await user.click(screen.getByTestId('pref-results-collapsed'));
+    expect(screen.getByText('TAF by default. Leave out remarks.')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('prefs-save'));
+    await waitFor(() =>
+      expect(screen.getByTestId('prefs-dirty')).toHaveTextContent('No unsaved changes'),
+    );
+    expect(themeMock.setTheme).toHaveBeenCalledWith('hcd');
+    expect(readDisplayPreferences()).toMatchObject({
+      colourVision: 'rg',
+      textSize: 'large',
+      largerReportText: true,
+      underlineLinks: false,
+      reduceMotion: true,
+    });
+    expect(readAppPreferences()).toMatchObject({
+      showLocalTime: false,
+      defaultReportType: 'TAF',
+      keepRemarks: false,
+      convertOnPaste: true,
+      startResultsCollapsed: false,
+    });
+    expect(
+      screen.getByText('Saved. Preferences now apply on this device.'),
+    ).toBeInTheDocument();
+  });
+
+  it('resets the draft to defaults and needs Save to apply', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(
+      'tac-to-iwxxm.display-preferences',
+      JSON.stringify({ colourVision: 'mono', textSize: 'small' }),
+    );
+    renderPage();
+    expect(screen.getByText('Shades only colours. Small text.')).toBeInTheDocument();
+    expect(previewSizes(draftModule.savedDraft('system')).text).toBe(12.25);
+    await user.click(screen.getByTestId('prefs-reset'));
+    expect(screen.getByText('Standard colours. Standard text.')).toBeInTheDocument();
+    expect(screen.getByTestId('prefs-dirty')).toHaveTextContent('Unsaved changes');
+    expect(readDisplayPreferences().colourVision).toBe('mono');
+    await user.click(screen.getByTestId('prefs-save'));
+    await waitFor(() => expect(readDisplayPreferences().colourVision).toBe('std'));
+  });
+
+  it('turns Beta on, shows Dissemination with its defaults, and lists what Beta adds', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await openSection(user, 'b');
+    expect(
+      screen.getByText('Off. Beta pages are hidden from the menu.'),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('pref-beta-adds')).getAllByRole('listitem'),
+    ).toHaveLength(4);
+    await user.click(screen.getByTestId('pref-show-beta'));
+    expect(screen.getByTestId('pref-show-beta-state')).toHaveTextContent('On');
+    expect(screen.getByText('On. Beta pages are in the menu.')).toBeInTheDocument();
+    await openSection(user, 'd');
+    await user.selectOptions(screen.getByTestId('pref-channel'), 'edis');
+    await user.selectOptions(screen.getByTestId('pref-format'), 'both');
+    expect(
+      screen.getByText('Send TAC and IWXXM through EDIS email.'),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('link', { name: 'Station defaults for bulletin headings' }),
+    );
+    expect(onNavigate).toHaveBeenCalledWith('dissemination');
+    await user.click(screen.getByTestId('prefs-save'));
+    await waitFor(() => expect(readDisplayPreferences().showBeta).toBe(true));
+    expect(readAppPreferences()).toMatchObject({ channel: 'edis', format: 'both' });
+  });
+
+  it('exports history, confirms before clearing local data, and links to Privacy', async () => {
+    const user = userEvent.setup();
+    const exportSpy = vi
+      .spyOn(localData, 'buildDataExport')
+      .mockResolvedValue({ schema: 'tac-to-iwxxm-export-v1' } as never);
+    const save = vi.spyOn(download, 'downloadJson').mockImplementation(() => undefined);
+    const clear = vi.spyOn(localData, 'clearLocalData').mockResolvedValue(3);
+    const onCleared = vi.fn();
     render(
       <PreferencesPage
-        userEmail="ops@example.com"
-        onPreferencesSaved={onPreferencesSaved}
+        onOpenCatalog={vi.fn()}
+        onNavigate={onNavigate}
+        signedIn={false}
       />,
     );
-
-    const displayName = await screen.findByTestId('preferences-display-name');
-    await user.clear(displayName);
-    await user.type(displayName, 'Ops Desk');
-    await user.selectOptions(
-      screen.getByTestId('preferences-output-extension'),
-      '.iwxxm',
-    );
-    await user.click(screen.getByTestId('preferences-save'));
-
-    await waitFor(() => {
-      expect(mockToast.success).toHaveBeenCalledWith('Preferences saved successfully');
-    });
-    const stored = JSON.parse(
-      localStorage.getItem(PREFERENCES_STORAGE_KEY) || '{}',
-    ) as Record<string, unknown>;
-    expect(stored.displayName).toBe('Ops Desk');
-    expect(stored.outputFileExtension).toBe('.iwxxm');
-    expect(onPreferencesSaved).toHaveBeenCalledTimes(1);
-  });
-
-  it('resets Account & display after confirm (TC-PREF-TAB-003)', async () => {
-    localStorage.setItem(
-      PREFERENCES_STORAGE_KEY,
-      JSON.stringify({
-        displayName: 'Custom',
-        outputFileExtension: '.iwxxm',
+    await openSection(user, 'y');
+    expect(screen.getByText('Stored in this browser only.')).toBeInTheDocument();
+    await user.click(screen.getByTestId('prefs-export'));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith('tac-to-iwxxm-export.json', {
+        schema: 'tac-to-iwxxm-export-v1',
       }),
     );
-    const user = userEvent.setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    render(<PreferencesPage userEmail="ops@example.com" />);
+    expect(exportSpy).toHaveBeenCalledWith(undefined);
+    expect(
+      screen.getByText('Your history and settings were downloaded.'),
+    ).toBeInTheDocument();
+    exportSpy.mockRejectedValueOnce(new Error('idb'));
+    await user.click(screen.getByTestId('prefs-export'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not be made');
 
-    await screen.findByDisplayValue('Custom');
-    await user.click(screen.getByTestId('preferences-reset-defaults'));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('preferences-display-name')).toHaveValue('ops');
-      expect(screen.getByTestId('preferences-output-extension')).toHaveValue('.xml');
-    });
+    await user.click(screen.getByTestId('prefs-clear'));
+    const dialog = await screen.findByTestId('prefs-clear-dialog');
+    expect(dialog).toHaveAttribute('role', 'alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(clear).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId('prefs-clear'));
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    await user.click(await screen.findByTestId('prefs-clear-dialog-confirm'));
+    await waitFor(() => expect(clear).toHaveBeenCalled());
+    await waitFor(() => expect(reload).toHaveBeenCalled());
+    vi.unstubAllGlobals();
+    await user.click(screen.getByRole('link', { name: 'Privacy settings' }));
+    expect(onNavigate).toHaveBeenCalledWith('privacy');
+    expect(onCleared).not.toHaveBeenCalled();
   });
 
-  it('toasts when Account & display save fails', async () => {
+  it('syncs with the account when signed in', async () => {
     const user = userEvent.setup();
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await screen.findByTestId('preferences-display-name');
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('quota');
-    });
-    await user.click(screen.getByTestId('preferences-save'));
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Failed to save preferences');
-    });
-    expect(screen.getByTestId('preferences-save-error')).toBeInTheDocument();
+    const remote = { ...draftModule.defaultDraft(), theme: 'dark' as const };
+    vi.spyOn(draftModule, 'newerAccountDraft').mockResolvedValue(remote);
+    const push = vi.spyOn(draftModule, 'pushDraftToAccount').mockResolvedValue(false);
+    renderPage({ signedIn: true, accessToken: 'tok' });
+    expect(
+      screen.getByText('Saved on this device and in your account'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(themeMock.setTheme).toHaveBeenCalledWith('dark'));
+    expect(screen.getByText('Theme: dark.')).toBeInTheDocument();
+    await openSection(user, 'y');
+    expect(
+      screen.getByText('Stored in this browser and in your account.'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByTestId('prefs-save'));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect(
+      await screen.findByText(/account copy could not be updated/),
+    ).toBeInTheDocument();
   });
 
-  it('rejects invalid output extension on save (validation fail)', async () => {
-    localStorage.setItem(
-      PREFERENCES_STORAGE_KEY,
-      JSON.stringify({
-        displayName: 'Ops',
-        outputFileExtension: '.bad',
-      }),
+  it('ignores an account copy that arrives after the page closed, or none', async () => {
+    let resolve: (value: draftModule.PreferencesDraft | null) => void = () => undefined;
+    vi.spyOn(draftModule, 'newerAccountDraft').mockReturnValue(
+      new Promise((r) => (resolve = r)),
     );
-    const user = userEvent.setup();
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await screen.findByTestId('preferences-display-name');
-    // Invalid extension leaves select empty; save must fail closed.
-    await user.click(screen.getByTestId('preferences-save'));
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Invalid output file extension');
-    });
-    expect(screen.getByTestId('preferences-extension-error')).toBeInTheDocument();
+    const { unmount } = renderPage({ signedIn: true });
+    unmount();
+    await act(async () => resolve(draftModule.defaultDraft()));
+    expect(themeMock.setTheme).not.toHaveBeenCalled();
+    vi.spyOn(draftModule, 'newerAccountDraft').mockResolvedValue(null);
+    renderPage({ signedIn: true });
+    await act(async () => undefined);
+    expect(themeMock.setTheme).not.toHaveBeenCalled();
   });
 
-  it('accepts a valid output extension (validation pass)', async () => {
+  it('closes an open section and keeps one open at a time', async () => {
     const user = userEvent.setup();
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await screen.findByTestId('preferences-display-name');
-    await user.selectOptions(
-      screen.getByTestId('preferences-output-extension'),
-      '.txt',
+    renderPage();
+    await user.click(within(section('x')).getAllByRole('button')[0]!);
+    expect(within(section('x')).getAllByRole('button')[0]).toHaveAttribute(
+      'aria-expanded',
+      'false',
     );
-    await user.click(screen.getByTestId('preferences-save'));
-    await waitFor(() => {
-      expect(mockToast.success).toHaveBeenCalledWith('Preferences saved successfully');
-    });
-    const stored = JSON.parse(
-      localStorage.getItem(PREFERENCES_STORAGE_KEY) || '{}',
-    ) as Record<string, unknown>;
-    expect(stored.outputFileExtension).toBe('.txt');
-  });
-
-  it('persists Conversion step library changes (TC-PREF-TAB-004)', async () => {
-    const user = userEvent.setup();
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await user.click(await screen.findByTestId('decoding-library-select'));
-
-    await waitFor(() => {
-      const sync = readWmoLibraryDefaultsSync();
-      expect(sync?.libraryIds.decodingLibraryId).toBe(
-        defaultLibraryId('decoding', 'US_FAA_NWS'),
-      );
-    });
-    const prefs = JSON.parse(
-      localStorage.getItem(PREFERENCES_STORAGE_KEY) || '{}',
-    ) as Record<string, unknown>;
-    expect(prefs.decodingLibraryId).toBe(defaultLibraryId('decoding', 'US_FAA_NWS'));
-    expect(mockToast.success).toHaveBeenCalledWith('Conversion steps updated');
-  });
-
-  it('conversion library change coerces profile and fills dissemination', async () => {
-    const user = userEvent.setup();
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await user.click(await screen.findByTestId('force-conversion-profile-change'));
-    await waitFor(() => {
-      const sync = readWmoLibraryDefaultsSync();
-      expect(sync?.libraryIds.conversionLibraryId).toBe(
-        defaultLibraryId('conversion', 'US_FAA_NWS'),
-      );
-      expect(sync?.libraryIds.disseminationLibraryId).toBeTruthy();
-      expect(sync?.profile).toBeTruthy();
-    });
-  });
-
-  it('resets Conversion steps to WMO defaults (TC-PREF-TAB-005)', async () => {
-    const custom = defaultWmoLibraryDefaultsSync();
-    custom.libraryIds.decodingLibraryId = defaultLibraryId('decoding', 'US_FAA_NWS');
-    persistConversionStepLibraries(custom);
-
-    const user = userEvent.setup();
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await screen.findByTestId('decoding-library-select');
-    await user.click(screen.getByTestId('reset-wmo-library-defaults'));
-
-    const defaults = defaultWmoLibraryDefaultsSync();
-    await waitFor(() => {
-      expect(readWmoLibraryDefaultsSync()).toEqual(defaults);
-    });
-    expect(mockToast.success).toHaveBeenCalledWith(
-      'Conversion steps reset to WMO defaults',
+    await user.click(within(section('t')).getByRole('button'));
+    await user.click(within(section('c')).getAllByRole('button')[0]!);
+    expect(within(section('t')).getByRole('button')).toHaveAttribute(
+      'aria-expanded',
+      'false',
     );
   });
 
-  it('loads library values from WMO sync helpers', () => {
-    expect(initialLibraryValuesFromStorage().profile).toBe('ICAO_2025');
-    localStorage.setItem(
-      WMO_LIBRARY_DEFAULTS_SYNC_KEY,
-      JSON.stringify(defaultWmoLibraryDefaultsSync()),
-    );
-    expect(initialLibraryValuesFromStorage().values.conversionLibraryId).toBe(
-      defaultLibraryId('conversion', 'ICAO_2025'),
-    );
-  });
-
-  it('Open Convert callback fires', async () => {
-    const onOpenConvert = vi.fn();
-    const user = userEvent.setup();
-    render(
-      <PreferencesPage userEmail="ops@example.com" onOpenConvert={onOpenConvert} />,
-    );
-    await user.click(screen.getByTestId('preferences-open-convert'));
-    expect(onOpenConvert).toHaveBeenCalledTimes(1);
-  });
-
-  it('persistConversionStepLibraries tolerates invalid prefs JSON', () => {
-    localStorage.setItem(PREFERENCES_STORAGE_KEY, '{not-json');
-    persistConversionStepLibraries(defaultWmoLibraryDefaultsSync());
-    const stored = JSON.parse(
-      localStorage.getItem(PREFERENCES_STORAGE_KEY) || '{}',
-    ) as Record<string, unknown>;
-    expect(stored.profile).toBe('ICAO_2025');
-  });
-
-  it('surfaces conversion-step save failures', async () => {
-    const user = userEvent.setup();
-    vi.spyOn(
-      await import('@/utils/wmoLibraryDefaultsSync'),
-      'writeWmoLibraryDefaultsSync',
-    ).mockImplementation(() => {
-      throw new Error('quota');
-    });
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await user.click(await screen.findByTestId('decoding-library-select'));
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Failed to save conversion steps');
-    });
-  });
-
-  it('surfaces conversion-step reset failures', async () => {
-    const user = userEvent.setup();
-    vi.spyOn(
-      await import('@/utils/wmoLibraryDefaultsSync'),
-      'resetWmoLibraryDefaultsSync',
-    ).mockImplementation(() => {
-      throw new Error('reset failed');
-    });
-    render(<PreferencesPage userEmail="ops@example.com" />);
-    await screen.findByTestId('decoding-library-select');
-    await user.click(screen.getByTestId('reset-wmo-library-defaults'));
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Failed to reset conversion steps');
-    });
+  it('sizes the preview for every text size', () => {
+    const d = draftModule.defaultDraft();
+    expect(
+      previewSizes({ ...d, display: { ...d.display, textSize: 'extra-large' } }),
+    ).toEqual({ text: 18, small: 16.25, big: 23, tac: 17 });
+    expect(
+      previewSizes({ ...d, display: { ...d.display, textSize: 'bogus' as never } })
+        .text,
+    ).toBe(14);
   });
 });

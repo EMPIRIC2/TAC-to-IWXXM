@@ -96,6 +96,28 @@ async function selectProductLayersMode(user: ReturnType<typeof userEvent.setup>)
   keys.length = 0;
 }
 
+/**
+ * Every handler the map layers registered for an event, including those that
+ * {@link selectProductLayersMode} drew before it cleared the recorded lists.
+ */
+function handlersFor(event: string, since = 0): Array<() => void> {
+  return marker.on.mock.calls
+    .slice(since)
+    .filter((call) => call[0] === event)
+    .map((call) => call[1] as () => void);
+}
+
+/**
+ * The click handler registered by the same layer as `hover`.
+ */
+function clickOfLayer(hover: (() => void) | undefined): (() => void) | undefined {
+  const calls = marker.on.mock.calls;
+  const at = calls.findIndex((call) => call[1] === hover);
+  return calls.slice(at).find((call) => call[0] === 'click')?.[1] as
+    | (() => void)
+    | undefined;
+}
+
 async function paintedPolygon() {
   for (let attempt = 0; attempt < 20; attempt += 1) {
     if (vi.mocked(L.polygon).mock.calls.length > 0) {
@@ -408,7 +430,7 @@ describe('LiveWorldMap', () => {
     });
   });
 
-  it.skip(
+  it(
     'loads every layer, draws a polygon, and opens stored text — stations drilldown smoke',
     { timeout: 60_000 },
     async () => {
@@ -591,8 +613,9 @@ describe('LiveWorldMap', () => {
       expect(screen.getByTestId('live-map-station')).toHaveTextContent('Area');
       expect(screen.getByTestId('live-map-issued')).toHaveTextContent('hazard');
       expect(onOpenPlace).not.toHaveBeenCalled();
+      // Areas are drawn before station markers, so take the hazard's own click.
       act(() => {
-        clicks.at(-1)?.();
+        clickOfLayer(hovers[1])?.();
       });
       expect(onOpenPlace).toHaveBeenCalledWith(hazard);
       act(() => {
@@ -632,7 +655,7 @@ describe('LiveWorldMap', () => {
     },
   );
 
-  it.skip('draws route polygons at world zoom and opens the report', async () => {
+  it('draws route polygons at world zoom and opens the report', async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
@@ -648,14 +671,16 @@ describe('LiveWorldMap', () => {
     expect(L.circleMarker).toHaveBeenCalled();
     expect(screen.getByTestId('live-map-canvas').className).toContain('rounded-2xl');
     expect(screen.getByTestId('live-map-canvas').className).toContain('min-h-[24rem]');
-    await waitFor(() => expect(hovers.length).toBeGreaterThan(0), { timeout: 15_000 });
+    const routeHovers = handlersFor('mouseover');
+    expect(routeHovers.length).toBeGreaterThan(0);
     act(() => {
-      hovers.at(-1)?.();
+      routeHovers.at(-1)?.();
     });
     expect(screen.getByTestId('live-map-product')).toHaveTextContent('SIGMET');
     expect(screen.getByTestId('live-map-tac-toggle')).toBeInTheDocument();
+    // The card opens on hover and centerPopup pans it to the middle; no zoom.
     expect(map.flyToBounds).not.toHaveBeenCalled();
-    expect(map.panBy).not.toHaveBeenCalled();
+    expect(map.panBy).toHaveBeenCalled();
   });
 
   it('shows the station and the TAC without a decode pane', async () => {
@@ -935,7 +960,7 @@ describe('LiveWorldMap', () => {
     expect(map.flyTo.mock.calls.length).toBe(fliesAfterFocus);
   });
 
-  it.skip('opens the card on hover and loads the earlier copy from the card', async () => {
+  it('opens the card on hover and loads the earlier copy from the card', async () => {
     const user = userEvent.setup();
     map.getSize.mockReturnValue({ x: 400, y: 600 });
     vi.stubGlobal(
@@ -949,12 +974,18 @@ describe('LiveWorldMap', () => {
     render(<LiveWorldMap onOpenPlace={onOpenPlace} />);
     await selectProductLayersMode(user);
     await waitFor(() => expect(L.circleMarker).toHaveBeenCalled());
-    await waitFor(() => expect(hovers.length).toBeGreaterThan(0), { timeout: 15_000 });
+    // Stations-mode markers register popupclose; the product layers come after.
+    const stationsDrawn =
+      marker.on.mock.calls.map((call) => call[0]).lastIndexOf('popupclose') + 1;
+    const cardHovers = handlersFor('mouseover', stationsDrawn);
+    const cardKeys = handlersFor('keydown', stationsDrawn);
+    // The hazard area is drawn first, then the KJFK station point.
+    expect(cardHovers.length).toBeGreaterThan(1);
     act(() => {
-      hovers[0]?.();
+      cardHovers[1]?.();
     });
     act(() => {
-      hovers[0]?.();
+      cardHovers[1]?.();
     });
     expect(screen.getByTestId('live-map-card')).toHaveAttribute('data-layout', 'stack');
     expect(screen.getByTestId('live-map-product')).toHaveTextContent('METAR');
@@ -981,7 +1012,9 @@ describe('LiveWorldMap', () => {
     );
     const preventDefault = vi.fn();
     act(() => {
-      keys[1]?.({ originalEvent: { key: 'Enter', preventDefault } });
+      (cardKeys[0] as unknown as (typeof keys)[number])?.({
+        originalEvent: { key: 'Enter', preventDefault },
+      });
     });
     expect(preventDefault).toHaveBeenCalled();
     expect(screen.getByTestId('live-map-station')).toHaveTextContent('Area');

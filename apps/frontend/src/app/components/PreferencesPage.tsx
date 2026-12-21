@@ -1,315 +1,233 @@
-/* eslint-disable react-refresh/only-export-components -- helpers shared with PreferencesPage tests */
 /**
- * Preferences shell page — Account & display + Conversion steps library pickers.
- *
- * [Corpus: product] F7 / F22 / F31 · EV-ui-nav-prefs-eval SPEC-2
+ * Preferences: Appearance, Accessibility, Time, Converting, Beta features,
+ * Dissemination (while Beta is on), and Your data, with a live preview.
+ * Changes apply when the operator saves; Reset puts the defaults in.
+ * [Corpus: fr FR-099 FR-083] [Corpus: tech-spec TR-10]
+ * [Corpus: ui-style §Themes and display preferences]
  */
 
-import { useCallback, useState } from 'react';
-import { toast } from 'sonner';
-import { Button } from './ui/button';
-import { LibraryPickersBar, type LibraryPickerValues } from './LibraryPickersBar';
+import { useTheme } from 'next-themes';
+import { useEffect, useState } from 'react';
+
+import type { AppView } from '@/utils/appRoutes';
+import { useAppPreferences } from '@/hooks/useAppPreferences';
+import { useDisplayPreferences } from '@/hooks/useDisplayPreferences';
 import {
-  PREFERENCES_STORAGE_KEY,
-  UserPreferencesAccountSection,
-} from './UserPreferencesDialog';
-import { CircleHelp } from 'lucide-react';
+  coerceTheme,
+  defaultDraft,
+  draftsDiffer,
+  newerAccountDraft,
+  PREFS_OPEN_SECTION_KEY,
+  pushDraftToAccount,
+  savedDraft,
+  storeDraft,
+  type PreferencesDraft,
+} from '@/utils/preferencesDraft';
+import { trackUsage } from '@/utils/usageAnalytics';
+import { PageHead } from './page/PageParts';
+import { useSingleOpen } from '@/hooks/useSingleOpen';
+import { ConversionStepsField } from './ConversionStepsField';
+import { PreferencesAside } from './PreferencesPreview';
+import { PreferencesDataSection } from './PreferencesData';
 import {
-  CONVERT_RESET_WMO_LIBRARY_DEFAULTS,
-  CONVERT_RESET_WMO_LIBRARY_DEFAULTS_HELP,
-} from '@/utils/conversionProfilesCopy';
-import { coerceIwxxmProfile } from '@/utils/semanticProfile';
-import { libraryIdsForNationalLine } from '@/utils/libraryIds';
-import {
-  defaultWmoLibraryDefaultsSync,
-  readWmoLibraryDefaultsSync,
-  resetWmoLibraryDefaultsSync,
-  writeWmoLibraryDefaultsSync,
-  type WmoLibraryDefaultsSync,
-} from '@/utils/wmoLibraryDefaultsSync';
-import { shellFrameClass, useLiveConvertLayout } from '@/utils/liveConvertLayout';
-import {
-  readLiveWorkbenchPreferences,
-  writeLiveWorkbenchPreferences,
-  type LiveWorkbenchPreferences,
-} from '@/utils/liveWorkbenchPreferences';
-import { LiveIwxxmToggle } from './LiveIwxxmToggle';
-import { PreferencesDisplaySection } from './PreferencesDisplaySection';
-import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+  AccessibilitySection,
+  AppearanceSection,
+  BetaSection,
+  ConvertingSection,
+  DisseminationSection,
+  TimeSection,
+  type PrefsSectionId,
+} from './PreferencesSections';
+import { ShellLink } from './ShellLink';
 
 /**
- * Props for the Preferences shell page.
+ * Props for {@link PreferencesPage}.
  * @example
  * const _ = true;
  */
-export type PreferencesPageProps = {
-  userEmail?: string;
-  onOpenConvert?: () => void;
-  onOpenCatalog?: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
-  onPreferencesSaved?: () => void;
-};
-
-/**
- * Seed library picker values from WMO sync or ICAO defaults.
- * @example
- * const _ = true;
- */
-export function initialLibraryValuesFromStorage(): {
-  profile: string;
-  values: LibraryPickerValues;
-} {
-  const sync = readWmoLibraryDefaultsSync() ?? defaultWmoLibraryDefaultsSync();
-  return {
-    profile: sync.profile,
-    values: { ...sync.libraryIds },
-  };
+export interface PreferencesPageProps {
+  onNavigate: (view: AppView) => void;
+  /** Signed in: settings are kept in the account too. */
+  signedIn: boolean;
+  /** Bearer token for the export when signed in. */
+  accessToken?: string;
+  /** Open Rule catalogs for a conversion step's family. */
+  onOpenCatalog: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
 }
 
 /**
- * Persist library step ids so Convert picks them up via WMO sync + prefs merge.
- * @example
- * const _ = true;
+ * While nothing is unsaved, follow changes made elsewhere: the side menu's
+ * Dark theme switch, or a save in another tab. With unsaved changes the
+ * draft is the operator's and stays.
  */
-export function persistConversionStepLibraries(sync: WmoLibraryDefaultsSync): void {
-  writeWmoLibraryDefaultsSync(sync);
-  try {
-    let prior: Record<string, unknown> = {};
-    try {
-      prior = JSON.parse(
-        localStorage.getItem(PREFERENCES_STORAGE_KEY) || '{}',
-      ) as Record<string, unknown>;
-    } catch {
-      prior = {};
+function useFollowOutsideChanges(
+  theme: string | undefined,
+  dirty: boolean,
+  saved: PreferencesDraft,
+  apply: (next: PreferencesDraft) => void,
+): void {
+  const [display] = useDisplayPreferences();
+  const app = useAppPreferences();
+  useEffect(() => {
+    const outside = { theme: coerceTheme(theme), display, app };
+    if (!dirty && draftsDiffer(outside, saved)) {
+      apply(outside);
     }
-    localStorage.setItem(
-      PREFERENCES_STORAGE_KEY,
-      JSON.stringify({
-        ...prior,
-        profile: sync.profile,
-        ...sync.libraryIds,
-      }),
-    );
+  }, [theme, display, app, dirty, saved, apply]);
+}
+
+/**
+ * Section to open first: the one another page asked for, else Accessibility.
+ */
+function initialSection(): PrefsSectionId {
+  try {
+    const asked = sessionStorage.getItem(PREFS_OPEN_SECTION_KEY);
+    sessionStorage.removeItem(PREFS_OPEN_SECTION_KEY);
+    return asked === 'b' ? 'b' : 'x';
   } catch {
-    // localStorage may be unavailable; WMO sync write already attempted
+    return 'x';
   }
 }
 
 /**
- * Preferences shell page with Account & display and Conversion steps.
+ * Preferences page.
+ *
+ * @param props - See {@link PreferencesPageProps}
  * @example
  * const _ = true;
  */
 export function PreferencesPage({
-  userEmail = 'Guest',
-  onOpenConvert,
+  onNavigate,
+  signedIn,
+  accessToken,
   onOpenCatalog,
-  onPreferencesSaved,
 }: PreferencesPageProps) {
-  const [livePrefs, setLivePrefs] = useState<LiveWorkbenchPreferences>(() =>
-    readLiveWorkbenchPreferences(),
-  );
-  const persistLivePrefs = useCallback(
-    (patch: Partial<LiveWorkbenchPreferences>) => {
-      const next = writeLiveWorkbenchPreferences(patch);
-      setLivePrefs(next);
-      onPreferencesSaved?.();
-      toast.success('Live workbench preferences saved');
-    },
-    [onPreferencesSaved],
-  );
-  const { layout } = useLiveConvertLayout();
-  const frame = shellFrameClass(layout.span);
-  const seeded = initialLibraryValuesFromStorage();
-  const [profile, setProfile] = useState(seeded.profile);
-  const [libraryValues, setLibraryValues] = useState<LibraryPickerValues>(
-    seeded.values,
-  );
+  const { theme, setTheme } = useTheme();
+  const [saved, setSaved] = useState<PreferencesDraft>(() => savedDraft(theme));
+  const [draft, setDraft] = useState<PreferencesDraft>(saved);
+  const [open, toggle] = useSingleOpen<PrefsSectionId>(initialSection());
+  const [saving, setSaving] = useState(false);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+  const dirty = draftsDiffer(draft, saved);
+  useFollowOutsideChanges(theme, dirty, saved, (next) => {
+    setSaved(next);
+    setDraft(next);
+  });
 
-  const applySync = useCallback((sync: WmoLibraryDefaultsSync) => {
-    setProfile(sync.profile);
-    setLibraryValues({ ...sync.libraryIds });
-  }, []);
-
-  const handleLibraryChange = useCallback(
-    (next: LibraryPickerValues, conversionEngineProfileId?: string) => {
-      const nextProfile = conversionEngineProfileId
-        ? coerceIwxxmProfile(conversionEngineProfileId)
-        : coerceIwxxmProfile(profile);
-      const sync: WmoLibraryDefaultsSync = {
-        profile: nextProfile,
-        libraryIds: {
-          ...next,
-          // Keep dissemination aligned with national line when conversion changes.
-          disseminationLibraryId:
-            next.disseminationLibraryId ||
-            libraryIdsForNationalLine(nextProfile).disseminationLibraryId,
-        },
-      };
-      try {
-        persistConversionStepLibraries(sync);
-        applySync(sync);
-        toast.success('Conversion steps updated');
-      } catch {
-        toast.error('Failed to save conversion steps');
-      }
-    },
-    [applySync, profile],
-  );
-
-  const handleResetLibraries = useCallback(() => {
-    try {
-      const sync = resetWmoLibraryDefaultsSync();
-      persistConversionStepLibraries(sync);
-      applySync(sync);
-      toast.success('Conversion steps reset to WMO defaults');
-    } catch {
-      toast.error('Failed to reset conversion steps');
+  useEffect(() => {
+    if (!signedIn) {
+      return undefined;
     }
-  }, [applySync]);
+    let live = true;
+    void newerAccountDraft().then((remote) => {
+      if (live && remote) {
+        setSaved(remote);
+        setDraft(remote);
+        setTheme(remote.theme);
+        storeDraft(remote);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [signedIn, setTheme]);
 
+  const change = (next: PreferencesDraft) => {
+    setDraft(next);
+    setSavedNote(null);
+  };
+
+  const save = async () => {
+    setSaving(true);
+    const stored = storeDraft(draft);
+    setTheme(stored.theme);
+    setSaved(stored);
+    setDraft(stored);
+    trackUsage('preference_saved', '/preferences');
+    const synced = signedIn ? await pushDraftToAccount(stored) : false;
+    setSavedNote(
+      signedIn && !synced
+        ? 'Saved on this device. Your account copy could not be updated; it will be on the next save.'
+        : 'Saved. Preferences now apply on this device.',
+    );
+    setSaving(false);
+  };
+
+  const sectionProps = { draft, onChange: change, open, onToggle: toggle };
   return (
     <main
-      className={`w-full space-y-8 ${frame}`}
+      className="pg"
       data-testid="preferences-page"
       aria-labelledby="preferences-page-title"
     >
-      <header className="space-y-1">
-        <h1
-          id="preferences-page-title"
-          className="text-xl font-semibold text-foreground"
-        >
-          Preferences
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Display settings and the libraries Convert uses for each step.
-        </p>
-      </header>
-
-      <PreferencesDisplaySection />
-
-      <section
-        className="space-y-3 rounded-lg border border-border bg-card p-4"
-        data-testid="preferences-account-display"
-        aria-labelledby="preferences-account-heading"
-      >
-        <h2
-          id="preferences-account-heading"
-          className="text-lg font-medium text-foreground"
-        >
-          Account &amp; display
-        </h2>
-        <UserPreferencesAccountSection
-          userEmail={userEmail}
-          onPreferencesSaved={onPreferencesSaved}
-          intro="Adjust your display name, output file extension, and glossary tips."
-          resetPlacement="actions"
-        />
-      </section>
-
-      <section
-        className="space-y-3 rounded-lg border border-border bg-card p-4"
-        data-testid="preferences-live-workbench"
-        aria-labelledby="preferences-live-workbench-heading"
-      >
-        <h2
-          id="preferences-live-workbench-heading"
-          className="text-lg font-medium text-foreground"
-        >
-          Live workbench
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Control live TAC checks and Live IWXXM while you type on Convert.
-        </p>
-        <div className="flex flex-col gap-3">
-          <label
-            className="mb-0 flex min-h-control cursor-pointer items-center gap-2 text-sm text-foreground"
-            data-testid="live-validation-toggle-label"
-            title="When off, Convert does not run live lint or decode while you type. Hard Convert still works."
-          >
-            <input
-              type="checkbox"
-              data-testid="live-validation-toggle"
-              className="size-[1.286rem] accent-primary"
-              checked={livePrefs.liveValidation}
-              onChange={(e) => persistLivePrefs({ liveValidation: e.target.checked })}
+      <PageHead
+        titleId="preferences-page-title"
+        title="Preferences"
+        crumb={
+          <>
+            <ShellLink view="profile" onNavigate={onNavigate}>
+              Profile
+            </ShellLink>{' '}
+            <span className="pg-crumb-sep" aria-hidden="true">
+              /
+            </span>{' '}
+            <span className="pg-crumb-here">Preferences</span>
+          </>
+        }
+        sub={
+          signedIn ? (
+            'Saved on this device and in your account'
+          ) : (
+            <>
+              Saved on this device ·{' '}
+              <ShellLink
+                view="login"
+                onNavigate={onNavigate}
+                data-testid="prefs-sign-in"
+              >
+                Sign in to sync
+              </ShellLink>
+            </>
+          )
+        }
+      />
+      <div className="pg-cols">
+        <div className="pg-maincol pg-stack">
+          <AppearanceSection {...sectionProps} />
+          <AccessibilitySection {...sectionProps} />
+          <TimeSection {...sectionProps} />
+          <ConvertingSection
+            {...sectionProps}
+            stepsField={<ConversionStepsField onOpenCatalog={onOpenCatalog} />}
+          />
+          <BetaSection {...sectionProps} />
+          {draft.display.showBeta ? (
+            <DisseminationSection
+              {...sectionProps}
+              stationDefaultsLink={
+                <ShellLink view="dissemination" onNavigate={onNavigate}>
+                  Station defaults for bulletin headings
+                </ShellLink>
+              }
             />
-            <span>
-              <span className="font-medium">Live validation</span>
-              <span className="ml-1 text-muted-foreground">
-                (lint and decode as you type)
-              </span>
-            </span>
-          </label>
-          <LiveIwxxmToggle
-            checked={livePrefs.liveIwxxm}
-            disabled={!livePrefs.liveValidation}
-            onChange={(checked) => persistLivePrefs({ liveIwxxm: checked })}
+          ) : null}
+          <PreferencesDataSection
+            open={open === 'y'}
+            onToggle={() => toggle('y')}
+            signedIn={signedIn}
+            accessToken={accessToken}
+            onNavigate={onNavigate}
           />
         </div>
-      </section>
-
-      <section
-        className="space-y-3 rounded-lg border border-border bg-card p-4"
-        data-testid="preferences-conversion-steps"
-        aria-labelledby="preferences-conversion-steps-heading"
-      >
-        <h2
-          id="preferences-conversion-steps-heading"
-          className="text-lg font-medium text-foreground"
-        >
-          Conversion steps
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          These libraries drive Decoding, TAC checks, IWXXM checks, and conversion on
-          Convert.
-        </p>
-        <LibraryPickersBar
-          values={libraryValues}
-          onChange={handleLibraryChange}
-          onOpenCatalog={onOpenCatalog}
+        <PreferencesAside
+          draft={draft}
+          dirty={dirty}
+          saving={saving}
+          savedNote={savedNote}
+          onSave={() => void save()}
+          onReset={() => change(defaultDraft())}
         />
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            data-testid="reset-wmo-library-defaults"
-            className="text-xs"
-            onClick={handleResetLibraries}
-          >
-            {CONVERT_RESET_WMO_LIBRARY_DEFAULTS}
-          </Button>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                className="inline-flex size-control cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
-                aria-label="About reset to WMO defaults"
-                data-testid="reset-wmo-library-defaults-help"
-              >
-                <CircleHelp className="h-3.5 w-3.5" aria-hidden />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-xs text-balance">
-              {CONVERT_RESET_WMO_LIBRARY_DEFAULTS_HELP}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      </section>
-
-      {onOpenConvert ? (
-        <div className="pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid="preferences-open-convert"
-            onClick={onOpenConvert}
-          >
-            Open Convert
-          </Button>
-        </div>
-      ) : null}
+      </div>
     </main>
   );
 }

@@ -21,6 +21,9 @@ import path from 'node:path';
 export const LOCAL_SEED_ORIGINS: readonly string[] = [
   'http://localhost:18000',
   'http://127.0.0.1:18000',
+  // UI redesign phase 3 review stack.
+  'http://localhost:18130',
+  'http://127.0.0.1:18130',
 ];
 
 const SITE_TERMS_PREFS = JSON.stringify({
@@ -34,6 +37,18 @@ const SITE_TERMS_PREFS = JSON.stringify({
   noticeAcknowledgedAt: null,
   noticeSchemaVersion: null,
   termsAcknowledgedAt: '2026-01-01T00:00:00.000Z',
+});
+
+/**
+ * A stored "No thanks" consent choice so the first-visit consent banner
+ * (fixed to the bottom of the window) does not cover controls in specs that
+ * are not about consent. The consent spec clears it. [Corpus: fr FR-100]
+ */
+const CONSENT_RECORD = JSON.stringify({
+  analytics: false,
+  errorReports: false,
+  recordedAt: '2026-12-18T00:00:00.000Z',
+  source: 'banner',
 });
 
 /** Origins to seed: local dev stack plus the configured base URL origin. */
@@ -56,7 +71,10 @@ export function buildSiteTermsStorageState(baseUrl: string): {
     cookies: [],
     origins: siteTermsSeedOrigins(baseUrl).map((origin) => ({
       origin,
-      localStorage: [{ name: 'tac_privacy_preferences', value: SITE_TERMS_PREFS }],
+      localStorage: [
+        { name: 'tac_privacy_preferences', value: SITE_TERMS_PREFS },
+        { name: 'tac-to-iwxxm.consent', value: CONSENT_RECORD },
+      ],
     })),
   };
 }

@@ -15,7 +15,7 @@ EXPECTED_SPECS = (
     "admin-navigation.e2e.spec.ts",
     "auth-service-integration.e2e.spec.ts",
     "auth.e2e.spec.ts",
-    "tac-file-conversion.e2e.spec.ts",
+    "ui-redesign-convert.e2e.spec.ts",
     "tac-file-upload-database.e2e.spec.ts",
     "workflow-auth-admin-readiness.e2e.spec.ts",
     "workflow-conversion-parameters-preferences.e2e.spec.ts",
