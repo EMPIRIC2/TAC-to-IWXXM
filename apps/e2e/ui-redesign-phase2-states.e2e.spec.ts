@@ -16,6 +16,10 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 
 import { seedLocalWorkSession } from './playwright-e2e-helpers';
 
+/** Title after validation when XSD and Schematron both ran (TC-VAL-STRICT-010). */
+const CHECKED_TITLE =
+  /Passed — IWXXM ready to send|Partly checked — \d+ Schematron rules? not evaluated/;
+
 const SHOTS_DIR = process.env.PHASE2_SHOTS_DIR ?? '';
 const WIDTHS = [390, 820, 1280, 1440, 1920] as const;
 const HEIGHTS: Record<number, number> = {
@@ -319,7 +323,8 @@ for (const { theme, width } of RUNS) {
         await shoot(page, `results-open-${panel}`, theme, width);
       }
       await page.getByTestId('results-validate').click();
-      await expect(page.getByTestId('results-status')).toContainText('Passed', {
+      // TC-VAL-STRICT-010: both checks ran; "Partly checked" while some rules are unevaluated.
+      await expect(page.getByTestId('results-status')).toContainText(CHECKED_TITLE, {
         timeout: 60_000,
       });
       await shoot(page, 'results-valid', theme, width);
