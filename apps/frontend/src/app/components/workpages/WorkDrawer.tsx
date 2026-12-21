@@ -10,7 +10,11 @@ import { WORK_COPY } from '@/utils/workPagesCopy';
 import { closeOnEscape } from './drawerKeys';
 import { WorkIcon } from './WorkIcons';
 
-/** Props for {@link WorkDrawer}. */
+/**
+ * Props for {@link WorkDrawer}.
+ * @example
+ * // <WorkDrawer {...props} />
+ */
 export interface WorkDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -22,7 +26,7 @@ export interface WorkDrawerProps {
 /**
  * Drawer with a title and its content.
  * @example
- * <WorkDrawer open title="Recent work" onClose={() => {}} testId="x">…</WorkDrawer>
+ * // <WorkDrawer open title="Recent work" onClose={() => {}} testId="x">…</WorkDrawer>
  */
 export function WorkDrawer({
   open,

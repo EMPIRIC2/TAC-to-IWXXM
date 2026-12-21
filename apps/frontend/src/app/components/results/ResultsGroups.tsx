@@ -7,7 +7,11 @@ import type { DecodedGroup, WorkNote } from '@/models/workReport';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { Chevron } from '../workpages/WorkIcons';
 
-/** Props for {@link ResultsGroups}. */
+/**
+ * Props for {@link ResultsGroups}.
+ * @example
+ * // <ResultsGroups {...props} />
+ */
 export interface ResultsGroupsProps {
   groups: DecodedGroup[];
   notes: Map<number, WorkNote[]>;
@@ -85,7 +89,7 @@ function GroupDetail({
 /**
  * Group rows.
  * @example
- * <ResultsGroups groups={[]} notes={new Map()} selected={null} onSelect={() => {}} onOpenRule={() => {}} />
+ * // <ResultsGroups groups={[]} notes={new Map()} selected={null} onSelect={() => {}} onOpenRule={() => {}} />
  */
 export function ResultsGroups({
   groups,

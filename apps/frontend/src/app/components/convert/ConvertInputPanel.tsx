@@ -6,7 +6,11 @@
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { WorkTip } from '../workpages/WorkTip';
 
-/** Props for {@link ConvertInputPanel}. */
+/**
+ * Props for {@link ConvertInputPanel}.
+ * @example
+ * // <ConvertInputPanel {...props} />
+ */
 export interface ConvertInputPanelProps {
   text: string;
   detected: string;
@@ -34,7 +38,7 @@ const EXAMPLE_OPTIONS = [
 /**
  * Report input panel.
  * @example
- * <ConvertInputPanel text="" detected="METAR" … />
+ * // <ConvertInputPanel text="" detected="METAR" … />
  */
 export function ConvertInputPanel(props: ConvertInputPanelProps) {
   const { text, detected, failed, working, canDownload, inputError } = props;

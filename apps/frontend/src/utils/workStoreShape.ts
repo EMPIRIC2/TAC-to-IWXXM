@@ -67,7 +67,7 @@ const hasLists = (value: Row) =>
 /**
  * True when a stored value has every field the pages read from a report.
  * @example
- * isWorkReport(null); // false
+ * // isWorkReport(null); // false
  */
 export function isWorkReport(value: unknown): value is WorkReport {
   return (
@@ -84,7 +84,7 @@ export function isWorkReport(value: unknown): value is WorkReport {
 /**
  * Stored report options; each field of the wrong type falls back to its default.
  * @example
- * cleanOptions({ product: 12 }).product; // 'auto'
+ * // cleanOptions({ product: 12 }).product; // 'auto'
  */
 export function cleanOptions(value: unknown): ConvertOptions {
   const row = isRow(value) ? value : {};

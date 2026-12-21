@@ -34,7 +34,11 @@ interface ErrorDetailWire {
 
 /** Steps of the convert, in order. */
 export const CONVERT_STEPS = ['decode', 'syntax', 'convert'] as const;
-/** One convert step. */
+/**
+ * One convert step.
+ * @example
+ * const step = 'decode';
+ */
 export type ConvertStep = (typeof CONVERT_STEPS)[number];
 
 /** Largest report the page sends. */
@@ -43,7 +47,7 @@ export const MAX_TAC_CHARS = 100_000;
 /**
  * Note level of an API severity.
  * @example
- * noteLevel('critical'); // 'error'
+ * // noteLevel('critical'); // 'error'
  */
 export function noteLevel(severity: string | null | undefined): NoteLevel {
   const value = (severity ?? '').toLowerCase();
@@ -60,7 +64,7 @@ export function noteLevel(severity: string | null | undefined): NoteLevel {
  * emoji is one character there and two here (ADV-FE-05).
  * @param tac - Report text as the operator typed it
  * @example
- * wireOffsets('A\nB')(3); // 2
+ * // wireOffsets('A\nB')(3); // 2
  */
 export function wireOffsets(tac: string): (offset: number) => number {
   // at[n] = page index of the API's n-th character.
@@ -81,7 +85,7 @@ export function wireOffsets(tac: string): (offset: number) => number {
 /**
  * Lint findings (with spans) then convert-only findings, one per code and message.
  * @example
- * toNotes([], []);
+ * // toNotes([], []);
  */
 export function toNotes(
   lint: Schemas['LintIssueModel'][],
@@ -123,7 +127,7 @@ export function toNotes(
  * @param tac - Report text
  * @param segments - Decode segments
  * @example
- * mergeGroups('METAR', []);
+ * // mergeGroups('METAR', []);
  */
 export function mergeGroups(
   tac: string,
@@ -162,7 +166,7 @@ export function mergeGroups(
  * @param groups - Decoded groups
  * @param residuals - Undecoded spans
  * @example
- * withResiduals([], [{ start: 0, end: 3, text: 'XYZ' }]);
+ * // withResiduals([], [{ start: 0, end: 3, text: 'XYZ' }]);
  */
 export function withResiduals(
   groups: DecodedGroup[],
@@ -188,7 +192,7 @@ export function withResiduals(
 /**
  * API stop point in page form.
  * @example
- * toStop(null); // null
+ * // toStop(null); // null
  */
 export function toStop(wire: StopWire | null | undefined): StopPoint | null {
   if (!wire) {
@@ -211,7 +215,7 @@ export function toStop(wire: StopWire | null | undefined): StopPoint | null {
 /**
  * Product to send: the chosen type, or the detected one.
  * @example
- * resolveProduct('METAR TTPP', 'auto'); // 'METAR'
+ * // resolveProduct('METAR TTPP', 'auto'); // 'METAR'
  */
 export function resolveProduct(tac: string, choice: string): string {
   return choice === 'auto' ? detectTacProduct(tac) : choice;
@@ -220,7 +224,7 @@ export function resolveProduct(tac: string, choice: string): string {
 /**
  * Reports to convert: the whole text, or one per report when Multiple reports is on.
  * @example
- * splitReports('METAR A=\nMETAR B=', 'METAR', true).length; // 2
+ * // splitReports('METAR A=\nMETAR B=', 'METAR', true).length; // 2
  */
 export function splitReports(
   text: string,
@@ -234,14 +238,22 @@ export function splitReports(
   return multiple ? splitManualEntries(trimmed, product) : [trimmed];
 }
 
-/** Call-site options for one convert. */
+/**
+ * Call-site options for one convert.
+ * @example
+ * const call = { token: 'jwt', onStep: (step) => step };
+ */
 export interface ConvertCall {
   signal?: AbortSignal;
   token?: string;
   onStep?: (step: ConvertStep) => void;
 }
 
-/** Report fields a convert fills in. */
+/**
+ * Report fields a convert fills in.
+ * @example
+ * const fields = { outcome: 'converted', notes: [], groups: [], product: 'METAR' };
+ */
 export type ConvertedFields = Pick<
   WorkReport,
   | 'outcome'
@@ -260,7 +272,7 @@ export type ConvertedFields = Pick<
  * @param options - Report options
  * @param call - Cancel signal, token and step callback
  * @example
- * await convertReport('METAR TTPP 111800Z=', DEFAULT_CONVERT_OPTIONS, {});
+ * // await convertReport('METAR TTPP 111800Z=', DEFAULT_CONVERT_OPTIONS, {});
  */
 export async function convertReport(
   tac: string,
@@ -303,7 +315,7 @@ export async function convertReport(
 /**
  * Report fields from the three answers.
  * @example
- * convertedFields('', 'METAR', decoded, lint, converted);
+ * // convertedFields('', 'METAR', decoded, lint, converted);
  */
 export function convertedFields(
   tac: string,
@@ -334,7 +346,7 @@ export function convertedFields(
 /**
  * Lists of the decode and lint answers, empty when absent.
  * @example
- * wireLists({ product: 'METAR', summary: '' }, { ok: true, product: 'METAR' });
+ * // wireLists({ product: 'METAR', summary: '' }, { ok: true, product: 'METAR' });
  */
 export function wireLists(decoded: DecodeWire, lint: LintWire) {
   return {
@@ -350,7 +362,7 @@ type Spanned = { start?: number | null; end?: number | null };
 /**
  * Function that moves an item's span from API offsets to report offsets.
  * @example
- * spanMapper('A\nB')({ start: 3, end: 4 });
+ * // spanMapper('A\nB')({ start: 3, end: 4 });
  */
 export function spanMapper(tac: string): <T extends Spanned>(item: T) => T {
   const at = wireOffsets(tac);
@@ -363,7 +375,7 @@ export function spanMapper(tac: string): <T extends Spanned>(item: T) => T {
 /**
  * Stop point, failure text and findings of a convert answer (200 or 400).
  * @example
- * convertOutcome(converted, (x) => x);
+ * // convertOutcome(converted, (x) => x);
  */
 export function convertOutcome(
   converted: ConvertWire & { detail?: ErrorDetailWire },
@@ -380,7 +392,11 @@ export function convertOutcome(
   return { ...common, ...part };
 }
 
-/** Outcome of one convert answer. */
+/**
+ * Outcome of one convert answer.
+ * @example
+ * const outcome = { stop: null, failure: null, issues: [], xml: '<iwxxm:METAR/>', semanticProfile: null };
+ */
 export interface ConvertOutcome {
   stop: StopPoint | null;
   failure: string | null;
@@ -410,7 +426,7 @@ function okPart(converted: ConvertWire, span: <T extends Spanned>(item: T) => T)
 /**
  * Library ids the operator saved in Preferences, as convert form fields; none when not saved.
  * @example
- * storedLibraryFields();
+ * // storedLibraryFields();
  */
 export function storedLibraryFields(): Record<string, string> {
   const ids = readWmoLibraryDefaultsSync()?.libraryIds;
@@ -438,7 +454,7 @@ export const MAX_RUN_REPORTS = 200;
  * @param text - Report text
  * @param options - Report options, to count the reports of a Multiple reports run
  * @example
- * inputProblem(''); // 'Paste or type a report first.'
+ * // inputProblem(''); // 'Paste or type a report first.'
  */
 export function inputProblem(
   text: string,

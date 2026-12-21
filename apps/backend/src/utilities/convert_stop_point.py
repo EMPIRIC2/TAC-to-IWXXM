@@ -135,7 +135,19 @@ def tac_groups(tac: str) -> list[_Group]:
 
 
 def _severity(issue: IssueLike) -> str:
-    """Lower-case severity name of a finding."""
+    """
+    Lower-case severity name of a finding.
+
+    Parameters
+    ----------
+    issue : IssueLike
+        Finding from lint or validation.
+
+    Returns
+    -------
+    str
+        Severity, or an empty string.
+    """
     raw = issue.severity
     value = getattr(raw, "value", raw)
     return str(value or "").strip().lower()
@@ -182,7 +194,19 @@ def group_role(issue: IssueLike) -> str:
 
 
 def _span(issue: IssueLike) -> tuple[int, int] | None:
-    """Character span of a finding, when it has one."""
+    """
+    Character span of a finding, when it has one.
+
+    Parameters
+    ----------
+    issue : IssueLike
+        Finding from lint or validation.
+
+    Returns
+    -------
+    tuple[int, int] | None
+        Start and end offsets, or ``None``.
+    """
     start = getattr(issue, "start", None)
     end = getattr(issue, "end", None)
     if isinstance(start, int) and isinstance(end, int) and end > start:
@@ -204,7 +228,21 @@ _ROLE_SHAPES: dict[str, re.Pattern[str]] = {
 
 
 def _role_index(groups: Sequence[_Group], role: str) -> int | None:
-    """Index of the first group shaped like the role, skipping the report type and station."""
+    """
+    Index of the first group shaped like the role, skipping the report type and station.
+
+    Parameters
+    ----------
+    groups : Sequence[_Group]
+        Groups of the report, in order.
+    role : str
+        Plain name of the group, such as ``surface wind``.
+
+    Returns
+    -------
+    int | None
+        Zero-based index, or ``None`` when no group fits.
+    """
     shape = _ROLE_SHAPES.get(role)
     if shape is None:
         return None
@@ -215,7 +253,25 @@ def _role_index(groups: Sequence[_Group], role: str) -> int | None:
 
 
 def _token_index(issue: IssueLike, groups: Sequence[_Group], role: str, tac: str) -> int:
-    """Zero-based index of the group the finding points at."""
+    """
+    Zero-based index of the group the finding points at.
+
+    Parameters
+    ----------
+    issue : IssueLike
+        Finding from lint or validation.
+    groups : Sequence[_Group]
+        Groups of the report, in order.
+    role : str
+        Plain name of the group.
+    tac : str
+        Report text the span refers to.
+
+    Returns
+    -------
+    int
+        Index into ``groups``.
+    """
     span = _span(issue)
     whole = span is None or (span[0] <= groups[0].start and span[1] >= len(tac.rstrip()))
     if span is not None and not whole:

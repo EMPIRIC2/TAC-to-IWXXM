@@ -8,7 +8,11 @@ import { createPortal } from 'react-dom';
 
 import { tipPosition, type TipBox } from './tipPosition';
 
-/** Props for {@link WorkTip}. */
+/**
+ * Props for {@link WorkTip}.
+ * @example
+ * // <WorkTip {...props} />
+ */
 export interface WorkTipProps {
   term: string;
   tip: string;
@@ -19,7 +23,7 @@ export interface WorkTipProps {
  * @param props.term - Word shown
  * @param props.tip - Explanation
  * @example
- * <WorkTip term="XSD" tip="XML schema check." />
+ * // <WorkTip term="XSD" tip="XML schema check." />
  */
 export function WorkTip({ term, tip }: WorkTipProps) {
   const [box, setBox] = useState<TipBox | null>(null);

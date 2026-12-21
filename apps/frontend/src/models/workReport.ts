@@ -4,10 +4,18 @@
  * [Corpus: fr FR-085 to FR-089] [Corpus: api §convert §decode-tac §validate]
  */
 
-/** Note severity as the pages group it. */
+/**
+ * Note severity as the pages group it.
+ * @example
+ * const level = 'warning';
+ */
 export type NoteLevel = 'error' | 'warning' | 'info';
 
-/** One lint or convert finding. */
+/**
+ * One lint or convert finding.
+ * @example
+ * const note = { code: 'X', message: 'Check the wind group.', level: 'warning', start: 18, end: 25 };
+ */
 export interface WorkNote {
   code: string;
   message: string;
@@ -17,7 +25,11 @@ export interface WorkNote {
   end?: number;
 }
 
-/** One decoded group: TAC text, plain words and the IWXXM element. */
+/**
+ * One decoded group: TAC text, plain words and the IWXXM element.
+ * @example
+ * const group = { id: 0, start: 0, end: 5, tac: 'METAR', words: 'Routine report', element: null, fragment: null };
+ */
 export interface DecodedGroup {
   id: number;
   start: number;
@@ -30,7 +42,11 @@ export interface DecodedGroup {
   undecoded?: boolean;
 }
 
-/** Where a failed convert stopped (API `stopped_at`). */
+/**
+ * Where a failed convert stopped (API `stopped_at`).
+ * @example
+ * // report.stop?.token; // '1118Z'
+ */
 export interface StopPoint {
   code: string | null;
   message: string;
@@ -44,10 +60,18 @@ export interface StopPoint {
   uncheckedGroups: number;
 }
 
-/** State of one validation step. */
+/**
+ * State of one validation step.
+ * @example
+ * const state = 'todo';
+ */
 export type StepState = 'done' | 'passed' | 'working' | 'todo' | 'failed' | 'skipped';
 
-/** XSD and Schematron results after Validate IWXXM. */
+/**
+ * XSD and Schematron results after Validate IWXXM.
+ * @example
+ * const result = { state: 'passed', xsd: 'passed', schematron: 'passed', messages: [] };
+ */
 export interface ValidationResult {
   state: 'not-run' | 'passed' | 'failed';
   xsd: StepState;
@@ -56,10 +80,18 @@ export interface ValidationResult {
   messages: string[];
 }
 
-/** Overall result of one report. */
+/**
+ * Overall result of one report.
+ * @example
+ * const outcome = 'converted';
+ */
 export type ReportOutcome = 'converted' | 'failed';
 
-/** One report of this session. */
+/**
+ * One report of this session.
+ * @example
+ * // const report: WorkReport = sampleReport('r1');
+ */
 export interface WorkReport {
   id: string;
   /** History session id, when the report is saved to History. */
@@ -82,7 +114,11 @@ export interface WorkReport {
   createdAt: string;
 }
 
-/** Report options from the Options drawer. */
+/**
+ * Report options from the Options drawer.
+ * @example
+ * const options = { product: 'auto', outputName: '', keepRemarks: true, multiple: false };
+ */
 export interface ConvertOptions {
   /** `auto` or a product id. */
   product: string;

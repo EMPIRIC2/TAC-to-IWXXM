@@ -1,6 +1,10 @@
 """Phase 4 Station health schedules (FR-094): CRUD, auth, ownership, limits, lookup order.
 
 [Corpus: tests] [Corpus: api] [Corpus: fr FR-094]
+
+Operations covered:
+
+- DELETE, GET, PATCH ``/api/v1/station-health/schedules/{icao}``
 """
 
 from __future__ import annotations

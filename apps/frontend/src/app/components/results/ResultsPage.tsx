@@ -32,10 +32,18 @@ import {
   pickerLabel,
 } from './resultsModel';
 
-/** Sections of the Results page. */
+/**
+ * Sections of the Results page.
+ * @example
+ * const section = 'grp';
+ */
 export type ResultsSection = 'val' | 'notes' | 'grp' | 'files';
 
-/** Props for {@link ResultsPage}. */
+/**
+ * Props for {@link ResultsPage}.
+ * @example
+ * // <ResultsPage {...props} />
+ */
 export interface ResultsPageProps {
   accessToken?: string;
   onEditInConvert: () => void;
@@ -138,7 +146,7 @@ function countLevel(notes: WorkNote[], level: WorkNote['level']): number {
 /**
  * Results page.
  * @example
- * <ResultsPage onEditInConvert={() => {}} onSend={() => {}} onOpenRule={() => {}} />
+ * // <ResultsPage onEditInConvert={() => {}} onSend={() => {}} onOpenRule={() => {}} />
  */
 export function ResultsPage({
   accessToken,

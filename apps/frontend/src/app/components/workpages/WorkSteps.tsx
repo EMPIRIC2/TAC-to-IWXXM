@@ -19,7 +19,11 @@ const STEP_LOOK: Record<StepState, { mark: string; word: string; tone: string }>
   skipped: { mark: '–', word: WORK_COPY.stepSkipped, tone: 'todo' },
 };
 
-/** One step row. */
+/**
+ * One step row.
+ * @example
+ * const step = { id: 'xsd', label: 'XML schema', state: 'passed' };
+ */
 export interface WorkStep {
   id: string;
   label: ReactNode;
@@ -31,7 +35,7 @@ export interface WorkStep {
  * @param props.steps - Steps in order
  * @param props.testId - Test id of the list
  * @example
- * <WorkStepList steps={[]} />
+ * // <WorkStepList steps={[]} />
  */
 export function WorkStepList({
   steps,
@@ -110,7 +114,7 @@ function reportSteps(
  * @param props.testId - Test id of the list
  * @param props.className - Extra class
  * @example
- * <ReportSteps report={report} validating={false} />
+ * // <ReportSteps report={report} validating={false} />
  */
 export function ReportSteps({
   report,

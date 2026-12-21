@@ -65,7 +65,7 @@ function StripActions(props: {
 /**
  * Status strip of the report.
  * @example
- * <ResultsStatus report={report} … />
+ * // <ResultsStatus report={report} … />
  */
 export function ResultsStatus(props: Parameters<typeof StripActions>[0]) {
   const strip = resultsStrip(props.report);
@@ -93,7 +93,7 @@ export function ResultsStatus(props: Parameters<typeof StripActions>[0]) {
 /**
  * Notes of the report, each with Show group when it points at one.
  * @example
- * <ResultsNotes notes={[]} groupOf={() => undefined} onShowGroup={() => {}} />
+ * // <ResultsNotes notes={[]} groupOf={() => undefined} onShowGroup={() => {}} />
  */
 export function ResultsNotes({
   notes,
@@ -148,7 +148,7 @@ export function ResultsNotes({
 /**
  * IWXXM or raw TAC of the report.
  * @example
- * <ResultsFiles report={report} />
+ * // <ResultsFiles report={report} />
  */
 export function ResultsFiles({ report }: { report: WorkReport }) {
   const [view, setView] = useState<'xml' | 'tac'>(report.xml ? 'xml' : 'tac');

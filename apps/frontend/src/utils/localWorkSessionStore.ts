@@ -337,7 +337,7 @@ export const LOCAL_TRASH_RETENTION_DAYS = 30;
  * @param before - Only delete sessions trashed before this instant.
  * @returns How many sessions were deleted.
  * @example
- * await purgeLocalTrash();
+ * // await purgeLocalTrash();
  */
 export async function purgeLocalTrash(before?: Date): Promise<number> {
   const db = await getDb();
@@ -357,7 +357,7 @@ export async function purgeLocalTrash(before?: Date): Promise<number> {
  * @param now - Current time.
  * @returns How many sessions were deleted.
  * @example
- * await purgeExpiredLocalTrash();
+ * // await purgeExpiredLocalTrash();
  */
 export async function purgeExpiredLocalTrash(now: Date = new Date()): Promise<number> {
   const day = 24 * 60 * 60 * 1000;

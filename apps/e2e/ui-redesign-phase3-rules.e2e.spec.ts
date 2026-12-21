@@ -201,6 +201,7 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
       .locator('button.pg-rrow')
       .click();
     const detail = page.getByTestId('lint-validation-catalog-detail');
+    // Targets the "(paid)" term; the publisher in its tip varies by rule.
     const paid = detail.getByRole('button', {
       name: /^\(paid\) \(.+ is sold by its publisher\. The rule summary on this page is free to read\.\)$/,
     });

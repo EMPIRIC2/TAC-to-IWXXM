@@ -7,7 +7,11 @@ import type { WorkReport } from '@/models/workReport';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { sourceLabel } from './convertResultModel';
 
-/** File actions the parent handles. */
+/**
+ * File actions the parent handles.
+ * @example
+ * // <ConvertFilesList files={files} {...actions} />
+ */
 export interface FilesActions {
   onDownload: (report: WorkReport) => void;
   onRemove: (id: string) => void;
@@ -17,7 +21,7 @@ export interface FilesActions {
 /**
  * Files list.
  * @example
- * <ConvertFilesList files={[]} onDownload={() => {}} onRemove={() => {}} onZip={() => {}} />
+ * // <ConvertFilesList files={[]} onDownload={() => {}} onRemove={() => {}} onZip={() => {}} />
  */
 export function ConvertFilesList({
   files,

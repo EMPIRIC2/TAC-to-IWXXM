@@ -26,7 +26,14 @@ DAY_LIMIT_TEXT: Final[str] = f"You can open up to {MAX_PER_DAY} incidents a day 
 
 
 class IncidentLimitError(Exception):
-    """Raised when a user reaches an incident limit (HTTP 409)."""
+    """
+    Raised when a user reaches an incident limit (HTTP 409).
+
+    Attributes
+    ----------
+    args : tuple[object, ...]
+        Exception arguments; the first is the message.
+    """
 
 
 def _check_limits(conn: Connection, user_id: str, now: datetime, *, new: bool) -> None:

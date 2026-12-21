@@ -9,7 +9,7 @@ import { getWorkState, subscribeWork, type WorkState } from '@/utils/workStore';
 /**
  * Current report store snapshot; re-renders on change.
  * @example
- * const { reports } = useWorkStore();
+ * // const { reports } = useWorkStore();
  */
 export function useWorkStore(): WorkState {
   return useSyncExternalStore(subscribeWork, getWorkState, getWorkState);

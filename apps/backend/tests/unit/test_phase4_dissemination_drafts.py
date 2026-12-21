@@ -2,6 +2,10 @@
 
 CRUD, owner scoping, the EDIS TAC-only rule, contact ownership, limits and
 body size.
+
+Operations covered:
+
+- DELETE, GET, PATCH ``/api/v1/dissemination/drafts/{draft_id}``
 """
 
 from __future__ import annotations

@@ -52,7 +52,7 @@ function isoOr<T>(value: unknown, fallback: T): string | T {
  * @param raw - Row as read from the file
  * @param now - Time used for missing dates
  * @example
- * cleanSession({ product: 'metar' }, '2026-12-18T00:00:00.000Z')?.manual_tac; // ''
+ * // cleanSession({ product: 'metar' }, '2026-12-18T00:00:00.000Z')?.manual_tac; // ''
  */
 export function cleanSession(raw: unknown, now: string): WorkSession | null {
   if (!isRow(raw) || !PRODUCTS.has(text(raw.product))) {
@@ -90,7 +90,7 @@ export function cleanSession(raw: unknown, now: string): WorkSession | null {
  * @param raw - The file's sessions array
  * @param now - Time used for missing dates
  * @example
- * cleanSessions([{ product: 'metar' }, null], new Date().toISOString()).length; // 1
+ * // cleanSessions([{ product: 'metar' }, null], new Date().toISOString()).length; // 1
  */
 export function cleanSessions(raw: readonly unknown[], now: string): WorkSession[] {
   return raw

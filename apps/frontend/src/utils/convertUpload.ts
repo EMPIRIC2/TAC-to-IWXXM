@@ -12,10 +12,18 @@ export const MAX_UPLOAD_BYTES = 1024 * 1024;
 /** File endings Convert accepts. */
 export const UPLOAD_EXTENSIONS = ['.txt', '.metar', '.tac', '.xml', '.gz'] as const;
 
-/** A file that could not be read, with the operator's message. */
+/**
+ * A file that could not be read, with the operator's message.
+ * @example
+ * // throw new UploadError('This file is empty.');
+ */
 export class UploadError extends Error {}
 
-/** What a file holds. */
+/**
+ * What a file holds.
+ * @example
+ * const file = { kind: 'tac', text: 'METAR TTPP', name: 'a.txt' };
+ */
 export interface UploadedReport {
   kind: 'tac' | 'iwxxm';
   text: string;
@@ -26,7 +34,7 @@ export interface UploadedReport {
  * Read one file.
  * @param file - Picked or dropped file
  * @example
- * await readReportFile(new File(['METAR TTPP'], 'a.txt'));
+ * // await readReportFile(new File(['METAR TTPP'], 'a.txt'));
  */
 export async function readReportFile(file: File): Promise<UploadedReport> {
   const lower = file.name.toLowerCase();
@@ -68,7 +76,7 @@ const ROOT_PRODUCTS: Array<[RegExp, string]> = [
 /**
  * Report type of an IWXXM document; SIGMET when no other root matches.
  * @example
- * productOfXml('<iwxxm:TAF/>'); // 'TAF'
+ * // productOfXml('<iwxxm:TAF/>'); // 'TAF'
  */
 export function productOfXml(xml: string): string {
   return ROOT_PRODUCTS.find(([re]) => re.test(xml))?.[1] ?? 'SIGMET';

@@ -8,10 +8,18 @@
 import { apiUrl, productApiHeaders } from './apiBase';
 import { WORK_COPY } from './workPagesCopy';
 
-/** Why a request did not give an answer. */
+/**
+ * Why a request did not give an answer.
+ * @example
+ * const kind = 'timeout';
+ */
 export type WorkApiErrorKind = 'offline' | 'timeout' | 'http' | 'aborted';
 
-/** Failure of a work API request. */
+/**
+ * Failure of a work API request.
+ * @example
+ * // if (error instanceof WorkApiError && error.kind === 'offline') { … }
+ */
 export class WorkApiError extends Error {
   readonly kind: WorkApiErrorKind;
   readonly status: number | null;
@@ -62,7 +70,7 @@ export const WORK_TIMEOUTS = {
  * @param body - Parsed JSON body
  * @param fallback - Text when the body has none
  * @example
- * errorText({ detail: 'x' }, 'y'); // 'x'
+ * // errorText({ detail: 'x' }, 'y'); // 'x'
  */
 export function errorText(body: unknown, fallback: string): string {
   if (body && typeof body === 'object') {
@@ -88,7 +96,7 @@ export function errorText(body: unknown, fallback: string): string {
  * @param status - HTTP status
  * @param body - Parsed error body
  * @example
- * refusalText(429, null); // 'Too many requests. Wait a minute, then convert again.'
+ * // refusalText(429, null); // 'Too many requests. Wait a minute, then convert again.'
  */
 export function refusalText(status: number, body: unknown): string {
   if (status === 429) {
@@ -109,7 +117,7 @@ export function refusalText(status: number, body: unknown): string {
  * @param timeoutMs - Timeout
  * @returns Combined signal and a flag reader for the timeout
  * @example
- * linkedSignal(undefined, 1000);
+ * // linkedSignal(undefined, 1000);
  */
 export function linkedSignal(
   outer: AbortSignal | undefined,
@@ -141,7 +149,7 @@ export function linkedSignal(
  * @param error - Rejection reason
  * @param timedOut - Whether the timeout fired
  * @example
- * classifyFetchError(new TypeError('x'), false).kind; // 'offline'
+ * // classifyFetchError(new TypeError('x'), false).kind; // 'offline'
  */
 export function classifyFetchError(error: unknown, timedOut: boolean): WorkApiError {
   if (error instanceof WorkApiError) {
@@ -164,7 +172,7 @@ export function classifyFetchError(error: unknown, timedOut: boolean): WorkApiEr
  * @param options.timeoutMs - Timeout
  * @param options.accept - Statuses to read as a normal answer (default 2xx)
  * @example
- * await postForm('/lint-tac', new FormData(), { timeoutMs: 1000 });
+ * // await postForm('/lint-tac', new FormData(), { timeoutMs: 1000 });
  */
 export async function postForm<T>(
   path: string,
@@ -203,7 +211,7 @@ export async function postForm<T>(
  * Read a service answer: a JSON object on success or an accepted status,
  * else a {@link WorkApiError} with plain words.
  * @example
- * await readAnswer(new Response('{}'));
+ * // await readAnswer(new Response('{}'));
  */
 export async function readAnswer<T>(response: Response, accept?: number[]): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
@@ -229,7 +237,7 @@ export async function readAnswer<T>(response: Response, accept?: number[]): Prom
  * Build a multipart form from string fields, skipping empty values.
  * @param fields - Field name to value
  * @example
- * formOf({ product: 'METAR' });
+ * // formOf({ product: 'METAR' });
  */
 export function formOf(fields: Record<string, string | undefined>): FormData {
   const form = new FormData();

@@ -51,6 +51,7 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
     await expect(
       page
         .getByTestId('preferences-page')
+        // Targets the display name field under either of its two labels.
         .getByRole('textbox', { name: /^(display name|name)$/i }),
     ).toHaveCount(0);
 

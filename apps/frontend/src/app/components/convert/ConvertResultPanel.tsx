@@ -21,10 +21,18 @@ import {
   xmlHint,
 } from './convertResultModel';
 
-/** Sections of the result panel. */
+/**
+ * Sections of the result panel.
+ * @example
+ * const section = 'xml';
+ */
 export type ResultSection = 'notes' | 'dec' | 'xml' | 'val' | 'files';
 
-/** Props for {@link ConvertResultPanel}. */
+/**
+ * Props for {@link ConvertResultPanel}.
+ * @example
+ * // <ConvertResultPanel {...props} />
+ */
 export interface ConvertResultPanelProps extends FilesActions {
   report: WorkReport;
   files: WorkReport[];
@@ -118,7 +126,7 @@ function StripActions(props: ConvertResultPanelProps) {
 /**
  * Result of a converted report.
  * @example
- * <ConvertResultPanel report={report} files={[report]} open="val" … />
+ * // <ConvertResultPanel report={report} files={[report]} open="val" … />
  */
 export function ConvertResultPanel(props: ConvertResultPanelProps) {
   const { report, open, onToggle } = props;

@@ -20,7 +20,11 @@ const PATHS = {
   options: 'M4 6h16M4 12h10M4 18h6',
 } as const;
 
-/** Icon names. */
+/**
+ * Icon names.
+ * @example
+ * const name = 'check';
+ */
 export type WorkIconName = keyof typeof PATHS;
 
 /**
@@ -30,7 +34,7 @@ export type WorkIconName = keyof typeof PATHS;
  * @param props.strokeWidth - Stroke width
  * @param props.className - Extra class
  * @example
- * <WorkIcon name="check" />
+ * // <WorkIcon name="check" />
  */
 export function WorkIcon({
   name,
@@ -58,7 +62,7 @@ export function WorkIcon({
 /**
  * Accordion chevron; turns when its button is expanded.
  * @example
- * <Chevron />
+ * // <Chevron />
  */
 export function Chevron() {
   return <WorkIcon name="chevron" className="wp-chev" />;

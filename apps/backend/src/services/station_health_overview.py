@@ -37,7 +37,14 @@ MAX_CUSTOM_DAYS: Final[int] = 366
 
 
 class PeriodError(ValueError):
-    """A period the store cannot aggregate, or a bad date range."""
+    """
+    A period the store cannot aggregate, or a bad date range.
+
+    Attributes
+    ----------
+    args : tuple[object, ...]
+        Exception arguments; the first is the message.
+    """
 
 
 @dataclass(frozen=True, slots=True)

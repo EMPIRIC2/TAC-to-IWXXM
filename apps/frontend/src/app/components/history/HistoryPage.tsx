@@ -42,7 +42,11 @@ import {
   saveHistoryExport,
 } from './historyTransfer';
 
-/** Props for {@link HistoryPage}. */
+/**
+ * Props for {@link HistoryPage}.
+ * @example
+ * // <HistoryPage {...props} />
+ */
 export interface HistoryPageProps {
   accessToken?: string;
   onRequestLogin: () => void;
@@ -308,7 +312,7 @@ function HistoryGroups(props: {
 /**
  * History page.
  * @example
- * <HistoryPage onRequestLogin={() => {}} onOpenSession={() => {}} onNewConversion={() => {}} onOpenRule={() => {}} />
+ * // <HistoryPage onRequestLogin={() => {}} onOpenSession={() => {}} onNewConversion={() => {}} onOpenRule={() => {}} />
  */
 export function HistoryPage(props: HistoryPageProps) {
   const backend = useMemo(() => historyBackend(props.accessToken), [props.accessToken]);

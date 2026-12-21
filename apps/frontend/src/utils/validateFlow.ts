@@ -23,7 +23,7 @@ const SKIP_CODES: Record<'xsd' | 'schematron', string[]> = {
 /**
  * State of one validation layer.
  * @example
- * layerState(wire, 'XML_SCHEMA', 'xsd');
+ * // layerState(wire, 'XML_SCHEMA', 'xsd');
  */
 export function layerState(
   wire: ValidateWire,
@@ -45,7 +45,7 @@ export function layerState(
 /**
  * Run XSD and Schematron on a converted report.
  * @example
- * await validateReport('<x/>', 'METAR', {});
+ * // await validateReport('<x/>', 'METAR', {});
  */
 export async function validateReport(
   xml: string,
@@ -80,7 +80,7 @@ export async function validateReport(
 /**
  * Steps done out of five, for tags and hints.
  * @example
- * stepsDone(report);
+ * // stepsDone(report);
  */
 export function stepsDone(report: Pick<WorkReport, 'outcome' | 'validation'>): number {
   if (report.outcome === 'failed') {

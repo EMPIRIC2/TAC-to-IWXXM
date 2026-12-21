@@ -47,10 +47,18 @@ import {
 /** Most items the Recent drawer lists. */
 const RECENT_COUNT = 4;
 
-/** Pages Convert opens. */
+/**
+ * Pages Convert opens.
+ * @example
+ * const target = 'results';
+ */
 export type ConvertTarget = 'results' | 'history' | 'dissemination';
 
-/** Props for {@link ConvertPage}. */
+/**
+ * Props for {@link ConvertPage}.
+ * @example
+ * // <ConvertPage {...props} />
+ */
 export interface ConvertPageProps {
   accessToken?: string;
   isGuest: boolean;
@@ -105,7 +113,7 @@ function StagePanel(props: {
 /**
  * Convert page.
  * @example
- * <ConvertPage isGuest onRequestLogin={() => {}} onOpenRule={() => {}} onNavigate={() => {}} />
+ * // <ConvertPage isGuest onRequestLogin={() => {}} onOpenRule={() => {}} onNavigate={() => {}} />
  */
 export function ConvertPage(props: ConvertPageProps) {
   const { accessToken, pendingTac, onPendingTacConsumed } = props;

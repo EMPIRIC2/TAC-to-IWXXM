@@ -10,6 +10,10 @@ it sits in the middle of the map pane instead of being cut off at the top.
 Amended 2026-12-18: the old Convert workbench (``FileConverter``, results
 drawer, pane grid) was retired in UI redesign phase 2 (FR-085). The guard
 now checks that the Convert page under ``convert/`` hosts no map.
+
+Amended 2026-12-20: the Beta Live map page replaced ``DecodeVisualsPage`` in
+UI redesign phase 4 (FR-090). Its map opens no popup, so nothing can pan it
+upward; a station opens in the panel under the map instead.
 """
 
 from __future__ import annotations
@@ -33,12 +37,15 @@ _CONVERTER = "\n".join(
     for path in sorted(_CONVERT_DIR.glob("*.tsx"))
     if ".test." not in path.name
 )
-_VISUALS = (_FE / "app/components/DecodeVisualsPage.tsx").read_text(encoding="utf-8")
-# Retired with the old Convert workbench in UI redesign phase 2 (FR-085).
+_MAP_DIR = _FE / "app/components/beta/map"
+_PAGE = (_MAP_DIR / "LiveMapPage.tsx").read_text(encoding="utf-8")
+_PAGE_MAP = (_MAP_DIR / "useLiveMapPageLeaflet.ts").read_text(encoding="utf-8")
+# Retired in UI redesign phase 2 (FR-085) and phase 4 (FR-090).
 _RETIRED = (
     _FE / "app/components/FileConverter.tsx",
     _FE / "utils/convertResultsDrawer.ts",
     _FE / "app/components/LiveConvertPaneGrid.tsx",
+    _FE / "app/components/DecodeVisualsPage.tsx",
 )
 
 
@@ -55,8 +62,10 @@ def test_bug_2026_10_04_map_draws_features_without_clusters_or_upward_pan() -> N
     assert "decodeTac" not in _MAP
     assert "mouseover" in _MAP
     assert "onOpenPlace" in _MAP
-    assert "onOpenPlace" in _VISUALS
-    assert "LiveWorldMap" in _VISUALS
+    assert "onOpenPlace" in _PAGE
+    assert "useLiveMapPageLeaflet(" in _PAGE
+    assert "Popup" not in _PAGE_MAP
+    assert "panBy" not in _PAGE_MAP
     assert _CONVERTER
     assert "LiveWorldMap" not in _CONVERTER
     assert "convert-weather-map" not in _CONVERTER

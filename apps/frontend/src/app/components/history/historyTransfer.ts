@@ -11,7 +11,7 @@ import { WORK_COPY } from '@/utils/workPagesCopy';
 /**
  * Plain message for an import that failed.
  * @example
- * importErrorMessage(new HistoryFileError('not-json'));
+ * // importErrorMessage(new HistoryFileError('not-json'));
  */
 export function importErrorMessage(error: unknown): string {
   if (error instanceof HistoryFileError) {
@@ -31,7 +31,7 @@ export function importErrorMessage(error: unknown): string {
 /**
  * Text of a picked history file; refuses files over 5 MB before reading.
  * @example
- * await readHistoryFile(file);
+ * // await readHistoryFile(file);
  */
 export async function readHistoryFile(file: File): Promise<string> {
   if (file.size > MAX_HISTORY_FILE_BYTES) {
@@ -43,7 +43,7 @@ export async function readHistoryFile(file: File): Promise<string> {
 /**
  * Save a history export as `tac-history-YYYYMMDD.json`.
  * @example
- * saveHistoryExport(doc);
+ * // saveHistoryExport(doc);
  */
 export function saveHistoryExport(
   doc: LocalWorkSessionExportV1,

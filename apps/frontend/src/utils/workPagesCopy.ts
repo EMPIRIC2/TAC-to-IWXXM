@@ -206,14 +206,18 @@ export const WORK_COPY = {
   stationFallback: 'TAC',
 } as const;
 
-/** Catalog id for each fixed string. */
+/**
+ * Catalog id for each fixed string.
+ * @example
+ * const key = 'recent';
+ */
 export type WorkCopyKey = keyof typeof WORK_COPY;
 
 /**
  * Text of the Recent button with the count of recent items.
  * @param count - Items in the Recent drawer
  * @example
- * recentLabel(4); // 'Recent (4)'
+ * // recentLabel(4); // 'Recent (4)'
  */
 export function recentLabel(count: number): string {
   return `${WORK_COPY.recent} (${count})`;
@@ -224,7 +228,7 @@ export function recentLabel(count: number): string {
  * @param count - How many
  * @param word - Singular noun
  * @example
- * plural(2, 'note'); // '2 notes'
+ * // plural(2, 'note'); // '2 notes'
  */
 export function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -234,7 +238,7 @@ export function plural(count: number, word: string): string {
  * Failed-convert title: `Not converted. 1 error to fix`.
  * @param errors - Blocking findings
  * @example
- * failedTitle(1);
+ * // failedTitle(1);
  */
 export function failedTitle(errors: number): string {
   return `Not converted. ${plural(errors, 'error')} to fix`;
@@ -243,7 +247,7 @@ export function failedTitle(errors: number): string {
 /**
  * Where-it-stopped line: `Group 2 of 8 · station identifier`.
  * @example
- * groupPosition(2, 8, 'station identifier');
+ * // groupPosition(2, 8, 'station identifier');
  */
 export function groupPosition(index: number, count: number, role: string): string {
   return `Group ${index} of ${count} · ${role}`;
@@ -252,7 +256,7 @@ export function groupPosition(index: number, count: number, role: string): strin
 /**
  * Note under a failed convert about the groups after the stop.
  * @example
- * uncheckedNote(6);
+ * // uncheckedNote(6);
  */
 export function uncheckedNote(unchecked: number): string {
   const groups = unchecked === 1 ? 'group' : 'groups';
@@ -262,7 +266,7 @@ export function uncheckedNote(unchecked: number): string {
 /**
  * Hint beside Notes: `0 errors · 1 warning`.
  * @example
- * notesHint(0, 1);
+ * // notesHint(0, 1);
  */
 export function notesHint(errors: number, warnings: number): string {
   return `${plural(errors, 'error')} · ${plural(warnings, 'warning')}`;
@@ -271,7 +275,7 @@ export function notesHint(errors: number, warnings: number): string {
 /**
  * Converted strip sub line: `0 errors · 5 notes · validation 3 of 5`.
  * @example
- * convertedSub(5, 3);
+ * // convertedSub(5, 3);
  */
 export function convertedSub(notes: number, stepsDone: number): string {
   return `0 errors · ${plural(notes, 'note')} · validation ${stepsDone} of 5`;
@@ -282,7 +286,7 @@ export function convertedSub(notes: number, stepsDone: number): string {
  * @param notes - Non-blocking notes
  * @param skipped - Validation steps the server skipped
  * @example
- * passedSub(5, 0);
+ * // passedSub(5, 0);
  */
 export function passedSub(notes: number, skipped: number): string {
   const checks =
@@ -295,7 +299,7 @@ export function passedSub(notes: number, skipped: number): string {
 /**
  * Working panel step line: `Step 3 of 3`.
  * @example
- * stepOf(3, 3);
+ * // stepOf(3, 3);
  */
 export function stepOf(step: number, total: number): string {
   return `${WORK_COPY.workingStep} ${step} of ${total}`;
@@ -304,7 +308,7 @@ export function stepOf(step: number, total: number): string {
 /**
  * Validation count tag: `3/5`.
  * @example
- * stepsTag(3);
+ * // stepsTag(3);
  */
 export function stepsTag(done: number): string {
   return `${done}/5`;
@@ -313,7 +317,7 @@ export function stepsTag(done: number): string {
 /**
  * Validation hint: `2 steps left` or `All steps passed`.
  * @example
- * stepsLeftHint(3);
+ * // stepsLeftHint(3);
  */
 export function stepsLeftHint(done: number): string {
   return done >= 5 ? WORK_COPY.allStepsPassed : `${plural(5 - done, 'step')} left`;
@@ -322,7 +326,7 @@ export function stepsLeftHint(done: number): string {
 /**
  * Results validation answer.
  * @example
- * validationAnswer(3);
+ * // validationAnswer(3);
  */
 export function validationAnswer(done: number): string {
   return done >= 5
@@ -333,7 +337,7 @@ export function validationAnswer(done: number): string {
 /**
  * Results notes answer: `No errors or warnings. 5 info notes.`
  * @example
- * notesAnswer(0, 0, 5);
+ * // notesAnswer(0, 0, 5);
  */
 export function notesAnswer(errors: number, warnings: number, infos: number): string {
   const head =
@@ -346,7 +350,7 @@ export function notesAnswer(errors: number, warnings: number, infos: number): st
 /**
  * Results decoded answer: `9 groups, all decoded.`
  * @example
- * groupsAnswer(9, 0);
+ * // groupsAnswer(9, 0);
  */
 export function groupsAnswer(groups: number, undecoded: number): string {
   if (undecoded === 0) {
@@ -358,7 +362,7 @@ export function groupsAnswer(groups: number, undecoded: number): string {
 /**
  * History heading for the attention banner.
  * @example
- * attentionTitle(3);
+ * // attentionTitle(3);
  */
 export function attentionTitle(count: number): string {
   return `${plural(count, 'report')} ${count === 1 ? 'needs' : 'need'} attention`;
@@ -367,7 +371,7 @@ export function attentionTitle(count: number): string {
 /**
  * History group hint.
  * @example
- * groupHint('attn', 3);
+ * // groupHint('attn', 3);
  */
 export function groupHint(
   group: 'attn' | 'prog' | 'done' | 'trash',
@@ -394,7 +398,7 @@ export function groupHint(
 /**
  * When a trashed report is deleted for good.
  * @example
- * purgesOn('8 Jan 2027');
+ * // purgesOn('8 Jan 2027');
  */
 export function purgesOn(date: string): string {
   return `Deleted for good on ${date}`;
@@ -403,7 +407,7 @@ export function purgesOn(date: string): string {
 /**
  * Toast after an import.
  * @example
- * importedCount(2);
+ * // importedCount(2);
  */
 export function importedCount(count: number): string {
   return `Imported ${plural(count, 'report')}`;
@@ -412,7 +416,7 @@ export function importedCount(count: number): string {
 /**
  * Toast after emptying the trash.
  * @example
- * emptiedCount(2);
+ * // emptiedCount(2);
  */
 export function emptiedCount(count: number): string {
   return `Deleted ${plural(count, 'report')} for good`;
@@ -421,7 +425,7 @@ export function emptiedCount(count: number): string {
 /**
  * Multi-report working line: `Report 2 of 5`.
  * @example
- * reportOf(2, 5);
+ * // reportOf(2, 5);
  */
 export function reportOf(index: number, total: number): string {
   return `Report ${index} of ${total}`;
@@ -430,7 +434,7 @@ export function reportOf(index: number, total: number): string {
 /**
  * Copy catalog entries for every string above (templates with sample values).
  * @example
- * workPagesCopyEntries().length > 0;
+ * // workPagesCopyEntries().length > 0;
  */
 export function workPagesCopyEntries(): OperatorVisibleCopyEntry[] {
   const fixed = (Object.keys(WORK_COPY) as WorkCopyKey[]).map((key) => ({

@@ -7,7 +7,11 @@ import type { WorkSession } from '@metar/shared';
 import type { WorkReport } from '@/models/workReport';
 import { VALIDATION_NOT_RUN } from '@/models/workReport';
 
-/** A converted report for tests. */
+/**
+ * A converted report for tests.
+ * @example
+ * // sampleReport('r1', { outcome: 'failed' });
+ */
 export function sampleReport(id: string, extra: Partial<WorkReport> = {}): WorkReport {
   return {
     id,
@@ -29,7 +33,11 @@ export function sampleReport(id: string, extra: Partial<WorkReport> = {}): WorkR
   };
 }
 
-/** A stored session for tests. */
+/**
+ * A stored session for tests.
+ * @example
+ * // sampleSession({ status: 'draft' });
+ */
 export function sampleSession(extra: Partial<WorkSession> = {}): WorkSession {
   return {
     id: 's1',

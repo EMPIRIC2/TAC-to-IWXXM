@@ -3,7 +3,11 @@
  * [Corpus: ui-style §Tips]
  */
 
-/** Where the tip box sits. */
+/**
+ * Where the tip box sits.
+ * @example
+ * const box = { x: 12, y: 40, w: 280 };
+ */
 export interface TipBox {
   x: number;
   y: number;
@@ -15,7 +19,7 @@ export interface TipBox {
  * @param rect - Term box
  * @param viewport - Window width
  * @example
- * tipPosition({ left: 0, bottom: 10 }, 400);
+ * // tipPosition({ left: 0, bottom: 10 }, 400);
  */
 export function tipPosition(
   rect: Pick<DOMRect, 'left' | 'bottom'>,

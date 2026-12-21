@@ -17,7 +17,7 @@ import { plainNotes, resultStage, skippedSteps } from '../convert/convertResultM
 /**
  * Picker label: `SIGMET LPPO · 8 Dec 02:25`.
  * @example
- * pickerLabel(report);
+ * // pickerLabel(report);
  */
 export function pickerLabel(
   report: Pick<WorkReport, 'tac' | 'product' | 'source' | 'createdAt'>,
@@ -29,7 +29,7 @@ export function pickerLabel(
 /**
  * Group a note points at, by its span.
  * @example
- * groupOfNote(note, groups);
+ * // groupOfNote(note, groups);
  */
 export function groupOfNote(
   note: WorkNote,
@@ -52,7 +52,7 @@ export function groupOfNote(
 /**
  * Notes on each group.
  * @example
- * notesByGroup(report).get(1);
+ * // notesByGroup(report).get(1);
  */
 export function notesByGroup(
   report: Pick<WorkReport, 'notes' | 'groups'>,
@@ -67,7 +67,11 @@ export function notesByGroup(
   return out;
 }
 
-/** Results strip. */
+/**
+ * Results strip.
+ * @example
+ * const strip = { tone: 'error', title: 'Not converted', sub: '' };
+ */
 export interface ResultsStrip {
   tone: 'info' | 'success' | 'error';
   title: string;
@@ -77,7 +81,7 @@ export interface ResultsStrip {
 /**
  * Results strip for a report.
  * @example
- * resultsStrip(report);
+ * // resultsStrip(report);
  */
 export function resultsStrip(report: WorkReport): ResultsStrip {
   if (report.outcome === 'failed') {
@@ -107,7 +111,7 @@ export function resultsStrip(report: WorkReport): ResultsStrip {
 /**
  * Files answer.
  * @example
- * filesAnswer(report);
+ * // filesAnswer(report);
  */
 export function filesAnswer(report: WorkReport): string {
   if (!report.xml) {
@@ -121,7 +125,7 @@ export function filesAnswer(report: WorkReport): string {
 /**
  * Steps done, re-exported for the Results tags.
  * @example
- * doneSteps(report);
+ * // doneSteps(report);
  */
 export function doneSteps(report: WorkReport): number {
   return stepsDone(report);

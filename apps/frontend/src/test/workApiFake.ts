@@ -27,18 +27,30 @@ export const WORK_FIXTURES = {
 export const GOOD_METAR = 'METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013 NOSIG=';
 export const BAD_METAR = 'METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=';
 
-/** One route answer: JSON body and status, or a thrown error. */
+/**
+ * One route answer: JSON body and status, or a thrown error.
+ * @example
+ * const answer = { status: 400, body: { detail: 'Bad report' } };
+ */
 export type FakeAnswer =
   | { status?: number; body: unknown }
   | Error
   | ((init?: RequestInit) => Promise<Response>);
 
-/** Routes by API path suffix. */
+/**
+ * Routes by API path suffix.
+ * @example
+ * const routes = { lint: { body: { issues: [] } } };
+ */
 export type FakeRoutes = Partial<
   Record<'decode' | 'lint' | 'convert' | 'validate', FakeAnswer>
 >;
 
-/** Build a JSON response. */
+/**
+ * Build a JSON response.
+ * @example
+ * // jsonResponse({ detail: 'Not found' }, 404);
+ */
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -58,6 +70,8 @@ const PATHS: Record<keyof FakeRoutes, string> = {
  * Install a fetch that answers the four work routes.
  * @param routes - Answers; a good METAR by default
  * @returns The fetch mock
+ * @example
+ * // installWorkApi({ lint: new Error('offline') });
  */
 export function installWorkApi(routes: FakeRoutes = {}) {
   const answers: Required<FakeRoutes> = {

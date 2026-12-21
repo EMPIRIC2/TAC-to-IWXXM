@@ -13,7 +13,11 @@ export const WORK_STORE_KEY = 'tac-to-iwxxm.work-reports.v1';
 /** Most reports kept in the Files list. */
 export const MAX_SESSION_REPORTS = 200;
 
-/** Snapshot of the store. */
+/**
+ * Snapshot of the store.
+ * @example
+ * const state = { reports: [], activeId: null, draft: '', draftSessionId: null };
+ */
 export interface WorkState {
   reports: WorkReport[];
   activeId: string | null;
@@ -34,7 +38,7 @@ const EMPTY: WorkState = {
 /**
  * Read the stored snapshot; a missing or broken value gives an empty store.
  * @example
- * readStored();
+ * // readStored();
  */
 export function readStored(): WorkState {
   try {
@@ -77,7 +81,7 @@ function persist(): void {
 /**
  * Replace part of the state and tell subscribers.
  * @example
- * setWorkState({ draft: 'METAR' });
+ * // setWorkState({ draft: 'METAR' });
  */
 export function setWorkState(patch: Partial<WorkState>): void {
   state = { ...state, ...patch };
@@ -90,7 +94,7 @@ export function setWorkState(patch: Partial<WorkState>): void {
 /**
  * Current snapshot.
  * @example
- * getWorkState().reports;
+ * // getWorkState().reports;
  */
 export function getWorkState(): WorkState {
   return state;
@@ -99,7 +103,7 @@ export function getWorkState(): WorkState {
 /**
  * Listen for changes; returns the unsubscribe function.
  * @example
- * const off = subscribeWork(() => {}); off();
+ * // const off = subscribeWork(() => {}); off();
  */
 export function subscribeWork(listener: () => void): () => void {
   listeners.add(listener);
@@ -111,7 +115,7 @@ export function subscribeWork(listener: () => void): () => void {
 /**
  * Add or replace a report and make it the active one.
  * @example
- * putReport(report);
+ * // putReport(report);
  */
 export function putReport(report: WorkReport): void {
   const others = state.reports.filter((item) => item.id !== report.id);
@@ -124,7 +128,7 @@ export function putReport(report: WorkReport): void {
 /**
  * Change one report in place.
  * @example
- * patchReport('r1', { sessionId: 's1' });
+ * // patchReport('r1', { sessionId: 's1' });
  */
 export function patchReport(id: string, patch: Partial<WorkReport>): void {
   setWorkState({
@@ -137,7 +141,7 @@ export function patchReport(id: string, patch: Partial<WorkReport>): void {
 /**
  * Remove a report from the Files list.
  * @example
- * removeReport('r1');
+ * // removeReport('r1');
  */
 export function removeReport(id: string): void {
   const reports = state.reports.filter((item) => item.id !== id);
@@ -148,7 +152,7 @@ export function removeReport(id: string): void {
 /**
  * Active report, or null.
  * @example
- * activeReport(getWorkState());
+ * // activeReport(getWorkState());
  */
 export function activeReport(snapshot: WorkState): WorkReport | null {
   return snapshot.reports.find((item) => item.id === snapshot.activeId) ?? null;
@@ -157,7 +161,7 @@ export function activeReport(snapshot: WorkState): WorkReport | null {
 /**
  * Reset to an empty store (tests and sign-out).
  * @example
- * resetWorkStore();
+ * // resetWorkStore();
  */
 export function resetWorkStore(): void {
   state = EMPTY;

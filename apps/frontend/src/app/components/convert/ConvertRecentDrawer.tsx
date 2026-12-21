@@ -18,7 +18,11 @@ const STATUS_TAG = {
   trash: ['wp-tag--muted', WORK_COPY.statusInTrash],
 } as const;
 
-/** Props for {@link ConvertRecentDrawer}. */
+/**
+ * Props for {@link ConvertRecentDrawer}.
+ * @example
+ * // <ConvertRecentDrawer {...props} />
+ */
 export interface ConvertRecentDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -30,7 +34,7 @@ export interface ConvertRecentDrawerProps {
 /**
  * Recent work.
  * @example
- * <ConvertRecentDrawer open items={[]} … />
+ * // <ConvertRecentDrawer open items={[]} … />
  */
 export function ConvertRecentDrawer({
   open,

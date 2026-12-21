@@ -23,23 +23,39 @@ import { WORK_COPY } from '@/utils/workPagesCopy';
 import { formatTime } from '@/utils/historyRows';
 import { getWorkState, patchReport, putReport, setWorkState } from '@/utils/workStore';
 
-/** Page phase that is not a report outcome. */
+/**
+ * Page phase that is not a report outcome.
+ * @example
+ * const phase = 'working';
+ */
 export type RunPhase = 'idle' | 'working' | 'offline';
 
-/** Offline panel facts. */
+/**
+ * Offline panel facts.
+ * @example
+ * const facts = { lastTried: '18:00', code: 'offline' };
+ */
 export interface OfflineFacts {
   lastTried: string;
   code: string;
 }
 
-/** Progress of a running convert. */
+/**
+ * Progress of a running convert.
+ * @example
+ * const progress = { step: 'syntax', index: 0, total: 1 };
+ */
 export interface RunProgress {
   step: ConvertStep;
   index: number;
   total: number;
 }
 
-/** What the run hook gives the page. */
+/**
+ * What the run hook gives the page.
+ * @example
+ * // const { phase, run, cancel } = useConvertRun(…);
+ */
 export interface ConvertRun {
   phase: RunPhase;
   progress: RunProgress | null;
@@ -55,7 +71,7 @@ export interface ConvertRun {
 /**
  * New report id.
  * @example
- * newReportId();
+ * // newReportId();
  */
 export function newReportId(): string {
   return `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -64,7 +80,7 @@ export function newReportId(): string {
 /**
  * Output name for a report: the operator's name, else the station stem.
  * @example
- * outputNameFor('METAR TTPP 111800Z=', '', 0, 1);
+ * // outputNameFor('METAR TTPP 111800Z=', '', 0, 1);
  */
 export function outputNameFor(
   tac: string,
@@ -95,7 +111,7 @@ async function saveToHistory(
  * @param backend - History storage for the operator
  * @param token - Bearer JWT for signed-in calls
  * @example
- * const run = useConvertRun(historyBackend(undefined), undefined);
+ * // const run = useConvertRun(historyBackend(undefined), undefined);
  */
 export function useConvertRun(
   backend: HistoryBackend,
@@ -237,7 +253,7 @@ export function useConvertRun(
 /**
  * One-based step number of a convert step.
  * @example
- * stepNumber('convert'); // 3
+ * // stepNumber('convert'); // 3
  */
 export function stepNumber(step: ConvertStep): number {
   return CONVERT_STEPS.indexOf(step) + 1;

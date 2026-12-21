@@ -11,7 +11,7 @@ import { sanitizeOutputFilename, uniquifyZipMemberNames } from './outputFilename
 /**
  * File name of a report's IWXXM file.
  * @example
- * xmlFileName({ outputName: 'METARTTP' }); // 'METARTTP.xml'
+ * // xmlFileName({ outputName: 'METARTTP' }); // 'METARTTP.xml'
  */
 export function xmlFileName(report: Pick<WorkReport, 'outputName'>): string {
   return `${sanitizeOutputFilename(report.outputName)}.xml`;
@@ -20,7 +20,7 @@ export function xmlFileName(report: Pick<WorkReport, 'outputName'>): string {
 /**
  * Save a report's IWXXM file.
  * @example
- * downloadReportXml(report);
+ * // downloadReportXml(report);
  */
 export function downloadReportXml(report: WorkReport): void {
   if (report.xml) {
@@ -36,7 +36,7 @@ export function downloadReportXml(report: WorkReport): void {
  * @param reports - Session reports
  * @param now - Time for the archive name
  * @example
- * await downloadReportsZip(reports);
+ * // await downloadReportsZip(reports);
  */
 export async function downloadReportsZip(
   reports: WorkReport[],
@@ -60,7 +60,7 @@ export async function downloadReportsZip(
  * Copy a report's IWXXM text to the clipboard.
  * @returns Whether the copy worked
  * @example
- * await copyReportXml(report);
+ * // await copyReportXml(report);
  */
 export async function copyReportXml(report: WorkReport): Promise<boolean> {
   try {

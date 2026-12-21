@@ -8,7 +8,11 @@ import type { ReactNode } from 'react';
 
 import { Chevron } from './WorkIcons';
 
-/** Props for {@link WorkAccordion}. */
+/**
+ * Props for {@link WorkAccordion}.
+ * @example
+ * // <WorkAccordion {...props} />
+ */
 export interface WorkAccordionProps {
   id: string;
   open: boolean;
@@ -29,7 +33,7 @@ export interface WorkAccordionProps {
 /**
  * Heading button that shows or hides its section.
  * @example
- * <WorkAccordion id="notes" open onToggle={() => {}} tag="5" label="Notes" />
+ * // <WorkAccordion id="notes" open onToggle={() => {}} tag="5" label="Notes" />
  */
 export function WorkAccordion({
   id,

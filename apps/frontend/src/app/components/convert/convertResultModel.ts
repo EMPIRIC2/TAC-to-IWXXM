@@ -13,7 +13,11 @@ import {
   stepsTag,
 } from '@/utils/workPagesCopy';
 
-/** Strip of a converted report. */
+/**
+ * Strip of a converted report.
+ * @example
+ * const strip = { tone: 'success', title: 'Converted', sub: '', icon: 'check' };
+ */
 export interface ResultStrip {
   tone: 'info' | 'success' | 'error';
   title: string;
@@ -21,13 +25,17 @@ export interface ResultStrip {
   icon: 'alert' | 'check' | 'close';
 }
 
-/** Report stage after a convert. */
+/**
+ * Report stage after a convert.
+ * @example
+ * const stage = 'valid';
+ */
 export type ResultStage = 'converted' | 'valid' | 'invalid';
 
 /**
  * Stage of a converted report.
  * @example
- * resultStage(report);
+ * // resultStage(report);
  */
 export function resultStage(report: Pick<WorkReport, 'validation'>): ResultStage {
   if (report.validation.state === 'passed') {
@@ -39,7 +47,7 @@ export function resultStage(report: Pick<WorkReport, 'validation'>): ResultStage
 /**
  * Notes that are not errors.
  * @example
- * plainNotes(report).length;
+ * // plainNotes(report).length;
  */
 export function plainNotes(report: Pick<WorkReport, 'notes'>) {
   return report.notes.filter((note) => note.level !== 'error');
@@ -48,7 +56,7 @@ export function plainNotes(report: Pick<WorkReport, 'notes'>) {
 /**
  * Validation steps the server skipped.
  * @example
- * skippedSteps(report);
+ * // skippedSteps(report);
  */
 export function skippedSteps(report: Pick<WorkReport, 'validation'>): number {
   return [report.validation.xsd, report.validation.schematron].filter(
@@ -59,7 +67,7 @@ export function skippedSteps(report: Pick<WorkReport, 'validation'>): number {
 /**
  * Strip for a converted report.
  * @example
- * resultStrip(report);
+ * // resultStrip(report);
  */
 export function resultStrip(report: WorkReport): ResultStrip {
   const notes = plainNotes(report).length;
@@ -84,7 +92,11 @@ export function resultStrip(report: WorkReport): ResultStrip {
   };
 }
 
-/** Tag, tone and hint of the Validation section. */
+/**
+ * Tag, tone and hint of the Validation section.
+ * @example
+ * const summary = { tag: 'Passed', tone: 'success', hint: '' };
+ */
 export interface ValidationSummary {
   tag: string;
   tone: 'success' | 'warning' | 'error';
@@ -94,7 +106,7 @@ export interface ValidationSummary {
 /**
  * Validation section tag and hint.
  * @example
- * validationSummary(report);
+ * // validationSummary(report);
  */
 export function validationSummary(report: WorkReport): ValidationSummary {
   const done = stepsDone(report);
@@ -112,7 +124,7 @@ export function validationSummary(report: WorkReport): ValidationSummary {
 /**
  * Notes section hint: errors and warnings.
  * @example
- * notesSummary(report);
+ * // notesSummary(report);
  */
 export function notesSummary(report: Pick<WorkReport, 'notes'>): string {
   const warnings = report.notes.filter((note) => note.level === 'warning').length;
@@ -123,7 +135,7 @@ export function notesSummary(report: Pick<WorkReport, 'notes'>): string {
 /**
  * IWXXM section hint.
  * @example
- * xmlHint(report);
+ * // xmlHint(report);
  */
 export function xmlHint(report: Pick<WorkReport, 'validation'>): string {
   const stage = resultStage(report);
@@ -136,7 +148,7 @@ export function xmlHint(report: Pick<WorkReport, 'validation'>): string {
 /**
  * Plain name of the conversion profile.
  * @example
- * profileEdition('icao_2025'); // '(2025)'
+ * // profileEdition('icao_2025'); // '(2025)'
  */
 export function profileEdition(profile: string | null): string {
   const year = /(\d{4})/.exec(profile ?? '')?.[1];
@@ -146,7 +158,7 @@ export function profileEdition(profile: string | null): string {
 /**
  * Where a report came from, as the Files list shows it.
  * @example
- * sourceLabel(report); // 'METAR TTPP 111800Z'
+ * // sourceLabel(report); // 'METAR TTPP 111800Z'
  */
 export function sourceLabel(report: Pick<WorkReport, 'tac' | 'source'>): string {
   if (!report.tac) {

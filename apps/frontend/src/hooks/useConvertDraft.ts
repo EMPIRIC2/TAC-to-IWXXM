@@ -27,7 +27,11 @@ export const CONVERT_EXAMPLES: Record<string, string> = {
     'WSAZ31 LPMG 080225\nLPPO SIGMET T01 VALID 080230/080630 LPPT-\nLPPO SANTA MARIA OCEANIC FIR EMBD TS FCST WI N2635 W03603 - N2852 W03849 - N3732 W03344 - N3453 W02956 - N2635 W03603 TOP FL430 MOV NNE 20KT NC=',
 };
 
-/** What the draft hook gives the page. */
+/**
+ * What the draft hook gives the page.
+ * @example
+ * // const { text, setText, reset } = useConvertDraft(…);
+ */
 export interface ConvertDraft {
   text: string;
   options: ConvertOptions;
@@ -48,7 +52,7 @@ export interface ConvertDraft {
  * Editor state for the Convert page.
  * @param backend - History storage for the operator
  * @example
- * const draft = useConvertDraft(historyBackend(undefined));
+ * // const draft = useConvertDraft(historyBackend(undefined));
  */
 export function useConvertDraft(backend: HistoryBackend): ConvertDraft {
   const { draft: text, options } = useWorkStore();
@@ -154,7 +158,7 @@ export function useConvertDraft(backend: HistoryBackend): ConvertDraft {
  * @param xml - IWXXM document
  * @param name - File name
  * @example
- * xmlReport('<iwxxm:METAR/>', 'a.xml');
+ * // xmlReport('<iwxxm:METAR/>', 'a.xml');
  */
 export function xmlReport(xml: string, name: string): WorkReport {
   return {

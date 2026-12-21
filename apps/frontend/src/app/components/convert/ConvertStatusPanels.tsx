@@ -21,7 +21,7 @@ import { WorkStepList, type WorkStep } from '../workpages/WorkSteps';
 /**
  * Placeholder before the first convert.
  * @example
- * <ConvertDraftPanel />
+ * // <ConvertDraftPanel />
  */
 export function ConvertDraftPanel() {
   return (
@@ -52,7 +52,7 @@ function StoppedText({ tac, start, end }: { tac: string; start: number; end: num
  * @param props.onEdit - Put focus back in the report text
  * @param props.onOpenRule - Open the rule in Rule catalogs
  * @example
- * <ConvertFailedPanel report={report} onEdit={() => {}} onOpenRule={() => {}} />
+ * // <ConvertFailedPanel report={report} onEdit={() => {}} onOpenRule={() => {}} />
  */
 export function ConvertFailedPanel({
   report,
@@ -167,7 +167,7 @@ function runningSteps(progress: RunProgress): WorkStep[] {
 /**
  * Running convert: the step, a progress bar and Cancel.
  * @example
- * <ConvertWorkingPanel progress={{ step: 'convert', index: 0, total: 1 }} onCancel={() => {}} />
+ * // <ConvertWorkingPanel progress={{ step: 'convert', index: 0, total: 1 }} onCancel={() => {}} />
  */
 export function ConvertWorkingPanel({
   progress,
@@ -221,7 +221,7 @@ export function ConvertWorkingPanel({
 /**
  * Unreachable service: the draft is kept; what still works; Try again.
  * @example
- * <ConvertOfflinePanel facts={{ lastTried: '18:02', code: 'HTTP 503' }} onRetry={() => {}} statusUrl="/" />
+ * // <ConvertOfflinePanel facts={{ lastTried: '18:02', code: 'HTTP 503' }} onRetry={() => {}} statusUrl="/" />
  */
 export function ConvertOfflinePanel({
   facts,

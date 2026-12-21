@@ -40,14 +40,35 @@ class SegmentLike(Protocol):
 
 @dataclass(frozen=True)
 class GroupIwxxm:
-    """IWXXM element name and excerpt for one decoded group."""
+    """
+    IWXXM element name and excerpt for one decoded group.
+
+    Attributes
+    ----------
+    element : str | None
+        Local element name, or ``None`` when nothing matches.
+    fragment : str | None
+        XML excerpt, or ``None``.
+    """
 
     element: str | None
     fragment: str | None
 
 
 def _clip(text: str) -> str:
-    """Cap an excerpt at a few lines and characters."""
+    """
+    Cap an excerpt at a few lines and characters.
+
+    Parameters
+    ----------
+    text : str
+        Serialized XML.
+
+    Returns
+    -------
+    str
+        Excerpt, ending in an ellipsis line when cut.
+    """
     lines = text.splitlines()
     clipped = "\n".join(lines[:MAX_FRAGMENT_LINES])
     if len(clipped) > MAX_FRAGMENT_CHARS:
@@ -87,14 +108,38 @@ def element_fragments(xml: str) -> dict[tuple[str, int], str]:
 
 
 def _strip_ns_decls(text: str) -> str:
-    """Drop ``xmlns`` declarations from the opening tag of an excerpt."""
+    """
+    Drop ``xmlns`` declarations from the opening tag of an excerpt.
+
+    Parameters
+    ----------
+    text : str
+        Serialized XML.
+
+    Returns
+    -------
+    str
+        Excerpt without namespace declarations.
+    """
     head, sep, rest = text.partition(">")
     kept = " ".join(part for part in head.split() if not part.startswith("xmlns"))
     return f"{kept}{sep}{rest}"
 
 
 def _dedent(text: str) -> str:
-    """Shift inner lines left so the closing tag lines up with the opening tag."""
+    """
+    Shift inner lines left so the closing tag lines up with the opening tag.
+
+    Parameters
+    ----------
+    text : str
+        Serialized XML.
+
+    Returns
+    -------
+    str
+        Excerpt with even indentation.
+    """
     lines = text.split("\n")
     if len(lines) < 2:
         return text

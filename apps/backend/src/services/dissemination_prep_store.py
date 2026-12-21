@@ -20,7 +20,14 @@ MAX_CONTACTS: Final[int] = 200
 
 
 class LimitReachedError(Exception):
-    """Raised when a per-user row limit is reached (HTTP 409)."""
+    """
+    Raised when a per-user row limit is reached (HTTP 409).
+
+    Attributes
+    ----------
+    args : tuple[object, ...]
+        Exception arguments; the first is the message.
+    """
 
 
 @dataclass(frozen=True)

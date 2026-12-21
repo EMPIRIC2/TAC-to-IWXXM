@@ -2,6 +2,14 @@
 
 Covers success, validation failures, consent gate, body caps, scrubbing,
 store-unavailable paths, retention purge, and rate limits.
+
+Operations covered:
+
+- GET, POST ``/api/v1/privacy/consent``
+- POST ``/api/v1/privacy/delete``
+- POST ``/api/v1/privacy/error-reports``
+- POST ``/api/v1/privacy/events``
+- POST ``/api/v1/privacy/export``
 """
 
 from __future__ import annotations

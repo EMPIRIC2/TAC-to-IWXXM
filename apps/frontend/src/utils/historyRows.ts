@@ -10,10 +10,18 @@ import { WORK_COPY } from './workPagesCopy';
 
 /** History group ids, in page order. */
 export const HISTORY_GROUPS = ['attn', 'prog', 'done', 'trash'] as const;
-/** One History group. */
+/**
+ * One History group.
+ * @example
+ * const group = 'attn';
+ */
 export type HistoryGroupId = (typeof HISTORY_GROUPS)[number];
 
-/** One History row. */
+/**
+ * One History row.
+ * @example
+ * const row = { id: 's1', group: 'done', station: 'TTPP', failed: false };
+ */
 export interface HistoryRow {
   id: string;
   group: HistoryGroupId;
@@ -47,7 +55,7 @@ const MONTHS = [
 /**
  * `11 Dec 2026` in UTC.
  * @example
- * formatDay('2026-12-11T20:38:00Z');
+ * // formatDay('2026-12-11T20:38:00Z');
  */
 export function formatDay(iso: string): string {
   const date = new Date(iso);
@@ -57,7 +65,7 @@ export function formatDay(iso: string): string {
 /**
  * `20:38` in UTC.
  * @example
- * formatTime('2026-12-11T20:38:00Z');
+ * // formatTime('2026-12-11T20:38:00Z');
  */
 export function formatTime(iso: string): string {
   const date = new Date(iso);
@@ -68,7 +76,7 @@ export function formatTime(iso: string): string {
 /**
  * `11 Dec 2026 · 20:38` in UTC.
  * @example
- * formatWhen('2026-12-11T20:38:00Z');
+ * // formatWhen('2026-12-11T20:38:00Z');
  */
 export function formatWhen(iso: string): string {
   return `${formatDay(iso)} · ${formatTime(iso)}`;
@@ -77,7 +85,7 @@ export function formatWhen(iso: string): string {
 /**
  * Short form for Recent: `11 Dec 20:38`.
  * @example
- * formatShortWhen('2026-12-11T20:38:00Z');
+ * // formatShortWhen('2026-12-11T20:38:00Z');
  */
 export function formatShortWhen(iso: string): string {
   const day = formatDay(iso).split(' ');
@@ -87,7 +95,7 @@ export function formatShortWhen(iso: string): string {
 /**
  * Group a session belongs to.
  * @example
- * groupOf(session);
+ * // groupOf(session);
  */
 export function groupOf(
   session: Pick<WorkSession, 'status' | 'deleted_at'>,
@@ -118,7 +126,7 @@ function firstError(session: WorkSession): { code: string; what: string } {
 /**
  * What a row says beside its station.
  * @example
- * rowSummary(session, 'prog');
+ * // rowSummary(session, 'prog');
  */
 export function rowSummary(
   session: WorkSession,
@@ -137,7 +145,7 @@ export function rowSummary(
 /**
  * Purge date of a trashed session.
  * @example
- * purgeDateOf('2026-12-01T00:00:00Z');
+ * // purgeDateOf('2026-12-01T00:00:00Z');
  */
 export function purgeDateOf(deletedAt: string | null): string | null {
   if (!deletedAt) {
@@ -154,7 +162,7 @@ export function purgeDateOf(deletedAt: string | null): string | null {
 /**
  * History row of a session.
  * @example
- * toHistoryRow(session);
+ * // toHistoryRow(session);
  */
 export function toHistoryRow(session: WorkSession): HistoryRow {
   const group = groupOf(session);
@@ -179,7 +187,7 @@ export function toHistoryRow(session: WorkSession): HistoryRow {
  * @param rows - Rows
  * @param query - Search text
  * @example
- * searchRows(rows, 'TTPP');
+ * // searchRows(rows, 'TTPP');
  */
 export function searchRows(rows: HistoryRow[], query: string): HistoryRow[] {
   const needle = query.trim().toUpperCase();
@@ -196,7 +204,7 @@ export function searchRows(rows: HistoryRow[], query: string): HistoryRow[] {
 /**
  * Rows newest first, by group.
  * @example
- * groupRows(rows).attn;
+ * // groupRows(rows).attn;
  */
 export function groupRows(rows: HistoryRow[]): Record<HistoryGroupId, HistoryRow[]> {
   const out: Record<HistoryGroupId, HistoryRow[]> = {

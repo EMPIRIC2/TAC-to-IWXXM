@@ -10,7 +10,7 @@ import type { KeyboardEvent } from 'react';
  * Key handler that closes on an Escape nobody handled yet.
  * @param onClose - Close the drawer
  * @example
- * <div onKeyDown={closeOnEscape(() => setOpen(false))} />
+ * // <div onKeyDown={closeOnEscape(() => setOpen(false))} />
  */
 export function closeOnEscape(onClose: () => void) {
   return (

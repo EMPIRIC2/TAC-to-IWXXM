@@ -2,6 +2,10 @@
 
 Auth (401), owner scoping (404), validation (422), limits (409), body size
 (413) and the absence of any send route [Corpus: dissemination-posture].
+
+Operations covered:
+
+- DELETE, PATCH ``/api/v1/dissemination/contacts/{contact_id}``
 """
 
 from __future__ import annotations

@@ -12,7 +12,11 @@ import { WORK_COPY } from '@/utils/workPagesCopy';
 import { WorkDrawer } from '../workpages/WorkDrawer';
 import { WorkTip } from '../workpages/WorkTip';
 
-/** Props for {@link ConvertOptionsDrawer}. */
+/**
+ * Props for {@link ConvertOptionsDrawer}.
+ * @example
+ * // <ConvertOptionsDrawer {...props} />
+ */
 export interface ConvertOptionsDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -29,7 +33,7 @@ export interface ConvertOptionsDrawerProps {
 /**
  * Report options.
  * @example
- * <ConvertOptionsDrawer open … />
+ * // <ConvertOptionsDrawer open … />
  */
 export function ConvertOptionsDrawer(props: ConvertOptionsDrawerProps) {
   const { options, onOptions } = props;

@@ -1,6 +1,10 @@
 """Phase 4 Station health incident log (FR-095): CRUD, close/reopen, ownership, limits.
 
 [Corpus: tests] [Corpus: api] [Corpus: fr FR-095]
+
+Operations covered:
+
+- PATCH ``/api/v1/station-health/incidents/{incident_id}``
 """
 
 from __future__ import annotations

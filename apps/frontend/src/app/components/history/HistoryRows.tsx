@@ -8,7 +8,11 @@ import { WorkAccordion } from '../workpages/WorkAccordion';
 import { Chevron } from '../workpages/WorkIcons';
 import { GROUP_LOOK } from './historyLook';
 
-/** Row actions the page handles. */
+/**
+ * Row actions the page handles.
+ * @example
+ * // <HistoryGroupSection actions={actions} … />
+ */
 export interface RowActions {
   onOpen: (row: HistoryRow) => void;
   onTrash: (row: HistoryRow) => void;
@@ -83,7 +87,7 @@ function RowDetail({ row, actions }: { row: HistoryRow; actions: RowActions }) {
 /**
  * One report row and, when open, its details.
  * @example
- * <HistoryRowItem row={row} open={false} onPick={() => {}} actions={actions} />
+ * // <HistoryRowItem row={row} open={false} onPick={() => {}} actions={actions} />
  */
 export function HistoryRowItem({
   row,
@@ -129,7 +133,11 @@ export function HistoryRowItem({
   );
 }
 
-/** Props for {@link HistoryGroupSection}. */
+/**
+ * Props for {@link HistoryGroupSection}.
+ * @example
+ * // <HistoryGroupSection {...props} />
+ */
 export interface HistoryGroupSectionProps {
   group: HistoryGroupId;
   rows: HistoryRow[];
@@ -144,7 +152,7 @@ export interface HistoryGroupSectionProps {
 /**
  * One History group.
  * @example
- * <HistoryGroupSection group="attn" rows={[]} … />
+ * // <HistoryGroupSection group="attn" rows={[]} … />
  */
 export function HistoryGroupSection(props: HistoryGroupSectionProps) {
   const { group, rows } = props;

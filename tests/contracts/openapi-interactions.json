@@ -2065,7 +2065,7 @@
       "status": 204,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
     },
     {
       "method": "DELETE",
@@ -2073,7 +2073,7 @@
       "status": 422,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
     },
     {
       "method": "DELETE",
@@ -2113,7 +2113,7 @@
       "status": 204,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "DELETE",
@@ -2121,7 +2121,7 @@
       "status": 401,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "DELETE",
@@ -2129,7 +2129,7 @@
       "status": 404,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "DELETE",
@@ -2137,7 +2137,7 @@
       "status": 422,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "DELETE",
@@ -2356,7 +2356,7 @@
         "taf_type_hours",
         "updated_at"
       ],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "GET",
@@ -2364,7 +2364,7 @@
       "status": 404,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "GET",
@@ -2372,7 +2372,7 @@
       "status": 422,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "GET",
@@ -2388,7 +2388,7 @@
       "status": 200,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
     },
     {
       "method": "PATCH",
@@ -2396,7 +2396,7 @@
       "status": 422,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
     },
     {
       "method": "PATCH",
@@ -2447,7 +2447,7 @@
         "status",
         "title"
       ],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
     },
     {
       "method": "PATCH",
@@ -2455,7 +2455,7 @@
       "status": 401,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
     },
     {
       "method": "PATCH",
@@ -2463,7 +2463,7 @@
       "status": 404,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
     },
     {
       "method": "PATCH",
@@ -2471,7 +2471,7 @@
       "status": 422,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
     },
     {
       "method": "PATCH",
@@ -2491,7 +2491,7 @@
         "taf_type_hours",
         "updated_at"
       ],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "PATCH",
@@ -2502,7 +2502,7 @@
         "operating"
       ],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "PATCH",
@@ -2513,7 +2513,7 @@
         "operating"
       ],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "PATCH",
@@ -2524,7 +2524,7 @@
         "operating"
       ],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
       "method": "PATCH",

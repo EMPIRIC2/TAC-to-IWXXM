@@ -9,10 +9,18 @@ import { useCallback, useEffect, useState } from 'react';
 import type { HistoryBackend } from '@/utils/historyBackend';
 import { canPersistWorkHistoryLocal } from '@/utils/privacyPreferences';
 
-/** Load state of the list. */
+/**
+ * Load state of the list.
+ * @example
+ * const status = 'ready';
+ */
 export type HistoryStatus = 'loading' | 'ready' | 'off' | 'error';
 
-/** What the hook gives a page. */
+/**
+ * What the hook gives a page.
+ * @example
+ * // const { sessions, status, trash } = useHistory(…);
+ */
 export interface HistoryState {
   sessions: WorkSession[];
   status: HistoryStatus;
@@ -29,7 +37,7 @@ export interface HistoryState {
  * History for the operator.
  * @param backend - Storage (browser or account)
  * @example
- * const history = useHistory(historyBackend(undefined));
+ * // const history = useHistory(historyBackend(undefined));
  */
 export function useHistory(backend: HistoryBackend): HistoryState {
   const [sessions, setSessions] = useState<WorkSession[]>([]);

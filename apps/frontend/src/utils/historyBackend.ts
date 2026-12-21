@@ -38,7 +38,11 @@ export const MAX_HISTORY_FILE_BYTES = 5 * 1024 * 1024;
 const SERVER_PAGE = 100;
 const SERVER_MAX_PAGES = 20;
 
-/** One storage for History. */
+/**
+ * One storage for History.
+ * @example
+ * // const sessions = await backend.list();
+ */
 export interface HistoryBackend {
   /** True for the account, false for this browser. */
   readonly signedIn: boolean;
@@ -61,7 +65,11 @@ export interface HistoryBackend {
   importText: (text: string) => Promise<number>;
 }
 
-/** History file problem the page explains to the operator. */
+/**
+ * History file problem the page explains to the operator.
+ * @example
+ * // throw new HistoryFileError('not-json');
+ */
 export class HistoryFileError extends Error {
   readonly reason: 'not-json' | 'too-large';
 
@@ -80,7 +88,7 @@ export class HistoryFileError extends Error {
  * Parse a history file and check its shape.
  * @param text - File text
  * @example
- * parseHistoryFile('{"schema":"tac-work-sessions-export-v1","sessions":[]}');
+ * // parseHistoryFile('{"schema":"tac-work-sessions-export-v1","sessions":[]}');
  */
 export function parseHistoryFile(text: string): LocalWorkSessionExportV1 {
   if (new Blob([text]).size > MAX_HISTORY_FILE_BYTES) {
@@ -182,7 +190,7 @@ function serverBackend(token: string): HistoryBackend {
  * History storage for the operator: the account when signed in, else this browser.
  * @param token - Bearer JWT, or empty for a guest
  * @example
- * historyBackend(undefined).signedIn; // false
+ * // historyBackend(undefined).signedIn; // false
  */
 export function historyBackend(token: string | undefined): HistoryBackend {
   return token ? serverBackend(token) : localBackend;
@@ -203,7 +211,7 @@ const SESSION_PRODUCTS = new Set([
 /**
  * Session product for a report type; VONA and unknown types keep the TAC as SIGMET-like text.
  * @example
- * sessionProduct('TAF'); // 'taf'
+ * // sessionProduct('TAF'); // 'taf'
  */
 export function sessionProduct(product: string): WorkSessionUpsertPayload['product'] {
   const lower = product.toLowerCase();
@@ -215,7 +223,7 @@ export function sessionProduct(product: string): WorkSessionUpsertPayload['produ
 /**
  * Short title: the station or region and the report type.
  * @example
- * sessionTitle('METAR TTPP 111800Z=', 'METAR'); // 'METAR TTPP'
+ * // sessionTitle('METAR TTPP 111800Z=', 'METAR'); // 'METAR TTPP'
  */
 export function sessionTitle(tac: string, product: string): string {
   const station = stationOf(tac);
@@ -229,7 +237,7 @@ const REGION_RE = /^([A-Z]{4})\s+(?:SIGMET|AIRMET)\b/m;
 /**
  * Station or FIR of a report, or an empty string.
  * @example
- * stationOf('METAR TTPP 111800Z='); // 'TTPP'
+ * // stationOf('METAR TTPP 111800Z='); // 'TTPP'
  */
 export function stationOf(tac: string): string {
   const upper = tac.toUpperCase();
@@ -239,7 +247,7 @@ export function stationOf(tac: string): string {
 /**
  * Session fields for an editor draft that is not converted yet.
  * @example
- * draftPayload('METAR TTPP', 'METAR');
+ * // draftPayload('METAR TTPP', 'METAR');
  */
 export function draftPayload(tac: string, product: string): WorkSessionUpsertPayload {
   return {
@@ -253,7 +261,7 @@ export function draftPayload(tac: string, product: string): WorkSessionUpsertPay
 /**
  * Session fields for a converted or failed report.
  * @example
- * reportPayload(report);
+ * // reportPayload(report);
  */
 export function reportPayload(report: WorkReport): WorkSessionUpsertPayload {
   const failed = report.outcome === 'failed';

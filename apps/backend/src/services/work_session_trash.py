@@ -71,7 +71,14 @@ def purge_expired_trash(now: datetime | None = None) -> int:
 
 
 class WorkSessionTrash:
-    """Owner-scoped trash, export and import."""
+    """
+    Owner-scoped trash, export and import.
+
+    Attributes
+    ----------
+    user_id : str
+        Verified JWT subject; every query is limited to it.
+    """
 
     def __init__(self, user_id: str) -> None:
         """
@@ -153,7 +160,21 @@ class WorkSessionTrash:
         return len(values)
 
     def _row_values(self, row: dict[str, Any], stamp: datetime) -> dict[str, Any]:
-        """Column values for one imported session (new id, this owner)."""
+        """
+        Column values for one imported session (new id, this owner).
+
+        Parameters
+        ----------
+        row : dict[str, Any]
+            Validated session from the import file.
+        stamp : datetime
+            Created and updated time to store.
+
+        Returns
+        -------
+        dict[str, Any]
+            Values for the insert.
+        """
         status = row["status"]
         # One WIP per operator: an imported WIP is stored as a draft.
         if status == WorkSessionStatus.WIP:
