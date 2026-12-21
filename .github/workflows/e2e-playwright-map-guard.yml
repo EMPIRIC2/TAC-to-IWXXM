@@ -45,6 +45,10 @@ jobs:
           python -m pip install --upgrade pip uv
           uv sync
 
+      # The smoke specs assert that Schematron ran; a server without the validator fails them.
+      - name: Build Rust Schematron validator
+        uses: ./.github/actions/build-iwxxm-validate-native
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
