@@ -332,6 +332,7 @@ class HealthResponse(BaseModel):
     status: str
     version: str
     tac2iwxxm_available: bool
+    schematron_available: bool = True
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC).replace(tzinfo=None))
     service: str = Field(default="metar-to-iwxxm")
 

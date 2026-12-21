@@ -180,7 +180,9 @@ def _swxa_analysis_xml(
         intensity = str(group.get("intensity", "MOD"))
         regions_xml = ""
         for loc in list(group.get("locations") or []):
-            regions_xml += _swxa_region_xml(str(loc), slug=slug, idx=loc_i)
+            # gml:id must be unique in the document: later analyses add their index.
+            region_slug = slug if idx == 0 else f"{slug}.a{idx}"
+            regions_xml += _swxa_region_xml(str(loc), slug=region_slug, idx=loc_i)
             loc_i += 1
         if not regions_xml:
             continue

@@ -322,6 +322,11 @@ jobs:
           python -m pip install --upgrade pip uv
           uv sync
 
+      # Backend and bug suites assert that Schematron ran; a missing validator fails them.
+      - name: Build Rust Schematron validator
+        if: matrix.package == 'backend' || matrix.package == 'bugs'
+        uses: ./.github/actions/build-iwxxm-validate-native
+
       - name: Install pnpm
         if: matrix.package == 'shared' || matrix.package == 'frontend'
         uses: pnpm/action-setup@v4
@@ -1124,6 +1129,9 @@ jobs:
           python -m pip install --upgrade pip uv
           uv sync
 
+      - name: Build Rust Schematron validator
+        uses: ./.github/actions/build-iwxxm-validate-native
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
@@ -1184,6 +1192,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip uv
           uv sync
+
+      - name: Build Rust Schematron validator
+        uses: ./.github/actions/build-iwxxm-validate-native
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -1246,6 +1257,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip uv
           uv sync
+
+      - name: Build Rust Schematron validator
+        uses: ./.github/actions/build-iwxxm-validate-native
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4

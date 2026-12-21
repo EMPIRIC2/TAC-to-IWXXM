@@ -104,7 +104,7 @@ describe('Results page', () => {
     );
     await waitFor(() =>
       expect(screen.getByTestId('results-status')).toHaveTextContent(
-        'Passed — IWXXM ready to send',
+        'Not fully checked — XSD and Schematron did not run',
       ),
     );
     expect(screen.getByTestId('results-status')).toHaveTextContent(

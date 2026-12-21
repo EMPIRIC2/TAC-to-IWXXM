@@ -12,7 +12,12 @@ import { stepsDone } from '@/utils/convertFlow';
 import { sessionTitle } from '@/utils/historyBackend';
 import { formatShortWhen } from '@/utils/historyRows';
 import { WORK_COPY, passedSub } from '@/utils/workPagesCopy';
-import { plainNotes, resultStage, skippedSteps } from '../convert/convertResultModel';
+import {
+  plainNotes,
+  resultStage,
+  skippedSteps,
+  validHeadline,
+} from '../convert/convertResultModel';
 
 /**
  * Picker label: `SIGMET LPPO · 8 Dec 02:25`.
@@ -93,10 +98,16 @@ export function resultsStrip(report: WorkReport): ResultsStrip {
   }
   const stage = resultStage(report);
   if (stage === 'valid') {
-    const sub = skippedSteps(report)
-      ? passedSub(plainNotes(report).length, skippedSteps(report))
-      : WORK_COPY.resultsAllPassed;
-    return { tone: 'success', title: WORK_COPY.passedTitle, sub };
+    const headline = validHeadline(report);
+    const sub =
+      headline.tone === 'success'
+        ? WORK_COPY.resultsAllPassed
+        : passedSub(
+            plainNotes(report).length,
+            skippedSteps(report),
+            report.validation.unchecked,
+          );
+    return { ...headline, sub };
   }
   if (stage === 'invalid') {
     return {

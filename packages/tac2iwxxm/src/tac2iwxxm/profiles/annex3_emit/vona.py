@@ -29,6 +29,70 @@ _MET_FEATURE = "http://codes.wmo.int/iwxxm/MeteorologicalFeature"
 _IWXXM_NIL = "http://codes.wmo.int/iwxxm/nil"
 
 
+_NIL_MISSING = "http://codes.wmo.int/common/nil/missing"
+
+
+def _required_text(element: str, value: object) -> str:
+    r"""
+    Write a required VONA text element, or its nil form when the TAC has no value.
+
+    Parameters
+    ----------
+    element : str
+        Local element name in the ``iwxxm`` namespace.
+    value : object
+        Field text, or a false value when the notice does not carry it.
+
+    Returns
+    -------
+    str
+        XML with a leading line break.
+
+    Examples
+    --------
+    >>> _required_text("remarks", "")
+    '\n    <iwxxm:remarks nilReason="http://codes.wmo.int/common/nil/missing"/>'
+    >>> _required_text("remarks", "A & B")
+    '\n    <iwxxm:remarks>A &amp; B</iwxxm:remarks>'
+    """
+    if value:
+        return f"\n    <iwxxm:{element}>{escape(str(value))}</iwxxm:{element}>"
+    return f'\n    <iwxxm:{element} nilReason="{_NIL_MISSING}"/>'
+
+
+_DUR_PART = re.compile(r"(\d+)\s*(HR|H|MIN|M)\b")
+
+
+def _iso_duration(text: str) -> str:
+    """
+    Turn a VONA ``DUR`` value such as ``2HR`` or ``1HR 30MIN`` into ISO 8601.
+
+    Parameters
+    ----------
+    text : str
+        ``DUR`` field text.
+
+    Returns
+    -------
+    str
+        ISO 8601 duration such as ``PT2H``, or ``""`` when the text has no
+        hours or minutes to read.
+
+    Examples
+    --------
+    >>> _iso_duration("1HR 30MIN")
+    'PT1H30M'
+    >>> _iso_duration("ONGOING")
+    ''
+    """
+    parts = _DUR_PART.findall(text.upper())
+    hours = sum(int(value) for value, unit in parts if unit.startswith("H"))
+    minutes = sum(int(value) for value, unit in parts if unit.startswith("M"))
+    if not hours and not minutes:
+        return ""
+    return "PT" + (f"{hours}H" if hours else "") + (f"{minutes}M" if minutes else "")
+
+
 def _fmt_coord(value: float) -> str:
     """
     Internal helper ``_fmt_coord``.
@@ -257,8 +321,22 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                         </gml:TimeInstant>
                     </iwxxm:onsetTime>"""
     duration_xml = ""
-    if ir.get("duration"):
-        duration_xml = f"\n                    <iwxxm:duration>{escape(str(ir['duration']))}</iwxxm:duration>"
+    iso_duration = _iso_duration(str(ir.get("duration") or ""))
+    if iso_duration:
+        # ``iwxxm:duration`` is a gml:TimePeriodPropertyType, so plain text is not valid.
+        begin = (
+            f"<gml:beginPosition>{escape(str(ir['onset_time']))}</gml:beginPosition>"
+            if ir.get("onset_time")
+            else '<gml:beginPosition indeterminatePosition="unknown"/>'
+        )
+        duration_xml = f"""
+                    <iwxxm:duration>
+                        <gml:TimePeriod gml:id="vona.t.dur.{vol_slug}">
+                            {begin}
+                            <gml:endPosition indeterminatePosition="unknown"/>
+                            <gml:duration>{iso_duration}</gml:duration>
+                        </gml:TimePeriod>
+                    </iwxxm:duration>"""
 
     source_elev_xml = ""
     if source_elev is not None:
@@ -295,11 +373,10 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         </iwxxm:MeteorologicalFeature>
     </iwxxm:feature>"""
 
-    contacts_xml = f"\n    <iwxxm:contacts>{escape(str(ir['contacts']))}</iwxxm:contacts>" if ir.get("contacts") else ""
-    remarks_xml = f"\n    <iwxxm:remarks>{escape(str(ir['remarks']))}</iwxxm:remarks>" if ir.get("remarks") else ""
-    next_xml = (
-        f"\n    <iwxxm:nextNotice>{escape(str(ir['next_notice']))}</iwxxm:nextNotice>" if ir.get("next_notice") else ""
-    )
+    # contacts, remarks and nextNotice are required by the XSD; an absent field states that it is missing.
+    contacts_xml = _required_text("contacts", ir.get("contacts"))
+    remarks_xml = _required_text("remarks", ir.get("remarks"))
+    next_xml = _required_text("nextNotice", ir.get("next_notice"))
     region = str(ir.get("state_or_region") or "")
     notice = str(ir.get("notice_number") or "")
     activity = str(ir.get("activity_status") or "UNKNOWN")

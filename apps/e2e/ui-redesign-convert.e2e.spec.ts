@@ -12,6 +12,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { openPublicConverter } from './playwright-e2e-helpers';
 
+/** Title after validation when XSD and Schematron both ran (TC-VAL-STRICT-010). */
+const CHECKED_TITLE =
+  /Passed — IWXXM ready to send|Partly checked — \d+ Schematron rules? not evaluated/;
+
 const EXAMPLES = [
   ['metar', 'METAR', 'METAR TTPP 111800Z'],
   ['speci', 'SPECI', 'SPECI TBPB 111823Z'],
@@ -140,15 +144,15 @@ test.describe('Convert (UI redesign phase 2)', () => {
         'valid',
         { timeout: 60_000 },
       );
-      await expect(
-        page.getByRole('heading', {
-          name: 'Passed — IWXXM ready to send',
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(
-        page.getByTestId('convert-validation-steps').locator('li'),
-      ).toHaveCount(5);
+      // TC-VAL-STRICT-010: XSD and Schematron both ran. The title says "Partly
+      // checked" while the server leaves some Schematron rules unevaluated.
+      await expect(page.getByTestId('convert-status-strip')).toContainText(
+        CHECKED_TITLE,
+      );
+      const steps = page.getByTestId('convert-validation-steps').locator('li');
+      await expect(steps).toHaveCount(5);
+      // Opposite state: a server without the validator shows "skipped on this server".
+      await expect(steps.filter({ hasText: 'skipped on this server' })).toHaveCount(0);
     });
   }
 

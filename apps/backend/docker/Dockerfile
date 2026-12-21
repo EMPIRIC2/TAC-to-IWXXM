@@ -53,12 +53,31 @@ RUN ln -s /app/vendor/schemas /app/schemas
 # Install API package and workspace deps into workspace .venv
 RUN uv sync --frozen --no-dev --package metar-backend
 
+# Rust Schematron validator (iwxxm_validate._rust). Without it the IWXXM 2025-2
+# Schematron check is skipped, so the build fails when it does not import.
+# The toolchain is removed in the same layer to keep the image small.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+        | sh -s -- -y --profile minimal --default-toolchain stable \
+    && . "$HOME/.cargo/env" \
+    && uv pip install --python /app/.venv/bin/python maturin \
+    && (cd packages/iwxxm-validate \
+        && VIRTUAL_ENV=/app/.venv /app/.venv/bin/maturin develop --release \
+            --manifest-path rust/Cargo.toml --uv) \
+    && /app/.venv/bin/python -c "import iwxxm_validate._rust" \
+    && uv pip uninstall --python /app/.venv/bin/python maturin \
+    && rm -rf packages/iwxxm-validate/rust/target "$HOME/.cargo" "$HOME/.rustup" \
+    && apt-get purge -y --auto-remove build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV PATH="/app/.venv/bin:$PATH"
 
 ENV IWXXM_PROJECT_ROOT=/app \
     IWXXM_SCHEMAS_ROOT=/app/vendor/schemas/iwxxm \
     PORT=8000 \
     RELOAD=false \
+    REQUIRE_NATIVE_VALIDATOR=1 \
     HOST=0.0.0.0
 
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app

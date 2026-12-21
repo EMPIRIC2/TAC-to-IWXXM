@@ -69,6 +69,7 @@ export const WORK_COPY = {
   lastTried: 'Last tried',
   convertedTitle: 'Converted. IWXXM is not validated yet',
   passedTitle: 'Passed — IWXXM ready to send',
+  partlySub: 'No errors in the rules that ran',
   invalidTitle: 'Not valid. IWXXM failed validation',
   reviewInResults: 'Review in Results',
   copyXml: 'Copy XML',
@@ -282,17 +283,38 @@ export function convertedSub(notes: number, stepsDone: number): string {
 }
 
 /**
+ * Title of the strip for a report that failed no check. It says "Passed"
+ * only when XSD and Schematron both ran in full.
+ * @param skipped - Names of the checks the server did not run
+ * @param unchecked - Schematron rules the server could not evaluate
+ * @example
+ * // validTitle(['Schematron'], 0);
+ */
+export function validTitle(skipped: readonly string[], unchecked: number): string {
+  if (skipped.length > 0) {
+    return `Not fully checked — ${skipped.join(' and ')} did not run`;
+  }
+  if (unchecked > 0) {
+    return `Partly checked — ${plural(unchecked, 'Schematron rule')} not evaluated`;
+  }
+  return WORK_COPY.passedTitle;
+}
+
+/**
  * Passed strip sub line.
  * @param notes - Non-blocking notes
  * @param skipped - Validation steps the server skipped
+ * @param unchecked - Schematron rules the server could not evaluate
  * @example
  * // passedSub(5, 0);
  */
-export function passedSub(notes: number, skipped: number): string {
-  const checks =
-    skipped > 0
-      ? `Checks passed (${skipped} skipped on this server)`
-      : 'XSD and Schematron passed';
+export function passedSub(notes: number, skipped: number, unchecked = 0): string {
+  let checks = 'XSD and Schematron passed';
+  if (skipped > 0) {
+    checks = `Checks passed (${skipped} skipped on this server)`;
+  } else if (unchecked > 0) {
+    checks = WORK_COPY.partlySub;
+  }
   return `${checks} · ${plural(notes, 'note')}`;
 }
 
@@ -449,6 +471,9 @@ export function workPagesCopyEntries(): OperatorVisibleCopyEntry[] {
     { id: 'work.notes-hint', text: notesHint(0, 0) },
     { id: 'work.converted-sub', text: convertedSub(5, 3) },
     { id: 'work.passed-sub', text: passedSub(5, 0) },
+    { id: 'work.passed-sub-partly', text: passedSub(5, 0, 8) },
+    { id: 'work.valid-title-skipped', text: validTitle(['XSD', 'Schematron'], 0) },
+    { id: 'work.valid-title-partly', text: validTitle([], 8) },
     { id: 'work.step-of', text: stepOf(3, 3) },
     { id: 'work.validation-answer', text: validationAnswer(3) },
     { id: 'work.notes-answer', text: notesAnswer(0, 0, 5) },

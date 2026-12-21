@@ -110,6 +110,17 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- IWXXM validation no longer reports checks that did not run. XSD now runs strictly
+  on every server from local schema copies (IWXXM-US extensions included for the
+  `iwxxm_us` profile), and the API and worker images build the Rust Schematron
+  validator. `GET /health` adds `schematron_available` and answers 503 in the
+  images when the validator is missing (`REQUIRE_NATIVE_VALIDATOR`). Convert and
+  Results say "Passed" only when both checks ran in full; otherwise "Not fully
+  checked" or "Partly checked" with the number of Schematron rules not evaluated.
+  Strict XSD found converter output that was not valid, now fixed: VONA duration,
+  contacts, remarks and next notice; VA SIGMET limit order; METAR/SPECI NSC and NCD
+  cloud; SWXA duplicate ids; VAA volcano without an eruption date
+  (TC-VAL-STRICT-001 to 011). [Corpus: product §F2] [Corpus: product §F13] [Corpus: api]
 - Advisory dates follow the time of conversion. A TCA / VAA / SWXA / VONA
   `DTG` (and `NXT ADVISORY` / `NXT MSG`) written as `DD/HHMMZ` without the year
   used to fail conversion; it now resolves like METAR / TAF day stamps from the
