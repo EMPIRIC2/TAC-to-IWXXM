@@ -27,7 +27,7 @@ def test_health_router_degraded_on_convert_failure(monkeypatch: pytest.MonkeyPat
         raise RuntimeError("convert down")
 
     monkeypatch.setattr(api_surface, "convert_metar_tac_with_metadata", boom)
-    result = health.health()
+    result = health.health(Response())
     assert result.status == "degraded"
     assert result.tac2iwxxm_available is False
 

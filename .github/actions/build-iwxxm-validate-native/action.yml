@@ -1,0 +1,23 @@
+name: Build iwxxm-validate Rust validator
+description: >
+  Build iwxxm_validate._rust so IWXXM Schematron runs in tests instead of
+  being skipped. Run after `uv sync`.
+runs:
+  using: composite
+  steps:
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Cache Rust build
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: packages/iwxxm-validate/rust
+
+    - name: Build and check iwxxm_validate._rust
+      shell: bash
+      working-directory: packages/iwxxm-validate
+      run: |
+        source "$HOME/.cargo/env" 2>/dev/null || true
+        uv pip install maturin
+        uv run maturin develop --release --manifest-path rust/Cargo.toml --uv
+        uv run python -c "import iwxxm_validate._rust"

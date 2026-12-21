@@ -2141,7 +2141,11 @@ export interface paths {
         };
         /**
          * API health
-         * @description Check API health and conversion availability.
+         * @description Check API health, conversion availability and the Schematron validator.
+         *
+         *     With ``REQUIRE_NATIVE_VALIDATOR=1`` (set in the API image) a missing Rust
+         *     validator answers 503, so a build that would skip Schematron never
+         *     becomes ready.
          */
         get: operations["health_health_get"];
         put?: never;
@@ -4144,6 +4148,11 @@ export interface components {
          * @description Health check response.
          */
         HealthResponse: {
+            /**
+             * Schematron Available
+             * @default true
+             */
+            schematron_available: boolean;
             /**
              * Service
              * @default metar-to-iwxxm
@@ -11486,6 +11495,15 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description Rust Schematron validator is required and missing */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -136,13 +136,8 @@ def test_validate_iwxxm_guard_paths(monkeypatch: pytest.MonkeyPatch) -> None:
     assert missing_ca.issues[0].code == "CA_SCHEMA_NOT_FOUND"
 
     monkeypatch.setattr(vi, "rust_available", lambda: False)
-    monkeypatch.setattr(
-        vi,
-        "validate",
-        lambda *a, **k: __import__("iwxxm_validate").ValidationReport(
-            ok=True, iwxxm_version="2023-1", profile="annex3", issues=[]
-        ),
-    )
+    monkeypatch.setattr(vi, "validate_xsd", lambda *_a, **_k: [])
+    monkeypatch.setattr(vi, "validate_schematron", lambda _xml, _version: [])
     fallback = validate_iwxxm("<r/>", iwxxm_version="2023-1")
     assert fallback.ok is True
 
@@ -154,8 +149,8 @@ def test_validate_iwxxm_guard_paths(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     monkeypatch.setattr(
         vi,
-        "xsd_path",
-        lambda _v: (_ for _ in ()).throw(FileNotFoundError("missing xsd")),
+        "schematron_path",
+        lambda _v: (_ for _ in ()).throw(FileNotFoundError("missing sch")),
     )
     missing = validate_iwxxm("<r/>", iwxxm_version="2023-1")
     assert missing.issues[0].code == "SCHEMA_NOT_AVAILABLE"

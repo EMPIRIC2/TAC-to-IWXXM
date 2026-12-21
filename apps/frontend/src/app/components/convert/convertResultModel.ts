@@ -9,6 +9,7 @@ import {
   convertedSub,
   notesHint,
   passedSub,
+  validTitle,
   stepsLeftHint,
   stepsTag,
 } from '@/utils/workPagesCopy';
@@ -65,6 +66,25 @@ export function skippedSteps(report: Pick<WorkReport, 'validation'>): number {
 }
 
 /**
+ * Title and tone for a report that failed no check: success only when both
+ * checks ran in full.
+ * @example
+ * // validHeadline(report);
+ */
+export function validHeadline(report: Pick<WorkReport, 'validation'>): {
+  tone: 'info' | 'success';
+  title: string;
+} {
+  const { xsd, schematron, unchecked = 0 } = report.validation;
+  const skipped = [
+    ...(xsd === 'skipped' ? [WORK_COPY.stepXsd] : []),
+    ...(schematron === 'skipped' ? [WORK_COPY.stepSchematron] : []),
+  ];
+  const title = validTitle(skipped, unchecked);
+  return { tone: title === WORK_COPY.passedTitle ? 'success' : 'info', title };
+}
+
+/**
  * Strip for a converted report.
  * @example
  * // resultStrip(report);
@@ -73,11 +93,11 @@ export function resultStrip(report: WorkReport): ResultStrip {
   const notes = plainNotes(report).length;
   const stage = resultStage(report);
   if (stage === 'valid') {
+    const headline = validHeadline(report);
     return {
-      tone: 'success',
-      title: WORK_COPY.passedTitle,
-      sub: passedSub(notes, skippedSteps(report)),
-      icon: 'check',
+      ...headline,
+      sub: passedSub(notes, skippedSteps(report), report.validation.unchecked),
+      icon: headline.tone === 'success' ? 'check' : 'alert',
     };
   }
   if (stage === 'invalid') {

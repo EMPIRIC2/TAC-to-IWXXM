@@ -15,6 +15,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { openPublicConverter } from './playwright-e2e-helpers';
 
+/** Title after validation when XSD and Schematron both ran (TC-VAL-STRICT-010). */
+const CHECKED_TITLE =
+  /Passed — IWXXM ready to send|Partly checked — \d+ Schematron rules? not evaluated/;
+
 const BAD_METAR = 'METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=';
 
 /** Convert one example or text from the Convert page. */
@@ -64,10 +68,16 @@ test.describe('Results (UI redesign phase 2)', () => {
     await page.getByTestId('results-acc-validation').click();
     await expect(page.getByTestId('results-steps').locator('li')).toHaveCount(5);
     await page.getByTestId('results-validate').click();
-    await expect(page.getByTestId('results-status')).toContainText(
-      'Passed — IWXXM ready to send',
-      { timeout: 60_000 },
-    );
+    // TC-VAL-STRICT-010: both checks ran; never "Not fully checked".
+    await expect(page.getByTestId('results-status')).toContainText(CHECKED_TITLE, {
+      timeout: 60_000,
+    });
+    // Opposite state: a server without the validator shows "skipped on this server".
+    await expect(
+      page.getByTestId('results-steps').locator('li').filter({
+        hasText: 'skipped on this server',
+      }),
+    ).toHaveCount(0);
 
     await page.getByTestId('results-acc-notes').click();
     await expect(page.getByTestId('results-acc-notes')).toContainText('5 info notes.');

@@ -364,18 +364,18 @@ def _sigmet_geometry_xml(
     if include_limits:
         if ir.get("lower_surface") in {"SFC", "GND"} and upper_fl is not None:
             limits = f"""
-              <aixm:lowerLimit>GND</aixm:lowerLimit>
-              <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>
               <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>"""
+              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+              <aixm:lowerLimit>GND</aixm:lowerLimit>
+              <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>"""
         elif ir.get("lower_surface") == "FRZLVL" and upper_fl is not None:
             inline_lo = ir.get("inline_frzlvl_lo")
             if inline_lo is not None:
                 limits = f"""
-              <aixm:lowerLimit uom="FL">{int(inline_lo)}</aixm:lowerLimit>
-              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>
               <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>"""
+              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+              <aixm:lowerLimit uom="FL">{int(inline_lo)}</aixm:lowerLimit>
+              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>"""
             else:
                 limits = f"""
               <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
@@ -383,16 +383,16 @@ def _sigmet_geometry_xml(
         elif ir.get("lower_ft") is not None and upper_fl is not None:
             unit = "[ft_i]" if str(ir.get("lower_unit", "FT")).upper() == "FT" else "m"
             limits = f"""
-              <aixm:lowerLimit uom="{unit}">{int(ir["lower_ft"])}</aixm:lowerLimit>
-              <aixm:lowerLimitReference>MSL</aixm:lowerLimitReference>
               <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>"""
+              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+              <aixm:lowerLimit uom="{unit}">{int(ir["lower_ft"])}</aixm:lowerLimit>
+              <aixm:lowerLimitReference>MSL</aixm:lowerLimitReference>"""
         elif lower_fl is not None and upper_fl is not None:
             limits = f"""
-              <aixm:lowerLimit uom="FL">{int(lower_fl)}</aixm:lowerLimit>
-              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>
               <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>"""
+              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+              <aixm:lowerLimit uom="FL">{int(lower_fl)}</aixm:lowerLimit>
+              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>"""
         elif upper_fl is not None:
             limits = f"""
               <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>

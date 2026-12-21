@@ -3773,6 +3773,11 @@
       "HealthResponse": {
         "description": "Health check response.",
         "properties": {
+          "schematron_available": {
+            "default": true,
+            "title": "Schematron Available",
+            "type": "boolean"
+          },
           "service": {
             "default": "metar-to-iwxxm",
             "title": "Service",
@@ -16988,7 +16993,7 @@
     },
     "/health": {
       "get": {
-        "description": "Check API health and conversion availability.",
+        "description": "Check API health, conversion availability and the Schematron validator.\n\nWith ``REQUIRE_NATIVE_VALIDATOR=1`` (set in the API image) a missing Rust\nvalidator answers 503, so a build that would skip Schematron never\nbecomes ready.",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -17000,6 +17005,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Rust Schematron validator is required and missing"
           }
         },
         "summary": "API health",

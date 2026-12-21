@@ -180,7 +180,9 @@ describe('Convert page', () => {
       ),
     );
     expect(
-      screen.getByRole('heading', { name: 'Passed — IWXXM ready to send' }),
+      screen.getByRole('heading', {
+        name: 'Not fully checked — XSD and Schematron did not run',
+      }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('convert-status-strip')).toHaveTextContent(
       'Checks passed (2 skipped on this server) · 1 note',

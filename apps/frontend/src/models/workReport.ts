@@ -78,6 +78,8 @@ export interface ValidationResult {
   schematron: StepState;
   /** Messages of failed validation findings. */
   messages: string[];
+  /** Schematron rules the server could not evaluate. Absent on older saved reports. */
+  unchecked?: number;
 }
 
 /**

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from iwxxm_validate import validate as iwxxm_validate
+from iwxxm_validate import validate_iwxxm as iwxxm_validate
 from tac_validate import lint as tac_lint
 
 from tac2iwxxm import convert as tac2iwxxm_convert

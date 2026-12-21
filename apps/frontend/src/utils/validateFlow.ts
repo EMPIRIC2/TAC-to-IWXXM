@@ -20,6 +20,9 @@ const SKIP_CODES: Record<'xsd' | 'schematron', string[]> = {
   schematron: ['SCHEMATRON_SKIPPED'],
 };
 
+/** Package finding for one Schematron rule the server could not evaluate. */
+const UNCHECKED_RULE_CODE = 'SCHEMATRON_XPATH_UNSUPPORTED';
+
 /**
  * State of one validation layer.
  * @example
@@ -65,6 +68,9 @@ export async function validateReport(
     xsd,
     schematron,
     messages: (wire.issues ?? []).map((issue) => issue.message),
+    unchecked: (wire.package_issues ?? []).filter(
+      (issue) => issue.code === UNCHECKED_RULE_CODE,
+    ).length,
     decoded: (wire.segments ?? []).map((seg, index) => ({
       id: index + 1,
       start: 0,

@@ -47,7 +47,7 @@
           <iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>
         </iwxxm:AerodromeHorizontalVisibility>
       </iwxxm:visibility>
-      <iwxxm:cloud nilReason="http://codes.wmo.int/common/nil/notDetectedByAutoSystem"/>
+      <iwxxm:cloud xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/notDetectedByAutoSystem"/>
     </iwxxm:MeteorologicalAerodromeObservation>
   </iwxxm:observation>
 </iwxxm:SPECI>

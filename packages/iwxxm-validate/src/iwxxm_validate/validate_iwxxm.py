@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from iwxxm_validate.api import validate
 from iwxxm_validate.ca_eccc_bundle import CA_ECCC_IWXXM_VERSION
 from iwxxm_validate.ca_eccc_validate import validate_ca_eccc_layered
 from iwxxm_validate.codelists import validate_codelist_references
@@ -18,11 +17,12 @@ from iwxxm_validate.paths import (
     codelists_dir,
     schematron_path,
     us_catalog_path,
-    xsd_path,
 )
 from iwxxm_validate.pin_sch import PinSchError, assert_pin_schematron_match
+from iwxxm_validate.schematron import validate_schematron
 from iwxxm_validate.validate_levels import catalog_roots, report_from_issues
 from iwxxm_validate.wellformed import run_wellformed_lxml
+from iwxxm_validate.xsd import validate_xsd
 
 # Compat alias for tests that call private helpers on this module.
 _catalog_roots = catalog_roots
@@ -86,7 +86,9 @@ _ENGINE_PROFILE = {
     "us_nws_convective_sigmet": "iwxxm_us",
 }
 _VALID_LEVELS = frozenset({"wellformed", "xsd", "schematron", "gml", "codelists"})
-_RUST_LEVELS = frozenset({"wellformed", "xsd", "schematron"})
+# XSD always runs on lxml (strict, local schema copies). The Rust XSD pass accepts
+# unknown elements and wrong types, so Rust keeps well-formedness and Schematron only.
+_RUST_LEVELS = frozenset({"wellformed", "schematron"})
 _LXML_LEVELS = frozenset({"xsd", "schematron"})
 
 
@@ -139,11 +141,16 @@ def _validate_core_levels(
         issues = _append_extended_levels([], xml_content, iwxxm_version=iwxxm_version, selected=selected)
         return report_from_issues(issues, iwxxm_version=iwxxm_version, profile=profile)
 
-    if rust_available() and rust_levels:
+    issues: list[Issue] = []
+    if "xsd" in selected:
+        issues.extend(validate_xsd(xml_content, iwxxm_version, profile=profile))
+    malformed = any(issue.code == "XML_SYNTAX_ERROR" for issue in issues)
+    if malformed or not rust_levels:
+        pass
+    elif rust_available():
         rust = rust_module()
         assert rust is not None
         try:
-            xsd = str(xsd_path(iwxxm_version))
             sch = str(schematron_path(iwxxm_version))
         except FileNotFoundError as exc:
             return ValidationReport(
@@ -161,24 +168,17 @@ def _validate_core_levels(
             )
         raw: list[dict[str, Any]] = rust.validate_document(
             xml_content,
-            xsd_path=xsd,
+            xsd_path="",
             sch_path=sch,
             catalog_roots=catalog_roots(iwxxm_version, profile=profile),
             levels=rust_levels,
         )
-        issues = issues_from_rust(raw)
+        issues.extend(issues_from_rust(raw))
     else:
-        issues: list[Issue] = []
         if "wellformed" in selected:
             issues.extend(run_wellformed_lxml(xml_content))
-        if lxml_levels and not any(issue.severity == "error" for issue in issues):
-            lxml_report = validate(
-                xml_content,
-                iwxxm_version=iwxxm_version,
-                profile=profile,
-                levels=tuple(lxml_levels),
-            )
-            issues.extend(list(lxml_report.issues))
+        if "schematron" in selected and not any(issue.severity == "error" for issue in issues):
+            issues.extend(validate_schematron(xml_content, iwxxm_version))
 
     merged = _append_extended_levels(issues, xml_content, iwxxm_version=iwxxm_version, selected=selected)
     return report_from_issues(merged, iwxxm_version=iwxxm_version, profile=profile)
@@ -196,7 +196,7 @@ def _validate_iwxxm(
     Validate IWXXM XML using the native Rust engine when available.
 
     Prefers ``iwxxm_validate._rust.validate_document`` (xmloxide: well-formed + XSD +
-    native Schematron). Falls back to the lxml ``validate()`` path when the extension
+    native Schematron). Falls back to lxml Schematron (soft skip for XSLT2) when the extension
     is not built (D-S014-T33-crates / E10-36).
 
     Parameters

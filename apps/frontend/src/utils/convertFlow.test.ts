@@ -365,6 +365,7 @@ describe('validate', () => {
       xsd: 'skipped',
       schematron: 'skipped',
       messages: [],
+      unchecked: 0,
       decoded: [],
     });
   });
@@ -386,6 +387,7 @@ describe('validate', () => {
       xsd: 'failed',
       schematron: 'todo',
       messages: ['element not allowed'],
+      unchecked: 0,
       decoded: [],
     });
   });
@@ -406,7 +408,31 @@ describe('validate', () => {
       xsd: 'passed',
       schematron: 'failed',
       messages: [],
+      unchecked: 0,
       decoded: [],
+    });
+  });
+
+  it('TC-VAL-STRICT-009 counts the Schematron rules the server could not evaluate', async () => {
+    installWorkApi({
+      validate: {
+        body: {
+          is_valid: true,
+          layers_passed: ['XML_SCHEMA', 'SCHEMATRON'],
+          package_issues: [
+            { code: 'SCHEMATRON_XPATH_UNSUPPORTED', message: 'a' },
+            { code: 'SCHEMATRON_XPATH_UNSUPPORTED', message: 'b' },
+            { code: 'OTHER', message: 'c' },
+          ],
+        },
+      },
+    });
+    const result = await validateReport('<x/>', 'METAR', {});
+    expect(result).toMatchObject({
+      state: 'passed',
+      xsd: 'passed',
+      schematron: 'passed',
+      unchecked: 2,
     });
   });
 

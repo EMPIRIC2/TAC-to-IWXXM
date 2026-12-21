@@ -40,8 +40,8 @@ def test_tc_ev055_005_native_xsd_no_schema_import_warning(metar_2025_2_xml: str)
     assert report.ok is True
 
 
-def test_tc_ev055_005_lxml_still_documents_import_gap(metar_2025_2_xml: str) -> None:
-    """Engine matrix: lxml soft-skips 2025-2 XSD compile (substitutionGroup / GML)."""
+def test_tc_ev055_005_lxml_compiles_2025_2_with_local_schemas(metar_2025_2_xml: str) -> None:
+    """lxml compiles the 2025-2 XSD from local schema copies: no soft skip."""
     from iwxxm_validate import validate
 
     report = validate(
@@ -50,7 +50,8 @@ def test_tc_ev055_005_lxml_still_documents_import_gap(metar_2025_2_xml: str) -> 
         profile="annex3",
         levels=("xsd",),
     )
-    assert any(i.code == "SCHEMA_IMPORT_WARNING" for i in report.issues)
+    assert report.issues == []
+    assert report.ok is True
 
 
 def test_tc_ev055_005_metrics_entrypoint_uses_native(metar_2025_2_xml: str) -> None:
