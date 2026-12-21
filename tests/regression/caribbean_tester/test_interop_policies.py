@@ -19,7 +19,8 @@ import pytest
 from tac2iwxxm.convert import convert
 from tac2iwxxm.heading_paste import HeadingPasteError, reports_for_convert
 
-# Soft-preview honesty is also locked in IwxxmPreviewPane.test.tsx / resultCard.test.ts
+# Soft-preview honesty is also locked in resultCard.test.ts (the Convert soft
+# preview pane was retired in UI redesign phase 2, FR-085).
 
 
 def test_soft_preview_never_shows_valid_with_publishable_status() -> None:

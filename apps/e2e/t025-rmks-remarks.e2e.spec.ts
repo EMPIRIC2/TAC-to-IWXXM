@@ -58,7 +58,7 @@ test.describe('T025: RMKS remarks enablement', () => {
   }) => {
     await openPublicConverter(page);
     await openConvertSettings(page);
-    await page.locator('#param-product').selectOption('METAR');
+    await page.getByTestId('product-type-select').selectOption('METAR');
     const toggle = page.getByTestId('keep-remarks-toggle');
     if (await toggle.isVisible().catch(() => false)) {
       if (!(await toggle.isChecked())) {
@@ -66,6 +66,7 @@ test.describe('T025: RMKS remarks enablement', () => {
       }
       expect(await toggle.isChecked()).toBe(true);
     }
+    await page.keyboard.press('Escape');
     await convertManualMetar(page, TAC_RMKS);
     await openConvertDownloadsTab(page, 30_000);
   });

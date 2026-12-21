@@ -14,7 +14,7 @@ from pathlib import Path
 from src.utilities.iwxxm_readable_decode import readable_decode_from_iwxxm
 
 REPO = Path(__file__).resolve().parents[4]
-SPEC = REPO / "apps" / "e2e" / "tc-ev061-uj064-068.e2e.spec.ts"
+SPEC = REPO / "apps" / "e2e" / "ui-redesign-convert.e2e.spec.ts"
 _FIXTURE = re.compile(r"const DECODE_ROWS_IWXXM = `([^`]*)`", re.S)
 _EMPTY_SHELL = """<?xml version="1.0" encoding="UTF-8"?>
 <iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2025-2"></iwxxm:METAR>
@@ -22,8 +22,8 @@ _EMPTY_SHELL = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 def _uj064_block(text: str) -> str:
-    marker = "EV-061 T2 — UJ-064"
-    return text.split(marker, 1)[1].split("test.describe(", 1)[0]
+    marker = "UJ-064: an uploaded IWXXM file"
+    return text.split(marker, 1)[1].split("\n  test(", 1)[0]
 
 
 def test_validate_fixture_without_fields_has_no_decode_rows() -> None:
@@ -45,5 +45,5 @@ def test_committed_validate_fixture_has_decode_rows() -> None:
     assert ".toBeVisible()" in block
     smoke = (REPO / "Makefile").read_text(encoding="utf-8")
     recipe = smoke.split("test-e2e-playwright-smoke:", 1)[1].split("\ntest-e2e-t2-product:", 1)[0]
-    assert "tc-ev061-uj064-068.e2e.spec.ts" in recipe
+    assert "ui-redesign-convert.e2e.spec.ts" in recipe
     assert "required decode rows" in recipe

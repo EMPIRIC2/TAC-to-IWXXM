@@ -102,7 +102,12 @@ function clearTokens(): void {
  * const _ = true;
  */
 export function getAccessToken(): string | null {
-  return localStorage.getItem('access_token');
+  try {
+    return localStorage.getItem('access_token');
+  } catch {
+    // Storage blocked (all cookies blocked): no stored sign-in.
+    return null;
+  }
 }
 
 /** Get stored refresh token. */

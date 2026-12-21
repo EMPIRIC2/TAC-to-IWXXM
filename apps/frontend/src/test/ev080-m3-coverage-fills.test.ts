@@ -3,10 +3,6 @@
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
-import {
-  applyWebkitDirectoryAttrs,
-  clearFileInputValue,
-} from '@/utils/fileInputHelpers';
 import { buildExportCandidates } from '@/utils/exportSelection';
 import { formatCatalogEntryCopy } from '@/utils/lintIssueCatalog';
 import { sanitizeOutputFilename } from '@/utils/outputFilename';
@@ -17,28 +13,6 @@ import {
   lintTac,
   validateIwxxm,
 } from '@/utils/api';
-
-describe('EV-080 fileInputHelpers', () => {
-  it('applyWebkitDirectoryAttrs no-ops on null and sets attrs on input', () => {
-    applyWebkitDirectoryAttrs(null);
-    const input = document.createElement('input');
-    applyWebkitDirectoryAttrs(input);
-    expect(input.getAttribute('webkitdirectory')).toBe('');
-    expect(input.getAttribute('directory')).toBe('');
-  });
-
-  it('clearFileInputValue no-ops on null and clears value', () => {
-    clearFileInputValue(null);
-    const input = document.createElement('input');
-    Object.defineProperty(input, 'value', {
-      value: 'x',
-      writable: true,
-      configurable: true,
-    });
-    clearFileInputValue(input);
-    expect(input.value).toBe('');
-  });
-});
 
 describe('EV-080 exportSelection / lintIssueCatalog / outputFilename edges', () => {
   it('buildExportCandidates defaults missing sessionOutputs', () => {

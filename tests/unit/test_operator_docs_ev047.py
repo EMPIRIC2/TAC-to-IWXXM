@@ -1,6 +1,6 @@
 """Operator docs gates — public help one-pager + local guides opt-in.
 
-Tracked one-pager lives under ``apps/frontend/public/help/`` (served with the
+Tracked one-pager lives under ``apps/frontend/public/help-files/`` (served with the
 web app). ``docs/guides/`` remains local opt-in. [Corpus: tests] [Corpus: product §F7]
 """
 
@@ -12,10 +12,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_ONE_PAGER = (
-    ROOT / "apps" / "frontend" / "public" / "help" / "operator-one-pager.md"
+    ROOT / "apps" / "frontend" / "public" / "help-files" / "operator-one-pager.md"
 )
 PUBLIC_HANDBOOK = (
-    ROOT / "apps" / "frontend" / "public" / "help" / "operator-handbook.md"
+    ROOT / "apps" / "frontend" / "public" / "help-files" / "operator-handbook.md"
 )
 LOCAL_ONE_PAGER = ROOT / "docs" / "guides" / "operator-one-pager.md"
 LOCAL_HANDBOOK = ROOT / "docs" / "guides" / "operator-handbook.md"

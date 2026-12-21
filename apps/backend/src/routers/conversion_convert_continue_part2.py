@@ -23,6 +23,7 @@ from src.utilities.ca_exchange_wire import (
     apply_ca_eccc_collect_output,
     ca_eccc_output_spec_for_request,
 )
+from src.utilities.convert_stop_point import stop_point_for_convert
 from src.utilities.strict_raise import (
     present_raised_severities,
     promote_convert_failure_severity,
@@ -341,6 +342,7 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
                 errors=acc.errors,
                 issues=acc.issues,
                 total_errors=len(acc.errors),
+                stopped_at=stop_point_for_convert(manual_text, files, pre_convert_lint_report, acc.issues),
             ).model_dump(),
         )
     envelope_ok: bool | None = None
@@ -380,5 +382,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
             failed_spans=acc.preview_failed_spans if preview else [],
             group_trace=group_trace,
             raised_severities=list(observed_raised),
+            stopped_at=stop_point_for_convert(manual_text, files, pre_convert_lint_report, promoted_issues),
         )
     )

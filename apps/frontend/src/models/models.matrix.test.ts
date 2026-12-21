@@ -17,11 +17,7 @@ import { join, relative, resolve } from 'node:path';
 import * as ModelsBarrel from './index';
 import type { Airport } from './airport';
 import type { HealthResponse, MassIngestResponse } from './api';
-import type {
-  ConversionParams,
-  ConvertedFile,
-  StoredConverterPreferences,
-} from './fileConverter';
+import type { ConvertedFile } from './fileConverter';
 import type { LivePlace, LiveReport } from './liveMap';
 import type {
   ConversionResponse,
@@ -35,10 +31,6 @@ import type {
   WorkSessionConvertResult,
 } from './workSession';
 import { airportsData } from '@/data/airportsCatalog';
-import {
-  conversionParamsFromStoredPreferences,
-  initialConversionParams,
-} from '@/utils/fileConverterParams';
 
 const MAX_SOURCE_LINES = 500;
 
@@ -103,19 +95,6 @@ describe('frontend models split matrix', () => {
       };
       expect(payload.group_trace?.[0]?.token).toBe('METAR');
     });
-
-    it('accepts stored preferences into ConversionParams (V+)', () => {
-      const prefs: StoredConverterPreferences = {
-        bulletinIdExample: 'SAAA00',
-        product: 'METAR',
-        strictLint: true,
-      };
-      const params = conversionParamsFromStoredPreferences(prefs);
-      expect(params.bulletinId).toBe('SAAA00');
-      expect(params.product).toBe('METAR');
-      const _typed: ConversionParams = params;
-      expect(_typed.iwxxmVersion).toBeTruthy();
-    });
   });
 
   describe('validation failure (V−)', () => {
@@ -128,13 +107,6 @@ describe('frontend models split matrix', () => {
         typeof value.longitude === 'number' &&
         Array.isArray(value.reports);
       expect(isLivePlace(bad)).toBe(false);
-    });
-
-    it('falls back safely for empty preferences (V− path still yields params)', () => {
-      const params = conversionParamsFromStoredPreferences({});
-      const baseline = initialConversionParams();
-      expect(params.profile).toBeTruthy();
-      expect(typeof baseline.strictLint).toBe('boolean');
     });
 
     it('rejects mass-ingest responses missing results', () => {

@@ -30,7 +30,6 @@
         "@mui/icons-material",
         "@mui/material",
         "@popperjs/core",
-        "@radix-ui/react-alert-dialog",
         "@radix-ui/react-aspect-ratio",
         "@radix-ui/react-avatar",
         "@radix-ui/react-context-menu",
@@ -39,6 +38,8 @@
         "@radix-ui/react-navigation-menu",
         "@radix-ui/react-progress",
         "@radix-ui/react-scroll-area",
+        "@radix-ui/react-tabs",
+        "@radix-ui/react-tooltip",
         "cmdk",
         "date-fns",
         "embla-carousel-react",
@@ -99,7 +100,6 @@
   },
   "ignore": [
     "apps/frontend/src/app/components/figma/ImageWithFallback.tsx",
-    "apps/frontend/src/app/components/ui/alert-dialog.tsx",
     "apps/frontend/src/app/components/ui/aspect-ratio.tsx",
     "apps/frontend/src/app/components/ui/avatar.tsx",
     "apps/frontend/src/app/components/ui/breadcrumb.tsx",
@@ -122,9 +122,11 @@
     "apps/frontend/src/app/components/ui/sidebar-context.tsx",
     "apps/frontend/src/app/components/ui/sidebar-menu.tsx",
     "apps/frontend/src/app/components/ui/sidebar-shell.tsx",
-    "apps/frontend/src/models/index.ts",
     "apps/frontend/src/app/components/ui/skeleton.tsx",
     "apps/frontend/src/app/components/ui/table.tsx",
-    "apps/frontend/src/app/components/ui/use-mobile.ts"
+    "apps/frontend/src/app/components/ui/tabs.tsx",
+    "apps/frontend/src/app/components/ui/tooltip.tsx",
+    "apps/frontend/src/app/components/ui/use-mobile.ts",
+    "apps/frontend/src/utils/openapiTypes.ts"
   ]
 }

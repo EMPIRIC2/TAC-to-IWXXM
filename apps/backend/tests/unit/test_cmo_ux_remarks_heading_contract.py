@@ -1,6 +1,6 @@
 """API contract: remarks on/off + INVALID_AHL heading (CMO UX streamlining).
 
-Pairs with apps/e2e/cmo-ux-streamline-remarks.e2e.spec.ts.
+Pairs with apps/e2e/ui-redesign-convert-regressions.e2e.spec.ts (the CMO UX spec retired with the old Convert workbench).
 [Corpus: api] [Corpus: journeys §UJ-026] [Corpus: tests]
 """
 

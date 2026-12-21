@@ -7,7 +7,6 @@
  */
 import { expect, test, type Page, type Request } from '@playwright/test';
 import {
-  dismissPrivacyNoticeIfPresent,
   openConvertLibraryPickers,
   openPublicConverter,
 } from './playwright-e2e-helpers';
@@ -362,16 +361,6 @@ async function stubProfilesApis(
   return captured;
 }
 
-async function openProfiles(page: Page): Promise<void> {
-  await openPublicConverter(page);
-  await page.getByTestId('shell-nav-profiles').click();
-  await expect(page.getByTestId('conversion-profiles-page')).toBeVisible();
-}
-
-function expectBearer(req: Request): void {
-  expect(req.headers().authorization).toBe(`Bearer ${MOCK_TOKEN}`);
-}
-
 test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => {
   test('omitted rule packs and overlays use the stub defaults', () => {
     const omitted = profileLists();
@@ -380,73 +369,6 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
     expect(omitted.overlays).toEqual([DEFAULT_OVERLAY]);
     expect(supplied.rulePacks).toEqual([]);
     expect(supplied.overlays).toEqual([]);
-  });
-
-  test('guest: Conversion profiles prompts for sign-in', async ({ page }) => {
-    test.skip(
-      true,
-      'Retired — Conversion profiles shell nav removed (EV-RPC TC-EVPVD-001)',
-    );
-    await openProfiles(page);
-    await expect(page.getByTestId('conversion-profiles-sign-in')).toBeVisible();
-    await expect(page.getByTestId('conversion-profiles-page')).toContainText(
-      /Sign in to open the conversion profiles/i,
-    );
-  });
-
-  test('TC-EV933-006: inspect catalog, save pack + overlay, convert with Conversion library', async ({
-    page,
-  }) => {
-    test.skip(
-      true,
-      'Retired — Profile Builder authoring UI removed; convert pickers covered elsewhere',
-    );
-    await seedMockAuth(page);
-    await stubWorkbenchNoise(page);
-    const captured = await stubProfilesApis(page);
-
-    await openProfiles(page);
-
-    await expect(page.getByTestId('conversion-profiles-summary')).toBeVisible();
-    await expect(
-      page.getByTestId('conversion-profiles-authoring-retired'),
-    ).toBeVisible();
-    await expect(page.getByTestId('conversion-profiles-select')).toHaveValue(
-      'ICAO_2025',
-    );
-    expect(captured.catalog.length).toBeGreaterThan(0);
-    expectBearer(captured.catalog[0]!);
-
-    await page.getByTestId('conversion-profiles-select').selectOption('US_FAA_NWS');
-    await expect(page.getByTestId('conversion-profiles-select')).toHaveValue(
-      'US_FAA_NWS',
-    );
-
-    await page.getByTestId('shell-nav-converter').click();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
-    await dismissPrivacyNoticeIfPresent(page);
-
-    await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
-    await page
-      .getByTestId('conversion-library-select')
-      .selectOption('LIB.CONVERSION.US_FAA_NWS');
-
-    const editor = page.getByTestId('tac-editor');
-    await editor.click();
-    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
-    await page.keyboard.insertText(METAR_TAC);
-    await page.getByTestId('convert-button').click();
-    await expect.poll(() => captured.convert.length).toBeGreaterThan(0);
-
-    const convertReq = captured.convert[0]!;
-    expectBearer(convertReq);
-    const form = convertReq.postDataBuffer()?.toString('utf8') ?? '';
-    expect(form).toMatch(
-      /name="conversion_library_id"\r?\n\r?\nLIB\.CONVERSION\.US_FAA_NWS/,
-    );
-    expect(form).not.toMatch(/name="overlay_id"/);
-    expect(form).not.toMatch(/name="semantic_profile"/);
   });
 
   test('TC-EV933-006 regression: library pickers + dissemination drawer still work', async ({
@@ -466,55 +388,5 @@ test.describe('UJ-072: ConversionProfile editor (EV-933 / TC-EV933-006)', () => 
     );
 
     // DI-008: dissemination drawer removed; no opposite-state locator remains.
-  });
-
-  test('TC-EV1120-010/012/014/017: summary, compare, blocks, and starter sync', async ({
-    page,
-  }) => {
-    test.skip(
-      true,
-      'Retired — Conversion profiles page unmounted; glanceable summary lives on Convert',
-    );
-    await seedMockAuth(page);
-    await stubWorkbenchNoise(page);
-    await stubProfilesApis(page, { rulePacks: [], overlays: [] });
-
-    await openProfiles(page);
-
-    await expect(page.getByTestId('conversion-profiles-summary')).toBeVisible();
-    await expect(page.getByTestId('conversion-profiles-summary-primary')).toContainText(
-      /ICAO_2025/i,
-    );
-    await page
-      .getByTestId('conversion-profiles-compare-select')
-      .selectOption('US_FAA_NWS');
-    await expect(page.getByTestId('conversion-profiles-summary-compare')).toContainText(
-      /US_FAA_NWS/i,
-    );
-    await expect(
-      page
-        .getByTestId('conversion-profiles-summary')
-        .getByText(/Different from US_FAA_NWS/i),
-    ).toBeVisible();
-    await expect(page.getByTestId('conversion-profiles-summary')).toContainText(
-      /Difference notes compared with ICAO_2025/i,
-    );
-
-    await page.getByTestId('conversion-profiles-block-output-validation').click();
-    await expect(page.getByTestId('conversion-profiles-block-detail')).toContainText(
-      /WMO IWXXM 2025-2/i,
-    );
-    await expect(
-      page.getByTestId('conversion-profiles-block-jump-catalog'),
-    ).toBeVisible();
-  });
-
-  test('TC-EV1120-011/013/015: workbench twin and profile-aware example refresh', async ({
-    page: _page,
-  }) => {
-    test.skip(
-      true,
-      'Retired — US_FAA_NWS national line dropped (F36 / M1); ICAO baseline only',
-    );
   });
 });

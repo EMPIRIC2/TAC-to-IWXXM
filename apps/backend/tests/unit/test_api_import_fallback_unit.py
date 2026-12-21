@@ -277,7 +277,9 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
     fake_routers = _stub_module(
         "routers",
         comprehensive_validation=fake_comprehensive_validation_router,
+        account=fake_router_module,
         api_keys=fake_router_module,
+        beta_pages=fake_router_module,
         conversion=fake_conversion_router,
         conversion_meta=fake_conversion_meta_router,
         conversion_profiles=fake_router_module,
@@ -291,6 +293,8 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         live_map=fake_router_module,
         live_map_data=fake_router_module,
         mass_ingest=fake_mass_ingest_router,
+        privacy_analytics=fake_router_module,
+        rule_hits=fake_router_module,
         quality_metrics=fake_router_module,
         rule_catalogs=fake_router_module,
         station_health=fake_router_module,
@@ -299,6 +303,7 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         tac_quality=fake_tac_quality_router,
         validation=fake_router_module,
         work_sessions=fake_router_module,
+        work_sessions_trash=fake_router_module,
     )
 
     stubs = {
@@ -308,6 +313,8 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         "fastapi.responses": fake_fastapi_responses,
         "config": _stub_module("config"),
         "config.icao_opmet": fake_config_icao,
+        "api_body_limit": _stub_module("api_body_limit", BodyLimitMiddleware=object),
+        "api_validation_errors": _stub_module("api_validation_errors", install_validation_errors=lambda _app: None),
         "msgspec_http": _stub_module(
             "msgspec_http",
             msgspec_json_response=lambda obj, **_kwargs: obj,

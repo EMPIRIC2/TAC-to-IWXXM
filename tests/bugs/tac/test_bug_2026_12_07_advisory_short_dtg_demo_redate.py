@@ -8,6 +8,10 @@ TCA / VAA / SWXA / VONA parsers resolve short DTGs through
 ``tac2iwxxm.time_anchor.short_dtg_to_iso``; the workbench re-dates advisory demo
 bodies on load (``redateAdvisoryExample``) while explicit years in real messages
 stay as written. [Corpus: product §F26/F27/F28/F32] [Corpus: domain]
+
+Amended 2026-12-18: the workbench re-date (AC2 loader) was retired with the old
+Convert workbench in UI redesign phase 2 (FR-085). The parser fix (AC1) and the
+WMO-exact demo fixture stay guarded.
 """
 
 from __future__ import annotations
@@ -20,9 +24,11 @@ from tac2iwxxm.time_anchor import pop_bulletin_anchor, push_bulletin_anchor
 
 ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "apps" / "frontend" / "src"
-REDATE_UTIL = FRONTEND / "utils" / "redateAdvisoryExample.ts"
-LOADER = FRONTEND / "hooks" / "useFileConverterPart4.ts"
-DEPS = FRONTEND / "hooks" / "fileConverterDeps.ts"
+RETIRED = (
+    FRONTEND / "utils" / "redateAdvisoryExample.ts",
+    FRONTEND / "hooks" / "useFileConverterPart4.ts",
+    FRONTEND / "hooks" / "fileConverterDeps.ts",
+)
 TCA_DEMO = FRONTEND / "fixtures" / "examples" / "bodies" / "tca_a2_2.tac"
 GOLDEN_TAC = (
     ROOT
@@ -66,7 +72,7 @@ class TestConverterShortDtg:
 
 
 class TestWorkbenchDemoRedate:
-    """AC2 — the workbench re-dates advisory demo bodies on load; fixtures stay WMO-exact."""
+    """AC2 — demo fixtures stay WMO-exact; the workbench re-date is retired."""
 
     def test_demo_fixture_is_still_the_wmo_text(self) -> None:
         assert (
@@ -77,17 +83,6 @@ class TestWorkbenchDemoRedate:
             encoding="utf-8"
         )
 
-    def test_loader_redates_through_deps(self) -> None:
-        assert REDATE_UTIL.is_file()
-        util = REDATE_UTIL.read_text(encoding="utf-8")
-        assert "export function redateAdvisoryExample(" in util
-        # Full DTG, day-only stamps and the advisory-number year are all shifted.
-        for name in ("FULL_DTG", "DAY_HHMM", "ADVISORY_NR_LINE"):
-            assert f"const {name} = /" in util, name
-        assert (
-            "export { redateAdvisoryExample } from '@/utils/redateAdvisoryExample';"
-            in DEPS.read_text(encoding="utf-8")
-        )
-        loader = LOADER.read_text(encoding="utf-8")
-        assert "D.redateAdvisoryExample(example.body)" in loader
-        assert "const exampleTac = example.body.replace" not in loader
+    def test_workbench_redate_retired(self) -> None:
+        """Retired with the old Convert workbench in UI redesign phase 2 (FR-085)."""
+        assert not [path for path in RETIRED if path.exists()]

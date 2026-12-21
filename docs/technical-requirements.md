@@ -1,7 +1,7 @@
 # Technical requirements
 
 > Index: [README.md](README.md) 
-> Last updated: 2026-11-24
+> Last updated: 2026-12-18
 
 This document states functional and technical requirements, required decisions,
 and pass criteria. Behavioral product scope lives in
@@ -84,6 +84,27 @@ repository root.
 Vulture, jscpd, and Radon stay advisory until a clean baseline exists. Add a TR row
 when one of them becomes fail-closed. Tools not listed here are deferred and have no
 requirement id.
+
+## Operator UI (redesign)
+
+Session `ui-redesign-2026-12-18`, items TR-1 to TR-10 of the session brief.
+Phase 1 delivers TR-U01 to TR-U04, TR-U06, TR-U07 and TR-U10 for the shell and
+the shared controls. The pages follow in later phases.
+
+| ID | Requirement | Pass criterion |
+|----|-------------|----------------|
+| TR-U01 | Colour roles from the redesign file `colour-modes.json` are CSS variables in `apps/frontend/src/styles/theme.css`. `data-theme` (`light`, `dark`, `hc`, `hcd`) and `data-cv` (`std`, `rg`, `by`, `mono`) on `<html>` select them. No component uses a raw gray, slate or zinc class or a hex value. | `rawColourGuard.test.ts` passes for the shell and shared-control files (TC-UIR-003). Later phases add each page to the guard. |
+| TR-U02 | Text size sets the root font size (12.25, 14, 16, 18px). Text and layout sizes use rem. | `data-text-size` changes the root size; shell sizes are rem (TC-UIR-002). |
+| TR-U03 | Every control is at least 44px tall. Focus is a 3px outline. | Shared controls use `min-h-control` or `size-control`; the base stylesheet sets the focus outline. |
+| TR-U04 | The page is a container (`container-type: inline-size`) with rules at 1600, 1100, 900 and 640px. Reference widths 390, 820, 1280, 1440 and 1920px each get an e2e screenshot. | `ui-redesign-shell.e2e.spec.ts` (TC-UIR-004). Phase 1 uses the 1600, 1100 and 640px rules; 900px is a page rule for later phases. |
+| TR-U05 | Status never relies on colour: each status has a word and a shape. | Review of each page as it is rebuilt. |
+| TR-U06 | Motion runs only under `prefers-reduced-motion: no-preference` and when "Reduce motion" is off. | `theme.css` stops animation and transition in both cases (TC-UIR-002). |
+| TR-U07 | New paths `/results`, `/live-feed`, `/dissemination`, `/profile`, `/privacy`, `/wis2-setup` and `/help` join `appRoutes.json`, the per-page HTML and the sitemap check. | The seven paths are in the route table (TC-EV-PAGEURL-001, TC-EV-PAGEURL-004). The static help files moved from `public/help/` to `public/help-files/`, because a route must not have the name of a static folder (`tests/unit/test_frontend_page_urls.py`). |
+| TR-U08 | Existing gates hold: 500 lines per file, complexity 10, 100% coverage, jsdoc, operator copy catalog. Existing e2e test ids stay where the element stays; specs change in the same pull request where it does not. | `make validate-fast` and the frontend gates pass. |
+| TR-U09 | Use the repository shadcn components (Button, Badge, StatusBanner, ValidityStrip) restyled to the tokens. lucide icons at 16px. | No look-alike component is added. |
+| TR-U10 | Preferences persist in browser storage for guests and in the account when the operator is signed in. | Phase 1 stores them in the browser for every operator. Phase 3: Save on Preferences also writes a copy to the Supabase user metadata when signed in, and the page loads that copy when it is newer than the browser's (TC-UIR3-003). |
+| TR-U11 | Consent, usage events and error reports are stored in DO Postgres (`privacy_consent_records`, `usage_events`, `error_reports`). The server refuses events and error reports without the matching consent, accepts only fixed event names and fields (no report text, station identifier or email), scrubs error text, and offers a copy and delete by the browser's random client id. Retention, hosting country, data controller, privacy contact and re-ask interval are operator values in `apps/frontend/src/data/privacyNotice.json` (and `PRIVACY_RETENTION_DAYS`). | `test_privacy_analytics_tr17.py` (TC-UIR3-007); browser side TC-UIR3-001, TC-UIR3-002. Session brief TR-17. |
+| TR-U12 | Delete account and sign out everywhere go through Supabase Auth: `DELETE /api/v1/account` removes the caller's synced work sessions and then the Auth user with the server secret key; sign out everywhere uses the global scope. | `test_account_delete_tr18.py` (TC-UIR3-008); TC-UIR3-004. Session brief TR-18. |
 
 ## Conversion and validation
 

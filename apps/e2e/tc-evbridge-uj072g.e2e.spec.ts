@@ -6,23 +6,12 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import {
-  dismissPrivacyNoticeIfPresent,
   openConvertDownloadsTab,
   openConvertLibraryPickers,
   openPublicConverter,
 } from './playwright-e2e-helpers';
 
-const MOCK_TOKEN = 'e2e-mock-bridge-jwt';
 const METAR_TAC = 'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990=';
-
-async function seedMockAuth(page: Page): Promise<void> {
-  await page.addInitScript((token) => {
-    const expiresAt = String(Math.floor(Date.now() / 1000) + 3600);
-    localStorage.setItem('access_token', token);
-    localStorage.setItem('refresh_token', 'e2e-mock-refresh');
-    localStorage.setItem('expires_at', expiresAt);
-  }, MOCK_TOKEN);
-}
 
 async function stubLibraryNoise(page: Page): Promise<void> {
   await page.route('**/api/v1/library-assets**', async (route) => {
@@ -116,6 +105,7 @@ async function stubLibraryNoise(page: Page): Promise<void> {
 }
 
 test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
+  // Library pickers: Preferences › Converting › Conversion steps. [Corpus: fr FR-099]
   test('TC-EVBRIDGE-007: five Convert library pickers + Beta; hard-cut FormData', async ({
     page,
   }) => {
@@ -173,25 +163,5 @@ test.describe('EV-bridge — UJ-072g Libraries + hard cut', () => {
     await openConvertDownloadsTab(page, 30_000);
     expect(postedConversionLibrary).toBe('LIB.CONVERSION.ICAO_2025');
     expect(postedSemantic).toBeNull();
-  });
-
-  test('TC-EVBRIDGE-005/006/010: Profile Libraries tabs + Mapping bridge Beta', async ({
-    page,
-  }) => {
-    test.skip(
-      true,
-      'Retired — five-library Profile Builder + Mapping bridge unmounted (TC-EVPVD-001)',
-    );
-    await seedMockAuth(page);
-    await stubLibraryNoise(page);
-    await page.goto('/profiles');
-    await dismissPrivacyNoticeIfPresent(page);
-
-    await expect(page.getByTestId('conversion-profiles-page')).toBeVisible({
-      timeout: 30_000,
-    });
-    await expect(
-      page.getByTestId('conversion-profiles-authoring-retired'),
-    ).toBeVisible();
   });
 });

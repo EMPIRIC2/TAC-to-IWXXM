@@ -1,12 +1,18 @@
 /**
- * F39 Station health — per-station search, typeahead panel, stat tiles (mocked routes).
+ * F39 Station health — search narrows the table and a picked station opens
+ * the compare section (Beta page, mocked overview route).
  *
- * [Corpus: product §F39] [Corpus: api §Station health] [Corpus: tests]
+ * The redesign replaced the typeahead station panel with the compare
+ * section, and removed the grade tiles, sparkline and eval stats. The full
+ * flow against the real API is in `beta-station-health.e2e.spec.ts`.
+ *
+ * [Corpus: product §F39] [Corpus: api §Station health] [Corpus: fr FR-090..FR-097]
+ * [Corpus: tests]
  */
 import { expect, test, type Page } from '@playwright/test';
-import { openPublicConverter } from './playwright-e2e-helpers';
+import { openBetaNavItem, openPublicConverter } from './playwright-e2e-helpers';
 
-const TIER1_IDS = [
+const METRIC_IDS = [
   'metar_availability',
   'metar_timeliness',
   'taf_availability',
@@ -18,264 +24,128 @@ const TIER1_IDS = [
   'taf_rule_conformance',
 ];
 
-function dims(score: number, band: string, numerator: number, denominator: number) {
-  return TIER1_IDS.map((id) => ({
-    id,
-    label: id.replaceAll('_', ' '),
-    score_pct: score,
-    band,
-    numerator,
-    denominator,
-    source: 'ICAO Annex 3',
-  }));
+/** One overview station row with every metric at `pct`. */
+function station(icao: string, name: string, pct: number) {
+  const met = pct >= 95;
+  return {
+    icao,
+    name,
+    country: 'Test country',
+    icao_region: 'CAR',
+    wmo_region: 'IV',
+    cmo_member: false,
+    metrics: Object.fromEntries(METRIC_IDS.map((id) => [id, pct])),
+    reporting_met: met,
+    quality_met: met,
+    wmo_met: met,
+    lowest: { metric_id: 'metar_availability', pct },
+    received: 20,
+    converted_pct: 100,
+    errors: 0,
+    warnings: 0,
+    top_issue: null,
+    has_schedule: true,
+  };
 }
 
 const STATIONS = [
-  {
-    icao: 'TTPP',
-    name: 'Piarco Intl',
-    wmo_region: 'IV',
-    overall_grade: 'A',
-    overall_score: 97,
-    products: [],
-    tier1_dimensions: dims(97, 'A', 19, 20),
-  },
-  {
-    icao: 'MZBZ',
-    name: 'Belize Philip Goldson Intl',
-    wmo_region: 'IV',
-    overall_grade: 'F',
-    overall_score: 0,
-    products: [],
-    tier1_dimensions: dims(0, 'F', 0, 20),
-  },
-  {
-    icao: 'MKJP',
-    name: 'Kingston Norman Manley',
-    wmo_region: 'IV',
-    overall_grade: 'B',
-    overall_score: 88,
-    products: [],
-    tier1_dimensions: dims(88, 'B', 17, 20),
-  },
+  station('TTPP', 'Piarco Intl', 97),
+  station('MZBZ', 'Belize Philip Goldson Intl', 0),
+  station('MKJP', 'Kingston Norman Manley', 88),
 ];
 
-function listBody(stations: typeof STATIONS) {
-  const counts: Record<string, number> = { A: 0, B: 0, C: 0, D: 0, F: 0 };
-  for (const row of stations) {
-    counts[row.overall_grade] = (counts[row.overall_grade] ?? 0) + 1;
-  }
+function overviewBody() {
+  const met = STATIONS.filter((s) => s.wmo_met).length;
   return {
-    window: '6h',
-    computed_at: '2026-12-08T12:00:00Z',
-    stations,
-    summary: { station_count: stations.length, grade_counts: counts },
-  };
-}
-
-function seriesBody() {
-  const points = Array.from({ length: 30 }, (_, index) => {
-    const day = String(index + 1).padStart(2, '0');
-    const score = index === 13 ? 72 : 96;
-    return {
-      t: `2026-11-${day}T00:00:00Z`,
-      score_pct: score,
-      band: score < 80 ? 'C' : 'A',
-      numerator: Math.round(score / 5),
-      denominator: 20,
-    };
-  });
-  return {
-    icao: 'TTPP',
-    metric: 'metar_availability',
     window: '30d',
-    bucket: '1d',
+    range: { start: '2026-11-08T12:00:00Z', end: '2026-12-08T12:00:00Z' },
     computed_at: '2026-12-08T12:00:00Z',
-    points,
+    target_pct: 95,
+    target_note: '',
+    cmo_criteria: { label: 'CMO criteria', configured: false, note: 'To confirm' },
+    schematron_in_monitoring: false,
+    stations: STATIONS,
+    summary: {
+      station_count: STATIONS.length,
+      met_count: met,
+      reporting_met_count: met,
+      quality_met_count: met,
+      error_total: 0,
+      error_station_count: 0,
+      worst_error_station: null,
+    },
+    needs_action: {
+      below_target: [],
+      stations_without_schedule: 0,
+      open_incidents: 0,
+      schematron_not_run: false,
+    },
+    countries: ['Test country'],
   };
-}
-
-async function mockStationHealth(page: Page): Promise<void> {
-  await page.route('**/api/v1/station-health/metrics', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        metrics: TIER1_IDS.map((id) => ({
-          id,
-          label: id.replaceAll('_', ' '),
-          description: `Tier 1 ${id}`,
-          unit: 'percent',
-          higher_is_better: true,
-        })),
-      }),
-    });
-  });
-  await page.route('**/api/v1/station-health/eval-benchmark**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        computed_at: '2026-12-08T12:00:00Z',
-        window_hours: 24,
-        products: ['metar', 'taf'],
-        partial_decode_count: 1,
-        lint_count: 4,
-        top_lint_codes: [],
-        convert_failure_count: 0,
-        iwxxm_validation: { pass: 40, fail: 2, skip: 0 },
-        failure_locations: [],
-        product_breakdown: [],
-        icao_filter: null,
-      }),
-    });
-  });
-  await page.route('**/api/v1/station-health/stations?**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        stations: [
-          { icao: 'TTPP', name: 'Piarco Intl', wmo_region: 'IV', overall_grade: 'A' },
-        ],
-      }),
-    });
-  });
-  await page.route('**/api/v1/station-health/TTPP/series?**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(seriesBody()),
-    });
-  });
-  await page.route('**/api/v1/station-health/TTPP', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        icao: 'TTPP',
-        name: 'Piarco Intl',
-        wmo_region: 'IV',
-        record_count: 240,
-        windows: {
-          '6h': {
-            overall_grade: 'A',
-            overall_score: 97,
-            grading_profile: 'car-cmo-v1',
-            tier1_dimensions: dims(97, 'A', 19, 20),
-            products: [],
-            tier2_counts: { maintenance_auto: 1 },
-            issue_code_counts: { 'METAR-013': 2 },
-          },
-          '1d': { overall_grade: 'A', overall_score: 96 },
-          '30d': { overall_grade: 'B', overall_score: 90 },
-          '90d': { overall_grade: 'B', overall_score: 89 },
-        },
-      }),
-    });
-  });
-  await page.route('**/api/v1/station-health?**', async (route) => {
-    const url = new URL(route.request().url());
-    const icao = url.searchParams.get('icao');
-    const q = url.searchParams.get('q');
-    let rows = STATIONS;
-    if (icao) {
-      const wanted = icao.split(',');
-      rows = STATIONS.filter((row) => wanted.includes(row.icao));
-    } else if (q) {
-      const needle = q.toLowerCase();
-      rows = STATIONS.filter(
-        (row) =>
-          row.icao.toLowerCase().startsWith(needle) ||
-          row.name.toLowerCase().includes(needle),
-      );
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(listBody(rows)),
-    });
-  });
 }
 
 async function openStationHealth(page: Page): Promise<void> {
-  await mockStationHealth(page);
+  await page.route('**/api/v1/station-health/overview**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(overviewBody()),
+    });
+  });
   await openPublicConverter(page);
-  await page.getByTestId('shell-nav-stations').click();
-  await expect(page.getByTestId('station-health-page')).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(page.getByTestId('station-health-row-TTPP')).toBeVisible({
-    timeout: 15_000,
-  });
+  await openBetaNavItem(page, 'stations');
+  await expect(page.getByTestId('health-page')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('health-row-TTPP')).toBeVisible({ timeout: 15_000 });
 }
 
 test.describe('F39 Station health', () => {
-  test('TC-SH-016 station search narrows the matrix', async ({ page }) => {
+  test('TC-SH-016 station search narrows the table', async ({ page }) => {
     await openStationHealth(page);
-    await expect(page.getByTestId('station-health-row-MZBZ')).toBeVisible();
-    await expect(page.getByTestId('station-health-tier1-row-count')).toHaveText(
-      '3 stations in matrix',
+    await expect(page.getByTestId('health-row-MZBZ')).toBeVisible();
+    await expect(page.getByTestId('health-foot')).toContainText(
+      'Showing 3 of 3 stations',
     );
-    await page.getByTestId('station-health-station-search').fill('TTPP, MKJP');
-    await expect(page.getByTestId('station-health-tier1-row-count')).toHaveText(
-      '2 stations in matrix',
-      { timeout: 15_000 },
+    await page.getByTestId('health-search').fill('Kingston');
+    await expect(page.getByTestId('health-foot')).toContainText(
+      'Showing 1 of 3 stations',
     );
-    // Opposite state: MZBZ was visible above before the ICAO list filter.
-    await expect(page.getByTestId('station-health-row-MZBZ')).toHaveCount(0);
-    await expect(page.getByTestId('station-health-row-TTPP')).toBeVisible();
-    await expect(page.getByTestId('station-health-row-MKJP')).toBeVisible();
+    // Opposite state: MZBZ was visible above before the search.
+    await expect(page.getByTestId('health-row-MZBZ')).toHaveCount(0);
+    await expect(page.getByTestId('health-row-TTPP')).toHaveCount(0);
+    await expect(page.getByTestId('health-row-MKJP')).toBeVisible();
   });
 
-  test('TC-SH-017 suggestion click opens the station panel with grade tiles and sparkline', async ({
+  test('TC-SH-017 a picked station opens the compare section with its metrics', async ({
     page,
   }) => {
     await openStationHealth(page);
-    const search = page.getByTestId('station-health-station-search');
-    await search.click();
-    await search.fill('tt');
-    await page
-      .getByTestId('station-health-station-suggestion-TTPP')
-      .click({ timeout: 15_000 });
-    await expect(search).toHaveValue('TTPP');
-    await expect(page.getByTestId('station-health-station-panel')).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(page.getByTestId('station-health-panel-icao')).toHaveText('TTPP');
-    await expect(page.getByTestId('station-health-panel-window-6h')).toContainText('A');
-    await expect(page.getByTestId('station-health-panel-window-30d')).toContainText(
-      'B',
+    await page.getByTestId('health-station-TTPP').click();
+    const compare = page.getByTestId('health-compare');
+    await expect(compare).toBeVisible();
+    await expect(page.getByTestId('health-compare-title')).toHaveText(
+      'TTPP · Piarco Intl: all metrics',
     );
-    await expect(page.getByTestId('station-health-sparkline-bar')).toHaveCount(30);
-    await expect(page.getByTestId('station-health-sparkline-caption')).toContainText(
-      'Lowest 72 % on 14 Nov',
+    await expect(page.getByTestId('health-compare-metar_availability-TTPP')).toHaveText(
+      '97',
     );
-    await expect(
-      page.getByTestId('station-health-panel-dim-metar_availability'),
-    ).toContainText('19 / 20');
-    await expect(page).toHaveURL(/station=TTPP/);
-    await page.getByTestId('station-health-panel-close').click();
-    // Opposite state: the panel was visible above before Close panel.
-    await expect(page.getByTestId('station-health-station-panel')).toHaveCount(0);
-    await expect(page).not.toHaveURL(/station=/);
+    await expect(page.getByTestId('health-compare-wmo-TTPP')).toContainText('Met');
+    await page.getByTestId('health-compare-close').click();
+    // Opposite state: the compare section was visible above before Close.
+    await expect(compare).toHaveCount(0);
   });
 
-  test('TC-SH-018 stat tiles show counts', async ({ page }) => {
+  // TC-SH-018 now checks the verdict tiles: the grade counts, sparkline and
+  // eval stats are gone from the redesign.
+  test('TC-SH-018 verdict and tiles show counts', async ({ page }) => {
     await openStationHealth(page);
-    await expect(page.getByTestId('station-health-stats')).toBeVisible();
-    await expect(page.getByTestId('station-health-stat-graded')).toContainText('3');
-    await expect(page.getByTestId('station-health-grade-count-A')).toHaveText('A: 1');
-    await expect(page.getByTestId('station-health-grade-count-F')).toHaveText('F: 1');
-    await expect(page.getByTestId('station-health-stat-below-line')).toContainText('2');
-    await expect(page.getByTestId('station-health-stat-silent-list')).toHaveText(
-      'MZBZ',
+    await expect(page.getByTestId('health-verdict')).toContainText(
+      '1 of 3 stations met WMO standards',
     );
-    await expect(page.getByTestId('station-health-eval-one-liner')).toContainText(
-      'Partial decode 1 · Lint 4',
-      { timeout: 15_000 },
+    await expect(page.getByTestId('health-verdict')).toContainText(
+      'Not met: MZBZ, MKJP',
     );
-    await page.getByTestId('station-health-eval-toggle').click();
-    await expect(page.getByTestId('station-health-eval-stats')).toBeVisible();
+    await expect(page.getByTestId('health-tile-rep')).toContainText('1 of 3 met');
+    await expect(page.getByTestId('health-tile-conv')).toContainText('No errors');
+    await expect(page.getByTestId('health-page')).not.toContainText(/\bGrade\b/);
   });
 });

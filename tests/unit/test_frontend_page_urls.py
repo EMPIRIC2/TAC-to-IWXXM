@@ -77,7 +77,7 @@ def test_route_paths_are_unique_lowercase_and_slash_free() -> None:
     paths = [r["path"] for r in _ROUTES["routes"]]
     assert len(paths) == len(set(paths))
     for path in paths:
-        assert re.fullmatch(r"/|/[a-z]+(-[a-z]+)*", path), path
+        assert re.fullmatch(r"/|/[a-z0-9]+(-[a-z0-9]+)*", path), path
 
 
 def test_unknown_probe_paths_are_not_pages() -> None:
@@ -115,7 +115,8 @@ def test_page_problems_unescapes_html_entities() -> None:
 
 def test_page_problems_flags_the_convert_shell_served_for_another_page() -> None:
     """The pre-change behaviour: every URL returned the root document."""
-    root, live_map = _ROUTES["routes"][0], _ROUTES["routes"][5]
+    root = _ROUTES["routes"][0]
+    live_map = next(r for r in _ROUTES["routes"] if r["view"] == "visuals")
     assert live_map["path"] == "/live-map"
     problems = page_problems(_page(root), live_map, _ORIGIN)
     assert [p.split(":")[0] for p in problems] == ["title", "description", "canonical"]
