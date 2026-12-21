@@ -60,10 +60,23 @@ function fixtureValue(name) {
   if (name === 'evaluate' || name === 'evaluateHandle') {
     return async (fn, arg) => {
       if (typeof fn === 'function') {
+        // Page code may throw later from a timer (an uncaught-error test);
+        // under the stub that must not end the coverage run.
+        const realSetTimeout = globalThis.setTimeout;
+        globalThis.setTimeout = (cb, ...rest) =>
+          realSetTimeout(() => {
+            try {
+              cb();
+            } catch {
+              // Swallowed: page errors have no browser to report to here.
+            }
+          }, ...rest);
         try {
           return await fn(arg);
         } catch {
           return undefined;
+        } finally {
+          globalThis.setTimeout = realSetTimeout;
         }
       }
       return undefined;
@@ -203,6 +216,7 @@ function expect() {
 expect.poll = () => chain();
 expect.soft = expect;
 expect.extend = () => {};
+expect.configure = () => expect;
 
 class Page {}
 class APIRequestContext {}

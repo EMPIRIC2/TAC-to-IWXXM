@@ -11,7 +11,15 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import { overview, station, STATIONS } from '@/test/stationHealthFixtures';
 import { BetaApiError } from '@/utils/betaApi';
@@ -297,6 +305,13 @@ describe('search, status and filters', () => {
 
 describe('period', () => {
   it('changes window and checks a custom range', async () => {
+    // Pin the date: the range below is only out of order while today is
+    // before 2026-12-20 (the default end date is today).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-15T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     await renderPage();
     fireEvent.change(screen.getByTestId('health-period'), { target: { value: '6h' } });
     await waitFor(() =>

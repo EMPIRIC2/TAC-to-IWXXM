@@ -10,7 +10,7 @@ import type {
   LiveFeedItem,
   LiveFeedResponse,
   LiveFeedResult,
-} from './liveFeedApi';
+} from './liveFeedTypes';
 
 /** Snapshot interval the API documents (about every 15 minutes). */
 const DEFAULT_INTERVAL_SECONDS = 900;

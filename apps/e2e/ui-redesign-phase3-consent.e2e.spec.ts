@@ -201,8 +201,12 @@ test.describe('UI redesign phase 3 consent banner', () => {
       // Both start off; Essential is on and cannot change.
       await expect(page.getByTestId('consent-usage')).not.toBeChecked();
       await expect(page.getByTestId('consent-errors')).not.toBeChecked();
-      await expect(choose.locator('input[type="checkbox"]').first()).toBeDisabled();
-      await expect(choose.locator('input[type="checkbox"]').first()).toBeChecked();
+      const essential = choose
+        .locator('label')
+        .filter({ hasText: /^Essential/ })
+        .locator('input[type="checkbox"]');
+      await expect(essential).toBeDisabled();
+      await expect(essential).toBeChecked();
 
       if (combo.usage) {
         await page.getByTestId('consent-usage').check();
@@ -277,13 +281,13 @@ test.describe('UI redesign phase 3 consent banner', () => {
 
     await page
       .getByTestId('consent-done')
-      .getByRole('link', { name: 'Change in Privacy' })
+      .getByRole('link', { name: 'Change in Privacy', exact: true })
       .click();
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.getByTestId('privacy-verdict')).toHaveText(
       'Usage analytics is on',
     );
-    const usage = page.getByRole('switch', { name: 'Usage analytics' });
+    const usage = page.getByRole('switch', { name: 'Usage analytics', exact: true });
     await expect(usage).toHaveAttribute('aria-checked', 'true');
 
     await answer(page, () => usage.click());
@@ -314,12 +318,15 @@ test.describe('UI redesign phase 3 consent banner', () => {
         .getByRole('button', { name: 'No thanks', exact: true })
         .click(),
     );
+    // Opposite state: the confirmation line shows until Close is pressed.
+    await expect(page.getByTestId('consent-done')).toBeVisible();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByTestId('consent-done')).toHaveCount(0);
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(1_000);
+    // Opposite state: openConvert saw the banner on the first visit.
     await expect(page.getByTestId('consent-banner')).toHaveCount(0);
     await page.goto('/help', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('help-page')).toBeVisible({ timeout: 20_000 });
@@ -336,7 +343,11 @@ test.describe('UI redesign phase 3 consent banner', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(2_500);
+    // Opposite state: the same browser without the signal is asked (checked next).
     await expect(page.getByTestId('consent-banner')).toHaveCount(0);
+    const withoutSignal = await page.context().newPage();
+    await openConvert(withoutSignal);
+    await withoutSignal.close();
 
     await page.goto('/rule-catalogs', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('lint-validation-catalog-page')).toBeVisible({

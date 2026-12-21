@@ -13,6 +13,7 @@ import {
   expect,
   openPage,
   openSection,
+  sectionHead,
   seedDisplay,
 } from './ui-redesign-phase3-helpers';
 
@@ -21,10 +22,8 @@ test.describe.configure({ timeout: 90_000 });
 
 /** Number in a group's count tag. */
 async function groupCount(page: Page, level: string): Promise<number> {
-  const text = await page
-    .getByTestId(`rules-group-${level}`)
-    .locator('button[aria-expanded] .pg-tag')
-    .first()
+  const text = await sectionHead(page.getByTestId(`rules-group-${level}`))
+    .locator('.pg-tag')
     .innerText();
   return Number(text.trim());
 }
@@ -102,11 +101,7 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
       'false',
     );
     // Closing the open group.
-    await page
-      .getByTestId('rules-group-warning')
-      .locator('button[aria-expanded]')
-      .first()
-      .click();
+    await sectionHead(page.getByTestId('rules-group-warning')).click();
     await expect(page.getByTestId('rules-group-warning')).toHaveAttribute(
       'data-open',
       'false',
@@ -147,6 +142,7 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
       (await groupCount(page, 'warning')) +
       (await groupCount(page, 'info'));
     const all = await total();
+    // Opposite state: the toggle shows the filters (checked next).
     await expect(page.getByTestId('rules-filters')).toHaveCount(0);
     await page.getByTestId('rules-filters-toggle').click();
     await expect(page.getByTestId('rules-filters-toggle')).toHaveAttribute(
@@ -172,7 +168,7 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
     await expect.poll(total).toBe(all);
 
     // Access (the select's name is Access; its label is a tooltip term)
-    const access = page.getByRole('combobox', { name: 'Access' });
+    const access = page.getByRole('combobox', { name: 'Access', exact: true });
     await access.selectOption('Paywall');
     await expect.poll(total).toBeLessThan(all);
     const paid = await total();
@@ -189,7 +185,8 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
     await expect.poll(() => codesIn(page, 'error')).not.toEqual(byCode);
     expect([...(await codesIn(page, 'error'))].sort()).toEqual([...byCode].sort());
 
-    // Filters close again.
+    // Filters close again. Opposite state: they are still open before the click.
+    await expect(page.getByTestId('rules-filters')).toBeVisible();
     await page.getByTestId('rules-filters-toggle').click();
     await expect(page.getByTestId('rules-filters')).toHaveCount(0);
   });
@@ -204,8 +201,11 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
       .locator('button.pg-rrow')
       .click();
     const detail = page.getByTestId('lint-validation-catalog-detail');
-    const paid = detail.getByRole('button', { name: /\(paid\)/ });
+    const paid = detail.getByRole('button', {
+      name: /^\(paid\) \(.+ is sold by its publisher\. The rule summary on this page is free to read\.\)$/,
+    });
     await expect(paid).toBeVisible();
+    // Opposite state: the bubble shows once the term has focus (checked below).
     await expect(page.locator('.pg-tipb')).toHaveCount(0);
 
     // Reach it with Tab from the row head.
@@ -224,6 +224,7 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
     await expect(bubble).toBeVisible();
     await expect(bubble).toContainText('is sold by its publisher');
     await page.keyboard.press('Escape');
+    // Opposite state: the bubble was visible just before Escape.
     await expect(bubble).toHaveCount(0);
   });
 
@@ -247,10 +248,18 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
     );
     await page.waitForTimeout(500);
     expect(dialogs).toEqual([]);
+    // Opposite state: the same markup set as HTML does match (last check here).
     await expect(page.locator('main img[src="x"]')).toHaveCount(0);
     expect(
       await page.evaluate(() => document.querySelectorAll('main script').length),
     ).toBe(0);
+    await page
+      .locator('main')
+      .evaluate(
+        (main, markup) => main.insertAdjacentHTML('beforeend', markup),
+        injection,
+      );
+    await expect(page.locator('main img[src="x"]')).toHaveCount(1);
   });
 
   test('TC-UIR3-RULES-006 a Convert note opens its rule in the catalog', async ({
@@ -291,12 +300,13 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await openPage(page, '/rule-catalogs', 'lint-validation-catalog-page');
     await expect(page.getByText('Loading rules…')).toBeVisible();
+    // Opposite state: the groups come once the rules arrive (checked below).
     await expect(page.locator('[data-testid^="rules-group-"]')).toHaveCount(0);
     await expect(page.getByTestId('rules-count')).toHaveText('');
 
     release();
     await expect(page.getByText('Loading rules…')).toHaveCount(0, { timeout: 30_000 });
-    // Opposite state: the groups come once the rules arrive.
+    // The rules arrived, so the groups are there.
     for (const level of ['error', 'warning', 'info']) {
       await expect(page.getByTestId(`rules-group-${level}`)).toBeVisible();
     }

@@ -57,6 +57,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
       );
     }
     // Dissemination is there only while Beta is on.
+    // Opposite state: turning Beta on shows it (end of this test).
     await expect(page.getByTestId('prefs-section-d')).toHaveCount(0);
     await expect(page.getByTestId('prefs-dirty')).toHaveText('No unsaved changes');
 
@@ -76,6 +77,10 @@ test.describe('UI redesign phase 3 Preferences', () => {
       'data-open',
       'false',
     );
+
+    await openSection(page, 'prefs-section-b');
+    await page.getByTestId('pref-show-beta').click();
+    await expect(page.getByTestId('prefs-section-d')).toBeVisible();
   });
 
   test('TC-UIR3-PREF-002 each theme applies on Save, including high contrast dark', async ({
@@ -146,7 +151,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
     await openPreferences(page);
     const link = page
       .getByTestId('prefs-preview')
-      .getByRole('link', { name: 'links to its rule' });
+      .getByRole('link', { name: 'links to its rule', exact: true });
     const decoration = () =>
       link.evaluate((node) => getComputedStyle(node).textDecorationLine);
     // Defaults: standard report text, links underlined, motion on.
@@ -252,7 +257,10 @@ test.describe('UI redesign phase 3 Preferences', () => {
     page,
   }) => {
     await openPreferences(page);
+    // Opposite state: the Beta menu items show after Save (checked below), and
+    // the "Beta is off" note shows until then.
     await expect(page.getByTestId('shell-nav-visuals')).toHaveCount(0);
+    await expect(page.getByTestId('shell-nav-beta-off')).toBeVisible();
     await openSection(page, 'prefs-section-b');
     await page.getByTestId('pref-show-beta').click();
     await expect(page.getByTestId('pref-show-beta-state')).toHaveText('On');
@@ -267,6 +275,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
     for (const view of ['visuals', 'feed', 'stations', 'dissemination']) {
       await expect(page.getByTestId(`shell-nav-${view}`)).toBeVisible();
     }
+    // Opposite state: the note was visible at the start of this test.
     await expect(page.getByTestId('shell-nav-beta-off')).toHaveCount(0);
     expect(await storedJson(page, KEYS.app)).toMatchObject({
       channel: 'edis',
@@ -334,7 +343,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
     // Analytics on first, so Clear has a choice to withdraw.
     await page.setViewportSize({ width: 1440, height: 1000 });
     await openPage(page, '/privacy', 'privacy-page');
-    await page.getByRole('switch', { name: 'Usage analytics' }).click();
+    await page.getByRole('switch', { name: 'Usage analytics', exact: true }).click();
     await expect.poll(() => order.at(-1)).toBe('consent-on');
     await openPreferences(page);
     await page.getByTestId('pref-cv-mono').click();
@@ -347,7 +356,8 @@ test.describe('UI redesign phase 3 Preferences', () => {
     await page.getByTestId('prefs-clear').click();
     const dialog = page.getByTestId('prefs-clear-dialog');
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    // Opposite state: the dialog was visible before Cancel.
     await expect(dialog).toHaveCount(0);
     expect(await storedJson(page, KEYS.display)).toMatchObject({
       colourVision: 'mono',
@@ -400,7 +410,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
     await expect(page.getByTestId('prefs-section-a')).toContainText('Theme: light.');
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('switch', { name: 'Dark theme' }).click();
+    await page.getByRole('switch', { name: 'Dark theme', exact: true }).click();
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByTestId('prefs-section-a')).toContainText('Theme: dark.');
     await expect(page.getByTestId('pref-theme-dark')).toBeChecked();

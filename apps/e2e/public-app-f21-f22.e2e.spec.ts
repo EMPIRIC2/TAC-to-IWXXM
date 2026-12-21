@@ -113,13 +113,27 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
     await expect(page.getByTestId('privacy-essential').getByRole('switch')).toHaveCount(
       0,
     );
-    await expect(page.getByRole('switch', { name: 'Usage analytics' })).toBeVisible();
-    await expect(page.getByRole('switch', { name: 'Error reports' })).toBeVisible();
+    await expect(
+      page.getByRole('switch', { name: 'Usage analytics', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('switch', { name: 'Error reports', exact: true }),
+    ).toBeVisible();
   });
 
   test('TC-F22-003: GPC signal is detected; the banner does not ask', async ({
     page,
+    context,
   }) => {
+    // The same first visit without the signal does ask.
+    const plain = await context.newPage();
+    await plain.addInitScript(() => {
+      localStorage.removeItem('tac-to-iwxxm.consent');
+    });
+    await plain.goto('/');
+    await expect(plain.getByTestId('consent-banner')).toBeVisible({ timeout: 20_000 });
+    await plain.close();
+
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'globalPrivacyControl', {
         configurable: true,
@@ -135,6 +149,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
     await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 20_000 });
     // No stored answer, but the browser signal means the app does not ask.
     await page.waitForTimeout(1_000);
+    // Opposite state: the banner was visible above without the signal.
     await expect(page.getByTestId('consent-banner')).toHaveCount(0);
 
     await page.getByTestId('footer-privacy').click();

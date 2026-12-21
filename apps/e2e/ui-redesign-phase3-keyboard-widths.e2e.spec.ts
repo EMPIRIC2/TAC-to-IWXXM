@@ -20,6 +20,7 @@ import {
   expectNoHorizontalScroll,
   fakePrivacyApi,
   openPage,
+  sectionHead,
   seedDisplay,
 } from './ui-redesign-phase3-helpers';
 
@@ -217,7 +218,7 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
       await openPage(page, target.path, target.marker);
       await settle(page, target.name);
       const section = page.getByTestId(target.accordion!);
-      const head = section.locator('button[aria-expanded]').first();
+      const head = sectionHead(section);
       await head.focus();
       await expect(section).toHaveAttribute('data-open', 'false');
       await page.keyboard.press('Enter');
@@ -232,7 +233,7 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
 
   test('TC-UIR3-KB-003 Space turns the Privacy and Beta switches', async ({ page }) => {
     await openPage(page, '/privacy', 'privacy-page');
-    const usage = page.getByRole('switch', { name: 'Usage analytics' });
+    const usage = page.getByRole('switch', { name: 'Usage analytics', exact: true });
     await usage.focus();
     await expect(usage).toHaveAttribute('aria-checked', 'false');
     await page.keyboard.press('Space');
@@ -287,6 +288,7 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
       expect(await inside(), `focus inside after ${key}`).toBe(true);
     }
     await page.keyboard.press('Escape');
+    // Opposite state: the dialog was visible before Escape.
     await expect(dialog).toHaveCount(0);
   });
 
@@ -304,6 +306,7 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
     // Escape only reaches the dialog once focus has moved into it.
     await expect(dialog.locator(':focus')).toHaveCount(1);
     await page.keyboard.press('Escape');
+    // Opposite state: the dialog was visible before Escape.
     await expect(dialog).toHaveCount(0);
     await expect(open).toBeFocused();
   });
@@ -321,7 +324,7 @@ test.describe('UI redesign phase 3 reference widths', () => {
         await expectNoHorizontalScroll(page, `${target.name} ${width}px closed`);
         if (target.accordion) {
           const section = page.getByTestId(target.accordion);
-          await section.locator('button[aria-expanded]').first().click();
+          await sectionHead(section).click();
           await expect(section).toHaveAttribute('data-open', 'true');
           await expectNoHorizontalScroll(page, `${target.name} ${width}px open`);
         }

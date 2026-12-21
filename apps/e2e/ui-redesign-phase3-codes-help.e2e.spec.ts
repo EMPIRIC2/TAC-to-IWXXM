@@ -113,7 +113,7 @@ test.describe('UI redesign phase 3 Code names', () => {
     page,
   }) => {
     const total = await openCodes(page);
-    const chips = page.getByRole('group', { name: 'Product' });
+    const chips = page.getByRole('group', { name: 'Product', exact: true });
     await expect(
       chips.getByRole('button', { name: 'All', exact: true }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -205,6 +205,7 @@ test.describe('UI redesign phase 3 Help', () => {
       .getByTestId('help-section-beta')
       .locator('button[aria-expanded]')
       .click();
+    // Opposite state: the loop above counted one open section each time.
     await expect(
       page.locator('[data-testid^="help-section-"][data-open="true"]'),
     ).toHaveCount(0);
@@ -261,10 +262,12 @@ test.describe('UI redesign phase 3 Help', () => {
   test('TC-UIR3-HELP-004 the feedback link opens the feedback dialog', async ({
     page,
   }) => {
+    // Opposite state: the link opens the dialog (checked next).
     await expect(page.getByTestId('feedback-dialog')).toHaveCount(0);
     await page.getByTestId('help-feedback-link').click();
     await expect(page.getByTestId('feedback-dialog')).toBeVisible();
     await page.keyboard.press('Escape');
+    // Opposite state: the dialog was visible before Escape.
     await expect(page.getByTestId('feedback-dialog')).toHaveCount(0);
   });
 });

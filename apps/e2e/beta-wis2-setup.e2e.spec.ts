@@ -55,6 +55,7 @@ async function openSignedIn(page: Page): Promise<string> {
   const token = await signInBeta(page, randomUUID());
   await page.goto('/wis2-setup', { waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('wis2-verdict')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('wis2-save')).toBeVisible();
   return token;
 }
 
@@ -107,6 +108,7 @@ test.describe('Beta WIS2 setup page', () => {
     await expect(page.getByTestId('wis2-supplementary')).toHaveText(
       'WIS2 is a supplementary channel. It does not replace sending IWXXM over AMHS.',
     );
+    // Opposite state: openSignedIn checks that both show for an operator.
     await expect(page.getByTestId('wis2-verdict')).toHaveCount(0);
     await expect(page.getByTestId('wis2-save')).toHaveCount(0);
     await page.getByTestId('wis2-sign-in').click();
@@ -148,6 +150,7 @@ test.describe('Beta WIS2 setup page', () => {
     );
     await expect(centreId).toHaveAttribute('aria-invalid', 'true');
     await centreId.fill('tt-ttms');
+    // Opposite state: the error shows above, for the value My Centre.
     await expect(page.getByTestId('wis2-centre-id-error')).toHaveCount(0);
 
     // Bad contact email.
@@ -158,10 +161,16 @@ test.describe('Beta WIS2 setup page', () => {
       'Enter an email address such as name@example.org.',
     );
     await email.fill('wis2@example.org');
+    // Opposite state: the error shows above, for the bad email.
     await expect(page.getByTestId('wis2-contact-email-error')).toHaveCount(0);
   });
 
   test('TC-BETA-WIS2-003 step 2: credentials are not collected', async ({ page }) => {
+    // The sign-in page does have a password field, so the locator works.
+    const passwordField = page.locator('input[type="password"]');
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await expect(passwordField).toBeVisible({ timeout: 30_000 });
+
     await openSignedIn(page);
     await openStep(page, 2);
     await expect(page.getByTestId('wis2-credentials-note')).toContainText(
@@ -174,7 +183,8 @@ test.describe('Beta WIS2 setup page', () => {
     await expect(page.getByTestId('wis2-connection-status')).toHaveText(
       'Not tested yet',
     );
-    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    // Opposite state: the same locator found the field on the sign-in page above.
+    await expect(passwordField).toHaveCount(0);
   });
 
   test('TC-BETA-WIS2-004 save, topics from the API, core warning, reload keeps values', async ({
@@ -207,6 +217,7 @@ test.describe('Beta WIS2 setup page', () => {
     );
     await expect(list).toBeFocused();
     await list.fill('TTPP TBPB');
+    // Opposite state: the error shows above, for the code XX1.
     await expect(page.getByTestId('wis2-station-list-error')).toHaveCount(0);
 
     // Step 4: core shows the warning.
@@ -217,6 +228,7 @@ test.describe('Beta WIS2 setup page', () => {
       /Aviation data on WIS2 should be recommended, not core\./,
     );
     await page.getByTestId('wis2-data-policy').selectOption('recommended');
+    // Opposite state: the warning shows above, while the policy is core.
     await expect(page.getByTestId('wis2-core-warning')).toHaveCount(0);
     await page
       .getByTestId('wis2-catalogue-description')
@@ -291,6 +303,7 @@ test.describe('Beta WIS2 setup page', () => {
     await expect(dialog).toHaveAttribute('role', 'alertdialog');
     await expect(dialog).toContainText('Open the WIS2 website?');
     await page.getByTestId('wis2-leave-stay').click();
+    // Opposite state: the dialog is visible above, before Stay here.
     await expect(dialog).toHaveCount(0);
     await expect(page).toHaveURL(/\/wis2-setup$/);
 
@@ -308,6 +321,7 @@ test.describe('Beta WIS2 setup page', () => {
     expect(new URL(popup.url()).hostname).toBe('wmo.int');
     expect(popup.url()).toBe('https://wmo.int/activities/wmo-information-system-wis');
     await popup.close();
+    // Opposite state: the dialog is visible above, before Continue.
     await expect(dialog).toHaveCount(0);
     await expect(page).toHaveURL(/\/wis2-setup$/);
   });

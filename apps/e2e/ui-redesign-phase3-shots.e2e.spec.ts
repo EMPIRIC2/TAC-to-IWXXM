@@ -88,7 +88,7 @@ test.describe('UI redesign phase 3 screenshots', () => {
       await openSection(page, 'codes-group-af');
       await snap('codes', 'group-open');
       await page
-        .getByRole('group', { name: 'Product' })
+        .getByRole('group', { name: 'Product', exact: true })
         .getByRole('button', { name: 'TAF', exact: true })
         .click();
       await expect(page.getByTestId('code-name-dictionary-count')).toContainText(
@@ -141,7 +141,7 @@ test.describe('UI redesign phase 3 screenshots', () => {
       await openPage(page, '/privacy', 'privacy-page');
       await expect(page.getByTestId('privacy-verdict')).toHaveText('Analytics is off');
       await snap('privacy', 'off');
-      await page.getByRole('switch', { name: 'Usage analytics' }).click();
+      await page.getByRole('switch', { name: 'Usage analytics', exact: true }).click();
       await expect(page.getByTestId('privacy-verdict')).toHaveText(
         'Usage analytics is on',
       );

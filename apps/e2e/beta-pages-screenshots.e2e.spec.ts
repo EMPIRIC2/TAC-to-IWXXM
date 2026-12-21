@@ -123,7 +123,14 @@ const SHOTS: Shot[] = [
     path: '/live-feed',
     ready: 'feed-list',
     prepare: async (page) => {
-      await page.getByTestId('feed-row-toggle').first().click();
+      // Live data changes: open the newest listed report by its own id.
+      const id = await page
+        .getByTestId('feed-list')
+        .evaluate((list) => list.querySelector('[data-id]')?.getAttribute('data-id'));
+      await page
+        .locator(`[data-testid="feed-row"][data-id="${id ?? ''}"]`)
+        .getByTestId('feed-row-toggle')
+        .click();
     },
   },
   { name: 'health', path: '/station-health', ready: 'health-table' },
@@ -187,7 +194,7 @@ const SHOTS: Shot[] = [
 /** Open one shot and save it. */
 async function capture(page: Page, shot: Shot, file: string): Promise<void> {
   await page.goto(shot.path, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId(shot.ready).first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId(shot.ready)).toBeVisible({ timeout: 45_000 });
   if (shot.prepare) {
     await shot.prepare(page);
   }

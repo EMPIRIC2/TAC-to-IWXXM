@@ -11,6 +11,7 @@ import {
   expect as baseExpect,
   type APIRequestContext,
   type APIResponse,
+  type Locator,
   type Page,
   type Request,
   type Route,
@@ -104,13 +105,39 @@ export async function openPage(
   await expect(page.getByTestId(marker)).toBeVisible({ timeout: 20_000 });
 }
 
+/** The head button of an accordion section; buttons in its body are not matched. */
+export function sectionHead(section: Locator): Locator {
+  return section.locator(':scope > h2 > button[aria-expanded]');
+}
+
 /** Open an accordion section (head button inside the section) when closed. */
 export async function openSection(page: Page, testId: string): Promise<void> {
   const section = page.getByTestId(testId);
   if ((await section.getAttribute('data-open')) !== 'true') {
-    await section.locator('button[aria-expanded]').first().click();
+    await sectionHead(section).click();
   }
   await expect(section).toHaveAttribute('data-open', 'true');
+}
+
+/**
+ * Fill form fields by CSS selector and wait until every value is in place.
+ *
+ * After a refused submit, react-hook-form focuses the first invalid field
+ * again on a timer. Under load that can land in the middle of a fill, and the
+ * text goes to the other field, so all fields are filled again until they hold.
+ */
+export async function fillFields(
+  page: Page,
+  values: Record<string, string>,
+): Promise<void> {
+  await expect(async () => {
+    for (const [selector, value] of Object.entries(values)) {
+      await page.locator(selector).fill(value);
+    }
+    for (const [selector, value] of Object.entries(values)) {
+      await expect(page.locator(selector)).toHaveValue(value, { timeout: 500 });
+    }
+  }).toPass({ timeout: 15_000 });
 }
 
 /** Save the Preferences draft and wait until nothing is unsaved. */

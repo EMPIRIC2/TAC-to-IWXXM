@@ -35,9 +35,11 @@ test.describe('UJ-054 operator Help', () => {
     const quick = help.getByTestId('help-section-quick-path');
     await quick.getByRole('button').click();
     await expect(quick).toHaveAttribute('data-open', 'true');
-    await expect(quick.getByRole('link', { name: 'Convert' })).toBeVisible();
+    await expect(
+      quick.getByRole('link', { name: 'Convert', exact: true }),
+    ).toBeVisible();
 
-    const transcript = help.getByRole('link', { name: /transcript/i });
+    const transcript = help.getByRole('link', { name: 'Transcript', exact: true });
     await expect(transcript).toHaveAttribute('href', /\.md$/);
     await expect(transcript).toHaveAttribute('target', '_blank');
 

@@ -4,7 +4,7 @@
  * [Corpus: fr FR-090..FR-097] [Corpus: ui-style]
  */
 
-import type { LiveFeedItem } from './liveFeedApi';
+import type { LiveFeedItem } from './liveFeedTypes';
 
 /** Rows shown before "Show N older". */
 export const LIVE_FEED_FIRST_ROWS = 6;

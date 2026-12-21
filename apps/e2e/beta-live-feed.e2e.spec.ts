@@ -13,15 +13,16 @@
  * [Corpus: ui-style §Live feed] [Corpus: fr FR-090..FR-097] [Corpus: api §Live feed]
  * [Corpus: tests]
  */
-import {
-  expect,
-  test,
-  type APIRequestContext,
-  type Page,
-  type Response,
-} from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { BETA_API, seedBetaDisplay } from './playwright-beta-auth';
+import {
+  getFeed,
+  isFeedResponse,
+  nextFeed,
+  openFeed,
+  rowOf,
+} from './beta-live-feed-helpers';
+import { BETA_API } from './playwright-beta-auth';
 
 /** Seeded station that sends METAR and TAF. */
 const SEEDED = 'TTPP';
@@ -29,78 +30,9 @@ const SEEDED = 'TTPP';
 /** Station with METARs in the current snapshot (set in beforeAll). */
 let searchStation = SEEDED;
 
-/** Fields of the API answer this spec reads. */
-interface FeedBody {
-  computed_at: string | null;
-  age_seconds: number | null;
-  interval_seconds: number;
-  stale: boolean;
-  retention_hours: number;
-  last_hour: {
-    reports: number;
-    stations: number;
-    errors: number;
-    warnings: number;
-    late: number;
-    capped: boolean;
-  };
-  counts: { all: number; err: number; warn: number; late: number };
-  total: number;
-  items: {
-    id: string;
-    station: string;
-    product: string;
-    tac: string;
-    result: string;
-  }[];
-}
-
-/** True for the page's own first-page feed request. */
-function isFeedResponse(response: Response): boolean {
-  return response.url().includes('/api/v1/live-feed') && response.status() === 200;
-}
-
-/**
- * Open the Live feed and return the API answer the page drew.
- */
-async function openFeed(page: Page, search = ''): Promise<FeedBody> {
-  await seedBetaDisplay(page);
-  let answer = page.waitForResponse(isFeedResponse, { timeout: 60_000 });
-  await page.goto(`/live-feed${search}`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('feed-page')).toBeVisible({ timeout: 20_000 });
-  const reports = page.getByTestId('feed-reports');
-  const error = page.getByTestId('feed-error');
-  await expect(reports.or(error)).toBeVisible({ timeout: 30_000 });
-  if (await error.isVisible()) {
-    // A busy local API can pass the page's 20 s timeout once (the first read
-    // after a new snapshot looks up every station name); Try again recovers.
-    answer = page.waitForResponse(isFeedResponse, { timeout: 60_000 });
-    await page.getByTestId('feed-retry').click();
-  }
-  const body = (await (await answer).json()) as FeedBody;
-  await expect(reports).toBeVisible({ timeout: 30_000 });
-  return body;
-}
-
-/** GET the feed API with room for a slow first read after a new snapshot. */
-async function getFeed(request: APIRequestContext, query: string): Promise<FeedBody> {
-  const response = await request.get(`${BETA_API}/api/v1/live-feed${query}`, {
-    timeout: 90_000,
-  });
-  expect(response.ok()).toBeTruthy();
-  return (await response.json()) as FeedBody;
-}
-
 /** "N reports" / "1 report" as the verdict writes it. */
 function plural(n: number, one: string, many: string): string {
   return n === 1 ? `1 ${one}` : `${n} ${many}`;
-}
-
-/** Wait for the next feed answer after an action. */
-async function nextFeed(page: Page, action: () => Promise<void>): Promise<FeedBody> {
-  const answer = page.waitForResponse(isFeedResponse, { timeout: 60_000 });
-  await action();
-  return (await (await answer).json()) as FeedBody;
 }
 
 test.describe('Beta Live feed', () => {
@@ -136,7 +68,7 @@ test.describe('Beta Live feed', () => {
   }) => {
     const body = await openFeed(page);
     await expect(
-      page.getByRole('heading', { level: 1, name: /Live feed/ }),
+      page.getByRole('heading', { level: 1, name: 'Live feed Beta', exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('feed-live-status')).toHaveText(
       /^Live · updated \d{2}:\d{2}:\d{2}$/,
@@ -260,7 +192,7 @@ test.describe('Beta Live feed', () => {
     );
     expect(answer.total).toBeGreaterThan(0);
     const rows = page.getByTestId('feed-row');
-    await expect(rows.first()).toBeVisible();
+    await expect(rows).toHaveCount(Math.min(6, answer.items.length));
     await expect(page.getByTestId('feed-count')).toHaveText(
       `Showing ${Math.min(6, answer.items.length)} of ${answer.total}`,
     );
@@ -280,11 +212,12 @@ test.describe('Beta Live feed', () => {
     const body = await openFeed(page);
     const first = body.items[0];
     expect(first).toBeDefined();
-    const row = page.getByTestId('feed-row').first();
+    const row = rowOf(page, first?.id);
     const toggle = row.getByTestId('feed-row-toggle');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(row.getByTestId('feed-row-detail')).toBeVisible();
     await expect(row.getByTestId('feed-row-tac')).toHaveText(first?.tac ?? '');
     await expect(row.getByTestId('feed-row-note')).toHaveText(
       /^(Converted with no notes\.|Converted\. .+|Not converted\..*)/,
@@ -298,6 +231,7 @@ test.describe('Beta Live feed', () => {
     // Closing the row hides the detail again.
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    // Opposite state: the detail was visible while the row was open.
     await expect(row.getByTestId('feed-row-detail')).toHaveCount(0);
   });
 
@@ -306,16 +240,16 @@ test.describe('Beta Live feed', () => {
   }) => {
     const body = await openFeed(page);
     const first = body.items[0];
-    await page.getByTestId('feed-row-toggle').first().click();
+    await rowOf(page, first?.id).getByTestId('feed-row-toggle').click();
     await page.getByTestId('feed-open-results').click();
     await expect(page).toHaveURL(/\/results$/);
     await expect(page.getByTestId('results-page')).toBeVisible({ timeout: 20_000 });
 
-    await openFeed(page);
-    await page.getByTestId('feed-row-toggle').first().click();
+    const again = (await openFeed(page)).items[0];
+    await rowOf(page, again?.id).getByTestId('feed-row-toggle').click();
     await page.getByTestId('feed-station-health').click();
     await expect(page).toHaveURL(
-      new RegExp(`/station-health\\?station=${first?.station ?? '[A-Z0-9]{4}'}$`),
+      new RegExp(`/station-health\\?station=${again?.station ?? '[A-Z0-9]{4}'}$`),
     );
   });
 
@@ -361,6 +295,7 @@ test.describe('Beta Live feed', () => {
       await next;
       await expect(rows).toHaveCount(body.items.length + remote);
     } else {
+      // Opposite state: the button showed before the last page was revealed.
       await expect(older).toHaveCount(0);
     }
   });
@@ -376,11 +311,14 @@ test.describe('Beta Live feed', () => {
       expect(item.station).toBe(searchStation);
       expect(item.product).toBe('METAR');
     }
-    await expect(page.getByTestId('feed-row').first()).toContainText(searchStation);
+    await expect(
+      page.getByTestId('feed-row').filter({ hasText: searchStation }),
+    ).toHaveCount(Math.min(6, body.items.length));
     // Clearing the type filter widens the list to TAFs too.
     const wider = await nextFeed(page, () =>
       page.getByTestId('feed-product-clear').click(),
     );
+    // Opposite state: the type filter showed "Type: METAR" before the click.
     await expect(page.getByTestId('feed-product-clear')).toHaveCount(0);
     expect(wider.total).toBeGreaterThanOrEqual(body.total);
   });
@@ -388,7 +326,11 @@ test.describe('Beta Live feed', () => {
   test('TC-BETA-FEED-010 a search that matches nothing shows the empty line', async ({
     page,
   }) => {
-    await openFeed(page);
+    const before = await openFeed(page);
+    expect(before.items.length).toBeGreaterThan(0);
+    await expect(page.getByTestId('feed-row')).toHaveCount(
+      Math.min(6, before.items.length),
+    );
     const answer = await nextFeed(page, () =>
       page.getByTestId('feed-search').fill('ZZZZ9'),
     );
@@ -396,98 +338,8 @@ test.describe('Beta Live feed', () => {
     await expect(page.getByTestId('feed-empty')).toHaveText(
       'No reports match these filters.',
     );
+    // Opposite state: rows were listed before the search.
     await expect(page.getByTestId('feed-row')).toHaveCount(0);
     await expect(page.getByTestId('feed-count')).toHaveText('Showing 0 of 0');
-  });
-
-  test('TC-BETA-FEED-011 a stale snapshot shows the stale verdict', async ({
-    page,
-  }) => {
-    const computedAt = new Date(Date.now() - 3 * 3600_000).toISOString();
-    await page.route('**/api/v1/live-feed?**', async (route) => {
-      const response = await route.fetch();
-      const body = (await response.json()) as FeedBody;
-      await route.fulfill({
-        response,
-        json: { ...body, computed_at: computedAt, age_seconds: 3 * 3600, stale: true },
-      });
-    });
-    await openFeed(page);
-    const verdict = page.getByTestId('feed-verdict');
-    await expect(verdict).toContainText('The feed has not updated for 180 min');
-    await expect(verdict).toContainText('The reports below can be out of date.');
-    await expect(verdict).toHaveAttribute('data-tone', 'warn');
-    await expect(page.getByTestId('feed-footer')).toContainText('180 min old');
-    // Opposite state: no totals verdict while stale.
-    await expect(verdict).not.toContainText('Last hour:');
-  });
-
-  test('TC-BETA-FEED-012 API error shows the error state and Try again recovers', async ({
-    page,
-  }) => {
-    let fail = true;
-    await page.route('**/api/v1/live-feed?**', async (route) => {
-      if (fail) {
-        await route.abort('failed');
-        return;
-      }
-      await route.continue();
-    });
-    await seedBetaDisplay(page);
-    await page.goto('/live-feed', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('feed-error')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('feed-reports')).toHaveCount(0);
-    fail = false;
-    await page.getByTestId('feed-retry').click();
-    await expect(page.getByTestId('feed-reports')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('feed-error')).toHaveCount(0);
-  });
-
-  test('TC-BETA-FEED-013 an API that does not answer ends in the error state', async ({
-    page,
-  }) => {
-    // Hold every request: the page's own timeout must end the wait.
-    await page.route('**/api/v1/live-feed?**', () => undefined);
-    await seedBetaDisplay(page);
-    await page.goto('/live-feed', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('feed-loading')).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId('feed-error')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('feed-retry')).toBeVisible();
-  });
-
-  test('TC-BETA-FEED-014 injection-like search text never runs and never breaks the page', async ({
-    page,
-  }) => {
-    const dialogs: string[] = [];
-    page.on('dialog', (dialog) => {
-      dialogs.push(dialog.message());
-      void dialog.dismiss();
-    });
-    await openFeed(page);
-    const search = page.getByTestId('feed-search');
-    for (const text of ['<script>alert(1)</script>', "' OR 1=1 --"]) {
-      const answer = page.waitForResponse(
-        (response) => response.url().includes('/api/v1/live-feed'),
-        { timeout: 30_000 },
-      );
-      await search.fill(text);
-      // The page strips what the API refuses (letters, digits and spaces
-      // only) before it sends, so the answer is 200, not 422 (finding M8).
-      const response = await answer;
-      expect(response.status()).toBe(200);
-      const sent = new URL(response.url()).searchParams.get('q') ?? '';
-      expect(sent).toMatch(/^[A-Za-z0-9 ]*$/);
-      await expect(search).toHaveValue(text);
-      await expect(page.getByTestId('feed-search-hint')).toBeVisible();
-      await expect(
-        page.getByTestId('feed-empty').or(page.getByTestId('feed-row').first()),
-      ).toBeVisible({ timeout: 15_000 });
-      await expect(page.getByTestId('feed-page')).toBeVisible();
-      await expect(page.locator('script', { hasText: 'alert(1)' })).toHaveCount(0);
-    }
-    expect(dialogs).toEqual([]);
-    // Clearing the box brings the reports back.
-    await nextFeed(page, () => search.fill(''));
-    await expect(page.getByTestId('feed-row').first()).toBeVisible({ timeout: 15_000 });
   });
 });

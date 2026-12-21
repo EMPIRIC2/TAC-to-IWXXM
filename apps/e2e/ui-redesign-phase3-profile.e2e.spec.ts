@@ -18,6 +18,7 @@ import {
   expect,
   FAKE_USER,
   fakeSupabaseAnonymous,
+  fillFields,
   openPage,
   openSection,
   seedDisplay,
@@ -37,6 +38,7 @@ test.describe('UI redesign phase 3 Profile (guest)', () => {
   test('TC-UIR3-PROF-001 guest account panel, links and setup', async ({ page }) => {
     await openPage(page, '/profile', 'profile-page');
     await expect(page.getByTestId('profile-account-out')).toBeVisible();
+    // Opposite state: all three signed-in sections show after sign-in (end of test).
     await expect(page.getByTestId('profile-account-in')).toHaveCount(0);
     await expect(page.getByTestId('profile-wis2-out')).toBeVisible();
     await expect(page.getByTestId('profile-setup')).toBeVisible();
@@ -78,6 +80,10 @@ test.describe('UI redesign phase 3 Profile (guest)', () => {
     await page.getByTestId('profile-open-privacy').click();
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.getByTestId('privacy-page')).toBeVisible();
+
+    await openSignedInProfile(page);
+    await expect(page.getByTestId('profile-details')).toBeVisible();
+    await expect(page.getByTestId('profile-security')).toBeVisible();
   });
 
   test('TC-UIR3-PROF-002 Your data: export downloads; clear asks first', async ({
@@ -103,6 +109,7 @@ test.describe('UI redesign phase 3 Profile (guest)', () => {
       .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
       .toBe(true);
     await page.keyboard.press('Escape');
+    // Opposite state: the dialog was visible before Escape.
     await expect(dialog).toHaveCount(0);
   });
 });
@@ -264,7 +271,7 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
     const log = await fakeSupabaseAnonymous(page);
     await openPage(page, '/login', 'login-view');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Sign in' }),
+      page.getByRole('heading', { level: 1, name: 'Sign in', exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('login-keep')).toBeChecked();
     await expect(page.getByTestId('login-organisation')).toBeDisabled();
@@ -279,8 +286,7 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
     await expect(page.locator('#password-error')).toHaveText('Password is required');
     await expect(page.locator('#email')).toHaveAttribute('aria-invalid', 'true');
 
-    await page.locator('#email').fill('not-an-email');
-    await page.locator('#password').fill('abc');
+    await fillFields(page, { '#email': 'not-an-email', '#password': 'abc' });
     await submit.click();
     await expect(page.locator('#email-error')).toHaveText(
       'Please enter a valid email address',
@@ -290,8 +296,10 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
     );
     expect(log.requests).toHaveLength(0);
 
-    await page.locator('#email').fill('nobody@met-office.example');
-    await page.locator('#password').fill('e2e-wrong-pass');
+    await fillFields(page, {
+      '#email': 'nobody@met-office.example',
+      '#password': 'e2e-wrong-pass',
+    });
     await submit.click();
     await expect(page.getByTestId('login-error')).toHaveText(
       'Invalid login credentials',
@@ -302,7 +310,7 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
 
     await page.getByTestId('login-forgot').click();
     await expect(page.getByTestId('reset-view')).toBeVisible();
-    await page.getByRole('link', { name: 'Back to login' }).click();
+    await page.getByRole('link', { name: 'Back to login', exact: true }).click();
     await page.getByTestId('login-create').click();
     await expect(page.getByTestId('register-view')).toBeVisible();
   });
@@ -313,7 +321,9 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await openPage(page, '/login', 'login-view');
-      const form = await page.getByRole('region', { name: 'Sign in' }).boundingBox();
+      const form = await page
+        .getByRole('region', { name: 'Sign in', exact: true })
+        .boundingBox();
       const adds = await page.getByTestId('auth-account-adds').boundingBox();
       expect(form && adds).toBeTruthy();
       if (width >= 1280) {
@@ -333,7 +343,7 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
     const log = await fakeSupabaseAnonymous(page);
     await openPage(page, '/register', 'register-view');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Create account' }),
+      page.getByRole('heading', { level: 1, name: 'Create account', exact: true }),
     ).toBeVisible();
     const submit = page.getByRole('button', { name: 'Create account', exact: true });
 
@@ -353,9 +363,11 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
       'Please confirm your password',
     );
 
-    await page.locator('#email').fill('bad');
-    await page.locator('#password').fill('e2e-only-123');
-    await page.locator('#confirmPassword').fill('e2e-only-999');
+    await fillFields(page, {
+      '#email': 'bad',
+      '#password': 'e2e-only-123',
+      '#confirmPassword': 'e2e-only-999',
+    });
     await submit.click();
     // `type=email` stops the browser before the form checks run.
     await page.locator('#email').fill('new@met-office.example');
@@ -363,10 +375,11 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
     await expect(page.locator('#confirmPassword-error')).toHaveText(
       'Passwords do not match',
     );
+    // Opposite state: "Email is required" showed after the empty submit above.
     await expect(page.locator('#email-error')).toHaveCount(0);
     expect(log.requests).toHaveLength(0);
 
-    await page.getByRole('link', { name: 'Go to login page' }).click();
+    await page.getByRole('link', { name: 'Go to login page', exact: true }).click();
     await expect(page.getByTestId('login-view')).toBeVisible();
   });
 
@@ -376,9 +389,9 @@ test.describe('UI redesign phase 3 Sign in, Create account and Reset password', 
     const log = await fakeSupabaseAnonymous(page);
     await openPage(page, '/reset-password', 'reset-view');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Reset password' }),
+      page.getByRole('heading', { level: 1, name: 'Reset password', exact: true }),
     ).toBeVisible();
-    const submit = page.getByRole('button', { name: 'Send reset email' });
+    const submit = page.getByRole('button', { name: 'Send reset email', exact: true });
     await submit.click();
     expect(
       await page

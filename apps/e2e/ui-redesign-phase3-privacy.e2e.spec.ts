@@ -84,7 +84,7 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
 
     await page
       .getByTestId('consent-done')
-      .getByRole('link', { name: 'Change in Privacy' })
+      .getByRole('link', { name: 'Change in Privacy', exact: true })
       .click();
     await expect(page.getByTestId('privacy-page')).toBeVisible();
     await expect(page.getByTestId('privacy-record-line')).toHaveText(
@@ -138,6 +138,7 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
       .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
       .toBe(true);
     await page.keyboard.press('Escape');
+    // Opposite state: the dialog was visible before Escape.
     await expect(dialog).toHaveCount(0);
     // Opposite state: Escape changed nothing.
     await expect(page.getByTestId('privacy-verdict')).toHaveText(
@@ -155,14 +156,12 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
     await expect(page.getByTestId('privacy-verdict')).toHaveText(
       'Your analytics data is deleted',
     );
-    await expect(page.getByRole('switch', { name: 'Usage analytics' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
-    await expect(page.getByRole('switch', { name: 'Error reports' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
+    await expect(
+      page.getByRole('switch', { name: 'Usage analytics', exact: true }),
+    ).toHaveAttribute('aria-checked', 'false');
+    await expect(
+      page.getByRole('switch', { name: 'Error reports', exact: true }),
+    ).toHaveAttribute('aria-checked', 'false');
 
     const after = await exportFor(request, clientId);
     expect(after.usage_events).toEqual([]);
@@ -240,6 +239,7 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
     await page.getByTestId('privacy-all-off').click();
     expect((await recorded).status()).toBe(201);
     await expect(page.getByTestId('privacy-verdict')).toHaveText('Analytics is off');
+    // Opposite state: the button was on the page to be clicked above.
     await expect(page.getByTestId('privacy-all-off')).toHaveCount(0);
   });
 });

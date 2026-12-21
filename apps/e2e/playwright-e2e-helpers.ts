@@ -1,7 +1,7 @@
 import { APIRequestContext, expect, Page } from '@playwright/test';
 import { fillManualTac } from './playwright-tac-editor';
 
-export { applyTacSpanFix, fillManualTac } from './playwright-tac-editor';
+export { fillManualTac } from './playwright-tac-editor';
 export {
   E2E_SUPABASE_ANON_KEY,
   E2E_SUPABASE_URL,
@@ -114,22 +114,6 @@ export async function openPublicConverter(page: Page): Promise<void> {
   await dismissPrivacyNoticeIfPresent(page);
 }
 
-/**
- * Leave the Calmer Convert empty hero so convert-shell / Settings / Expand
- * parameters are available. Types a seed METAR (no example chip — #1436).
- *
- * Prefer {@link openPublicConverter} alone when a test asserts empty-hero UX.
- */
-export async function leaveCalmEmptyHero(page: Page): Promise<void> {
-  const hero = page.getByTestId('convert-empty-hero');
-  if ((await hero.count()) === 0) {
-    return;
-  }
-  await fillManualTac(page, 'METAR KJFK 010000Z 00000KT 10SM SKC 10/00 A2992=');
-  await expect(hero).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.getByTestId('convert-button')).toBeVisible();
-}
-
 /** Click the Convert control (strip or empty-hero CTA; both use convert-button). */
 export async function clickConvertButton(page: Page): Promise<void> {
   await page.getByTestId('convert-button').click();
@@ -189,29 +173,15 @@ export async function loginAsE2EUser(page: Page): Promise<void> {
   await expect(page.getByTestId('logout-button')).toBeVisible({ timeout: 20_000 });
 }
 
-/** Open the public converter (F21 — no login / mock JWT). */
-export async function openConverterWithMockSession(page: Page): Promise<void> {
-  await openPublicConverter(page);
-}
-
 /**
  * Local T2 path: F21 public app — open converter without login/JWT.
  *
- * Leaves the calm empty hero intact. Call {@link leaveCalmEmptyHero},
- * {@link fillManualTac}, or {@link openConvertSettings} when shell chrome is required.
+ * Leaves the calm empty hero intact. Call {@link fillManualTac} or
+ * {@link openConvertSettings} when shell chrome is required.
  */
 export async function openConverterForE2e(page: Page): Promise<void> {
   await openPublicConverter(page);
 }
-
-/** Operator input-mode button suffixes (`data-testid="input-mode-…"`). */
-export type E2eInputMode = 'tac' | 'ahl_bulletin' | 'collect_iwxxm' | 'validate_iwxxm';
-
-const EMPTY_HERO_OTHER_TASK: Record<Exclude<E2eInputMode, 'tac'>, string> = {
-  ahl_bulletin: 'Convert a full bulletin (AHL)',
-  validate_iwxxm: 'Validate existing IWXXM',
-  collect_iwxxm: 'Build a COLLECT bundle',
-};
 
 /** Open the Report options drawer on Convert (UI redesign phase 2). */
 export async function openConvertSettings(page: Page): Promise<void> {
@@ -292,7 +262,7 @@ async function revealConversionSteps(page: Page): Promise<void> {
   await expect(page.getByTestId('preferences-page')).toBeVisible({ timeout: 20_000 });
   const section = page.getByTestId('prefs-section-c');
   if ((await section.getAttribute('data-open')) !== 'true') {
-    await section.locator('button[aria-expanded]').first().click();
+    await section.locator('h2.pg-h2 > button[aria-expanded]').click();
   }
   await expect(section).toHaveAttribute('data-open', 'true');
   const details = section.locator('details', {
@@ -324,18 +294,6 @@ export async function openConversionSteps(page: Page): Promise<void> {
 export async function openConvertLibraryPickers(page: Page): Promise<void> {
   await openPreferencesFromShell(page);
   await revealConversionSteps(page);
-}
-
-/** Choose TAC / AHL / collect / validate input mode (hero Other tasks or Settings). */
-export async function selectInputMode(page: Page, mode: E2eInputMode): Promise<void> {
-  // UI redesign phase 2: Convert takes TAC (or an uploaded IWXXM file); the
-  // input-mode chooser is gone. Only the TAC mode remains.
-  if (mode !== 'tac') {
-    throw new Error(
-      `Input mode ${EMPTY_HERO_OTHER_TASK[mode]} was removed from Convert`,
-    );
-  }
-  await expect(page.getByTestId('tac-editor')).toBeVisible();
 }
 
 /**
@@ -399,35 +357,6 @@ export async function openConvertDownloadsTab(
 ): Promise<void> {
   await openConvertSection(page, 'files', timeoutMs);
   await expect(page.getByTestId('convert-files')).toBeVisible({ timeout: 15_000 });
-}
-
-/**
- * Open the Decoded section of the Convert result.
- *
- * @param page - Playwright page hosting the converter.
- */
-export async function openConvertDecoderTab(page: Page): Promise<void> {
-  await openConvertSection(page, 'decoded');
-  await expect(page.getByTestId('decode-segments')).toBeVisible();
-}
-
-/**
- * Open the Notes section of the Convert result (lint and convert findings).
- *
- * @param page - Playwright page hosting the converter.
- */
-export async function openConvertConsoleTab(page: Page): Promise<void> {
-  await openConvertSection(page, 'notes');
-}
-
-/**
- * Clear the report with New TAC.
- *
- * @param page - Playwright page hosting the converter.
- */
-export async function clearConvertWorkbench(page: Page): Promise<void> {
-  await page.getByTestId('convert-new-tac').click();
-  await expect(page.getByTestId('tac-editor')).toHaveValue('');
 }
 
 /**

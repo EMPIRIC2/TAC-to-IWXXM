@@ -10,7 +10,7 @@ import type {
   HealthMetricId,
   HealthOverview,
   HealthStation,
-} from './stationHealthOverviewApi';
+} from './stationHealthTypes';
 
 /** The nine metric ids, in API order. */
 const METRIC_IDS: readonly HealthMetricId[] = [

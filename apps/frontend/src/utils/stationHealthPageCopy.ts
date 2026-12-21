@@ -8,7 +8,7 @@
 
 import type { OperatorVisibleCopyEntry } from '@/models/operatorCopy';
 
-import type { HealthMetricId } from './stationHealthOverviewApi';
+import type { HealthMetricId } from './stationHealthTypes';
 import { copyEntries, STATION_HEALTH_FORMS_COPY } from './stationHealthPageCopyForms';
 
 /** METAR timeliness window, as the monitoring profile measures it. */

@@ -139,6 +139,7 @@ test.describe('Beta Live map review findings', () => {
     await expect(panel).toBeVisible({ timeout: 15_000 });
     await expect(panel).toContainText('Station metrics could not be loaded.');
     await expect(panel).toContainText('The map still shows the latest reports.');
+    // Opposite state: the all-clear shows below, coloured by METAR age.
     await expect(page.getByText('No station is below target')).toHaveCount(0);
     await page.unroute('**/api/v1/station-health?**');
     await page.route('**/api/v1/station-health?**', (route) =>
@@ -152,6 +153,9 @@ test.describe('Beta Live map review findings', () => {
     await expect(page.getByTestId('map-verdict')).toContainText(
       '1 of 3 stations is below target',
     );
+    // Every mocked METAR is new, so METAR age gives the all-clear.
+    await page.getByTestId('map-colour-by').selectOption('age');
+    await expect(page.getByText('No station is below target')).toBeVisible();
   });
 
   test('M9 the public map sends no Authorization header', async ({ page }) => {

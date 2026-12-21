@@ -43,10 +43,15 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
 
     await openPreferencesFromShell(page);
     await expect(page.getByTestId('preferences-page')).toBeVisible();
+    await expect(page.getByTestId('prefs-section-c')).toBeVisible();
+    // Opposite state: Preferences has rendered its sections (above), so the
+    // absences below are of a loaded page; the Name field shows on Profile below.
     await expect(page.getByTestId('preferences-display-name')).toHaveCount(0);
     await expect(page.getByTestId('preferences-output-extension')).toHaveCount(0);
     await expect(
-      page.getByTestId('preferences-page').getByRole('textbox', { name: /name/i }),
+      page
+        .getByTestId('preferences-page')
+        .getByRole('textbox', { name: /^(display name|name)$/i }),
     ).toHaveCount(0);
 
     await page.getByTestId('shell-tool-profile').click();

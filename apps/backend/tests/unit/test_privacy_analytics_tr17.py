@@ -208,7 +208,8 @@ def test_events_require_analytics_consent(client: TestClient) -> None:
         _event(browser="Firefox 133.0.1"),
         _event(browser="ops@example.org"),
         _event(occurred_at=_iso(-timedelta(days=8))),
-        _event(occurred_at=_iso(timedelta(minutes=10))),
+        # Built at collection time, so well past the clock allowance even in a slow run.
+        _event(occurred_at=_iso(timedelta(days=1))),
         _event(occurred_at=datetime.now(UTC).replace(tzinfo=None).isoformat()),
     ],
 )

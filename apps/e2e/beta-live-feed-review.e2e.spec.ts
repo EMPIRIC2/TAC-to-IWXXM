@@ -95,12 +95,19 @@ test.describe('Beta Live feed review findings', () => {
       'These filters are not valid: Input should be a valid product',
     );
     await expect(page.getByTestId('feed-search')).toBeVisible();
+    await expect(page.getByTestId('feed-product-clear')).toBeVisible();
+    // Opposite state: a 500 shows feed-error at the end of this test.
     await expect(page.getByTestId('feed-error')).toHaveCount(0);
     await serve(page, (route) => json(route, feed()));
     await page.getByTestId('feed-clear-filters').click();
     await expect(page.getByTestId('feed-row')).toHaveCount(1);
     await expect(page.getByTestId('feed-search')).toHaveValue('');
+    // Opposite state: the type filter was visible before Clear filters.
     await expect(page.getByTestId('feed-product-clear')).toHaveCount(0);
+    // A server error, unlike a 422, does show the error state.
+    await serve(page, (route) => json(route, { detail: 'error' }, 500));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('feed-error')).toBeVisible({ timeout: 30_000 });
   });
 
   test('M8 bad ?product= and a long ?station= are dropped, not sent', async ({

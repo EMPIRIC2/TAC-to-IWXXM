@@ -127,6 +127,7 @@ test.describe('F37 Live map', () => {
     await openLiveMap(page);
     await expect(page.getByTestId('map-region-chip')).toHaveText('CAR · Caribbean');
     await expect(page.getByTestId('map-marker-TTPP')).toBeAttached({ timeout: 15_000 });
+    // Opposite state: KJFK is on the map once the region is NAM, below.
     await expect(page.getByTestId('map-marker-KJFK')).toHaveCount(0);
 
     await page.getByTestId('map-filters-toggle').click();

@@ -1,145 +1,36 @@
 /**
  * Beta Dissemination page (`/dissemination`) in a real browser against the
- * local API and Postgres.
+ * local API and Postgres: the three steps.
  *
  * Proves that a guest sees the lock panel and no per-user data; that a
  * signed-in operator can choose reports, build the bulletin heading from the
- * API, set station defaults, override and reset heading parts, see the WIS2
- * and EDIS channel rules, save, reopen and delete a draft, and keep an
- * address book; that nothing is ever sent (no request to a send or publish
- * path); that the dev review previews open; and that one operator cannot
- * see another operator's draft or contact.
+ * API, set station defaults, override and reset heading parts, and see the
+ * WIS2 and EDIS channel rules; and that nothing is ever sent (no request to
+ * a send or publish path). Drafts, contacts, the sent log, previews and
+ * operator isolation are in `beta-dissemination-records.e2e.spec.ts`.
  *
  * WIS2 is a supplementary channel; aviation topics are recommended data.
  * EDIS takes TAC only. [Corpus: dissemination-posture]
- * [Corpus: fr FR-090..FR-097] [Corpus: api] [Corpus: tests TC-BETA-DISSEM-001..012]
+ * [Corpus: fr FR-090..FR-097] [Corpus: api] [Corpus: tests TC-BETA-DISSEM-001..006]
  */
 import { randomUUID } from 'node:crypto';
 
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import {
-  BETA_API,
+  METAR,
+  METAR_ID_PART,
+  betaApi,
+  openSignedIn,
+  setTtppDefaults,
+  toStep2,
+  watchSends,
+} from './beta-dissemination-helpers';
+import {
   betaAuthAvailable,
   mintBetaToken,
   seedBetaDisplay,
-  signInBeta,
 } from './playwright-beta-auth';
-
-const METAR = 'METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013 NOSIG=';
-const TAF = 'TAF TTPP 111700Z 1118/1218 09010KT 9999 FEW025 TX32/1118Z TN24/1210Z=';
-const METAR_ID_PART = ':0';
-
-/**
- * Call the local API as one operator. The local API restarts when its
- * source changes, so a call gets a longer wait and one retry.
- */
-async function betaApi(
-  request: APIRequestContext,
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
-  apiPath: string,
-  options: { token?: string; data?: unknown } = {},
-) {
-  const call = () =>
-    request.fetch(`${BETA_API}/api/v1${apiPath}`, {
-      method,
-      headers: options.token ? { Authorization: `Bearer ${options.token}` } : {},
-      data: options.data,
-      timeout: 30_000,
-    });
-  try {
-    return await call();
-  } catch {
-    return call();
-  }
-}
-
-/** Origin of the app under test (its own module files are not sends). */
-const APP_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:18140')
-  .origin;
-
-/**
- * Watch every request that leaves the page for an API or another host;
- * collect the ones whose path names a send or a publish. The dev server's
- * own source modules (such as `DissemStepSend.tsx`) are not counted.
- */
-function watchSends(page: Page): string[] {
-  const hits: string[] = [];
-  page.on('request', (request) => {
-    const url = new URL(request.url());
-    const path = url.pathname.toLowerCase();
-    const ownModule = url.origin === APP_ORIGIN && !path.startsWith('/api/');
-    if (!ownModule && (path.includes('send') || path.includes('publish'))) {
-      hits.push(`${request.method()} ${request.url()}`);
-    }
-  });
-  return hits;
-}
-
-/** Save one finished work session with the METAR and the TAF converted. */
-async function seedReports(request: APIRequestContext, token: string): Promise<string> {
-  const response = await betaApi(request, 'POST', '/work-sessions', {
-    token,
-    data: {
-      product: 'METAR',
-      title: 'Dissemination e2e',
-      manual_tac: `${METAR}\n${TAF}`,
-      status: 'finished',
-      converted_results: [
-        { tac_input: METAR, iwxxm_xml: '<iwxxm:METAR/>', ok: true },
-        { tac_input: TAF, iwxxm_xml: '<iwxxm:TAF/>', ok: true },
-      ],
-    },
-  });
-  expect(response.status(), await response.text()).toBe(201);
-  const body = (await response.json()) as { id: string };
-  return body.id;
-}
-
-/** Open the page signed in, with reports in History. */
-async function openSignedIn(
-  page: Page,
-  request: APIRequestContext,
-  search = '',
-): Promise<{ token: string; sessionId: string; sub: string }> {
-  const sub = randomUUID();
-  await seedBetaDisplay(page);
-  const token = await signInBeta(page, sub);
-  const sessionId = await seedReports(request, token);
-  await page.goto(`/dissemination${search}`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('dissem-page')).toBeVisible({ timeout: 30_000 });
-  return { token, sessionId, sub };
-}
-
-/** Choose the METAR only and go to step 2. */
-async function toStep2(page: Page, sessionId: string): Promise<void> {
-  const metar = page.getByTestId(`dissem-pick-${sessionId}${METAR_ID_PART}-check`);
-  await expect(metar).toBeVisible({ timeout: 30_000 });
-  await expect(metar).toBeChecked();
-  await page.getByTestId('dissem-format-tac').check();
-  await page.getByTestId('dissem-next-2').click();
-  await expect(page.getByTestId('dissem-step2-toggle')).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
-  await expect(page.getByTestId('dissem-heading-loading')).toHaveCount(0, {
-    timeout: 15_000,
-  });
-}
-
-/** Save station defaults for TTPP in the inline table. */
-async function setTtppDefaults(page: Page): Promise<void> {
-  await page.getByTestId('dissem-defaults-toggle').click();
-  await page.getByTestId('dissem-def-TTPP-edit').click();
-  await page.getByTestId('dissem-def-TTPP-metar').fill('SATD31');
-  await page.getByTestId('dissem-def-TTPP-taf').fill('FTTD31');
-  await page.getByTestId('dissem-def-TTPP-cccc').fill('TTPP');
-  await page.getByTestId('dissem-def-TTPP-save').click();
-  await expect(page.getByTestId('dissem-defaults-status')).toHaveText(
-    'Station defaults saved.',
-  );
-  await expect(page.getByTestId('dissem-def-TTPP')).toContainText('SATD31');
-}
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -174,6 +65,7 @@ test.describe('Beta Dissemination page', () => {
     }
     await expect(page.getByText('Needs sign-in', { exact: true })).toHaveCount(3);
     await expect(page.getByTestId('dissem-without-sign-in')).toBeVisible();
+    // Opposite state: openSignedIn checks that the steps show for an operator.
     await expect(page.getByTestId('dissem-steps')).toHaveCount(0);
     expect(answered).toEqual([]);
 
@@ -216,6 +108,7 @@ test.describe('Beta Dissemination page', () => {
       'Choose at least one report.',
     );
     await page.getByTestId(`dissem-pick-${sessionId}${METAR_ID_PART}-check`).check();
+    // Opposite state: the error shows above, while no report is chosen.
     await expect(page.getByTestId('dissem-pick-error')).toHaveCount(0);
     await toStep2(page, sessionId);
 
@@ -229,6 +122,8 @@ test.describe('Beta Dissemination page', () => {
     // No station default yet: area and number are missing.
     await expect(page.getByTestId('dissem-h-a1a2')).toHaveValue('');
     // No red error on first open; it shows once the operator leaves the field.
+    // Opposite state: the a1a2 error shows below after focus leaves the field;
+    // TC-BETA-DISSEM-004 shows the ii error for the value 3A.
     await expect(page.getByTestId('dissem-h-a1a2-err')).toHaveCount(0);
     await expect(page.getByTestId('dissem-h-ii-err')).toHaveCount(0);
     await page.getByTestId('dissem-h-a1a2').focus();
@@ -323,9 +218,8 @@ test.describe('Beta Dissemination page', () => {
     await page.getByTestId('dissem-reset').click();
     await expect(page.getByTestId('dissem-h-a1a2')).toHaveValue('TD');
     await expect(page.getByTestId('dissem-h-a1a2-tag')).toHaveText('Auto');
-    await expect(
-      page.getByTestId('dissem-heading-tac').locator('[data-over="true"]'),
-    ).toHaveCount(0);
+    // Opposite state: the same mark showed once above, after the area override.
+    await expect(marked).toHaveCount(0);
     expect(sends).toEqual([]);
   });
 
@@ -382,6 +276,7 @@ test.describe('Beta Dissemination page', () => {
       'Not connected yet',
     );
     // M2: no centre-id yet, so no topic to choose.
+    // Opposite state: the topic list shows below, once the centre-id is saved.
     await expect(page.getByTestId('dissem-topic')).toHaveCount(0);
     await expect(page.getByTestId('dissem-topic-hint')).toContainText(
       'Add your centre-id in WIS2 setup to choose a topic.',
@@ -423,10 +318,12 @@ test.describe('Beta Dissemination page', () => {
     await expect(send).toHaveText('Publish to CMO WIS2');
     await expect(send).toHaveAttribute('aria-disabled', 'true');
     await send.click({ force: true });
+    // Opposite state: TC-BETA-DISSEM-010 shows this dialog in the dev preview.
     await expect(page.getByTestId('dissem-confirm')).toHaveCount(0);
 
     // EDIS takes TAC only.
     await page.getByTestId('dissem-channel-edis').click();
+    // Opposite state: the blocked note shows below, once the format is IWXXM.
     await expect(page.getByTestId('dissem-edis-blocked')).toHaveCount(0);
     await expect(page.getByTestId('dissem-edis-text')).toContainText(METAR);
     await expect(page.getByTestId('dissem-edis-text')).not.toContainText('NNNN');
@@ -445,6 +342,7 @@ test.describe('Beta Dissemination page', () => {
       }
     });
     await save.click({ force: true });
+    // Opposite state: TC-BETA-DISSEM-007 shows this status after a real save.
     await expect(page.getByTestId('dissem-draft-status')).toHaveCount(0);
     expect(draftPosts).toBe(0);
     await expect(page.getByTestId('dissem-send')).toHaveText('Send via EDIS');
@@ -453,325 +351,12 @@ test.describe('Beta Dissemination page', () => {
       'true',
     );
     await page.getByTestId('dissem-send').click({ force: true });
+    // Opposite state: TC-BETA-DISSEM-010 shows this dialog in the dev preview.
     await expect(page.getByTestId('dissem-confirm')).toHaveCount(0);
 
     await expect(page.getByTestId('dissem-log-summary')).toHaveText(
       'Nothing sent today.',
     );
     expect(sends).toEqual([]);
-  });
-
-  test('TC-BETA-DISSEM-007 save a draft, reopen it, delete it', async ({
-    page,
-    request,
-  }) => {
-    const sends = watchSends(page);
-    const { sessionId, token } = await openSignedIn(page, request);
-    await toStep2(page, sessionId);
-    await setTtppDefaults(page);
-    await expect(page.getByTestId('dissem-heading-tac')).toHaveText(
-      'SATD31 TTPP 111800',
-    );
-    await page.getByTestId('dissem-h-bbb').selectOption('CCA');
-    await expect(page.getByTestId('dissem-h-bbb-tag')).toHaveText('Overridden');
-    await page.getByTestId('dissem-next-3').click();
-    await page.getByTestId('dissem-channel-edis').click();
-    await page.getByTestId('dissem-subject').fill('E2E subject');
-    await page.getByTestId('dissem-save-draft').click();
-    await expect(page.getByTestId('dissem-draft-status')).toHaveText('Draft saved.');
-
-    const list = await betaApi(request, 'GET', '/dissemination/drafts', { token });
-    expect(list.status()).toBe(200);
-    const items = ((await list.json()) as { drafts: { id: string; title: string }[] })
-      .drafts;
-    expect(items).toHaveLength(1);
-    const draft = items[0] as { id: string; title: string };
-    expect(draft.title).toBe('SATD31 TTPP 111800 CCA');
-
-    await expect(page.getByTestId('dissem-drafts-summary')).toHaveText('1 draft.');
-    await page.getByTestId('dissem-drafts-toggle').click();
-    await expect(page.getByTestId(`dissem-draft-${draft.id}`)).toContainText(
-      'SATD31 TTPP 111800 CCA',
-    );
-
-    // Reload: the draft is still there and opens into the same steps.
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('dissem-drafts-summary')).toHaveText('1 draft.', {
-      timeout: 30_000,
-    });
-    // A fresh page starts at step 1 with nothing changed.
-    await expect(page.getByTestId('dissem-step1-toggle')).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    await page.getByTestId('dissem-drafts-toggle').click();
-    await page.getByTestId(`dissem-draft-${draft.id}-open`).click();
-    await expect(page.getByTestId('dissem-drafts-status')).toHaveText('Draft opened.');
-    await page.getByTestId('dissem-step2-toggle').click();
-    await expect(page.getByTestId('dissem-h-bbb')).toHaveValue('CCA', {
-      timeout: 10_000,
-    });
-    await expect(page.getByTestId('dissem-heading-tac')).toHaveText(
-      'SATD31 TTPP 111800 CCA',
-    );
-    await page.getByTestId('dissem-step3-toggle').click();
-    await expect(page.getByTestId('dissem-channel-edis')).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    await expect(page.getByTestId('dissem-subject')).toHaveValue('E2E subject');
-
-    // Delete with the confirm alert: Cancel keeps it, Delete removes it.
-    await page.getByTestId(`dissem-draft-${draft.id}-delete`).click();
-    const alert = page.getByTestId('dissem-draft-delete');
-    await expect(alert).toBeVisible();
-    await expect(alert).toHaveAttribute('role', 'alertdialog');
-    await expect(alert).toContainText('Delete this draft?');
-    await page.getByTestId('dissem-draft-delete-cancel').click();
-    await expect(alert).toHaveCount(0);
-    await expect(page.getByTestId(`dissem-draft-${draft.id}`)).toBeVisible();
-    await page.getByTestId(`dissem-draft-${draft.id}-delete`).click();
-    await page.getByTestId('dissem-draft-delete-confirm').click();
-    await expect(page.getByTestId(`dissem-draft-${draft.id}`)).toHaveCount(0);
-    await expect(page.getByTestId('dissem-drafts-summary')).toHaveText(
-      'No drafts yet.',
-    );
-    const gone = await betaApi(request, 'GET', `/dissemination/drafts/${draft.id}`, {
-      token,
-    });
-    expect(gone.status()).toBe(404);
-    expect(sends).toEqual([]);
-  });
-
-  test('TC-BETA-DISSEM-008 address book: add, validate, edit, delete', async ({
-    page,
-    request,
-  }) => {
-    const { token } = await openSignedIn(page, request);
-    await page.getByTestId('dissem-book-toggle').click();
-    await expect(page.getByTestId('dissem-book-summary')).toHaveText(
-      'No contacts yet.',
-    );
-    await page.getByTestId('dissem-add-contact').click();
-    const form = page.getByTestId('dissem-contact-form');
-    await expect(form).toBeVisible();
-
-    // Empty form.
-    await page.getByTestId('dissem-c-save').click();
-    await expect(page.getByTestId('dissem-c-name-err')).toHaveText('Enter a name.');
-    await expect(page.getByTestId('dissem-c-address-err')).toHaveText(
-      'Enter an address.',
-    );
-    await expect(page.getByTestId('dissem-c-products-err')).toHaveText(
-      'Choose at least one product.',
-    );
-
-    // Bad email for EDIS.
-    await page.getByTestId('dissem-c-name').fill('RTH Washington');
-    await page.getByTestId('dissem-c-channel').selectOption('edis');
-    await page.getByTestId('dissem-c-address').fill('not-an-email');
-    await page.getByTestId('dissem-c-product-METAR').check();
-    await page.getByTestId('dissem-c-save').click();
-    await expect(page.getByTestId('dissem-c-address-err')).toHaveText(
-      'Use an email address, such as ops@example.org.',
-    );
-
-    // javascript: link for WIS2.
-    await page.getByTestId('dissem-c-channel').selectOption('wis2');
-    await page.getByTestId('dissem-c-address').fill('javascript:alert(1)');
-    await page.getByTestId('dissem-c-save').click();
-    await expect(page.getByTestId('dissem-c-address-err')).toHaveText(
-      'Use an https:// link with a host name.',
-    );
-    // The API refuses it too.
-    const refused = await betaApi(request, 'POST', '/dissemination/contacts', {
-      token,
-      data: {
-        name: 'Bad',
-        channel: 'wis2',
-        address: 'javascript:alert(1)',
-        products: ['METAR'],
-      },
-    });
-    expect(refused.status()).toBe(422);
-
-    // Valid EDIS contact.
-    await page.getByTestId('dissem-c-channel').selectOption('edis');
-    await page.getByTestId('dissem-c-address').fill('edis@example.org');
-    await page.getByTestId('dissem-c-save').click();
-    await expect(page.getByTestId('dissem-contact-saved')).toHaveText('Contact saved.');
-    await expect(page.getByTestId('dissem-book-summary')).toHaveText(
-      '1 contact: 1 EDIS.',
-    );
-    const list = await betaApi(request, 'GET', '/dissemination/contacts', { token });
-    const contacts = ((await list.json()) as { contacts: { id: string }[] }).contacts;
-    expect(contacts).toHaveLength(1);
-    const id = (contacts[0] as { id: string }).id;
-    const row = page.getByTestId(`dissem-contact-${id}`);
-    await expect(row).toContainText('RTH Washington');
-    await expect(row).toContainText('edis@example.org');
-
-    // Edit.
-    await page.getByTestId(`dissem-contact-${id}-edit`).click();
-    await expect(page.getByTestId('dissem-c-name')).toHaveValue('RTH Washington');
-    await page.getByTestId('dissem-c-name').fill('RTH Washington EDIS');
-    await page.getByTestId('dissem-c-save').click();
-    await expect(row).toContainText('RTH Washington EDIS');
-
-    // The new contact is offered in step 3 EDIS.
-    await page.getByTestId('dissem-step3-toggle').click();
-    await page.getByTestId('dissem-channel-edis').click();
-    await expect(page.getByTestId('dissem-to').locator('option')).toContainText([
-      'RTH Washington EDIS',
-    ]);
-
-    // Delete with the confirm alert.
-    await page.getByTestId(`dissem-contact-${id}-delete`).click();
-    await expect(page.getByTestId('dissem-contact-delete')).toContainText(
-      'Delete this contact?',
-    );
-    await page.getByTestId('dissem-contact-delete-confirm').click();
-    await expect(row).toHaveCount(0);
-    await expect(page.getByTestId('dissem-book-summary')).toHaveText(
-      'No contacts yet.',
-    );
-    const gone = await betaApi(request, 'GET', '/dissemination/contacts', { token });
-    expect(((await gone.json()) as { contacts: unknown[] }).contacts).toHaveLength(0);
-  });
-
-  test('TC-BETA-DISSEM-009 sent log is empty', async ({ page, request }) => {
-    const { token } = await openSignedIn(page, request);
-    await expect(page.getByTestId('dissem-log-summary')).toHaveText(
-      'Nothing sent today.',
-    );
-    const status = await betaApi(request, 'GET', '/dissemination/status', { token });
-    const body = (await status.json()) as {
-      sending_connected: boolean;
-      sent_log: unknown[];
-    };
-    expect(body.sending_connected).toBe(false);
-    expect(body.sent_log).toEqual([]);
-  });
-
-  test('TC-BETA-DISSEM-010 dev preview: confirm dialog closes on Escape', async ({
-    page,
-    request,
-  }) => {
-    const sends = watchSends(page);
-    await openSignedIn(page, request, '?preview=confirm');
-    const dialog = page.getByTestId('dissem-confirm');
-    await expect(dialog).toBeVisible({ timeout: 30_000 });
-    await expect(dialog).toHaveAttribute('role', 'alertdialog');
-    await expect(dialog).toContainText('Send this bulletin?');
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
-    expect(sends).toEqual([]);
-  });
-
-  test('TC-BETA-DISSEM-011 dev preview: sent banner', async ({ page, request }) => {
-    const sends = watchSends(page);
-    await openSignedIn(page, request, '?preview=sent');
-    await expect(page.getByTestId('dissem-sent')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('dissem-sent')).toContainText('Sent at');
-    await expect(page.getByTestId('dissem-send-another')).toBeVisible();
-    expect(sends).toEqual([]);
-  });
-
-  test('TC-BETA-DISSEM-012 one operator cannot see another operator data', async ({
-    page,
-    request,
-  }) => {
-    const tokenA = mintBetaToken(randomUUID());
-    const draft = await betaApi(request, 'POST', '/dissemination/drafts', {
-      token: tokenA,
-      data: {
-        title: 'SATD31 TTPP 111800',
-        reports: [{ product: 'METAR', tac: METAR }],
-        format: 'tac',
-        heading: {
-          t1t2: 'SA',
-          a1a2: 'TD',
-          ii: '31',
-          cccc: 'TTPP',
-          yygggg: '111800',
-          bbb: null,
-        },
-        overrides: [],
-        channel: 'wis2',
-        contact_id: null,
-        topic: null,
-        subject: null,
-      },
-    });
-    expect(draft.status(), await draft.text()).toBe(201);
-    const draftId = ((await draft.json()) as { id: string }).id;
-    const contact = await betaApi(request, 'POST', '/dissemination/contacts', {
-      token: tokenA,
-      data: {
-        name: 'A only',
-        channel: 'edis',
-        address: 'a@example.org',
-        products: ['ALL'],
-      },
-    });
-    expect(contact.status(), await contact.text()).toBe(201);
-    const contactId = ((await contact.json()) as { id: string }).id;
-
-    const subB = randomUUID();
-    const tokenB = mintBetaToken(subB);
-    expect(
-      (
-        await betaApi(request, 'GET', `/dissemination/drafts/${draftId}`, {
-          token: tokenB,
-        })
-      ).status(),
-    ).toBe(404);
-    expect(
-      (
-        await betaApi(request, 'PATCH', `/dissemination/contacts/${contactId}`, {
-          token: tokenB,
-          data: { name: 'Taken' },
-        })
-      ).status(),
-    ).toBe(404);
-    expect(
-      (
-        await betaApi(request, 'DELETE', `/dissemination/contacts/${contactId}`, {
-          token: tokenB,
-        })
-      ).status(),
-    ).toBe(404);
-    expect(
-      (
-        await betaApi(request, 'DELETE', `/dissemination/drafts/${draftId}`, {
-          token: tokenB,
-        })
-      ).status(),
-    ).toBe(404);
-
-    // B's page shows none of A's rows.
-    await seedBetaDisplay(page);
-    await signInBeta(page, subB);
-    await page.goto('/dissemination', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('dissem-drafts-summary')).toHaveText(
-      'No drafts yet.',
-      {
-        timeout: 30_000,
-      },
-    );
-    await expect(page.getByTestId('dissem-book-summary')).toHaveText(
-      'No contacts yet.',
-    );
-    await expect(page.getByTestId('dissem-reports-empty')).toBeVisible();
-    await expect(page.getByText('A only')).toHaveCount(0);
-
-    // A still has both.
-    expect(
-      (
-        await betaApi(request, 'GET', `/dissemination/drafts/${draftId}`, {
-          token: tokenA,
-        })
-      ).status(),
-    ).toBe(200);
   });
 });
