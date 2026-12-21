@@ -42,6 +42,10 @@ router = APIRouter()
 _ANONYMOUS_EVAL_USER_ID = str(UUID(int=0))
 
 
+# Largest page number; a bigger one overflowed the Postgres OFFSET (Schemathesis).
+_MAX_PAGE = 100_000
+
+
 def _eval_user_id() -> str:
     """
     Return the store user id for unauthenticated evaluation routes.
@@ -190,7 +194,7 @@ async def run_evaluation_job(job_id: str, request: EvaluationRequest) -> None:
     response_model=EvaluationJobResponse,
     tags=["Evaluation"],
     summary="Create an evaluation job",
-    responses={},
+    responses={503: {"description": "Evaluation store unavailable."}},
 )
 async def create_evaluation_job(
     request: EvaluationRequest,
@@ -253,10 +257,10 @@ async def create_evaluation_job(
     response_model=EvaluationJobStatus,
     tags=["Evaluation"],
     summary="Evaluation job status",
-    responses={},
+    responses={503: {"description": "Evaluation store unavailable."}},
 )
 async def get_job_status(
-    job_id: str,
+    job_id: UUID,
 ) -> object:
     """
     Get the status of an evaluation job.
@@ -265,8 +269,8 @@ async def get_job_status(
 
     Parameters
     ----------
-    job_id : object
-        Argument ``job_id``.
+    job_id : UUID
+        Job id; a value that is not a UUID gets 422.
 
     Returns
     -------
@@ -274,7 +278,7 @@ async def get_job_status(
         Return value.
     """
     try:
-        job = await get_job_for_user(job_id, _eval_user_id())
+        job = await get_job_for_user(str(job_id), _eval_user_id())
     except HTTPException:
         raise
     except Exception as exc:
@@ -308,11 +312,11 @@ async def get_job_status(
     response_model=EvaluationResultsResponse,
     tags=["Evaluation"],
     summary="Evaluation job results",
-    responses={},
+    responses={503: {"description": "Evaluation store unavailable."}},
 )
 async def get_job_results(
-    job_id: str,
-    page: int = Query(1, ge=1),
+    job_id: UUID,
+    page: int = Query(1, ge=1, le=_MAX_PAGE),
     per_page: int = Query(50, ge=1, le=100),
     status_filter: ComparisonStatus | None = None,
 ) -> object:
@@ -338,7 +342,7 @@ async def get_job_results(
         Return value.
     """
     try:
-        job = await get_job_for_user(job_id, _eval_user_id())
+        job = await get_job_for_user(str(job_id), _eval_user_id())
     except HTTPException:
         raise
     except Exception as exc:
@@ -349,7 +353,7 @@ async def get_job_results(
     offset = (page - 1) * per_page
     try:
         results_data, total_count = await list_results_for_job(
-            job_id,
+            str(job_id),
             limit=per_page,
             offset=offset,
             status_filter=status_filter.value if status_filter else None,
@@ -376,7 +380,7 @@ async def get_job_results(
         )
 
     return EvaluationResultsResponse(
-        job_id=job_id,
+        job_id=str(job_id),
         results=results,
         page=page,
         per_page=per_page,
@@ -390,9 +394,9 @@ async def get_job_results(
     response_model=JobListResponse,
     tags=["Evaluation"],
     summary="List evaluation jobs",
-    responses={},
+    responses={503: {"description": "Evaluation store unavailable."}},
 )
-async def list_user_jobs(page: int = Query(1, ge=1), per_page: int = Query(20, ge=1, le=100)) -> object:
+async def list_user_jobs(page: int = Query(1, ge=1, le=_MAX_PAGE), per_page: int = Query(20, ge=1, le=100)) -> object:
     """
     List all evaluation jobs for the current user.
 

@@ -107,7 +107,7 @@ def list_work_sessions(
     from_dt: datetime | None = Query(None, alias="from"),
     to_dt: datetime | None = Query(None, alias="to"),
     include_deleted: bool = Query(False),
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=100_000),  # a bigger page overflowed the Postgres OFFSET
     limit: int = Query(20, ge=1, le=100),
     service: WorkSessionService = Depends(work_session_service),
 ) -> WorkSessionListResponse:

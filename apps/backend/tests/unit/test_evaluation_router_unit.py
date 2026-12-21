@@ -744,3 +744,28 @@ async def test_run_evaluation_job_comparison_exception(monkeypatch):
 
     assert any("Comparison error" in msg for msg in saved_results[0].errors)
     assert saved_results[0].comparison_status.value == "error"
+
+
+@pytest.mark.parametrize("path", ["/api/v1/eval/jobs/0", "/api/v1/eval/jobs/0/results"])
+def test_job_id_that_is_not_a_uuid_answers_422_before_the_store(path: str) -> None:
+    """Schemathesis found ``/eval/jobs/0`` gave 503: Postgres refused CAST('0' AS uuid)."""
+    from fastapi.testclient import TestClient
+    from src.api import app
+
+    response = TestClient(app).get(path)
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/eval/jobs?page=100001",
+        "/api/v1/eval/jobs/00000000-0000-4000-8000-000000000001/results?page=100001",
+    ],
+)
+def test_page_past_the_limit_answers_422(path: str) -> None:
+    """Schemathesis found a huge ``page`` overflowed the Postgres OFFSET and gave 503."""
+    from fastapi.testclient import TestClient
+    from src.api import app
+
+    assert TestClient(app).get(path).status_code == 422

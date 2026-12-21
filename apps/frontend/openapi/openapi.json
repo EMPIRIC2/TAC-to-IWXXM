@@ -10416,6 +10416,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Account deletion is not configured on this server."
           }
         },
         "security": [
@@ -11478,6 +11481,7 @@
             "required": false,
             "schema": {
               "default": 1,
+              "maximum": 100000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"
@@ -11516,6 +11520,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "List evaluation jobs",
@@ -11557,6 +11564,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "Create an evaluation job",
@@ -11576,6 +11586,7 @@
             "name": "job_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Job Id",
               "type": "string"
             }
@@ -11601,6 +11612,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "Evaluation job status",
@@ -11620,6 +11634,7 @@
             "name": "job_id",
             "required": true,
             "schema": {
+              "format": "uuid",
               "title": "Job Id",
               "type": "string"
             }
@@ -11630,6 +11645,7 @@
             "required": false,
             "schema": {
               "default": 1,
+              "maximum": 100000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"
@@ -11684,6 +11700,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "Evaluation job results",
@@ -16571,6 +16590,7 @@
             "required": false,
             "schema": {
               "default": 1,
+              "maximum": 100000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"

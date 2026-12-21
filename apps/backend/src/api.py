@@ -15,10 +15,12 @@ from collections.abc import Awaitable, Callable
 try:
     from .api_body_limit import BodyLimitMiddleware
     from .api_http_helpers import ConvertRequestLoggingMiddleware, make_custom_openapi
+    from .api_text_guard import NulTextGuardMiddleware
     from .api_validation_errors import install_validation_errors
 except ImportError:  # pragma: no cover - standalone script load
     from api_body_limit import BodyLimitMiddleware
     from api_http_helpers import ConvertRequestLoggingMiddleware, make_custom_openapi
+    from api_text_guard import NulTextGuardMiddleware
     from api_validation_errors import install_validation_errors
 
 # Add src directory to path for imports (for local uvicorn execution)
@@ -230,6 +232,7 @@ install_fastapi_observability(app=app, service_name="backend")
 install_abuse_controls(app)
 install_api_key_auth(app)
 install_validation_errors(app)  # 422 without input echo (NaN, deep nesting, surrogates, secrets)
+app.add_middleware(NulTextGuardMiddleware)  # 422 for JSON text Postgres cannot store (NUL)
 app.add_middleware(BodyLimitMiddleware)  # 64 KB cap on Beta write paths, before the body is read
 
 
