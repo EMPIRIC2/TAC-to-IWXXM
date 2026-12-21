@@ -480,7 +480,9 @@ test.describe('Beta Station health', () => {
         return (x < y ? -1 : 1) * dir;
       });
     await expect.poll(() => rowCodes(page)).toEqual(ordered(1));
-    expect((await rowCodes(page))[0]).toBe(BAD);
+    // The seeded bad station has the lowest value. Other local stations can tie
+    // with it, and a tie sorts by station code, so compare values, not codes.
+    expect(value((await rowCodes(page))[0] ?? '')).toBe(value(BAD));
     await page.getByTestId(`health-sort-${metric}`).click();
     await expect(sortHeader(page, metric)).toHaveAttribute('aria-sort', 'descending');
     await expect.poll(() => rowCodes(page)).toEqual(ordered(-1));
