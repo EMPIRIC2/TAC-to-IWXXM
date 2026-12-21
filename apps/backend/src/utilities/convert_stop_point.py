@@ -75,6 +75,14 @@ _FIX_HINTS: dict[str, str] = {
     "end of report": "end the report with =.",
 }
 
+# Rules whose group role is "report type" but whose fix is not about the type.
+_CODE_HINTS: dict[str, str] = {
+    "AUTO_MISPLACED": "put AUTO straight after the day and time, for example METAR TTPP 111800Z AUTO.",
+    "COR_MISPLACED": "put COR straight after the report type or after the day and time.",
+    "NIL_MISPLACED": "put NIL straight after the day and time, with no other groups after it.",
+    "NIL_AUTO_CONFLICT": "use AUTO or NIL, not both.",
+}
+
 
 class IssueLike(Protocol):
     """Read-only view of a lint or convert finding."""
@@ -223,7 +231,7 @@ def _token_index(issue: IssueLike, groups: Sequence[_Group], role: str, tac: str
     return len(groups) - 1 if role != "report" else 0
 
 
-def fix_hint(role: str, group: str, hint: str | None) -> str:
+def fix_hint(role: str, group: str, hint: str | None, code: str | None = None) -> str:
     """
     One sentence that says how to fix the failing group.
 
@@ -235,6 +243,8 @@ def fix_hint(role: str, group: str, hint: str | None) -> str:
         TAC text of the failing group.
     hint : str | None
         Hint text from the finding, used when the role has no fixed advice.
+    code : str | None
+        Rule code; a few codes have their own advice ahead of the role's.
 
     Returns
     -------
@@ -246,7 +256,7 @@ def fix_hint(role: str, group: str, hint: str | None) -> str:
     >>> fix_hint("end of report", "Q1013", None)
     'End the report with =.'
     """
-    advice = _FIX_HINTS.get(role)
+    advice = _CODE_HINTS.get(code or "") or _FIX_HINTS.get(role)
     if advice:
         return advice[0].upper() + advice[1:]
     if hint and hint.strip():
@@ -286,7 +296,7 @@ def build_stop_point(tac: str, issues: Iterable[IssueLike]) -> ConvertStopPoint 
         token=group.token,
         start=group.start,
         end=group.end,
-        fix_hint=fix_hint(role, group.token, getattr(blocking, "hint", None)),
+        fix_hint=fix_hint(role, group.token, getattr(blocking, "hint", None), blocking.code),
         unchecked_groups=len(groups) - index - 1,
     )
 

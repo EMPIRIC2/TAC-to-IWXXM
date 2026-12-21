@@ -176,7 +176,7 @@ async function fakeAccount(page: Page): Promise<void> {
     ],
     conversion_params: {},
     kv_upload_key: null,
-    deleted_at: null,
+    deleted_at: null as string | null,
     created_at: '2026-12-18T18:02:00Z',
     updated_at: '2026-12-18T18:02:00Z',
   };

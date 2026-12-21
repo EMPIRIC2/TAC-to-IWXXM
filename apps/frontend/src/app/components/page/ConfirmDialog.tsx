@@ -1,7 +1,8 @@
 /**
  * Confirmation drawn as the design's alert dialog: a red top edge, the
  * question, what happens, Cancel, and the destructive action.
- * Radix keeps focus inside and Escape cancels.
+ * Radix keeps focus inside and Escape cancels. Escape pressed before the
+ * Radix layer settles is caught on the content too, as in ui/dialog.tsx (#1805).
  * [Corpus: ui-style §Dialogs] [Corpus: tech-spec TR-U03]
  */
 
@@ -60,6 +61,13 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               returnTo.current?.focus();
+            }}
+            onKeyDown={(event) => {
+              // Radix's own handler claims the key once its layer is registered.
+              if (event.key === 'Escape' && !event.nativeEvent.defaultPrevented) {
+                event.preventDefault();
+                props.onOpenChange(false);
+              }
             }}
             className="pg-modal-box"
             data-testid={props.testId}

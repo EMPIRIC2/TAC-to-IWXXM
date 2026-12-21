@@ -94,6 +94,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EvaluationJobResponse"
+        503:
+          description: Evaluation store unavailable.
         422:
           description: Validation Error
           content:
@@ -134,6 +136,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JobListResponse"
+        503:
+          description: Evaluation store unavailable.
         422:
           description: Validation Error
           content:
@@ -163,6 +167,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EvaluationJobStatus"
+        503:
+          description: Evaluation store unavailable.
         422:
           description: Validation Error
           content:
@@ -222,6 +228,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EvaluationResultsResponse"
+        503:
+          description: Evaluation store unavailable.
         422:
           description: Validation Error
           content:
@@ -2275,6 +2283,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccountDeleteResponse"
+        503:
+          description: Account deletion is not configured on this server.
         422:
           description: Validation Error
           content:

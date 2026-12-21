@@ -110,7 +110,11 @@ def _admin_config() -> tuple[str, str]:
     return url, secret
 
 
-@router.delete("/account", response_model=AccountDeleteResponse)
+@router.delete(
+    "/account",
+    response_model=AccountDeleteResponse,
+    responses={503: {"description": "Account deletion is not configured on this server."}},
+)
 @_limit
 def delete_account(
     request: Request,

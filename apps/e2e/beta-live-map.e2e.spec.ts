@@ -321,8 +321,12 @@ test.describe('Beta Live map', () => {
     ]) {
       await expect(panel.locator('dt', { hasText: metric })).toBeVisible();
     }
-    // TAF timeliness 0 % is a bad tag with the ▼ mark; the others are on target.
-    await expect(panel.locator('dd .bp-tone-bad')).toHaveText(['▼ 0%']);
+    // The seeded TAF timeliness 0 % is a bad tag with the ▼ mark. Only that
+    // row is checked: with live refresh on, real AWC reports for the station
+    // can move its other metrics.
+    await expect(
+      panel.locator('dt:text-is("TAF timeliness") + dd .bp-tone-bad'),
+    ).toHaveText('▼ 0%');
     await expect(
       panel.locator('dd .bp-tone-ok', { hasText: '100%' }).first(),
     ).toBeVisible();

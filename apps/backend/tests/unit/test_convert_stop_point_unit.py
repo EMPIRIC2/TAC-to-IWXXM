@@ -62,6 +62,17 @@ def test_fix_hint_prefers_role_advice_then_issue_hint_then_generic() -> None:
     assert sp.fix_hint("report", "QQ", "  ") == "Check the group QQ against the report format, then convert again."
 
 
+@pytest.mark.parametrize("code", ["AUTO_MISPLACED", "COR_MISPLACED", "NIL_MISPLACED", "NIL_AUTO_CONFLICT"])
+def test_fix_hint_rule_advice_beats_report_type_advice(code: str) -> None:
+    hint = sp.fix_hint("report type", "AUTO", None, code)
+    assert not hint.startswith("Start the report with its type")
+    assert hint[0].isupper()
+
+
+def test_fix_hint_unlisted_code_keeps_role_advice() -> None:
+    assert sp.fix_hint("report type", "XX", None, "FIRST_GROUPS_FORMAT").startswith("Start the report with its type")
+
+
 def test_stop_point_on_single_token_span() -> None:
     issue = _Issue("error", code="WIND", message="bad wind", location="wind", start=17, end=24)
     point = sp.build_stop_point(BAD_TIME, [issue])
@@ -149,3 +160,16 @@ def test_convert_endpoint_reports_where_it_stopped() -> None:
     ok = client.post("/api/v1/convert", data={"manual_text": GOOD, "product": "METAR"})
     assert ok.status_code == 200
     assert ok.json()["stopped_at"] is None
+
+
+def test_convert_misplaced_auto_says_where_auto_goes() -> None:
+    client = TestClient(app)
+    response = client.post(
+        "/api/v1/convert",
+        data={"manual_text": "METAR AUTO TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=", "product": "METAR"},
+    )
+    assert response.status_code == 200
+    stopped = response.json()["stopped_at"]
+    assert stopped["code"] == "AUTO_MISPLACED"
+    assert stopped["token"] == "AUTO"
+    assert stopped["fix_hint"].startswith("Put AUTO straight after the day and time")

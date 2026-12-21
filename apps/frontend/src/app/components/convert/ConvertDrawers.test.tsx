@@ -286,6 +286,28 @@ describe('Recent work drawer', () => {
     expect(onNavigate).toHaveBeenCalledWith('history');
   });
 
+  it('opening a finished item saves no draft copy until the text is edited', async () => {
+    installWorkApi();
+    await historyBackend(undefined).save(reportPayload(sampleReport('a')), null);
+    const user = userEvent.setup();
+    renderPage();
+    await waitFor(() =>
+      expect(screen.getByTestId('convert-open-recent')).toHaveTextContent('Recent (1)'),
+    );
+    await user.click(screen.getByTestId('convert-open-recent'));
+    await user.click(
+      within(screen.getByRole('dialog')).getByTestId('convert-recent-item'),
+    );
+    await new Promise((resolve) => setTimeout(resolve, DRAFT_SAVE_DELAY_MS + 200));
+    expect((await listLocalWorkSessions()).items).toHaveLength(1);
+    expect(getWorkState().draftSessionId).toBeNull();
+    await user.type(screen.getByTestId('tac-editor'), ' ');
+    await waitFor(() => expect(getWorkState().draftSessionId).not.toBeNull(), {
+      timeout: DRAFT_SAVE_DELAY_MS + 1000,
+    });
+    expect((await listLocalWorkSessions()).items).toHaveLength(2);
+  });
+
   it('closes Recent work with its close button', async () => {
     installWorkApi();
     const user = userEvent.setup();

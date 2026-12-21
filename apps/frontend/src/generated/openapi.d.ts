@@ -4,11581 +4,11495 @@
  */
 
 export interface paths {
-  '/api/v1/account': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete Account
-     * @description Delete the signed-in account, its saved work sessions, and optional browser data.
-     */
-    delete: operations['delete_account_api_v1_account_delete'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/api-keys': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Create Api Key
-     * @description Issue an API key to anyone (hash stored; plaintext returned once).
-     */
-    post: operations['create_api_key_api_v1_api_keys_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/api-keys/{key_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete Api Key
-     * @description Soft-revoke a key when the caller presents that key.
-     */
-    delete: operations['delete_api_key_api_v1_api_keys__key_id__delete'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/code-name-dictionary': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Code Name Dictionary
-     * @description Export the Decoding glossary as a tagged code-name dictionary.
-     */
-    get: operations['get_code_name_dictionary_api_v1_code_name_dictionary_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/convert': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Convert TAC to IWXXM
-     * @description Convert METAR/SPECI TAC text to IWXXM XML.
-     */
-    post: operations['convert_api_v1_convert_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/convert-bulletin': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Convert a WMO bulletin
-     * @description Split a WMO AHL bulletin and convert each TAC report.
-     *
-     *     Partial success is allowed: HTTP 200 when split succeeds even if some reports fail.
-     *     Per-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``
-     *     prefixes headerless units; multi-file uploads convert independently.
-     */
-    post: operations['convert_bulletin_api_v1_convert_bulletin_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/convert-zip': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Convert TAC to a ZIP of IWXXM files
-     * @description Convert METAR/SPECI TAC inputs to a ZIP of IWXXM XML files.
-     */
-    post: operations['convert_zip_api_v1_convert_zip_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/decode-tac': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Decode TAC
-     * @description Decode TAC into annotated segments and a plain-language summary.
-     */
-    post: operations['decode_tac_endpoint_api_v1_decode_tac_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/dissemination/contacts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Contacts
-     * @description List the caller's address book.
-     */
-    get: operations['list_contacts_api_v1_dissemination_contacts_get'];
-    put?: never;
-    /**
-     * Create Contact
-     * @description Add a contact.
-     */
-    post: operations['create_contact_api_v1_dissemination_contacts_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/dissemination/contacts/{contact_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete Contact
-     * @description Delete a contact.
-     */
-    delete: operations['delete_contact_api_v1_dissemination_contacts__contact_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Contact
-     * @description Change a contact; the merged contact is checked again.
-     */
-    patch: operations['patch_contact_api_v1_dissemination_contacts__contact_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/dissemination/drafts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Drafts
-     * @description List the caller's drafts, newest first.
-     */
-    get: operations['list_drafts_api_v1_dissemination_drafts_get'];
-    put?: never;
-    /**
-     * Create Draft
-     * @description Save a new draft.
-     */
-    post: operations['create_draft_api_v1_dissemination_drafts_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/dissemination/drafts/{draft_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Draft
-     * @description Read one draft.
-     */
-    get: operations['get_draft_api_v1_dissemination_drafts__draft_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Draft
-     * @description Delete a draft.
-     */
-    delete: operations['delete_draft_api_v1_dissemination_drafts__draft_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Draft
-     * @description Change a draft; the merged draft is checked again.
-     */
-    patch: operations['patch_draft_api_v1_dissemination_drafts__draft_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/dissemination/heading': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Heading
-     * @description Build the bulletin heading for the reports (WMO-386, posture Key Findings 8).
-     */
-    post: operations['heading_api_v1_dissemination_heading_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/dissemination/heading/check': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Heading Check
-     * @description Check heading parts and return per-field errors.
-     */
-    post: operations['heading_check_api_v1_dissemination_heading_check_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/dissemination/station-defaults': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Station Defaults
-     * @description List the caller's station defaults.
-     */
-    get: operations['list_station_defaults_api_v1_dissemination_station_defaults_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/dissemination/station-defaults/{icao}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete Station Default
-     * @description Delete one station's defaults.
-     */
-    delete: operations['delete_station_default_api_v1_dissemination_station_defaults__icao__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Station Default
-     * @description Create or change one station's defaults.
-     */
-    patch: operations['patch_station_default_api_v1_dissemination_station_defaults__icao__patch'];
-    trace?: never;
-  };
-  '/api/v1/dissemination/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Dissemination Status
-     * @description Report that sending is not connected (no channel is live).
-     */
-    get: operations['dissemination_status_api_v1_dissemination_status_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/eval/jobs': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List evaluation jobs
-     * @description List all evaluation jobs for the current user.
-     */
-    get: operations['list_user_jobs_api_v1_eval_jobs_get'];
-    put?: never;
-    /**
-     * Create an evaluation job
-     * @description Create a new evaluation job.
-     */
-    post: operations['create_evaluation_job_api_v1_eval_jobs_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/eval/jobs/{job_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Evaluation job status
-     * @description Get the status of an evaluation job.
-     */
-    get: operations['get_job_status_api_v1_eval_jobs__job_id__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/eval/jobs/{job_id}/results': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Evaluation job results
-     * @description Get evaluation results for a job (paginated).
-     */
-    get: operations['get_job_results_api_v1_eval_jobs__job_id__results_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/exchange-admin/allowlist': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Read-only egress allowlist (GitOps)
-     * @description Return the configured egress allowlist. Editing is GitOps-only.
-     */
-    get: operations['get_allowlist_api_v1_exchange_admin_allowlist_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/exchange-admin/invitation-group': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Select invitation group at login
-     * @description Bind the signed-in operator to one invitation group.
-     */
-    put: operations['put_invitation_group_api_v1_exchange_admin_invitation_group_put'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/exchange-admin/invitation-groups': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Invitation groups for login
-     * @description List multi-tenant invitation groups offered at login.
-     */
-    get: operations['get_invitation_groups_api_v1_exchange_admin_invitation_groups_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/exchange-admin/prefs': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Operator exchange preferences
-     * @description Return national-remarks toggle and selected invitation group.
-     */
-    get: operations['get_operator_prefs_api_v1_exchange_admin_prefs_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/exchange-admin/prefs/national-remarks': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Toggle national remarks on WIS2 publish
-     * @description Operator toggle: include national remarks when publishing to WIS2.
-     */
-    put: operations['put_national_remarks_api_v1_exchange_admin_prefs_national_remarks_put'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/exchange-admin/templates': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List non-secret WIS2 templates
-     * @description List memory-only non-secret destination templates (no vault).
-     */
-    get: operations['get_templates_api_v1_exchange_admin_templates_get'];
-    /**
-     * Upsert non-secret WIS2 template
-     * @description Create or replace a non-secret template. Secrets must be pasted at send time.
-     */
-    put: operations['put_template_api_v1_exchange_admin_templates_put'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/ingest-collect': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * COLLECT ingest
-     * @description Accept a COLLECT upload, including gzip text, and return HTTP 501.
-     *
-     *     Member extraction is not available.
-     */
-    post: operations['ingest_collect_api_v1_ingest_collect_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/ingest/mass': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Ingest files or a zip
-     * @description Authenticated multi-file / zip ingest with caps, sniff, and zip-bomb guards.
-     */
-    post: operations['mass_ingest_api_v1_ingest_mass_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/lint-issue-catalog': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Lint and validation catalog
-     * @description Return the TAC lint and IWXXM validation issue catalog.
-     */
-    get: operations['lint_issue_catalog_api_v1_lint_issue_catalog_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/lint-tac': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Lint TAC or IWXXM
-     * @description Lint TAC or IWXXM XML. The body must be multipart form data.
-     */
-    post: operations['lint_tac_api_v1_lint_tac_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-check': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Live check for one airport and product
-     * @description Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.
-     */
-    get: operations['live_check_api_v1_live_check_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-feed': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Reports from the latest live-map snapshot
-     * @description Reports from the last live-map evaluation snapshot (about every 15 minutes), newest first. The body says when the snapshot was made and whether it is stale.
-     */
-    get: operations['read_feed_api_v1_live_feed_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-map': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Cached reports in the current map view
-     * @description Reports cached for the area in view. The newest report is first. At most two earlier reports follow it.
-     */
-    get: operations['read_live_map_api_v1_live_map_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-map/eval': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Latest live-map evaluation snapshot
-     * @description Aggregate decode/lint/convert/IWXXM counts from the last cron refresh (about every 15 minutes). Empty cache returns zeros.
-     */
-    get: operations['read_live_map_eval_api_v1_live_map_eval_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-map/eval/refresh': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Refresh live-map evaluation snapshot
-     * @description Same work as the cron job. Disabled unless LIVE_MAP_EVAL_REFRESH_ENABLED is set.
-     */
-    post: operations['refresh_live_map_eval_api_v1_live_map_eval_refresh_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-map/metar/flight-categories': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Bulk AWC flight categories in a map box
-     * @description Return bulk AWC flight categories for stations inside the map box.
-     */
-    get: operations['read_flight_categories_api_v1_live_map_metar_flight_categories_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-map/providers/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Map data provider cache status
-     * @description TTL ages and row counts for AWC and OurAirports caches.
-     */
-    get: operations['read_map_providers_status_api_v1_live_map_providers_status_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-map/stations/search': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Search AWC stations by ICAO prefix or name
-     * @description Search AWC station catalog by ICAO prefix or site name.
-     */
-    get: operations['search_map_stations_api_v1_live_map_stations_search_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/live-map/stations/{icao}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Station METAR/TAF, runways, and derived values
-     * @description Return METAR/TAF, runways, and derived values for one ICAO.
-     */
-    get: operations['read_map_station_api_v1_live_map_stations__icao__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/privacy/consent': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Consent
-     * @description Read the current consent choice for a browser.
-     */
-    get: operations['get_consent_api_v1_privacy_consent_get'];
-    put?: never;
-    /**
-     * Post Consent
-     * @description Record a consent choice for usage analytics and error reports.
-     */
-    post: operations['post_consent_api_v1_privacy_consent_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/privacy/delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Post Delete
-     * @description Delete a browser's usage events and error reports and turn consent off.
-     *
-     *     A ``delete`` consent row is appended only when the browser already has a
-     *     consent record; otherwise ``consent`` is null.
-     */
-    post: operations['post_delete_api_v1_privacy_delete_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/privacy/error-reports': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Post Error Report
-     * @description Store one error report when the browser allowed error reports.
-     *
-     *     Email addresses, URL query strings, and report text are removed from the
-     *     message and stack before storage.
-     */
-    post: operations['post_error_report_api_v1_privacy_error_reports_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/privacy/events': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Post Events
-     * @description Store usage events when the browser allowed usage analytics.
-     */
-    post: operations['post_events_api_v1_privacy_events_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/privacy/export': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Post Export
-     * @description Export everything stored for a browser, newest first.
-     */
-    post: operations['post_export_api_v1_privacy_export_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/catalog': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Catalog
-     * @description Read-only ConversionProfile catalog for the authenticated Profiles inspector.
-     */
-    get: operations['get_catalog_api_v1_profiles_catalog_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/conversion-templates': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Conversion Templates
-     * @description List first-party and custom conversion templates.
-     */
-    get: operations['list_conversion_templates_api_v1_profiles_conversion_templates_get'];
-    put?: never;
-    /**
-     * Create Conversion Template
-     * @description Create a custom conversion template (optionally forked from first-party).
-     */
-    post: operations['create_conversion_template_api_v1_profiles_conversion_templates_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/conversion-templates/preview': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Preview Conversion Template
-     * @description TAC to template to IWXXM bridge preview.
-     */
-    post: operations['preview_conversion_template_api_v1_profiles_conversion_templates_preview_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/conversion-templates/{template_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Conversion Template
-     * @description Fetch one conversion template (first-party id or custom UUID).
-     */
-    get: operations['get_conversion_template_api_v1_profiles_conversion_templates__template_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Conversion Template
-     * @description Delete an owned custom conversion template.
-     */
-    delete: operations['delete_conversion_template_api_v1_profiles_conversion_templates__template_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Conversion Template
-     * @description Update an owned custom conversion template.
-     */
-    patch: operations['patch_conversion_template_api_v1_profiles_conversion_templates__template_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/profiles/library-assets': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Library Assets
-     * @description List first-party and custom five-Libraries assets.
-     */
-    get: operations['list_library_assets_api_v1_profiles_library_assets_get'];
-    put?: never;
-    /**
-     * Create Library Asset
-     * @description Library authoring is no longer available.
-     */
-    post: operations['create_library_asset_api_v1_profiles_library_assets_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/library-assets/preview-rule': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Preview Library Rule
-     * @description Library authoring is no longer available.
-     */
-    post: operations['preview_library_rule_api_v1_profiles_library_assets_preview_rule_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/library-assets/validate-yaml': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Validate Library Yaml
-     * @description Library authoring is no longer available.
-     */
-    post: operations['validate_library_yaml_api_v1_profiles_library_assets_validate_yaml_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/library-assets/{asset_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Library Asset
-     * @description Fetch one library asset (first-party id or custom UUID).
-     */
-    get: operations['get_library_asset_api_v1_profiles_library_assets__asset_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Library Asset
-     * @description Library authoring is no longer available.
-     */
-    delete: operations['delete_library_asset_api_v1_profiles_library_assets__asset_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Update Library Asset
-     * @description Library authoring is no longer available.
-     */
-    patch: operations['update_library_asset_api_v1_profiles_library_assets__asset_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/profiles/overlays': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Overlays
-     * @description List overlays owned by the caller (and shared overlays).
-     */
-    get: operations['list_overlays_api_v1_profiles_overlays_get'];
-    put?: never;
-    /**
-     * Create Overlay
-     * @description Create a server-signed overlay.
-     */
-    post: operations['create_overlay_api_v1_profiles_overlays_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/overlays/{overlay_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Overlay
-     * @description Fetch one overlay.
-     */
-    get: operations['get_overlay_api_v1_profiles_overlays__overlay_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Overlay
-     * @description Delete an owned overlay.
-     */
-    delete: operations['delete_overlay_api_v1_profiles_overlays__overlay_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Overlay
-     * @description Update an owned overlay (re-signed server-side).
-     */
-    patch: operations['patch_overlay_api_v1_profiles_overlays__overlay_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/profiles/presets': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Presets
-     * @description List semantic presets owned by the caller (and shared presets).
-     */
-    get: operations['list_presets_api_v1_profiles_presets_get'];
-    put?: never;
-    /**
-     * Create Preset
-     * @description Create a semantic preset.
-     */
-    post: operations['create_preset_api_v1_profiles_presets_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/presets/{preset_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Preset
-     * @description Fetch one semantic preset.
-     */
-    get: operations['get_preset_api_v1_profiles_presets__preset_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Preset
-     * @description Delete a semantic preset.
-     */
-    delete: operations['delete_preset_api_v1_profiles_presets__preset_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Preset
-     * @description Update a semantic preset.
-     */
-    patch: operations['patch_preset_api_v1_profiles_presets__preset_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/profiles/rule-packs': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Rule Packs
-     * @description List rule packs owned by the caller.
-     */
-    get: operations['list_rule_packs_api_v1_profiles_rule_packs_get'];
-    put?: never;
-    /**
-     * Create Rule Pack
-     * @description Create a rule pack.
-     */
-    post: operations['create_rule_pack_api_v1_profiles_rule_packs_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/rule-packs/{pack_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Rule Pack
-     * @description Fetch one rule pack.
-     */
-    get: operations['get_rule_pack_api_v1_profiles_rule_packs__pack_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Rule Pack
-     * @description Delete a rule pack.
-     */
-    delete: operations['delete_rule_pack_api_v1_profiles_rule_packs__pack_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Rule Pack
-     * @description Update a rule pack.
-     */
-    patch: operations['patch_rule_pack_api_v1_profiles_rule_packs__pack_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/profiles/templates': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Templates
-     * @description List dissemination templates owned by the caller (and shared templates).
-     */
-    get: operations['list_templates_api_v1_profiles_templates_get'];
-    put?: never;
-    /**
-     * Create Template
-     * @description Create a dissemination template.
-     */
-    post: operations['create_template_api_v1_profiles_templates_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/profiles/templates/{template_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Template
-     * @description Fetch one dissemination template.
-     */
-    get: operations['get_template_api_v1_profiles_templates__template_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Template
-     * @description Delete an owned dissemination template.
-     */
-    delete: operations['delete_template_api_v1_profiles_templates__template_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Template
-     * @description Update a dissemination template.
-     */
-    patch: operations['patch_template_api_v1_profiles_templates__template_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/quality-metrics': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List corpus quality metrics
-     * @description Serve product summaries and file inventory from the precomputed artifact.
-     */
-    get: operations['list_quality_metrics_api_v1_quality_metrics_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/quality-metrics/{stem}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Corpus quality metrics for one stem
-     * @description Serve per-stem TAC / XML / match / residual / lint / validate detail.
-     */
-    get: operations['get_quality_metrics_detail_api_v1_quality_metrics__stem__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/rule-catalogs': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Rule Catalogs
-     * @description Export a package-owned trust catalog by family.
-     */
-    get: operations['get_rule_catalogs_api_v1_rule_catalogs_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/rule-hits': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Per-user rule hit counts
-     * @description Count how many of the caller's work sessions hit each rule.
-     *
-     *     Reads ``tac_work_sessions.issues`` for the caller's non-deleted sessions.
-     *     Each ``issues`` value is the conversion log list the frontend saves
-     *     (``conversionLog.issues``): objects shaped like ``ConversionIssue`` with
-     *     ``source`` and ``message`` and optional ``code``, ``severity``, ``level``,
-     *     ``hint``, ``layer``, ``location``, ``start``, ``end``. A session counts
-     *     once for each distinct non-empty ``code`` it holds, so a code that appears
-     *     twice in one session adds 1.
-     */
-    get: operations['rule_hits_api_v1_rule_hits_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/schema-status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Schema status
-     * @description Return schema status, including release-candidate versions and mirror state.
-     */
-    get: operations['get_schema_status_api_v1_schema_status_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/selection-options': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Selection Options
-     * @description List deployed registry ids for workbench / dissemination dropdowns.
-     */
-    get: operations['get_selection_options_api_v1_selection_options_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List station health grades
-     * @description Serve station report cards for one availability window.
-     *
-     *     The ``icao`` and ``q`` filters narrow the station registry before grading.
-     */
-    get: operations['list_station_health_api_v1_station_health_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/audit-report': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Download the Station health audit report (CSV or PDF)
-     * @description Build and return the audit report as a file download.
-     */
-    get: operations['get_audit_report_api_v1_station_health_audit_report_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/eval-benchmark': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Live eval benchmark for Station health
-     * @description Serve the latest FR-045 live-map eval snapshot for Station health.
-     */
-    get: operations['get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/incidents': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List station incidents
-     * @description List incidents, open ones first, then newest first (at most 500).
-     */
-    get: operations['get_incidents_api_v1_station_health_incidents_get'];
-    put?: never;
-    /**
-     * Open an incident
-     * @description Open an incident for a station metric.
-     */
-    post: operations['post_incident_api_v1_station_health_incidents_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/incidents/{incident_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Change, close or reopen an incident you opened
-     * @description Change an incident the caller opened.
-     */
-    patch: operations['patch_incident_api_v1_station_health_incidents__incident_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/station-health/metrics': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List station health metric definitions
-     * @description Serve the extensible metrics registry for dashboard cards.
-     */
-    get: operations['list_station_health_metrics_api_v1_station_health_metrics_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/overview': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Station health overview with verdicts at the target
-     * @description Serve every station with reports in the period, its nine metrics and verdicts.
-     */
-    get: operations['get_station_health_overview_api_v1_station_health_overview_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/schedules': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List station schedules
-     * @description List operator schedules, then file-registry schedules they do not replace.
-     */
-    get: operations['get_schedules_api_v1_station_health_schedules_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/schedules/{icao}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Station schedule
-     * @description Return the schedule for one station (operator first, then file registry).
-     */
-    get: operations['get_one_schedule_api_v1_station_health_schedules__icao__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete a station schedule you set
-     * @description Delete the schedule when the caller set it last.
-     */
-    delete: operations['remove_schedule_api_v1_station_health_schedules__icao__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Set a station schedule
-     * @description Create or replace the schedule for one station.
-     */
-    patch: operations['patch_schedule_api_v1_station_health_schedules__icao__patch'];
-    trace?: never;
-  };
-  '/api/v1/station-health/stations': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Search stations for the Station health typeahead
-     * @description Serve typeahead candidates: exact ICAO first, then ICAO prefix A-Z, then name A-Z.
-     */
-    get: operations['search_station_health_stations_api_v1_station_health_stations_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/{icao}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Station health detail
-     * @description Serve one station report card across windows and products.
-     */
-    get: operations['get_station_health_api_v1_station_health__icao__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/station-health/{icao}/series': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Per-station Tier 1 metric series
-     * @description Serve one Tier 1 metric for one station as fixed-length time buckets.
-     */
-    get: operations['get_station_health_series_api_v1_station_health__icao__series_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/stations/{icao}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Station Point
-     * @description Return the map point for one station ID.
-     *
-     *     The airport catalog is already loaded for ICAO checks. This reads that
-     *     one record. It does not call an external map service.
-     */
-    get: operations['station_point_api_v1_stations__icao__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/translation/airport-region/{airport_code}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * ICAO region for an airport
-     * @description Return the ICAO region for a four-letter airport code.
-     *
-     *     No login is required.
-     */
-    get: operations['get_airport_region_api_v1_translation_airport_region__airport_code__get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/translation/centre-info': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Translation centre information
-     * @description Return this translation centre's name, designator, location, supported IWXXM versions, and products.
-     *
-     *     No login is required.
-     */
-    get: operations['get_centre_info_api_v1_translation_centre_info_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/translation/health': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Translation statistics health
-     * @description Return translation statistics service status.
-     *
-     *     No login is required.
-     */
-    get: operations['statistics_health_api_v1_translation_health_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/translation/statistics': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Translation statistics
-     * @description Return aggregated translation statistics for a time range.
-     *
-     *     Optional filters are ICAO region, IWXXM version, and airport. No login is required.
-     */
-    post: operations['get_translation_statistics_api_v1_translation_statistics_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/translation/statistics/by-region': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Translation statistics by ICAO region
-     * @description Return translation counts grouped by ICAO region for a time range.
-     *
-     *     No login is required.
-     */
-    get: operations['get_statistics_by_region_api_v1_translation_statistics_by_region_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/translation/statistics/recent': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Recent translation statistics
-     * @description Return translation statistics for the last N hours.
-     *
-     *     No login is required.
-     */
-    get: operations['get_recent_statistics_api_v1_translation_statistics_recent_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/validate': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Validate TAC or IWXXM
-     * @description Validate TAC or IWXXM XML.
-     *
-     *     With the default layer list, the check runs airport code, TAC syntax,
-     *     well-formed XML, XSD, Schematron, GML references, and WMO code lists.
-     *     No login is required.
-     */
-    post: operations['validate_comprehensive_api_v1_validate_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/validation/layers': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List validation layers
-     * @description List the validation layers.
-     *
-     *     A blocking layer stops later layers when it fails.
-     */
-    get: operations['get_validation_layers_api_v1_validation_layers_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/validation/validate': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Validate METAR TAC or IWXXM XML content
-     * @description Validate one METAR TAC or IWXXM XML document through the selected layers.
-     */
-    post: operations['validate_content_api_v1_validation_validate_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/validation/validate-multi': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Validate a batch of TAC or IWXXM inputs
-     * @description Validate up to 100 TAC or IWXXM documents in one request.
-     *
-     *     Each document is checked on its own.
-     */
-    post: operations['validate_multiple_api_v1_validation_validate_multi_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/versions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Supported IWXXM versions
-     * @description Get list of supported IWXXM versions.
-     */
-    get: operations['get_supported_versions_api_v1_versions_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/wis2-setup': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Setup
-     * @description Return the caller's setup, or the defaults when none is saved.
-     */
-    get: operations['get_setup_api_v1_wis2_setup_get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Setup
-     * @description Delete the caller's setup.
-     */
-    delete: operations['delete_setup_api_v1_wis2_setup_delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Patch Setup
-     * @description Change the caller's setup (omitted keys keep their value).
-     */
-    patch: operations['patch_setup_api_v1_wis2_setup_patch'];
-    trace?: never;
-  };
-  '/api/v1/work-sessions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List Work Sessions
-     * @description List work sessions for the authenticated user with optional filters.
-     */
-    get: operations['list_work_sessions_api_v1_work_sessions_get'];
-    put?: never;
-    /**
-     * Create Work Session
-     * @description Create a new work session owned by the authenticated user.
-     */
-    post: operations['create_work_session_api_v1_work_sessions_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/work-sessions/export': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Export Work Sessions
-     * @description Every session of the operator, trash included, in the history file format.
-     */
-    get: operations['export_work_sessions_api_v1_work_sessions_export_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/work-sessions/import': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Import Work Sessions
-     * @description Add the sessions of a history file as new sessions of the operator.
-     *
-     *     The body is read with a size cap before it is parsed, so an oversized
-     *     file is refused without being held whole in memory.
-     */
-    post: operations['import_work_sessions_api_v1_work_sessions_import_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/work-sessions/trash': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Empty Work Session Trash
-     * @description Delete the operator's trashed sessions for good.
-     */
-    delete: operations['empty_work_session_trash_api_v1_work_sessions_trash_delete'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/work-sessions/{session_id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get Work Session
-     * @description Return a single work session by id.
-     */
-    get: operations['get_work_session_api_v1_work_sessions__session_id__get'];
-    put?: never;
-    post?: never;
-    /**
-     * Delete Work Session
-     * @description Soft-delete a work session (sets ``deleted_at``).
-     */
-    delete: operations['delete_work_session_api_v1_work_sessions__session_id__delete'];
-    options?: never;
-    head?: never;
-    /**
-     * Update Work Session
-     * @description Update mutable fields on an existing work session.
-     */
-    patch: operations['update_work_session_api_v1_work_sessions__session_id__patch'];
-    trace?: never;
-  };
-  '/api/v1/work-sessions/{session_id}/restore': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Restore Work Session
-     * @description Restore a previously soft-deleted work session.
-     */
-    post: operations['restore_work_session_api_v1_work_sessions__session_id__restore_post'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/health': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * API health
-     * @description Check API health and conversion availability.
-     */
-    get: operations['health_health_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
+    "/api/v1/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Account
+         * @description Delete the signed-in account, its saved work sessions, and optional browser data.
+         */
+        delete: operations["delete_account_api_v1_account_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Api Key
+         * @description Issue an API key to anyone (hash stored; plaintext returned once).
+         */
+        post: operations["create_api_key_api_v1_api_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Api Key
+         * @description Soft-revoke a key when the caller presents that key.
+         */
+        delete: operations["delete_api_key_api_v1_api_keys__key_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/code-name-dictionary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Code Name Dictionary
+         * @description Export the Decoding glossary as a tagged code-name dictionary.
+         */
+        get: operations["get_code_name_dictionary_api_v1_code_name_dictionary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convert TAC to IWXXM
+         * @description Convert METAR/SPECI TAC text to IWXXM XML.
+         */
+        post: operations["convert_api_v1_convert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/convert-bulletin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convert a WMO bulletin
+         * @description Split a WMO AHL bulletin and convert each TAC report.
+         *
+         *     Partial success is allowed: HTTP 200 when split succeeds even if some reports fail.
+         *     Per-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``
+         *     prefixes headerless units; multi-file uploads convert independently.
+         */
+        post: operations["convert_bulletin_api_v1_convert_bulletin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/convert-zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convert TAC to a ZIP of IWXXM files
+         * @description Convert METAR/SPECI TAC inputs to a ZIP of IWXXM XML files.
+         */
+        post: operations["convert_zip_api_v1_convert_zip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decode-tac": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decode TAC
+         * @description Decode TAC into annotated segments and a plain-language summary.
+         */
+        post: operations["decode_tac_endpoint_api_v1_decode_tac_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Contacts
+         * @description List the caller's address book.
+         */
+        get: operations["list_contacts_api_v1_dissemination_contacts_get"];
+        put?: never;
+        /**
+         * Create Contact
+         * @description Add a contact.
+         */
+        post: operations["create_contact_api_v1_dissemination_contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Contact
+         * @description Delete a contact.
+         */
+        delete: operations["delete_contact_api_v1_dissemination_contacts__contact_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Contact
+         * @description Change a contact; the merged contact is checked again.
+         */
+        patch: operations["patch_contact_api_v1_dissemination_contacts__contact_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/dissemination/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Drafts
+         * @description List the caller's drafts, newest first.
+         */
+        get: operations["list_drafts_api_v1_dissemination_drafts_get"];
+        put?: never;
+        /**
+         * Create Draft
+         * @description Save a new draft.
+         */
+        post: operations["create_draft_api_v1_dissemination_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Draft
+         * @description Read one draft.
+         */
+        get: operations["get_draft_api_v1_dissemination_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Draft
+         * @description Delete a draft.
+         */
+        delete: operations["delete_draft_api_v1_dissemination_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Draft
+         * @description Change a draft; the merged draft is checked again.
+         */
+        patch: operations["patch_draft_api_v1_dissemination_drafts__draft_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/dissemination/heading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Heading
+         * @description Build the bulletin heading for the reports (WMO-386, posture Key Findings 8).
+         */
+        post: operations["heading_api_v1_dissemination_heading_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/heading/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Heading Check
+         * @description Check heading parts and return per-field errors.
+         */
+        post: operations["heading_check_api_v1_dissemination_heading_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/station-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Station Defaults
+         * @description List the caller's station defaults.
+         */
+        get: operations["list_station_defaults_api_v1_dissemination_station_defaults_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dissemination/station-defaults/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Station Default
+         * @description Delete one station's defaults.
+         */
+        delete: operations["delete_station_default_api_v1_dissemination_station_defaults__icao__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Station Default
+         * @description Create or change one station's defaults.
+         */
+        patch: operations["patch_station_default_api_v1_dissemination_station_defaults__icao__patch"];
+        trace?: never;
+    };
+    "/api/v1/dissemination/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dissemination Status
+         * @description Report that sending is not connected (no channel is live).
+         */
+        get: operations["dissemination_status_api_v1_dissemination_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eval/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List evaluation jobs
+         * @description List all evaluation jobs for the current user.
+         */
+        get: operations["list_user_jobs_api_v1_eval_jobs_get"];
+        put?: never;
+        /**
+         * Create an evaluation job
+         * @description Create a new evaluation job.
+         */
+        post: operations["create_evaluation_job_api_v1_eval_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eval/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evaluation job status
+         * @description Get the status of an evaluation job.
+         */
+        get: operations["get_job_status_api_v1_eval_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eval/jobs/{job_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evaluation job results
+         * @description Get evaluation results for a job (paginated).
+         */
+        get: operations["get_job_results_api_v1_eval_jobs__job_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/allowlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read-only egress allowlist (GitOps)
+         * @description Return the configured egress allowlist. Editing is GitOps-only.
+         */
+        get: operations["get_allowlist_api_v1_exchange_admin_allowlist_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/invitation-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Select invitation group at login
+         * @description Bind the signed-in operator to one invitation group.
+         */
+        put: operations["put_invitation_group_api_v1_exchange_admin_invitation_group_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/invitation-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Invitation groups for login
+         * @description List multi-tenant invitation groups offered at login.
+         */
+        get: operations["get_invitation_groups_api_v1_exchange_admin_invitation_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Operator exchange preferences
+         * @description Return national-remarks toggle and selected invitation group.
+         */
+        get: operations["get_operator_prefs_api_v1_exchange_admin_prefs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/prefs/national-remarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Toggle national remarks on WIS2 publish
+         * @description Operator toggle: include national remarks when publishing to WIS2.
+         */
+        put: operations["put_national_remarks_api_v1_exchange_admin_prefs_national_remarks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchange-admin/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List non-secret WIS2 templates
+         * @description List memory-only non-secret destination templates (no vault).
+         */
+        get: operations["get_templates_api_v1_exchange_admin_templates_get"];
+        /**
+         * Upsert non-secret WIS2 template
+         * @description Create or replace a non-secret template. Secrets must be pasted at send time.
+         */
+        put: operations["put_template_api_v1_exchange_admin_templates_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingest-collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * COLLECT ingest
+         * @description Accept a COLLECT upload, including gzip text, and return HTTP 501.
+         *
+         *     Member extraction is not available.
+         */
+        post: operations["ingest_collect_api_v1_ingest_collect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingest/mass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ingest files or a zip
+         * @description Authenticated multi-file / zip ingest with caps, sniff, and zip-bomb guards.
+         */
+        post: operations["mass_ingest_api_v1_ingest_mass_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lint-issue-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lint and validation catalog
+         * @description Return the TAC lint and IWXXM validation issue catalog.
+         */
+        get: operations["lint_issue_catalog_api_v1_lint_issue_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lint-tac": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lint TAC or IWXXM
+         * @description Lint TAC or IWXXM XML. The body must be multipart form data.
+         */
+        post: operations["lint_tac_api_v1_lint_tac_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live check for one airport and product
+         * @description Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.
+         */
+        get: operations["live_check_api_v1_live_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reports from the latest live-map snapshot
+         * @description Reports from the last live-map evaluation snapshot (about every 15 minutes), newest first. The body says when the snapshot was made and whether it is stale.
+         */
+        get: operations["read_feed_api_v1_live_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cached reports in the current map view
+         * @description Reports cached for the area in view. The newest report is first. At most two earlier reports follow it.
+         */
+        get: operations["read_live_map_api_v1_live_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map/eval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest live-map evaluation snapshot
+         * @description Aggregate decode/lint/convert/IWXXM counts from the last cron refresh (about every 15 minutes). Empty cache returns zeros.
+         */
+        get: operations["read_live_map_eval_api_v1_live_map_eval_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map/eval/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh live-map evaluation snapshot
+         * @description Same work as the cron job. Disabled unless LIVE_MAP_EVAL_REFRESH_ENABLED is set.
+         */
+        post: operations["refresh_live_map_eval_api_v1_live_map_eval_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map/metar/flight-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bulk AWC flight categories in a map box
+         * @description Return bulk AWC flight categories for stations inside the map box.
+         */
+        get: operations["read_flight_categories_api_v1_live_map_metar_flight_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map/providers/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Map data provider cache status
+         * @description TTL ages and row counts for AWC and OurAirports caches.
+         */
+        get: operations["read_map_providers_status_api_v1_live_map_providers_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map/stations/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search AWC stations by ICAO prefix or name
+         * @description Search AWC station catalog by ICAO prefix or site name.
+         */
+        get: operations["search_map_stations_api_v1_live_map_stations_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live-map/stations/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station METAR/TAF, runways, and derived values
+         * @description Return METAR/TAF, runways, and derived values for one ICAO.
+         */
+        get: operations["read_map_station_api_v1_live_map_stations__icao__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Consent
+         * @description Read the current consent choice for a browser.
+         */
+        get: operations["get_consent_api_v1_privacy_consent_get"];
+        put?: never;
+        /**
+         * Post Consent
+         * @description Record a consent choice for usage analytics and error reports.
+         */
+        post: operations["post_consent_api_v1_privacy_consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Delete
+         * @description Delete a browser's usage events and error reports and turn consent off.
+         *
+         *     A ``delete`` consent row is appended only when the browser already has a
+         *     consent record; otherwise ``consent`` is null.
+         */
+        post: operations["post_delete_api_v1_privacy_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/error-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Error Report
+         * @description Store one error report when the browser allowed error reports.
+         *
+         *     Email addresses, URL query strings, and report text are removed from the
+         *     message and stack before storage.
+         */
+        post: operations["post_error_report_api_v1_privacy_error_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Events
+         * @description Store usage events when the browser allowed usage analytics.
+         */
+        post: operations["post_events_api_v1_privacy_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Export
+         * @description Export everything stored for a browser, newest first.
+         */
+        post: operations["post_export_api_v1_privacy_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Catalog
+         * @description Read-only ConversionProfile catalog for the authenticated Profiles inspector.
+         */
+        get: operations["get_catalog_api_v1_profiles_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/conversion-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conversion Templates
+         * @description List first-party and custom conversion templates.
+         */
+        get: operations["list_conversion_templates_api_v1_profiles_conversion_templates_get"];
+        put?: never;
+        /**
+         * Create Conversion Template
+         * @description Create a custom conversion template (optionally forked from first-party).
+         */
+        post: operations["create_conversion_template_api_v1_profiles_conversion_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/conversion-templates/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Conversion Template
+         * @description TAC to template to IWXXM bridge preview.
+         */
+        post: operations["preview_conversion_template_api_v1_profiles_conversion_templates_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/conversion-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Conversion Template
+         * @description Fetch one conversion template (first-party id or custom UUID).
+         */
+        get: operations["get_conversion_template_api_v1_profiles_conversion_templates__template_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Conversion Template
+         * @description Delete an owned custom conversion template.
+         */
+        delete: operations["delete_conversion_template_api_v1_profiles_conversion_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Conversion Template
+         * @description Update an owned custom conversion template.
+         */
+        patch: operations["patch_conversion_template_api_v1_profiles_conversion_templates__template_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/profiles/library-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Library Assets
+         * @description List first-party and custom five-Libraries assets.
+         */
+        get: operations["list_library_assets_api_v1_profiles_library_assets_get"];
+        put?: never;
+        /**
+         * Create Library Asset
+         * @description Library authoring is no longer available.
+         */
+        post: operations["create_library_asset_api_v1_profiles_library_assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/library-assets/preview-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Library Rule
+         * @description Library authoring is no longer available.
+         */
+        post: operations["preview_library_rule_api_v1_profiles_library_assets_preview_rule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/library-assets/validate-yaml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate Library Yaml
+         * @description Library authoring is no longer available.
+         */
+        post: operations["validate_library_yaml_api_v1_profiles_library_assets_validate_yaml_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/library-assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Library Asset
+         * @description Fetch one library asset (first-party id or custom UUID).
+         */
+        get: operations["get_library_asset_api_v1_profiles_library_assets__asset_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Library Asset
+         * @description Library authoring is no longer available.
+         */
+        delete: operations["delete_library_asset_api_v1_profiles_library_assets__asset_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Library Asset
+         * @description Library authoring is no longer available.
+         */
+        patch: operations["update_library_asset_api_v1_profiles_library_assets__asset_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/profiles/overlays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Overlays
+         * @description List overlays owned by the caller (and shared overlays).
+         */
+        get: operations["list_overlays_api_v1_profiles_overlays_get"];
+        put?: never;
+        /**
+         * Create Overlay
+         * @description Create a server-signed overlay.
+         */
+        post: operations["create_overlay_api_v1_profiles_overlays_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/overlays/{overlay_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Overlay
+         * @description Fetch one overlay.
+         */
+        get: operations["get_overlay_api_v1_profiles_overlays__overlay_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Overlay
+         * @description Delete an owned overlay.
+         */
+        delete: operations["delete_overlay_api_v1_profiles_overlays__overlay_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Overlay
+         * @description Update an owned overlay (re-signed server-side).
+         */
+        patch: operations["patch_overlay_api_v1_profiles_overlays__overlay_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/profiles/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Presets
+         * @description List semantic presets owned by the caller (and shared presets).
+         */
+        get: operations["list_presets_api_v1_profiles_presets_get"];
+        put?: never;
+        /**
+         * Create Preset
+         * @description Create a semantic preset.
+         */
+        post: operations["create_preset_api_v1_profiles_presets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/presets/{preset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Preset
+         * @description Fetch one semantic preset.
+         */
+        get: operations["get_preset_api_v1_profiles_presets__preset_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Preset
+         * @description Delete a semantic preset.
+         */
+        delete: operations["delete_preset_api_v1_profiles_presets__preset_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Preset
+         * @description Update a semantic preset.
+         */
+        patch: operations["patch_preset_api_v1_profiles_presets__preset_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/profiles/rule-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Rule Packs
+         * @description List rule packs owned by the caller.
+         */
+        get: operations["list_rule_packs_api_v1_profiles_rule_packs_get"];
+        put?: never;
+        /**
+         * Create Rule Pack
+         * @description Create a rule pack.
+         */
+        post: operations["create_rule_pack_api_v1_profiles_rule_packs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/rule-packs/{pack_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rule Pack
+         * @description Fetch one rule pack.
+         */
+        get: operations["get_rule_pack_api_v1_profiles_rule_packs__pack_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Rule Pack
+         * @description Delete a rule pack.
+         */
+        delete: operations["delete_rule_pack_api_v1_profiles_rule_packs__pack_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Rule Pack
+         * @description Update a rule pack.
+         */
+        patch: operations["patch_rule_pack_api_v1_profiles_rule_packs__pack_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/profiles/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Templates
+         * @description List dissemination templates owned by the caller (and shared templates).
+         */
+        get: operations["list_templates_api_v1_profiles_templates_get"];
+        put?: never;
+        /**
+         * Create Template
+         * @description Create a dissemination template.
+         */
+        post: operations["create_template_api_v1_profiles_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Template
+         * @description Fetch one dissemination template.
+         */
+        get: operations["get_template_api_v1_profiles_templates__template_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Template
+         * @description Delete an owned dissemination template.
+         */
+        delete: operations["delete_template_api_v1_profiles_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Template
+         * @description Update a dissemination template.
+         */
+        patch: operations["patch_template_api_v1_profiles_templates__template_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/quality-metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List corpus quality metrics
+         * @description Serve product summaries and file inventory from the precomputed artifact.
+         */
+        get: operations["list_quality_metrics_api_v1_quality_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quality-metrics/{stem}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Corpus quality metrics for one stem
+         * @description Serve per-stem TAC / XML / match / residual / lint / validate detail.
+         */
+        get: operations["get_quality_metrics_detail_api_v1_quality_metrics__stem__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rule-catalogs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rule Catalogs
+         * @description Export a package-owned trust catalog by family.
+         */
+        get: operations["get_rule_catalogs_api_v1_rule_catalogs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rule-hits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Per-user rule hit counts
+         * @description Count how many of the caller's work sessions hit each rule.
+         *
+         *     Reads ``tac_work_sessions.issues`` for the caller's non-deleted sessions.
+         *     Each ``issues`` value is the conversion log list the frontend saves
+         *     (``conversionLog.issues``): objects shaped like ``ConversionIssue`` with
+         *     ``source`` and ``message`` and optional ``code``, ``severity``, ``level``,
+         *     ``hint``, ``layer``, ``location``, ``start``, ``end``. A session counts
+         *     once for each distinct non-empty ``code`` it holds, so a code that appears
+         *     twice in one session adds 1.
+         */
+        get: operations["rule_hits_api_v1_rule_hits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schema-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Schema status
+         * @description Return schema status, including release-candidate versions and mirror state.
+         */
+        get: operations["get_schema_status_api_v1_schema_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Selection Options
+         * @description List deployed registry ids for workbench / dissemination dropdowns.
+         */
+        get: operations["get_selection_options_api_v1_selection_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station health grades
+         * @description Serve station report cards for one availability window.
+         *
+         *     The ``icao`` and ``q`` filters narrow the station registry before grading.
+         */
+        get: operations["list_station_health_api_v1_station_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/audit-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the Station health audit report (CSV or PDF)
+         * @description Build and return the audit report as a file download.
+         */
+        get: operations["get_audit_report_api_v1_station_health_audit_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/eval-benchmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live eval benchmark for Station health
+         * @description Serve the latest FR-045 live-map eval snapshot for Station health.
+         */
+        get: operations["get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station incidents
+         * @description List incidents, open ones first, then newest first (at most 500).
+         */
+        get: operations["get_incidents_api_v1_station_health_incidents_get"];
+        put?: never;
+        /**
+         * Open an incident
+         * @description Open an incident for a station metric.
+         */
+        post: operations["post_incident_api_v1_station_health_incidents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/incidents/{incident_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change, close or reopen an incident you opened
+         * @description Change an incident the caller opened.
+         */
+        patch: operations["patch_incident_api_v1_station_health_incidents__incident_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/station-health/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station health metric definitions
+         * @description Serve the extensible metrics registry for dashboard cards.
+         */
+        get: operations["list_station_health_metrics_api_v1_station_health_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station health overview with verdicts at the target
+         * @description Serve every station with reports in the period, its nine metrics and verdicts.
+         */
+        get: operations["get_station_health_overview_api_v1_station_health_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List station schedules
+         * @description List operator schedules, then file-registry schedules they do not replace.
+         */
+        get: operations["get_schedules_api_v1_station_health_schedules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/schedules/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station schedule
+         * @description Return the schedule for one station (operator first, then file registry).
+         */
+        get: operations["get_one_schedule_api_v1_station_health_schedules__icao__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a station schedule you set
+         * @description Delete the schedule when the caller set it last.
+         */
+        delete: operations["remove_schedule_api_v1_station_health_schedules__icao__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Set a station schedule
+         * @description Create or replace the schedule for one station.
+         */
+        patch: operations["patch_schedule_api_v1_station_health_schedules__icao__patch"];
+        trace?: never;
+    };
+    "/api/v1/station-health/stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search stations for the Station health typeahead
+         * @description Serve typeahead candidates: exact ICAO first, then ICAO prefix A-Z, then name A-Z.
+         */
+        get: operations["search_station_health_stations_api_v1_station_health_stations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station health detail
+         * @description Serve one station report card across windows and products.
+         */
+        get: operations["get_station_health_api_v1_station_health__icao__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/station-health/{icao}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Per-station Tier 1 metric series
+         * @description Serve one Tier 1 metric for one station as fixed-length time buckets.
+         */
+        get: operations["get_station_health_series_api_v1_station_health__icao__series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stations/{icao}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Station Point
+         * @description Return the map point for one station ID.
+         *
+         *     The airport catalog is already loaded for ICAO checks. This reads that
+         *     one record. It does not call an external map service.
+         */
+        get: operations["station_point_api_v1_stations__icao__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translation/airport-region/{airport_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ICAO region for an airport
+         * @description Return the ICAO region for a four-letter airport code.
+         *
+         *     No login is required.
+         */
+        get: operations["get_airport_region_api_v1_translation_airport_region__airport_code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translation/centre-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Translation centre information
+         * @description Return this translation centre's name, designator, location, supported IWXXM versions, and products.
+         *
+         *     No login is required.
+         */
+        get: operations["get_centre_info_api_v1_translation_centre_info_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translation/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Translation statistics health
+         * @description Return translation statistics service status.
+         *
+         *     No login is required.
+         */
+        get: operations["statistics_health_api_v1_translation_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translation/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Translation statistics
+         * @description Return aggregated translation statistics for a time range.
+         *
+         *     Optional filters are ICAO region, IWXXM version, and airport. No login is required.
+         */
+        post: operations["get_translation_statistics_api_v1_translation_statistics_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translation/statistics/by-region": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Translation statistics by ICAO region
+         * @description Return translation counts grouped by ICAO region for a time range.
+         *
+         *     No login is required.
+         */
+        get: operations["get_statistics_by_region_api_v1_translation_statistics_by_region_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translation/statistics/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent translation statistics
+         * @description Return translation statistics for the last N hours.
+         *
+         *     No login is required.
+         */
+        get: operations["get_recent_statistics_api_v1_translation_statistics_recent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate TAC or IWXXM
+         * @description Validate TAC or IWXXM XML.
+         *
+         *     With the default layer list, the check runs airport code, TAC syntax,
+         *     well-formed XML, XSD, Schematron, GML references, and WMO code lists.
+         *     No login is required.
+         */
+        post: operations["validate_comprehensive_api_v1_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/validation/layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List validation layers
+         * @description List the validation layers.
+         *
+         *     A blocking layer stops later layers when it fails.
+         */
+        get: operations["get_validation_layers_api_v1_validation_layers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/validation/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate METAR TAC or IWXXM XML content
+         * @description Validate one METAR TAC or IWXXM XML document through the selected layers.
+         */
+        post: operations["validate_content_api_v1_validation_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/validation/validate-multi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate a batch of TAC or IWXXM inputs
+         * @description Validate up to 100 TAC or IWXXM documents in one request.
+         *
+         *     Each document is checked on its own.
+         */
+        post: operations["validate_multiple_api_v1_validation_validate_multi_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supported IWXXM versions
+         * @description Get list of supported IWXXM versions.
+         */
+        get: operations["get_supported_versions_api_v1_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wis2-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Setup
+         * @description Return the caller's setup, or the defaults when none is saved.
+         */
+        get: operations["get_setup_api_v1_wis2_setup_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Setup
+         * @description Delete the caller's setup.
+         */
+        delete: operations["delete_setup_api_v1_wis2_setup_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Setup
+         * @description Change the caller's setup (omitted keys keep their value).
+         */
+        patch: operations["patch_setup_api_v1_wis2_setup_patch"];
+        trace?: never;
+    };
+    "/api/v1/work-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Work Sessions
+         * @description List work sessions for the authenticated user with optional filters.
+         */
+        get: operations["list_work_sessions_api_v1_work_sessions_get"];
+        put?: never;
+        /**
+         * Create Work Session
+         * @description Create a new work session owned by the authenticated user.
+         */
+        post: operations["create_work_session_api_v1_work_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-sessions/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Work Sessions
+         * @description Every session of the operator, trash included, in the history file format.
+         */
+        get: operations["export_work_sessions_api_v1_work_sessions_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-sessions/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Work Sessions
+         * @description Add the sessions of a history file as new sessions of the operator.
+         *
+         *     The body is read with a size cap before it is parsed, so an oversized
+         *     file is refused without being held whole in memory.
+         */
+        post: operations["import_work_sessions_api_v1_work_sessions_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-sessions/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Empty Work Session Trash
+         * @description Delete the operator's trashed sessions for good.
+         */
+        delete: operations["empty_work_session_trash_api_v1_work_sessions_trash_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Work Session
+         * @description Return a single work session by id.
+         */
+        get: operations["get_work_session_api_v1_work_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Work Session
+         * @description Soft-delete a work session (sets ``deleted_at``).
+         */
+        delete: operations["delete_work_session_api_v1_work_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Work Session
+         * @description Update mutable fields on an existing work session.
+         */
+        patch: operations["update_work_session_api_v1_work_sessions__session_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/work-sessions/{session_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Work Session
+         * @description Restore a previously soft-deleted work session.
+         */
+        post: operations["restore_work_session_api_v1_work_sessions__session_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * API health
+         * @description Check API health and conversion availability.
+         */
+        get: operations["health_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /**
-     * AcceptedResponse
-     * @description Count of stored items.
-     */
-    AcceptedResponse: {
-      /** Accepted */
-      accepted: number;
-    };
-    /**
-     * AccountDeleteResponse
-     * @description Result of deleting the signed-in account.
-     */
-    AccountDeleteResponse: {
-      /** Deleted */
-      deleted: boolean;
-      /** Deleted Work Sessions */
-      deleted_work_sessions: number;
-    };
-    /**
-     * AggregatedValidationResult
-     * @description Combined results from multiple validation layers.
-     * @example {
-     *       "execution_time_ms": 13.5,
-     *       "layers_validated": [
-     *         "airport_icao",
-     *         "tac_syntax",
-     *         "xml_wellformed"
-     *       ],
-     *       "passed": false,
-     *       "results": [
-     *         {
-     *           "execution_time_ms": 5.2,
-     *           "issues": [],
-     *           "layer": "airport_icao",
-     *           "passed": true
-     *         },
-     *         {
-     *           "execution_time_ms": 8.3,
-     *           "issues": [
-     *             {
-     *               "code": "INVALID_TAC_FORMAT",
-     *               "layer": "tac_syntax",
-     *               "level": "error",
-     *               "location": "line 1, column 18",
-     *               "message": "Invalid TAC format: missing wind speed",
-     *               "suggestion": "Check wind speed component"
-     *             }
-     *           ],
-     *           "layer": "tac_syntax",
-     *           "passed": false
-     *         }
-     *       ],
-     *       "total_issues": 2,
-     *       "validated_at": "2026-02-10T14:30:45.123456"
-     *     }
-     */
-    AggregatedValidationResult: {
-      /**
-       * Execution Time Ms
-       * @default 0
-       */
-      execution_time_ms: number;
-      /**
-       * Layers Validated
-       * @description Layers validated
-       */
-      layers_validated: components['schemas']['src__models__validation_part_1__ValidationLayer'][];
-      /**
-       * Passed
-       * @description Whether all layers passed
-       */
-      passed: boolean;
-      /** Results */
-      results?: components['schemas']['ValidationResult'][];
-      /**
-       * Total Issues
-       * @description Total issues
-       * @default 0
-       */
-      total_issues: number;
-      /**
-       * Validated At
-       * Format: date-time
-       */
-      validated_at?: string;
-    };
-    /**
-     * BatchValidationRequest
-     * @description Request to validate multiple inputs.
-     * @example {
-     *       "items": [
-     *         {
-     *           "content": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005",
-     *           "content_type": "tac"
-     *         },
-     *         {
-     *           "content": "METAR EGLL 231750Z 17008KT 9999 SCT035 12/08 Q1007",
-     *           "content_type": "tac"
-     *         }
-     *       ],
-     *       "layers": [
-     *         "airport_icao",
-     *         "tac_syntax"
-     *       ]
-     *     }
-     */
-    BatchValidationRequest: {
-      /**
-       * Items
-       * @description Items to validate
-       */
-      items: components['schemas']['ValidationRequest'][];
-      /**
-       * Layers
-       * @description Layers to apply to all items (None = all layers)
-       */
-      layers?: components['schemas']['ValidationLayer-Input'][] | null;
-    };
-    /**
-     * BatchValidationResponse
-     * @description Response from batch validation.
-     * @example {
-     *       "failed_items": 1,
-     *       "passed_items": 1,
-     *       "results": [
-     *         {
-     *           "execution_time_ms": 15.2,
-     *           "layers_validated": [
-     *             "airport_icao",
-     *             "tac_syntax"
-     *           ],
-     *           "passed": true,
-     *           "results": [],
-     *           "total_issues": 0
-     *         }
-     *       ],
-     *       "total_execution_time_ms": 30.5,
-     *       "total_items": 2
-     *     }
-     */
-    BatchValidationResponse: {
-      /**
-       * Failed Items
-       * @description Number of items that failed
-       */
-      failed_items: number;
-      /**
-       * Passed Items
-       * @description Number of items that passed
-       */
-      passed_items: number;
-      /**
-       * Results
-       * @description Validation results for each item
-       */
-      results: components['schemas']['AggregatedValidationResult'][];
-      /**
-       * Total Execution Time Ms
-       * @description Total execution time
-       */
-      total_execution_time_ms: number;
-      /**
-       * Total Items
-       * @description Total items requested
-       */
-      total_items: number;
-    };
-    /**
-     * BelowTargetModel
-     * @description One station metric below the target.
-     */
-    BelowTargetModel: {
-      /** Icao */
-      icao: string;
-      /** Metric Id */
-      metric_id: string;
-      /** Pct */
-      pct: number;
-    };
-    /** Body_convert_api_v1_convert_post */
-    Body_convert_api_v1_convert_post: {
-      /**
-       * Ahl
-       * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless TAC
-       * @default
-       */
-      ahl: string;
-      /**
-       * Bulletin Date
-       * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
-       * @default
-       */
-      bulletin_date: string;
-      /**
-       * Bulletin Id
-       * @description Optional bulletin identifier
-       * @default
-       */
-      bulletin_id: string;
-      /**
-       * Conversion Library Id
-       * @description Conversion library asset id (resolves engine profile).
-       * @default
-       */
-      conversion_library_id: string;
-      /**
-       * Conversion Template Id
-       * @description Optional conversion template id (first-party or custom). When set for a custom template, requires Bearer JWT and ownership (or shared); unknown ids are rejected.
-       * @default
-       */
-      conversion_template_id: string;
-      /**
-       * Decoding Library Id
-       * @description Decoding library asset id.
-       * @default
-       */
-      decoding_library_id: string;
-      /**
-       * Dissemination Library Id
-       * @description Dissemination library asset id.
-       * @default
-       */
-      dissemination_library_id: string;
-      /**
-       * Emit Translation Centre
-       * @description When true, emit translationCentreDesignator/Name on successful convert (cross-State / Translation Centre mode; FAQ §14.5). Default omit for in-State.
-       * @default false
-       */
-      emit_translation_centre: boolean;
-      /**
-       * Exchange Output
-       * @description When true with semantic_profile=CA_ECCC, wrap convert output in MSC COLLECT envelope (inner product validate paths unchanged)
-       * @default false
-       */
-      exchange_output: boolean;
-      /**
-       * Exchange Profile
-       * @description Rejected. Use dissemination_library_id for packaging transforms.
-       * @default
-       */
-      exchange_profile: string;
-      /**
-       * Extensions
-       * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-       * @default []
-       */
-      extensions: string[];
-      /**
-       * Include National Remarks
-       * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
-       * @default true
-       */
-      include_national_remarks: boolean;
-      /**
-       * Include Nil Reasons
-       * @description When false, prefer omitting nilReason attributes (engine may still emit NIL report shells)
-       * @default true
-       */
-      include_nil_reasons: boolean;
-      /**
-       * Issuing Center
-       * @description Optional issuing centre ICAO code
-       * @default
-       */
-      issuing_center: string;
-      /**
-       * Iwxxm Validation Library Id
-       * @description IWXXM validation library asset id.
-       * @default
-       */
-      iwxxm_validation_library_id: string;
-      /**
-       * Iwxxm Version
-       * @description Target IWXXM version: 2025-2 (latest), 2023-1 (previous), or 2025-1 (auto-remaps to 2025-2)
-       * @default
-       */
-      iwxxm_version: string;
-      /**
-       * Lint
-       * @description Run TAC validation before conversion. On by default.
-       * @default true
-       */
-      lint: boolean;
-      /**
-       * Log Level
-       * @description Minimum severity for conversion/validation/lint process issues echoed to the client
-       * @default INFO
-       */
-      log_level: string;
-      /**
-       * Manual Text
-       * @description Optional manual text input (METAR TAC format)
-       * @default
-       */
-      manual_text: string;
-      /**
-       * Overlay Id
-       * @description Rejected. Overlays are not accepted on convert. Use conversion_library_id.
-       * @default
-       */
-      overlay_id: string;
-      /**
-       * Preset Id
-       * @description Rejected. Presets are not accepted on convert. Use conversion_library_id.
-       * @default
-       */
-      preset_id: string;
-      /**
-       * Preview
-       * @description Soft-preview: best-effort IWXXM with failure spans on partial convert
-       * @default false
-       */
-      preview: boolean;
-      /**
-       * Product
-       * @description TAC product type, or iwxxm for XML pass-through (default METAR for legacy clients)
-       * @default METAR
-       */
-      product: string;
-      /**
-       * Profile
-       * @description Rejected. Use conversion_library_id.
-       * @default
-       */
-      profile: string;
-      /**
-       * Propagate Residuals To Remarks
-       * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
-       */
-      propagate_residuals_to_remarks?: boolean | null;
-      /**
-       * Report Variant
-       * @description Optional profile-scoped report variant within the selected product family (for example LWIS under CA_ECCC + METAR)
-       * @default
-       */
-      report_variant: string;
-      /**
-       * Semantic Profile
-       * @description Rejected. Use conversion_library_id.
-       * @default
-       */
-      semantic_profile: string;
-      /**
-       * Stop On Error
-       * @description Stop processing remaining inputs after first error
-       * @default false
-       */
-      stop_on_error: boolean;
-      /**
-       * Strict
-       * @description When false, only critical and error findings are raised in the client. When true, the full severity set applies subject to step flags, and IWXXM output validation runs when the validate step is on.
-       * @default false
-       */
-      strict: boolean;
-      /**
-       * Strict Convert
-       * @description When strict is true, include convert findings in the raised set.
-       * @default true
-       */
-      strict_convert: boolean;
-      /**
-       * Strict Lint
-       * @description When strict is true, include TAC lint findings in the raised set.
-       * @default true
-       */
-      strict_lint: boolean;
-      /**
-       * Strict Validate
-       * @description When strict is true, include IWXXM validation findings in the raised set and run post-convert validation on convert routes.
-       * @default true
-       */
-      strict_validate: boolean;
-      /**
-       * Tac Validation Library Id
-       * @description TAC validation library asset id.
-       * @default
-       */
-      tac_validation_library_id: string;
-      /**
-       * Translation Centre Designator
-       * @description Optional translationCentreDesignator when emit_translation_centre is true
-       * @default
-       */
-      translation_centre_designator: string;
-      /**
-       * Translation Centre Name
-       * @description Optional translationCentreName when emit_translation_centre is true
-       * @default
-       */
-      translation_centre_name: string;
-      /**
-       * Validate Output
-       * @description Enable full 7-layer IWXXM validation after conversion
-       * @default false
-       */
-      validate_output: boolean;
-      /**
-       * Validation Level
-       * @description Validation depth: basic, schema, schematron, icao_opmet, comprehensive
-       * @default basic
-       */
-      validation_level: string;
-    };
-    /** Body_convert_bulletin_api_v1_convert_bulletin_post */
-    Body_convert_bulletin_api_v1_convert_bulletin_post: {
-      /**
-       * Ahl
-       * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units
-       * @default
-       */
-      ahl: string;
-      /**
-       * Bulletin Date
-       * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
-       * @default
-       */
-      bulletin_date: string;
-      /**
-       * Conversion Library Id
-       * @description Conversion library asset id (resolves engine profile when set)
-       * @default
-       */
-      conversion_library_id: string;
-      /**
-       * Dissemination Library Id
-       * @description Dissemination library asset id. When set, ordered transforms (envelope / topic / checksum / bulletin re-wrap) apply on this Convert & Send path only.
-       * @default
-       */
-      dissemination_library_id: string;
-      /**
-       * Exchange Profile
-       * @description Exchange packaging profile (e.g. GLOBAL_AFS); ignored on convert-only paths
-       * @default
-       */
-      exchange_profile: string;
-      /**
-       * Extensions
-       * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-       * @default []
-       */
-      extensions: string[];
-      /** Files */
-      files?: string[] | null;
-      /**
-       * Include National Remarks
-       * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
-       * @default true
-       */
-      include_national_remarks: boolean;
-      /**
-       * Iwxxm Version
-       * @description Target IWXXM version
-       * @default
-       */
-      iwxxm_version: string;
-      /**
-       * Lint
-       * @description Run tac-validate before each report convert
-       * @default true
-       */
-      lint: boolean;
-      /**
-       * Manual Text
-       * @description Bulletin text: abbreviated heading TTAAii CCCC YYGGgg (optional BBB), then one or more TAC reports. Empty Bulletin ID / Issuing Center uses the heading TTAAii and CCCC.
-       * @default
-       */
-      manual_text: string;
-      /**
-       * Product
-       * @description TAC product, or iwxxm for XML pass-through
-       */
-      product: string;
-      /**
-       * Profile
-       * @description Deprecated - use conversion_library_id (use canonical ids; annex3/iwxxm_us aliases removed)
-       * @default
-       */
-      profile: string;
-      /**
-       * Propagate Residuals To Remarks
-       * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
-       */
-      propagate_residuals_to_remarks?: boolean | null;
-      /**
-       * Semantic Profile
-       * @description Deprecated on Convert & Send. Prefer conversion_library_id. Still accepted on convert-bulletin until Dissemination library packaging lands.
-       * @default
-       */
-      semantic_profile: string;
-    };
-    /** Body_convert_zip_api_v1_convert_zip_post */
-    Body_convert_zip_api_v1_convert_zip_post: {
-      /**
-       * Bulletin Date
-       * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
-       * @default
-       */
-      bulletin_date: string;
-      /**
-       * Include National Remarks
-       * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
-       * @default true
-       */
-      include_national_remarks: boolean;
-      /**
-       * Iwxxm Version
-       * @description Target IWXXM version: 2025-2 (latest), 2023-1 (previous), or 2025-1 (auto-remaps to 2025-2)
-       * @default 2025-2
-       */
-      iwxxm_version: string;
-      /**
-       * Manual Text
-       * @description Optional manual text input (METAR TAC format)
-       * @default
-       */
-      manual_text: string;
-      /**
-       * Propagate Residuals To Remarks
-       * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
-       */
-      propagate_residuals_to_remarks?: boolean | null;
-    };
-    /** Body_decode_tac_endpoint_api_v1_decode_tac_post */
-    Body_decode_tac_endpoint_api_v1_decode_tac_post: {
-      /** Files */
-      files?: string[] | null;
-      /**
-       * Include Iwxxm
-       * @description Add the IWXXM element and excerpt per group
-       * @default false
-       */
-      include_iwxxm: boolean;
-      /**
-       * Manual Text
-       * @description TAC text to decode
-       * @default
-       */
-      manual_text: string;
-      /**
-       * Product
-       * @description TAC product (required)
-       */
-      product: string;
-    };
-    /** Body_ingest_collect_api_v1_ingest_collect_post */
-    Body_ingest_collect_api_v1_ingest_collect_post: {
-      /** Files */
-      files?: string[] | null;
-      /**
-       * Iwxxm Version
-       * @default 2025-2
-       */
-      iwxxm_version: string;
-      /**
-       * Manual Text
-       * @description COLLECT IWXXM XML or inflated gzip text
-       * @default
-       */
-      manual_text: string;
-      /**
-       * Profile
-       * @default ICAO_2025
-       */
-      profile: string;
-    };
-    /** Body_lint_tac_api_v1_lint_tac_post */
-    Body_lint_tac_api_v1_lint_tac_post: {
-      /** Files */
-      files?: string[] | null;
-      /**
-       * Icao
-       * @description Optional station ICAO; TAF auto-detects when omitted
-       * @default
-       */
-      icao: string;
-      /**
-       * Manual Text
-       * @description TAC or IWXXM XML to lint
-       * @default
-       */
-      manual_text: string;
-      /**
-       * Product
-       * @description Product type, or iwxxm for XML lint (default METAR)
-       * @default METAR
-       */
-      product: string;
-      /**
-       * Semantic Profile
-       * @description Semantic / lint profile id (default ICAO_2025)
-       * @default ICAO_2025
-       */
-      semantic_profile: string;
-    };
-    /** Body_mass_ingest_api_v1_ingest_mass_post */
-    Body_mass_ingest_api_v1_ingest_mass_post: {
-      /** Files */
-      files: string[];
-    };
-    /** Body_validate_comprehensive_api_v1_validate_post */
-    Body_validate_comprehensive_api_v1_validate_post: {
-      /**
-       * Exchange Profile
-       * @description Exchange packaging profile (e.g. GLOBAL_AFS); ignored on validate-only paths
-       * @default
-       */
-      exchange_profile: string;
-      /**
-       * Extensions
-       * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-       * @default []
-       */
-      extensions: string[];
-      /**
-       * Iwxxm Version
-       * @description Target IWXXM version
-       * @default 2025-2
-       */
-      iwxxm_version: string;
-      /**
-       * Layers
-       * @description Validation layers to run (ALL, or specific: AIRPORT_ICAO, TAC_SYNTAX, XML_WELLFORMED, XML_SCHEMA, SCHEMATRON, GML_REFERENCES, WMO_CODELISTS)
-       * @default [
-       *       "ALL"
-       *     ]
-       */
-      layers: string[];
-      /**
-       * Manual Text
-       * @description METAR TAC text to validate
-       * @default
-       */
-      manual_text: string;
-      /**
-       * Product
-       * @description TAC product for Canadian extension XSD when extensions include IWXXM_CA
-       * @default METAR
-       */
-      product: string;
-      /**
-       * Profile
-       * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
-       * @default
-       */
-      profile: string;
-      request_body?: components['schemas']['ValidateRequest'] | null;
-      /**
-       * Semantic Profile
-       * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; canonical ids only; annex3/iwxxm_us aliases removed)
-       * @default
-       */
-      semantic_profile: string;
-      /**
-       * Stop On Error
-       * @description Stop at first blocking layer failure
-       * @default true
-       */
-      stop_on_error: boolean;
-      /**
-       * Xml Content
-       * @description Optional XML to validate (if omitted, TAC will be converted first)
-       * @default
-       */
-      xml_content: string;
-    };
-    /**
-     * BulletinMetaModel
-     * @description Abbreviated heading fields for one converted bulletin.
-     */
-    BulletinMetaModel: {
-      /** Aa */
-      aa: string;
-      /** Ahl */
-      ahl: string;
-      /** Bbb */
-      bbb?: string | null;
-      /** Cccc */
-      cccc: string;
-      /** Report Count */
-      report_count: number;
-      /** Report Status */
-      report_status?: string | null;
-      /** Tt */
-      tt: string;
-      /** Yygggg */
-      yygggg: string;
-    };
-    /**
-     * BulletinReportResultModel
-     * @description Per-report convert-bulletin result (partial success allowed).
-     */
-    BulletinReportResultModel: {
-      /** Fixes */
-      fixes?: components['schemas']['LintFixModel'][];
-      /** Issues */
-      issues?: components['schemas']['LintIssueModel'][];
-      /** Ok */
-      ok: boolean;
-      /** Report Index */
-      report_index: number;
-      /** Tac Input */
-      tac_input: string;
-      /** Xml */
-      xml?: string | null;
-    };
-    /**
-     * ClientIdRequest
-     * @description Body naming one browser (export and delete).
-     */
-    ClientIdRequest: {
-      /**
-       * Client Id
-       * Format: uuid
-       * @description Anonymous browser id (UUID version 4).
-       */
-      client_id: string;
-    };
-    /**
-     * CmoCriteriaModel
-     * @description CMO criteria setting (owner to confirm).
-     */
-    CmoCriteriaModel: {
-      /** Configured */
-      configured: boolean;
-      /** Label */
-      label: string;
-      /** Note */
-      note: string;
-    };
-    /**
-     * CodeNameDictionaryFacets
-     * @description Facet values for dictionary filters.
-     */
-    CodeNameDictionaryFacets: {
-      /** Countries */
-      countries?: string[];
-      /** Products */
-      products?: string[];
-      /** Wmo Amendments */
-      wmo_amendments?: string[];
-    };
-    /**
-     * CodeNameDictionaryItem
-     * @description One code-name dictionary row (Decoding glossary deepen).
-     */
-    CodeNameDictionaryItem: {
-      /** Code */
-      code: string;
-      /** Countries */
-      countries?: string[];
-      /** Id */
-      id: string;
-      /**
-       * Meaning
-       * @default
-       */
-      meaning: string;
-      /** Products */
-      products?: string[];
-      /** Wmo Amendment */
-      wmo_amendment?: string | null;
-    };
-    /**
-     * CodeNameDictionaryResponse
-     * @description Response for GET /code-name-dictionary.
-     */
-    CodeNameDictionaryResponse: {
-      facets: components['schemas']['CodeNameDictionaryFacets'];
-      /** Items */
-      items: components['schemas']['CodeNameDictionaryItem'][];
-    };
-    /**
-     * ComparisonDetail
-     * @description Detailed comparison result between our and reference IWXXM.
-     * @example {
-     *       "extra_elements": [],
-     *       "missing_elements": [],
-     *       "our_elements": 28,
-     *       "passed": true,
-     *       "their_elements": 28,
-     *       "value_mismatches": []
-     *     }
-     */
-    ComparisonDetail: {
-      /**
-       * Error Message
-       * @description Error message if comparison failed
-       */
-      error_message?: string | null;
-      /**
-       * Extra Elements
-       * @description Elements present in our output but not in reference
-       */
-      extra_elements?: string[];
-      /**
-       * Missing Elements
-       * @description Elements present in reference but missing from our output
-       */
-      missing_elements?: string[];
-      /**
-       * Our Elements
-       * @description Number of elements in our converted IWXXM
-       */
-      our_elements: number;
-      /**
-       * Passed
-       * @description Whether comparison passed
-       */
-      passed: boolean;
-      /**
-       * Their Elements
-       * @description Number of elements in reference IWXXM
-       */
-      their_elements: number;
-      /**
-       * Value Mismatches
-       * @description Element values that differ between our and reference outputs
-       */
-      value_mismatches?: {
-        [key: string]: string;
-      }[];
-    };
-    /**
-     * ComparisonStatus
-     * @description Comparison result status.
-     * @enum {string}
-     */
-    ComparisonStatus: 'pass' | 'fail' | 'error';
-    /**
-     * ConsentRecord
-     * @description Stored consent choice.
-     */
-    ConsentRecord: {
-      /** Analytics */
-      analytics: boolean;
-      /**
-       * Client Id
-       * Format: uuid
-       */
-      client_id: string;
-      /** Dnt */
-      dnt: boolean;
-      /** Error Reports */
-      error_reports: boolean;
-      /** Policy Version */
-      policy_version: string;
-      /**
-       * Recorded At
-       * Format: date-time
-       */
-      recorded_at: string;
-      /**
-       * Source
-       * @enum {string}
-       */
-      source: 'banner' | 'privacy_page' | 'delete';
-    };
-    /**
-     * ConsentRequest
-     * @description One consent choice from the banner or the privacy page.
-     */
-    ConsentRequest: {
-      /** Analytics */
-      analytics: boolean;
-      /**
-       * Client Id
-       * Format: uuid
-       * @description Anonymous browser id (UUID version 4).
-       */
-      client_id: string;
-      /**
-       * Dnt
-       * @default false
-       */
-      dnt: boolean;
-      /** Error Reports */
-      error_reports: boolean;
-      /**
-       * Source
-       * @enum {string}
-       */
-      source: 'banner' | 'privacy_page';
-    };
-    /**
-     * ContactIn
-     * @description One address book contact.
-     */
-    ContactIn: {
-      /** Address */
-      address: string;
-      /**
-       * Channel
-       * @enum {string}
-       */
-      channel: 'edis' | 'wis2' | 'email' | 'amhs';
-      /** Name */
-      name: string;
-      /** Products */
-      products: ('METAR' | 'SPECI' | 'TAF' | 'SIGMET' | 'AIRMET' | 'ALL')[];
-    };
-    /**
-     * ContactPatch
-     * @description Partial contact update (the merged result is checked as ``ContactIn``).
-     */
-    ContactPatch: {
-      /** Address */
-      address?: string | null;
-      /** Channel */
-      channel?: ('edis' | 'wis2' | 'email' | 'amhs') | null;
-      /** Name */
-      name?: string | null;
-      /** Products */
-      products?: ('METAR' | 'SPECI' | 'TAF' | 'SIGMET' | 'AIRMET' | 'ALL')[] | null;
-    };
-    /**
-     * ConversionIssue
-     * @description Structured issue for a single conversion input item.
-     */
-    ConversionIssue: {
-      /**
-       * Code
-       * @description Machine-readable issue code
-       * @example MISSING_KEYWORD
-       * @example INVALID_ICAO_FORMAT
-       */
-      code?: string | null;
-      /**
-       * End
-       * @description Optional exclusive character offset into the source TAC
-       */
-      end?: number | null;
-      /**
-       * Hint
-       * @description Concise suggested fix for the user
-       * @example Start the report with METAR or SPECI and a valid ICAO code
-       */
-      hint?: string | null;
-      /**
-       * Layer
-       * @description Validation layer associated with the issue
-       * @example airport_icao
-       * @example tac_syntax
-       */
-      layer?: string | null;
-      /**
-       * Location
-       * @description Optional location context from parser/validator
-       * @example line 1, column 12
-       */
-      location?: string | null;
-      /**
-       * Message
-       * @description Human-readable issue message
-       */
-      message: string;
-      /**
-       * @description Issue severity
-       * @default error
-       */
-      severity: components['schemas']['ConversionIssueSeverity'];
-      /**
-       * Source
-       * @description Input source identifier (e.g., 'manual_input' or filename)
-       * @example manual_input
-       * @example EGLL_231750Z.txt
-       */
-      source: string;
-      /**
-       * Start
-       * @description Optional inclusive character offset into the source TAC
-       */
-      start?: number | null;
-    };
-    /**
-     * ConversionIssueSeverity
-     * @description Severity level for conversion and validation issues.
-     * @enum {string}
-     */
-    ConversionIssueSeverity: 'critical' | 'error' | 'warning' | 'info';
-    /**
-     * ConversionResponse
-     * @description Response from conversion endpoint with results and errors.
-     * @example {
-     *       "errors": [],
-     *       "failed": 0,
-     *       "issues": [],
-     *       "results": [
-     *         {
-     *           "content": "<?xml version='1.0' encoding='utf-8'?>...",
-     *           "name": "manual_input.txt",
-     *           "size_bytes": 1452,
-     *           "source": "manual"
-     *         },
-     *         {
-     *           "content": "<?xml version='1.0' encoding='utf-8'?>...",
-     *           "name": "EGLL_231750Z.txt",
-     *           "size_bytes": 1389,
-     *           "source": "EGLL.txt"
-     *         }
-     *       ],
-     *       "successful": 2,
-     *       "total_processed": 2
-     *     }
-     */
-    ConversionResponse: {
-      /**
-       * Errors
-       * @description Error messages for failed conversions
-       */
-      errors?: string[];
-      /**
-       * Failed
-       * @description Number of failed conversions
-       * @example 0
-       * @example 1
-       */
-      failed: number;
-      /**
-       * Failed Spans
-       * @description Soft-preview failed character spans; empty when preview omitted/false
-       */
-      failed_spans?: components['schemas']['FailedSpan'][];
-      /**
-       * Group Trace
-       * @description Preview pairing of TAC groups to IWXXM elements. Empty when preview is omitted or the product has no pairing.
-       */
-      group_trace?: components['schemas']['GroupTrace'][];
-      /**
-       * Issues
-       * @description Structured issues (errors/warnings/info) for failed or partial conversions
-       */
-      issues?: components['schemas']['ConversionIssue'][];
-      /** @description Echoed request metadata such as bulletin_id, issuing_center, and validation options */
-      metadata?: components['schemas']['ConversionResponseMetadata'];
-      /**
-       * Ok
-       * @description Soft-preview envelope flag; set when preview=true
-       */
-      ok?: boolean | null;
-      /**
-       * Raised Severities
-       * @description Severities considered raised for this response given Strict and step flags. All issues remain in issues arrays.
-       */
-      raised_severities?: string[];
-      /**
-       * Results
-       * @description Successfully converted IWXXM XML documents
-       */
-      results?: components['schemas']['ConversionResult'][];
-      /** @description Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks. */
-      stopped_at?: components['schemas']['ConvertStopPoint'] | null;
-      /**
-       * Successful
-       * @description Number of successful conversions
-       * @example 2
-       * @example 4
-       */
-      successful: number;
-      /**
-       * Total Processed
-       * @description Total number of inputs processed (manual_text + files)
-       * @example 2
-       * @example 5
-       */
-      total_processed: number;
-    };
-    /**
-     * ConversionResponseMetadata
-     * @description Nested convert response metadata (extra keys allowed for wire stability).
-     */
-    ConversionResponseMetadata: {
-      /**
-       * Bulletin Id
-       * @description Optional bulletin identifier
-       */
-      bulletin_id?: string | null;
-      /**
-       * Product
-       * @description Optional product family
-       */
-      product?: string | null;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * ConversionResult
-     * @description Individual conversion result for a single METAR input.
-     * @example {
-     *       "content": "<?xml version='1.0' encoding='utf-8'?>\n<iwxxm:METAR gml:id='METAR_KJFK_231751Z'>\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id='TP1'>\n      <gml:timePosition>2023-09-23T17:51:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n</iwxxm:METAR>",
-     *       "name": "KJFK_231751Z.txt",
-     *       "size_bytes": 1452,
-     *       "source": "file"
-     *     }
-     */
-    ConversionResult: {
-      /**
-       * Content
-       * @description Complete IWXXM XML document as UTF-8 text
-       */
-      content: string;
-      /**
-       * Name
-       * @description Output filename for this conversion
-       * @example manual_input.txt
-       * @example KJFK_231751Z.txt
-       */
-      name: string;
-      /**
-       * Size Bytes
-       * @description Output XML document size in bytes
-       * @example 1452
-       * @example 2048
-       */
-      size_bytes: number;
-      /**
-       * Source
-       * @description Source of input: 'manual' for text input, filename for uploads
-       * @example manual
-       * @example KJFK.txt
-       */
-      source: string;
-      /**
-       * Tac Input
-       * @description Original TAC input that produced this IWXXM output
-       * @example METAR FAOR 101200Z COR 33003KT CAVOK 04/M00 Q1023=
-       */
-      tac_input?: string | null;
-    };
-    /**
-     * ConversionTemplateCreate
-     * @description Create body for a custom conversion template.
-     */
-    ConversionTemplateCreate: {
-      /** Comments */
-      comments?: string | null;
-      /** Forkof */
-      forkOf?: string | null;
-      /** Iwxxmblock */
-      iwxxmBlock: string;
-      /** Name */
-      name: string;
-      /**
-       * Sample
-       * @default
-       */
-      sample: string;
-      /**
-       * Shared
-       * @default false
-       */
-      shared: boolean;
-      /** Slots */
-      slots?: components['schemas']['ConversionTemplateSlot'][];
-      /** Slug */
-      slug: string;
-    };
-    /**
-     * ConversionTemplateListResponse
-     * @description First-party + custom conversion templates visible to the caller.
-     */
-    ConversionTemplateListResponse: {
-      /** Items */
-      items: components['schemas']['ConversionTemplateOut'][];
-    };
-    /**
-     * ConversionTemplateOut
-     * @description Persisted or first-party conversion template projection.
-     */
-    ConversionTemplateOut: {
-      /** Access */
-      access: string;
-      /** Comments */
-      comments?: string | null;
-      /** Created At */
-      created_at?: string | null;
-      /** Forkof */
-      forkOf?: string | null;
-      /** Id */
-      id: string;
-      /** Iwxxmblock */
-      iwxxmBlock: string;
-      /** Name */
-      name: string;
-      /** Profiles */
-      profiles?: string[];
-      /**
-       * Sample
-       * @default
-       */
-      sample: string;
-      /**
-       * Shared
-       * @default false
-       */
-      shared: boolean;
-      /** Slots */
-      slots?: components['schemas']['ConversionTemplateSlot'][];
-      /** Slug */
-      slug: string;
-      /** Updated At */
-      updated_at?: string | null;
-      /** User Id */
-      user_id?: string | null;
-    };
-    /**
-     * ConversionTemplatePreviewRequest
-     * @description Bridge preview request.
-     */
-    ConversionTemplatePreviewRequest: {
-      /**
-       * Focusgroup
-       * @default
-       */
-      focusGroup: string;
-      /** Fulltac */
-      fullTac?: string | null;
-      /** Iwxxmblock */
-      iwxxmBlock?: string | null;
-      /** Slots */
-      slots?: components['schemas']['ConversionTemplateSlot'][] | null;
-      /** Templateid */
-      templateId: string;
-    };
-    /**
-     * ConversionTemplatePreviewResponse
-     * @description Bridge preview response.
-     */
-    ConversionTemplatePreviewResponse: {
-      /** Captures */
-      captures?: {
-        [key: string]: string;
-      }[];
-      /**
-       * Compiledpattern
-       * @default
-       */
-      compiledPattern: string;
-      /** Focusgroup */
-      focusGroup: string;
-      /** Matched */
-      matched: boolean;
-      /** Skipped */
-      skipped?: {
-        [key: string]: string;
-      }[];
-      /** Templateid */
-      templateId: string;
-      /**
-       * Xmlblock
-       * @default
-       */
-      xmlBlock: string;
-    };
-    /**
-     * ConversionTemplateSlot
-     * @description One ordered slot in a parameterizable conversion template.
-     */
-    ConversionTemplateSlot: {
-      /** Digits */
-      digits?: number | null;
-      /** Enumvalues */
-      enumValues?: string | null;
-      /**
-       * Gloss
-       * @default
-       */
-      gloss: string;
-      /** Id */
-      id: string;
-      /**
-       * Iwxxmfield
-       * @default
-       */
-      iwxxmField: string;
-      /** Label */
-      label: string;
-      /** Literal */
-      literal?: string | null;
-      /**
-       * Mode
-       * @default convert
-       */
-      mode: string;
-      /**
-       * Optional
-       * @default false
-       */
-      optional: boolean;
-      /** Type */
-      type: string;
-    };
-    /**
-     * ConversionTemplateUpdate
-     * @description Partial update for a custom conversion template.
-     */
-    ConversionTemplateUpdate: {
-      /** Comments */
-      comments?: string | null;
-      /** Iwxxmblock */
-      iwxxmBlock?: string | null;
-      /** Name */
-      name?: string | null;
-      /** Sample */
-      sample?: string | null;
-      /** Shared */
-      shared?: boolean | null;
-      /** Slots */
-      slots?: components['schemas']['ConversionTemplateSlot'][] | null;
-      /** Slug */
-      slug?: string | null;
-    };
-    /**
-     * ConvertBulletinResponse
-     * @description Response for POST /api/v1/convert-bulletin.
-     */
-    ConvertBulletinResponse: {
-      bulletin_meta: components['schemas']['BulletinMetaModel'];
-      /**
-       * Exchange Profile
-       * @description Resolved exchange packaging profile (default GLOBAL_AFS on this route)
-       */
-      exchange_profile?: string | null;
-      /** Results */
-      results?: components['schemas']['BulletinReportResultModel'][];
-    };
-    /**
-     * ConvertStopPoint
-     * @description First blocking finding of a convert, placed on one TAC group.
-     */
-    ConvertStopPoint: {
-      /**
-       * Code
-       * @description Rule code of the blocking finding
-       */
-      code?: string | null;
-      /**
-       * End
-       * @description Exclusive character offset of the group
-       */
-      end: number;
-      /**
-       * Fix Hint
-       * @description How to fix the group
-       */
-      fix_hint: string;
-      /**
-       * Group Count
-       * @description Number of groups in the report
-       */
-      group_count: number;
-      /**
-       * Group Index
-       * @description One-based position of the failing group
-       */
-      group_index: number;
-      /**
-       * Group Role
-       * @description Plain name of what the group holds
-       */
-      group_role: string;
-      /**
-       * Message
-       * @description Plain message of the blocking finding
-       */
-      message: string;
-      /**
-       * Start
-       * @description Inclusive character offset of the group
-       */
-      start: number;
-      /**
-       * Token
-       * @description TAC text of the failing group
-       */
-      token: string;
-      /**
-       * Unchecked Groups
-       * @description Groups after the failing group that were not checked
-       */
-      unchecked_groups: number;
-    };
-    /**
-     * DecodeResidualModel
-     * @description HTTP DTO for an undecoded TAC span (explicit residuals - G4).
-     */
-    DecodeResidualModel: {
-      /** End */
-      end: number;
-      /** Start */
-      start: number;
-      /** Text */
-      text: string;
-    };
-    /**
-     * DecodeSegmentModel
-     * @description HTTP DTO for one TAC decode/annotate segment.
-     */
-    DecodeSegmentModel: {
-      /** Code */
-      code: string;
-      /** End */
-      end: number;
-      /** Explanation */
-      explanation: string;
-      /**
-       * Iwxxm Element
-       * @description IWXXM element the converter writes for this group (include_iwxxm=true)
-       */
-      iwxxm_element?: string | null;
-      /**
-       * Iwxxm Fragment
-       * @description Excerpt of that IWXXM element from the converted report (include_iwxxm=true)
-       */
-      iwxxm_fragment?: string | null;
-      /** Start */
-      start: number;
-    };
-    /**
-     * DecodeTacResponse
-     * @description Response for POST /api/v1/decode-tac.
-     */
-    DecodeTacResponse: {
-      /** Product */
-      product: string;
-      /** Residuals */
-      residuals?: components['schemas']['DecodeResidualModel'][];
-      /** Segments */
-      segments?: components['schemas']['DecodeSegmentModel'][];
-      /**
-       * Summary
-       * @description Deterministic plain-language paragraph of the report
-       * @default
-       */
-      summary: string;
-    };
-    /**
-     * DisseminationTemplateCreate
-     * @description Create body for a saved dissemination template.
-     */
-    DisseminationTemplateCreate: {
-      /**
-       * Ddl
-       * @default false
-       */
-      ddl: boolean;
-      /** Name */
-      name: string;
-      /** Params */
-      params?: {
-        [key: string]: unknown;
-      };
-      /** Product */
-      product?: string | null;
-      /**
-       * Shared
-       * @default false
-       */
-      shared: boolean;
-      /** Sinktype */
-      sinkType: string;
-      /** Slug */
-      slug: string;
-    };
-    /**
-     * DisseminationTemplateListResponse
-     * @description List of saved dissemination templates for the caller.
-     */
-    DisseminationTemplateListResponse: {
-      /** Items */
-      items: components['schemas']['DisseminationTemplateOut'][];
-    };
-    /**
-     * DisseminationTemplateOut
-     * @description Persisted saved dissemination template.
-     */
-    DisseminationTemplateOut: {
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** Ddl */
-      ddl: boolean;
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Name */
-      name: string;
-      /** Params */
-      params?: {
-        [key: string]: unknown;
-      };
-      /** Product */
-      product?: string | null;
-      /** Shared */
-      shared: boolean;
-      /** Sinktype */
-      sinkType: string;
-      /** Slug */
-      slug: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-      /**
-       * User Id
-       * Format: uuid
-       */
-      user_id: string;
-    };
-    /**
-     * DisseminationTemplateUpdate
-     * @description Partial update for a saved dissemination template.
-     */
-    DisseminationTemplateUpdate: {
-      /** Ddl */
-      ddl?: boolean | null;
-      /** Name */
-      name?: string | null;
-      /** Params */
-      params?: {
-        [key: string]: unknown;
-      } | null;
-      /** Product */
-      product?: string | null;
-      /** Shared */
-      shared?: boolean | null;
-      /** Sinktype */
-      sinkType?: string | null;
-      /** Slug */
-      slug?: string | null;
-    };
-    /**
-     * DraftHeading
-     * @description Heading parts saved with a draft (each may still be empty).
-     */
-    DraftHeading: {
-      /** A1A2 */
-      a1a2?: string | null;
-      /** Bbb */
-      bbb?: string | null;
-      /** Cccc */
-      cccc?: string | null;
-      /** Ii */
-      ii?: string | null;
-      /** T1T2 */
-      t1t2?: string | null;
-      /** Yygggg */
-      yygggg?: string | null;
-    };
-    /**
-     * DraftIn
-     * @description A full draft bulletin.
-     */
-    DraftIn: {
-      /**
-       * Channel
-       * @default wis2
-       * @enum {string}
-       */
-      channel: 'wis2' | 'edis';
-      /** Contact Id */
-      contact_id?: string | null;
-      /**
-       * Format
-       * @default tac
-       * @enum {string}
-       */
-      format: 'tac' | 'iwxxm' | 'both';
-      heading?: components['schemas']['DraftHeading'];
-      /** Overrides */
-      overrides?: ('t1t2' | 'a1a2' | 'ii' | 'cccc' | 'yygggg' | 'bbb')[];
-      /** Reports */
-      reports?: components['schemas']['ReportIn'][];
-      /** Subject */
-      subject?: string | null;
-      /**
-       * Title
-       * @default
-       */
-      title: string;
-      /** Topic */
-      topic?: string | null;
-    };
-    /**
-     * DraftPatch
-     * @description Partial draft update; the merged draft is checked as ``DraftIn``.
-     */
-    DraftPatch: {
-      /** Channel */
-      channel?: ('wis2' | 'edis') | null;
-      /** Contact Id */
-      contact_id?: string | null;
-      /** Format */
-      format?: ('tac' | 'iwxxm' | 'both') | null;
-      heading?: components['schemas']['DraftHeading'] | null;
-      /** Overrides */
-      overrides?: ('t1t2' | 'a1a2' | 'ii' | 'cccc' | 'yygggg' | 'bbb')[] | null;
-      /** Reports */
-      reports?: components['schemas']['ReportIn'][] | null;
-      /** Subject */
-      subject?: string | null;
-      /** Title */
-      title?: string | null;
-      /** Topic */
-      topic?: string | null;
-    };
-    /**
-     * ErrorReportRequest
-     * @description One error report (message and stack are scrubbed before storage).
-     */
-    ErrorReportRequest: {
-      /** Browser */
-      browser?: string | null;
-      /**
-       * Client Id
-       * Format: uuid
-       * @description Anonymous browser id (UUID version 4).
-       */
-      client_id: string;
-      /** Kind */
-      kind: string;
-      /** Message */
-      message: string;
-      /**
-       * Occurred At
-       * Format: date-time
-       */
-      occurred_at: string;
-      /**
-       * Page
-       * @enum {string}
-       */
-      page:
-        | '/'
-        | '/results'
-        | '/history'
-        | '/rule-catalogs'
-        | '/code-names'
-        | '/glossary'
-        | '/live-map'
-        | '/station-health'
-        | '/live-feed'
-        | '/dissemination'
-        | '/preferences'
-        | '/help'
-        | '/profile'
-        | '/privacy'
-        | '/wis2-setup'
-        | '/login'
-        | '/register'
-        | '/reset-password'
-        | '/other';
-      /** Stack */
-      stack?: string | null;
-    };
-    /**
-     * EvaluationJobResponse
-     * @description Response when creating an evaluation job.
-     * @example {
-     *       "created_at": "2026-02-10T14:30:45.123456+00:00",
-     *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
-     *       "station_count": 50,
-     *       "status": "pending"
-     *     }
-     */
-    EvaluationJobResponse: {
-      /**
-       * Created At
-       * Format: date-time
-       * @description Job creation timestamp
-       */
-      created_at: string;
-      /**
-       * Job Id
-       * @description Unique job identifier (UUID)
-       * @example job_550e8400e29b41d4a71662f7d6e6b1c0
-       */
-      job_id: string;
-      /**
-       * Station Count
-       * @description Number of stations to evaluate
-       */
-      station_count: number;
-      /** @description Current job status: pending, running, completed, failed */
-      status: components['schemas']['JobStatus'];
-    };
-    /**
-     * EvaluationJobStatus
-     * @description Current status of an evaluation job.
-     * @example {
-     *       "created_at": "2026-02-10T14:30:45.123456+00:00",
-     *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
-     *       "progress": 25,
-     *       "status": "running",
-     *       "total": 50
-     *     }
-     */
-    EvaluationJobStatus: {
-      /**
-       * Completed At
-       * @description Job completion timestamp (if completed)
-       */
-      completed_at?: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       * @description Job creation timestamp
-       */
-      created_at: string;
-      /**
-       * Error Message
-       * @description Error message if job failed
-       */
-      error_message?: string | null;
-      /**
-       * Job Id
-       * @description Unique job identifier
-       */
-      job_id: string;
-      /**
-       * Progress
-       * @description Number of stations processed
-       */
-      progress: number;
-      /** @description Current status: pending, running, completed, failed */
-      status: components['schemas']['JobStatus'];
-      /** @description Summary statistics (populated when job completes) */
-      summary?: components['schemas']['JobSummaryStats'] | null;
-      /**
-       * Total
-       * @description Total stations to process
-       */
-      total: number;
-    };
-    /**
-     * EvaluationMode
-     * @description Evaluation mode.
-     * @enum {string}
-     */
-    EvaluationMode: 'single' | 'random' | 'all';
-    /**
-     * EvaluationRequest
-     * @description Request to create an evaluation job.
-     * @example {
-     *       "hours": 1.5,
-     *       "large_airports_only": true,
-     *       "mode": "random",
-     *       "sample_size": 50,
-     *       "scheduled_service_only": true
-     *     }
-     */
-    EvaluationRequest: {
-      /**
-       * Hours
-       * @description Hours back to search for METAR data
-       * @default 1.5
-       * @example 1.5
-       * @example 3
-       * @example 6
-       */
-      hours: number;
-      /**
-       * Large Airports Only
-       * @description Only evaluate large airports (IATA code available)
-       * @default true
-       */
-      large_airports_only: boolean;
-      /** @description Evaluation mode: 'single' (specific stations), 'random' (random sample), or 'all' (all airports) */
-      mode: components['schemas']['EvaluationMode'];
-      /**
-       * Sample Size
-       * @description Number of stations to sample (for 'random' mode)
-       * @default 100
-       * @example 50
-       * @example 100
-       * @example 200
-       */
-      sample_size: number | null;
-      /**
-       * Scheduled Service Only
-       * @description Only evaluate airports with scheduled service
-       * @default true
-       */
-      scheduled_service_only: boolean;
-      /**
-       * Station Ids
-       * @description Specific ICAO codes (required for 'single' mode)
-       * @example [
-       *       "KJFK",
-       *       "EGLL",
-       *       "RJTT"
-       *     ]
-       */
-      station_ids?: string[] | null;
-    };
-    /**
-     * EvaluationResultDetail
-     * @description Detailed result for a single station evaluation.
-     * @example {
-     *       "comparison": {
-     *         "our_elements": 28,
-     *         "passed": true,
-     *         "their_elements": 28
-     *       },
-     *       "comparison_status": "pass",
-     *       "errors": [],
-     *       "our_iwxxm": "<?xml version='1.0'?>...",
-     *       "station_id": "KJFK",
-     *       "tac_input": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2",
-     *       "their_iwxxm": "<?xml version='1.0'?>...",
-     *       "timestamp": "2026-02-10T14:30:45.123456+00:00"
-     *     }
-     */
-    EvaluationResultDetail: {
-      /** @description Detailed comparison information */
-      comparison?: components['schemas']['ComparisonDetail'] | null;
-      /** @description Comparison result: pass, fail, or error */
-      comparison_status: components['schemas']['ComparisonStatus'];
-      /**
-       * Errors
-       * @description Any errors during evaluation
-       */
-      errors?: string[];
-      /**
-       * Our Iwxxm
-       * @description Our converted IWXXM XML output
-       */
-      our_iwxxm?: string | null;
-      /**
-       * Station Id
-       * @description ICAO airport code
-       * @example KJFK
-       * @example EGLL
-       */
-      station_id: string;
-      /**
-       * Tac Input
-       * @description Original METAR TAC input
-       */
-      tac_input?: string | null;
-      /**
-       * Their Iwxxm
-       * @description Reference IWXXM XML for comparison
-       */
-      their_iwxxm?: string | null;
-      /**
-       * Timestamp
-       * Format: date-time
-       * @description Evaluation timestamp
-       */
-      timestamp: string;
-    };
-    /**
-     * EvaluationResultsResponse
-     * @description Response with paginated evaluation results.
-     * @example {
-     *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
-     *       "page": 1,
-     *       "per_page": 20,
-     *       "results": [
-     *         {
-     *           "comparison_status": "pass",
-     *           "station_id": "KJFK",
-     *           "timestamp": "2026-02-10T14:30:45.123456+00:00"
-     *         }
-     *       ],
-     *       "total_pages": 3,
-     *       "total_results": 50
-     *     }
-     */
-    EvaluationResultsResponse: {
-      /**
-       * Job Id
-       * @description Job identifier
-       */
-      job_id: string;
-      /**
-       * Page
-       * @description Current page number (1-indexed)
-       */
-      page: number;
-      /**
-       * Per Page
-       * @description Results per page
-       */
-      per_page: number;
-      /**
-       * Results
-       * @description Results for this page
-       */
-      results: components['schemas']['EvaluationResultDetail'][];
-      /**
-       * Total Pages
-       * @description Total number of pages
-       */
-      total_pages: number;
-      /**
-       * Total Results
-       * @description Total number of results
-       */
-      total_results: number;
-    };
-    /**
-     * FailedSpan
-     * @description Character span marking a soft-preview failure.
-     */
-    FailedSpan: {
-      /**
-       * Code
-       * @description Machine-readable failure code
-       */
-      code?: string | null;
-      /**
-       * End
-       * @description Exclusive character offset into source TAC
-       */
-      end: number;
-      /**
-       * Message
-       * @description Human-readable failure message
-       */
-      message?: string | null;
-      /**
-       * Start
-       * @description Inclusive character offset into source TAC
-       */
-      start: number;
-    };
-    /**
-     * GroupTrace
-     * @description TAC group that produced one IWXXM element in a preview.
-     */
-    GroupTrace: {
-      /**
-       * Element
-       * @description IWXXM element name, without a namespace prefix
-       */
-      element: string;
-      /**
-       * End
-       * @description Exclusive character offset into the TAC
-       */
-      end: number;
-      /**
-       * Occurrence
-       * @description How many earlier groups in this preview used the same element name
-       */
-      occurrence: number;
-      /**
-       * Scope
-       * @description line marks the opening tag; block marks through the closing tag
-       * @enum {string}
-       */
-      scope: 'line' | 'block';
-      /**
-       * Start
-       * @description Inclusive character offset into the TAC
-       */
-      start: number;
-      /**
-       * Token
-       * @description TAC text of the group
-       */
-      token: string;
-    };
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components['schemas']['ValidationError'][];
-    };
-    /**
-     * HeadingCheckRequest
-     * @description Heading fields to check. Field errors come back in the response, not as 422.
-     */
-    HeadingCheckRequest: {
-      /** A1A2 */
-      a1a2?: string | null;
-      /** Bbb */
-      bbb?: string | null;
-      /** Cccc */
-      cccc?: string | null;
-      /** Ii */
-      ii?: string | null;
-      /** T1T2 */
-      t1t2?: string | null;
-      /** Yygggg */
-      yygggg?: string | null;
-    };
-    /**
-     * HeadingRequest
-     * @description Input of the heading builder.
-     */
-    HeadingRequest: {
-      /** Reports */
-      reports: components['schemas']['ReportIn'][];
-      /** Station Override */
-      station_override?: string | null;
-    };
-    /**
-     * HealthResponse
-     * @description Health check response.
-     */
-    HealthResponse: {
-      /**
-       * Service
-       * @default metar-to-iwxxm
-       */
-      service: string;
-      /** Status */
-      status: string;
-      /** Tac2Iwxxm Available */
-      tac2iwxxm_available: boolean;
-      /**
-       * Timestamp
-       * Format: date-time
-       */
-      timestamp?: string;
-      /** Version */
-      version: string;
-    };
-    /**
-     * ICAORegion
-     * @description ICAO Regional Offices as per user decision 3.
-     * @enum {string}
-     */
-    ICAORegion:
-      | 'AFI'
-      | 'APAC'
-      | 'ESAF'
-      | 'EUR'
-      | 'MID'
-      | 'NAM'
-      | 'NAT'
-      | 'SAM'
-      | 'WAFR';
-    /**
-     * IncidentCreateRequest
-     * @description Body of ``POST /station-health/incidents``.
-     */
-    IncidentCreateRequest: {
-      /**
-       * Corrective Action
-       * @default
-       */
-      corrective_action: string;
-      /**
-       * Detail
-       * @default
-       */
-      detail: string;
-      /** Icao */
-      icao: string;
-      /**
-       * Metric Id
-       * @enum {string}
-       */
-      metric_id:
-        | 'metar_availability'
-        | 'metar_timeliness'
-        | 'taf_availability'
-        | 'taf_timeliness'
-        | 'tac_syntax_validity'
-        | 'iwxxm_xsd_pass'
-        | 'iwxxm_schematron_pass'
-        | 'metar_rule_conformance'
-        | 'taf_rule_conformance';
-      /** Title */
-      title: string;
-    };
-    /**
-     * IncidentListResponse
-     * @description Incident list.
-     */
-    IncidentListResponse: {
-      /** Incidents */
-      incidents: components['schemas']['IncidentModel'][];
-    };
-    /**
-     * IncidentModel
-     * @description One incident.
-     */
-    IncidentModel: {
-      /** Closed At */
-      closed_at: string | null;
-      /** Corrective Action */
-      corrective_action: string;
-      /** Detail */
-      detail: string;
-      /** Icao */
-      icao: string;
-      /** Id */
-      id: string;
-      /** Metric Id */
-      metric_id: string;
-      /** Opened At */
-      opened_at: string;
-      /** Opened By Me */
-      opened_by_me: boolean;
-      /** Status */
-      status: string;
-      /** Title */
-      title: string;
-    };
-    /**
-     * IncidentUpdateRequest
-     * @description Body of ``PATCH /station-health/incidents/{id}``.
-     */
-    IncidentUpdateRequest: {
-      /** Corrective Action */
-      corrective_action?: string | null;
-      /** Detail */
-      detail?: string | null;
-      /** Status */
-      status?: ('open' | 'closed') | null;
-    };
-    /**
-     * IssueApiKeyRequest
-     * @description Optional label for a newly issued key.
-     */
-    IssueApiKeyRequest: {
-      /**
-       * Label
-       * @default
-       */
-      label: string;
-    };
-    /**
-     * JobListItem
-     * @description Summary item for job list.
-     * @example {
-     *       "completed_at": "2026-02-10T15:45:30.123456+00:00",
-     *       "created_at": "2026-02-10T14:30:45.123456+00:00",
-     *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
-     *       "progress": 50,
-     *       "station_count": 50,
-     *       "status": "completed",
-     *       "summary": {
-     *         "errors": 2,
-     *         "failed": 3,
-     *         "pass_rate": 0.9,
-     *         "passed": 45,
-     *         "total": 50
-     *       }
-     *     }
-     */
-    JobListItem: {
-      /**
-       * Completed At
-       * @description Completion timestamp (if completed)
-       */
-      completed_at?: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       * @description Creation timestamp
-       */
-      created_at: string;
-      /**
-       * Job Id
-       * @description Job identifier
-       */
-      job_id: string;
-      /**
-       * Progress
-       * @description Stations processed so far
-       */
-      progress: number;
-      /**
-       * Station Count
-       * @description Total stations in job
-       */
-      station_count: number;
-      /** @description Job status */
-      status: components['schemas']['JobStatus'];
-      /** @description Summary statistics (if completed) */
-      summary?: components['schemas']['JobSummaryStats'] | null;
-    };
-    /**
-     * JobListResponse
-     * @description Response with list of jobs.
-     * @example {
-     *       "jobs": [
-     *         {
-     *           "created_at": "2026-02-10T14:30:45.123456+00:00",
-     *           "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
-     *           "progress": 50,
-     *           "station_count": 50,
-     *           "status": "completed"
-     *         }
-     *       ],
-     *       "page": 1,
-     *       "per_page": 20,
-     *       "total": 15
-     *     }
-     */
-    JobListResponse: {
-      /**
-       * Jobs
-       * @description Jobs on this page
-       */
-      jobs: components['schemas']['JobListItem'][];
-      /**
-       * Page
-       * @description Current page number (1-indexed)
-       */
-      page: number;
-      /**
-       * Per Page
-       * @description Jobs per page
-       */
-      per_page: number;
-      /**
-       * Total
-       * @description Total number of jobs
-       */
-      total: number;
-    };
-    /**
-     * JobStatus
-     * @description Job execution status.
-     * @enum {string}
-     */
-    JobStatus: 'pending' | 'running' | 'completed' | 'failed';
-    /**
-     * JobSummaryStats
-     * @description Summary statistics for a job.
-     * @example {
-     *       "avg_elements_our": 28.5,
-     *       "avg_elements_their": 26.8,
-     *       "errors": 2,
-     *       "failed": 3,
-     *       "pass_rate": 0.9,
-     *       "passed": 45,
-     *       "total": 50
-     *     }
-     */
-    JobSummaryStats: {
-      /**
-       * Avg Elements Our
-       * @description Average number of elements in our converted IWXXM
-       */
-      avg_elements_our?: number | null;
-      /**
-       * Avg Elements Their
-       * @description Average number of elements in reference IWXXM
-       */
-      avg_elements_their?: number | null;
-      /**
-       * Errors
-       * @description Number of stations with evaluation errors
-       */
-      errors: number;
-      /**
-       * Failed
-       * @description Number of stations with failing comparison
-       */
-      failed: number;
-      /**
-       * Pass Rate
-       * @description Pass rate as decimal (0.0-1.0)
-       */
-      pass_rate: number;
-      /**
-       * Passed
-       * @description Number of stations with passing comparison
-       */
-      passed: number;
-      /**
-       * Total
-       * @description Total stations evaluated
-       */
-      total: number;
-    };
-    /**
-     * LibraryAssetCreate
-     * @description Create a custom library asset (optionally forked).
-     */
-    LibraryAssetCreate: {
-      /** Attachednationalline */
-      attachedNationalLine: string;
-      /** Body */
-      body?: {
-        [key: string]: unknown;
-      };
-      /** Engineprofileid */
-      engineProfileId: string;
-      /** Forkof */
-      forkOf?: string | null;
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind:
-        | 'conversion'
-        | 'tac_validation'
-        | 'iwxxm_validation'
-        | 'dissemination'
-        | 'decoding';
-      /** Name */
-      name: string;
-      /**
-       * Schemaversion
-       * @default 1
-       */
-      schemaVersion: number;
-      /**
-       * Shared
-       * @default false
-       */
-      shared: boolean;
-      /** Slug */
-      slug: string;
-      /**
-       * Status
-       * @default draft
-       * @enum {string}
-       */
-      status: 'draft' | 'activated';
-      /** Yamlbody */
-      yamlBody?: string | null;
-    };
-    /**
-     * LibraryAssetListResponse
-     * @description Library assets visible to the caller.
-     */
-    LibraryAssetListResponse: {
-      /** Items */
-      items: components['schemas']['LibraryAssetOut'][];
-    };
-    /**
-     * LibraryAssetOut
-     * @description First-party or custom library asset (five Libraries).
-     */
-    LibraryAssetOut: {
-      /**
-       * Access
-       * @enum {string}
-       */
-      access: 'first_party' | 'custom';
-      /** Attachednationalline */
-      attachedNationalLine: string;
-      /** Body */
-      body?: {
-        [key: string]: unknown;
-      };
-      /** Created At */
-      created_at?: string | null;
-      /** Engineprofileid */
-      engineProfileId: string;
-      /** Forkof */
-      forkOf?: string | null;
-      /** Id */
-      id: string;
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind:
-        | 'conversion'
-        | 'tac_validation'
-        | 'iwxxm_validation'
-        | 'dissemination'
-        | 'decoding';
-      /** Name */
-      name: string;
-      /**
-       * Schemaversion
-       * @default 1
-       */
-      schemaVersion: number;
-      /**
-       * Shared
-       * @default false
-       */
-      shared: boolean;
-      /** Slug */
-      slug?: string | null;
-      /**
-       * Status
-       * @default draft
-       * @enum {string}
-       */
-      status: 'draft' | 'activated';
-      /** Updated At */
-      updated_at?: string | null;
-      /** Userid */
-      userId?: string | null;
-      /** Yamlbody */
-      yamlBody?: string | null;
-    };
-    /**
-     * LibraryAssetUpdate
-     * @description Partial update for a custom library asset (or fork-on-edit first-party).
-     */
-    LibraryAssetUpdate: {
-      /** Body */
-      body?: {
-        [key: string]: unknown;
-      } | null;
-      /** Name */
-      name?: string | null;
-      /** Schemaversion */
-      schemaVersion?: number | null;
-      /** Shared */
-      shared?: boolean | null;
-      /** Slug */
-      slug?: string | null;
-      /** Status */
-      status?: ('draft' | 'activated') | null;
-      /** Yamlbody */
-      yamlBody?: string | null;
-    };
-    /**
-     * LibraryRulePreviewRequest
-     * @description AC11 rule association preview for a TAC group.
-     */
-    LibraryRulePreviewRequest: {
-      /** Focusgroup */
-      focusGroup: string;
-      /** Libraryid */
-      libraryId: string;
-    };
-    /**
-     * LibraryRulePreviewResponse
-     * @description Matched conversion rule for a TAC group.
-     */
-    LibraryRulePreviewResponse: {
-      /** Focusgroup */
-      focusGroup: string;
-      /** Libraryid */
-      libraryId: string;
-      /**
-       * Matched
-       * @default true
-       */
-      matched: boolean;
-      /** Ruleid */
-      ruleId: string;
-      /** Rulename */
-      ruleName: string;
-    };
-    /**
-     * LibraryYamlValidateRequest
-     * @description Validate library YAML without persisting.
-     */
-    LibraryYamlValidateRequest: {
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind:
-        | 'conversion'
-        | 'tac_validation'
-        | 'iwxxm_validation'
-        | 'dissemination'
-        | 'decoding';
-      /**
-       * Lifecycle
-       * @default draft
-       * @enum {string}
-       */
-      lifecycle: 'draft' | 'activated';
-      /** Yamlbody */
-      yamlBody: string;
-    };
-    /**
-     * LibraryYamlValidateResponse
-     * @description Regex + schema diagnostics for a library YAML document.
-     */
-    LibraryYamlValidateResponse: {
-      /**
-       * Can Activate
-       * @default false
-       */
-      can_activate: boolean;
-      /** Diagnostics */
-      diagnostics?: {
-        [key: string]: unknown;
-      }[];
-      /**
-       * Fail Count
-       * @default 0
-       */
-      fail_count: number;
-      /** Kind */
-      kind?:
-        | (
-            | 'conversion'
-            | 'tac_validation'
-            | 'iwxxm_validation'
-            | 'dissemination'
-            | 'decoding'
-          )
-        | null;
-      /**
-       * Lifecycle
-       * @default draft
-       * @enum {string}
-       */
-      lifecycle: 'draft' | 'activated';
-      /** Name */
-      name?: string | null;
-      /** Valid Yaml */
-      valid_yaml: boolean;
-      /**
-       * Warn Count
-       * @default 0
-       */
-      warn_count: number;
-      /** Yaml Error */
-      yaml_error?: string | null;
-    };
-    /**
-     * LintFixModel
-     * @description HTTP DTO for an optional tac-validate fix suggestion.
-     */
-    LintFixModel: {
-      /** Code */
-      code: string;
-      /** Message */
-      message: string;
-      /** Replacement */
-      replacement: string;
-    };
-    /**
-     * LintIssueCatalogEntryModel
-     * @description One registry row exported by GET /api/v1/lint-issue-catalog.
-     */
-    LintIssueCatalogEntryModel: {
-      /** Code */
-      code: string;
-      /**
-       * Example Fail
-       * @description Verified TAC for which the linter reports this code; null = no example yet
-       */
-      example_fail?: string | null;
-      /**
-       * Example Fail Why
-       * @description One-line reason the fail example triggers this code
-       */
-      example_fail_why?: string | null;
-      /**
-       * Example Pass
-       * @description Verified TAC the linter accepts without this code; null = no example yet
-       */
-      example_pass?: string | null;
-      /**
-       * Example Pass Why
-       * @description One-line reason the pass example is right
-       */
-      example_pass_why?: string | null;
-      /**
-       * Exchange Profiles
-       * @description Canonical exchange profile ids for packaging-tagged rows; empty = shared
-       */
-      exchange_profiles?: string[];
-      /**
-       * Family
-       * @description lint (TAC registry) or iwxxm (validation checks)
-       */
-      family?: string | null;
-      /**
-       * Issue Type
-       * @description Closed vocabulary: presence, structure, content, consistency, iwxxm_schema, other
-       */
-      issue_type?: string | null;
-      /**
-       * Last Verified
-       * @description ISO date of last HTTP check for operator source_url
-       */
-      last_verified?: string | null;
-      /** Message Template */
-      message_template: string;
-      /** Product */
-      product?: string | null;
-      /**
-       * Replacement Url
-       * @description Verified landing when source_url is a legacy alias
-       */
-      replacement_url?: string | null;
-      /**
-       * Semantic Identifier
-       * @description Vocabulary concept path when href is a verified landing
-       */
-      semantic_identifier?: string | null;
-      /**
-       * Semantic Profiles
-       * @description Canonical semantic profile ids this row applies to; empty = shared/global
-       */
-      semantic_profiles?: string[];
-      /** Severity */
-      severity: string;
-      /**
-       * Source Access
-       * @description Operator access tier: public, paywall, login, semantic_only
-       */
-      source_access?: string | null;
-      /** Source Attribution */
-      source_attribution?: string | null;
-      /** Source Id */
-      source_id?: string | null;
-      /**
-       * Source Locator
-       * @description Section/table/page locator for the cited source
-       */
-      source_locator?: string | null;
-      /**
-       * Source Name
-       * @description Human name of the cited standard (from source_id); null when unknown
-       */
-      source_name?: string | null;
-      /**
-       * Source Type
-       * @description tier1, tier2, or tier3 source policy
-       */
-      source_type?: string | null;
-      /** Source Url */
-      source_url?: string | null;
-      /**
-       * Status
-       * @description verified, legacy_alias, or semantic_only
-       */
-      status?: string | null;
-      /** Tags */
-      tags?: string[];
-    };
-    /**
-     * LintIssueCatalogResponse
-     * @description Response for GET /api/v1/lint-issue-catalog.
-     */
-    LintIssueCatalogResponse: {
-      /** Issues */
-      issues?: components['schemas']['LintIssueCatalogEntryModel'][];
-    };
-    /**
-     * LintIssueModel
-     * @description HTTP DTO for a tac-validate issue (msgspec → pydantic).
-     */
-    LintIssueModel: {
-      /** Code */
-      code: string;
-      /**
-       * End
-       * @description Exclusive character offset
-       */
-      end?: number | null;
-      /** Location */
-      location?: string | null;
-      /** Message */
-      message: string;
-      /** Severity */
-      severity: string;
-      /**
-       * Start
-       * @description Inclusive character offset
-       */
-      start?: number | null;
-    };
-    /**
-     * LintTacResponse
-     * @description Response for POST /api/v1/lint-tac.
-     */
-    LintTacResponse: {
-      /** Fixes */
-      fixes?: components['schemas']['LintFixModel'][];
-      /** Issues */
-      issues?: components['schemas']['LintIssueModel'][];
-      /** Ok */
-      ok: boolean;
-      /** Product */
-      product?: string | null;
-    };
-    /**
-     * LiveCheckResponse
-     * @description GET /api/v1/live-check payload.
-     */
-    LiveCheckResponse: {
-      /**
-       * Attribution
-       * @description License attribution for CC BY sources.
-       */
-      attribution?: string | null;
-      /**
-       * Cached
-       * @description True when served from the short server cache.
-       */
-      cached: boolean;
-      /**
-       * Convert Issues
-       * @description Non-fatal or fatal convert issue messages.
-       */
-      convert_issues?: string[];
-      /**
-       * Convert Ok
-       * @description True when conversion produced IWXXM.
-       */
-      convert_ok: boolean;
-      /**
-       * Icao
-       * @description ICAO airport code.
-       */
-      icao: string;
-      /**
-       * Our Iwxxm
-       * @description IWXXM produced by this service from source_tac.
-       */
-      our_iwxxm?: string | null;
-      /**
-       * Product
-       * @description Product id: METAR or TAF.
-       */
-      product: string;
-      /**
-       * Profile
-       * @description Conversion profile used for this station.
-       */
-      profile: string;
-      /**
-       * Provider
-       * @description Allowlisted feed id: noaa, met_no, or knmi.
-       */
-      provider: string;
-      /**
-       * Provider Iwxxm
-       * @description Provider IWXXM when the feed returned a pair.
-       */
-      provider_iwxxm?: string | null;
-      /**
-       * Source Tac
-       * @description Traditional alphanumeric report from the feed.
-       */
-      source_tac: string;
-    };
-    /**
-     * LiveFeedCounts
-     * @description Tab counts over rows that match ``q``, ``product`` and ``station``.
-     */
-    LiveFeedCounts: {
-      /** All */
-      all: number;
-      /** Err */
-      err: number;
-      /** Late */
-      late: number;
-      /** Warn */
-      warn: number;
-    };
-    /**
-     * LiveFeedItem
-     * @description One report row in the feed.
-     */
-    LiveFeedItem: {
-      /** Delay Basis */
-      delay_basis: ('observation' | 'validity') | null;
-      /** Delay Minutes */
-      delay_minutes: number | null;
-      /** Id */
-      id: string;
-      /** Issues */
-      issues: string[];
-      /** Late */
-      late: boolean | null;
-      /** Observed At */
-      observed_at: string;
-      /** Place */
-      place: string | null;
-      /** Product */
-      product: string;
-      /** Received At */
-      received_at: string | null;
-      /**
-       * Result
-       * @enum {string}
-       */
-      result: 'ok' | 'warn' | 'err';
-      /** Station */
-      station: string;
-      /** Tac */
-      tac: string;
-      /** Time */
-      time: string;
-      /** Warning Count */
-      warning_count: number;
-    };
-    /**
-     * LiveFeedLastHour
-     * @description Totals for the 60 minutes before the snapshot time.
-     *
-     *     The totals count rows in the snapshot, which keeps at most 500 reports;
-     *     ``capped`` says the snapshot hit that cap, so the real totals are at
-     *     least these numbers.
-     */
-    LiveFeedLastHour: {
-      /** Capped */
-      capped: boolean;
-      /** Errors */
-      errors: number;
-      /** Late */
-      late: number;
-      /** Reports */
-      reports: number;
-      /** Stations */
-      stations: number;
-      /** Warnings */
-      warnings: number;
-    };
-    /**
-     * LiveFeedResponse
-     * @description Body of ``GET /api/v1/live-feed``.
-     */
-    LiveFeedResponse: {
-      /** Age Seconds */
-      age_seconds: number | null;
-      /** Computed At */
-      computed_at: string | null;
-      counts: components['schemas']['LiveFeedCounts'];
-      /** Interval Seconds */
-      interval_seconds: number;
-      /** Items */
-      items: components['schemas']['LiveFeedItem'][];
-      last_hour: components['schemas']['LiveFeedLastHour'];
-      /** Retention Hours */
-      retention_hours: number;
-      /** Stale */
-      stale: boolean;
-      /** Total */
-      total: number;
-    };
-    /**
-     * LowestMetricModel
-     * @description Weakest metric of a station.
-     */
-    LowestMetricModel: {
-      /** Metric Id */
-      metric_id: string;
-      /** Pct */
-      pct: number;
-    };
-    /**
-     * MetarFamilyVariant
-     * @description Read-only METAR-family variant row projected from the profile catalog.
-     */
-    MetarFamilyVariant: {
-      /** Api Product */
-      api_product: string;
-      /** Iwxxm Root */
-      iwxxm_root: string;
-      /** Manobs */
-      manobs?: string | null;
-      /** Minimal Observation */
-      minimal_observation?: boolean | null;
-      /** Notes */
-      notes?: string | null;
-      /** Rule Id */
-      rule_id?: string | null;
-      /** Rule Id Prefix */
-      rule_id_prefix?: string | null;
-      /** Tac Lead */
-      tac_lead: string;
-    };
-    /**
-     * NeedsActionModel
-     * @description Needs-action counts.
-     */
-    NeedsActionModel: {
-      /** Below Target */
-      below_target: components['schemas']['BelowTargetModel'][];
-      /** Open Incidents */
-      open_incidents: number;
-      /** Schematron Not Run */
-      schematron_not_run: boolean;
-      /** Stations Without Schedule */
-      stations_without_schedule: number;
-    };
-    /**
-     * OverlayCreate
-     * @description Create body for a signed overlay (server issues the signature).
-     */
-    OverlayCreate: {
-      /** Baseprofileid */
-      baseProfileId: string;
-      /** Body */
-      body?: {
-        [key: string]: unknown;
-      };
-      /**
-       * Shared
-       * @default false
-       */
-      shared: boolean;
-      /** Slug */
-      slug: string;
-    };
-    /**
-     * OverlayListResponse
-     * @description List of overlays for the caller.
-     */
-    OverlayListResponse: {
-      /** Items */
-      items: components['schemas']['OverlayOut'][];
-    };
-    /**
-     * OverlayOut
-     * @description Persisted signed overlay (owner-scoped).
-     */
-    OverlayOut: {
-      /** Baseprofileid */
-      baseProfileId: string;
-      /** Body */
-      body: {
-        [key: string]: unknown;
-      };
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Shared */
-      shared: boolean;
-      /** Signature */
-      signature: string;
-      /** Slug */
-      slug: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-      /**
-       * User Id
-       * Format: uuid
-       */
-      user_id: string;
-    };
-    /**
-     * OverlayUpdate
-     * @description Partial update for an overlay (re-signed on write).
-     */
-    OverlayUpdate: {
-      /** Baseprofileid */
-      baseProfileId?: string | null;
-      /** Body */
-      body?: {
-        [key: string]: unknown;
-      } | null;
-      /** Shared */
-      shared?: boolean | null;
-      /** Slug */
-      slug?: string | null;
-    };
-    /**
-     * OverviewRangeModel
-     * @description Period bounds.
-     */
-    OverviewRangeModel: {
-      /** End */
-      end: string;
-      /** Start */
-      start: string;
-    };
-    /**
-     * OverviewSummaryModel
-     * @description Summary over the stations in scope.
-     */
-    OverviewSummaryModel: {
-      /** Error Station Count */
-      error_station_count: number;
-      /** Error Total */
-      error_total: number;
-      /** Met Count */
-      met_count: number;
-      /** Quality Met Count */
-      quality_met_count: number;
-      /** Reporting Met Count */
-      reporting_met_count: number;
-      /** Station Count */
-      station_count: number;
-      worst_error_station: components['schemas']['WorstErrorStationModel'] | null;
-    };
-    /**
-     * PackageIssueModel
-     * @description HTTP DTO for an iwxxm-validate package finding (additive on /validate).
-     */
-    PackageIssueModel: {
-      /** Code */
-      code?: string | null;
-      /**
-       * End
-       * @description Exclusive offset when known
-       */
-      end?: number | null;
-      /** Layer */
-      layer: string;
-      /** Location */
-      location?: string | null;
-      /** Message */
-      message: string;
-      /** Severity */
-      severity: string;
-      /**
-       * Start
-       * @description Inclusive offset when known
-       */
-      start?: number | null;
-    };
-    /**
-     * PackageStageModel
-     * @description Per-stage CA_ECCC validation outcome (additive on /validate).
-     */
-    PackageStageModel: {
-      /** Issues */
-      issues?: components['schemas']['PackageIssueModel'][];
-      /** Label */
-      label: string;
-      /** Ok */
-      ok: boolean;
-      /** Stage */
-      stage: string;
-    };
-    /**
-     * PendingFilePayload
-     * @description Queued file content stored inline on the session row.
-     */
-    PendingFilePayload: {
-      /**
-       * Content
-       * @default
-       */
-      content: string;
-      /** Name */
-      name: string;
-    };
-    /**
-     * PresetCreate
-     * @description Create body for a saved semantic preset.
-     */
-    PresetCreate: {
-      /** Extensions */
-      extensions?: string[];
-      /** Iwxxmversion */
-      iwxxmVersion: string;
-      /** Name */
-      name: string;
-      /** Overlayid */
-      overlayId?: string | null;
-      /** Reportvariant */
-      reportVariant?: string | null;
-      /** Semanticprofile */
-      semanticProfile: string;
-      /**
-       * Shared
-       * @default false
-       */
-      shared: boolean;
-      /** Slug */
-      slug: string;
-    };
-    /**
-     * PresetListResponse
-     * @description List of semantic presets for the caller.
-     */
-    PresetListResponse: {
-      /** Items */
-      items: components['schemas']['PresetOut'][];
-    };
-    /**
-     * PresetOut
-     * @description Persisted saved semantic preset.
-     */
-    PresetOut: {
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** Extensions */
-      extensions?: string[];
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Iwxxmversion */
-      iwxxmVersion: string;
-      /** Name */
-      name: string;
-      /** Overlayid */
-      overlayId?: string | null;
-      /** Reportvariant */
-      reportVariant?: string | null;
-      /** Semanticprofile */
-      semanticProfile: string;
-      /** Shared */
-      shared: boolean;
-      /** Slug */
-      slug: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-      /**
-       * User Id
-       * Format: uuid
-       */
-      user_id: string;
-    };
-    /**
-     * PresetUpdate
-     * @description Partial update for a saved semantic preset.
-     */
-    PresetUpdate: {
-      /** Extensions */
-      extensions?: string[] | null;
-      /** Iwxxmversion */
-      iwxxmVersion?: string | null;
-      /** Name */
-      name?: string | null;
-      /** Overlayid */
-      overlayId?: string | null;
-      /** Reportvariant */
-      reportVariant?: string | null;
-      /** Semanticprofile */
-      semanticProfile?: string | null;
-      /** Shared */
-      shared?: boolean | null;
-      /** Slug */
-      slug?: string | null;
-    };
-    /**
-     * PrivacyDeleteResponse
-     * @description Result of deleting a client's data.
-     */
-    PrivacyDeleteResponse: {
-      consent: components['schemas']['ConsentRecord'] | null;
-      /** Deleted Error Reports */
-      deleted_error_reports: number;
-      /** Deleted Usage Events */
-      deleted_usage_events: number;
-    };
-    /**
-     * PrivacyExportResponse
-     * @description Everything stored for one client, newest first.
-     */
-    PrivacyExportResponse: {
-      /**
-       * Client Id
-       * Format: uuid
-       */
-      client_id: string;
-      /** Consent History */
-      consent_history: {
-        [key: string]: unknown;
-      }[];
-      /** Error Reports */
-      error_reports: {
-        [key: string]: unknown;
-      }[];
-      /**
-       * Exported At
-       * Format: date-time
-       */
-      exported_at: string;
-      /** Truncated */
-      truncated: boolean;
-      /** Usage Events */
-      usage_events: {
-        [key: string]: unknown;
-      }[];
-    };
-    /**
-     * ProfileCatalogEntry
-     * @description Read-only ConversionProfile catalog entry for the inspector.
-     */
-    ProfileCatalogEntry: {
-      /** Deltas Vs Icao */
-      deltas_vs_icao?: string[];
-      /** Emit Key */
-      emit_key?: string | null;
-      /** Id */
-      id: string;
-      /** Implementation */
-      implementation?: {
-        [key: string]: unknown;
-      };
-      /** Iwxxm Line */
-      iwxxm_line?: string | null;
-      /** Kind */
-      kind: string;
-      /** Legacy Alias */
-      legacy_alias?: string | null;
-      /** Metar Family Variants */
-      metar_family_variants?: components['schemas']['MetarFamilyVariant'][];
-      /** Overlay Count */
-      overlay_count?: number | null;
-      /** Priority */
-      priority?: string | null;
-      /** Products */
-      products?: string[];
-      /** Rule Pack Count */
-      rule_pack_count?: number | null;
-      /** Status */
-      status?: string | null;
-      /** Vendor Pins */
-      vendor_pins?: {
-        [key: string]: unknown;
-      };
-    };
-    /**
-     * ProfileCatalogResponse
-     * @description Catalog list response.
-     */
-    ProfileCatalogResponse: {
-      /** Profiles */
-      profiles: components['schemas']['ProfileCatalogEntry'][];
-      /** Schema Version */
-      schema_version?: number | string | null;
-    };
-    /**
-     * QualityMetricsDetailResponse
-     * @description Response for GET /api/v1/quality-metrics/{stem}.
-     */
-    QualityMetricsDetailResponse: {
-      /**
-       * Converted Xml
-       * @default
-       */
-      converted_xml: string;
-      /** Deferral Reason */
-      deferral_reason?: string | null;
-      /**
-       * Deferred
-       * @default false
-       */
-      deferred: boolean;
-      /** Lint Issues */
-      lint_issues?: {
-        [key: string]: unknown;
-      }[];
-      /** Match Status */
-      match_status: string;
-      /**
-       * Official Xml
-       * @default
-       */
-      official_xml: string;
-      /** Product */
-      product: string;
-      /** Residuals */
-      residuals?: {
-        [key: string]: unknown;
-      }[];
-      /**
-       * Residuals Propagated To Remarks
-       * @default false
-       */
-      residuals_propagated_to_remarks: boolean;
-      /** Stem */
-      stem: string;
-      /**
-       * Tac
-       * @default
-       */
-      tac: string;
-      /** Tier */
-      tier: string;
-      /** Validate Issues */
-      validate_issues?: {
-        [key: string]: unknown;
-      }[];
-    };
-    /**
-     * QualityMetricsFileRowModel
-     * @description Slim inventory row for the corpus file list.
-     */
-    QualityMetricsFileRowModel: {
-      /**
-       * Deferred
-       * @default false
-       */
-      deferred: boolean;
-      /**
-       * Has Tac Pair
-       * @default false
-       */
-      has_tac_pair: boolean;
-      /**
-       * Lint Error Count
-       * @default 0
-       */
-      lint_error_count: number;
-      /** Match Status */
-      match_status: string;
-      /** Product */
-      product: string;
-      /**
-       * Residual Count
-       * @default 0
-       */
-      residual_count: number;
-      /** Stem */
-      stem: string;
-      /** Tier */
-      tier: string;
-      /**
-       * Validate Error Count
-       * @default 0
-       */
-      validate_error_count: number;
-    };
-    /**
-     * QualityMetricsListResponse
-     * @description Response for GET /api/v1/quality-metrics.
-     */
-    QualityMetricsListResponse: {
-      /** Files */
-      files?: components['schemas']['QualityMetricsFileRowModel'][];
-      /** Generated At */
-      generated_at: string;
-      /** Iwxxm Pin */
-      iwxxm_pin: string;
-      /** Summaries */
-      summaries?: components['schemas']['QualityMetricsSummaryModel'][];
-    };
-    /**
-     * QualityMetricsSummaryModel
-     * @description Per-product aggregate counts for the corpus browser.
-     */
-    QualityMetricsSummaryModel: {
-      /**
-       * Deferred Gaps
-       * @default 0
-       */
-      deferred_gaps: number;
-      /**
-       * Lint Fail
-       * @default 0
-       */
-      lint_fail: number;
-      /**
-       * Match Fail
-       * @default 0
-       */
-      match_fail: number;
-      /**
-       * Match Pass
-       * @default 0
-       */
-      match_pass: number;
-      /**
-       * Pair Examples
-       * @default 0
-       */
-      pair_examples: number;
-      /** Product */
-      product: string;
-      /**
-       * Residual Nonempty
-       * @default 0
-       */
-      residual_nonempty: number;
-      /**
-       * Unpaired Examples
-       * @default 0
-       */
-      unpaired_examples: number;
-      /**
-       * Validate Fail
-       * @default 0
-       */
-      validate_fail: number;
-    };
-    /**
-     * ReportIn
-     * @description One report to put in a bulletin.
-     */
-    ReportIn: {
-      /**
-       * Product
-       * @enum {string}
-       */
-      product: 'METAR' | 'SPECI' | 'TAF';
-      /** Tac */
-      tac: string;
-    };
-    /**
-     * RuleCatalogItem
-     * @description One package-owned trust-catalog row.
-     *
-     *     Optional additive metadata: ``issue_type``, ``source_*``, ``conform_note``.
-     *     Null or omitted when unknown; clients must not invent defaults.
-     */
-    RuleCatalogItem: {
-      /** Conform Note */
-      conform_note?: string | null;
-      /** Id */
-      id: string;
-      /** Issue Type */
-      issue_type?: string | null;
-      /** Severity */
-      severity?: string | null;
-      /** Source Access */
-      source_access?: string | null;
-      /** Source Attribution */
-      source_attribution?: string | null;
-      /** Source Locator */
-      source_locator?: string | null;
-      /** Source Url */
-      source_url?: string | null;
-      /**
-       * Summary
-       * @default
-       */
-      summary: string;
-      /** Tags */
-      tags?: string[];
-      /** Title */
-      title: string;
-    };
-    /**
-     * RuleCatalogResponse
-     * @description Response for GET /rule-catalogs.
-     */
-    RuleCatalogResponse: {
-      /** Family */
-      family: string;
-      /** Items */
-      items: components['schemas']['RuleCatalogItem'][];
-    };
-    /**
-     * RuleHitsResponse
-     * @description Response for GET /api/v1/rule-hits.
-     */
-    RuleHitsResponse: {
-      /**
-       * Hits
-       * @description Issue code -> number of the caller's sessions with at least one issue of that code
-       */
-      hits?: {
-        [key: string]: number;
-      };
-      /**
-       * Sessions Scanned
-       * @description Non-deleted work sessions read
-       * @default 0
-       */
-      sessions_scanned: number;
-    };
-    /**
-     * RulePackCreate
-     * @description Create body for a rule pack.
-     */
-    RulePackCreate: {
-      /**
-       * Message
-       * @default
-       */
-      message: string;
-      /** Product */
-      product: string;
-      /** Profile */
-      profile: string;
-      /** Severity */
-      severity: string;
-      /** Slug */
-      slug: string;
-      /** Stage */
-      stage: string;
-      /**
-       * Standardreference
-       * @default
-       */
-      standardReference: string;
-      /**
-       * When
-       * @default
-       */
-      when: string;
-    };
-    /**
-     * RulePackListResponse
-     * @description List of rule packs for the caller.
-     */
-    RulePackListResponse: {
-      /** Items */
-      items: components['schemas']['RulePackOut'][];
-    };
-    /**
-     * RulePackOut
-     * @description Persisted rule pack (owner-scoped).
-     */
-    RulePackOut: {
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Message */
-      message: string;
-      /** Product */
-      product: string;
-      /** Profile */
-      profile: string;
-      /** Severity */
-      severity: string;
-      /** Slug */
-      slug: string;
-      /** Stage */
-      stage: string;
-      /** Standardreference */
-      standardReference: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-      /**
-       * User Id
-       * Format: uuid
-       */
-      user_id: string;
-      /** When */
-      when: string;
-    };
-    /**
-     * RulePackUpdate
-     * @description Partial update for a rule pack.
-     */
-    RulePackUpdate: {
-      /** Message */
-      message?: string | null;
-      /** Product */
-      product?: string | null;
-      /** Profile */
-      profile?: string | null;
-      /** Severity */
-      severity?: string | null;
-      /** Slug */
-      slug?: string | null;
-      /** Stage */
-      stage?: string | null;
-      /** Standardreference */
-      standardReference?: string | null;
-      /** When */
-      when?: string | null;
-    };
-    /**
-     * ScheduleListResponse
-     * @description Schedule list.
-     */
-    ScheduleListResponse: {
-      /** Schedules */
-      schedules: components['schemas']['ScheduleModel'][];
-    };
-    /**
-     * ScheduleModel
-     * @description One station schedule.
-     */
-    ScheduleModel: {
-      /** Icao */
-      icao: string;
-      /** Metar Interval Minutes */
-      metar_interval_minutes: number;
-      /** Operating */
-      operating: string;
-      /** Operating Hours Utc */
-      operating_hours_utc: number[][] | null;
-      /** Set By Me */
-      set_by_me: boolean;
-      /**
-       * Source
-       * @enum {string}
-       */
-      source: 'operator' | 'registry';
-      /** Taf Type Hours */
-      taf_type_hours: number | null;
-      /** Updated At */
-      updated_at: string | null;
-    };
-    /**
-     * ScheduleWriteRequest
-     * @description Body of ``PATCH /station-health/schedules/{icao}``.
-     */
-    ScheduleWriteRequest: {
-      /**
-       * Metar Interval Minutes
-       * @enum {integer}
-       */
-      metar_interval_minutes: 30 | 60;
-      /**
-       * Operating
-       * @enum {string}
-       */
-      operating: 'F' | 'P';
-      /** Operating Hours Utc */
-      operating_hours_utc?: [number, number][] | null;
-      /** Taf Type Hours */
-      taf_type_hours?: (9 | 24 | 30) | null;
-    };
-    /**
-     * SelectionOption
-     * @description Dropdown option from a deployed registry.
-     */
-    SelectionOption: {
-      /** Id */
-      id: string;
-      /** Label */
-      label: string;
-    };
-    /**
-     * SelectionOptionsResponse
-     * @description Response for GET /selection-options.
-     */
-    SelectionOptionsResponse: {
-      /** Kind */
-      kind: string;
-      /** Options */
-      options: components['schemas']['SelectionOption'][];
-    };
-    /**
-     * StationCentennialMetricModel
-     * @description One Centennial recognition-criteria proxy or insufficient-data row.
-     */
-    StationCentennialMetricModel: {
-      /**
-       * Detail
-       * @default
-       */
-      detail: string;
-      /** Id */
-      id: string;
-      /** Label */
-      label: string;
-      /** Score */
-      score?: number | null;
-      /**
-       * Status
-       * @description available or insufficient_data
-       */
-      status: string;
-    };
-    /**
-     * StationDefaultPatch
-     * @description Partial update of one station's bulletin defaults.
-     */
-    StationDefaultPatch: {
-      /** Cccc */
-      cccc?: string | null;
-      /** Metar Ttaaii */
-      metar_ttaaii?: string | null;
-      /** Taf Ttaaii */
-      taf_ttaaii?: string | null;
-    };
-    /**
-     * StationEvalFailureModel
-     * @description One failure location from the FR-045 live-eval snapshot.
-     */
-    StationEvalFailureModel: {
-      /** Code */
-      code: string;
-      /** Place Key */
-      place_key: string;
-      /** Product */
-      product: string;
-      /** Stage */
-      stage: string;
-    };
-    /**
-     * StationEvalIwxxmModel
-     * @description IWXXM validation rollup from the FR-045 snapshot.
-     */
-    StationEvalIwxxmModel: {
-      /**
-       * Fail
-       * @default 0
-       */
-      fail: number;
-      /**
-       * Pass
-       * @default 0
-       */
-      pass: number;
-      /**
-       * Skip
-       * @default 0
-       */
-      skip: number;
-    };
-    /**
-     * StationEvalLintCodeModel
-     * @description One top lint code from the FR-045 live-eval snapshot.
-     */
-    StationEvalLintCodeModel: {
-      /** Code */
-      code: string;
-      /**
-       * Count
-       * @default 0
-       */
-      count: number;
-    };
-    /**
-     * StationEvalProductBreakdownModel
-     * @description Failure counts for one product in the eval-benchmark panel.
-     */
-    StationEvalProductBreakdownModel: {
-      /**
-       * Failure Count
-       * @default 0
-       */
-      failure_count: number;
-      /** Product */
-      product: string;
-    };
-    /**
-     * StationHealthDetailResponse
-     * @description Response for GET /api/v1/station-health/{icao}.
-     */
-    StationHealthDetailResponse: {
-      /** Centennial Metrics */
-      centennial_metrics?: components['schemas']['StationCentennialMetricModel'][];
-      /** File Format Counts */
-      file_format_counts?: {
-        [key: string]: number;
-      };
-      /** Icao */
-      icao: string;
-      /** Issue Code Counts */
-      issue_code_counts?: {
-        [key: string]: number;
-      };
-      /** Maintenance Tag Counts */
-      maintenance_tag_counts?: {
-        [key: string]: number;
-      };
-      /** Name */
-      name?: string | null;
-      /**
-       * Record Count
-       * @default 0
-       */
-      record_count: number;
-      /** Windows */
-      windows?: {
-        [key: string]: components['schemas']['StationWindowModel'];
-      };
-      /**
-       * Wmo Region
-       * @description WMO Regional Association id (I-VI) or unknown
-       * @default unknown
-       */
-      wmo_region: string;
-    };
-    /**
-     * StationHealthEvalBenchmarkResponse
-     * @description Response for GET /api/v1/station-health/eval-benchmark (FR-047 / FR-072).
-     *
-     *     Surfaces the latest live-map evaluation snapshot for Station health, with
-     *     optional ICAO-filtered failure locations and a product failure breakdown.
-     */
-    StationHealthEvalBenchmarkResponse: {
-      /** Computed At */
-      computed_at: string;
-      /**
-       * Convert Failure Count
-       * @default 0
-       */
-      convert_failure_count: number;
-      /** Failure Locations */
-      failure_locations?: components['schemas']['StationEvalFailureModel'][];
-      /** Icao Filter */
-      icao_filter?: string | null;
-      iwxxm_validation?: components['schemas']['StationEvalIwxxmModel'];
-      /**
-       * Lint Count
-       * @default 0
-       */
-      lint_count: number;
-      /**
-       * Partial Decode Count
-       * @default 0
-       */
-      partial_decode_count: number;
-      /** Product Breakdown */
-      product_breakdown?: components['schemas']['StationEvalProductBreakdownModel'][];
-      /** Products */
-      products?: string[];
-      /** Top Lint Codes */
-      top_lint_codes?: components['schemas']['StationEvalLintCodeModel'][];
-      /**
-       * Window Hours
-       * @default 24
-       */
-      window_hours: number;
-    };
-    /**
-     * StationHealthListResponse
-     * @description Response for GET /api/v1/station-health.
-     */
-    StationHealthListResponse: {
-      /** Computed At */
-      computed_at: string;
-      /** Stations */
-      stations?: components['schemas']['StationListItemModel'][];
-      summary?: components['schemas']['StationHealthSummaryModel'];
-      /** Window */
-      window: string;
-    };
-    /**
-     * StationHealthMetricsResponse
-     * @description Response for GET /api/v1/station-health/metrics.
-     */
-    StationHealthMetricsResponse: {
-      /** Metrics */
-      metrics?: components['schemas']['StationMetricDefinitionModel'][];
-    };
-    /**
-     * StationHealthOverviewResponse
-     * @description Station health overview payload.
-     */
-    StationHealthOverviewResponse: {
-      cmo_criteria: components['schemas']['CmoCriteriaModel'];
-      /** Computed At */
-      computed_at: string;
-      /** Countries */
-      countries: string[];
-      needs_action: components['schemas']['NeedsActionModel'];
-      range: components['schemas']['OverviewRangeModel'];
-      /** Schematron In Monitoring */
-      schematron_in_monitoring: boolean;
-      /** Stations */
-      stations: components['schemas']['StationOverviewModel'][];
-      summary: components['schemas']['OverviewSummaryModel'];
-      /** Target Note */
-      target_note: string;
-      /** Target Pct */
-      target_pct: number;
-      /** Window */
-      window: string;
-    };
-    /**
-     * StationHealthSeriesPointModel
-     * @description One bucket on a per-station Tier 1 metric series.
-     */
-    StationHealthSeriesPointModel: {
-      /**
-       * Band
-       * @default n/a
-       */
-      band: string;
-      /**
-       * Denominator
-       * @default 0
-       */
-      denominator: number;
-      /**
-       * Numerator
-       * @default 0
-       */
-      numerator: number;
-      /** Score Pct */
-      score_pct?: number | null;
-      /** T */
-      t: string;
-    };
-    /**
-     * StationHealthSeriesResponse
-     * @description Response for GET /api/v1/station-health/{icao}/series.
-     */
-    StationHealthSeriesResponse: {
-      /** Bucket */
-      bucket: string;
-      /** Computed At */
-      computed_at: string;
-      /** Icao */
-      icao: string;
-      /** Metric */
-      metric: string;
-      /** Points */
-      points?: components['schemas']['StationHealthSeriesPointModel'][];
-      /** Window */
-      window: string;
-    };
-    /**
-     * StationHealthStationSearchItemModel
-     * @description One typeahead candidate for GET /api/v1/station-health/stations.
-     */
-    StationHealthStationSearchItemModel: {
-      /** Icao */
-      icao: string;
-      /** Name */
-      name?: string | null;
-      /**
-       * Overall Grade
-       * @description 6h grade or null without graded records
-       */
-      overall_grade?: string | null;
-      /**
-       * Wmo Region
-       * @description WMO Regional Association id (I-VI) or unknown
-       * @default unknown
-       */
-      wmo_region: string;
-    };
-    /**
-     * StationHealthStationSearchResponse
-     * @description Response for GET /api/v1/station-health/stations.
-     */
-    StationHealthStationSearchResponse: {
-      /** Stations */
-      stations?: components['schemas']['StationHealthStationSearchItemModel'][];
-    };
-    /**
-     * StationHealthSummaryModel
-     * @description Rollup counts for the list response.
-     */
-    StationHealthSummaryModel: {
-      /** Grade Counts */
-      grade_counts?: {
-        [key: string]: number;
-      };
-      /**
-       * Station Count
-       * @default 0
-       */
-      station_count: number;
-    };
-    /**
-     * StationListItemModel
-     * @description One station row on the dashboard list.
-     */
-    StationListItemModel: {
-      /** Centennial Metrics */
-      centennial_metrics?: components['schemas']['StationCentennialMetricModel'][];
-      /** File Format Counts */
-      file_format_counts?: {
-        [key: string]: number;
-      };
-      /**
-       * Grading Profile
-       * @description Threshold profile id
-       * @default car-cmo-v1
-       */
-      grading_profile: string;
-      /** Icao */
-      icao: string;
-      /** Issue Code Counts */
-      issue_code_counts?: {
-        [key: string]: number;
-      };
-      /** Maintenance Tag Counts */
-      maintenance_tag_counts?: {
-        [key: string]: number;
-      };
-      /** Name */
-      name?: string | null;
-      /** Overall Grade */
-      overall_grade: string;
-      /**
-       * Overall Score
-       * @default 0
-       */
-      overall_score: number;
-      /** Products */
-      products?: components['schemas']['StationProductGradeModel'][];
-      /** Tier1 Dimensions */
-      tier1_dimensions?: components['schemas']['StationTier1DimensionModel'][];
-      /** Tier2 Counts */
-      tier2_counts?: {
-        [key: string]: unknown;
-      };
-      /**
-       * Wmo Region
-       * @description WMO Regional Association id (I-VI) or unknown
-       * @default unknown
-       */
-      wmo_region: string;
-    };
-    /**
-     * StationMetricDefinitionModel
-     * @description One extensible dashboard metric card.
-     */
-    StationMetricDefinitionModel: {
-      /** Description */
-      description: string;
-      /**
-       * Higher Is Better
-       * @default true
-       */
-      higher_is_better: boolean;
-      /** Id */
-      id: string;
-      /** Label */
-      label: string;
-      /** Unit */
-      unit?: string | null;
-    };
-    /**
-     * StationOverviewModel
-     * @description One station row.
-     */
-    StationOverviewModel: {
-      /** Cmo Member */
-      cmo_member: boolean;
-      /** Converted Pct */
-      converted_pct: number | null;
-      /** Country */
-      country: string | null;
-      /** Errors */
-      errors: number;
-      /** Has Schedule */
-      has_schedule: boolean;
-      /** Icao */
-      icao: string;
-      /** Icao Region */
-      icao_region: string;
-      lowest: components['schemas']['LowestMetricModel'] | null;
-      /** Metrics */
-      metrics: {
-        [key: string]: number | null;
-      };
-      /** Name */
-      name: string | null;
-      /** Quality Met */
-      quality_met: boolean;
-      /** Received */
-      received: number;
-      /** Reporting Met */
-      reporting_met: boolean;
-      top_issue: components['schemas']['TopIssueModel'] | null;
-      /** Warnings */
-      warnings: number;
-      /** Wmo Met */
-      wmo_met: boolean;
-      /** Wmo Region */
-      wmo_region: string;
-    };
-    /**
-     * StationProductGradeModel
-     * @description One product grade inside a station window.
-     */
-    StationProductGradeModel: {
-      /**
-       * Actual Count
-       * @default 0
-       */
-      actual_count: number;
-      /**
-       * Availability Score
-       * @default 0
-       */
-      availability_score: number;
-      /**
-       * Expected Count
-       * @default 0
-       */
-      expected_count: number;
-      /** Grade */
-      grade: string;
-      /**
-       * Lint Error Count
-       * @default 0
-       */
-      lint_error_count: number;
-      /**
-       * Lint Severity Score
-       * @default 100
-       */
-      lint_severity_score: number;
-      /**
-       * Missing Digit Rate
-       * @default 0
-       */
-      missing_digit_rate: number;
-      /**
-       * Overall Score
-       * @default 0
-       */
-      overall_score: number;
-      /** Product */
-      product: string;
-      /**
-       * Solidus Rate
-       * @default 0
-       */
-      solidus_rate: number;
-    };
-    /**
-     * StationTier1DimensionModel
-     * @description One Tier 1 WMO/ICAO-traceable station-health dimension.
-     */
-    StationTier1DimensionModel: {
-      /**
-       * Band
-       * @default n/a
-       */
-      band: string;
-      /**
-       * Denominator
-       * @default 0
-       */
-      denominator: number;
-      /** Id */
-      id: string;
-      /** Label */
-      label: string;
-      /**
-       * Notes
-       * @default
-       */
-      notes: string;
-      /**
-       * Numerator
-       * @default 0
-       */
-      numerator: number;
-      /** Schematron Commit */
-      schematron_commit?: string | null;
-      /** Score Pct */
-      score_pct?: number | null;
-      /**
-       * Source
-       * @default
-       */
-      source: string;
-    };
-    /**
-     * StationWindowModel
-     * @description One window block on the station detail page.
-     */
-    StationWindowModel: {
-      /** Centennial Metrics */
-      centennial_metrics?: components['schemas']['StationCentennialMetricModel'][];
-      /** File Format Counts */
-      file_format_counts?: {
-        [key: string]: number;
-      };
-      /**
-       * Grading Profile
-       * @default car-cmo-v1
-       */
-      grading_profile: string;
-      /** Issue Code Counts */
-      issue_code_counts?: {
-        [key: string]: number;
-      };
-      /** Maintenance Tag Counts */
-      maintenance_tag_counts?: {
-        [key: string]: number;
-      };
-      /** Overall Grade */
-      overall_grade: string;
-      /**
-       * Overall Score
-       * @default 0
-       */
-      overall_score: number;
-      /** Products */
-      products?: components['schemas']['StationProductGradeModel'][];
-      /** Tier1 Dimensions */
-      tier1_dimensions?: components['schemas']['StationTier1DimensionModel'][];
-      /** Tier2 Counts */
-      tier2_counts?: {
-        [key: string]: unknown;
-      };
-    };
-    /**
-     * TopIssueModel
-     * @description Most common issue of a station.
-     */
-    TopIssueModel: {
-      /** Code */
-      code: string;
-      /** Count */
-      count: number;
-      /** Label */
-      label: string | null;
-    };
-    /**
-     * TranslationCentreInfo
-     * @description Translation Centre identification metadata.
-     * @example {
-     *       "centre_designator": "NOAA-MDL",
-     *       "centre_name": "NOAA Meteorological Development Laboratory",
-     *       "icao_location_indicator": "KWBC",
-     *       "online_since": "2024-01-15T00:00:00Z",
-     *       "supported_iwxxm_versions": [
-     *         "2025-2",
-     *         "2023-1"
-     *       ],
-     *       "supported_products": [
-     *         "METAR",
-     *         "SPECI"
-     *       ]
-     *     }
-     */
-    TranslationCentreInfo: {
-      /**
-       * Centre Designator
-       * @description Short designator for translation centre
-       */
-      centre_designator?: string | null;
-      /**
-       * Centre Name
-       * @description Full name of translation centre
-       */
-      centre_name?: string | null;
-      /**
-       * Contact Email
-       * @description Technical contact email
-       */
-      contact_email?: string | null;
-      /**
-       * Icao Location Indicator
-       * @description ICAO location indicator (CCCC)
-       */
-      icao_location_indicator?: string | null;
-      /**
-       * Online Since
-       * @description Service start date (ISO 8601)
-       */
-      online_since?: string | null;
-      /**
-       * Supported Iwxxm Versions
-       * @description Supported IWXXM versions
-       */
-      supported_iwxxm_versions: string[];
-      /**
-       * Supported Products
-       * @description Supported aviation product types
-       * @default [
-       *       "METAR",
-       *       "SPECI"
-       *     ]
-       */
-      supported_products: string[];
-    };
-    /**
-     * TranslationStatistics
-     * @description Aggregated translation statistics for ICAO OPMET compliance.
-     *
-     *     Provides summary metrics for a given time period and optional filters.
-     * @example {
-     *       "average_duration_ms": 237,
-     *       "failed_translations": 24,
-     *       "period_end": "2026-02-13T23:59:59Z",
-     *       "period_start": "2026-02-13T00:00:00Z",
-     *       "success_rate": 98.45,
-     *       "successful_translations": 1523,
-     *       "total_translations": 1547,
-     *       "translations_by_region": {
-     *         "APAC": 234,
-     *         "EUR": 421,
-     *         "NAM": 892
-     *       },
-     *       "translations_by_version": {
-     *         "2023-1": 46,
-     *         "2025-2": 1501
-     *       }
-     *     }
-     */
-    TranslationStatistics: {
-      /**
-       * Average Duration Ms
-       * @description Average translation duration (milliseconds)
-       */
-      average_duration_ms: number;
-      /**
-       * Common Validation Errors
-       * @description Most frequent validation errors (optional)
-       */
-      common_validation_errors?:
-        | {
+    schemas: {
+        /**
+         * AcceptedResponse
+         * @description Count of stored items.
+         */
+        AcceptedResponse: {
+            /** Accepted */
+            accepted: number;
+        };
+        /**
+         * AccountDeleteResponse
+         * @description Result of deleting the signed-in account.
+         */
+        AccountDeleteResponse: {
+            /** Deleted */
+            deleted: boolean;
+            /** Deleted Work Sessions */
+            deleted_work_sessions: number;
+        };
+        /**
+         * AggregatedValidationResult
+         * @description Combined results from multiple validation layers.
+         * @example {
+         *       "execution_time_ms": 13.5,
+         *       "layers_validated": [
+         *         "airport_icao",
+         *         "tac_syntax",
+         *         "xml_wellformed"
+         *       ],
+         *       "passed": false,
+         *       "results": [
+         *         {
+         *           "execution_time_ms": 5.2,
+         *           "issues": [],
+         *           "layer": "airport_icao",
+         *           "passed": true
+         *         },
+         *         {
+         *           "execution_time_ms": 8.3,
+         *           "issues": [
+         *             {
+         *               "code": "INVALID_TAC_FORMAT",
+         *               "layer": "tac_syntax",
+         *               "level": "error",
+         *               "location": "line 1, column 18",
+         *               "message": "Invalid TAC format: missing wind speed",
+         *               "suggestion": "Check wind speed component"
+         *             }
+         *           ],
+         *           "layer": "tac_syntax",
+         *           "passed": false
+         *         }
+         *       ],
+         *       "total_issues": 2,
+         *       "validated_at": "2026-02-10T14:30:45.123456"
+         *     }
+         */
+        AggregatedValidationResult: {
+            /**
+             * Execution Time Ms
+             * @default 0
+             */
+            execution_time_ms: number;
+            /**
+             * Layers Validated
+             * @description Layers validated
+             */
+            layers_validated: components["schemas"]["src__models__validation_part_1__ValidationLayer"][];
+            /**
+             * Passed
+             * @description Whether all layers passed
+             */
+            passed: boolean;
+            /** Results */
+            results?: components["schemas"]["ValidationResult"][];
+            /**
+             * Total Issues
+             * @description Total issues
+             * @default 0
+             */
+            total_issues: number;
+            /**
+             * Validated At
+             * Format: date-time
+             */
+            validated_at?: string;
+        };
+        /**
+         * BatchValidationRequest
+         * @description Request to validate multiple inputs.
+         * @example {
+         *       "items": [
+         *         {
+         *           "content": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005",
+         *           "content_type": "tac"
+         *         },
+         *         {
+         *           "content": "METAR EGLL 231750Z 17008KT 9999 SCT035 12/08 Q1007",
+         *           "content_type": "tac"
+         *         }
+         *       ],
+         *       "layers": [
+         *         "airport_icao",
+         *         "tac_syntax"
+         *       ]
+         *     }
+         */
+        BatchValidationRequest: {
+            /**
+             * Items
+             * @description Items to validate
+             */
+            items: components["schemas"]["ValidationRequest"][];
+            /**
+             * Layers
+             * @description Layers to apply to all items (None = all layers)
+             */
+            layers?: components["schemas"]["ValidationLayer-Input"][] | null;
+        };
+        /**
+         * BatchValidationResponse
+         * @description Response from batch validation.
+         * @example {
+         *       "failed_items": 1,
+         *       "passed_items": 1,
+         *       "results": [
+         *         {
+         *           "execution_time_ms": 15.2,
+         *           "layers_validated": [
+         *             "airport_icao",
+         *             "tac_syntax"
+         *           ],
+         *           "passed": true,
+         *           "results": [],
+         *           "total_issues": 0
+         *         }
+         *       ],
+         *       "total_execution_time_ms": 30.5,
+         *       "total_items": 2
+         *     }
+         */
+        BatchValidationResponse: {
+            /**
+             * Failed Items
+             * @description Number of items that failed
+             */
+            failed_items: number;
+            /**
+             * Passed Items
+             * @description Number of items that passed
+             */
+            passed_items: number;
+            /**
+             * Results
+             * @description Validation results for each item
+             */
+            results: components["schemas"]["AggregatedValidationResult"][];
+            /**
+             * Total Execution Time Ms
+             * @description Total execution time
+             */
+            total_execution_time_ms: number;
+            /**
+             * Total Items
+             * @description Total items requested
+             */
+            total_items: number;
+        };
+        /**
+         * BelowTargetModel
+         * @description One station metric below the target.
+         */
+        BelowTargetModel: {
+            /** Icao */
+            icao: string;
+            /** Metric Id */
+            metric_id: string;
+            /** Pct */
+            pct: number;
+        };
+        /** Body_convert_api_v1_convert_post */
+        Body_convert_api_v1_convert_post: {
+            /**
+             * Ahl
+             * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless TAC
+             * @default
+             */
+            ahl: string;
+            /**
+             * Bulletin Date
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @default
+             */
+            bulletin_date: string;
+            /**
+             * Bulletin Id
+             * @description Optional bulletin identifier
+             * @default
+             */
+            bulletin_id: string;
+            /**
+             * Conversion Library Id
+             * @description Conversion library asset id (resolves engine profile).
+             * @default
+             */
+            conversion_library_id: string;
+            /**
+             * Conversion Template Id
+             * @description Optional conversion template id (first-party or custom). When set for a custom template, requires Bearer JWT and ownership (or shared); unknown ids are rejected.
+             * @default
+             */
+            conversion_template_id: string;
+            /**
+             * Decoding Library Id
+             * @description Decoding library asset id.
+             * @default
+             */
+            decoding_library_id: string;
+            /**
+             * Dissemination Library Id
+             * @description Dissemination library asset id.
+             * @default
+             */
+            dissemination_library_id: string;
+            /**
+             * Emit Translation Centre
+             * @description When true, emit translationCentreDesignator/Name on successful convert (cross-State / Translation Centre mode; FAQ §14.5). Default omit for in-State.
+             * @default false
+             */
+            emit_translation_centre: boolean;
+            /**
+             * Exchange Output
+             * @description When true with semantic_profile=CA_ECCC, wrap convert output in MSC COLLECT envelope (inner product validate paths unchanged)
+             * @default false
+             */
+            exchange_output: boolean;
+            /**
+             * Exchange Profile
+             * @description Rejected. Use dissemination_library_id for packaging transforms.
+             * @default
+             */
+            exchange_profile: string;
+            /**
+             * Extensions
+             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
+             * @default []
+             */
+            extensions: string[];
+            /**
+             * Include National Remarks
+             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
+             * @default true
+             */
+            include_national_remarks: boolean;
+            /**
+             * Include Nil Reasons
+             * @description When false, prefer omitting nilReason attributes (engine may still emit NIL report shells)
+             * @default true
+             */
+            include_nil_reasons: boolean;
+            /**
+             * Issuing Center
+             * @description Optional issuing centre ICAO code
+             * @default
+             */
+            issuing_center: string;
+            /**
+             * Iwxxm Validation Library Id
+             * @description IWXXM validation library asset id.
+             * @default
+             */
+            iwxxm_validation_library_id: string;
+            /**
+             * Iwxxm Version
+             * @description Target IWXXM version: 2025-2 (latest), 2023-1 (previous), or 2025-1 (auto-remaps to 2025-2)
+             * @default
+             */
+            iwxxm_version: string;
+            /**
+             * Lint
+             * @description Run TAC validation before conversion. On by default.
+             * @default true
+             */
+            lint: boolean;
+            /**
+             * Log Level
+             * @description Minimum severity for conversion/validation/lint process issues echoed to the client
+             * @default INFO
+             */
+            log_level: string;
+            /**
+             * Manual Text
+             * @description Optional manual text input (METAR TAC format)
+             * @default
+             */
+            manual_text: string;
+            /**
+             * Overlay Id
+             * @description Rejected. Overlays are not accepted on convert. Use conversion_library_id.
+             * @default
+             */
+            overlay_id: string;
+            /**
+             * Preset Id
+             * @description Rejected. Presets are not accepted on convert. Use conversion_library_id.
+             * @default
+             */
+            preset_id: string;
+            /**
+             * Preview
+             * @description Soft-preview: best-effort IWXXM with failure spans on partial convert
+             * @default false
+             */
+            preview: boolean;
+            /**
+             * Product
+             * @description TAC product type, or iwxxm for XML pass-through (default METAR for legacy clients)
+             * @default METAR
+             */
+            product: string;
+            /**
+             * Profile
+             * @description Rejected. Use conversion_library_id.
+             * @default
+             */
+            profile: string;
+            /**
+             * Propagate Residuals To Remarks
+             * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
+             */
+            propagate_residuals_to_remarks?: boolean | null;
+            /**
+             * Report Variant
+             * @description Optional profile-scoped report variant within the selected product family (for example LWIS under CA_ECCC + METAR)
+             * @default
+             */
+            report_variant: string;
+            /**
+             * Semantic Profile
+             * @description Rejected. Use conversion_library_id.
+             * @default
+             */
+            semantic_profile: string;
+            /**
+             * Stop On Error
+             * @description Stop processing remaining inputs after first error
+             * @default false
+             */
+            stop_on_error: boolean;
+            /**
+             * Strict
+             * @description When false, only critical and error findings are raised in the client. When true, the full severity set applies subject to step flags, and IWXXM output validation runs when the validate step is on.
+             * @default false
+             */
+            strict: boolean;
+            /**
+             * Strict Convert
+             * @description When strict is true, include convert findings in the raised set.
+             * @default true
+             */
+            strict_convert: boolean;
+            /**
+             * Strict Lint
+             * @description When strict is true, include TAC lint findings in the raised set.
+             * @default true
+             */
+            strict_lint: boolean;
+            /**
+             * Strict Validate
+             * @description When strict is true, include IWXXM validation findings in the raised set and run post-convert validation on convert routes.
+             * @default true
+             */
+            strict_validate: boolean;
+            /**
+             * Tac Validation Library Id
+             * @description TAC validation library asset id.
+             * @default
+             */
+            tac_validation_library_id: string;
+            /**
+             * Translation Centre Designator
+             * @description Optional translationCentreDesignator when emit_translation_centre is true
+             * @default
+             */
+            translation_centre_designator: string;
+            /**
+             * Translation Centre Name
+             * @description Optional translationCentreName when emit_translation_centre is true
+             * @default
+             */
+            translation_centre_name: string;
+            /**
+             * Validate Output
+             * @description Enable full 7-layer IWXXM validation after conversion
+             * @default false
+             */
+            validate_output: boolean;
+            /**
+             * Validation Level
+             * @description Validation depth: basic, schema, schematron, icao_opmet, comprehensive
+             * @default basic
+             */
+            validation_level: string;
+        };
+        /** Body_convert_bulletin_api_v1_convert_bulletin_post */
+        Body_convert_bulletin_api_v1_convert_bulletin_post: {
+            /**
+             * Ahl
+             * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units
+             * @default
+             */
+            ahl: string;
+            /**
+             * Bulletin Date
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @default
+             */
+            bulletin_date: string;
+            /**
+             * Conversion Library Id
+             * @description Conversion library asset id (resolves engine profile when set)
+             * @default
+             */
+            conversion_library_id: string;
+            /**
+             * Dissemination Library Id
+             * @description Dissemination library asset id. When set, ordered transforms (envelope / topic / checksum / bulletin re-wrap) apply on this Convert & Send path only.
+             * @default
+             */
+            dissemination_library_id: string;
+            /**
+             * Exchange Profile
+             * @description Exchange packaging profile (e.g. GLOBAL_AFS); ignored on convert-only paths
+             * @default
+             */
+            exchange_profile: string;
+            /**
+             * Extensions
+             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
+             * @default []
+             */
+            extensions: string[];
+            /** Files */
+            files?: string[] | null;
+            /**
+             * Include National Remarks
+             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
+             * @default true
+             */
+            include_national_remarks: boolean;
+            /**
+             * Iwxxm Version
+             * @description Target IWXXM version
+             * @default
+             */
+            iwxxm_version: string;
+            /**
+             * Lint
+             * @description Run tac-validate before each report convert
+             * @default true
+             */
+            lint: boolean;
+            /**
+             * Manual Text
+             * @description Bulletin text: abbreviated heading TTAAii CCCC YYGGgg (optional BBB), then one or more TAC reports. Empty Bulletin ID / Issuing Center uses the heading TTAAii and CCCC.
+             * @default
+             */
+            manual_text: string;
+            /**
+             * Product
+             * @description TAC product, or iwxxm for XML pass-through
+             */
+            product: string;
+            /**
+             * Profile
+             * @description Deprecated - use conversion_library_id (use canonical ids; annex3/iwxxm_us aliases removed)
+             * @default
+             */
+            profile: string;
+            /**
+             * Propagate Residuals To Remarks
+             * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
+             */
+            propagate_residuals_to_remarks?: boolean | null;
+            /**
+             * Semantic Profile
+             * @description Deprecated on Convert & Send. Prefer conversion_library_id. Still accepted on convert-bulletin until Dissemination library packaging lands.
+             * @default
+             */
+            semantic_profile: string;
+        };
+        /** Body_convert_zip_api_v1_convert_zip_post */
+        Body_convert_zip_api_v1_convert_zip_post: {
+            /**
+             * Bulletin Date
+             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
+             * @default
+             */
+            bulletin_date: string;
+            /**
+             * Include National Remarks
+             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
+             * @default true
+             */
+            include_national_remarks: boolean;
+            /**
+             * Iwxxm Version
+             * @description Target IWXXM version: 2025-2 (latest), 2023-1 (previous), or 2025-1 (auto-remaps to 2025-2)
+             * @default 2025-2
+             */
+            iwxxm_version: string;
+            /**
+             * Manual Text
+             * @description Optional manual text input (METAR TAC format)
+             * @default
+             */
+            manual_text: string;
+            /**
+             * Propagate Residuals To Remarks
+             * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
+             */
+            propagate_residuals_to_remarks?: boolean | null;
+        };
+        /** Body_decode_tac_endpoint_api_v1_decode_tac_post */
+        Body_decode_tac_endpoint_api_v1_decode_tac_post: {
+            /** Files */
+            files?: string[] | null;
+            /**
+             * Include Iwxxm
+             * @description Add the IWXXM element and excerpt per group
+             * @default false
+             */
+            include_iwxxm: boolean;
+            /**
+             * Manual Text
+             * @description TAC text to decode
+             * @default
+             */
+            manual_text: string;
+            /**
+             * Product
+             * @description TAC product (required)
+             */
+            product: string;
+        };
+        /** Body_ingest_collect_api_v1_ingest_collect_post */
+        Body_ingest_collect_api_v1_ingest_collect_post: {
+            /** Files */
+            files?: string[] | null;
+            /**
+             * Iwxxm Version
+             * @default 2025-2
+             */
+            iwxxm_version: string;
+            /**
+             * Manual Text
+             * @description COLLECT IWXXM XML or inflated gzip text
+             * @default
+             */
+            manual_text: string;
+            /**
+             * Profile
+             * @default ICAO_2025
+             */
+            profile: string;
+        };
+        /** Body_lint_tac_api_v1_lint_tac_post */
+        Body_lint_tac_api_v1_lint_tac_post: {
+            /** Files */
+            files?: string[] | null;
+            /**
+             * Icao
+             * @description Optional station ICAO; TAF auto-detects when omitted
+             * @default
+             */
+            icao: string;
+            /**
+             * Manual Text
+             * @description TAC or IWXXM XML to lint
+             * @default
+             */
+            manual_text: string;
+            /**
+             * Product
+             * @description Product type, or iwxxm for XML lint (default METAR)
+             * @default METAR
+             */
+            product: string;
+            /**
+             * Semantic Profile
+             * @description Semantic / lint profile id (default ICAO_2025)
+             * @default ICAO_2025
+             */
+            semantic_profile: string;
+        };
+        /** Body_mass_ingest_api_v1_ingest_mass_post */
+        Body_mass_ingest_api_v1_ingest_mass_post: {
+            /** Files */
+            files: string[];
+        };
+        /** Body_validate_comprehensive_api_v1_validate_post */
+        Body_validate_comprehensive_api_v1_validate_post: {
+            /**
+             * Exchange Profile
+             * @description Exchange packaging profile (e.g. GLOBAL_AFS); ignored on validate-only paths
+             * @default
+             */
+            exchange_profile: string;
+            /**
+             * Extensions
+             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
+             * @default []
+             */
+            extensions: string[];
+            /**
+             * Iwxxm Version
+             * @description Target IWXXM version
+             * @default 2025-2
+             */
+            iwxxm_version: string;
+            /**
+             * Layers
+             * @description Validation layers to run (ALL, or specific: AIRPORT_ICAO, TAC_SYNTAX, XML_WELLFORMED, XML_SCHEMA, SCHEMATRON, GML_REFERENCES, WMO_CODELISTS)
+             * @default [
+             *       "ALL"
+             *     ]
+             */
+            layers: string[];
+            /**
+             * Manual Text
+             * @description METAR TAC text to validate
+             * @default
+             */
+            manual_text: string;
+            /**
+             * Product
+             * @description TAC product for Canadian extension XSD when extensions include IWXXM_CA
+             * @default METAR
+             */
+            product: string;
+            /**
+             * Profile
+             * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
+             * @default
+             */
+            profile: string;
+            request_body?: components["schemas"]["ValidateRequest"] | null;
+            /**
+             * Semantic Profile
+             * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; canonical ids only; annex3/iwxxm_us aliases removed)
+             * @default
+             */
+            semantic_profile: string;
+            /**
+             * Stop On Error
+             * @description Stop at first blocking layer failure
+             * @default true
+             */
+            stop_on_error: boolean;
+            /**
+             * Xml Content
+             * @description Optional XML to validate (if omitted, TAC will be converted first)
+             * @default
+             */
+            xml_content: string;
+        };
+        /**
+         * BulletinMetaModel
+         * @description Abbreviated heading fields for one converted bulletin.
+         */
+        BulletinMetaModel: {
+            /** Aa */
+            aa: string;
+            /** Ahl */
+            ahl: string;
+            /** Bbb */
+            bbb?: string | null;
+            /** Cccc */
+            cccc: string;
+            /** Report Count */
+            report_count: number;
+            /** Report Status */
+            report_status?: string | null;
+            /** Tt */
+            tt: string;
+            /** Yygggg */
+            yygggg: string;
+        };
+        /**
+         * BulletinReportResultModel
+         * @description Per-report convert-bulletin result (partial success allowed).
+         */
+        BulletinReportResultModel: {
+            /** Fixes */
+            fixes?: components["schemas"]["LintFixModel"][];
+            /** Issues */
+            issues?: components["schemas"]["LintIssueModel"][];
+            /** Ok */
+            ok: boolean;
+            /** Report Index */
+            report_index: number;
+            /** Tac Input */
+            tac_input: string;
+            /** Xml */
+            xml?: string | null;
+        };
+        /**
+         * ClientIdRequest
+         * @description Body naming one browser (export and delete).
+         */
+        ClientIdRequest: {
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+        };
+        /**
+         * CmoCriteriaModel
+         * @description CMO criteria setting (owner to confirm).
+         */
+        CmoCriteriaModel: {
+            /** Configured */
+            configured: boolean;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+        };
+        /**
+         * CodeNameDictionaryFacets
+         * @description Facet values for dictionary filters.
+         */
+        CodeNameDictionaryFacets: {
+            /** Countries */
+            countries?: string[];
+            /** Products */
+            products?: string[];
+            /** Wmo Amendments */
+            wmo_amendments?: string[];
+        };
+        /**
+         * CodeNameDictionaryItem
+         * @description One code-name dictionary row (Decoding glossary deepen).
+         */
+        CodeNameDictionaryItem: {
+            /** Code */
+            code: string;
+            /** Countries */
+            countries?: string[];
+            /** Id */
+            id: string;
+            /**
+             * Meaning
+             * @default
+             */
+            meaning: string;
+            /** Products */
+            products?: string[];
+            /** Wmo Amendment */
+            wmo_amendment?: string | null;
+        };
+        /**
+         * CodeNameDictionaryResponse
+         * @description Response for GET /code-name-dictionary.
+         */
+        CodeNameDictionaryResponse: {
+            facets: components["schemas"]["CodeNameDictionaryFacets"];
+            /** Items */
+            items: components["schemas"]["CodeNameDictionaryItem"][];
+        };
+        /**
+         * ComparisonDetail
+         * @description Detailed comparison result between our and reference IWXXM.
+         * @example {
+         *       "extra_elements": [],
+         *       "missing_elements": [],
+         *       "our_elements": 28,
+         *       "passed": true,
+         *       "their_elements": 28,
+         *       "value_mismatches": []
+         *     }
+         */
+        ComparisonDetail: {
+            /**
+             * Error Message
+             * @description Error message if comparison failed
+             */
+            error_message?: string | null;
+            /**
+             * Extra Elements
+             * @description Elements present in our output but not in reference
+             */
+            extra_elements?: string[];
+            /**
+             * Missing Elements
+             * @description Elements present in reference but missing from our output
+             */
+            missing_elements?: string[];
+            /**
+             * Our Elements
+             * @description Number of elements in our converted IWXXM
+             */
+            our_elements: number;
+            /**
+             * Passed
+             * @description Whether comparison passed
+             */
+            passed: boolean;
+            /**
+             * Their Elements
+             * @description Number of elements in reference IWXXM
+             */
+            their_elements: number;
+            /**
+             * Value Mismatches
+             * @description Element values that differ between our and reference outputs
+             */
+            value_mismatches?: {
+                [key: string]: string;
+            }[];
+        };
+        /**
+         * ComparisonStatus
+         * @description Comparison result status.
+         * @enum {string}
+         */
+        ComparisonStatus: "pass" | "fail" | "error";
+        /**
+         * ConsentRecord
+         * @description Stored consent choice.
+         */
+        ConsentRecord: {
+            /** Analytics */
+            analytics: boolean;
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Dnt */
+            dnt: boolean;
+            /** Error Reports */
+            error_reports: boolean;
+            /** Policy Version */
+            policy_version: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "banner" | "privacy_page" | "delete";
+        };
+        /**
+         * ConsentRequest
+         * @description One consent choice from the banner or the privacy page.
+         */
+        ConsentRequest: {
+            /** Analytics */
+            analytics: boolean;
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+            /**
+             * Dnt
+             * @default false
+             */
+            dnt: boolean;
+            /** Error Reports */
+            error_reports: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "banner" | "privacy_page";
+        };
+        /**
+         * ContactIn
+         * @description One address book contact.
+         */
+        ContactIn: {
+            /** Address */
+            address: string;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "edis" | "wis2" | "email" | "amhs";
+            /** Name */
+            name: string;
+            /** Products */
+            products: ("METAR" | "SPECI" | "TAF" | "SIGMET" | "AIRMET" | "ALL")[];
+        };
+        /**
+         * ContactPatch
+         * @description Partial contact update (the merged result is checked as ``ContactIn``).
+         */
+        ContactPatch: {
+            /** Address */
+            address?: string | null;
+            /** Channel */
+            channel?: ("edis" | "wis2" | "email" | "amhs") | null;
+            /** Name */
+            name?: string | null;
+            /** Products */
+            products?: ("METAR" | "SPECI" | "TAF" | "SIGMET" | "AIRMET" | "ALL")[] | null;
+        };
+        /**
+         * ConversionIssue
+         * @description Structured issue for a single conversion input item.
+         */
+        ConversionIssue: {
+            /**
+             * Code
+             * @description Machine-readable issue code
+             * @example MISSING_KEYWORD
+             * @example INVALID_ICAO_FORMAT
+             */
+            code?: string | null;
+            /**
+             * End
+             * @description Optional exclusive character offset into the source TAC
+             */
+            end?: number | null;
+            /**
+             * Hint
+             * @description Concise suggested fix for the user
+             * @example Start the report with METAR or SPECI and a valid ICAO code
+             */
+            hint?: string | null;
+            /**
+             * Layer
+             * @description Validation layer associated with the issue
+             * @example airport_icao
+             * @example tac_syntax
+             */
+            layer?: string | null;
+            /**
+             * Location
+             * @description Optional location context from parser/validator
+             * @example line 1, column 12
+             */
+            location?: string | null;
+            /**
+             * Message
+             * @description Human-readable issue message
+             */
+            message: string;
+            /**
+             * @description Issue severity
+             * @default error
+             */
+            severity: components["schemas"]["ConversionIssueSeverity"];
+            /**
+             * Source
+             * @description Input source identifier (e.g., 'manual_input' or filename)
+             * @example manual_input
+             * @example EGLL_231750Z.txt
+             */
+            source: string;
+            /**
+             * Start
+             * @description Optional inclusive character offset into the source TAC
+             */
+            start?: number | null;
+        };
+        /**
+         * ConversionIssueSeverity
+         * @description Severity level for conversion and validation issues.
+         * @enum {string}
+         */
+        ConversionIssueSeverity: "critical" | "error" | "warning" | "info";
+        /**
+         * ConversionResponse
+         * @description Response from conversion endpoint with results and errors.
+         * @example {
+         *       "errors": [],
+         *       "failed": 0,
+         *       "issues": [],
+         *       "results": [
+         *         {
+         *           "content": "<?xml version='1.0' encoding='utf-8'?>...",
+         *           "name": "manual_input.txt",
+         *           "size_bytes": 1452,
+         *           "source": "manual"
+         *         },
+         *         {
+         *           "content": "<?xml version='1.0' encoding='utf-8'?>...",
+         *           "name": "EGLL_231750Z.txt",
+         *           "size_bytes": 1389,
+         *           "source": "EGLL.txt"
+         *         }
+         *       ],
+         *       "successful": 2,
+         *       "total_processed": 2
+         *     }
+         */
+        ConversionResponse: {
+            /**
+             * Errors
+             * @description Error messages for failed conversions
+             */
+            errors?: string[];
+            /**
+             * Failed
+             * @description Number of failed conversions
+             * @example 0
+             * @example 1
+             */
+            failed: number;
+            /**
+             * Failed Spans
+             * @description Soft-preview failed character spans; empty when preview omitted/false
+             */
+            failed_spans?: components["schemas"]["FailedSpan"][];
+            /**
+             * Group Trace
+             * @description Preview pairing of TAC groups to IWXXM elements. Empty when preview is omitted or the product has no pairing.
+             */
+            group_trace?: components["schemas"]["GroupTrace"][];
+            /**
+             * Issues
+             * @description Structured issues (errors/warnings/info) for failed or partial conversions
+             */
+            issues?: components["schemas"]["ConversionIssue"][];
+            /** @description Echoed request metadata such as bulletin_id, issuing_center, and validation options */
+            metadata?: components["schemas"]["ConversionResponseMetadata"];
+            /**
+             * Ok
+             * @description Soft-preview envelope flag; set when preview=true
+             */
+            ok?: boolean | null;
+            /**
+             * Raised Severities
+             * @description Severities considered raised for this response given Strict and step flags. All issues remain in issues arrays.
+             */
+            raised_severities?: string[];
+            /**
+             * Results
+             * @description Successfully converted IWXXM XML documents
+             */
+            results?: components["schemas"]["ConversionResult"][];
+            /** @description Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks. */
+            stopped_at?: components["schemas"]["ConvertStopPoint"] | null;
+            /**
+             * Successful
+             * @description Number of successful conversions
+             * @example 2
+             * @example 4
+             */
+            successful: number;
+            /**
+             * Total Processed
+             * @description Total number of inputs processed (manual_text + files)
+             * @example 2
+             * @example 5
+             */
+            total_processed: number;
+        };
+        /**
+         * ConversionResponseMetadata
+         * @description Nested convert response metadata (extra keys allowed for wire stability).
+         */
+        ConversionResponseMetadata: {
+            /**
+             * Bulletin Id
+             * @description Optional bulletin identifier
+             */
+            bulletin_id?: string | null;
+            /**
+             * Product
+             * @description Optional product family
+             */
+            product?: string | null;
+        } & {
             [key: string]: unknown;
-          }[]
-        | null;
-      /**
-       * Failed Translations
-       * @description Failed translations
-       */
-      failed_translations: number;
-      /**
-       * Median Duration Ms
-       * @description Median translation duration (milliseconds)
-       */
-      median_duration_ms?: number | null;
-      /**
-       * Partial Translations
-       * @description Translations completed with warnings
-       * @default 0
-       */
-      partial_translations: number;
-      /**
-       * Period End
-       * Format: date-time
-       * @description Statistics period end (ISO 8601)
-       */
-      period_end: string;
-      /**
-       * Period Start
-       * Format: date-time
-       * @description Statistics period start (ISO 8601)
-       */
-      period_start: string;
-      /**
-       * Success Rate
-       * @description Translation success rate (percentage)
-       */
-      success_rate: number;
-      /**
-       * Successful Translations
-       * @description Successfully completed translations
-       */
-      successful_translations: number;
-      /**
-       * Total Translations
-       * @description Total number of translations in period
-       */
-      total_translations: number;
-      /**
-       * Translations By Airport
-       * @description Top airports by translation volume (optional)
-       */
-      translations_by_airport?: {
-        [key: string]: number;
-      } | null;
-      /**
-       * Translations By Region
-       * @description Translation count by ICAO region
-       */
-      translations_by_region?: {
-        [key: string]: number;
-      };
-      /**
-       * Translations By Version
-       * @description Translation count by IWXXM version
-       */
-      translations_by_version?: {
-        [key: string]: number;
-      };
-      /**
-       * Validation Layer Success Rates
-       * @description Success rate per validation layer (percentage)
-       */
-      validation_layer_success_rates?: {
-        [key: string]: number;
-      };
+        };
+        /**
+         * ConversionResult
+         * @description Individual conversion result for a single METAR input.
+         * @example {
+         *       "content": "<?xml version='1.0' encoding='utf-8'?>\n<iwxxm:METAR gml:id='METAR_KJFK_231751Z'>\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id='TP1'>\n      <gml:timePosition>2023-09-23T17:51:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n</iwxxm:METAR>",
+         *       "name": "KJFK_231751Z.txt",
+         *       "size_bytes": 1452,
+         *       "source": "file"
+         *     }
+         */
+        ConversionResult: {
+            /**
+             * Content
+             * @description Complete IWXXM XML document as UTF-8 text
+             */
+            content: string;
+            /**
+             * Name
+             * @description Output filename for this conversion
+             * @example manual_input.txt
+             * @example KJFK_231751Z.txt
+             */
+            name: string;
+            /**
+             * Size Bytes
+             * @description Output XML document size in bytes
+             * @example 1452
+             * @example 2048
+             */
+            size_bytes: number;
+            /**
+             * Source
+             * @description Source of input: 'manual' for text input, filename for uploads
+             * @example manual
+             * @example KJFK.txt
+             */
+            source: string;
+            /**
+             * Tac Input
+             * @description Original TAC input that produced this IWXXM output
+             * @example METAR FAOR 101200Z COR 33003KT CAVOK 04/M00 Q1023=
+             */
+            tac_input?: string | null;
+        };
+        /**
+         * ConversionTemplateCreate
+         * @description Create body for a custom conversion template.
+         */
+        ConversionTemplateCreate: {
+            /** Comments */
+            comments?: string | null;
+            /** Forkof */
+            forkOf?: string | null;
+            /** Iwxxmblock */
+            iwxxmBlock: string;
+            /** Name */
+            name: string;
+            /**
+             * Sample
+             * @default
+             */
+            sample: string;
+            /**
+             * Shared
+             * @default false
+             */
+            shared: boolean;
+            /** Slots */
+            slots?: components["schemas"]["ConversionTemplateSlot"][];
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * ConversionTemplateListResponse
+         * @description First-party + custom conversion templates visible to the caller.
+         */
+        ConversionTemplateListResponse: {
+            /** Items */
+            items: components["schemas"]["ConversionTemplateOut"][];
+        };
+        /**
+         * ConversionTemplateOut
+         * @description Persisted or first-party conversion template projection.
+         */
+        ConversionTemplateOut: {
+            /** Access */
+            access: string;
+            /** Comments */
+            comments?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Forkof */
+            forkOf?: string | null;
+            /** Id */
+            id: string;
+            /** Iwxxmblock */
+            iwxxmBlock: string;
+            /** Name */
+            name: string;
+            /** Profiles */
+            profiles?: string[];
+            /**
+             * Sample
+             * @default
+             */
+            sample: string;
+            /**
+             * Shared
+             * @default false
+             */
+            shared: boolean;
+            /** Slots */
+            slots?: components["schemas"]["ConversionTemplateSlot"][];
+            /** Slug */
+            slug: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** User Id */
+            user_id?: string | null;
+        };
+        /**
+         * ConversionTemplatePreviewRequest
+         * @description Bridge preview request.
+         */
+        ConversionTemplatePreviewRequest: {
+            /**
+             * Focusgroup
+             * @default
+             */
+            focusGroup: string;
+            /** Fulltac */
+            fullTac?: string | null;
+            /** Iwxxmblock */
+            iwxxmBlock?: string | null;
+            /** Slots */
+            slots?: components["schemas"]["ConversionTemplateSlot"][] | null;
+            /** Templateid */
+            templateId: string;
+        };
+        /**
+         * ConversionTemplatePreviewResponse
+         * @description Bridge preview response.
+         */
+        ConversionTemplatePreviewResponse: {
+            /** Captures */
+            captures?: {
+                [key: string]: string;
+            }[];
+            /**
+             * Compiledpattern
+             * @default
+             */
+            compiledPattern: string;
+            /** Focusgroup */
+            focusGroup: string;
+            /** Matched */
+            matched: boolean;
+            /** Skipped */
+            skipped?: {
+                [key: string]: string;
+            }[];
+            /** Templateid */
+            templateId: string;
+            /**
+             * Xmlblock
+             * @default
+             */
+            xmlBlock: string;
+        };
+        /**
+         * ConversionTemplateSlot
+         * @description One ordered slot in a parameterizable conversion template.
+         */
+        ConversionTemplateSlot: {
+            /** Digits */
+            digits?: number | null;
+            /** Enumvalues */
+            enumValues?: string | null;
+            /**
+             * Gloss
+             * @default
+             */
+            gloss: string;
+            /** Id */
+            id: string;
+            /**
+             * Iwxxmfield
+             * @default
+             */
+            iwxxmField: string;
+            /** Label */
+            label: string;
+            /** Literal */
+            literal?: string | null;
+            /**
+             * Mode
+             * @default convert
+             */
+            mode: string;
+            /**
+             * Optional
+             * @default false
+             */
+            optional: boolean;
+            /** Type */
+            type: string;
+        };
+        /**
+         * ConversionTemplateUpdate
+         * @description Partial update for a custom conversion template.
+         */
+        ConversionTemplateUpdate: {
+            /** Comments */
+            comments?: string | null;
+            /** Iwxxmblock */
+            iwxxmBlock?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Sample */
+            sample?: string | null;
+            /** Shared */
+            shared?: boolean | null;
+            /** Slots */
+            slots?: components["schemas"]["ConversionTemplateSlot"][] | null;
+            /** Slug */
+            slug?: string | null;
+        };
+        /**
+         * ConvertBulletinResponse
+         * @description Response for POST /api/v1/convert-bulletin.
+         */
+        ConvertBulletinResponse: {
+            bulletin_meta: components["schemas"]["BulletinMetaModel"];
+            /**
+             * Exchange Profile
+             * @description Resolved exchange packaging profile (default GLOBAL_AFS on this route)
+             */
+            exchange_profile?: string | null;
+            /** Results */
+            results?: components["schemas"]["BulletinReportResultModel"][];
+        };
+        /**
+         * ConvertStopPoint
+         * @description First blocking finding of a convert, placed on one TAC group.
+         */
+        ConvertStopPoint: {
+            /**
+             * Code
+             * @description Rule code of the blocking finding
+             */
+            code?: string | null;
+            /**
+             * End
+             * @description Exclusive character offset of the group
+             */
+            end: number;
+            /**
+             * Fix Hint
+             * @description How to fix the group
+             */
+            fix_hint: string;
+            /**
+             * Group Count
+             * @description Number of groups in the report
+             */
+            group_count: number;
+            /**
+             * Group Index
+             * @description One-based position of the failing group
+             */
+            group_index: number;
+            /**
+             * Group Role
+             * @description Plain name of what the group holds
+             */
+            group_role: string;
+            /**
+             * Message
+             * @description Plain message of the blocking finding
+             */
+            message: string;
+            /**
+             * Start
+             * @description Inclusive character offset of the group
+             */
+            start: number;
+            /**
+             * Token
+             * @description TAC text of the failing group
+             */
+            token: string;
+            /**
+             * Unchecked Groups
+             * @description Groups after the failing group that were not checked
+             */
+            unchecked_groups: number;
+        };
+        /**
+         * DecodeResidualModel
+         * @description HTTP DTO for an undecoded TAC span (explicit residuals - G4).
+         */
+        DecodeResidualModel: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Text */
+            text: string;
+        };
+        /**
+         * DecodeSegmentModel
+         * @description HTTP DTO for one TAC decode/annotate segment.
+         */
+        DecodeSegmentModel: {
+            /** Code */
+            code: string;
+            /** End */
+            end: number;
+            /** Explanation */
+            explanation: string;
+            /**
+             * Iwxxm Element
+             * @description IWXXM element the converter writes for this group (include_iwxxm=true)
+             */
+            iwxxm_element?: string | null;
+            /**
+             * Iwxxm Fragment
+             * @description Excerpt of that IWXXM element from the converted report (include_iwxxm=true)
+             */
+            iwxxm_fragment?: string | null;
+            /** Start */
+            start: number;
+        };
+        /**
+         * DecodeTacResponse
+         * @description Response for POST /api/v1/decode-tac.
+         */
+        DecodeTacResponse: {
+            /** Product */
+            product: string;
+            /** Residuals */
+            residuals?: components["schemas"]["DecodeResidualModel"][];
+            /** Segments */
+            segments?: components["schemas"]["DecodeSegmentModel"][];
+            /**
+             * Summary
+             * @description Deterministic plain-language paragraph of the report
+             * @default
+             */
+            summary: string;
+        };
+        /**
+         * DisseminationTemplateCreate
+         * @description Create body for a saved dissemination template.
+         */
+        DisseminationTemplateCreate: {
+            /**
+             * Ddl
+             * @default false
+             */
+            ddl: boolean;
+            /** Name */
+            name: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** Product */
+            product?: string | null;
+            /**
+             * Shared
+             * @default false
+             */
+            shared: boolean;
+            /** Sinktype */
+            sinkType: string;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * DisseminationTemplateListResponse
+         * @description List of saved dissemination templates for the caller.
+         */
+        DisseminationTemplateListResponse: {
+            /** Items */
+            items: components["schemas"]["DisseminationTemplateOut"][];
+        };
+        /**
+         * DisseminationTemplateOut
+         * @description Persisted saved dissemination template.
+         */
+        DisseminationTemplateOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Ddl */
+            ddl: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** Product */
+            product?: string | null;
+            /** Shared */
+            shared: boolean;
+            /** Sinktype */
+            sinkType: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * DisseminationTemplateUpdate
+         * @description Partial update for a saved dissemination template.
+         */
+        DisseminationTemplateUpdate: {
+            /** Ddl */
+            ddl?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /** Product */
+            product?: string | null;
+            /** Shared */
+            shared?: boolean | null;
+            /** Sinktype */
+            sinkType?: string | null;
+            /** Slug */
+            slug?: string | null;
+        };
+        /**
+         * DraftHeading
+         * @description Heading parts saved with a draft (each may still be empty).
+         */
+        DraftHeading: {
+            /** A1A2 */
+            a1a2?: string | null;
+            /** Bbb */
+            bbb?: string | null;
+            /** Cccc */
+            cccc?: string | null;
+            /** Ii */
+            ii?: string | null;
+            /** T1T2 */
+            t1t2?: string | null;
+            /** Yygggg */
+            yygggg?: string | null;
+        };
+        /**
+         * DraftIn
+         * @description A full draft bulletin.
+         */
+        DraftIn: {
+            /**
+             * Channel
+             * @default wis2
+             * @enum {string}
+             */
+            channel: "wis2" | "edis";
+            /** Contact Id */
+            contact_id?: string | null;
+            /**
+             * Format
+             * @default tac
+             * @enum {string}
+             */
+            format: "tac" | "iwxxm" | "both";
+            heading?: components["schemas"]["DraftHeading"];
+            /** Overrides */
+            overrides?: ("t1t2" | "a1a2" | "ii" | "cccc" | "yygggg" | "bbb")[];
+            /** Reports */
+            reports?: components["schemas"]["ReportIn"][];
+            /** Subject */
+            subject?: string | null;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Topic */
+            topic?: string | null;
+        };
+        /**
+         * DraftPatch
+         * @description Partial draft update; the merged draft is checked as ``DraftIn``.
+         */
+        DraftPatch: {
+            /** Channel */
+            channel?: ("wis2" | "edis") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Format */
+            format?: ("tac" | "iwxxm" | "both") | null;
+            heading?: components["schemas"]["DraftHeading"] | null;
+            /** Overrides */
+            overrides?: ("t1t2" | "a1a2" | "ii" | "cccc" | "yygggg" | "bbb")[] | null;
+            /** Reports */
+            reports?: components["schemas"]["ReportIn"][] | null;
+            /** Subject */
+            subject?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Topic */
+            topic?: string | null;
+        };
+        /**
+         * ErrorReportRequest
+         * @description One error report (message and stack are scrubbed before storage).
+         */
+        ErrorReportRequest: {
+            /** Browser */
+            browser?: string | null;
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+            /** Kind */
+            kind: string;
+            /** Message */
+            message: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Page
+             * @enum {string}
+             */
+            page: "/" | "/results" | "/history" | "/rule-catalogs" | "/code-names" | "/glossary" | "/live-map" | "/station-health" | "/live-feed" | "/dissemination" | "/preferences" | "/help" | "/profile" | "/privacy" | "/wis2-setup" | "/login" | "/register" | "/reset-password" | "/other";
+            /** Stack */
+            stack?: string | null;
+        };
+        /**
+         * EvaluationJobResponse
+         * @description Response when creating an evaluation job.
+         * @example {
+         *       "created_at": "2026-02-10T14:30:45.123456+00:00",
+         *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
+         *       "station_count": 50,
+         *       "status": "pending"
+         *     }
+         */
+        EvaluationJobResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description Job creation timestamp
+             */
+            created_at: string;
+            /**
+             * Job Id
+             * @description Unique job identifier (UUID)
+             * @example job_550e8400e29b41d4a71662f7d6e6b1c0
+             */
+            job_id: string;
+            /**
+             * Station Count
+             * @description Number of stations to evaluate
+             */
+            station_count: number;
+            /** @description Current job status: pending, running, completed, failed */
+            status: components["schemas"]["JobStatus"];
+        };
+        /**
+         * EvaluationJobStatus
+         * @description Current status of an evaluation job.
+         * @example {
+         *       "created_at": "2026-02-10T14:30:45.123456+00:00",
+         *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
+         *       "progress": 25,
+         *       "status": "running",
+         *       "total": 50
+         *     }
+         */
+        EvaluationJobStatus: {
+            /**
+             * Completed At
+             * @description Job completion timestamp (if completed)
+             */
+            completed_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description Job creation timestamp
+             */
+            created_at: string;
+            /**
+             * Error Message
+             * @description Error message if job failed
+             */
+            error_message?: string | null;
+            /**
+             * Job Id
+             * @description Unique job identifier
+             */
+            job_id: string;
+            /**
+             * Progress
+             * @description Number of stations processed
+             */
+            progress: number;
+            /** @description Current status: pending, running, completed, failed */
+            status: components["schemas"]["JobStatus"];
+            /** @description Summary statistics (populated when job completes) */
+            summary?: components["schemas"]["JobSummaryStats"] | null;
+            /**
+             * Total
+             * @description Total stations to process
+             */
+            total: number;
+        };
+        /**
+         * EvaluationMode
+         * @description Evaluation mode.
+         * @enum {string}
+         */
+        EvaluationMode: "single" | "random" | "all";
+        /**
+         * EvaluationRequest
+         * @description Request to create an evaluation job.
+         * @example {
+         *       "hours": 1.5,
+         *       "large_airports_only": true,
+         *       "mode": "random",
+         *       "sample_size": 50,
+         *       "scheduled_service_only": true
+         *     }
+         */
+        EvaluationRequest: {
+            /**
+             * Hours
+             * @description Hours back to search for METAR data
+             * @default 1.5
+             * @example 1.5
+             * @example 3
+             * @example 6
+             */
+            hours: number;
+            /**
+             * Large Airports Only
+             * @description Only evaluate large airports (IATA code available)
+             * @default true
+             */
+            large_airports_only: boolean;
+            /** @description Evaluation mode: 'single' (specific stations), 'random' (random sample), or 'all' (all airports) */
+            mode: components["schemas"]["EvaluationMode"];
+            /**
+             * Sample Size
+             * @description Number of stations to sample (for 'random' mode)
+             * @default 100
+             * @example 50
+             * @example 100
+             * @example 200
+             */
+            sample_size: number | null;
+            /**
+             * Scheduled Service Only
+             * @description Only evaluate airports with scheduled service
+             * @default true
+             */
+            scheduled_service_only: boolean;
+            /**
+             * Station Ids
+             * @description Specific ICAO codes (required for 'single' mode)
+             * @example [
+             *       "KJFK",
+             *       "EGLL",
+             *       "RJTT"
+             *     ]
+             */
+            station_ids?: string[] | null;
+        };
+        /**
+         * EvaluationResultDetail
+         * @description Detailed result for a single station evaluation.
+         * @example {
+         *       "comparison": {
+         *         "our_elements": 28,
+         *         "passed": true,
+         *         "their_elements": 28
+         *       },
+         *       "comparison_status": "pass",
+         *       "errors": [],
+         *       "our_iwxxm": "<?xml version='1.0'?>...",
+         *       "station_id": "KJFK",
+         *       "tac_input": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2",
+         *       "their_iwxxm": "<?xml version='1.0'?>...",
+         *       "timestamp": "2026-02-10T14:30:45.123456+00:00"
+         *     }
+         */
+        EvaluationResultDetail: {
+            /** @description Detailed comparison information */
+            comparison?: components["schemas"]["ComparisonDetail"] | null;
+            /** @description Comparison result: pass, fail, or error */
+            comparison_status: components["schemas"]["ComparisonStatus"];
+            /**
+             * Errors
+             * @description Any errors during evaluation
+             */
+            errors?: string[];
+            /**
+             * Our Iwxxm
+             * @description Our converted IWXXM XML output
+             */
+            our_iwxxm?: string | null;
+            /**
+             * Station Id
+             * @description ICAO airport code
+             * @example KJFK
+             * @example EGLL
+             */
+            station_id: string;
+            /**
+             * Tac Input
+             * @description Original METAR TAC input
+             */
+            tac_input?: string | null;
+            /**
+             * Their Iwxxm
+             * @description Reference IWXXM XML for comparison
+             */
+            their_iwxxm?: string | null;
+            /**
+             * Timestamp
+             * Format: date-time
+             * @description Evaluation timestamp
+             */
+            timestamp: string;
+        };
+        /**
+         * EvaluationResultsResponse
+         * @description Response with paginated evaluation results.
+         * @example {
+         *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
+         *       "page": 1,
+         *       "per_page": 20,
+         *       "results": [
+         *         {
+         *           "comparison_status": "pass",
+         *           "station_id": "KJFK",
+         *           "timestamp": "2026-02-10T14:30:45.123456+00:00"
+         *         }
+         *       ],
+         *       "total_pages": 3,
+         *       "total_results": 50
+         *     }
+         */
+        EvaluationResultsResponse: {
+            /**
+             * Job Id
+             * @description Job identifier
+             */
+            job_id: string;
+            /**
+             * Page
+             * @description Current page number (1-indexed)
+             */
+            page: number;
+            /**
+             * Per Page
+             * @description Results per page
+             */
+            per_page: number;
+            /**
+             * Results
+             * @description Results for this page
+             */
+            results: components["schemas"]["EvaluationResultDetail"][];
+            /**
+             * Total Pages
+             * @description Total number of pages
+             */
+            total_pages: number;
+            /**
+             * Total Results
+             * @description Total number of results
+             */
+            total_results: number;
+        };
+        /**
+         * FailedSpan
+         * @description Character span marking a soft-preview failure.
+         */
+        FailedSpan: {
+            /**
+             * Code
+             * @description Machine-readable failure code
+             */
+            code?: string | null;
+            /**
+             * End
+             * @description Exclusive character offset into source TAC
+             */
+            end: number;
+            /**
+             * Message
+             * @description Human-readable failure message
+             */
+            message?: string | null;
+            /**
+             * Start
+             * @description Inclusive character offset into source TAC
+             */
+            start: number;
+        };
+        /**
+         * GroupTrace
+         * @description TAC group that produced one IWXXM element in a preview.
+         */
+        GroupTrace: {
+            /**
+             * Element
+             * @description IWXXM element name, without a namespace prefix
+             */
+            element: string;
+            /**
+             * End
+             * @description Exclusive character offset into the TAC
+             */
+            end: number;
+            /**
+             * Occurrence
+             * @description How many earlier groups in this preview used the same element name
+             */
+            occurrence: number;
+            /**
+             * Scope
+             * @description line marks the opening tag; block marks through the closing tag
+             * @enum {string}
+             */
+            scope: "line" | "block";
+            /**
+             * Start
+             * @description Inclusive character offset into the TAC
+             */
+            start: number;
+            /**
+             * Token
+             * @description TAC text of the group
+             */
+            token: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HeadingCheckRequest
+         * @description Heading fields to check. Field errors come back in the response, not as 422.
+         */
+        HeadingCheckRequest: {
+            /** A1A2 */
+            a1a2?: string | null;
+            /** Bbb */
+            bbb?: string | null;
+            /** Cccc */
+            cccc?: string | null;
+            /** Ii */
+            ii?: string | null;
+            /** T1T2 */
+            t1t2?: string | null;
+            /** Yygggg */
+            yygggg?: string | null;
+        };
+        /**
+         * HeadingRequest
+         * @description Input of the heading builder.
+         */
+        HeadingRequest: {
+            /** Reports */
+            reports: components["schemas"]["ReportIn"][];
+            /** Station Override */
+            station_override?: string | null;
+        };
+        /**
+         * HealthResponse
+         * @description Health check response.
+         */
+        HealthResponse: {
+            /**
+             * Service
+             * @default metar-to-iwxxm
+             */
+            service: string;
+            /** Status */
+            status: string;
+            /** Tac2Iwxxm Available */
+            tac2iwxxm_available: boolean;
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp?: string;
+            /** Version */
+            version: string;
+        };
+        /**
+         * ICAORegion
+         * @description ICAO Regional Offices as per user decision 3.
+         * @enum {string}
+         */
+        ICAORegion: "AFI" | "APAC" | "ESAF" | "EUR" | "MID" | "NAM" | "NAT" | "SAM" | "WAFR";
+        /**
+         * IncidentCreateRequest
+         * @description Body of ``POST /station-health/incidents``.
+         */
+        IncidentCreateRequest: {
+            /**
+             * Corrective Action
+             * @default
+             */
+            corrective_action: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Icao */
+            icao: string;
+            /**
+             * Metric Id
+             * @enum {string}
+             */
+            metric_id: "metar_availability" | "metar_timeliness" | "taf_availability" | "taf_timeliness" | "tac_syntax_validity" | "iwxxm_xsd_pass" | "iwxxm_schematron_pass" | "metar_rule_conformance" | "taf_rule_conformance";
+            /** Title */
+            title: string;
+        };
+        /**
+         * IncidentListResponse
+         * @description Incident list.
+         */
+        IncidentListResponse: {
+            /** Incidents */
+            incidents: components["schemas"]["IncidentModel"][];
+        };
+        /**
+         * IncidentModel
+         * @description One incident.
+         */
+        IncidentModel: {
+            /** Closed At */
+            closed_at: string | null;
+            /** Corrective Action */
+            corrective_action: string;
+            /** Detail */
+            detail: string;
+            /** Icao */
+            icao: string;
+            /** Id */
+            id: string;
+            /** Metric Id */
+            metric_id: string;
+            /** Opened At */
+            opened_at: string;
+            /** Opened By Me */
+            opened_by_me: boolean;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * IncidentUpdateRequest
+         * @description Body of ``PATCH /station-health/incidents/{id}``.
+         */
+        IncidentUpdateRequest: {
+            /** Corrective Action */
+            corrective_action?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Status */
+            status?: ("open" | "closed") | null;
+        };
+        /**
+         * IssueApiKeyRequest
+         * @description Optional label for a newly issued key.
+         */
+        IssueApiKeyRequest: {
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+        };
+        /**
+         * JobListItem
+         * @description Summary item for job list.
+         * @example {
+         *       "completed_at": "2026-02-10T15:45:30.123456+00:00",
+         *       "created_at": "2026-02-10T14:30:45.123456+00:00",
+         *       "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
+         *       "progress": 50,
+         *       "station_count": 50,
+         *       "status": "completed",
+         *       "summary": {
+         *         "errors": 2,
+         *         "failed": 3,
+         *         "pass_rate": 0.9,
+         *         "passed": 45,
+         *         "total": 50
+         *       }
+         *     }
+         */
+        JobListItem: {
+            /**
+             * Completed At
+             * @description Completion timestamp (if completed)
+             */
+            completed_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description Creation timestamp
+             */
+            created_at: string;
+            /**
+             * Job Id
+             * @description Job identifier
+             */
+            job_id: string;
+            /**
+             * Progress
+             * @description Stations processed so far
+             */
+            progress: number;
+            /**
+             * Station Count
+             * @description Total stations in job
+             */
+            station_count: number;
+            /** @description Job status */
+            status: components["schemas"]["JobStatus"];
+            /** @description Summary statistics (if completed) */
+            summary?: components["schemas"]["JobSummaryStats"] | null;
+        };
+        /**
+         * JobListResponse
+         * @description Response with list of jobs.
+         * @example {
+         *       "jobs": [
+         *         {
+         *           "created_at": "2026-02-10T14:30:45.123456+00:00",
+         *           "job_id": "job_550e8400e29b41d4a71662f7d6e6b1c0",
+         *           "progress": 50,
+         *           "station_count": 50,
+         *           "status": "completed"
+         *         }
+         *       ],
+         *       "page": 1,
+         *       "per_page": 20,
+         *       "total": 15
+         *     }
+         */
+        JobListResponse: {
+            /**
+             * Jobs
+             * @description Jobs on this page
+             */
+            jobs: components["schemas"]["JobListItem"][];
+            /**
+             * Page
+             * @description Current page number (1-indexed)
+             */
+            page: number;
+            /**
+             * Per Page
+             * @description Jobs per page
+             */
+            per_page: number;
+            /**
+             * Total
+             * @description Total number of jobs
+             */
+            total: number;
+        };
+        /**
+         * JobStatus
+         * @description Job execution status.
+         * @enum {string}
+         */
+        JobStatus: "pending" | "running" | "completed" | "failed";
+        /**
+         * JobSummaryStats
+         * @description Summary statistics for a job.
+         * @example {
+         *       "avg_elements_our": 28.5,
+         *       "avg_elements_their": 26.8,
+         *       "errors": 2,
+         *       "failed": 3,
+         *       "pass_rate": 0.9,
+         *       "passed": 45,
+         *       "total": 50
+         *     }
+         */
+        JobSummaryStats: {
+            /**
+             * Avg Elements Our
+             * @description Average number of elements in our converted IWXXM
+             */
+            avg_elements_our?: number | null;
+            /**
+             * Avg Elements Their
+             * @description Average number of elements in reference IWXXM
+             */
+            avg_elements_their?: number | null;
+            /**
+             * Errors
+             * @description Number of stations with evaluation errors
+             */
+            errors: number;
+            /**
+             * Failed
+             * @description Number of stations with failing comparison
+             */
+            failed: number;
+            /**
+             * Pass Rate
+             * @description Pass rate as decimal (0.0-1.0)
+             */
+            pass_rate: number;
+            /**
+             * Passed
+             * @description Number of stations with passing comparison
+             */
+            passed: number;
+            /**
+             * Total
+             * @description Total stations evaluated
+             */
+            total: number;
+        };
+        /**
+         * LibraryAssetCreate
+         * @description Create a custom library asset (optionally forked).
+         */
+        LibraryAssetCreate: {
+            /** Attachednationalline */
+            attachedNationalLine: string;
+            /** Body */
+            body?: {
+                [key: string]: unknown;
+            };
+            /** Engineprofileid */
+            engineProfileId: string;
+            /** Forkof */
+            forkOf?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "conversion" | "tac_validation" | "iwxxm_validation" | "dissemination" | "decoding";
+            /** Name */
+            name: string;
+            /**
+             * Schemaversion
+             * @default 1
+             */
+            schemaVersion: number;
+            /**
+             * Shared
+             * @default false
+             */
+            shared: boolean;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status: "draft" | "activated";
+            /** Yamlbody */
+            yamlBody?: string | null;
+        };
+        /**
+         * LibraryAssetListResponse
+         * @description Library assets visible to the caller.
+         */
+        LibraryAssetListResponse: {
+            /** Items */
+            items: components["schemas"]["LibraryAssetOut"][];
+        };
+        /**
+         * LibraryAssetOut
+         * @description First-party or custom library asset (five Libraries).
+         */
+        LibraryAssetOut: {
+            /**
+             * Access
+             * @enum {string}
+             */
+            access: "first_party" | "custom";
+            /** Attachednationalline */
+            attachedNationalLine: string;
+            /** Body */
+            body?: {
+                [key: string]: unknown;
+            };
+            /** Created At */
+            created_at?: string | null;
+            /** Engineprofileid */
+            engineProfileId: string;
+            /** Forkof */
+            forkOf?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "conversion" | "tac_validation" | "iwxxm_validation" | "dissemination" | "decoding";
+            /** Name */
+            name: string;
+            /**
+             * Schemaversion
+             * @default 1
+             */
+            schemaVersion: number;
+            /**
+             * Shared
+             * @default false
+             */
+            shared: boolean;
+            /** Slug */
+            slug?: string | null;
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status: "draft" | "activated";
+            /** Updated At */
+            updated_at?: string | null;
+            /** Userid */
+            userId?: string | null;
+            /** Yamlbody */
+            yamlBody?: string | null;
+        };
+        /**
+         * LibraryAssetUpdate
+         * @description Partial update for a custom library asset (or fork-on-edit first-party).
+         */
+        LibraryAssetUpdate: {
+            /** Body */
+            body?: {
+                [key: string]: unknown;
+            } | null;
+            /** Name */
+            name?: string | null;
+            /** Schemaversion */
+            schemaVersion?: number | null;
+            /** Shared */
+            shared?: boolean | null;
+            /** Slug */
+            slug?: string | null;
+            /** Status */
+            status?: ("draft" | "activated") | null;
+            /** Yamlbody */
+            yamlBody?: string | null;
+        };
+        /**
+         * LibraryRulePreviewRequest
+         * @description AC11 rule association preview for a TAC group.
+         */
+        LibraryRulePreviewRequest: {
+            /** Focusgroup */
+            focusGroup: string;
+            /** Libraryid */
+            libraryId: string;
+        };
+        /**
+         * LibraryRulePreviewResponse
+         * @description Matched conversion rule for a TAC group.
+         */
+        LibraryRulePreviewResponse: {
+            /** Focusgroup */
+            focusGroup: string;
+            /** Libraryid */
+            libraryId: string;
+            /**
+             * Matched
+             * @default true
+             */
+            matched: boolean;
+            /** Ruleid */
+            ruleId: string;
+            /** Rulename */
+            ruleName: string;
+        };
+        /**
+         * LibraryYamlValidateRequest
+         * @description Validate library YAML without persisting.
+         */
+        LibraryYamlValidateRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "conversion" | "tac_validation" | "iwxxm_validation" | "dissemination" | "decoding";
+            /**
+             * Lifecycle
+             * @default draft
+             * @enum {string}
+             */
+            lifecycle: "draft" | "activated";
+            /** Yamlbody */
+            yamlBody: string;
+        };
+        /**
+         * LibraryYamlValidateResponse
+         * @description Regex + schema diagnostics for a library YAML document.
+         */
+        LibraryYamlValidateResponse: {
+            /**
+             * Can Activate
+             * @default false
+             */
+            can_activate: boolean;
+            /** Diagnostics */
+            diagnostics?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Fail Count
+             * @default 0
+             */
+            fail_count: number;
+            /** Kind */
+            kind?: ("conversion" | "tac_validation" | "iwxxm_validation" | "dissemination" | "decoding") | null;
+            /**
+             * Lifecycle
+             * @default draft
+             * @enum {string}
+             */
+            lifecycle: "draft" | "activated";
+            /** Name */
+            name?: string | null;
+            /** Valid Yaml */
+            valid_yaml: boolean;
+            /**
+             * Warn Count
+             * @default 0
+             */
+            warn_count: number;
+            /** Yaml Error */
+            yaml_error?: string | null;
+        };
+        /**
+         * LintFixModel
+         * @description HTTP DTO for an optional tac-validate fix suggestion.
+         */
+        LintFixModel: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Replacement */
+            replacement: string;
+        };
+        /**
+         * LintIssueCatalogEntryModel
+         * @description One registry row exported by GET /api/v1/lint-issue-catalog.
+         */
+        LintIssueCatalogEntryModel: {
+            /** Code */
+            code: string;
+            /**
+             * Example Fail
+             * @description Verified TAC for which the linter reports this code; null = no example yet
+             */
+            example_fail?: string | null;
+            /**
+             * Example Fail Why
+             * @description One-line reason the fail example triggers this code
+             */
+            example_fail_why?: string | null;
+            /**
+             * Example Pass
+             * @description Verified TAC the linter accepts without this code; null = no example yet
+             */
+            example_pass?: string | null;
+            /**
+             * Example Pass Why
+             * @description One-line reason the pass example is right
+             */
+            example_pass_why?: string | null;
+            /**
+             * Exchange Profiles
+             * @description Canonical exchange profile ids for packaging-tagged rows; empty = shared
+             */
+            exchange_profiles?: string[];
+            /**
+             * Family
+             * @description lint (TAC registry) or iwxxm (validation checks)
+             */
+            family?: string | null;
+            /**
+             * Issue Type
+             * @description Closed vocabulary: presence, structure, content, consistency, iwxxm_schema, other
+             */
+            issue_type?: string | null;
+            /**
+             * Last Verified
+             * @description ISO date of last HTTP check for operator source_url
+             */
+            last_verified?: string | null;
+            /** Message Template */
+            message_template: string;
+            /** Product */
+            product?: string | null;
+            /**
+             * Replacement Url
+             * @description Verified landing when source_url is a legacy alias
+             */
+            replacement_url?: string | null;
+            /**
+             * Semantic Identifier
+             * @description Vocabulary concept path when href is a verified landing
+             */
+            semantic_identifier?: string | null;
+            /**
+             * Semantic Profiles
+             * @description Canonical semantic profile ids this row applies to; empty = shared/global
+             */
+            semantic_profiles?: string[];
+            /** Severity */
+            severity: string;
+            /**
+             * Source Access
+             * @description Operator access tier: public, paywall, login, semantic_only
+             */
+            source_access?: string | null;
+            /** Source Attribution */
+            source_attribution?: string | null;
+            /** Source Id */
+            source_id?: string | null;
+            /**
+             * Source Locator
+             * @description Section/table/page locator for the cited source
+             */
+            source_locator?: string | null;
+            /**
+             * Source Name
+             * @description Human name of the cited standard (from source_id); null when unknown
+             */
+            source_name?: string | null;
+            /**
+             * Source Type
+             * @description tier1, tier2, or tier3 source policy
+             */
+            source_type?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Status
+             * @description verified, legacy_alias, or semantic_only
+             */
+            status?: string | null;
+            /** Tags */
+            tags?: string[];
+        };
+        /**
+         * LintIssueCatalogResponse
+         * @description Response for GET /api/v1/lint-issue-catalog.
+         */
+        LintIssueCatalogResponse: {
+            /** Issues */
+            issues?: components["schemas"]["LintIssueCatalogEntryModel"][];
+        };
+        /**
+         * LintIssueModel
+         * @description HTTP DTO for a tac-validate issue (msgspec → pydantic).
+         */
+        LintIssueModel: {
+            /** Code */
+            code: string;
+            /**
+             * End
+             * @description Exclusive character offset
+             */
+            end?: number | null;
+            /** Location */
+            location?: string | null;
+            /** Message */
+            message: string;
+            /** Severity */
+            severity: string;
+            /**
+             * Start
+             * @description Inclusive character offset
+             */
+            start?: number | null;
+        };
+        /**
+         * LintTacResponse
+         * @description Response for POST /api/v1/lint-tac.
+         */
+        LintTacResponse: {
+            /** Fixes */
+            fixes?: components["schemas"]["LintFixModel"][];
+            /** Issues */
+            issues?: components["schemas"]["LintIssueModel"][];
+            /** Ok */
+            ok: boolean;
+            /** Product */
+            product?: string | null;
+        };
+        /**
+         * LiveCheckResponse
+         * @description GET /api/v1/live-check payload.
+         */
+        LiveCheckResponse: {
+            /**
+             * Attribution
+             * @description License attribution for CC BY sources.
+             */
+            attribution?: string | null;
+            /**
+             * Cached
+             * @description True when served from the short server cache.
+             */
+            cached: boolean;
+            /**
+             * Convert Issues
+             * @description Non-fatal or fatal convert issue messages.
+             */
+            convert_issues?: string[];
+            /**
+             * Convert Ok
+             * @description True when conversion produced IWXXM.
+             */
+            convert_ok: boolean;
+            /**
+             * Icao
+             * @description ICAO airport code.
+             */
+            icao: string;
+            /**
+             * Our Iwxxm
+             * @description IWXXM produced by this service from source_tac.
+             */
+            our_iwxxm?: string | null;
+            /**
+             * Product
+             * @description Product id: METAR or TAF.
+             */
+            product: string;
+            /**
+             * Profile
+             * @description Conversion profile used for this station.
+             */
+            profile: string;
+            /**
+             * Provider
+             * @description Allowlisted feed id: noaa, met_no, or knmi.
+             */
+            provider: string;
+            /**
+             * Provider Iwxxm
+             * @description Provider IWXXM when the feed returned a pair.
+             */
+            provider_iwxxm?: string | null;
+            /**
+             * Source Tac
+             * @description Traditional alphanumeric report from the feed.
+             */
+            source_tac: string;
+        };
+        /**
+         * LiveFeedCounts
+         * @description Tab counts over rows that match ``q``, ``product`` and ``station``.
+         */
+        LiveFeedCounts: {
+            /** All */
+            all: number;
+            /** Err */
+            err: number;
+            /** Late */
+            late: number;
+            /** Warn */
+            warn: number;
+        };
+        /**
+         * LiveFeedItem
+         * @description One report row in the feed.
+         */
+        LiveFeedItem: {
+            /** Delay Basis */
+            delay_basis: ("observation" | "validity") | null;
+            /** Delay Minutes */
+            delay_minutes: number | null;
+            /** Id */
+            id: string;
+            /** Issues */
+            issues: string[];
+            /** Late */
+            late: boolean | null;
+            /** Observed At */
+            observed_at: string;
+            /** Place */
+            place: string | null;
+            /** Product */
+            product: string;
+            /** Received At */
+            received_at: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "ok" | "warn" | "err";
+            /** Station */
+            station: string;
+            /** Tac */
+            tac: string;
+            /** Time */
+            time: string;
+            /** Warning Count */
+            warning_count: number;
+        };
+        /**
+         * LiveFeedLastHour
+         * @description Totals for the 60 minutes before the snapshot time.
+         *
+         *     The totals count rows in the snapshot, which keeps at most 500 reports;
+         *     ``capped`` says the snapshot hit that cap, so the real totals are at
+         *     least these numbers.
+         */
+        LiveFeedLastHour: {
+            /** Capped */
+            capped: boolean;
+            /** Errors */
+            errors: number;
+            /** Late */
+            late: number;
+            /** Reports */
+            reports: number;
+            /** Stations */
+            stations: number;
+            /** Warnings */
+            warnings: number;
+        };
+        /**
+         * LiveFeedResponse
+         * @description Body of ``GET /api/v1/live-feed``.
+         */
+        LiveFeedResponse: {
+            /** Age Seconds */
+            age_seconds: number | null;
+            /** Computed At */
+            computed_at: string | null;
+            counts: components["schemas"]["LiveFeedCounts"];
+            /** Interval Seconds */
+            interval_seconds: number;
+            /** Items */
+            items: components["schemas"]["LiveFeedItem"][];
+            last_hour: components["schemas"]["LiveFeedLastHour"];
+            /** Retention Hours */
+            retention_hours: number;
+            /** Stale */
+            stale: boolean;
+            /** Total */
+            total: number;
+        };
+        /**
+         * LowestMetricModel
+         * @description Weakest metric of a station.
+         */
+        LowestMetricModel: {
+            /** Metric Id */
+            metric_id: string;
+            /** Pct */
+            pct: number;
+        };
+        /**
+         * MetarFamilyVariant
+         * @description Read-only METAR-family variant row projected from the profile catalog.
+         */
+        MetarFamilyVariant: {
+            /** Api Product */
+            api_product: string;
+            /** Iwxxm Root */
+            iwxxm_root: string;
+            /** Manobs */
+            manobs?: string | null;
+            /** Minimal Observation */
+            minimal_observation?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+            /** Rule Id */
+            rule_id?: string | null;
+            /** Rule Id Prefix */
+            rule_id_prefix?: string | null;
+            /** Tac Lead */
+            tac_lead: string;
+        };
+        /**
+         * NeedsActionModel
+         * @description Needs-action counts.
+         */
+        NeedsActionModel: {
+            /** Below Target */
+            below_target: components["schemas"]["BelowTargetModel"][];
+            /** Open Incidents */
+            open_incidents: number;
+            /** Schematron Not Run */
+            schematron_not_run: boolean;
+            /** Stations Without Schedule */
+            stations_without_schedule: number;
+        };
+        /**
+         * OverlayCreate
+         * @description Create body for a signed overlay (server issues the signature).
+         */
+        OverlayCreate: {
+            /** Baseprofileid */
+            baseProfileId: string;
+            /** Body */
+            body?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Shared
+             * @default false
+             */
+            shared: boolean;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * OverlayListResponse
+         * @description List of overlays for the caller.
+         */
+        OverlayListResponse: {
+            /** Items */
+            items: components["schemas"]["OverlayOut"][];
+        };
+        /**
+         * OverlayOut
+         * @description Persisted signed overlay (owner-scoped).
+         */
+        OverlayOut: {
+            /** Baseprofileid */
+            baseProfileId: string;
+            /** Body */
+            body: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Shared */
+            shared: boolean;
+            /** Signature */
+            signature: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * OverlayUpdate
+         * @description Partial update for an overlay (re-signed on write).
+         */
+        OverlayUpdate: {
+            /** Baseprofileid */
+            baseProfileId?: string | null;
+            /** Body */
+            body?: {
+                [key: string]: unknown;
+            } | null;
+            /** Shared */
+            shared?: boolean | null;
+            /** Slug */
+            slug?: string | null;
+        };
+        /**
+         * OverviewRangeModel
+         * @description Period bounds.
+         */
+        OverviewRangeModel: {
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
+        };
+        /**
+         * OverviewSummaryModel
+         * @description Summary over the stations in scope.
+         */
+        OverviewSummaryModel: {
+            /** Error Station Count */
+            error_station_count: number;
+            /** Error Total */
+            error_total: number;
+            /** Met Count */
+            met_count: number;
+            /** Quality Met Count */
+            quality_met_count: number;
+            /** Reporting Met Count */
+            reporting_met_count: number;
+            /** Station Count */
+            station_count: number;
+            worst_error_station: components["schemas"]["WorstErrorStationModel"] | null;
+        };
+        /**
+         * PackageIssueModel
+         * @description HTTP DTO for an iwxxm-validate package finding (additive on /validate).
+         */
+        PackageIssueModel: {
+            /** Code */
+            code?: string | null;
+            /**
+             * End
+             * @description Exclusive offset when known
+             */
+            end?: number | null;
+            /** Layer */
+            layer: string;
+            /** Location */
+            location?: string | null;
+            /** Message */
+            message: string;
+            /** Severity */
+            severity: string;
+            /**
+             * Start
+             * @description Inclusive offset when known
+             */
+            start?: number | null;
+        };
+        /**
+         * PackageStageModel
+         * @description Per-stage CA_ECCC validation outcome (additive on /validate).
+         */
+        PackageStageModel: {
+            /** Issues */
+            issues?: components["schemas"]["PackageIssueModel"][];
+            /** Label */
+            label: string;
+            /** Ok */
+            ok: boolean;
+            /** Stage */
+            stage: string;
+        };
+        /**
+         * PendingFilePayload
+         * @description Queued file content stored inline on the session row.
+         */
+        PendingFilePayload: {
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * PresetCreate
+         * @description Create body for a saved semantic preset.
+         */
+        PresetCreate: {
+            /** Extensions */
+            extensions?: string[];
+            /** Iwxxmversion */
+            iwxxmVersion: string;
+            /** Name */
+            name: string;
+            /** Overlayid */
+            overlayId?: string | null;
+            /** Reportvariant */
+            reportVariant?: string | null;
+            /** Semanticprofile */
+            semanticProfile: string;
+            /**
+             * Shared
+             * @default false
+             */
+            shared: boolean;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * PresetListResponse
+         * @description List of semantic presets for the caller.
+         */
+        PresetListResponse: {
+            /** Items */
+            items: components["schemas"]["PresetOut"][];
+        };
+        /**
+         * PresetOut
+         * @description Persisted saved semantic preset.
+         */
+        PresetOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Extensions */
+            extensions?: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Iwxxmversion */
+            iwxxmVersion: string;
+            /** Name */
+            name: string;
+            /** Overlayid */
+            overlayId?: string | null;
+            /** Reportvariant */
+            reportVariant?: string | null;
+            /** Semanticprofile */
+            semanticProfile: string;
+            /** Shared */
+            shared: boolean;
+            /** Slug */
+            slug: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * PresetUpdate
+         * @description Partial update for a saved semantic preset.
+         */
+        PresetUpdate: {
+            /** Extensions */
+            extensions?: string[] | null;
+            /** Iwxxmversion */
+            iwxxmVersion?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Overlayid */
+            overlayId?: string | null;
+            /** Reportvariant */
+            reportVariant?: string | null;
+            /** Semanticprofile */
+            semanticProfile?: string | null;
+            /** Shared */
+            shared?: boolean | null;
+            /** Slug */
+            slug?: string | null;
+        };
+        /**
+         * PrivacyDeleteResponse
+         * @description Result of deleting a client's data.
+         */
+        PrivacyDeleteResponse: {
+            consent: components["schemas"]["ConsentRecord"] | null;
+            /** Deleted Error Reports */
+            deleted_error_reports: number;
+            /** Deleted Usage Events */
+            deleted_usage_events: number;
+        };
+        /**
+         * PrivacyExportResponse
+         * @description Everything stored for one client, newest first.
+         */
+        PrivacyExportResponse: {
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Consent History */
+            consent_history: {
+                [key: string]: unknown;
+            }[];
+            /** Error Reports */
+            error_reports: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /** Truncated */
+            truncated: boolean;
+            /** Usage Events */
+            usage_events: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * ProfileCatalogEntry
+         * @description Read-only ConversionProfile catalog entry for the inspector.
+         */
+        ProfileCatalogEntry: {
+            /** Deltas Vs Icao */
+            deltas_vs_icao?: string[];
+            /** Emit Key */
+            emit_key?: string | null;
+            /** Id */
+            id: string;
+            /** Implementation */
+            implementation?: {
+                [key: string]: unknown;
+            };
+            /** Iwxxm Line */
+            iwxxm_line?: string | null;
+            /** Kind */
+            kind: string;
+            /** Legacy Alias */
+            legacy_alias?: string | null;
+            /** Metar Family Variants */
+            metar_family_variants?: components["schemas"]["MetarFamilyVariant"][];
+            /** Overlay Count */
+            overlay_count?: number | null;
+            /** Priority */
+            priority?: string | null;
+            /** Products */
+            products?: string[];
+            /** Rule Pack Count */
+            rule_pack_count?: number | null;
+            /** Status */
+            status?: string | null;
+            /** Vendor Pins */
+            vendor_pins?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * ProfileCatalogResponse
+         * @description Catalog list response.
+         */
+        ProfileCatalogResponse: {
+            /** Profiles */
+            profiles: components["schemas"]["ProfileCatalogEntry"][];
+            /** Schema Version */
+            schema_version?: number | string | null;
+        };
+        /**
+         * QualityMetricsDetailResponse
+         * @description Response for GET /api/v1/quality-metrics/{stem}.
+         */
+        QualityMetricsDetailResponse: {
+            /**
+             * Converted Xml
+             * @default
+             */
+            converted_xml: string;
+            /** Deferral Reason */
+            deferral_reason?: string | null;
+            /**
+             * Deferred
+             * @default false
+             */
+            deferred: boolean;
+            /** Lint Issues */
+            lint_issues?: {
+                [key: string]: unknown;
+            }[];
+            /** Match Status */
+            match_status: string;
+            /**
+             * Official Xml
+             * @default
+             */
+            official_xml: string;
+            /** Product */
+            product: string;
+            /** Residuals */
+            residuals?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Residuals Propagated To Remarks
+             * @default false
+             */
+            residuals_propagated_to_remarks: boolean;
+            /** Stem */
+            stem: string;
+            /**
+             * Tac
+             * @default
+             */
+            tac: string;
+            /** Tier */
+            tier: string;
+            /** Validate Issues */
+            validate_issues?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * QualityMetricsFileRowModel
+         * @description Slim inventory row for the corpus file list.
+         */
+        QualityMetricsFileRowModel: {
+            /**
+             * Deferred
+             * @default false
+             */
+            deferred: boolean;
+            /**
+             * Has Tac Pair
+             * @default false
+             */
+            has_tac_pair: boolean;
+            /**
+             * Lint Error Count
+             * @default 0
+             */
+            lint_error_count: number;
+            /** Match Status */
+            match_status: string;
+            /** Product */
+            product: string;
+            /**
+             * Residual Count
+             * @default 0
+             */
+            residual_count: number;
+            /** Stem */
+            stem: string;
+            /** Tier */
+            tier: string;
+            /**
+             * Validate Error Count
+             * @default 0
+             */
+            validate_error_count: number;
+        };
+        /**
+         * QualityMetricsListResponse
+         * @description Response for GET /api/v1/quality-metrics.
+         */
+        QualityMetricsListResponse: {
+            /** Files */
+            files?: components["schemas"]["QualityMetricsFileRowModel"][];
+            /** Generated At */
+            generated_at: string;
+            /** Iwxxm Pin */
+            iwxxm_pin: string;
+            /** Summaries */
+            summaries?: components["schemas"]["QualityMetricsSummaryModel"][];
+        };
+        /**
+         * QualityMetricsSummaryModel
+         * @description Per-product aggregate counts for the corpus browser.
+         */
+        QualityMetricsSummaryModel: {
+            /**
+             * Deferred Gaps
+             * @default 0
+             */
+            deferred_gaps: number;
+            /**
+             * Lint Fail
+             * @default 0
+             */
+            lint_fail: number;
+            /**
+             * Match Fail
+             * @default 0
+             */
+            match_fail: number;
+            /**
+             * Match Pass
+             * @default 0
+             */
+            match_pass: number;
+            /**
+             * Pair Examples
+             * @default 0
+             */
+            pair_examples: number;
+            /** Product */
+            product: string;
+            /**
+             * Residual Nonempty
+             * @default 0
+             */
+            residual_nonempty: number;
+            /**
+             * Unpaired Examples
+             * @default 0
+             */
+            unpaired_examples: number;
+            /**
+             * Validate Fail
+             * @default 0
+             */
+            validate_fail: number;
+        };
+        /**
+         * ReportIn
+         * @description One report to put in a bulletin.
+         */
+        ReportIn: {
+            /**
+             * Product
+             * @enum {string}
+             */
+            product: "METAR" | "SPECI" | "TAF";
+            /** Tac */
+            tac: string;
+        };
+        /**
+         * RuleCatalogItem
+         * @description One package-owned trust-catalog row.
+         *
+         *     Optional additive metadata: ``issue_type``, ``source_*``, ``conform_note``.
+         *     Null or omitted when unknown; clients must not invent defaults.
+         */
+        RuleCatalogItem: {
+            /** Conform Note */
+            conform_note?: string | null;
+            /** Id */
+            id: string;
+            /** Issue Type */
+            issue_type?: string | null;
+            /** Severity */
+            severity?: string | null;
+            /** Source Access */
+            source_access?: string | null;
+            /** Source Attribution */
+            source_attribution?: string | null;
+            /** Source Locator */
+            source_locator?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+        };
+        /**
+         * RuleCatalogResponse
+         * @description Response for GET /rule-catalogs.
+         */
+        RuleCatalogResponse: {
+            /** Family */
+            family: string;
+            /** Items */
+            items: components["schemas"]["RuleCatalogItem"][];
+        };
+        /**
+         * RuleHitsResponse
+         * @description Response for GET /api/v1/rule-hits.
+         */
+        RuleHitsResponse: {
+            /**
+             * Hits
+             * @description Issue code -> number of the caller's sessions with at least one issue of that code
+             */
+            hits?: {
+                [key: string]: number;
+            };
+            /**
+             * Sessions Scanned
+             * @description Non-deleted work sessions read
+             * @default 0
+             */
+            sessions_scanned: number;
+        };
+        /**
+         * RulePackCreate
+         * @description Create body for a rule pack.
+         */
+        RulePackCreate: {
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Product */
+            product: string;
+            /** Profile */
+            profile: string;
+            /** Severity */
+            severity: string;
+            /** Slug */
+            slug: string;
+            /** Stage */
+            stage: string;
+            /**
+             * Standardreference
+             * @default
+             */
+            standardReference: string;
+            /**
+             * When
+             * @default
+             */
+            when: string;
+        };
+        /**
+         * RulePackListResponse
+         * @description List of rule packs for the caller.
+         */
+        RulePackListResponse: {
+            /** Items */
+            items: components["schemas"]["RulePackOut"][];
+        };
+        /**
+         * RulePackOut
+         * @description Persisted rule pack (owner-scoped).
+         */
+        RulePackOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Message */
+            message: string;
+            /** Product */
+            product: string;
+            /** Profile */
+            profile: string;
+            /** Severity */
+            severity: string;
+            /** Slug */
+            slug: string;
+            /** Stage */
+            stage: string;
+            /** Standardreference */
+            standardReference: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** When */
+            when: string;
+        };
+        /**
+         * RulePackUpdate
+         * @description Partial update for a rule pack.
+         */
+        RulePackUpdate: {
+            /** Message */
+            message?: string | null;
+            /** Product */
+            product?: string | null;
+            /** Profile */
+            profile?: string | null;
+            /** Severity */
+            severity?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Stage */
+            stage?: string | null;
+            /** Standardreference */
+            standardReference?: string | null;
+            /** When */
+            when?: string | null;
+        };
+        /**
+         * ScheduleListResponse
+         * @description Schedule list.
+         */
+        ScheduleListResponse: {
+            /** Schedules */
+            schedules: components["schemas"]["ScheduleModel"][];
+        };
+        /**
+         * ScheduleModel
+         * @description One station schedule.
+         */
+        ScheduleModel: {
+            /** Icao */
+            icao: string;
+            /** Metar Interval Minutes */
+            metar_interval_minutes: number;
+            /** Operating */
+            operating: string;
+            /** Operating Hours Utc */
+            operating_hours_utc: number[][] | null;
+            /** Set By Me */
+            set_by_me: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "operator" | "registry";
+            /** Taf Type Hours */
+            taf_type_hours: number | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /**
+         * ScheduleWriteRequest
+         * @description Body of ``PATCH /station-health/schedules/{icao}``.
+         */
+        ScheduleWriteRequest: {
+            /**
+             * Metar Interval Minutes
+             * @enum {integer}
+             */
+            metar_interval_minutes: 30 | 60;
+            /**
+             * Operating
+             * @enum {string}
+             */
+            operating: "F" | "P";
+            /** Operating Hours Utc */
+            operating_hours_utc?: [
+                number,
+                number
+            ][] | null;
+            /** Taf Type Hours */
+            taf_type_hours?: (9 | 24 | 30) | null;
+        };
+        /**
+         * SelectionOption
+         * @description Dropdown option from a deployed registry.
+         */
+        SelectionOption: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * SelectionOptionsResponse
+         * @description Response for GET /selection-options.
+         */
+        SelectionOptionsResponse: {
+            /** Kind */
+            kind: string;
+            /** Options */
+            options: components["schemas"]["SelectionOption"][];
+        };
+        /**
+         * StationCentennialMetricModel
+         * @description One Centennial recognition-criteria proxy or insufficient-data row.
+         */
+        StationCentennialMetricModel: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Score */
+            score?: number | null;
+            /**
+             * Status
+             * @description available or insufficient_data
+             */
+            status: string;
+        };
+        /**
+         * StationDefaultPatch
+         * @description Partial update of one station's bulletin defaults.
+         */
+        StationDefaultPatch: {
+            /** Cccc */
+            cccc?: string | null;
+            /** Metar Ttaaii */
+            metar_ttaaii?: string | null;
+            /** Taf Ttaaii */
+            taf_ttaaii?: string | null;
+        };
+        /**
+         * StationEvalFailureModel
+         * @description One failure location from the FR-045 live-eval snapshot.
+         */
+        StationEvalFailureModel: {
+            /** Code */
+            code: string;
+            /** Place Key */
+            place_key: string;
+            /** Product */
+            product: string;
+            /** Stage */
+            stage: string;
+        };
+        /**
+         * StationEvalIwxxmModel
+         * @description IWXXM validation rollup from the FR-045 snapshot.
+         */
+        StationEvalIwxxmModel: {
+            /**
+             * Fail
+             * @default 0
+             */
+            fail: number;
+            /**
+             * Pass
+             * @default 0
+             */
+            pass: number;
+            /**
+             * Skip
+             * @default 0
+             */
+            skip: number;
+        };
+        /**
+         * StationEvalLintCodeModel
+         * @description One top lint code from the FR-045 live-eval snapshot.
+         */
+        StationEvalLintCodeModel: {
+            /** Code */
+            code: string;
+            /**
+             * Count
+             * @default 0
+             */
+            count: number;
+        };
+        /**
+         * StationEvalProductBreakdownModel
+         * @description Failure counts for one product in the eval-benchmark panel.
+         */
+        StationEvalProductBreakdownModel: {
+            /**
+             * Failure Count
+             * @default 0
+             */
+            failure_count: number;
+            /** Product */
+            product: string;
+        };
+        /**
+         * StationHealthDetailResponse
+         * @description Response for GET /api/v1/station-health/{icao}.
+         */
+        StationHealthDetailResponse: {
+            /** Centennial Metrics */
+            centennial_metrics?: components["schemas"]["StationCentennialMetricModel"][];
+            /** File Format Counts */
+            file_format_counts?: {
+                [key: string]: number;
+            };
+            /** Icao */
+            icao: string;
+            /** Issue Code Counts */
+            issue_code_counts?: {
+                [key: string]: number;
+            };
+            /** Maintenance Tag Counts */
+            maintenance_tag_counts?: {
+                [key: string]: number;
+            };
+            /** Name */
+            name?: string | null;
+            /**
+             * Record Count
+             * @default 0
+             */
+            record_count: number;
+            /** Windows */
+            windows?: {
+                [key: string]: components["schemas"]["StationWindowModel"];
+            };
+            /**
+             * Wmo Region
+             * @description WMO Regional Association id (I-VI) or unknown
+             * @default unknown
+             */
+            wmo_region: string;
+        };
+        /**
+         * StationHealthEvalBenchmarkResponse
+         * @description Response for GET /api/v1/station-health/eval-benchmark (FR-047 / FR-072).
+         *
+         *     Surfaces the latest live-map evaluation snapshot for Station health, with
+         *     optional ICAO-filtered failure locations and a product failure breakdown.
+         */
+        StationHealthEvalBenchmarkResponse: {
+            /** Computed At */
+            computed_at: string;
+            /**
+             * Convert Failure Count
+             * @default 0
+             */
+            convert_failure_count: number;
+            /** Failure Locations */
+            failure_locations?: components["schemas"]["StationEvalFailureModel"][];
+            /** Icao Filter */
+            icao_filter?: string | null;
+            iwxxm_validation?: components["schemas"]["StationEvalIwxxmModel"];
+            /**
+             * Lint Count
+             * @default 0
+             */
+            lint_count: number;
+            /**
+             * Partial Decode Count
+             * @default 0
+             */
+            partial_decode_count: number;
+            /** Product Breakdown */
+            product_breakdown?: components["schemas"]["StationEvalProductBreakdownModel"][];
+            /** Products */
+            products?: string[];
+            /** Top Lint Codes */
+            top_lint_codes?: components["schemas"]["StationEvalLintCodeModel"][];
+            /**
+             * Window Hours
+             * @default 24
+             */
+            window_hours: number;
+        };
+        /**
+         * StationHealthListResponse
+         * @description Response for GET /api/v1/station-health.
+         */
+        StationHealthListResponse: {
+            /** Computed At */
+            computed_at: string;
+            /** Stations */
+            stations?: components["schemas"]["StationListItemModel"][];
+            summary?: components["schemas"]["StationHealthSummaryModel"];
+            /** Window */
+            window: string;
+        };
+        /**
+         * StationHealthMetricsResponse
+         * @description Response for GET /api/v1/station-health/metrics.
+         */
+        StationHealthMetricsResponse: {
+            /** Metrics */
+            metrics?: components["schemas"]["StationMetricDefinitionModel"][];
+        };
+        /**
+         * StationHealthOverviewResponse
+         * @description Station health overview payload.
+         */
+        StationHealthOverviewResponse: {
+            cmo_criteria: components["schemas"]["CmoCriteriaModel"];
+            /** Computed At */
+            computed_at: string;
+            /** Countries */
+            countries: string[];
+            needs_action: components["schemas"]["NeedsActionModel"];
+            range: components["schemas"]["OverviewRangeModel"];
+            /** Schematron In Monitoring */
+            schematron_in_monitoring: boolean;
+            /** Stations */
+            stations: components["schemas"]["StationOverviewModel"][];
+            summary: components["schemas"]["OverviewSummaryModel"];
+            /** Target Note */
+            target_note: string;
+            /** Target Pct */
+            target_pct: number;
+            /** Window */
+            window: string;
+        };
+        /**
+         * StationHealthSeriesPointModel
+         * @description One bucket on a per-station Tier 1 metric series.
+         */
+        StationHealthSeriesPointModel: {
+            /**
+             * Band
+             * @default n/a
+             */
+            band: string;
+            /**
+             * Denominator
+             * @default 0
+             */
+            denominator: number;
+            /**
+             * Numerator
+             * @default 0
+             */
+            numerator: number;
+            /** Score Pct */
+            score_pct?: number | null;
+            /** T */
+            t: string;
+        };
+        /**
+         * StationHealthSeriesResponse
+         * @description Response for GET /api/v1/station-health/{icao}/series.
+         */
+        StationHealthSeriesResponse: {
+            /** Bucket */
+            bucket: string;
+            /** Computed At */
+            computed_at: string;
+            /** Icao */
+            icao: string;
+            /** Metric */
+            metric: string;
+            /** Points */
+            points?: components["schemas"]["StationHealthSeriesPointModel"][];
+            /** Window */
+            window: string;
+        };
+        /**
+         * StationHealthStationSearchItemModel
+         * @description One typeahead candidate for GET /api/v1/station-health/stations.
+         */
+        StationHealthStationSearchItemModel: {
+            /** Icao */
+            icao: string;
+            /** Name */
+            name?: string | null;
+            /**
+             * Overall Grade
+             * @description 6h grade or null without graded records
+             */
+            overall_grade?: string | null;
+            /**
+             * Wmo Region
+             * @description WMO Regional Association id (I-VI) or unknown
+             * @default unknown
+             */
+            wmo_region: string;
+        };
+        /**
+         * StationHealthStationSearchResponse
+         * @description Response for GET /api/v1/station-health/stations.
+         */
+        StationHealthStationSearchResponse: {
+            /** Stations */
+            stations?: components["schemas"]["StationHealthStationSearchItemModel"][];
+        };
+        /**
+         * StationHealthSummaryModel
+         * @description Rollup counts for the list response.
+         */
+        StationHealthSummaryModel: {
+            /** Grade Counts */
+            grade_counts?: {
+                [key: string]: number;
+            };
+            /**
+             * Station Count
+             * @default 0
+             */
+            station_count: number;
+        };
+        /**
+         * StationListItemModel
+         * @description One station row on the dashboard list.
+         */
+        StationListItemModel: {
+            /** Centennial Metrics */
+            centennial_metrics?: components["schemas"]["StationCentennialMetricModel"][];
+            /** File Format Counts */
+            file_format_counts?: {
+                [key: string]: number;
+            };
+            /**
+             * Grading Profile
+             * @description Threshold profile id
+             * @default car-cmo-v1
+             */
+            grading_profile: string;
+            /** Icao */
+            icao: string;
+            /** Issue Code Counts */
+            issue_code_counts?: {
+                [key: string]: number;
+            };
+            /** Maintenance Tag Counts */
+            maintenance_tag_counts?: {
+                [key: string]: number;
+            };
+            /** Name */
+            name?: string | null;
+            /** Overall Grade */
+            overall_grade: string;
+            /**
+             * Overall Score
+             * @default 0
+             */
+            overall_score: number;
+            /** Products */
+            products?: components["schemas"]["StationProductGradeModel"][];
+            /** Tier1 Dimensions */
+            tier1_dimensions?: components["schemas"]["StationTier1DimensionModel"][];
+            /** Tier2 Counts */
+            tier2_counts?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Wmo Region
+             * @description WMO Regional Association id (I-VI) or unknown
+             * @default unknown
+             */
+            wmo_region: string;
+        };
+        /**
+         * StationMetricDefinitionModel
+         * @description One extensible dashboard metric card.
+         */
+        StationMetricDefinitionModel: {
+            /** Description */
+            description: string;
+            /**
+             * Higher Is Better
+             * @default true
+             */
+            higher_is_better: boolean;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * StationOverviewModel
+         * @description One station row.
+         */
+        StationOverviewModel: {
+            /** Cmo Member */
+            cmo_member: boolean;
+            /** Converted Pct */
+            converted_pct: number | null;
+            /** Country */
+            country: string | null;
+            /** Errors */
+            errors: number;
+            /** Has Schedule */
+            has_schedule: boolean;
+            /** Icao */
+            icao: string;
+            /** Icao Region */
+            icao_region: string;
+            lowest: components["schemas"]["LowestMetricModel"] | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: number | null;
+            };
+            /** Name */
+            name: string | null;
+            /** Quality Met */
+            quality_met: boolean;
+            /** Received */
+            received: number;
+            /** Reporting Met */
+            reporting_met: boolean;
+            top_issue: components["schemas"]["TopIssueModel"] | null;
+            /** Warnings */
+            warnings: number;
+            /** Wmo Met */
+            wmo_met: boolean;
+            /** Wmo Region */
+            wmo_region: string;
+        };
+        /**
+         * StationProductGradeModel
+         * @description One product grade inside a station window.
+         */
+        StationProductGradeModel: {
+            /**
+             * Actual Count
+             * @default 0
+             */
+            actual_count: number;
+            /**
+             * Availability Score
+             * @default 0
+             */
+            availability_score: number;
+            /**
+             * Expected Count
+             * @default 0
+             */
+            expected_count: number;
+            /** Grade */
+            grade: string;
+            /**
+             * Lint Error Count
+             * @default 0
+             */
+            lint_error_count: number;
+            /**
+             * Lint Severity Score
+             * @default 100
+             */
+            lint_severity_score: number;
+            /**
+             * Missing Digit Rate
+             * @default 0
+             */
+            missing_digit_rate: number;
+            /**
+             * Overall Score
+             * @default 0
+             */
+            overall_score: number;
+            /** Product */
+            product: string;
+            /**
+             * Solidus Rate
+             * @default 0
+             */
+            solidus_rate: number;
+        };
+        /**
+         * StationTier1DimensionModel
+         * @description One Tier 1 WMO/ICAO-traceable station-health dimension.
+         */
+        StationTier1DimensionModel: {
+            /**
+             * Band
+             * @default n/a
+             */
+            band: string;
+            /**
+             * Denominator
+             * @default 0
+             */
+            denominator: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Numerator
+             * @default 0
+             */
+            numerator: number;
+            /** Schematron Commit */
+            schematron_commit?: string | null;
+            /** Score Pct */
+            score_pct?: number | null;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
+        /**
+         * StationWindowModel
+         * @description One window block on the station detail page.
+         */
+        StationWindowModel: {
+            /** Centennial Metrics */
+            centennial_metrics?: components["schemas"]["StationCentennialMetricModel"][];
+            /** File Format Counts */
+            file_format_counts?: {
+                [key: string]: number;
+            };
+            /**
+             * Grading Profile
+             * @default car-cmo-v1
+             */
+            grading_profile: string;
+            /** Issue Code Counts */
+            issue_code_counts?: {
+                [key: string]: number;
+            };
+            /** Maintenance Tag Counts */
+            maintenance_tag_counts?: {
+                [key: string]: number;
+            };
+            /** Overall Grade */
+            overall_grade: string;
+            /**
+             * Overall Score
+             * @default 0
+             */
+            overall_score: number;
+            /** Products */
+            products?: components["schemas"]["StationProductGradeModel"][];
+            /** Tier1 Dimensions */
+            tier1_dimensions?: components["schemas"]["StationTier1DimensionModel"][];
+            /** Tier2 Counts */
+            tier2_counts?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * TopIssueModel
+         * @description Most common issue of a station.
+         */
+        TopIssueModel: {
+            /** Code */
+            code: string;
+            /** Count */
+            count: number;
+            /** Label */
+            label: string | null;
+        };
+        /**
+         * TranslationCentreInfo
+         * @description Translation Centre identification metadata.
+         * @example {
+         *       "centre_designator": "NOAA-MDL",
+         *       "centre_name": "NOAA Meteorological Development Laboratory",
+         *       "icao_location_indicator": "KWBC",
+         *       "online_since": "2024-01-15T00:00:00Z",
+         *       "supported_iwxxm_versions": [
+         *         "2025-2",
+         *         "2023-1"
+         *       ],
+         *       "supported_products": [
+         *         "METAR",
+         *         "SPECI"
+         *       ]
+         *     }
+         */
+        TranslationCentreInfo: {
+            /**
+             * Centre Designator
+             * @description Short designator for translation centre
+             */
+            centre_designator?: string | null;
+            /**
+             * Centre Name
+             * @description Full name of translation centre
+             */
+            centre_name?: string | null;
+            /**
+             * Contact Email
+             * @description Technical contact email
+             */
+            contact_email?: string | null;
+            /**
+             * Icao Location Indicator
+             * @description ICAO location indicator (CCCC)
+             */
+            icao_location_indicator?: string | null;
+            /**
+             * Online Since
+             * @description Service start date (ISO 8601)
+             */
+            online_since?: string | null;
+            /**
+             * Supported Iwxxm Versions
+             * @description Supported IWXXM versions
+             */
+            supported_iwxxm_versions: string[];
+            /**
+             * Supported Products
+             * @description Supported aviation product types
+             * @default [
+             *       "METAR",
+             *       "SPECI"
+             *     ]
+             */
+            supported_products: string[];
+        };
+        /**
+         * TranslationStatistics
+         * @description Aggregated translation statistics for ICAO OPMET compliance.
+         *
+         *     Provides summary metrics for a given time period and optional filters.
+         * @example {
+         *       "average_duration_ms": 237,
+         *       "failed_translations": 24,
+         *       "period_end": "2026-02-13T23:59:59Z",
+         *       "period_start": "2026-02-13T00:00:00Z",
+         *       "success_rate": 98.45,
+         *       "successful_translations": 1523,
+         *       "total_translations": 1547,
+         *       "translations_by_region": {
+         *         "APAC": 234,
+         *         "EUR": 421,
+         *         "NAM": 892
+         *       },
+         *       "translations_by_version": {
+         *         "2023-1": 46,
+         *         "2025-2": 1501
+         *       }
+         *     }
+         */
+        TranslationStatistics: {
+            /**
+             * Average Duration Ms
+             * @description Average translation duration (milliseconds)
+             */
+            average_duration_ms: number;
+            /**
+             * Common Validation Errors
+             * @description Most frequent validation errors (optional)
+             */
+            common_validation_errors?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Failed Translations
+             * @description Failed translations
+             */
+            failed_translations: number;
+            /**
+             * Median Duration Ms
+             * @description Median translation duration (milliseconds)
+             */
+            median_duration_ms?: number | null;
+            /**
+             * Partial Translations
+             * @description Translations completed with warnings
+             * @default 0
+             */
+            partial_translations: number;
+            /**
+             * Period End
+             * Format: date-time
+             * @description Statistics period end (ISO 8601)
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             * @description Statistics period start (ISO 8601)
+             */
+            period_start: string;
+            /**
+             * Success Rate
+             * @description Translation success rate (percentage)
+             */
+            success_rate: number;
+            /**
+             * Successful Translations
+             * @description Successfully completed translations
+             */
+            successful_translations: number;
+            /**
+             * Total Translations
+             * @description Total number of translations in period
+             */
+            total_translations: number;
+            /**
+             * Translations By Airport
+             * @description Top airports by translation volume (optional)
+             */
+            translations_by_airport?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Translations By Region
+             * @description Translation count by ICAO region
+             */
+            translations_by_region?: {
+                [key: string]: number;
+            };
+            /**
+             * Translations By Version
+             * @description Translation count by IWXXM version
+             */
+            translations_by_version?: {
+                [key: string]: number;
+            };
+            /**
+             * Validation Layer Success Rates
+             * @description Success rate per validation layer (percentage)
+             */
+            validation_layer_success_rates?: {
+                [key: string]: number;
+            };
+        };
+        /**
+         * TranslationStatisticsRequest
+         * @description Request parameters for translation statistics query.
+         * @example {
+         *       "end_date": "2026-02-13T23:59:59Z",
+         *       "icao_region": "NAM",
+         *       "include_airport_breakdown": true,
+         *       "iwxxm_version": "2025-2",
+         *       "start_date": "2026-02-01T00:00:00Z"
+         *     }
+         */
+        TranslationStatisticsRequest: {
+            /**
+             * Airport Code
+             * @description Filter by specific airport (optional)
+             */
+            airport_code?: string | null;
+            /**
+             * End Date
+             * Format: date-time
+             * @description Statistics period end (ISO 8601)
+             */
+            end_date: string;
+            /** @description Filter by ICAO region (optional) */
+            icao_region?: components["schemas"]["ICAORegion"] | null;
+            /**
+             * Include Airport Breakdown
+             * @description Include per-airport statistics
+             * @default false
+             */
+            include_airport_breakdown: boolean;
+            /**
+             * Include Error Details
+             * @description Include detailed error analysis
+             * @default false
+             */
+            include_error_details: boolean;
+            /**
+             * Iwxxm Version
+             * @description Filter by IWXXM version (optional)
+             */
+            iwxxm_version?: string | null;
+            /**
+             * Start Date
+             * Format: date-time
+             * @description Statistics period start (ISO 8601)
+             */
+            start_date: string;
+        };
+        /**
+         * UsageEvent
+         * @description One usage event (no free-text fields).
+         */
+        UsageEvent: {
+            /** Browser */
+            browser?: string | null;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Page
+             * @enum {string}
+             */
+            page: "/" | "/results" | "/history" | "/rule-catalogs" | "/code-names" | "/glossary" | "/live-map" | "/station-health" | "/live-feed" | "/dissemination" | "/preferences" | "/help" | "/profile" | "/privacy" | "/wis2-setup" | "/login" | "/register" | "/reset-password" | "/other";
+            /** Product */
+            product?: ("METAR" | "SPECI" | "TAF" | "SIGMET" | "AIRMET" | "VAA" | "TCA" | "SWXA" | "VONA") | null;
+            /** Viewport H */
+            viewport_h?: number | null;
+            /** Viewport W */
+            viewport_w?: number | null;
+        };
+        /**
+         * UsageEventsRequest
+         * @description Batch of usage events for one client.
+         */
+        UsageEventsRequest: {
+            /**
+             * Client Id
+             * Format: uuid
+             * @description Anonymous browser id (UUID version 4).
+             */
+            client_id: string;
+            /** Events */
+            events: components["schemas"]["UsageEvent"][];
+        };
+        /**
+         * ValidateIssueModel
+         * @description HTTP DTO for a validation orchestrator finding on /validate.
+         */
+        ValidateIssueModel: {
+            /** Code */
+            code?: string | null;
+            /**
+             * End
+             * @description Exclusive offset when known
+             */
+            end?: number | null;
+            /** Layer */
+            layer: string;
+            /** Level */
+            level: string;
+            /** Location */
+            location?: string | null;
+            /** Message */
+            message: string;
+            /**
+             * Start
+             * @description Inclusive offset when known
+             */
+            start?: number | null;
+        };
+        /**
+         * ValidateLayerIssueModel
+         * @description Per-layer issue entry nested under ``issues_by_layer``.
+         */
+        ValidateLayerIssueModel: {
+            /** Code */
+            code?: string | null;
+            /** Level */
+            level: string;
+            /** Location */
+            location?: string | null;
+            /** Message */
+            message: string;
+        };
+        /**
+         * ValidateRequest
+         * @description Request for IWXXM validation via JSON body.
+         * @example {
+         *       "iwxxm_xml": "<?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>",
+         *       "stop_on_error": false,
+         *       "validation_level": "comprehensive",
+         *       "version": "2025-2"
+         *     }
+         */
+        ValidateRequest: {
+            /**
+             * Exchange Profile
+             * @description Exchange packaging profile (e.g. GLOBAL_AFS)
+             * @example GLOBAL_AFS
+             */
+            exchange_profile?: string | null;
+            /**
+             * Extensions
+             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
+             * @example [
+             *       "IWXXM_CA"
+             *     ]
+             */
+            extensions?: string[] | null;
+            /**
+             * Iwxxm Xml
+             * @description IWXXM XML content to validate
+             * @example <?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>
+             */
+            iwxxm_xml: string;
+            /**
+             * Product
+             * @description TAC product for Canadian extension XSD selection when extensions include IWXXM_CA
+             * @example METAR
+             * @example TAF
+             */
+            product?: string | null;
+            /**
+             * Profile
+             * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
+             * @default
+             * @example ICAO_2025
+             * @example US_FAA_NWS
+             */
+            profile: string;
+            /**
+             * Semantic Profile
+             * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE)
+             * @example ICAO_2025
+             * @example US_FAA_NWS
+             * @example CA_ECCC
+             */
+            semantic_profile?: string | null;
+            /**
+             * Stop On Error
+             * @description Stop processing on first error
+             * @default false
+             */
+            stop_on_error: boolean;
+            /**
+             * Validation Level
+             * @description Validation depth: 'basic', 'schema', 'schematron', 'icao_opmet', 'comprehensive'
+             * @default comprehensive
+             * @example basic
+             * @example comprehensive
+             */
+            validation_level: string | null;
+            /**
+             * Version
+             * @description Target IWXXM version
+             * @default 2025-2
+             * @example 2025-2
+             * @example 2023-1
+             */
+            version: string;
+        };
+        /**
+         * ValidateResponse
+         * @description Response for POST /api/v1/validate (validation layers + package_* extras).
+         */
+        ValidateResponse: {
+            /**
+             * Extensions
+             * @description Resolved national extension tokens from the request (when supplied)
+             */
+            extensions?: string[] | null;
+            /** Is Valid */
+            is_valid: boolean;
+            /** Issues */
+            issues?: components["schemas"]["ValidateIssueModel"][];
+            /** Issues By Layer */
+            issues_by_layer?: {
+                [key: string]: components["schemas"]["ValidateLayerIssueModel"][];
+            };
+            /** Layers Failed */
+            layers_failed?: string[];
+            /** Layers Passed */
+            layers_passed?: string[];
+            /** Layers Run */
+            layers_run?: string[];
+            /** Package Issues */
+            package_issues?: components["schemas"]["PackageIssueModel"][];
+            /**
+             * Package Ok
+             * @default true
+             */
+            package_ok: boolean;
+            /**
+             * Package Stages
+             * @description Optional per-stage breakdown from iwxxm-validate when profile=ca_eccc and extensions include IWXXM_CA
+             */
+            package_stages?: components["schemas"]["PackageStageModel"][] | null;
+            /**
+             * Profile
+             * @default annex3
+             */
+            profile: string;
+            /**
+             * Segments
+             * @description Optional item-by-item decode rows (code and explanation) when a readable decode exists. Omitted when there is no decode.
+             */
+            segments?: components["schemas"]["DecodeSegmentModel"][] | null;
+            /** Stopped At Layer */
+            stopped_at_layer?: string | null;
+            /**
+             * Summary
+             * @description Optional plain-language paragraph of the decoded report when a readable decode exists. Omitted when there is no decode.
+             */
+            summary?: string | null;
+            /**
+             * Total Issues
+             * @default 0
+             */
+            total_issues: number;
+            /** Version */
+            version: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
+        /**
+         * ValidationIssue
+         * @description Single validation issue with context.
+         * @example {
+         *       "code": "UNKNOWN_ICAO",
+         *       "layer": "airport_icao",
+         *       "level": "warning",
+         *       "location": "line 1, column 12",
+         *       "message": "Station ZZZZ is not in the aerodrome registry"
+         *     }
+         */
+        ValidationIssue: {
+            /**
+             * Code
+             * @description Machine-readable error code
+             */
+            code?: string | null;
+            /** @description Validation layer that found this issue */
+            layer: components["schemas"]["src__models__validation_part_1__ValidationLayer"];
+            /** @description Severity level */
+            level: components["schemas"]["ValidationLevel"];
+            /**
+             * Location
+             * @description Location in document
+             */
+            location?: string | null;
+            /**
+             * Message
+             * @description Human-readable error message
+             */
+            message: string;
+            /**
+             * Suggestion
+             * @description Suggested fix
+             */
+            suggestion?: string | null;
+        };
+        /**
+         * ValidationLayer
+         * @description Validation layer identifiers.
+         * @enum {string}
+         */
+        "ValidationLayer-Input": "airport_icao" | "tac_syntax" | "xml_wellformed" | "xml_schema" | "schematron" | "gml_references" | "wmo_codelists";
+        /**
+         * ValidationLayerInfo
+         * @description Information about a validation layer.
+         * @example {
+         *       "blocking": true,
+         *       "description": "Parse and validate METAR TAC syntax",
+         *       "layer": "tac_syntax",
+         *       "supported_content_types": [
+         *         "tac"
+         *       ]
+         *     }
+         */
+        ValidationLayerInfo: {
+            /**
+             * Blocking
+             * @description Whether this layer blocks further validation if it fails
+             */
+            blocking: boolean;
+            /**
+             * Description
+             * @description Human-readable description
+             */
+            description: string;
+            /** @description Layer identifier */
+            layer: components["schemas"]["src__models__validation_part_1__ValidationLayer"];
+            /**
+             * Supported Content Types
+             * @description Content types this layer supports (tac/xml)
+             */
+            supported_content_types?: string[];
+        };
+        /**
+         * ValidationLayersResponse
+         * @description List of available validation layers with configurations.
+         * @example {
+         *       "layers": [
+         *         {
+         *           "blocking": true,
+         *           "description": "Extract and validate ICAO code against airport database",
+         *           "layer": "airport_icao",
+         *           "supported_content_types": [
+         *             "tac"
+         *           ]
+         *         },
+         *         {
+         *           "blocking": true,
+         *           "description": "Parse and validate METAR TAC syntax",
+         *           "layer": "tac_syntax",
+         *           "supported_content_types": [
+         *             "tac"
+         *           ]
+         *         }
+         *       ]
+         *     }
+         */
+        ValidationLayersResponse: {
+            /**
+             * Layers
+             * @description Available validation layers
+             */
+            layers: components["schemas"]["ValidationLayerInfo"][];
+        };
+        /**
+         * ValidationLevel
+         * @description Severity level for validation issues.
+         * @enum {string}
+         */
+        ValidationLevel: "critical" | "error" | "warning" | "info";
+        /**
+         * ValidationRequest
+         * @description Request for validation operation.
+         * @example {
+         *       "content": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2",
+         *       "content_type": "tac",
+         *       "iwxxm_version": "3.0.1",
+         *       "layers": [
+         *         "airport_icao",
+         *         "tac_syntax"
+         *       ]
+         *     }
+         */
+        ValidationRequest: {
+            /**
+             * Content
+             * @description Content to validate (METAR TAC or IWXXM XML)
+             * @example METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2
+             */
+            content: string;
+            /**
+             * Content Type
+             * @description Content type: 'tac' (METAR TAC), 'xml' (IWXXM XML), or 'iwxxm' (alias of xml)
+             * @default tac
+             * @example tac
+             * @example xml
+             * @example iwxxm
+             */
+            content_type: string;
+            /**
+             * Iwxxm Version
+             * @description IWXXM version for validation context
+             * @example 3.0.1
+             */
+            iwxxm_version?: string | null;
+            /**
+             * Layers
+             * @description Specific layers to validate (None = all layers)
+             */
+            layers?: components["schemas"]["ValidationLayer-Input"][] | null;
+        };
+        /**
+         * ValidationResult
+         * @description Result from a validation operation.
+         * @example {
+         *       "execution_time_ms": 12.5,
+         *       "issues": [],
+         *       "layer": "airport_icao",
+         *       "passed": true
+         *     }
+         */
+        ValidationResult: {
+            /**
+             * Execution Time Ms
+             * @description Execution time in ms
+             */
+            execution_time_ms?: number | null;
+            /**
+             * Issues
+             * @description List of issues
+             */
+            issues?: components["schemas"]["ValidationIssue"][];
+            /** @description Validation layer */
+            layer: components["schemas"]["src__models__validation_part_1__ValidationLayer"];
+            /**
+             * Metadata
+             * @description Layer-specific metadata
+             */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Passed
+             * @description Whether validation passed
+             */
+            passed: boolean;
+            /**
+             * Validated At
+             * Format: date-time
+             */
+            validated_at?: string;
+        };
+        /**
+         * Wis2Catalogue
+         * @description Catalogue description (WCMP2 record text).
+         */
+        Wis2Catalogue: {
+            /**
+             * Data Policy
+             * @default recommended
+             * @enum {string}
+             */
+            data_policy: "recommended" | "core";
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
+        /**
+         * Wis2Publish
+         * @description What to publish.
+         */
+        Wis2Publish: {
+            /**
+             * Format
+             * @default iwxxm_tac
+             * @enum {string}
+             */
+            format: "iwxxm_tac" | "iwxxm" | "tac";
+            /** Products */
+            products?: ("metar_speci" | "taf" | "sigmet")[];
+            /**
+             * Stations
+             * @default all
+             */
+            stations: "all" | string[];
+        };
+        /**
+         * Wis2SetupPatch
+         * @description Partial WIS2 setup update. Omitted keys keep their value.
+         */
+        Wis2SetupPatch: {
+            catalogue?: components["schemas"]["Wis2Catalogue"] | null;
+            /** Centre Id */
+            centre_id?: string | null;
+            /** Centre Name */
+            centre_name?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Country */
+            country?: string | null;
+            publish?: components["schemas"]["Wis2Publish"] | null;
+        };
+        /**
+         * WorkSession
+         * @description Persisted work session returned by the API.
+         */
+        WorkSession: {
+            /** Conversion Params */
+            conversion_params?: {
+                [key: string]: unknown;
+            };
+            /** Converted Results */
+            converted_results?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deleted At */
+            deleted_at?: string | null;
+            /** Errors */
+            errors?: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issues */
+            issues?: {
+                [key: string]: unknown;
+            }[];
+            /** Kv Upload Key */
+            kv_upload_key?: string | null;
+            /**
+             * Manual Tac
+             * @default
+             */
+            manual_tac: string;
+            /** Pending Files */
+            pending_files?: components["schemas"]["PendingFilePayload"][];
+            product: components["schemas"]["WorkSessionProduct"];
+            /**
+             * Purge After
+             * @description When the daily purge deletes a trashed session for good
+             */
+            readonly purge_after: string | null;
+            status: components["schemas"]["WorkSessionStatus"];
+            /** Title */
+            title: string;
+            /**
+             * Trashed At
+             * @description When the session moved to the trash; same instant as deleted_at
+             */
+            readonly trashed_at: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * WorkSessionCreate
+         * @description Body for POST /api/v1/work-sessions.
+         */
+        WorkSessionCreate: {
+            /** Conversion Params */
+            conversion_params?: {
+                [key: string]: unknown;
+            };
+            /** Converted Results */
+            converted_results?: {
+                [key: string]: unknown;
+            }[];
+            /** Errors */
+            errors?: string[];
+            /** Issues */
+            issues?: {
+                [key: string]: unknown;
+            }[];
+            /** Kv Upload Key */
+            kv_upload_key?: string | null;
+            /**
+             * Manual Tac
+             * @default
+             */
+            manual_tac: string;
+            /** Pending Files */
+            pending_files?: components["schemas"]["PendingFilePayload"][];
+            product: components["schemas"]["WorkSessionProduct"];
+            status?: components["schemas"]["WorkSessionStatus"] | null;
+            /** Title */
+            title?: string | null;
+        };
+        /**
+         * WorkSessionExport
+         * @description Response of ``GET /api/v1/work-sessions/export``.
+         */
+        WorkSessionExport: {
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /**
+             * Schema
+             * @default tac-work-sessions-export-v1
+             * @constant
+             */
+            schema: "tac-work-sessions-export-v1";
+            /** Sessions */
+            sessions: components["schemas"]["WorkSession"][];
+        };
+        /**
+         * WorkSessionImportResult
+         * @description Response of ``POST /api/v1/work-sessions/import``.
+         */
+        WorkSessionImportResult: {
+            /** Imported */
+            imported: number;
+        };
+        /**
+         * WorkSessionListResponse
+         * @description Paginated list of work sessions.
+         */
+        WorkSessionListResponse: {
+            /** Items */
+            items: components["schemas"]["WorkSession"][];
+            /** Limit */
+            limit: number;
+            /** Page */
+            page: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * WorkSessionProduct
+         * @description Product ids stored on ``tac_work_sessions.product`` (lowercase).
+         * @enum {string}
+         */
+        WorkSessionProduct: "airmet" | "metar" | "sigmet" | "speci" | "taf" | "vaa" | "tca" | "swxa";
+        /**
+         * WorkSessionStatus
+         * @description Lifecycle status for a user's TAC work session.
+         * @enum {string}
+         */
+        WorkSessionStatus: "draft" | "wip" | "finished" | "failed";
+        /**
+         * WorkSessionTrashEmptied
+         * @description Response of ``DELETE /api/v1/work-sessions/trash``.
+         */
+        WorkSessionTrashEmptied: {
+            /** Purged */
+            purged: number;
+        };
+        /**
+         * WorkSessionUpdate
+         * @description Body for PATCH /api/v1/work-sessions/{id}.
+         */
+        WorkSessionUpdate: {
+            /** Conversion Params */
+            conversion_params?: {
+                [key: string]: unknown;
+            };
+            /** Converted Results */
+            converted_results?: {
+                [key: string]: unknown;
+            }[];
+            /** Errors */
+            errors?: string[];
+            /** Issues */
+            issues?: {
+                [key: string]: unknown;
+            }[];
+            /** Kv Upload Key */
+            kv_upload_key?: string | null;
+            /**
+             * Manual Tac
+             * @default
+             */
+            manual_tac: string;
+            /** Pending Files */
+            pending_files?: components["schemas"]["PendingFilePayload"][];
+            product?: components["schemas"]["WorkSessionProduct"] | null;
+            status?: components["schemas"]["WorkSessionStatus"] | null;
+            /** Title */
+            title?: string | null;
+        };
+        /**
+         * WorstErrorStationModel
+         * @description Station with the most converter errors.
+         */
+        WorstErrorStationModel: {
+            /** Errors */
+            errors: number;
+            /** Icao */
+            icao: string;
+        };
+        /**
+         * ValidationLayer
+         * @description 7-layer IWXXM validation stages.
+         * @enum {string}
+         */
+        src__models__icao_opmet__ValidationLayer: "AIRPORT_ICAO" | "TAC_SYNTAX" | "XML_WELLFORMED" | "XML_SCHEMA" | "SCHEMATRON" | "GML_REFERENCES" | "WMO_CODELISTS";
+        /**
+         * ValidationLayer
+         * @description Validation layer identifiers.
+         * @enum {string}
+         */
+        src__models__validation_part_1__ValidationLayer: "airport_icao" | "tac_syntax" | "xml_wellformed" | "xml_schema" | "schematron" | "gml_references" | "wmo_codelists";
     };
-    /**
-     * TranslationStatisticsRequest
-     * @description Request parameters for translation statistics query.
-     * @example {
-     *       "end_date": "2026-02-13T23:59:59Z",
-     *       "icao_region": "NAM",
-     *       "include_airport_breakdown": true,
-     *       "iwxxm_version": "2025-2",
-     *       "start_date": "2026-02-01T00:00:00Z"
-     *     }
-     */
-    TranslationStatisticsRequest: {
-      /**
-       * Airport Code
-       * @description Filter by specific airport (optional)
-       */
-      airport_code?: string | null;
-      /**
-       * End Date
-       * Format: date-time
-       * @description Statistics period end (ISO 8601)
-       */
-      end_date: string;
-      /** @description Filter by ICAO region (optional) */
-      icao_region?: components['schemas']['ICAORegion'] | null;
-      /**
-       * Include Airport Breakdown
-       * @description Include per-airport statistics
-       * @default false
-       */
-      include_airport_breakdown: boolean;
-      /**
-       * Include Error Details
-       * @description Include detailed error analysis
-       * @default false
-       */
-      include_error_details: boolean;
-      /**
-       * Iwxxm Version
-       * @description Filter by IWXXM version (optional)
-       */
-      iwxxm_version?: string | null;
-      /**
-       * Start Date
-       * Format: date-time
-       * @description Statistics period start (ISO 8601)
-       */
-      start_date: string;
-    };
-    /**
-     * UsageEvent
-     * @description One usage event (no free-text fields).
-     */
-    UsageEvent: {
-      /** Browser */
-      browser?: string | null;
-      /** Duration Ms */
-      duration_ms?: number | null;
-      /** Name */
-      name: string;
-      /**
-       * Occurred At
-       * Format: date-time
-       */
-      occurred_at: string;
-      /**
-       * Page
-       * @enum {string}
-       */
-      page:
-        | '/'
-        | '/results'
-        | '/history'
-        | '/rule-catalogs'
-        | '/code-names'
-        | '/glossary'
-        | '/live-map'
-        | '/station-health'
-        | '/live-feed'
-        | '/dissemination'
-        | '/preferences'
-        | '/help'
-        | '/profile'
-        | '/privacy'
-        | '/wis2-setup'
-        | '/login'
-        | '/register'
-        | '/reset-password'
-        | '/other';
-      /** Product */
-      product?:
-        | (
-            | 'METAR'
-            | 'SPECI'
-            | 'TAF'
-            | 'SIGMET'
-            | 'AIRMET'
-            | 'VAA'
-            | 'TCA'
-            | 'SWXA'
-            | 'VONA'
-          )
-        | null;
-      /** Viewport H */
-      viewport_h?: number | null;
-      /** Viewport W */
-      viewport_w?: number | null;
-    };
-    /**
-     * UsageEventsRequest
-     * @description Batch of usage events for one client.
-     */
-    UsageEventsRequest: {
-      /**
-       * Client Id
-       * Format: uuid
-       * @description Anonymous browser id (UUID version 4).
-       */
-      client_id: string;
-      /** Events */
-      events: components['schemas']['UsageEvent'][];
-    };
-    /**
-     * ValidateIssueModel
-     * @description HTTP DTO for a validation orchestrator finding on /validate.
-     */
-    ValidateIssueModel: {
-      /** Code */
-      code?: string | null;
-      /**
-       * End
-       * @description Exclusive offset when known
-       */
-      end?: number | null;
-      /** Layer */
-      layer: string;
-      /** Level */
-      level: string;
-      /** Location */
-      location?: string | null;
-      /** Message */
-      message: string;
-      /**
-       * Start
-       * @description Inclusive offset when known
-       */
-      start?: number | null;
-    };
-    /**
-     * ValidateLayerIssueModel
-     * @description Per-layer issue entry nested under ``issues_by_layer``.
-     */
-    ValidateLayerIssueModel: {
-      /** Code */
-      code?: string | null;
-      /** Level */
-      level: string;
-      /** Location */
-      location?: string | null;
-      /** Message */
-      message: string;
-    };
-    /**
-     * ValidateRequest
-     * @description Request for IWXXM validation via JSON body.
-     * @example {
-     *       "iwxxm_xml": "<?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>",
-     *       "stop_on_error": false,
-     *       "validation_level": "comprehensive",
-     *       "version": "2025-2"
-     *     }
-     */
-    ValidateRequest: {
-      /**
-       * Exchange Profile
-       * @description Exchange packaging profile (e.g. GLOBAL_AFS)
-       * @example GLOBAL_AFS
-       */
-      exchange_profile?: string | null;
-      /**
-       * Extensions
-       * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-       * @example [
-       *       "IWXXM_CA"
-       *     ]
-       */
-      extensions?: string[] | null;
-      /**
-       * Iwxxm Xml
-       * @description IWXXM XML content to validate
-       * @example <?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>
-       */
-      iwxxm_xml: string;
-      /**
-       * Product
-       * @description TAC product for Canadian extension XSD selection when extensions include IWXXM_CA
-       * @example METAR
-       * @example TAF
-       */
-      product?: string | null;
-      /**
-       * Profile
-       * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
-       * @default
-       * @example ICAO_2025
-       * @example US_FAA_NWS
-       */
-      profile: string;
-      /**
-       * Semantic Profile
-       * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE)
-       * @example ICAO_2025
-       * @example US_FAA_NWS
-       * @example CA_ECCC
-       */
-      semantic_profile?: string | null;
-      /**
-       * Stop On Error
-       * @description Stop processing on first error
-       * @default false
-       */
-      stop_on_error: boolean;
-      /**
-       * Validation Level
-       * @description Validation depth: 'basic', 'schema', 'schematron', 'icao_opmet', 'comprehensive'
-       * @default comprehensive
-       * @example basic
-       * @example comprehensive
-       */
-      validation_level: string | null;
-      /**
-       * Version
-       * @description Target IWXXM version
-       * @default 2025-2
-       * @example 2025-2
-       * @example 2023-1
-       */
-      version: string;
-    };
-    /**
-     * ValidateResponse
-     * @description Response for POST /api/v1/validate (validation layers + package_* extras).
-     */
-    ValidateResponse: {
-      /**
-       * Extensions
-       * @description Resolved national extension tokens from the request (when supplied)
-       */
-      extensions?: string[] | null;
-      /** Is Valid */
-      is_valid: boolean;
-      /** Issues */
-      issues?: components['schemas']['ValidateIssueModel'][];
-      /** Issues By Layer */
-      issues_by_layer?: {
-        [key: string]: components['schemas']['ValidateLayerIssueModel'][];
-      };
-      /** Layers Failed */
-      layers_failed?: string[];
-      /** Layers Passed */
-      layers_passed?: string[];
-      /** Layers Run */
-      layers_run?: string[];
-      /** Package Issues */
-      package_issues?: components['schemas']['PackageIssueModel'][];
-      /**
-       * Package Ok
-       * @default true
-       */
-      package_ok: boolean;
-      /**
-       * Package Stages
-       * @description Optional per-stage breakdown from iwxxm-validate when profile=ca_eccc and extensions include IWXXM_CA
-       */
-      package_stages?: components['schemas']['PackageStageModel'][] | null;
-      /**
-       * Profile
-       * @default annex3
-       */
-      profile: string;
-      /**
-       * Segments
-       * @description Optional item-by-item decode rows (code and explanation) when a readable decode exists. Omitted when there is no decode.
-       */
-      segments?: components['schemas']['DecodeSegmentModel'][] | null;
-      /** Stopped At Layer */
-      stopped_at_layer?: string | null;
-      /**
-       * Summary
-       * @description Optional plain-language paragraph of the decoded report when a readable decode exists. Omitted when there is no decode.
-       */
-      summary?: string | null;
-      /**
-       * Total Issues
-       * @default 0
-       */
-      total_issues: number;
-      /** Version */
-      version: string;
-    };
-    /** ValidationError */
-    ValidationError: {
-      /** Context */
-      ctx?: Record<string, never>;
-      /** Input */
-      input?: unknown;
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-    };
-    /**
-     * ValidationIssue
-     * @description Single validation issue with context.
-     * @example {
-     *       "code": "UNKNOWN_ICAO",
-     *       "layer": "airport_icao",
-     *       "level": "warning",
-     *       "location": "line 1, column 12",
-     *       "message": "Station ZZZZ is not in the aerodrome registry"
-     *     }
-     */
-    ValidationIssue: {
-      /**
-       * Code
-       * @description Machine-readable error code
-       */
-      code?: string | null;
-      /** @description Validation layer that found this issue */
-      layer: components['schemas']['src__models__validation_part_1__ValidationLayer'];
-      /** @description Severity level */
-      level: components['schemas']['ValidationLevel'];
-      /**
-       * Location
-       * @description Location in document
-       */
-      location?: string | null;
-      /**
-       * Message
-       * @description Human-readable error message
-       */
-      message: string;
-      /**
-       * Suggestion
-       * @description Suggested fix
-       */
-      suggestion?: string | null;
-    };
-    /**
-     * ValidationLayer
-     * @description Validation layer identifiers.
-     * @enum {string}
-     */
-    'ValidationLayer-Input':
-      | 'airport_icao'
-      | 'tac_syntax'
-      | 'xml_wellformed'
-      | 'xml_schema'
-      | 'schematron'
-      | 'gml_references'
-      | 'wmo_codelists';
-    /**
-     * ValidationLayerInfo
-     * @description Information about a validation layer.
-     * @example {
-     *       "blocking": true,
-     *       "description": "Parse and validate METAR TAC syntax",
-     *       "layer": "tac_syntax",
-     *       "supported_content_types": [
-     *         "tac"
-     *       ]
-     *     }
-     */
-    ValidationLayerInfo: {
-      /**
-       * Blocking
-       * @description Whether this layer blocks further validation if it fails
-       */
-      blocking: boolean;
-      /**
-       * Description
-       * @description Human-readable description
-       */
-      description: string;
-      /** @description Layer identifier */
-      layer: components['schemas']['src__models__validation_part_1__ValidationLayer'];
-      /**
-       * Supported Content Types
-       * @description Content types this layer supports (tac/xml)
-       */
-      supported_content_types?: string[];
-    };
-    /**
-     * ValidationLayersResponse
-     * @description List of available validation layers with configurations.
-     * @example {
-     *       "layers": [
-     *         {
-     *           "blocking": true,
-     *           "description": "Extract and validate ICAO code against airport database",
-     *           "layer": "airport_icao",
-     *           "supported_content_types": [
-     *             "tac"
-     *           ]
-     *         },
-     *         {
-     *           "blocking": true,
-     *           "description": "Parse and validate METAR TAC syntax",
-     *           "layer": "tac_syntax",
-     *           "supported_content_types": [
-     *             "tac"
-     *           ]
-     *         }
-     *       ]
-     *     }
-     */
-    ValidationLayersResponse: {
-      /**
-       * Layers
-       * @description Available validation layers
-       */
-      layers: components['schemas']['ValidationLayerInfo'][];
-    };
-    /**
-     * ValidationLevel
-     * @description Severity level for validation issues.
-     * @enum {string}
-     */
-    ValidationLevel: 'critical' | 'error' | 'warning' | 'info';
-    /**
-     * ValidationRequest
-     * @description Request for validation operation.
-     * @example {
-     *       "content": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2",
-     *       "content_type": "tac",
-     *       "iwxxm_version": "3.0.1",
-     *       "layers": [
-     *         "airport_icao",
-     *         "tac_syntax"
-     *       ]
-     *     }
-     */
-    ValidationRequest: {
-      /**
-       * Content
-       * @description Content to validate (METAR TAC or IWXXM XML)
-       * @example METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2
-       */
-      content: string;
-      /**
-       * Content Type
-       * @description Content type: 'tac' (METAR TAC), 'xml' (IWXXM XML), or 'iwxxm' (alias of xml)
-       * @default tac
-       * @example tac
-       * @example xml
-       * @example iwxxm
-       */
-      content_type: string;
-      /**
-       * Iwxxm Version
-       * @description IWXXM version for validation context
-       * @example 3.0.1
-       */
-      iwxxm_version?: string | null;
-      /**
-       * Layers
-       * @description Specific layers to validate (None = all layers)
-       */
-      layers?: components['schemas']['ValidationLayer-Input'][] | null;
-    };
-    /**
-     * ValidationResult
-     * @description Result from a validation operation.
-     * @example {
-     *       "execution_time_ms": 12.5,
-     *       "issues": [],
-     *       "layer": "airport_icao",
-     *       "passed": true
-     *     }
-     */
-    ValidationResult: {
-      /**
-       * Execution Time Ms
-       * @description Execution time in ms
-       */
-      execution_time_ms?: number | null;
-      /**
-       * Issues
-       * @description List of issues
-       */
-      issues?: components['schemas']['ValidationIssue'][];
-      /** @description Validation layer */
-      layer: components['schemas']['src__models__validation_part_1__ValidationLayer'];
-      /**
-       * Metadata
-       * @description Layer-specific metadata
-       */
-      metadata?: {
-        [key: string]: unknown;
-      } | null;
-      /**
-       * Passed
-       * @description Whether validation passed
-       */
-      passed: boolean;
-      /**
-       * Validated At
-       * Format: date-time
-       */
-      validated_at?: string;
-    };
-    /**
-     * Wis2Catalogue
-     * @description Catalogue description (WCMP2 record text).
-     */
-    Wis2Catalogue: {
-      /**
-       * Data Policy
-       * @default recommended
-       * @enum {string}
-       */
-      data_policy: 'recommended' | 'core';
-      /**
-       * Description
-       * @default
-       */
-      description: string;
-      /**
-       * Title
-       * @default
-       */
-      title: string;
-    };
-    /**
-     * Wis2Publish
-     * @description What to publish.
-     */
-    Wis2Publish: {
-      /**
-       * Format
-       * @default iwxxm_tac
-       * @enum {string}
-       */
-      format: 'iwxxm_tac' | 'iwxxm' | 'tac';
-      /** Products */
-      products?: ('metar_speci' | 'taf' | 'sigmet')[];
-      /**
-       * Stations
-       * @default all
-       */
-      stations: 'all' | string[];
-    };
-    /**
-     * Wis2SetupPatch
-     * @description Partial WIS2 setup update. Omitted keys keep their value.
-     */
-    Wis2SetupPatch: {
-      catalogue?: components['schemas']['Wis2Catalogue'] | null;
-      /** Centre Id */
-      centre_id?: string | null;
-      /** Centre Name */
-      centre_name?: string | null;
-      /** Contact Email */
-      contact_email?: string | null;
-      /** Country */
-      country?: string | null;
-      publish?: components['schemas']['Wis2Publish'] | null;
-    };
-    /**
-     * WorkSession
-     * @description Persisted work session returned by the API.
-     */
-    WorkSession: {
-      /** Conversion Params */
-      conversion_params?: {
-        [key: string]: unknown;
-      };
-      /** Converted Results */
-      converted_results?: {
-        [key: string]: unknown;
-      }[];
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** Deleted At */
-      deleted_at?: string | null;
-      /** Errors */
-      errors?: string[];
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Issues */
-      issues?: {
-        [key: string]: unknown;
-      }[];
-      /** Kv Upload Key */
-      kv_upload_key?: string | null;
-      /**
-       * Manual Tac
-       * @default
-       */
-      manual_tac: string;
-      /** Pending Files */
-      pending_files?: components['schemas']['PendingFilePayload'][];
-      product: components['schemas']['WorkSessionProduct'];
-      /**
-       * Purge After
-       * @description When the daily purge deletes a trashed session for good
-       */
-      readonly purge_after: string | null;
-      status: components['schemas']['WorkSessionStatus'];
-      /** Title */
-      title: string;
-      /**
-       * Trashed At
-       * @description When the session moved to the trash; same instant as deleted_at
-       */
-      readonly trashed_at: string | null;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-      /**
-       * User Id
-       * Format: uuid
-       */
-      user_id: string;
-    };
-    /**
-     * WorkSessionCreate
-     * @description Body for POST /api/v1/work-sessions.
-     */
-    WorkSessionCreate: {
-      /** Conversion Params */
-      conversion_params?: {
-        [key: string]: unknown;
-      };
-      /** Converted Results */
-      converted_results?: {
-        [key: string]: unknown;
-      }[];
-      /** Errors */
-      errors?: string[];
-      /** Issues */
-      issues?: {
-        [key: string]: unknown;
-      }[];
-      /** Kv Upload Key */
-      kv_upload_key?: string | null;
-      /**
-       * Manual Tac
-       * @default
-       */
-      manual_tac: string;
-      /** Pending Files */
-      pending_files?: components['schemas']['PendingFilePayload'][];
-      product: components['schemas']['WorkSessionProduct'];
-      status?: components['schemas']['WorkSessionStatus'] | null;
-      /** Title */
-      title?: string | null;
-    };
-    /**
-     * WorkSessionExport
-     * @description Response of ``GET /api/v1/work-sessions/export``.
-     */
-    WorkSessionExport: {
-      /**
-       * Exported At
-       * Format: date-time
-       */
-      exported_at: string;
-      /**
-       * Schema
-       * @default tac-work-sessions-export-v1
-       * @constant
-       */
-      schema: 'tac-work-sessions-export-v1';
-      /** Sessions */
-      sessions: components['schemas']['WorkSession'][];
-    };
-    /**
-     * WorkSessionImportResult
-     * @description Response of ``POST /api/v1/work-sessions/import``.
-     */
-    WorkSessionImportResult: {
-      /** Imported */
-      imported: number;
-    };
-    /**
-     * WorkSessionListResponse
-     * @description Paginated list of work sessions.
-     */
-    WorkSessionListResponse: {
-      /** Items */
-      items: components['schemas']['WorkSession'][];
-      /** Limit */
-      limit: number;
-      /** Page */
-      page: number;
-      /** Total */
-      total: number;
-    };
-    /**
-     * WorkSessionProduct
-     * @description Product ids stored on ``tac_work_sessions.product`` (lowercase).
-     * @enum {string}
-     */
-    WorkSessionProduct:
-      | 'airmet'
-      | 'metar'
-      | 'sigmet'
-      | 'speci'
-      | 'taf'
-      | 'vaa'
-      | 'tca'
-      | 'swxa';
-    /**
-     * WorkSessionStatus
-     * @description Lifecycle status for a user's TAC work session.
-     * @enum {string}
-     */
-    WorkSessionStatus: 'draft' | 'wip' | 'finished' | 'failed';
-    /**
-     * WorkSessionTrashEmptied
-     * @description Response of ``DELETE /api/v1/work-sessions/trash``.
-     */
-    WorkSessionTrashEmptied: {
-      /** Purged */
-      purged: number;
-    };
-    /**
-     * WorkSessionUpdate
-     * @description Body for PATCH /api/v1/work-sessions/{id}.
-     */
-    WorkSessionUpdate: {
-      /** Conversion Params */
-      conversion_params?: {
-        [key: string]: unknown;
-      };
-      /** Converted Results */
-      converted_results?: {
-        [key: string]: unknown;
-      }[];
-      /** Errors */
-      errors?: string[];
-      /** Issues */
-      issues?: {
-        [key: string]: unknown;
-      }[];
-      /** Kv Upload Key */
-      kv_upload_key?: string | null;
-      /**
-       * Manual Tac
-       * @default
-       */
-      manual_tac: string;
-      /** Pending Files */
-      pending_files?: components['schemas']['PendingFilePayload'][];
-      product?: components['schemas']['WorkSessionProduct'] | null;
-      status?: components['schemas']['WorkSessionStatus'] | null;
-      /** Title */
-      title?: string | null;
-    };
-    /**
-     * WorstErrorStationModel
-     * @description Station with the most converter errors.
-     */
-    WorstErrorStationModel: {
-      /** Errors */
-      errors: number;
-      /** Icao */
-      icao: string;
-    };
-    /**
-     * ValidationLayer
-     * @description 7-layer IWXXM validation stages.
-     * @enum {string}
-     */
-    src__models__icao_opmet__ValidationLayer:
-      | 'AIRPORT_ICAO'
-      | 'TAC_SYNTAX'
-      | 'XML_WELLFORMED'
-      | 'XML_SCHEMA'
-      | 'SCHEMATRON'
-      | 'GML_REFERENCES'
-      | 'WMO_CODELISTS';
-    /**
-     * ValidationLayer
-     * @description Validation layer identifiers.
-     * @enum {string}
-     */
-    src__models__validation_part_1__ValidationLayer:
-      | 'airport_icao'
-      | 'tac_syntax'
-      | 'xml_wellformed'
-      | 'xml_schema'
-      | 'schematron'
-      | 'gml_references'
-      | 'wmo_codelists';
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  delete_account_api_v1_account_delete: {
-    parameters: {
-      query?: {
-        /** @description Browser id whose usage data is also deleted. */
-        client_id?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AccountDeleteResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  create_api_key_api_v1_api_keys_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['IssueApiKeyRequest'] | null;
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_api_key_api_v1_api_keys__key_id__delete: {
-    parameters: {
-      query?: never;
-      header?: {
-        'X-API-Key'?: string | null;
-      };
-      path: {
-        key_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_code_name_dictionary_api_v1_code_name_dictionary_get: {
-    parameters: {
-      query?: {
-        /** @description Search code or meaning */
-        q?: string | null;
-        /** @description Filter by product tag */
-        product?: string | null;
-        /** @description Filter by country tag */
-        country?: string | null;
-        /** @description Filter by WMO amendment label */
-        wmo_amendment?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CodeNameDictionaryResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  convert_api_v1_convert_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/x-www-form-urlencoded': components['schemas']['Body_convert_api_v1_convert_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConversionResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  convert_bulletin_api_v1_convert_bulletin_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'multipart/form-data': components['schemas']['Body_convert_bulletin_api_v1_convert_bulletin_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConvertBulletinResponse'];
-        };
-      };
-      /** @description Empty bulletin - no TAC reports after the abbreviated heading */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unsupported Media Type - multipart/form-data required */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Malformed abbreviated heading (INVALID_AHL) or missing required fields. Engine split failures may include an alias of bulletin_split_failed. */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  convert_zip_api_v1_convert_zip_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/x-www-form-urlencoded': components['schemas']['Body_convert_zip_api_v1_convert_zip_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  decode_tac_endpoint_api_v1_decode_tac_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'multipart/form-data': components['schemas']['Body_decode_tac_endpoint_api_v1_decode_tac_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DecodeTacResponse'];
-        };
-      };
-      /** @description Unsupported Media Type - multipart/form-data required */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing required product field */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  list_contacts_api_v1_dissemination_contacts_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  create_contact_api_v1_dissemination_contacts_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ContactIn'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_contact_api_v1_dissemination_contacts__contact_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contact_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_contact_api_v1_dissemination_contacts__contact_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        contact_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ContactPatch'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_drafts_api_v1_dissemination_drafts_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  create_draft_api_v1_dissemination_drafts_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DraftIn'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_draft_api_v1_dissemination_drafts__draft_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        draft_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_draft_api_v1_dissemination_drafts__draft_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        draft_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_draft_api_v1_dissemination_drafts__draft_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        draft_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DraftPatch'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  heading_api_v1_dissemination_heading_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['HeadingRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  heading_check_api_v1_dissemination_heading_check_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['HeadingCheckRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_station_defaults_api_v1_dissemination_station_defaults_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  delete_station_default_api_v1_dissemination_station_defaults__icao__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_station_default_api_v1_dissemination_station_defaults__icao__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StationDefaultPatch'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  dissemination_status_api_v1_dissemination_status_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  list_user_jobs_api_v1_eval_jobs_get: {
-    parameters: {
-      query?: {
-        page?: number;
-        per_page?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['JobListResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  create_evaluation_job_api_v1_eval_jobs_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['EvaluationRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['EvaluationJobResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_job_status_api_v1_eval_jobs__job_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        job_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['EvaluationJobStatus'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_job_results_api_v1_eval_jobs__job_id__results_get: {
-    parameters: {
-      query?: {
-        page?: number;
-        per_page?: number;
-        status_filter?: components['schemas']['ComparisonStatus'] | null;
-      };
-      header?: never;
-      path: {
-        job_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['EvaluationResultsResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_allowlist_api_v1_exchange_admin_allowlist_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  put_invitation_group_api_v1_exchange_admin_invitation_group_put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          [key: string]: unknown;
-        };
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_invitation_groups_api_v1_exchange_admin_invitation_groups_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  get_operator_prefs_api_v1_exchange_admin_prefs_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  put_national_remarks_api_v1_exchange_admin_prefs_national_remarks_put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          [key: string]: unknown;
-        };
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_templates_api_v1_exchange_admin_templates_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  put_template_api_v1_exchange_admin_templates_put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          [key: string]: unknown;
-        };
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  ingest_collect_api_v1_ingest_collect_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'multipart/form-data': components['schemas']['Body_ingest_collect_api_v1_ingest_collect_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-      /** @description COLLECT member extraction is not available. */
-      501: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  mass_ingest_api_v1_ingest_mass_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'multipart/form-data': components['schemas']['Body_mass_ingest_api_v1_ingest_mass_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': unknown;
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  lint_issue_catalog_api_v1_lint_issue_catalog_get: {
-    parameters: {
-      query?: {
-        product?: string | null;
-        family?: string | null;
-        issue_type?: string | null;
-        source_access?: string | null;
-        semantic_profile?: string | null;
-        exchange_profile?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LintIssueCatalogResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  lint_tac_api_v1_lint_tac_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'multipart/form-data': components['schemas']['Body_lint_tac_api_v1_lint_tac_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LintTacResponse'];
-        };
-      };
-      /** @description Unsupported Media Type - multipart/form-data required */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  live_check_api_v1_live_check_get: {
-    parameters: {
-      query: {
-        /** @description ICAO airport code. */
-        icao: string;
-        /** @description METAR or TAF. */
-        product?: string;
-        /** @description Allowlisted feed: noaa, met_no, or knmi. */
-        provider?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LiveCheckResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  read_feed_api_v1_live_feed_get: {
-    parameters: {
-      query?: {
-        /** @description Station, place name or product. Letters, digits and spaces only. */
-        q?: string;
-        /** @description One product. */
-        product?:
-          | ('metar' | 'speci' | 'taf' | 'sigmet' | 'airmet' | 'vaa' | 'tca' | 'vona')
-          | null;
-        /** @description err, warn, late or ok. */
-        result?: ('err' | 'warn' | 'late' | 'ok') | null;
-        /** @description ICAO location indicator. */
-        station?: string | null;
-        /** @description Rows per page. */
-        limit?: number;
-        /** @description Rows to skip. */
-        offset?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LiveFeedResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  read_live_map_api_v1_live_map_get: {
-    parameters: {
-      query: {
-        /** @description West edge of the view, in degrees. */
-        west: number;
-        /** @description South edge of the view, in degrees. */
-        south: number;
-        /** @description East edge of the view, in degrees. */
-        east: number;
-        /** @description North edge of the view, in degrees. */
-        north: number;
-        /** @description Comma-separated product ids. Defaults to every geographically located product. */
-        products?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  read_live_map_eval_api_v1_live_map_eval_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  refresh_live_map_eval_api_v1_live_map_eval_refresh_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  read_flight_categories_api_v1_live_map_metar_flight_categories_get: {
-    parameters: {
-      query: {
-        west: number;
-        south: number;
-        east: number;
-        north: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  read_map_providers_status_api_v1_live_map_providers_status_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  search_map_stations_api_v1_live_map_stations_search_get: {
-    parameters: {
-      query: {
-        /** @description ICAO prefix or site name fragment. */
-        q: string;
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  read_map_station_api_v1_live_map_stations__icao__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_consent_api_v1_privacy_consent_get: {
-    parameters: {
-      query: {
-        /** @description Anonymous browser id (UUID version 4). */
-        client_id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConsentRecord'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  post_consent_api_v1_privacy_consent_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ConsentRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConsentRecord'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  post_delete_api_v1_privacy_delete_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ClientIdRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PrivacyDeleteResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  post_error_report_api_v1_privacy_error_reports_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ErrorReportRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AcceptedResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  post_events_api_v1_privacy_events_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UsageEventsRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AcceptedResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  post_export_api_v1_privacy_export_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ClientIdRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PrivacyExportResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_catalog_api_v1_profiles_catalog_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ProfileCatalogResponse'];
-        };
-      };
-    };
-  };
-  list_conversion_templates_api_v1_profiles_conversion_templates_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConversionTemplateListResponse'];
-        };
-      };
-    };
-  };
-  create_conversion_template_api_v1_profiles_conversion_templates_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ConversionTemplateCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConversionTemplateOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  preview_conversion_template_api_v1_profiles_conversion_templates_preview_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ConversionTemplatePreviewRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConversionTemplatePreviewResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_conversion_template_api_v1_profiles_conversion_templates__template_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        template_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConversionTemplateOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_conversion_template_api_v1_profiles_conversion_templates__template_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        template_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_conversion_template_api_v1_profiles_conversion_templates__template_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        template_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ConversionTemplateUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ConversionTemplateOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_library_assets_api_v1_profiles_library_assets_get: {
-    parameters: {
-      query?: {
-        kind?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LibraryAssetListResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  create_library_asset_api_v1_profiles_library_assets_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LibraryAssetCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LibraryAssetOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  preview_library_rule_api_v1_profiles_library_assets_preview_rule_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LibraryRulePreviewRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LibraryRulePreviewResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  validate_library_yaml_api_v1_profiles_library_assets_validate_yaml_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LibraryYamlValidateRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LibraryYamlValidateResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_library_asset_api_v1_profiles_library_assets__asset_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        asset_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LibraryAssetOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_library_asset_api_v1_profiles_library_assets__asset_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        asset_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  update_library_asset_api_v1_profiles_library_assets__asset_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        asset_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LibraryAssetUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['LibraryAssetOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_overlays_api_v1_profiles_overlays_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['OverlayListResponse'];
-        };
-      };
-    };
-  };
-  create_overlay_api_v1_profiles_overlays_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['OverlayCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['OverlayOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_overlay_api_v1_profiles_overlays__overlay_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        overlay_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['OverlayOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_overlay_api_v1_profiles_overlays__overlay_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        overlay_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_overlay_api_v1_profiles_overlays__overlay_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        overlay_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['OverlayUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['OverlayOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_presets_api_v1_profiles_presets_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PresetListResponse'];
-        };
-      };
-    };
-  };
-  create_preset_api_v1_profiles_presets_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PresetCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PresetOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_preset_api_v1_profiles_presets__preset_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        preset_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PresetOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_preset_api_v1_profiles_presets__preset_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        preset_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_preset_api_v1_profiles_presets__preset_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        preset_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PresetUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PresetOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_rule_packs_api_v1_profiles_rule_packs_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RulePackListResponse'];
-        };
-      };
-    };
-  };
-  create_rule_pack_api_v1_profiles_rule_packs_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RulePackCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RulePackOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_rule_pack_api_v1_profiles_rule_packs__pack_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        pack_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RulePackOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_rule_pack_api_v1_profiles_rule_packs__pack_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        pack_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_rule_pack_api_v1_profiles_rule_packs__pack_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        pack_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RulePackUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RulePackOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_templates_api_v1_profiles_templates_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DisseminationTemplateListResponse'];
-        };
-      };
-    };
-  };
-  create_template_api_v1_profiles_templates_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DisseminationTemplateCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DisseminationTemplateOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_template_api_v1_profiles_templates__template_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        template_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DisseminationTemplateOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_template_api_v1_profiles_templates__template_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        template_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_template_api_v1_profiles_templates__template_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        template_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DisseminationTemplateUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['DisseminationTemplateOut'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_quality_metrics_api_v1_quality_metrics_get: {
-    parameters: {
-      query?: {
-        /** @description Optional product filter (e.g. metar, taf, sigmet) */
-        product?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['QualityMetricsListResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_quality_metrics_detail_api_v1_quality_metrics__stem__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        stem: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['QualityMetricsDetailResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_rule_catalogs_api_v1_rule_catalogs_get: {
-    parameters: {
-      query: {
-        /** @description tac | iwxxm | conversion | dissemination | decoding */
-        family: string;
-        product?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RuleCatalogResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  rule_hits_api_v1_rule_hits_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RuleHitsResponse'];
-        };
-      };
-      /** @description Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject) */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Work session database unavailable (code rule_hits_unavailable) */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  get_schema_status_api_v1_schema_status_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': unknown;
-        };
-      };
-    };
-  };
-  get_selection_options_api_v1_selection_options_get: {
-    parameters: {
-      query: {
-        /** @description conversion | tac_validation | iwxxm_validation | decoding | dissemination (first-party LIB.* ids) */
-        kind: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['SelectionOptionsResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_station_health_api_v1_station_health_get: {
-    parameters: {
-      query?: {
-        /** @description Time window: 6h, 1d, 30d, or 90d */
-        window?: string;
-        /** @description Optional product filter */
-        product?: string | null;
-        /** @description Optional letter grade filter */
-        grade?: string | null;
-        /** @description Optional WMO region filter: I, II, III, IV, V, VI, or unknown */
-        region?: string | null;
-        /** @description Max stations to return (up to 5000 when filtering by region, icao, or q) */
-        limit?: number;
-        /** @description Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*). */
-        icao?: string | null;
-        /** @description Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring */
-        q?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StationHealthListResponse'];
-        };
-      };
-      /** @description Invalid window, region, icao, or q */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_audit_report_api_v1_station_health_audit_report_get: {
-    parameters: {
-      query?: {
-        /** @description 30d or 90d (the store keeps 90 days) */
-        window?: string;
-        format?: string;
-        measures?: string;
-        include?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': unknown;
-          'application/pdf': unknown;
-          'text/csv': unknown;
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get: {
-    parameters: {
-      query?: {
-        /** @description Optional four-letter ICAO; filters failure_locations by place_key */
-        icao?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StationHealthEvalBenchmarkResponse'];
-        };
-      };
-      /** @description Invalid icao filter */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_incidents_api_v1_station_health_incidents_get: {
-    parameters: {
-      query?: {
-        status?: string;
-        icao?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['IncidentListResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  post_incident_api_v1_station_health_incidents_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['IncidentCreateRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['IncidentModel'];
-        };
-      };
-      /** @description Sign in */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Incident limit reached */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Body too large */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_incident_api_v1_station_health_incidents__incident_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        incident_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['IncidentUpdateRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['IncidentModel'];
-        };
-      };
-      /** @description Sign in */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No incident you opened */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_station_health_metrics_api_v1_station_health_metrics_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StationHealthMetricsResponse'];
-        };
-      };
-    };
-  };
-  get_station_health_overview_api_v1_station_health_overview_get: {
-    parameters: {
-      query?: {
-        /** @description 6h, 1d, 30d or 90d */
-        window?: string;
-        /** @description Custom start, YYYY-MM-DD */
-        from?: string | null;
-        /** @description Custom end (inclusive) */
-        to?: string | null;
-        icao_region?: string | null;
-        wmo_region?: string | null;
-        country?: string | null;
-        group?: string | null;
-        product?: string | null;
-        q?: string | null;
-        status?: string;
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StationHealthOverviewResponse'];
-        };
-      };
-      /** @description Custom period the store cannot aggregate, or a bad date range */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_schedules_api_v1_station_health_schedules_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ScheduleListResponse'];
-        };
-      };
-    };
-  };
-  get_one_schedule_api_v1_station_health_schedules__icao__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ScheduleModel'];
-        };
-      };
-      /** @description No schedule for this station */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  remove_schedule_api_v1_station_health_schedules__icao__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Sign in */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No schedule you set */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  patch_schedule_api_v1_station_health_schedules__icao__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ScheduleWriteRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ScheduleModel'];
-        };
-      };
-      /** @description Sign in */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Body too large */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  search_station_health_stations_api_v1_station_health_stations_get: {
-    parameters: {
-      query: {
-        /** @description Free text (1-32 chars): ICAO prefix or station name substring */
-        q: string;
-        /** @description Max candidates (default 20, max 50) */
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StationHealthStationSearchResponse'];
-        };
-      };
-      /** @description Invalid q */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_station_health_api_v1_station_health__icao__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StationHealthDetailResponse'];
-        };
-      };
-      /** @description Unknown station */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_station_health_series_api_v1_station_health__icao__series_get: {
-    parameters: {
-      query: {
-        /** @description Tier 1 metric id, for example metar_availability */
-        metric: string;
-        /** @description 6h, 1d, 30d (default), or 90d */
-        window?: string | null;
-        /** @description 1h (6h / 1d windows only) or 1d; defaults per window */
-        bucket?: string | null;
-      };
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['StationHealthSeriesResponse'];
-        };
-      };
-      /** @description Invalid metric, window, or bucket */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unknown station */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  station_point_api_v1_stations__icao__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        icao: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_airport_region_api_v1_translation_airport_region__airport_code__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        airport_code: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_centre_info_api_v1_translation_centre_info_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TranslationCentreInfo'];
-        };
-      };
-    };
-  };
-  statistics_health_api_v1_translation_health_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': unknown;
-        };
-      };
-    };
-  };
-  get_translation_statistics_api_v1_translation_statistics_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['TranslationStatisticsRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TranslationStatistics'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_statistics_by_region_api_v1_translation_statistics_by_region_get: {
-    parameters: {
-      query: {
-        /** @description Statistics period start (ISO 8601) */
-        start_date: string;
-        /** @description Statistics period end (ISO 8601) */
-        end_date: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_recent_statistics_api_v1_translation_statistics_recent_get: {
-    parameters: {
-      query?: {
-        /** @description Number of hours to query (1-168) */
-        hours?: number;
-        /** @description Filter by ICAO region */
-        icao_region?: components['schemas']['ICAORegion'] | null;
-        /** @description Filter by IWXXM version */
-        iwxxm_version?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TranslationStatistics'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  validate_comprehensive_api_v1_validate_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/x-www-form-urlencoded': components['schemas']['Body_validate_comprehensive_api_v1_validate_post'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ValidateResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_validation_layers_api_v1_validation_layers_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ValidationLayersResponse'];
-        };
-      };
-    };
-  };
-  validate_content_api_v1_validation_validate_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ValidationRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['AggregatedValidationResult'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  validate_multiple_api_v1_validation_validate_multi_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['BatchValidationRequest'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BatchValidationResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  get_supported_versions_api_v1_versions_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': unknown;
-        };
-      };
-    };
-  };
-  get_setup_api_v1_wis2_setup_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  delete_setup_api_v1_wis2_setup_delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  patch_setup_api_v1_wis2_setup_patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Wis2SetupPatch'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  list_work_sessions_api_v1_work_sessions_get: {
-    parameters: {
-      query?: {
-        status?: components['schemas']['WorkSessionStatus'] | null;
-        /** @description Comma-separated product filter (e.g. metar,speci for My METARs) */
-        product?: string | null;
-        from?: string | null;
-        to?: string | null;
-        include_deleted?: boolean;
-        page?: number;
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSessionListResponse'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  create_work_session_api_v1_work_sessions_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['WorkSessionCreate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSession'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  export_work_sessions_api_v1_work_sessions_export_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSessionExport'];
-        };
-      };
-    };
-  };
-  import_work_sessions_api_v1_work_sessions_import_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': Record<string, never>;
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSessionImportResult'];
-        };
-      };
-      /** @description Import file is larger than 5 MB */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Not a history file, or a session in it is not valid */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  empty_work_session_trash_api_v1_work_sessions_trash_delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSessionTrashEmptied'];
-        };
-      };
-    };
-  };
-  get_work_session_api_v1_work_sessions__session_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        session_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSession'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  delete_work_session_api_v1_work_sessions__session_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        session_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSession'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  update_work_session_api_v1_work_sessions__session_id__patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        session_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['WorkSessionUpdate'];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSession'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  restore_work_session_api_v1_work_sessions__session_id__restore_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        session_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['WorkSession'];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HTTPValidationError'];
-        };
-      };
-    };
-  };
-  health_health_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['HealthResponse'];
-        };
-      };
-    };
-  };
+    delete_account_api_v1_account_delete: {
+        parameters: {
+            query?: {
+                /** @description Browser id whose usage data is also deleted. */
+                client_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeleteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Account deletion is not configured on this server. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_api_key_api_v1_api_keys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueApiKeyRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_api_key_api_v1_api_keys__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-API-Key"?: string | null;
+            };
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_code_name_dictionary_api_v1_code_name_dictionary_get: {
+        parameters: {
+            query?: {
+                /** @description Search code or meaning */
+                q?: string | null;
+                /** @description Filter by product tag */
+                product?: string | null;
+                /** @description Filter by country tag */
+                country?: string | null;
+                /** @description Filter by WMO amendment label */
+                wmo_amendment?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeNameDictionaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convert_api_v1_convert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_convert_api_v1_convert_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convert_bulletin_api_v1_convert_bulletin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_convert_bulletin_api_v1_convert_bulletin_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertBulletinResponse"];
+                };
+            };
+            /** @description Empty bulletin - no TAC reports after the abbreviated heading */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unsupported Media Type - multipart/form-data required */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Malformed abbreviated heading (INVALID_AHL) or missing required fields. Engine split failures may include an alias of bulletin_split_failed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    convert_zip_api_v1_convert_zip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_convert_zip_api_v1_convert_zip_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decode_tac_endpoint_api_v1_decode_tac_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_decode_tac_endpoint_api_v1_decode_tac_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecodeTacResponse"];
+                };
+            };
+            /** @description Unsupported Media Type - multipart/form-data required */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing required product field */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_contacts_api_v1_dissemination_contacts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    create_contact_api_v1_dissemination_contacts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_contact_api_v1_dissemination_contacts__contact_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_contact_api_v1_dissemination_contacts__contact_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drafts_api_v1_dissemination_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    create_draft_api_v1_dissemination_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_draft_api_v1_dissemination_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_draft_api_v1_dissemination_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_draft_api_v1_dissemination_drafts__draft_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    heading_api_v1_dissemination_heading_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeadingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    heading_check_api_v1_dissemination_heading_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeadingCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_station_defaults_api_v1_dissemination_station_defaults_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    delete_station_default_api_v1_dissemination_station_defaults__icao__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_station_default_api_v1_dissemination_station_defaults__icao__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StationDefaultPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dissemination_status_api_v1_dissemination_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_user_jobs_api_v1_eval_jobs_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Evaluation store unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_evaluation_job_api_v1_eval_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationJobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Evaluation store unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_job_status_api_v1_eval_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationJobStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Evaluation store unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_job_results_api_v1_eval_jobs__job_id__results_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+                status_filter?: components["schemas"]["ComparisonStatus"] | null;
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationResultsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Evaluation store unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_allowlist_api_v1_exchange_admin_allowlist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_invitation_group_api_v1_exchange_admin_invitation_group_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_invitation_groups_api_v1_exchange_admin_invitation_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    get_operator_prefs_api_v1_exchange_admin_prefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_national_remarks_api_v1_exchange_admin_prefs_national_remarks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_templates_api_v1_exchange_admin_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_template_api_v1_exchange_admin_templates_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ingest_collect_api_v1_ingest_collect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_ingest_collect_api_v1_ingest_collect_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description COLLECT member extraction is not available. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mass_ingest_api_v1_ingest_mass_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_mass_ingest_api_v1_ingest_mass_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lint_issue_catalog_api_v1_lint_issue_catalog_get: {
+        parameters: {
+            query?: {
+                product?: string | null;
+                family?: string | null;
+                issue_type?: string | null;
+                source_access?: string | null;
+                semantic_profile?: string | null;
+                exchange_profile?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LintIssueCatalogResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lint_tac_api_v1_lint_tac_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_lint_tac_api_v1_lint_tac_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LintTacResponse"];
+                };
+            };
+            /** @description Unsupported Media Type - multipart/form-data required */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    live_check_api_v1_live_check_get: {
+        parameters: {
+            query: {
+                /** @description ICAO airport code. */
+                icao: string;
+                /** @description METAR or TAF. */
+                product?: string;
+                /** @description Allowlisted feed: noaa, met_no, or knmi. */
+                provider?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_feed_api_v1_live_feed_get: {
+        parameters: {
+            query?: {
+                /** @description Station, place name or product. Letters, digits and spaces only. */
+                q?: string;
+                /** @description One product. */
+                product?: ("metar" | "speci" | "taf" | "sigmet" | "airmet" | "vaa" | "tca" | "vona") | null;
+                /** @description err, warn, late or ok. */
+                result?: ("err" | "warn" | "late" | "ok") | null;
+                /** @description ICAO location indicator. */
+                station?: string | null;
+                /** @description Rows per page. */
+                limit?: number;
+                /** @description Rows to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveFeedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_live_map_api_v1_live_map_get: {
+        parameters: {
+            query: {
+                /** @description West edge of the view, in degrees. */
+                west: number;
+                /** @description South edge of the view, in degrees. */
+                south: number;
+                /** @description East edge of the view, in degrees. */
+                east: number;
+                /** @description North edge of the view, in degrees. */
+                north: number;
+                /** @description Comma-separated product ids. Defaults to every geographically located product. */
+                products?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_live_map_eval_api_v1_live_map_eval_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    refresh_live_map_eval_api_v1_live_map_eval_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    read_flight_categories_api_v1_live_map_metar_flight_categories_get: {
+        parameters: {
+            query: {
+                west: number;
+                south: number;
+                east: number;
+                north: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_map_providers_status_api_v1_live_map_providers_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    search_map_stations_api_v1_live_map_stations_search_get: {
+        parameters: {
+            query: {
+                /** @description ICAO prefix or site name fragment. */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_map_station_api_v1_live_map_stations__icao__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_consent_api_v1_privacy_consent_get: {
+        parameters: {
+            query: {
+                /** @description Anonymous browser id (UUID version 4). */
+                client_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_consent_api_v1_privacy_consent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_delete_api_v1_privacy_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientIdRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyDeleteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_error_report_api_v1_privacy_error_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ErrorReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_events_api_v1_privacy_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsageEventsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_export_api_v1_privacy_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientIdRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyExportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_catalog_api_v1_profiles_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileCatalogResponse"];
+                };
+            };
+        };
+    };
+    list_conversion_templates_api_v1_profiles_conversion_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionTemplateListResponse"];
+                };
+            };
+        };
+    };
+    create_conversion_template_api_v1_profiles_conversion_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionTemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_conversion_template_api_v1_profiles_conversion_templates_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionTemplatePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionTemplatePreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversion_template_api_v1_profiles_conversion_templates__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_conversion_template_api_v1_profiles_conversion_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_conversion_template_api_v1_profiles_conversion_templates__template_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionTemplateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_library_assets_api_v1_profiles_library_assets_get: {
+        parameters: {
+            query?: {
+                kind?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryAssetListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_library_asset_api_v1_profiles_library_assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryAssetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_library_rule_api_v1_profiles_library_assets_preview_rule_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryRulePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryRulePreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_library_yaml_api_v1_profiles_library_assets_validate_yaml_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryYamlValidateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryYamlValidateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_library_asset_api_v1_profiles_library_assets__asset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_library_asset_api_v1_profiles_library_assets__asset_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_library_asset_api_v1_profiles_library_assets__asset_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryAssetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_overlays_api_v1_profiles_overlays_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverlayListResponse"];
+                };
+            };
+        };
+    };
+    create_overlay_api_v1_profiles_overlays_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverlayCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverlayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_overlay_api_v1_profiles_overlays__overlay_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                overlay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverlayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_overlay_api_v1_profiles_overlays__overlay_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                overlay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_overlay_api_v1_profiles_overlays__overlay_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                overlay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverlayUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverlayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_presets_api_v1_profiles_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetListResponse"];
+                };
+            };
+        };
+    };
+    create_preset_api_v1_profiles_presets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_preset_api_v1_profiles_presets__preset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_preset_api_v1_profiles_presets__preset_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_preset_api_v1_profiles_presets__preset_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_rule_packs_api_v1_profiles_rule_packs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulePackListResponse"];
+                };
+            };
+        };
+    };
+    create_rule_pack_api_v1_profiles_rule_packs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RulePackCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulePackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rule_pack_api_v1_profiles_rule_packs__pack_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulePackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_rule_pack_api_v1_profiles_rule_packs__pack_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_rule_pack_api_v1_profiles_rule_packs__pack_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RulePackUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulePackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_profiles_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisseminationTemplateListResponse"];
+                };
+            };
+        };
+    };
+    create_template_api_v1_profiles_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisseminationTemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisseminationTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_template_api_v1_profiles_templates__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisseminationTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_template_api_v1_profiles_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_template_api_v1_profiles_templates__template_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisseminationTemplateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisseminationTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_quality_metrics_api_v1_quality_metrics_get: {
+        parameters: {
+            query?: {
+                /** @description Optional product filter (e.g. metar, taf, sigmet) */
+                product?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityMetricsListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_quality_metrics_detail_api_v1_quality_metrics__stem__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stem: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityMetricsDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rule_catalogs_api_v1_rule_catalogs_get: {
+        parameters: {
+            query: {
+                /** @description tac | iwxxm | conversion | dissemination | decoding */
+                family: string;
+                product?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleCatalogResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rule_hits_api_v1_rule_hits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleHitsResponse"];
+                };
+            };
+            /** @description Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Work session database unavailable (code rule_hits_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_schema_status_api_v1_schema_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_selection_options_api_v1_selection_options_get: {
+        parameters: {
+            query: {
+                /** @description conversion | tac_validation | iwxxm_validation | decoding | dissemination (first-party LIB.* ids) */
+                kind: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionOptionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_station_health_api_v1_station_health_get: {
+        parameters: {
+            query?: {
+                /** @description Time window: 6h, 1d, 30d, or 90d */
+                window?: string;
+                /** @description Optional product filter */
+                product?: string | null;
+                /** @description Optional letter grade filter */
+                grade?: string | null;
+                /** @description Optional WMO region filter: I, II, III, IV, V, VI, or unknown */
+                region?: string | null;
+                /** @description Max stations to return (up to 5000 when filtering by region, icao, or q) */
+                limit?: number;
+                /** @description Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*). */
+                icao?: string | null;
+                /** @description Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthListResponse"];
+                };
+            };
+            /** @description Invalid window, region, icao, or q */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_audit_report_api_v1_station_health_audit_report_get: {
+        parameters: {
+            query?: {
+                /** @description 30d or 90d (the store keeps 90 days) */
+                window?: string;
+                format?: string;
+                measures?: string;
+                include?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_station_health_eval_benchmark_api_v1_station_health_eval_benchmark_get: {
+        parameters: {
+            query?: {
+                /** @description Optional four-letter ICAO; filters failure_locations by place_key */
+                icao?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthEvalBenchmarkResponse"];
+                };
+            };
+            /** @description Invalid icao filter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_incidents_api_v1_station_health_incidents_get: {
+        parameters: {
+            query?: {
+                status?: string;
+                icao?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_incident_api_v1_station_health_incidents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentModel"];
+                };
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Incident limit reached */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_incident_api_v1_station_health_incidents__incident_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentModel"];
+                };
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No incident you opened */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_station_health_metrics_api_v1_station_health_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthMetricsResponse"];
+                };
+            };
+        };
+    };
+    get_station_health_overview_api_v1_station_health_overview_get: {
+        parameters: {
+            query?: {
+                /** @description 6h, 1d, 30d or 90d */
+                window?: string;
+                /** @description Custom start, YYYY-MM-DD */
+                from?: string | null;
+                /** @description Custom end (inclusive) */
+                to?: string | null;
+                icao_region?: string | null;
+                wmo_region?: string | null;
+                country?: string | null;
+                group?: string | null;
+                product?: string | null;
+                q?: string | null;
+                status?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthOverviewResponse"];
+                };
+            };
+            /** @description Custom period the store cannot aggregate, or a bad date range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_schedules_api_v1_station_health_schedules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleListResponse"];
+                };
+            };
+        };
+    };
+    get_one_schedule_api_v1_station_health_schedules__icao__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleModel"];
+                };
+            };
+            /** @description No schedule for this station */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_schedule_api_v1_station_health_schedules__icao__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No schedule you set */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_schedule_api_v1_station_health_schedules__icao__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleModel"];
+                };
+            };
+            /** @description Sign in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_station_health_stations_api_v1_station_health_stations_get: {
+        parameters: {
+            query: {
+                /** @description Free text (1-32 chars): ICAO prefix or station name substring */
+                q: string;
+                /** @description Max candidates (default 20, max 50) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthStationSearchResponse"];
+                };
+            };
+            /** @description Invalid q */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_station_health_api_v1_station_health__icao__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthDetailResponse"];
+                };
+            };
+            /** @description Unknown station */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_station_health_series_api_v1_station_health__icao__series_get: {
+        parameters: {
+            query: {
+                /** @description Tier 1 metric id, for example metar_availability */
+                metric: string;
+                /** @description 6h, 1d, 30d (default), or 90d */
+                window?: string | null;
+                /** @description 1h (6h / 1d windows only) or 1d; defaults per window */
+                bucket?: string | null;
+            };
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StationHealthSeriesResponse"];
+                };
+            };
+            /** @description Invalid metric, window, or bucket */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown station */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    station_point_api_v1_stations__icao__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                icao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_airport_region_api_v1_translation_airport_region__airport_code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                airport_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_centre_info_api_v1_translation_centre_info_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationCentreInfo"];
+                };
+            };
+        };
+    };
+    statistics_health_api_v1_translation_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_translation_statistics_api_v1_translation_statistics_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationStatisticsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationStatistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_statistics_by_region_api_v1_translation_statistics_by_region_get: {
+        parameters: {
+            query: {
+                /** @description Statistics period start (ISO 8601) */
+                start_date: string;
+                /** @description Statistics period end (ISO 8601) */
+                end_date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recent_statistics_api_v1_translation_statistics_recent_get: {
+        parameters: {
+            query?: {
+                /** @description Number of hours to query (1-168) */
+                hours?: number;
+                /** @description Filter by ICAO region */
+                icao_region?: components["schemas"]["ICAORegion"] | null;
+                /** @description Filter by IWXXM version */
+                iwxxm_version?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationStatistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_comprehensive_api_v1_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_validate_comprehensive_api_v1_validate_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_validation_layers_api_v1_validation_layers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationLayersResponse"];
+                };
+            };
+        };
+    };
+    validate_content_api_v1_validation_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AggregatedValidationResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_multiple_api_v1_validation_validate_multi_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchValidationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchValidationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_supported_versions_api_v1_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_setup_api_v1_wis2_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    delete_setup_api_v1_wis2_setup_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_setup_api_v1_wis2_setup_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Wis2SetupPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_work_sessions_api_v1_work_sessions_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["WorkSessionStatus"] | null;
+                /** @description Comma-separated product filter (e.g. metar,speci for My METARs) */
+                product?: string | null;
+                from?: string | null;
+                to?: string | null;
+                include_deleted?: boolean;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSessionListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_work_session_api_v1_work_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_work_sessions_api_v1_work_sessions_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSessionExport"];
+                };
+            };
+        };
+    };
+    import_work_sessions_api_v1_work_sessions_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSessionImportResult"];
+                };
+            };
+            /** @description Import file is larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a history file, or a session in it is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    empty_work_session_trash_api_v1_work_sessions_trash_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSessionTrashEmptied"];
+                };
+            };
+        };
+    };
+    get_work_session_api_v1_work_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_work_session_api_v1_work_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_work_session_api_v1_work_sessions__session_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkSessionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_work_session_api_v1_work_sessions__session_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    health_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
 }

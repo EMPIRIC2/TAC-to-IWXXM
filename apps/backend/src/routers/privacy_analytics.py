@@ -150,7 +150,7 @@ class BodyCapRoute(APIRoute):
             Request handler.
         """
         handler = super().get_route_handler()
-        cap = BODY_CAPS.get(self.path) if "POST" in self.methods else None
+        cap = BODY_CAPS.get(self.path) if "POST" in (self.methods or set()) else None
         if cap is None:
             return handler
 

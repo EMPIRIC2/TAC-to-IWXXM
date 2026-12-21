@@ -835,6 +835,626 @@
       "response": {
         "status": 200
       }
+    },
+    {
+      "description": "DELETE /api/v1/account",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/account"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/api-keys",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/api-keys"
+      },
+      "response": {
+        "status": 201
+      }
+    },
+    {
+      "description": "DELETE /api/v1/api-keys/{key_id}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/api-keys/{key_id}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "description": "GET /api/v1/code-name-dictionary",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/code-name-dictionary"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/dissemination/contacts",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dissemination/contacts"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/dissemination/contacts",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/dissemination/contacts"
+      },
+      "response": {
+        "status": 201
+      }
+    },
+    {
+      "description": "DELETE /api/v1/dissemination/contacts/{contact_id}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/dissemination/contacts/{contact_id}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "description": "PATCH /api/v1/dissemination/contacts/{contact_id}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/dissemination/contacts/{contact_id}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/dissemination/drafts",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dissemination/drafts"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/dissemination/drafts",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/dissemination/drafts"
+      },
+      "response": {
+        "status": 201
+      }
+    },
+    {
+      "description": "DELETE /api/v1/dissemination/drafts/{draft_id}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/dissemination/drafts/{draft_id}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "description": "GET /api/v1/dissemination/drafts/{draft_id}",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dissemination/drafts/{draft_id}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "PATCH /api/v1/dissemination/drafts/{draft_id}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/dissemination/drafts/{draft_id}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/dissemination/heading",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/dissemination/heading"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/dissemination/heading/check",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/dissemination/heading/check"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/dissemination/station-defaults",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dissemination/station-defaults"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "DELETE /api/v1/dissemination/station-defaults/{icao}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/dissemination/station-defaults/{icao}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "description": "PATCH /api/v1/dissemination/station-defaults/{icao}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/dissemination/station-defaults/{icao}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/dissemination/status",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/dissemination/status"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/exchange-admin/allowlist",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exchange-admin/allowlist"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "PUT /api/v1/exchange-admin/invitation-group",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/exchange-admin/invitation-group"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/exchange-admin/invitation-groups",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exchange-admin/invitation-groups"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/exchange-admin/prefs",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exchange-admin/prefs"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "PUT /api/v1/exchange-admin/prefs/national-remarks",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/exchange-admin/prefs/national-remarks"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/exchange-admin/templates",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exchange-admin/templates"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "PUT /api/v1/exchange-admin/templates",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/exchange-admin/templates"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/live-check",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/live-check"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/live-feed",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/live-feed"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/live-map/eval",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/live-map/eval"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/live-map/eval/refresh",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/live-map/eval/refresh"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/live-map/metar/flight-categories",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/live-map/metar/flight-categories"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/live-map/providers/status",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/live-map/providers/status"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/live-map/stations/search",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/live-map/stations/search"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/live-map/stations/{icao}",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/live-map/stations/{icao}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/privacy/consent",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/privacy/consent"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/privacy/consent",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/privacy/consent"
+      },
+      "response": {
+        "status": 201
+      }
+    },
+    {
+      "description": "POST /api/v1/privacy/delete",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/privacy/delete"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/privacy/error-reports",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/privacy/error-reports"
+      },
+      "response": {
+        "status": 202
+      }
+    },
+    {
+      "description": "POST /api/v1/privacy/events",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/privacy/events"
+      },
+      "response": {
+        "status": 202
+      }
+    },
+    {
+      "description": "POST /api/v1/privacy/export",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/privacy/export"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/rule-hits",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/rule-hits"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/audit-report",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/audit-report"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/eval-benchmark",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/eval-benchmark"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/incidents",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/incidents"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/station-health/incidents",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/station-health/incidents"
+      },
+      "response": {
+        "status": 201
+      }
+    },
+    {
+      "description": "PATCH /api/v1/station-health/incidents/{incident_id}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/station-health/incidents/{incident_id}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/metrics",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/metrics"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/overview",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/overview"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/schedules",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/schedules"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "DELETE /api/v1/station-health/schedules/{icao}",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/station-health/schedules/{icao}"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/schedules/{icao}",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/schedules/{icao}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "PATCH /api/v1/station-health/schedules/{icao}",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/station-health/schedules/{icao}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/stations",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/stations"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/{icao}",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/{icao}"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/station-health/{icao}/series",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/station-health/{icao}/series"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "DELETE /api/v1/wis2-setup",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/wis2-setup"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "description": "GET /api/v1/wis2-setup",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/wis2-setup"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "PATCH /api/v1/wis2-setup",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/wis2-setup"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "GET /api/v1/work-sessions/export",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/work-sessions/export"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "POST /api/v1/work-sessions/import",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/work-sessions/import"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "description": "DELETE /api/v1/work-sessions/trash",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/work-sessions/trash"
+      },
+      "response": {
+        "status": 200
+      }
     }
   ],
   "metadata": {

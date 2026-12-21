@@ -10416,6 +10416,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Account deletion is not configured on this server."
           }
         },
         "security": [
@@ -11516,6 +11519,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "List evaluation jobs",
@@ -11557,6 +11563,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "Create an evaluation job",
@@ -11601,6 +11610,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "Evaluation job status",
@@ -11684,6 +11696,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Evaluation store unavailable."
           }
         },
         "summary": "Evaluation job results",

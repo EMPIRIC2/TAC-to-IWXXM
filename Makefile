@@ -784,6 +784,7 @@ test-e2e-playwright-smoke:
 		ui-redesign-results-history.e2e.spec.ts \
 		ui-redesign-convert-regressions.e2e.spec.ts \
 		ui-redesign-adversarial.e2e.spec.ts \
+		ui-redesign-design-lock.e2e.spec.ts \
 		site-terms-gate.e2e.spec.ts \
 		tc-ev060-1006-auth.e2e.spec.ts \
 		f37-live-map.e2e.spec.ts \
