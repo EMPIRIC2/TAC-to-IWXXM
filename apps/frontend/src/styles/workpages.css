@@ -415,9 +415,12 @@
     overflow-wrap: anywhere;
   }
 
+  /* Thin side padding so CONVERT and DOWNLOAD fit a third of a 320px screen;
+     words break only when one alone is wider than the button (large text). */
   .wp-in-actions > .wp-btn {
     min-width: 0;
-    overflow-wrap: anywhere;
+    padding-inline: calc(6 * var(--px));
+    overflow-wrap: break-word;
     text-align: center;
   }
 
