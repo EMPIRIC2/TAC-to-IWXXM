@@ -20,6 +20,8 @@ from ..schemas.work_session import (
 from ..services.work_session_service import WorkSessionService
 from ..utilities.security import verify_supabase_token
 
+_MAX_PAGE = 100_000
+
 router = APIRouter()
 _bearer = HTTPBearer(auto_error=True)
 
@@ -107,7 +109,7 @@ def list_work_sessions(
     from_dt: datetime | None = Query(None, alias="from"),
     to_dt: datetime | None = Query(None, alias="to"),
     include_deleted: bool = Query(False),
-    page: int = Query(1, ge=1, le=100_000),  # a bigger page overflowed the Postgres OFFSET
+    page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     service: WorkSessionService = Depends(work_session_service),
 ) -> WorkSessionListResponse:
@@ -140,6 +142,8 @@ def list_work_sessions(
     object
         Return value.
     """
+    if page > _MAX_PAGE:  # a bigger page overflowed the Postgres OFFSET (Schemathesis)
+        raise HTTPException(status_code=422, detail=f"page must be at most {_MAX_PAGE}")
     items, total = service.list_sessions(
         status_filter=status_filter,
         products=_parse_product_filter(product),

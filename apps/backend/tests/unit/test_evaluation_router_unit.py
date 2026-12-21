@@ -145,7 +145,7 @@ async def test_get_job_status_not_found(monkeypatch):
     monkeypatch.setattr(eval_router, "get_job_for_user", fake_get_job_for_user)
 
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_status("job-x")
+        await eval_router.get_job_status("00000000-0000-4000-8000-0000000000aa")
 
     assert exc.value.status_code == 404
 
@@ -153,7 +153,7 @@ async def test_get_job_status_not_found(monkeypatch):
 @pytest.mark.asyncio
 async def test_get_job_status_completed_with_summary(monkeypatch):
     payload = {
-        "id": "job-1",
+        "id": "00000000-0000-4000-8000-000000000001",
         "status": "completed",
         "progress": 10,
         "total_stations": 10,
@@ -168,9 +168,9 @@ async def test_get_job_status_completed_with_summary(monkeypatch):
 
     monkeypatch.setattr(eval_router, "get_job_for_user", fake_get_job_for_user)
 
-    result = await eval_router.get_job_status("job-1")
+    result = await eval_router.get_job_status("00000000-0000-4000-8000-000000000001")
 
-    assert result.job_id == "job-1"
+    assert result.job_id == "00000000-0000-4000-8000-000000000001"
     assert result.summary.passed == 8
     assert result.completed_at is not None
 
@@ -209,7 +209,7 @@ async def test_get_job_results_with_status_filter(monkeypatch):
     monkeypatch.setattr(eval_router, "list_results_for_job", fake_list_results_for_job)
 
     result = await eval_router.get_job_results(
-        "job-1",
+        "00000000-0000-4000-8000-000000000001",
         page=2,
         per_page=1,
         status_filter=ComparisonStatus.PASS,
@@ -228,7 +228,7 @@ async def test_get_job_results_not_found(monkeypatch):
     monkeypatch.setattr(eval_router, "get_job_for_user", fake_get_job_for_user)
 
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_results("job-x")
+        await eval_router.get_job_results("00000000-0000-4000-8000-0000000000aa")
 
     assert exc.value.status_code == 404
 
@@ -272,7 +272,7 @@ async def test_get_job_status_store_unavailable_returns_503(monkeypatch):
 
     monkeypatch.setattr(eval_router, "get_job_for_user", boom)
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_status("job-x")
+        await eval_router.get_job_status("00000000-0000-4000-8000-0000000000aa")
     assert exc.value.status_code == 503
 
 
@@ -283,7 +283,7 @@ async def test_get_job_status_http_exception_reraises(monkeypatch):
 
     monkeypatch.setattr(eval_router, "get_job_for_user", boom)
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_status("job-x")
+        await eval_router.get_job_status("00000000-0000-4000-8000-0000000000aa")
     assert exc.value.status_code == 401
 
 
@@ -294,7 +294,7 @@ async def test_get_job_results_store_unavailable_on_job_lookup(monkeypatch):
 
     monkeypatch.setattr(eval_router, "get_job_for_user", boom)
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_results("job-x")
+        await eval_router.get_job_results("00000000-0000-4000-8000-0000000000aa")
     assert exc.value.status_code == 503
 
 
@@ -305,7 +305,7 @@ async def test_get_job_results_http_exception_on_job_lookup_reraises(monkeypatch
 
     monkeypatch.setattr(eval_router, "get_job_for_user", boom)
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_results("job-x")
+        await eval_router.get_job_results("00000000-0000-4000-8000-0000000000aa")
     assert exc.value.status_code == 403
 
 
@@ -320,7 +320,7 @@ async def test_get_job_results_store_unavailable_on_list(monkeypatch):
     monkeypatch.setattr(eval_router, "get_job_for_user", fake_get_job_for_user)
     monkeypatch.setattr(eval_router, "list_results_for_job", boom)
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_results("job-1", page=1, per_page=50)
+        await eval_router.get_job_results("00000000-0000-4000-8000-000000000001", page=1, per_page=50)
     assert exc.value.status_code == 503
 
 
@@ -335,7 +335,7 @@ async def test_get_job_results_http_exception_on_list_reraises(monkeypatch):
     monkeypatch.setattr(eval_router, "get_job_for_user", fake_get_job_for_user)
     monkeypatch.setattr(eval_router, "list_results_for_job", boom)
     with pytest.raises(HTTPException) as exc:
-        await eval_router.get_job_results("job-1", page=1, per_page=50)
+        await eval_router.get_job_results("00000000-0000-4000-8000-000000000001", page=1, per_page=50)
     assert exc.value.status_code == 422
 
 
@@ -356,7 +356,7 @@ async def test_list_user_jobs_with_summary(monkeypatch):
         return (
             [
                 {
-                    "id": "job-1",
+                    "id": "00000000-0000-4000-8000-000000000001",
                     "status": "completed",
                     "station_count": 5,
                     "progress": 5,
@@ -747,13 +747,14 @@ async def test_run_evaluation_job_comparison_exception(monkeypatch):
 
 
 @pytest.mark.parametrize("path", ["/api/v1/eval/jobs/0", "/api/v1/eval/jobs/0/results"])
-def test_job_id_that_is_not_a_uuid_answers_422_before_the_store(path: str) -> None:
+def test_job_id_that_is_not_a_uuid_answers_404_before_the_store(path: str) -> None:
     """Schemathesis found ``/eval/jobs/0`` gave 503: Postgres refused CAST('0' AS uuid)."""
     from fastapi.testclient import TestClient
     from src.api import app
 
     response = TestClient(app).get(path)
-    assert response.status_code == 422
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Job not found"}
 
 
 @pytest.mark.parametrize(
@@ -763,9 +764,15 @@ def test_job_id_that_is_not_a_uuid_answers_422_before_the_store(path: str) -> No
         "/api/v1/eval/jobs/00000000-0000-4000-8000-000000000001/results?page=100001",
     ],
 )
-def test_page_past_the_limit_answers_422(path: str) -> None:
+def test_page_past_the_limit_answers_422(path: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Schemathesis found a huge ``page`` overflowed the Postgres OFFSET and gave 503."""
     from fastapi.testclient import TestClient
     from src.api import app
 
-    assert TestClient(app).get(path).status_code == 422
+    async def fake_get_job_for_user(job_id, user_id):
+        return {"id": job_id}
+
+    monkeypatch.setattr(eval_router, "get_job_for_user", fake_get_job_for_user)
+    response = TestClient(app).get(path)
+    assert response.status_code == 422
+    assert response.json() == {"detail": "page must be at most 100000"}

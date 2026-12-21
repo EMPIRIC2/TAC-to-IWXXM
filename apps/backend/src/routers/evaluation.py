@@ -46,6 +46,41 @@ _ANONYMOUS_EVAL_USER_ID = str(UUID(int=0))
 _MAX_PAGE = 100_000
 
 
+def _job_uuid(job_id: str) -> str:
+    """
+    Return ``job_id`` as a canonical UUID string, or 404 when it is not a UUID.
+
+    Postgres refused ``CAST('0' AS uuid)`` and the route answered 503.
+
+    Parameters
+    ----------
+    job_id : str
+        Path value.
+
+    Returns
+    -------
+    str
+        Canonical UUID string.
+    """
+    try:
+        return str(UUID(job_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Job not found") from exc
+
+
+def _check_page(page: int) -> None:
+    """
+    Answer 422 for a page past ``_MAX_PAGE``.
+
+    Parameters
+    ----------
+    page : int
+        Requested page.
+    """
+    if page > _MAX_PAGE:
+        raise HTTPException(status_code=422, detail=f"page must be at most {_MAX_PAGE}")
+
+
 def _eval_user_id() -> str:
     """
     Return the store user id for unauthenticated evaluation routes.
@@ -260,7 +295,7 @@ async def create_evaluation_job(
     responses={503: {"description": "Evaluation store unavailable."}},
 )
 async def get_job_status(
-    job_id: UUID,
+    job_id: str,
 ) -> object:
     """
     Get the status of an evaluation job.
@@ -269,8 +304,8 @@ async def get_job_status(
 
     Parameters
     ----------
-    job_id : UUID
-        Job id; a value that is not a UUID gets 422.
+    job_id : str
+        Job id; a value that is not a UUID gets 404.
 
     Returns
     -------
@@ -278,7 +313,7 @@ async def get_job_status(
         Return value.
     """
     try:
-        job = await get_job_for_user(str(job_id), _eval_user_id())
+        job = await get_job_for_user(_job_uuid(job_id), _eval_user_id())
     except HTTPException:
         raise
     except Exception as exc:
@@ -315,8 +350,8 @@ async def get_job_status(
     responses={503: {"description": "Evaluation store unavailable."}},
 )
 async def get_job_results(
-    job_id: UUID,
-    page: int = Query(1, ge=1, le=_MAX_PAGE),
+    job_id: str,
+    page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=100),
     status_filter: ComparisonStatus | None = None,
 ) -> object:
@@ -342,7 +377,7 @@ async def get_job_results(
         Return value.
     """
     try:
-        job = await get_job_for_user(str(job_id), _eval_user_id())
+        job = await get_job_for_user(_job_uuid(job_id), _eval_user_id())
     except HTTPException:
         raise
     except Exception as exc:
@@ -350,10 +385,11 @@ async def get_job_results(
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
 
+    _check_page(page)
     offset = (page - 1) * per_page
     try:
         results_data, total_count = await list_results_for_job(
-            str(job_id),
+            _job_uuid(job_id),
             limit=per_page,
             offset=offset,
             status_filter=status_filter.value if status_filter else None,
@@ -380,7 +416,7 @@ async def get_job_results(
         )
 
     return EvaluationResultsResponse(
-        job_id=str(job_id),
+        job_id=job_id,
         results=results,
         page=page,
         per_page=per_page,
@@ -396,7 +432,7 @@ async def get_job_results(
     summary="List evaluation jobs",
     responses={503: {"description": "Evaluation store unavailable."}},
 )
-async def list_user_jobs(page: int = Query(1, ge=1, le=_MAX_PAGE), per_page: int = Query(20, ge=1, le=100)) -> object:
+async def list_user_jobs(page: int = Query(1, ge=1), per_page: int = Query(20, ge=1, le=100)) -> object:
     """
     List all evaluation jobs for the current user.
 
@@ -414,6 +450,7 @@ async def list_user_jobs(page: int = Query(1, ge=1, le=_MAX_PAGE), per_page: int
     object
         Return value.
     """
+    _check_page(page)
     offset = (page - 1) * per_page
     try:
         jobs_data, total_count = await list_jobs_for_user(_eval_user_id(), per_page, offset)

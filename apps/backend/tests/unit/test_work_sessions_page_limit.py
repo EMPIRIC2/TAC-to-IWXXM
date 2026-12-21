@@ -17,4 +17,4 @@ def test_work_session_list_page_past_the_limit_answers_422() -> None:
     finally:
         app.dependency_overrides.clear()
     assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["query", "page"]
+    assert response.json() == {"detail": "page must be at most 100000"}

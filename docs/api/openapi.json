@@ -11481,7 +11481,6 @@
             "required": false,
             "schema": {
               "default": 1,
-              "maximum": 100000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"
@@ -11586,7 +11585,6 @@
             "name": "job_id",
             "required": true,
             "schema": {
-              "format": "uuid",
               "title": "Job Id",
               "type": "string"
             }
@@ -11634,7 +11632,6 @@
             "name": "job_id",
             "required": true,
             "schema": {
-              "format": "uuid",
               "title": "Job Id",
               "type": "string"
             }
@@ -11645,7 +11642,6 @@
             "required": false,
             "schema": {
               "default": 1,
-              "maximum": 100000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"
@@ -16590,7 +16586,6 @@
             "required": false,
             "schema": {
               "default": 1,
-              "maximum": 100000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"
