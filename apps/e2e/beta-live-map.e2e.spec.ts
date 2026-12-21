@@ -11,7 +11,13 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { SEEDED_BAD, SEEDED_OK, markerCodes, openMap } from './beta-live-map-helpers';
+import {
+  SEEDED_BAD,
+  SEEDED_OK,
+  markerCodes,
+  openMap,
+  openMapPage,
+} from './beta-live-map-helpers';
 
 /** Legend texts per metric, from the design. */
 const LEGENDS: Record<string, [string, string, string]> = {
@@ -54,7 +60,7 @@ test.describe('Beta Live map', () => {
   });
 
   test('TC-BETA-MAP-002 Beta notice opens and lists what works', async ({ page }) => {
-    await openMap(page);
+    await openMapPage(page);
     const notice = page.getByTestId('map-beta-notice');
     await expect(notice).not.toHaveAttribute('open', /.*/);
     await notice.locator('summary').click();
@@ -66,7 +72,7 @@ test.describe('Beta Live map', () => {
   test('TC-BETA-MAP-003 Filters toggle opens and closes the panel', async ({
     page,
   }) => {
-    await openMap(page);
+    await openMapPage(page);
     const toggle = page.getByTestId('map-filters-toggle');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     // Opposite state: the panel is visible while the toggle is open.

@@ -15,11 +15,14 @@ import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 import {
+  HOSTED,
   SEEDED_BAD,
   SEEDED_OK,
   clickMarker,
   headerTexts,
+  markerCodes,
   openMap,
+  openMapPage,
   openStations,
 } from './beta-live-map-helpers';
 import { seedBetaDisplay } from './playwright-beta-auth';
@@ -199,7 +202,7 @@ test.describe('Beta Live map', () => {
   test('TC-BETA-MAP-011 keyboard only: Tab to Filters and open it with Enter', async ({
     page,
   }) => {
-    await openMap(page);
+    await openMapPage(page);
     const toggle = page.getByTestId('map-filters-toggle');
     let reached = false;
     for (let step = 0; step < 60 && !reached; step += 1) {
@@ -251,8 +254,36 @@ test.describe('Beta Live map', () => {
     await page.getByTestId('map-retry').click();
     await expect(page.getByTestId('map-error')).toHaveCount(0, { timeout: 30_000 });
     await expect(page.getByTestId('map-verdict')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId(`map-marker-${SEEDED_BAD}`)).toBeAttached({
-      timeout: 30_000,
+    if (!HOSTED) {
+      await expect(page.getByTestId(`map-marker-${SEEDED_BAD}`)).toBeAttached({
+        timeout: 30_000,
+      });
+    }
+  });
+
+  test('TC-BETA-MAP-013 real European stations are drawn from the API answer', async ({
+    page,
+  }) => {
+    const answered = new Set<string>();
+    page.on('response', async (response) => {
+      if (response.url().includes('/api/v1/live-map?') && response.ok()) {
+        const body = (await response.json().catch(() => ({}))) as {
+          places?: { place_key: string }[];
+        };
+        body.places?.forEach((place) => answered.add(place.place_key));
+      }
     });
+    await openMapPage(page);
+    await page.getByTestId('map-filters-toggle').click();
+    await page.getByTestId('map-more-filters').locator('summary').click();
+    await page.getByTestId('map-filter-icao').selectOption('EUR');
+    await page.getByTestId('map-filter-period').selectOption('12h');
+    await page.getByTestId('map-filter-wmo').selectOption('all');
+    await expect
+      .poll(async () => (await markerCodes(page)).length, { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    const codes = await markerCodes(page);
+    expect(codes.filter((code) => !answered.has(code))).toEqual([]);
+    await expect(page.getByTestId('map-sub')).toHaveText(/updated \d{2}:\d{2} UTC$/);
   });
 });
