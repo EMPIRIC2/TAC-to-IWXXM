@@ -141,3 +141,14 @@ def test_other_requests_pass_through_unread(scope: Scope) -> None:
     )
     assert seen == [b"\\u0000", b"http.disconnect"]
     assert sent[0]["status"] == 204
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["/api/v1/profiles/library-assets?kind=%2B%C3%A2%00", "/health?x=%00", "/api/v1/stations%00"],
+)
+def test_url_with_nul_answers_422(url: str) -> None:
+    """Schemathesis found ``kind=...%00`` reached Postgres and gave 503."""
+    response = TestClient(app).get(url)
+    assert response.status_code == 422
+    assert response.json() == {"detail": NUL_MESSAGE}

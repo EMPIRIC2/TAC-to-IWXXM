@@ -3,14 +3,16 @@ r"""Reject JSON request text that Postgres cannot store [Corpus: api] [Corpus: n
 Postgres ``text`` columns cannot hold a NUL character, and ``jsonb`` refuses
 the ``\\u0000`` escape. A JSON body with one reached the database and failed
 there with HTTP 500, 502 or 503 (found by the Schemathesis suite). This pure
-ASGI middleware answers 422 first, for any JSON write request whose strings or
-keys hold a NUL. Other requests pass through unread.
+ASGI middleware answers 422 first, for any request whose path or query string
+holds a NUL, and for any JSON write request whose strings or keys hold one.
+Other requests pass through unread.
 """
 
 from __future__ import annotations
 
 import json
 from typing import Final, cast
+from urllib.parse import unquote_to_bytes
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -35,6 +37,23 @@ def _is_json(scope: Scope) -> bool:
         if name.lower() == b"content-type":
             return b"json" in value.lower()
     return False
+
+
+def url_holds_nul(scope: Scope) -> bool:
+    """Return ``True`` when the decoded path or query string holds a NUL.
+
+    Parameters
+    ----------
+    scope : Scope
+        ASGI scope.
+
+    Returns
+    -------
+    bool
+        Whether ``%00`` (or a raw NUL) is in the URL.
+    """
+    query = bytes(scope.get("query_string", b""))
+    return "\x00" in str(scope.get("path", "")) or b"\x00" in unquote_to_bytes(query)
 
 
 def holds_nul(value: object) -> bool:
@@ -111,7 +130,7 @@ async def _send_nul_error(send: Send) -> None:
 
 
 class NulTextGuardMiddleware:
-    """Answer 422 for JSON write requests that hold a NUL character.
+    """Answer 422 for URLs and JSON write bodies that hold a NUL character.
 
     Parameters
     ----------
@@ -146,6 +165,9 @@ class NulTextGuardMiddleware:
         send : Send
             ASGI send.
         """
+        if scope["type"] == "http" and url_holds_nul(scope):
+            await _send_nul_error(send)
+            return
         if scope["type"] != "http" or scope.get("method") not in WRITE_METHODS or not _is_json(scope):
             await self.app(scope, receive, send)
             return

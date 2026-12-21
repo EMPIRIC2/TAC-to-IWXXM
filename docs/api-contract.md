@@ -122,8 +122,9 @@ operator UI without minting (A-007).
 
 ### JSON text with a NUL character
 
-Any `POST`, `PUT` or `PATCH` with a JSON body whose strings or keys hold the
-NUL character (`\u0000`) gets **422** `{"detail": "Text cannot contain the NUL
+Any request whose path or query string holds the NUL character (`%00`), and
+any `POST`, `PUT` or `PATCH` with a JSON body whose strings or keys hold it
+(`\u0000`), gets **422** `{"detail": "Text cannot contain the NUL
 character (\u0000)."}` before the route runs. Postgres cannot store NUL in
 text. Other bodies pass through unchanged.
 
