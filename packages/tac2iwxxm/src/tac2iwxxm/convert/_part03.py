@@ -412,6 +412,8 @@ def convert(
         residual_spans=residual_spans,
         issues=issues,
     )
+    if product_u == "VONA":
+        append_vona_duration_issue(tac=tac, ir=cast(dict[str, Any], ir), issues=issues)
     if profile_l in {EMIT_CA_ECCC, EMIT_IWXXM_US}:
         raw_remarks: object = ir.get("remark_issues")
         if isinstance(raw_remarks, list):

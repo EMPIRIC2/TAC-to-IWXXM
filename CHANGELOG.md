@@ -110,6 +110,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- A VONA `DUR` value that is not hours or minutes, such as `DUR: ONGOING`, no longer
+  disappears without a word. Conversion still succeeds, and a `VONA_DUR_UNREADABLE`
+  warning names the text and says it was left out of the IWXXM
+  (TC-VAL-STRICT-013). [Corpus: product §F32]
 - `POST /api/v1/validate` lists XSD or Schematron under `layers_failed` when that
   check rejected the file. Both stayed under `layers_passed`, so the page showed a
   tick on a failed step. Convert and Results now also show the XSD or Schematron

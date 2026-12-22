@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json",
-  "generated": "2026-12-01",
+  "generated": "2026-12-21",
   "issues": [
     {
       "code": "AIRPORT_ICAO",
@@ -2834,6 +2834,20 @@
       "source_id": "vona-ahl-fm205",
       "source_url": "vendor:documentation/webpages/AHL.asciidoc",
       "source_attribution": "vona-ahl-fm205 - vendor:documentation/webpages/AHL.asciidoc - Guidance silent residual; AHL/FM205/XSD cites ok"
+    },
+    {
+      "code": "VONA_DUR_UNREADABLE",
+      "severity": "warning",
+      "message_template": "The VONA DUR text could not be read as hours or minutes, so the duration was left out of the IWXXM. The IWXXM duration is a time period and cannot hold free text such as ONGOING. Conversion can continue. Give the duration in hours or minutes (for example 2HR or 1HR 30MIN), or use NIL.",
+      "product": "vona",
+      "tags": [
+        "convert",
+        "duration",
+        "vona"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType; free text is left out"
     },
     {
       "code": "VONA_ONSET_NIL",
