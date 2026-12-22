@@ -4,6 +4,7 @@ from __future__ import annotations
 
 # Imports/constants consumed by exec'd part bodies.
 import re
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from tac2iwxxm.time_anchor import short_dtg_to_iso
@@ -21,11 +22,109 @@ _ERUPTION_AT = re.compile(
     re.IGNORECASE,
 )
 
-_DAY_HHMM = re.compile(r"(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z")
+# The Z is optional: some centres leave it out of forecast times (``22/0600 S1406``).
+_DAY_HHMM = re.compile(r"(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z?")
+
+# Forecast labels vary: "+6 HR", "+6HR", a line break inside the label, no colon.
+_FCST_LABEL = re.compile(
+    r"^[ \t]*FCST\s+(?P<what>VA\s+CLD|PSN|MAX\s+WIND)\b(?:\s*\+\s*(?P<hours>\d{1,2})\s*(?:H(?:(?:OU)?RS?)?\b|(?=\s*:)))?"
+    r"(?P<colon>\s*:)?",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+# A forecast line whose label is not in the template, such as "FCST VA CLD (+6 HR): ...".
+_FCST_LINE = re.compile(r"FCST\b(?P<val>.*)$", re.IGNORECASE)
+
+_PSN_WITHOUT_COLON = re.compile(r"^[ \t]*PSN[ \t]+(?=[NS]\d)", re.MULTILINE)
+
+_RMK_LABEL = re.compile(r"^[ \t]*RMK\s*:", re.MULTILINE)
+
+_VAA_LABELS = frozenset(
+    {
+        "STATUS",
+        "DTG",
+        "VAAC",
+        "VOLCANO",
+        "PSN",
+        "AREA",
+        "SOURCE ELEV",
+        "SUMMIT ELEV",
+        "ADVISORY NR",
+        "INFO SOURCE",
+        "ERUPTION DETAILS",
+        "OBS VA DTG",
+        "OBS VA CLD",
+        "EST VA DTG",
+        "EST VA CLD",
+        "RMK",
+        "NXT ADVISORY",
+    }
+)
+
+_TCA_LABELS = frozenset(
+    {
+        "STATUS",
+        "DTG",
+        "TCAC",
+        "TC",
+        "ADVISORY NR",
+        "OBS PSN",
+        "CB",
+        "MOV",
+        "INTST CHANGE",
+        "C",
+        "MAX WIND",
+        "RMK",
+        "NXT MSG",
+        "NXT ADVISORY",
+    }
+)
+
+_NIL_REASON = {
+    "UNKNOWN": "unknown",
+    "NIL": "missing",
+    "NOT AVBL": "missing",
+    "NOT AVAILABLE": "missing",
+    "NOT PROVIDED": "missing",
+}
+
+_FCST_STATUS = {
+    "NO VA EXP": "NO_VOLCANIC_ASH_EXPECTED",
+    "NOT AVBL": "NOT_AVAILABLE",
+    "NOT AVAILABLE": "NOT_AVAILABLE",
+    "NOT PROVIDED": "NOT_PROVIDED",
+}
+
+_NOT_IDENTIFIABLE = re.compile(
+    r"^VA\s+NOT\s+IDENTIFIABLE(?:\s+(?:FM|FROM|ON)\s+(?:SATELLITE|STLT|SAT)(?:\s+(?:DATA|IMAGERY))?)?\b",
+)
+
+_LAYER_WIND = re.compile(
+    r"(?:\bWINDS?\s+)?\b(?:SFC/FL(?P<top>\d{2,3})|FL(?P<lo>\d{2,3})(?:/(?P<hi>\d{2,3}))?)\s+"
+    r"(?:(?P<vrb>VRB)|(?P<dir>\d{3})/)(?P<spd>\d{1,3})\s*(?P<unit>KT|MPS)\b",
+)
+
+_ELEVATION = re.compile(r"(?P<value>-?\d+)\s*(?P<unit>M|FT)(?:\s+AMSL)?(?:\s*\([^)]*\))?(?:\s+AMSL)?")
+
+_NO_NEXT = re.compile(r"\bNO\s+(?:FURTHER|MSG|ADVISORY)\b")
+
+_NEXT_TIME = re.compile(
+    r"(?P<before>(?:WILL\s+BE\s+ISSUED\s+BY|NO\s+LATER\s+THAN|NLT|BFR|BY)\s+)?(?P<dtg>(?:\d{8}|\d{2})/\d{4}Z)",
+)
+
+_WIND = re.compile(r"(?P<spd>\d+)\s*(?P<unit>MPS|KT)")
+
+_PRESSURE = re.compile(r"(\d+)\s*HPA")
+
+_STNR = re.compile(r"\bSTNR\b", re.IGNORECASE)
+
+# WMO KNHC example: a dissipated cyclone has solidi for the forecast position and wind.
+_SOLIDUS_PSN = re.compile(r"[NS]/+\s+[EW]/+")
+_SOLIDUS_WIND = re.compile(r"/+\s*(?:KT|MPS)")
 
 _MOV = re.compile(
     r"\bMOV\s+(?P<dir>NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)"
-    r"\s+(?P<spd>\d+)\s*(?P<unit>KT|KM/?H|MPS)\b",
+    r"\s+(?P<spd>\d+)(?P<range>-\d+)?\s*(?P<unit>KT|KM/?H|MPS)\b",
     re.IGNORECASE,
 )
 

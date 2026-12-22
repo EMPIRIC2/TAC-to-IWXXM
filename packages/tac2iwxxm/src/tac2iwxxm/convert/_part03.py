@@ -417,6 +417,8 @@ def convert(
     )
     if product_u == "VONA":
         append_vona_duration_issue(tac=tac, ir=cast(dict[str, Any], ir), issues=issues)
+    if product_u in {"VAA", "TCA"}:
+        append_advisory_line_issues(tac=tac, product_u=product_u, ir=cast(dict[str, Any], ir), issues=issues)
     if profile_l in {EMIT_CA_ECCC, EMIT_IWXXM_US}:
         raw_remarks: object = ir.get("remark_issues")
         if isinstance(raw_remarks, list):
