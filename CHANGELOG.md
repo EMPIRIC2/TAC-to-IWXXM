@@ -5,6 +5,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- Every conversion now checks that each part of the TAC is in the IWXXM. Text that no part
+  of the converter accounts for gives a `TAC_GROUP_NOT_CONVERTED` warning that quotes it and
+  gives its place, for example the mistyped `NOISG`. `POST /api/v1/convert` has a new field
+  `complete`. When it is false, Convert and Results say "Not complete" and not "Passed",
+  because XSD and Schematron cannot see a value that is absent (TC-VAL-STRICT-024).
+  [Corpus: product §F6] [Corpus: product §F7] [Corpus: api] [Corpus: ui-style]
 - UI redesign phase 2: Convert, Results and History rebuilt to the design canvas.
   Convert shows one result panel (Notes, Decoded, IWXXM, Validation, Files), the
   step while converting with Cancel, where a failed report stopped and how to fix
@@ -110,6 +116,8 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- An advisory with `STATUS: EXER` is now marked non-operational, for exercise. It was marked
+  operational (TC-VAL-STRICT-024). [Corpus: domain]
 - A METAR or SPECI bulletin with no trailing `=` converts again when the bulletin fields are
   set. It gave HTTP 400 `empty_bulletin`. Two reports with no `=` between them stay two reports
   (TC-VAL-STRICT-023). [Corpus: api] [Corpus: product §F6]

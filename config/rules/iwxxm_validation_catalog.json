@@ -638,6 +638,28 @@
       "source_locator": "IWXXM 2025-2 schemas; fires on convert when no element is built from some text of the report"
     },
     {
+      "code": "TAC_GROUP_NOT_CONVERTED",
+      "severity": "warning",
+      "message_template": "A part of the report has no value in the IWXXM, and the converter did not read it or did not write it. The message quotes the text and gives its place. Conversion can continue. Check the spelling of that part (for example NOSIG, not NOISG). If the spelling is correct, report the text as a converter fault.",
+      "product": null,
+      "tags": [
+        "convert",
+        "residual"
+      ],
+      "family": "iwxxm",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - text with no value in the IWXXM is found after conversion and quoted",
+      "source_type": "tier1",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-22",
+      "replacement_url": null,
+      "issue_type": "convert_output",
+      "source_access": "public",
+      "source_locator": "IWXXM 2025-2 schemas; fires on convert when the value of a group is not in the document and no other issue names the group"
+    },
+    {
       "code": "VAA_LINE_UNREADABLE",
       "severity": "warning",
       "message_template": "Text in a volcanic ash advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST VA CLD +6 HR: 23/0720Z NO VA EXP), or say NOT AVBL or NOT PROVIDED when there is no value.",

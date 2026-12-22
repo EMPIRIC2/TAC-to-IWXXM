@@ -22,7 +22,10 @@ import { WORK_COPY } from './workPagesCopy';
 type Schemas = components['schemas'];
 type DecodeWire = Schemas['DecodeTacResponse'];
 type LintWire = Schemas['LintTacResponse'];
-type ConvertWire = Schemas['ConversionResponse'];
+/** A 400 answer and an older server do not send `complete`. */
+type ConvertWire = Omit<Schemas['ConversionResponse'], 'complete'> & {
+  complete?: boolean;
+};
 type StopWire = Schemas['ConvertStopPoint'];
 /** Body of a 400 "All conversions failed" answer (`detail`). */
 interface ErrorDetailWire {
@@ -258,6 +261,7 @@ export type ConvertedFields = Pick<
   WorkReport,
   | 'outcome'
   | 'xml'
+  | 'complete'
   | 'notes'
   | 'groups'
   | 'stop'
@@ -332,6 +336,7 @@ export function convertedFields(
     product,
     outcome: failed ? 'failed' : 'converted',
     xml: failed ? null : outcome.xml,
+    complete: outcome.complete,
     notes: toNotes(lists.lintIssues.map(span), outcome.issues),
     groups: withResiduals(
       mergeGroups(tac, lists.segments.map(span)),
@@ -385,6 +390,7 @@ export function convertOutcome(
   const common = {
     xml: converted.results?.[0]?.content ?? null,
     semanticProfile: metadata.semantic_profile ?? null,
+    complete: converted.complete,
   };
   const part = converted.detail
     ? detailPart(converted.detail, span)
@@ -395,7 +401,7 @@ export function convertOutcome(
 /**
  * Outcome of one convert answer.
  * @example
- * const outcome = { stop: null, failure: null, issues: [], xml: '<iwxxm:METAR/>', semanticProfile: null };
+ * const outcome = { stop: null, failure: null, issues: [], xml: '<iwxxm:METAR/>', semanticProfile: null, complete: true };
  */
 export interface ConvertOutcome {
   stop: StopPoint | null;
@@ -403,6 +409,7 @@ export interface ConvertOutcome {
   issues: Schemas['ConversionIssue'][];
   xml: string | null;
   semanticProfile: string | null;
+  complete: boolean | undefined;
 }
 
 /** Stop, failure and findings of a 400 answer. */

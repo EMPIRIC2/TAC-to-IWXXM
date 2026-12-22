@@ -100,6 +100,20 @@ Golden comparison ignores ids and in-file links
 | iwxxm-validation | Is the produced XML valid for the pin? | `iwxxm-validate` |
 | bulletin | How do COLLECT, AHL, and packaging rules apply? | convert plus ops path |
 
+## Completeness
+
+Each part of a TAC is in the IWXXM or is quoted in an issue. XSD and Schematron read only the
+finished document, so they cannot see a lost value. After each conversion, `convert()` looks for the
+value of each TAC group in the document (`tac2iwxxm.completeness`). A group with no value that no
+other issue names gives a `TAC_GROUP_NOT_CONVERTED` warning, with the text and its place.
+
+- METAR and SPECI remarks are not part of the international report. `REMARKS_EXCLUDED` tells the user.
+- Remarks of other products are text like the rest, and must be in the document or in an issue.
+- Headings, line labels, `NNNN`, separators and joining words (`WI`, `OF`, `AND`) have no value.
+- A group of solidi (`////`) was not observed and has no value to lose.
+- The check counts. Two equal groups need two values.
+- The check does not see a value in the wrong element. An equal number elsewhere can hide a loss.
+
 ## Semantic vs exchange profiles
 
 Semantic profiles own TAC parse rules, REMARKS policy, and national IWXXM

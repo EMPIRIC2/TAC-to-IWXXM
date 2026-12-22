@@ -58,6 +58,7 @@
       "status": 200,
       "request_fields": [],
       "response_fields": [
+        "complete",
         "failed",
         "successful",
         "total_processed"

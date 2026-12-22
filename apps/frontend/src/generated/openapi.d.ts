@@ -3166,6 +3166,11 @@ export interface components {
          */
         ConversionResponse: {
             /**
+             * Complete
+             * @description True when each part of each report is in the IWXXM. False when a conversion failed or when an issue quotes text that is not in the IWXXM.
+             */
+            readonly complete: boolean;
+            /**
              * Errors
              * @description Error messages for failed conversions
              */

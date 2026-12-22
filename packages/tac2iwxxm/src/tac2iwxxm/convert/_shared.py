@@ -15,6 +15,7 @@ from tac_decoding.match import MatchContext, match_tac
 from tac_decoding.packs import load_packs
 
 from tac2iwxxm.bulletin import BulletinSplitError, iwxxm_filename, parse_ahl
+from tac2iwxxm.completeness import append_lost_group_issues
 from tac2iwxxm.convert_allowlist import products_for
 from tac2iwxxm.decode import decode_tac
 from tac2iwxxm.emit_map import emit_with_map
@@ -141,7 +142,7 @@ _STATUS_TEST = re.compile(r"(?im)^\s*STATUS:\s*TEST\s*$")
 
 _THIS_IS_A_TEST = re.compile(r"THIS IS A TEST", re.IGNORECASE)
 
-_EXERCISE_WORD = re.compile(r"\bEXERCISE\b", re.IGNORECASE)
+_EXERCISE_WORD = re.compile(r"\bEXER(?:CISE)?\b", re.IGNORECASE)
 
 _RMK_LINE = re.compile(r"RMK\s*:\s*(.*)$", re.IGNORECASE)
 

@@ -12,7 +12,7 @@ from tac2iwxxm.models.conversion_template import (
     SlotMode,
     SlotType,
 )
-from tac2iwxxm.models.convert_result import ConvertIssue, ConvertResult
+from tac2iwxxm.models.convert_result import INCOMPLETE_CODES, ConvertIssue, ConvertResult
 from tac2iwxxm.models.emit_map import EmitMap, EmitMapError
 from tac2iwxxm.models.exchange import MscFilenameParts, ProfileOutputSpec
 from tac2iwxxm.models.ir import (
@@ -37,6 +37,7 @@ from tac2iwxxm.models.library_yaml import (
 )
 
 __all__ = [
+    "INCOMPLETE_CODES",
     "AhlParts",
     "BridgeCapture",
     "BridgePreview",

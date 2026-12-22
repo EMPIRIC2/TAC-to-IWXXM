@@ -67,11 +67,11 @@ export function skippedSteps(report: Pick<WorkReport, 'validation'>): number {
 
 /**
  * Title and tone for a report that failed no check: success only when both
- * checks ran in full.
+ * checks ran in full and no part of the TAC is lost.
  * @example
  * // validHeadline(report);
  */
-export function validHeadline(report: Pick<WorkReport, 'validation'>): {
+export function validHeadline(report: Pick<WorkReport, 'validation' | 'complete'>): {
   tone: 'info' | 'success';
   title: string;
 } {
@@ -80,7 +80,7 @@ export function validHeadline(report: Pick<WorkReport, 'validation'>): {
     ...(xsd === 'skipped' ? [WORK_COPY.stepXsd] : []),
     ...(schematron === 'skipped' ? [WORK_COPY.stepSchematron] : []),
   ];
-  const title = validTitle(skipped, unchecked);
+  const title = validTitle(skipped, unchecked, report.complete);
   return { tone: title === WORK_COPY.passedTitle ? 'success' : 'info', title };
 }
 

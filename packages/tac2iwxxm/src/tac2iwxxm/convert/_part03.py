@@ -458,6 +458,7 @@ def convert(
 
     xml = _apply_permissible_usage(xml, tac)
     xml = refuse_nnnn_on_iwxxm(uuid_gml_ids(xml, tac.strip()))
+    append_lost_group_issues(tac=tac, product_u=product_u, xml=xml, issues=issues)
 
     # Soft-preview: surface incomplete time/vis/cloud tokens (Caribbean NMHS notes).
     if preview and product_u in {"METAR", "SPECI"} and isinstance(ir, dict):

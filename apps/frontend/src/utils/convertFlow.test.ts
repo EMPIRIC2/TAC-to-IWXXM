@@ -126,6 +126,25 @@ describe('convertedFields edges', () => {
     expect(fields.semanticProfile).toBeNull();
   });
 
+  it('keeps the word of the server on a lost part of the TAC', () => {
+    const answer = {
+      results: [
+        { name: 'a', content: '<iwxxm:METAR/>', source: 'manual', size_bytes: 14 },
+      ],
+      total_processed: 1,
+      successful: 1,
+      failed: 0,
+    };
+    const complete = (value?: boolean) =>
+      convertedFields('X', 'METAR', decoded, lint, { ...answer, complete: value })
+        .complete;
+    expect([complete(false), complete(true), complete()]).toEqual([
+      false,
+      true,
+      undefined,
+    ]);
+  });
+
   it('reads a 400 detail without errors, issues or stop', () => {
     const outcome = convertOutcome(
       {

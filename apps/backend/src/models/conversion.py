@@ -4,7 +4,8 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+from tac2iwxxm.models import INCOMPLETE_CODES
 
 from .conversion_stop_point import ConvertStopPoint
 
@@ -295,6 +296,24 @@ class ConversionResponse(BaseModel):
             "role, and how to fix it. Null when nothing blocks."
         ),
     )
+
+    @computed_field(  # type: ignore[prop-decorator]
+        description=(
+            "True when each part of each report is in the IWXXM. False when a conversion failed "
+            "or when an issue quotes text that is not in the IWXXM."
+        )
+    )
+    @property
+    def complete(self) -> bool:
+        """
+        Tell whether each part of each report is in the IWXXM.
+
+        Returns
+        -------
+        bool
+            False when a conversion failed or an issue names text that is not in the IWXXM.
+        """
+        return not self.errors and not any(issue.code in INCOMPLETE_CODES for issue in self.issues)
 
 
 class ErrorDetail(BaseModel):
