@@ -37,9 +37,14 @@ def test_tc_ev055_004_native_schematron_not_skipped(metar_2025_2_xml: str) -> No
     assert skipped == [], f"unexpected SCHEMATRON_SKIPPED: {skipped}"
 
 
-def test_tc_ev055_004_lxml_still_documents_xslt2_skip(metar_2025_2_xml: str) -> None:
-    """Engine matrix: lxml path soft-skips xslt2 (documented; not the Quality metrics path)."""
+def test_tc_ev055_004_lxml_still_documents_xslt2_skip(
+    metar_2025_2_xml: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Engine matrix: with no Saxon the lxml path soft-skips xslt2 (not the Quality metrics path)."""
     from iwxxm_validate import validate
+
+    monkeypatch.setattr("iwxxm_validate.schematron.saxon_available", lambda: False)
 
     report = validate(
         metar_2025_2_xml,

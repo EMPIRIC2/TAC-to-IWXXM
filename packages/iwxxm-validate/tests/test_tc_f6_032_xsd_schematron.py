@@ -68,9 +68,14 @@ def test_validate_vendor_metar_returns_structured_report(vendor_metar_xml: str) 
     assert not any(issue.code == "XML_SYNTAX_ERROR" for issue in report.issues)
 
 
-def test_validate_xslt2_schematron_skipped_non_blocking(vendor_metar_xml: str) -> None:
-    """WMO Schematron uses xslt2; lxml path must skip non-blocking (F2 parity)."""
+def test_validate_xslt2_schematron_skipped_non_blocking(
+    vendor_metar_xml: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """WMO Schematron uses xslt2; with no Saxon the lxml path must skip non-blocking (F2 parity)."""
     from iwxxm_validate import validate
+
+    monkeypatch.setattr("iwxxm_validate.schematron.saxon_available", lambda: False)
 
     report = validate(
         vendor_metar_xml,

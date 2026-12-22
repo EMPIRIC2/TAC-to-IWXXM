@@ -11,6 +11,7 @@ Spec: docs/test-plan.csv TC-VAL-STRICT-014.
 
 from __future__ import annotations
 
+import importlib
 import re
 from pathlib import Path
 
@@ -38,6 +39,14 @@ FIELDS = {
 @pytest.fixture(scope="module")
 def metar_xml() -> str:
     return METAR.read_text(encoding="utf-8")
+
+
+@pytest.fixture(autouse=True, params=["saxon", "rust"])
+def engine(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> str:
+    """Run each case on Saxon and on the Rust fallback (Saxon switched off)."""
+    if request.param == "rust":
+        monkeypatch.setattr(importlib.import_module("iwxxm_validate.validate_iwxxm"), "saxon_available", lambda: False)
+    return str(request.param)
 
 
 def _errors(xml: str) -> list[str]:
