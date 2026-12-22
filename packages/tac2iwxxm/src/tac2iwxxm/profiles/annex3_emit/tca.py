@@ -62,6 +62,30 @@ def _tca_format_pos(lat: float, lon: float) -> str:
     return f"{_one(lat)} {_one(lon)}"
 
 
+def _tca_wind_xml(slots: dict[str, Any], *, indent: int) -> str:
+    """
+    Write ``iwxxm:maximumSurfaceWindSpeed`` in the unit of the TAC.
+
+    Parameters
+    ----------
+    slots : dict[str, Any]
+        Observation or forecast slots.
+
+    indent : int
+        Spaces before the element.
+
+    Returns
+    -------
+    str
+        The element, or ``""`` when there is no wind.
+    """
+    for slot, uom in (("max_wind_mps", "m/s"), ("max_wind_kt", "[kn_i]")):
+        if slots.get(slot) is not None:
+            lead = "\n" + " " * indent
+            return f'{lead}<iwxxm:maximumSurfaceWindSpeed uom="{uom}">{slots[slot]}</iwxxm:maximumSurfaceWindSpeed>'
+    return ""
+
+
 def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     """
     Emit an IWXXM ``TropicalCycloneAdvisory`` document (F6.f / F27 themes T2-T3).
@@ -162,7 +186,7 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         mov: dict[str, Any] = cast(dict[str, Any], mov_raw) if isinstance(mov_raw, dict) else {}
         mov_xml = ""
         if mov.get("status") == "MOVING":
-            direction_deg = int(mov["direction_deg"])
+            direction_deg = f"{float(mov['direction_deg']):g}"
             speed = int(mov["speed"])
             speed_uom = str(mov.get("speed_uom", "km/h"))
             mov_xml = f"""
@@ -184,9 +208,7 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                 f'\n            <iwxxm:centralPressure uom="hPa">{ir["central_pressure_hpa"]}</iwxxm:centralPressure>'
             )
 
-        wind = ""
-        if ir.get("max_wind_mps") is not None:
-            wind = f'\n            <iwxxm:maximumSurfaceWindSpeed uom="m/s">{ir["max_wind_mps"]}</iwxxm:maximumSurfaceWindSpeed>'
+        wind = _tca_wind_xml(ir, indent=12)
 
         observation = f"""
     <iwxxm:observation>
@@ -206,29 +228,26 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
 
     forecast_blocks: list[str] = []
     for idx, fcst in enumerate(list(ir.get("forecasts") or [])):
-        time_iso = fcst.get("time")
         flat = fcst.get("lat")
         flon = fcst.get("lon")
-        if not time_iso or flat is None or flon is None:
-            continue
-        pos_txt = _tca_format_pos(float(flat), float(flon))
-        wind_xml = ""
-        if fcst.get("max_wind_mps") is not None:
-            wind_xml = f'\n            <iwxxm:maximumSurfaceWindSpeed uom="m/s">{fcst["max_wind_mps"]}</iwxxm:maximumSurfaceWindSpeed>'
+        if flat is None or flon is None:
+            reason = str(fcst.get("position_nil_reason") or "missing")
+            psn_xml = f"\n            <iwxxm:tropicalCyclonePosition{_nil_attr(reason, nillable=True)}/>"
+        else:
+            psn_xml = f"""
+            <iwxxm:tropicalCyclonePosition>
+                <gml:Point gml:id="fcst.pos.{idx}" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                    <gml:pos>{_tca_format_pos(float(flat), float(flon))}</gml:pos>
+                </gml:Point>
+            </iwxxm:tropicalCyclonePosition>"""
+        wind_xml = _tca_wind_xml(fcst, indent=12)
+        if not wind_xml:
+            reason = str(fcst.get("max_wind_nil_reason") or "missing")
+            wind_xml = f'\n            <iwxxm:maximumSurfaceWindSpeed uom="N/A"{_nil_attr(reason, nillable=True)}/>'
         forecast_blocks.append(
             f"""
     <iwxxm:forecast>
-        <iwxxm:TropicalCycloneForecastConditions gml:id="fcst.{idx}">
-            <iwxxm:phenomenonTime>
-                <gml:TimeInstant gml:id="t.fcst.{idx}">
-                    <gml:timePosition>{escape(str(time_iso))}</gml:timePosition>
-                </gml:TimeInstant>
-            </iwxxm:phenomenonTime>
-            <iwxxm:tropicalCyclonePosition>
-                <gml:Point gml:id="fcst.pos.{idx}" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
-                    <gml:pos>{pos_txt}</gml:pos>
-                </gml:Point>
-            </iwxxm:tropicalCyclonePosition>{wind_xml}
+        <iwxxm:TropicalCycloneForecastConditions gml:id="fcst.{idx}">{_phenomenon_time_xml(fcst.get("time"), gid=f"t.fcst.{idx}")}{psn_xml}{wind_xml}
         </iwxxm:TropicalCycloneForecastConditions>
     </iwxxm:forecast>"""
         )
@@ -238,17 +257,7 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     else:
         remarks_xml = '\n    <iwxxm:remarks nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
 
-    if ir.get("next_advisory_nil"):
-        next_xml = '\n    <iwxxm:nextAdvisoryTime nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
-    elif ir.get("next_advisory_time"):
-        next_xml = f"""
-    <iwxxm:nextAdvisoryTime>
-        <gml:TimeInstant gml:id="t.next">
-            <gml:timePosition>{escape(str(ir["next_advisory_time"]))}</gml:timePosition>
-        </gml:TimeInstant>
-    </iwxxm:nextAdvisoryTime>"""
-    else:
-        next_xml = ""
+    next_xml = _next_advisory_xml(ir)
 
     # Minimal fallback when observation block absent (sparse IR / adjacency fixtures).
     fallback = ""
@@ -265,11 +274,7 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         pressure = ""
         if ir.get("central_pressure_hpa") is not None:
             pressure = f'\n    <iwxxm:centralPressure uom="hPa">{ir["central_pressure_hpa"]}</iwxxm:centralPressure>'
-        wind = ""
-        if ir.get("max_wind_mps") is not None:
-            wind = (
-                f'\n    <iwxxm:maximumSurfaceWindSpeed uom="m/s">{ir["max_wind_mps"]}</iwxxm:maximumSurfaceWindSpeed>'
-            )
+        wind = _tca_wind_xml(ir, indent=4)
         fallback = f"{pos}{pressure}{wind}"
 
     override = ir.get("report_status")

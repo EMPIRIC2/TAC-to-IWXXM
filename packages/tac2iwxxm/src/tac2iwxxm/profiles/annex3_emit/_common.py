@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+from xml.sax.saxutils import escape
+
 _NS = {
     "2025-2": "http://icao.int/iwxxm/2025-2",
     "2023-1": "http://icao.int/iwxxm/2023-1",
@@ -110,6 +113,92 @@ def _sigmet_phenomenon_href(code: str) -> str:
     return _AIR_PHENOM_HREF.format(code=token)
 
 
+_NIL_HREF = "http://codes.wmo.int/common/nil/{reason}"
+
+
+def _nil_attr(reason: str, *, nillable: bool = False) -> str:
+    """
+    Return the ``nilReason`` attribute for an element with no value.
+
+    Parameters
+    ----------
+    reason : str
+        Member of the WMO ``common/nil`` code list.
+
+    nillable : bool, optional
+        ``True`` adds ``xsi:nil``, which a nillable element with a numeric or
+        geometry type needs.
+
+    Returns
+    -------
+    str
+        Attribute text with a leading space.
+
+    Examples
+    --------
+    >>> _nil_attr("unknown")
+    ' nilReason="http://codes.wmo.int/common/nil/unknown"'
+    """
+    nil = ' xsi:nil="true"' if nillable else ""
+    return f' nilReason="{_NIL_HREF.format(reason=reason)}"{nil}'
+
+
+def _next_advisory_xml(ir: dict[str, Any]) -> str:
+    """
+    Write ``iwxxm:nextAdvisoryTime`` for a VAA or TCA.
+
+    ``NO LATER THAN`` and ``WILL BE ISSUED BY`` give a latest time, which the
+    schema marks with ``indeterminatePosition="before"``.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed advisory.
+
+    Returns
+    -------
+    str
+        The element, or ``""`` when the TAC has no such line.
+    """
+    if ir.get("next_advisory_time"):
+        before = ' indeterminatePosition="before"' if ir.get("next_advisory_before") else ""
+        return f"""
+    <iwxxm:nextAdvisoryTime>
+        <gml:TimeInstant gml:id="t.next">
+            <gml:timePosition{before}>{escape(str(ir["next_advisory_time"]))}</gml:timePosition>
+        </gml:TimeInstant>
+    </iwxxm:nextAdvisoryTime>"""
+    reason = ir.get("next_advisory_nil_reason") or ("inapplicable" if ir.get("next_advisory_nil") else None)
+    return f"\n    <iwxxm:nextAdvisoryTime{_nil_attr(str(reason))}/>" if reason else ""
+
+
+def _phenomenon_time_xml(time_iso: object, *, gid: str) -> str:
+    """
+    Write ``iwxxm:phenomenonTime``, nil ``missing`` when the TAC has no time.
+
+    Parameters
+    ----------
+    time_iso : object
+        ISO time or ``None``.
+
+    gid : str
+        ``gml:id`` of the time instant.
+
+    Returns
+    -------
+    str
+        The element.
+    """
+    if not time_iso:
+        return f"\n            <iwxxm:phenomenonTime{_nil_attr('missing')}/>"
+    return f"""
+            <iwxxm:phenomenonTime>
+                <gml:TimeInstant gml:id="{gid}">
+                    <gml:timePosition>{escape(str(time_iso))}</gml:timePosition>
+                </gml:TimeInstant>
+            </iwxxm:phenomenonTime>"""
+
+
 __all__ = [
     "_AIR_PHENOM_HREF",
     "_CLOUD_HREF",
@@ -124,6 +213,9 @@ __all__ = [
     "_YUDO_NAME",
     "_YUDO_POS",
     "_fmt_coord",
+    "_next_advisory_xml",
+    "_nil_attr",
     "_ns",
+    "_phenomenon_time_xml",
     "_sigmet_phenomenon_href",
 ]

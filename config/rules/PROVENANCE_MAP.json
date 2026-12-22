@@ -2179,6 +2179,16 @@
       "note": "App 2 A2-1/A2-2"
     },
     {
+      "code": "TCA_LINE_UNREADABLE",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "tropicalCycloneAdvisory.xsd TropicalCycloneAdvisoryType: text with no IWXXM element is left out and quoted"
+    },
+    {
       "code": "TCA_NO_MSG_EXP",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -2489,6 +2499,16 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "App 2 A2-1/A2-2"
+    },
+    {
+      "code": "VAA_LINE_UNREADABLE",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "volcanicAshAdvisory.xsd VolcanicAshAdvisoryType: text with no IWXXM element is left out and quoted"
     },
     {
       "code": "VAA_NO_FURTHER_ADVISORIES",

@@ -2220,6 +2220,20 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2"
     },
     {
+      "code": "TCA_LINE_UNREADABLE",
+      "severity": "warning",
+      "message_template": "Text in a tropical cyclone advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST MAX WIND +6 HR: 45KT), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "product": "tca",
+      "tags": [
+        "convert",
+        "advisory",
+        "tca"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - tropicalCycloneAdvisory.xsd TropicalCycloneAdvisoryType: text with no IWXXM element is left out and quoted"
+    },
+    {
       "code": "TCA_NO_MSG_EXP",
       "severity": "info",
       "message_template": "This TCA next message is NO MSG EXP. Conversion can continue.",
@@ -2676,6 +2690,20 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2"
+    },
+    {
+      "code": "VAA_LINE_UNREADABLE",
+      "severity": "warning",
+      "message_template": "Text in a volcanic ash advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST VA CLD +6 HR: 23/0720Z NO VA EXP), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "product": "vaa",
+      "tags": [
+        "convert",
+        "advisory",
+        "vaa"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - volcanicAshAdvisory.xsd VolcanicAshAdvisoryType: text with no IWXXM element is left out and quoted"
     },
     {
       "code": "VAA_NO_FURTHER_ADVISORIES",

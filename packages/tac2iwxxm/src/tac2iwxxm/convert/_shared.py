@@ -280,3 +280,47 @@ def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[Con
             end=match.end(1) if match else None,
         )
     )
+
+
+def append_advisory_line_issues(*, tac: str, product_u: str, ir: dict[str, Any], issues: list[ConvertIssue]) -> None:
+    """Append one warning for each VAA or TCA line that is not fully in the IWXXM.
+
+    Parameters
+    ----------
+    tac:
+        Source TAC text.
+    product_u:
+        ``VAA`` or ``TCA``.
+    ir:
+        Convert intermediate representation; ``unread_lines`` holds the label and
+        the text that was left out.
+    issues:
+        Mutable convert issue list to extend.
+
+    Examples
+    --------
+    >>> found = []
+    >>> lines = [{"label": "MOV", "text": "N SLW"}]
+    >>> append_advisory_line_issues(tac="MOV: N SLW", product_u="TCA", ir={"unread_lines": lines}, issues=found)
+    >>> found[0].code, found[0].start, found[0].end
+    ('TCA_LINE_UNREADABLE', 5, 10)
+    """
+    for line in cast(list[dict[str, str]], ir.get("unread_lines") or []):
+        label, text = line["label"], line["text"]
+        # Labels can be split or lack the space in "+6HR", so allow any spacing.
+        spaced = r"\s*".join(re.escape(part) for part in re.findall(r"[A-Z]+|\d+|\S", label.upper()))
+        found = re.search(rf"(?mi)^[ \t]*{spaced}\s*:?", tac)
+        if found and text:
+            words = re.compile(r"\s+".join(map(re.escape, text.split())), re.IGNORECASE)
+            found = words.search(tac, found.end()) or found
+        what = f'"{text}" could not be read and was left out of the IWXXM' if text else "has no value that can be read"
+        issues.append(
+            ConvertIssue(
+                severity="warning",
+                code=f"{product_u}_LINE_UNREADABLE",
+                message=f"{product_u} line {label}: {what}.",
+                location=label.lower(),
+                start=found.start() if found else None,
+                end=found.end() if found else None,
+            )
+        )
