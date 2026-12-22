@@ -115,6 +115,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `VONA_DUR_UNREADABLE` warning names the text. Conversion still succeeds. Days are
   now read, so `DUR: 1 DAY 2HR` gives `P1DT2H` and not `PT2H`
   (TC-VAL-STRICT-013). [Corpus: product §F32]
+- Pages no longer show owner to-dos such as "[Confirm with CMO]" (Live map, Live feed,
+  Station health, Dissemination, WIS2 setup, Sign in). The Station health target now
+  reads "provisional" and the CMO criteria "not set up", on the page and in the audit
+  report (TC-UIR-COPY-001). [Corpus: ui-style] [Corpus: product §F39]
 - CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
   statistics to the hosted database it points to on every run. The API log names only
   the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]

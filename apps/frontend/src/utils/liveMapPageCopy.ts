@@ -1,6 +1,6 @@
 /**
  * Operator copy of the Beta Live map page (`/live-map`), word for word from
- * the design. `[Confirm …]` items are owner to-dos and stay visible.
+ * the design, without the owner's `[Confirm …]` to-dos: those never ship.
  * [Corpus: ui-style §Live map] [Corpus: fr FR-090..FR-097] [Corpus: product §F37]
  */
 
@@ -22,11 +22,6 @@ export const LMP_NOTICE_WORKS: readonly string[] = [
   'Latest METAR and TAF for each station, from Aviation Weather Center',
   'Colour stations by report age, timeliness or IWXXM XSD pass',
   'Station details and the stations table',
-];
-/** Beta notice: parts that do not work yet. */
-export const LMP_NOTICE_NOT_YET: readonly string[] = [
-  '[Confirm which layers are not live yet, e.g. SIGMET, AIRMET and advisories]',
-  '[Confirm: export of the current view]',
 ];
 
 /** Filter labels. */
@@ -196,10 +191,10 @@ export const LMP_TAF_TIP = 'Yes when a TAF for this station is valid right now.'
 export const LMP_COL_PCT_UNIT = '(%)';
 /** Tooltip of METAR timeliness. */
 export const LMP_MT_TIP =
-  'Share of METARs received from 15 min before to 6 min after observation time. [confirm against the CAR / CMO rule]';
+  'Share of METARs received from 15 min before to 6 min after observation time.';
 /** Tooltip of TAF timeliness. */
 export const LMP_TT_TIP =
-  'Share of TAFs received 30 to 60 min before their validity starts. [confirm against the CAR / CMO rule]';
+  'Share of TAFs received 30 to 60 min before their validity starts.';
 
 /** Weather cell when the METAR has no present weather. */
 export const LMP_WX_NONE = 'None';
@@ -261,7 +256,6 @@ export const LIVE_MAP_PAGE_COPY: OperatorVisibleCopyEntry[] = [
   ['filters', LMP_FILTERS],
   ['notice-summary', LMP_NOTICE_SUMMARY],
   ...LMP_NOTICE_WORKS.map((text, index) => [`notice-works-${index}`, text]),
-  ...LMP_NOTICE_NOT_YET.map((text, index) => [`notice-not-yet-${index}`, text]),
   ['icao-region', LMP_ICAO_REGION],
   ['icao-region-tip', LMP_ICAO_REGION_TIP],
   ['product', LMP_PRODUCT],

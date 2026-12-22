@@ -82,9 +82,9 @@ def test_verdict_config_default_file_and_env_override(monkeypatch, tmp_path) -> 
     clear_verdict_config_cache()
     cfg = load_verdict_config()
     assert cfg.target_pct == 95.0
-    assert cfg.target_note == "Confirm CAR / CMO target"
+    assert cfg.target_note == "provisional"
     assert cfg.cmo_members == frozenset()
-    assert (cfg.cmo_label, cfg.cmo_configured, cfg.cmo_note) == ("CMO criteria", False, "To confirm")
+    assert (cfg.cmo_label, cfg.cmo_configured, cfg.cmo_note) == ("CMO criteria", False, "not set up")
     assert cfg.schematron_in_monitoring is False
     path = tmp_path / "v.json"
     _write(
@@ -131,7 +131,7 @@ def test_verdict_config_fallbacks(monkeypatch, tmp_path, content) -> None:
     assert cfg.cmo_members == frozenset()
     assert cfg.cmo_configured is False
     assert cfg.schematron_in_monitoring is False
-    assert cfg.target_note == "Confirm CAR / CMO target"
+    assert cfg.target_note == "provisional"
     clear_verdict_config_cache()
 
 
