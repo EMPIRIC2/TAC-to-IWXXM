@@ -110,15 +110,6 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
-- VAA and TCA lines no longer disappear on conversion. The converter now reads the
-  forms that centres send: `+6HR` and other forecast hours, labels split over two
-  lines, `NOT AVBL` and `NOT PROVIDED`, elevation in feet, wind in knots, `EST VA`,
-  ash not identifiable (with layer winds), times without `Z`, `NO FURTHER ADVISORIES`
-  and "issued by" times. A value the TAC says it does not have is written as nil, as
-  in the WMO examples. Text that still cannot be read gives a `VAA_LINE_UNREADABLE`
-  or `TCA_LINE_UNREADABLE` warning that quotes it. A forecast day in the next month
-  now gets that month (TC-VAL-STRICT-015 to TC-VAL-STRICT-018).
-  [Corpus: product §F26] [Corpus: product §F27] [Corpus: domain]
 - Converted IWXXM now meets official Schematron rules that the validator did not
   check before. Every `gml:id` is `uuid.` plus a version 4 UUID, derived from the
   TAC so the same TAC gives the same XML, and in-file links follow
@@ -170,6 +161,15 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `VONA_DUR_UNREADABLE` warning names the text. Conversion still succeeds. Days are
   now read, so `DUR: 1 DAY 2HR` gives `P1DT2H` and not `PT2H`
   (TC-VAL-STRICT-013). [Corpus: product §F32]
+- VAA and TCA lines no longer disappear on conversion. The converter now reads the
+  forms that centres send: `+6HR` and other forecast hours, labels split over two
+  lines, `NOT AVBL` and `NOT PROVIDED`, elevation in feet, wind in knots, `EST VA`,
+  ash not identifiable (with layer winds), times without `Z`, `NO FURTHER ADVISORIES`
+  and "issued by" times. A value the TAC says it does not have is written as nil, as
+  in the WMO examples. Text that still cannot be read gives a `VAA_LINE_UNREADABLE`
+  or `TCA_LINE_UNREADABLE` warning that quotes it. A forecast day in the next month
+  now gets that month (TC-VAL-STRICT-015 to TC-VAL-STRICT-018).
+  [Corpus: product §F26] [Corpus: product §F27] [Corpus: domain]
 - Live coverage gaps left after #1804: a scheduled **Live Canary** workflow
   (`live-canary.yml`, every 6 h) probes staging and production between deploys
   and keeps one auto-closing `live-canary` issue per host; **Staging smoke** now
