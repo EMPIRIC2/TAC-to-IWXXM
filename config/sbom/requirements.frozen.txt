@@ -7,11 +7,11 @@ alembic==1.18.5
 annotated-doc==0.0.4
 annotated-types==0.7.0
 antlr4-python3-runtime==4.9.3
-anyio==4.13.0
+anyio==4.14.2
 asyncpg==0.31.0
 attrs==26.1.0
 basedpyright==1.39.8
-certifi==2026.5.20
+certifi==2026.11.20
 cffi==2.0.0 ; platform_python_implementation != 'PyPy'
 cfgv==3.5.0
 charset-normalizer==3.4.7
@@ -24,7 +24,6 @@ deptry==0.25.1
 distlib==0.4.3
 dnspython==2.8.0
 docker==7.2.0
-ecdsa==0.19.2
 email-validator==2.3.0
 fastapi==0.137.0
 filelock==3.29.4
@@ -70,13 +69,12 @@ pre-commit==4.6.0
 prometheus-client==0.25.0
 psycopg==3.3.4
 psycopg-binary==3.3.4 ; implementation_name != 'pypy'
-pyasn1==0.6.4
 pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
 pydantic==2.13.4
 pydantic-core==2.46.4
 pydantic-settings==2.14.2
 pygments==2.20.0
-pyjwt==2.13.0
+pyjwt==2.14.0
 pymysql==1.2.0
 pyodbc==5.3.0
 pyrate-limiter==4.4.0
@@ -86,7 +84,6 @@ pytest-cov==7.1.0
 pytest-gremlins==1.9.0
 python-discovery==1.4.2
 python-dotenv==1.2.2
-python-jose==3.5.0
 python-multipart==0.0.32
 pywin32==312 ; sys_platform == 'win32'
 pyyaml==6.0.3
@@ -97,12 +94,10 @@ requirements-parser==0.13.1
 respx==0.23.1
 rich==15.0.0
 rpds-py==2026.6.3
-rsa==4.9.1
 ruff==0.15.17
 schemathesis==4.24.3
 sentry-sdk==2.66.1
 sgp4==2.25
-six==1.17.0
 skyfield==1.54
 slowapi==0.1.10
 sortedcontainers==2.4.0
