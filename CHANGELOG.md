@@ -156,6 +156,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   gate is unchanged. The workbench re-dates advisory demo bodies on load
   (`redateAdvisoryExample`) so the official samples no longer show 2004 / 2020 /
   2024 dates in the preview. [Corpus: product §F26/F27/F28/F32] [Corpus: domain]
+- A VONA `DUR` value that is not wholly days, hours and minutes, such as
+  `DUR: ONGOING` or `DUR: APPROX 2HR`, is left out of the IWXXM, and a
+  `VONA_DUR_UNREADABLE` warning names the text. Conversion still succeeds. Days are
+  now read, so `DUR: 1 DAY 2HR` gives `P1DT2H` and not `PT2H`
+  (TC-VAL-STRICT-013). [Corpus: product §F32]
 - Live coverage gaps left after #1804: a scheduled **Live Canary** workflow
   (`live-canary.yml`, every 6 h) probes staging and production between deploys
   and keeps one auto-closing `live-canary` issue per host; **Staging smoke** now

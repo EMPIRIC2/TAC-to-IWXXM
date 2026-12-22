@@ -2591,6 +2591,16 @@
       "note": "Guidance silent residual; AHL/FM205/XSD cites ok"
     },
     {
+      "code": "VONA_DUR_UNREADABLE",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/vona-encode-remine-ev035-mining-notes.md",
+      "ticket": "",
+      "note": "metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType; free text is left out"
+    },
+    {
       "code": "VONA_ONSET_NIL",
       "status": "ok",
       "source_id": "vona-ahl-fm205",

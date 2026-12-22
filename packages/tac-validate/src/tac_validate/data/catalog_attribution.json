@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-01",
+  "generated": "2026-12-21",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AIRPORT_ICAO": {
@@ -1360,6 +1360,13 @@
       "status": "ok",
       "note": "Guidance silent residual; AHL/FM205/XSD cites ok",
       "source_attribution": "vona-ahl-fm205 - vendor:documentation/webpages/AHL.asciidoc - Guidance silent residual; AHL/FM205/XSD cites ok"
+    },
+    "VONA_DUR_UNREADABLE": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType; free text is left out",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType; free text is left out"
     },
     "VONA_ONSET_NIL": {
       "source_id": "vona-ahl-fm205",

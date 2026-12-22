@@ -591,6 +591,29 @@
       "issue_type": "convert_output",
       "source_access": "public",
       "source_locator": "EUR Doc 014 SIGMET templates; companions INVALID_SIGMET_CNL SIGMET_SEQUENCE"
+    },
+    {
+      "code": "VONA_DUR_UNREADABLE",
+      "severity": "warning",
+      "message_template": "The VONA DUR text could not be read as days, hours or minutes, so the duration was left out of the IWXXM. The IWXXM duration is a time period and cannot hold free text such as ONGOING. Conversion can continue. Give only days, hours and minutes (for example 2HR, 1HR 30MIN or 1 DAY 2HR), or use NIL.",
+      "product": "vona",
+      "tags": [
+        "convert",
+        "duration",
+        "vona"
+      ],
+      "family": "iwxxm",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType",
+      "source_type": "tier1",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-21",
+      "replacement_url": null,
+      "issue_type": "convert_output",
+      "source_access": "public",
+      "source_locator": "IWXXM metFeature.xsd Volcano/duration; fires on convert when any of the DUR text is not days, hours or minutes"
     }
   ]
 }
