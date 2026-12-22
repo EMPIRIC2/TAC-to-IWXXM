@@ -11,7 +11,7 @@
  * [Corpus: ui-style] [Corpus: api] [Corpus: fr FR-090..FR-097]
  * [Corpus: tech-spec TR-13..TR-16] [Corpus: product §F39] [Corpus: tests]
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type Response } from '@playwright/test';
 
 import {
   BAD,
@@ -24,6 +24,14 @@ import {
   sortHeader,
   tick,
 } from './beta-station-health-helpers';
+
+/** The table shows exactly the stations of one overview answer. */
+async function expectRowsOf(page: Page, answer: Response): Promise<void> {
+  const { stations } = (await answer.json()) as Overview;
+  await expect
+    .poll(async () => (await rowCodes(page)).sort())
+    .toEqual(stations.map((s) => s.icao).sort());
+}
 
 test.describe('Beta Station health', () => {
   // The 30-day overview and the date inputs are slow on a busy dev machine.
@@ -89,10 +97,12 @@ test.describe('Beta Station health', () => {
     );
     await page.getByTestId('health-range-from').fill(day(10));
     await page.getByTestId('health-range-to').fill(day(1));
-    expect((await valid).status()).toBe(200);
+    const validAnswer = await valid;
+    expect(validAnswer.status()).toBe(200);
     // Opposite state: a start date after the end date shows this error below.
     await expect(page.getByTestId('health-range-error')).toHaveCount(0);
-    await expect(page.getByTestId(`health-row-${BAD}`)).toBeVisible();
+    // Hosted sites hold real stations, so compare with the answer, not a demo station.
+    await expectRowsOf(page, validAnswer);
     await expect(page.getByTestId('health-verdict')).toContainText('Chosen dates.');
 
     // from > to: the page says so and does not ask the API.
@@ -121,9 +131,16 @@ test.describe('Beta Station health', () => {
     expect(detail).toContain('90 days');
     await expect(page.getByTestId('health-error-text')).toHaveText(detail);
     // Opposite state: a valid range again clears the error.
+    const again = page.waitForResponse(
+      (r) =>
+        r.url().includes('/station-health/overview') &&
+        r.url().includes(`from=${day(5)}`) &&
+        r.url().includes(`to=${day(1)}`),
+    );
     await page.getByTestId('health-range-from').fill(day(5));
+    const againAnswer = await again;
     await expect(page.getByTestId('health-error')).toHaveCount(0);
-    await expect(page.getByTestId(`health-row-${BAD}`)).toBeVisible();
+    await expectRowsOf(page, againAnswer);
   });
 
   test('TC-BETA-HEALTH-003 each filter narrows the table and Clear filters resets', async ({
@@ -156,7 +173,11 @@ test.describe('Beta Station health', () => {
     await expectRows(pick((s) => s.wmo_region === 'VI'));
     await page.getByTestId('health-filter-wmo').selectOption('');
 
-    const country = data.stations.find((s) => s.icao === 'SYCJ')?.country ?? 'Guyana';
+    const country =
+      data.stations.find((s) => s.icao === 'SYCJ')?.country ??
+      data.stations.find((s) => s.country)?.country ??
+      '';
+    expect(country).not.toBe('');
     await page.getByTestId('health-filter-country').selectOption(country);
     await expectRows(pick((s) => s.country === country));
     await page.getByTestId('health-filter-country').selectOption('');
@@ -178,8 +199,9 @@ test.describe('Beta Station health', () => {
         r.url().includes('/station-health/overview') && r.url().includes('product=taf'),
     );
     await page.getByTestId('health-filter-product').selectOption('taf');
-    expect((await tafOnly).status()).toBe(200);
-    await expect(page.getByTestId(`health-row-${BAD}`)).toBeVisible();
+    const tafAnswer = await tafOnly;
+    expect(tafAnswer.status()).toBe(200);
+    await expectRowsOf(page, tafAnswer);
 
     // Two filters at once, then Clear filters resets every one.
     await page.getByTestId('health-filter-icao').selectOption('CAR');
