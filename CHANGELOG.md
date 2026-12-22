@@ -110,6 +110,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- Schematron no longer rejects a report whose temperature, dew point or pressure is
+  missing. The Rust engine could not read `xsi:nil`, so rules for units fired on nil
+  values and Convert said "Not valid" (TC-VAL-STRICT-014). [Corpus: product §F2]
+  [Corpus: product §F13]
 - CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
   statistics to the hosted database it points to on every run. The API log names only
   the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]

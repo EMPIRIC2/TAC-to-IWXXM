@@ -720,7 +720,8 @@ fn prepare_schematron_for_xmloxide(sch_text: &str, sch_path: &str) -> String {
     if !is_2025_2 {
         return remapped;
     }
-    let with_if = rewrite_xpath2_if_then_else_for_products(&remapped);
+    let with_nil = rewrite_xsi_nil(&remapped);
+    let with_if = rewrite_xpath2_if_then_else_for_products(&with_nil);
     let with_cmp = rewrite_xpath2_comparisons(&with_if);
     let with_num = rewrite_number_text_paths(&with_cmp);
     let with_doc = rewrite_document_codelist_in_product_patterns(&with_num);
@@ -769,7 +770,7 @@ fn rewrite_document_codelist_in_product_patterns(input: &str) -> String {
 
 /// Stand-in for RDF ``document()`` codelist membership inside one SCH fragment.
 ///
-/// Requires a mirrored unprefixed ``href`` (see ``mirror_xlink_href_attrs``) because
+/// Requires a mirrored unprefixed ``href`` (see ``mirror_attrs``) because
 /// xmloxide Schematron XPath does not resolve ``@xlink:href``.
 fn rewrite_document_codelist_asserts(input: &str) -> String {
     let marker = "@xlink:href = document(";
@@ -869,36 +870,52 @@ fn rewrite_report9_assert(input: &str) -> String {
     out
 }
 
-/// Duplicate ``xlink:href="…"`` as unprefixed ``href="…"`` for Schematron XPath1.
-fn mirror_xlink_href_attrs(xml: &str) -> String {
-    let marker = "xlink:href=\"";
+/// Duplicate the prefixed attributes the rules read (``xlink:href``, ``xsi:nil``)
+/// without their prefix, for Schematron XPath1.
+fn mirror_attrs(xml: &str) -> String {
+    let hrefs = mirror_attr(xml, "xlink:href", "href");
+    mirror_attr(&hrefs, "xsi:nil", "nil")
+}
+
+/// Duplicate every ``prefixed="…"`` attribute as ``plain="…"``.
+fn mirror_attr(xml: &str, prefixed: &str, plain: &str) -> String {
+    let marker = format!("{prefixed}=\"");
+    let copy = format!("{plain}=\"");
     let mut out = String::with_capacity(xml.len() + 64);
     let mut rest = xml;
-    while let Some(idx) = rest.find(marker) {
+    while let Some(idx) = rest.find(&marker) {
         out.push_str(&rest[..idx]);
         let after_eq = &rest[idx + marker.len()..];
         let Some(end) = after_eq.find('"') else {
-            out.push_str(marker);
+            out.push_str(&marker);
             rest = after_eq;
             continue;
         };
         let value = &after_eq[..end];
-        out.push_str(marker);
+        out.push_str(&marker);
         out.push_str(value);
         out.push('"');
         let tail = &after_eq[end + 1..];
         // Skip if caller already mirrored.
-        if tail.trim_start().starts_with("href=\"") {
-            rest = tail;
-            continue;
+        if !tail.trim_start().starts_with(&copy) {
+            out.push(' ');
+            out.push_str(&copy);
+            out.push_str(value);
+            out.push('"');
         }
-        out.push_str(" href=\"");
-        out.push_str(value);
-        out.push('"');
         rest = tail;
     }
     out.push_str(rest);
     out
+}
+
+/// Read ``@xsi:nil`` through the unprefixed copy [`mirror_attrs`] adds.
+///
+/// xmloxide Schematron XPath does not resolve prefixed attributes: ``@xsi:nil``
+/// was always empty, so rules guarded by ``not(x/@xsi:nil = 'true')`` rejected
+/// elements that are correctly nil, such as a missing temperature.
+fn rewrite_xsi_nil(input: &str) -> String {
+    input.replace("@xsi:nil", "@nil")
 }
 
 /// Rewrite XPath2 word comparisons to XPath 1.0 operators (XML-attribute safe).
@@ -1103,10 +1120,10 @@ pub fn validate_document_core(
     let want_xsd = levels.iter().any(|l| l == "xsd");
     let want_sch = levels.iter().any(|l| l == "schematron");
 
-    // Mirror xlink:href → unprefixed href so Schematron XPath1 can see codelist URIs.
+    // Mirror prefixed attributes so Schematron XPath1 can see codelist URIs and nil flags.
     let xml_owned;
     let xml_in = if want_sch {
-        xml_owned = mirror_xlink_href_attrs(xml);
+        xml_owned = mirror_attrs(xml);
         xml_owned.as_str()
     } else {
         xml
@@ -1254,7 +1271,7 @@ fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::schematron_rows;
+    use super::{mirror_attrs, rewrite_xsi_nil, schematron_rows};
     use xmloxide::validation::schematron::{parse_schematron, SchematronSchema};
     use xmloxide::Document;
 
@@ -1303,6 +1320,25 @@ mod tests {
             "<root/>",
         );
         assert!(codes.is_empty());
+    }
+
+    #[test]
+    fn mirror_attrs_copies_nil_and_href_once() {
+        let once = mirror_attrs(r#"<a xsi:nil="true" xlink:href="u"/>"#);
+        assert_eq!(
+            once,
+            r#"<a xsi:nil="true" nil="true" xlink:href="u" href="u"/>"#
+        );
+        assert_eq!(mirror_attrs(&once), once);
+        assert_eq!(mirror_attrs("<a xsi:nil=\"open"), "<a xsi:nil=\"open");
+    }
+
+    #[test]
+    fn rewrite_xsi_nil_reads_the_mirrored_attribute() {
+        assert_eq!(
+            rewrite_xsi_nil("not(x/@xsi:nil = 'true')"),
+            "not(x/@nil = 'true')"
+        );
     }
 
     #[test]
