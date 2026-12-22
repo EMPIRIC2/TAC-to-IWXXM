@@ -287,11 +287,13 @@ describe('feedFooter', () => {
     );
   });
 
-  it('keeps the to-do marker when retention is unknown, and says when none ran', () => {
+  it('leaves retention out when it is unknown, and says when none ran', () => {
     expect(feedFooter(makeData({ computed_at: null, retention_hours: 0 }))).toBe(
-      'No evaluation has run yet · open a row for the report text and timing · [confirm how far back the feed keeps reports]. Late means this app received the report after the window; times come from the Aviation Weather Center pull.',
+      'No evaluation has run yet · open a row for the report text and timing. Late means this app received the report after the window; times come from the Aviation Weather Center pull.',
     );
-    expect(feedFooter(makeData({ retention_hours: Number.NaN }))).toMatch(/\[confirm/);
+    expect(feedFooter(makeData({ retention_hours: Number.NaN }))).not.toContain(
+      'keeps',
+    );
   });
 });
 

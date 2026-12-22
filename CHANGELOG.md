@@ -114,6 +114,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   missing. The Rust engine could not read `xsi:nil`, so rules for units fired on nil
   values and Convert said "Not valid" (TC-VAL-STRICT-014). [Corpus: product §F2]
   [Corpus: product §F13]
+- Pages no longer show owner to-dos such as "[Confirm with CMO]" (Live map, Live feed,
+  Station health, Dissemination, WIS2 setup, Sign in). The Station health target now
+  reads "provisional" and the CMO criteria "not set up", on the page and in the audit
+  report (TC-UIR-COPY-001). [Corpus: ui-style] [Corpus: product §F39]
 - CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
   statistics to the hosted database it points to on every run. The API log names only
   the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]

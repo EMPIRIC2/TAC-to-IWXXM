@@ -245,9 +245,7 @@ describe('LiveFeedPage freshness and states', () => {
     expect(screen.getByTestId('feed-empty')).toHaveTextContent(
       'No reports match these filters.',
     );
-    expect(screen.getByTestId('feed-footer')).toHaveTextContent(
-      '[confirm how far back the feed keeps reports]',
-    );
+    expect(screen.getByTestId('feed-footer')).not.toHaveTextContent('keeps the last');
     expect(screen.queryByTestId('feed-show-older')).toBeNull();
     expect(screen.getByTestId('feed-count')).toHaveTextContent('Showing 0 of 0');
   });

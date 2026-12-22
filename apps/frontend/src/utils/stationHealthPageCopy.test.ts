@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { confirmNote, fill, STATION_HEALTH_PAGE_COPY } from './stationHealthPageCopy';
+import { statusNote, fill, STATION_HEALTH_PAGE_COPY } from './stationHealthPageCopy';
 import { copyEntries } from './stationHealthPageCopyForms';
 
 describe('copy helpers', () => {
@@ -12,10 +12,9 @@ describe('copy helpers', () => {
     expect(fill('{a} and {b}', { a: 1 })).toBe('1 and {b}');
   });
 
-  it('brackets to-do notes', () => {
-    expect(confirmNote('Confirm CAR', false)).toBe(' [confirm CAR]');
-    expect(confirmNote('confirm CAR', true)).toBe(' [Confirm CAR]');
-    expect(confirmNote('  ', true)).toBe('');
+  it('puts a status note in parentheses', () => {
+    expect(statusNote(' provisional ')).toBe(' (provisional)');
+    expect(statusNote('  ')).toBe('');
   });
 
   it('flattens nested copy', () => {

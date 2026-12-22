@@ -62,7 +62,7 @@ function overviewBody() {
     computed_at: '2026-12-08T12:00:00Z',
     target_pct: 95,
     target_note: '',
-    cmo_criteria: { label: 'CMO criteria', configured: false, note: 'To confirm' },
+    cmo_criteria: { label: 'CMO criteria', configured: false, note: 'not set up' },
     schematron_in_monitoring: false,
     stations: STATIONS,
     summary: {

@@ -348,7 +348,7 @@ test.describe('Beta Station health', () => {
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByTestId('health-act-schematron-note')).toHaveText(
-      'Schematron in monitoring is set by the service operator, not on this page. [confirm how]',
+      'Schematron in monitoring is set by the service operator, not on this page.',
     );
 
     const how = page.getByTestId('health-how-toggle');

@@ -8,7 +8,7 @@ import { ShellLink } from '@/app/components/ShellLink';
 import type { AppView } from '@/utils/appRoutes';
 import { formatPct } from '@/utils/stationHealthPageCells';
 import {
-  confirmNote,
+  statusNote,
   fill,
   SH,
   SH_HOW_AFTER,
@@ -85,7 +85,7 @@ export function HealthHowMeasured({
         ))}
         <dt>{SH.targetDt}</dt>
         <dd data-testid="health-how-target">
-          {fill(SH.targetDd, { t }) + confirmNote(targetNote, true)}
+          {fill(SH.targetDd, { t }) + statusNote(targetNote)}
         </dd>
         {SH_HOW_AFTER.map((row) => (
           <div key={row.dt} style={{ display: 'contents' }}>
