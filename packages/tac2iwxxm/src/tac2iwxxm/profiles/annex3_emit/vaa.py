@@ -161,8 +161,12 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     if ir.get("eruption_date"):
         eruption_date_xml = f"\n            <metce:eruptionDate>{escape(str(ir['eruption_date']))}</metce:eruptionDate>"
     elev = ""
+    # IWXXM 2025-2 renamed summitElevation to sourceElevationAMSL and the observed status
+    # IDENTIFIABLE to PROVIDED.
+    current = iwxxm_version == "2025-2"
     if ir.get("source_elevation_m") is not None:
-        elev = f'\n    <iwxxm:sourceElevationAMSL uom="m">{ir["source_elevation_m"]}</iwxxm:sourceElevationAMSL>'
+        elev_tag = "sourceElevationAMSL" if current else "summitElevation"
+        elev = f'\n    <iwxxm:{elev_tag} uom="m">{ir["source_elevation_m"]}</iwxxm:{elev_tag}>'
     area = ""
     if ir.get("area"):
         area = f"\n    <iwxxm:stateOrRegion>{escape(str(ir['area']))}</iwxxm:stateOrRegion>"
@@ -181,7 +185,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             )
         observation = f"""
     <iwxxm:observation>
-        <iwxxm:VolcanicAshObservedOrEstimatedConditions gml:id="obs.{slug}" status="PROVIDED">
+        <iwxxm:VolcanicAshObservedOrEstimatedConditions gml:id="obs.{slug}" status="{"PROVIDED" if current else "IDENTIFIABLE"}">
             <iwxxm:phenomenonTime>
                 <gml:TimeInstant gml:id="t.obs">
                     <gml:timePosition>{escape(str(ir["observation_time"]))}</gml:timePosition>

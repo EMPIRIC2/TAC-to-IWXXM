@@ -37,30 +37,100 @@ _SWXA_FORBIDDEN_ROOTS = frozenset(
 )
 
 
-def _swxa_region_xml(loc: str, *, slug: str, idx: int) -> str:
+def _swxa_location_code(loc: str, iwxxm_version: str) -> str:
     """
-    Internal helper ``_swxa_region_xml``.
+    Return the SpaceWxLocation code-list entry that the IWXXM release accepts.
 
     Parameters
     ----------
     loc : str
-        Argument ``loc``.
-
-    slug : str
-        Argument ``slug``.
-
-    idx : int
-        Argument ``idx``.
+        Location from the IR.
+    iwxxm_version : str
+        IWXXM release line.
 
     Returns
     -------
     str
-        Return value.
+        ``DAYSIDE`` in IWXXM 2025-2 and ``DAYLIGHT_SIDE`` in earlier releases;
+        other codes are the same in every release.
+
+    Examples
+    --------
+    >>> _swxa_location_code("DAYSIDE", "2023-1")
+    'DAYLIGHT_SIDE'
+    >>> _swxa_location_code("daylight_side", "2025-2")
+    'DAYSIDE'
+    >>> _swxa_location_code("HNH", "2025-2")
+    'HNH'
     """
     code = loc.upper()
+    if code in {"DAYSIDE", "DAYLIGHT_SIDE"}:
+        return "DAYSIDE" if iwxxm_version == "2025-2" else "DAYLIGHT_SIDE"
+    return code
+
+
+def _swxa_region_xml(
+    loc: str,
+    *,
+    slug: str,
+    idx: int,
+    iwxxm_version: str = "2025-2",
+    lower_fl: int | None = None,
+    polygon: list[tuple[float, float]] | None = None,
+) -> str:
+    """
+    Write one ``iwxxm:region`` with its airspace volume.
+
+    Parameters
+    ----------
+    loc : str
+        SpaceWxLocation code. Not used when ``polygon`` is given.
+    slug : str
+        Id part for the advisory centre.
+    idx : int
+        Region number in the analysis.
+    iwxxm_version : str, optional
+        IWXXM release line.
+    lower_fl : int | None, optional
+        Flight level of ``ABV FLnnn``.
+    polygon : list[tuple[float, float]] | None, optional
+        Points of a region given by coordinates.
+
+    Returns
+    -------
+    str
+        Region XML. A coordinate region has a nil ``locationIndicator``.
+    """
+    code = _swxa_location_code(loc, iwxxm_version)
     href = f"http://codes.wmo.int/49-2/SpaceWxLocation/{code}"
     rid = f"swxa.reg.{slug}.{idx}"
-    if code in _SWXA_CIRCLES:
+    indicator = f'<iwxxm:locationIndicator xlink:href="{href}"/>'
+    limits = ""
+    if lower_fl is not None:
+        limits = f"""
+                                    <aixm:upperLimit uom="OTHER" xsi:nil="true" nilReason="unknown"/>
+                                    <aixm:lowerLimit uom="FL">{lower_fl:03d}</aixm:lowerLimit>
+                                    <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>"""
+    if polygon:
+        indicator = '<iwxxm:locationIndicator xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
+        pos_list = "\n                                                                ".join(
+            f"{_fmt_coord(lat)} {_fmt_coord(lon)}" for lat, lon in polygon
+        )
+        surface = f"""
+                                        <aixm:Surface gml:id="{rid}.sfc" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                                            <gml:patches>
+                                                <gml:PolygonPatch>
+                                                    <gml:exterior>
+                                                        <gml:LinearRing>
+                                                            <gml:posList>
+                                                                {pos_list}
+                                                            </gml:posList>
+                                                        </gml:LinearRing>
+                                                    </gml:exterior>
+                                                </gml:PolygonPatch>
+                                            </gml:patches>
+                                        </aixm:Surface>"""
+    elif code in _SWXA_CIRCLES:
         pos, radius = _SWXA_CIRCLES[code]
         surface = f"""
                                         <aixm:Surface gml:id="{rid}.sfc" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
@@ -106,12 +176,12 @@ def _swxa_region_xml(loc: str, *, slug: str, idx: int) -> str:
                     <iwxxm:region>
                         <iwxxm:SpaceWeatherRegion gml:id="{rid}">
                             <iwxxm:location>
-                                <aixm:AirspaceVolume gml:id="{rid}.vol">
+                                <aixm:AirspaceVolume gml:id="{rid}.vol">{limits}
                                     <aixm:horizontalProjection>{surface}
                                     </aixm:horizontalProjection>
                                 </aixm:AirspaceVolume>
                             </iwxxm:location>
-                            <iwxxm:locationIndicator xlink:href="{href}"/>
+                            {indicator}
                         </iwxxm:SpaceWeatherRegion>
                     </iwxxm:region>"""
 
@@ -122,71 +192,62 @@ def _swxa_analysis_xml(
     time_indicator: str,
     slug: str,
     idx: int,
+    iwxxm_version: str = "2025-2",
 ) -> str:
     """
-    Internal helper ``_swxa_analysis_xml``.
+    Write one ``iwxxm:analysis`` (observation or forecast).
 
     Parameters
     ----------
     block : dict[str, Any]
-        Argument ``block``.
-
+        Parsed analysis: ``time``, ``no_swx_exp`` and ``groups``.
     time_indicator : str
-        Argument ``time_indicator``.
-
+        ``OBSERVATION`` or ``FORECAST``.
     slug : str
-        Argument ``slug``.
-
+        Id part for the advisory centre.
     idx : int
-        Argument ``idx``.
+        Analysis number in the advisory.
+    iwxxm_version : str, optional
+        IWXXM release line. IWXXM 2025-2 groups regions under
+        ``intensityAndRegion``; earlier releases put ``region`` in the analysis.
 
     Returns
     -------
     str
-        Return value.
+        Analysis XML. With no region it has a nil element with the reason.
     """
     time_iso = block.get("time") or "9999-01-01T00:00:00Z"
     aid = f"swxa.an.{slug}.{idx}"
-    if block.get("no_swx_exp"):
-        return f"""
-    <iwxxm:analysis>
-        <iwxxm:SpaceWeatherAnalysis gml:id="{aid}" timeIndicator="{time_indicator}">
-            <iwxxm:phenomenonTime>
-                <gml:TimeInstant gml:id="{aid}.t">
-                    <gml:timePosition>{escape(str(time_iso))}</gml:timePosition>
-                </gml:TimeInstant>
-            </iwxxm:phenomenonTime>
-            <iwxxm:intensityAndRegion nilReason="http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"/>
-        </iwxxm:SpaceWeatherAnalysis>
-    </iwxxm:analysis>"""
-
-    groups = list(block.get("groups") or [])
-    if not groups:
-        return f"""
-    <iwxxm:analysis>
-        <iwxxm:SpaceWeatherAnalysis gml:id="{aid}" timeIndicator="{time_indicator}">
-            <iwxxm:phenomenonTime>
-                <gml:TimeInstant gml:id="{aid}.t">
-                    <gml:timePosition>{escape(str(time_iso))}</gml:timePosition>
-                </gml:TimeInstant>
-            </iwxxm:phenomenonTime>
-            <iwxxm:intensityAndRegion nilReason="http://codes.wmo.int/common/nil/missing"/>
-        </iwxxm:SpaceWeatherAnalysis>
-    </iwxxm:analysis>"""
-
-    iar_blocks: list[str] = []
+    grouped = iwxxm_version == "2025-2"
+    # gml:id must be unique in the document: later analyses add their index.
+    region_slug = slug if idx == 0 else f"{slug}.a{idx}"
+    parts: list[str] = []
     loc_i = 0
-    for g_idx, group in enumerate(groups):
-        intensity = str(group.get("intensity", "MOD"))
+    for g_idx, group in enumerate([] if block.get("no_swx_exp") else list(block.get("groups") or [])):
+        lower_fl = group.get("lower_fl")
+        regions: list[tuple[str, list[tuple[float, float]] | None]] = [
+            (str(loc), None) for loc in list(group.get("locations") or [])
+        ]
+        if not regions and group.get("polygon"):
+            regions = [("", [(float(lat), float(lon)) for lat, lon in group["polygon"]])]
         regions_xml = ""
-        for loc in list(group.get("locations") or []):
-            # gml:id must be unique in the document: later analyses add their index.
-            region_slug = slug if idx == 0 else f"{slug}.a{idx}"
-            regions_xml += _swxa_region_xml(str(loc), slug=region_slug, idx=loc_i)
+        for loc, polygon in regions:
+            regions_xml += _swxa_region_xml(
+                loc,
+                slug=region_slug,
+                idx=loc_i,
+                iwxxm_version=iwxxm_version,
+                lower_fl=lower_fl,
+                polygon=polygon,
+            )
             loc_i += 1
         if not regions_xml:
             continue
-        iar_blocks.append(
+        if not grouped:
+            parts.append(regions_xml)
+            continue
+        intensity = str(group.get("intensity", "MOD"))
+        parts.append(
             f"""
             <iwxxm:intensityAndRegion>
                 <iwxxm:SpaceWeatherIntensityAndRegion gml:id="{aid}.iar.{g_idx}">
@@ -194,10 +255,10 @@ def _swxa_analysis_xml(
                 </iwxxm:SpaceWeatherIntensityAndRegion>
             </iwxxm:intensityAndRegion>"""
         )
-    if not iar_blocks:
-        iar_xml = '\n            <iwxxm:intensityAndRegion nilReason="http://codes.wmo.int/common/nil/missing"/>'
-    else:
-        iar_xml = "".join(iar_blocks)
+    if not parts:
+        reason = "nothingOfOperationalSignificance" if block.get("no_swx_exp") else "missing"
+        tag = "intensityAndRegion" if grouped else "region"
+        parts.append(f'\n            <iwxxm:{tag} nilReason="http://codes.wmo.int/common/nil/{reason}"/>')
     return f"""
     <iwxxm:analysis>
         <iwxxm:SpaceWeatherAnalysis gml:id="{aid}" timeIndicator="{time_indicator}">
@@ -205,9 +266,48 @@ def _swxa_analysis_xml(
                 <gml:TimeInstant gml:id="{aid}.t">
                     <gml:timePosition>{escape(str(time_iso))}</gml:timePosition>
                 </gml:TimeInstant>
-            </iwxxm:phenomenonTime>{iar_xml}
+            </iwxxm:phenomenonTime>{"".join(parts)}
         </iwxxm:SpaceWeatherAnalysis>
     </iwxxm:analysis>"""
+
+
+def _swxa_phenomena(ir: dict[str, Any]) -> list[str]:
+    """
+    Return SpaceWxPhenomena codes for releases before IWXXM 2025-2.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed advisory.
+
+    Returns
+    -------
+    list[str]
+        Codes from the effect line (``HF COM MOD`` gives ``HF_COM_MOD``). When
+        the effect line has no intensity, the effect is joined to each
+        intensity in the analyses.
+
+    Examples
+    --------
+    >>> _swxa_phenomena({"phenomena": ["GNSS_MOD"]})
+    ['GNSS_MOD']
+    >>> _swxa_phenomena({"effect": "HF_COM", "observation": {"groups": [{"intensity": "SEV"}, {"intensity": "MOD"}]}})
+    ['HF_COM_SEV', 'HF_COM_MOD']
+    """
+    given = [str(code) for code in list(ir.get("phenomena") or [])]
+    effect = str(ir.get("effect") or "")
+    if given or not effect:
+        return given
+    blocks: list[object] = [ir.get("observation"), *cast(list[object], list(ir.get("forecasts") or []))]
+    intensities: list[str] = []
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        for group in cast(list[dict[str, Any]], cast(dict[str, Any], block).get("groups") or []):
+            intensity = str(group.get("intensity", "MOD"))
+            if intensity not in intensities:
+                intensities.append(intensity)
+    return [f"{effect}_{intensity}" for intensity in intensities]
 
 
 def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
@@ -256,15 +356,35 @@ def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         replaced_xml += f"\n    <iwxxm:replacedAdvisoryNumber>{escape(str(num))}</iwxxm:replacedAdvisoryNumber>"
 
     effect_xml = f"\n    <iwxxm:effect>{escape(effect)}</iwxxm:effect>" if effect else ""
+    if iwxxm_version != "2025-2":
+        # Releases before 2025-2 have no ``effect`` element: one phenomenon code for each effect and intensity.
+        effect_xml = "".join(
+            f'\n    <iwxxm:phenomenon xlink:href="http://codes.wmo.int/49-2/SpaceWxPhenomena/{escape(code)}"/>'
+            for code in _swxa_phenomena(ir)
+        )
 
     analyses: list[str] = []
     obs = ir.get("observation")
     if isinstance(obs, dict):
-        analyses.append(_swxa_analysis_xml(cast(dict[str, Any], obs), time_indicator="OBSERVATION", slug=slug, idx=0))
+        analyses.append(
+            _swxa_analysis_xml(
+                cast(dict[str, Any], obs),
+                time_indicator="OBSERVATION",
+                slug=slug,
+                idx=0,
+                iwxxm_version=iwxxm_version,
+            )
+        )
     for f_idx, fcst in enumerate(list(ir.get("forecasts") or []), start=1):
         if isinstance(fcst, dict):
             analyses.append(
-                _swxa_analysis_xml(cast(dict[str, Any], fcst), time_indicator="FORECAST", slug=slug, idx=f_idx)
+                _swxa_analysis_xml(
+                    cast(dict[str, Any], fcst),
+                    time_indicator="FORECAST",
+                    slug=slug,
+                    idx=f_idx,
+                    iwxxm_version=iwxxm_version,
+                )
             )
 
     if ir.get("remarks") and not ir.get("remarks_nil"):

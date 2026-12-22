@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tac2iwxxm.bulletin import split_bulletin
 from tac2iwxxm.convert import convert
+from tac2iwxxm.gml_ids import uuid_for_gml_id
 from tac2iwxxm.slot_builders.metar_speci import fold_observation_case
 
 _LOWER = "metar tncm 081200z 14006kt 9999 few020 28/24 q1013="
@@ -19,7 +20,7 @@ def test_lowercase_metar_matches_uppercase_twin() -> None:
     upper = convert(_UPPER, product="METAR")
     assert lower.xml == upper.xml
     assert lower.xml is not None
-    assert 'gml:id="ad.tncm"' in lower.xml
+    assert f'gml:id="{uuid_for_gml_id("ad.tncm", _UPPER)}"' in lower.xml
     assert 'reportStatus="NORMAL"' in lower.xml
     assert '<iwxxm:meanWindDirection uom="deg">140</iwxxm:meanWindDirection>' in lower.xml
     assert '<iwxxm:meanWindSpeed uom="[kn_i]">6</iwxxm:meanWindSpeed>' in lower.xml

@@ -302,7 +302,8 @@ def parse_vaa(tac: str, *, product: str = "VAA") -> dict[str, Any]:
         raise ValueError("unable to parse VAA DTG")
 
     psn = _latlon(fields.get("PSN", ""))
-    elev = fields.get("SOURCE ELEV", "")
+    # SOURCE ELEV is the 2025 template name; earlier templates write SUMMIT ELEV.
+    elev = fields.get("SOURCE ELEV", "") or fields.get("SUMMIT ELEV", "")
     elev_m = None
     elev_match = re.search(r"(\d+)\s*M", elev.upper())
     if elev_match:
