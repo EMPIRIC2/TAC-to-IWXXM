@@ -31,7 +31,8 @@ _DOCUMENT_CALL = re.compile(r"document\(\s*'([^']+)'\s*\)")
 _QNAME_NAMESPACE = re.compile(r"Q\{[^}]*\}")
 _ALLOWED_PROTOCOLS = "http://saxon.sf.net/feature/allowedProtocols"
 # Releases that ship code-list RDF files beside ``iwxxm.sch``, oldest first. A release
-# with no file of its own (3.0.0) reads the oldest later copy.
+# with no file of its own (3.0.0) reads the oldest later copy, so IWXXM 3.0.0 is checked
+# against the 2021-2 code lists. Owner decision 2026-12-21: "Use 2021-2 lists" (D-035).
 _CODELIST_PINS: tuple[str, ...] = ("2021-2", "2023-1", "2025-2")
 
 
