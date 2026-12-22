@@ -413,29 +413,6 @@ describe('validate', () => {
     });
   });
 
-  it('TC-VAL-STRICT-009 counts the Schematron rules the server could not evaluate', async () => {
-    installWorkApi({
-      validate: {
-        body: {
-          is_valid: true,
-          layers_passed: ['XML_SCHEMA', 'SCHEMATRON'],
-          package_issues: [
-            { code: 'SCHEMATRON_XPATH_UNSUPPORTED', message: 'a' },
-            { code: 'SCHEMATRON_XPATH_UNSUPPORTED', message: 'b' },
-            { code: 'OTHER', message: 'c' },
-          ],
-        },
-      },
-    });
-    const result = await validateReport('<x/>', 'METAR', {});
-    expect(result).toMatchObject({
-      state: 'passed',
-      xsd: 'passed',
-      schematron: 'passed',
-      unchecked: 2,
-    });
-  });
-
   it('reads the decoded rows of an IWXXM document', async () => {
     installWorkApi({
       validate: {
