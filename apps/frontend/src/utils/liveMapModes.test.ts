@@ -14,6 +14,8 @@ import {
   selectTempUnit,
   showsAnnex3Products,
   showsOverlayControls,
+  showsStationMarkers,
+  showsStationsAreaLayers,
   showsTemperatureControls,
   temperatureInUnit,
   windVectorSizePx,
@@ -21,20 +23,25 @@ import {
 } from '@/utils/liveMapModes';
 
 describe('liveMapModes matrix', () => {
-  it('lists exactly three mutually exclusive modes (read success)', () => {
+  it('lists stations-first display modes (read success)', () => {
     expect(LIVE_MAP_DISPLAY_MODES.map((row) => row.id)).toEqual([
+      'stations',
       'annex3',
       'overlays',
       'temperatures',
     ]);
+    expect(isLiveMapDisplayMode('stations')).toBe(true);
     expect(isLiveMapDisplayMode('annex3')).toBe(true);
     expect(isLiveMapDisplayMode('bogus')).toBe(false);
+    expect(showsStationMarkers('stations')).toBe(true);
+    expect(showsStationsAreaLayers('stations')).toBe(true);
   });
 
   it.each([
+    ['stations', 'annex3'],
     ['annex3', 'overlays'],
     ['overlays', 'temperatures'],
-    ['temperatures', 'annex3'],
+    ['temperatures', 'stations'],
   ] as const)(
     'mutation: switching from %s to %s leaves a single active mode',
     (from, to) => {
@@ -44,6 +51,7 @@ describe('liveMapModes matrix', () => {
       expect(showsOverlayControls(next)).toBe(next === 'overlays');
       expect(showsTemperatureControls(next)).toBe(next === 'temperatures');
       const activeCount = [
+        showsStationMarkers(next),
         showsAnnex3Products(next),
         showsOverlayControls(next),
         showsTemperatureControls(next),

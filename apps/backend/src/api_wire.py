@@ -40,6 +40,7 @@ from .api_wire_part_2 import (
     normalize_code,
     normalize_validation_level,
     read_upload_files_text,
+    read_upload_files_texts,
     read_uploaded_text,
     split_manual_entries,
 )
@@ -141,6 +142,7 @@ __all__ = [
     "parse_optional_files",
     "parse_optional_issuing_center",
     "read_upload_files_text",
+    "read_upload_files_texts",
     "read_uploaded_text",
     "split_manual_entries",
 ]

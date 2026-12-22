@@ -16,7 +16,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -38,24 +37,11 @@ def test_bug_2026_07_20_dead_workflows_removed() -> None:
     assert not (WORKFLOWS / "test-coverage-95.yml").exists()
 
 
-def test_bug_2026_07_20_e2e_no_schedule_or_legacy_benchmarks() -> None:
-    path = WORKFLOWS / "e2e-tests.yml"
-    assert path.is_file()
-    raw = path.read_text(encoding="utf-8")
-    # PyYAML may parse the key `on` as boolean True
-    doc = yaml.safe_load(raw)
-    assert isinstance(doc, dict)
-
-    triggers = doc.get("on")
-    if triggers is None:
-        triggers = doc.get(True)
-    assert isinstance(triggers, dict), "e2e-tests.yml must have an `on:` trigger map"
-    assert "schedule" not in triggers, "E2E cron disabled until monorepo rewrite"
-
-    jobs = doc.get("jobs") or {}
-    assert "performance-benchmarks" not in jobs
-    assert "cd backend" not in raw
-    assert "\n    name: Performance Benchmarks\n" not in raw
+def test_bug_2026_07_20_e2e_legacy_workflow_retired() -> None:
+    # Always-red legacy workflow (targeted ./backend) duplicated ci-cd e2e-smoke /
+    # e2e-cmo; retired in favour of the scheduled live-canary.yml.
+    assert not (WORKFLOWS / "e2e-tests.yml").exists()
+    assert (WORKFLOWS / "live-canary.yml").is_file()
 
 
 def test_bug_2026_07_20_vendor_sync_workflow_verifies_after_hash_refresh() -> None:

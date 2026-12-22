@@ -310,9 +310,9 @@ def _cloud_block(ir: dict[str, Any], *, cloud_layer_extension: str = "") -> str:
         Return value.
     """
     if ir.get("nsc"):
-        return f'      <iwxxm:cloud nilReason="{NIL_NSC}"/>\n'
+        return f'      <iwxxm:cloud xsi:nil="true" nilReason="{NIL_NSC}"/>\n'
     if ir.get("ncd"):
-        return f'      <iwxxm:cloud nilReason="{NIL_NCD}"/>\n'
+        return f'      <iwxxm:cloud xsi:nil="true" nilReason="{NIL_NCD}"/>\n'
     if ir.get("vertical_visibility_not_observable"):
         return f"""      <iwxxm:cloud>
         <iwxxm:AerodromeCloud>

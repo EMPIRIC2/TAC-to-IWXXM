@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "test:smoke": "playwright test auth-service-integration.e2e.spec.ts tac-file-conversion.e2e.spec.ts",
+    "test:smoke": "playwright test auth-service-integration.e2e.spec.ts ui-redesign-convert.e2e.spec.ts",
     "lint": "pnpm -w exec eslint apps/e2e --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format:check": "pnpm -w exec prettier --check \"apps/e2e/**/*.{ts,tsx}\"",

@@ -4,7 +4,204 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 
 ## Unreleased
 
+### Added
+- UI redesign phase 2: Convert, Results and History rebuilt to the design canvas.
+  Convert shows one result panel (Notes, Decoded, IWXXM, Validation, Files), the
+  step while converting with Cancel, where a failed report stopped and how to fix
+  it, and what still works when the service is unreachable; Recent work and Report
+  options are drawers. Results is its own page (`/results`) with each decoded group
+  and its IWXXM element. History has Needs attention, In progress, Finished and a
+  30-day Trash with restore and empty trash, search, import and export. API:
+  `stopped_at` on convert, `include_iwxxm` on decode-tac, `trashed_at` and
+  `purge_after` on work sessions, `DELETE /work-sessions/trash`,
+  `GET /work-sessions/export`, `POST /work-sessions/import`, daily trash purge
+  (FR-085 to FR-089, TC-UIR-201 to TC-UIR-305). [Corpus: ui-style] [Corpus: api]
+  Hardened after an adversarial pass: incomplete history files and damaged tab
+  data no longer break the pages, leaving Convert stops its run, offsets stay
+  right after emoji, refused or unreadable answers show a lasting plain message,
+  and focus stays put while a step works and returns to the drawer opener.
+- UI redesign phase 4, Beta pages (behind "Show Beta features"; direct URLs
+  work): Live map rebuilt to the design (filters panel, verdict, colour by,
+  Selected station, Stations in view with All columns and CSV); new Live feed
+  at `/live-feed` over the 15-minute evaluation snapshots, with freshness,
+  pause, filters and lateness (`GET /api/v1/live-feed`); Station health rebuilt
+  around the "met WMO standards" verdict with five column views, compare up to
+  four stations, CSV and PDF audit report, expected METAR and TAF schedules and
+  an incident log (sign-in to write); Dissemination at `/dissemination` to
+  choose reports, build the bulletin heading with station defaults and
+  overrides, keep an address book and save drafts, with sending not connected;
+  WIS2 setup at `/wis2-setup` for centre details, what to publish and the
+  catalogue description, with no credentials collected. Grade letters are gone
+  from Station health. New tables by migrations `20261218_0040` to
+  `20261218_0042` (FR-090 to FR-097, TC-BETA-001..008). [Corpus: fr] [Corpus: api]
+  [Corpus: dissemination-posture]
+- Each page has its own URL: `/history`, `/rule-catalogs`, `/code-names`,
+  `/glossary`, `/live-map`, `/station-health`, `/preferences`, `/login`,
+  `/register`, `/reset-password` (Convert stays at `/`). Tab clicks change the
+  address; Back, Forward, Reload, bookmarks, and "open in new tab" work. Each
+  page is served as its own HTML file with its own title, description, and
+  canonical URL; the sitemap lists the public pages; History, Preferences, and
+  sign-in pages are `noindex`. `/live-map?station=<ICAO>` centres the map
+  (`appRoutes.json`, `useAppRoute.ts`, `seoPageHtml.ts`, TC-EV-PAGEURL-001..005,
+  `make test-live-page-urls`). [Corpus: system-spec §Page URLs]
+- Live map Stations-in-view table under the map canvas: one row per visible
+  station with ICAO, name, decoded METAR weather and cloud, T / Td, QNH, wind,
+  visibility, flags, age, TREND, TAF in force now, METAR-vs-TAF agreement, and
+  next TAF; Find, Sort, Product, Weather, and Age filters; a row click opens the
+  station card and pans to it (`LiveMapStationTable.tsx`, FR-080, TC-F37-020,
+  TC-F37-021). [Corpus: product §F37] [Corpus: ui-style]
+- Live map Active warnings strip: SIGMET, VAA, TCA, VONA, and AIRMET places
+  active now, ordered by severity then end time, each with product pill, FIR or
+  centre and sequence, valid-to with hours left, and a decoded one-line summary
+  (`LiveMapActiveWarnings.tsx`, FR-080). [Corpus: product §F37]
+- Live map Health overlay (default off): reads
+  `GET /api/v1/station-health?window=6h&icao=<visible ICAOs>&limit=5000` in
+  chunks of 50, adds a Grade column, colours station chips by grade, and adds
+  Station silent cards to the warnings strip (FR-080, TC-F37-022).
+  [Corpus: api]
+- Station health per-station filter: station search box with debounced
+  typeahead (`GET /api/v1/station-health/stations?q=&limit=`), list route
+  `icao` and `q` params that filter the registry before grading, stat tiles
+  (stations graded, grade mix, below ICAO 95 %, silent stations), matrix row
+  click, and a full-width station panel with grade tiles per window, a 30-day
+  METAR availability sparkline from
+  `GET /api/v1/station-health/{icao}/series?metric=&window=&bucket=`, nine
+  Tier 1 dimensions, products, Tier 2 flags, and top issue codes; `?station=<ICAO>`
+  opens the panel on load (`StationHealthStationPanel.tsx`, FR-081,
+  TC-SH-016 to TC-SH-020). [Corpus: product §F39] [Corpus: api]
+- Station health detail windows expose `tier1_dimensions`, `tier2_counts`, and
+  `grading_profile` (FR-081). Per-(icao, metric, bucket) series caching is a
+  follow-up. [Corpus: api]
+
+### Changed
+- An address that is not a page now shows Page not found with HTTP 404. Before,
+  every address returned the Convert page with HTTP 200 (`nginx.conf`).
+  [Corpus: system-spec §Page URLs]
+- Live map controls fold into one wrapping row with right-aligned status text;
+  one short line replaces the two intro paragraphs. The station card opens with
+  a 2 x 4 key-value grid, Latest METAR / TAF blocks, chip row, and action row
+  (FR-080). [Corpus: ui-style]
+- Station health metric definitions and grade rules move into one details
+  drawer (FR-081). [Corpus: ui-style]
+- Live map station view sticks. The open drill-down card survives the
+  bounds refetch after the fly-in and the 60 s refresh: a refresh with
+  identical places no longer repaints, and when places change the card is
+  reopened on the new layer without a second pan (BUG-2026-12-08,
+  TC-F37-019). [Corpus: tests]
+- Live map popups open centred in the map pane. After a station marker, a
+  same-station cluster, or an area shape opens its popup, `centerPopup` pans
+  the map once to the popup midpoint (`map.panBy`, animated); Leaflet
+  `autoPan` and `keepInView` stay off (FR-078). [Corpus: product §F37]
+  [Corpus: ui-style]
+- Live map Stations mode clusters by ICAO location-indicator prefix: ICAO
+  region (first letter; NAM, CAR, SAM, EUR/NAT, AFI, MID, APAC) at zoom < 4,
+  ICAO sub-region (two-letter prefix; contiguous USA `K` split geographically)
+  at zoom 4 to < 6, and station chips at zoom >= 6. A cluster chip click zooms
+  to its bounds; area products draw at every zoom
+  (`liveMapIcaoRegions.ts`, FR-079). [Corpus: product §F37] [Corpus: system-spec]
+- Station health is station-by-station with Tier 1 WMO/ICAO dimensions
+  (availability, T2I-observed timeliness, TAC/IWXXM validity, Annex 3 rule
+  conformance), source citations, CAR/CMO profile v1, schedule registry
+  (missing → grey), and Schematron commit on scores
+  (`EV-f39-station-health-metrics`). [Corpus: product §F39]
+  [Corpus: docs/station-health-grading.md]
+- Shell primary nav: **Live map** and **Station health** sit rightmost and show
+  a compact **Beta** badge; other primary tabs have no nav beta
+  (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
+
 ### Fixed
+- Converted IWXXM now meets official Schematron rules that the validator did not
+  check before. Every `gml:id` is `uuid.` plus a version 4 UUID, derived from the
+  TAC so the same TAC gives the same XML, and in-file links follow
+  (`Common.BasicReport-3`). A translated or failed report carries all five
+  translation attributes, empty when there is no heading or centre
+  (`Common.Report-1`); a failed METAR or SPECI has its elements in schema order.
+  Space weather advisories write code-list locations only (`DAYSIDE` in 2025-2,
+  `DAYLIGHT_SIDE` before), regions given by coordinates, and the 2023-1 structure
+  for IWXXM 2023-1. Volcanic ash advisories for IWXXM 2023-1 write
+  `summitElevation` and status `IDENTIFIABLE` (D-034, TC-SCH-FULL-001 to
+  TC-SCH-FULL-005). [Corpus: domain] [Corpus: product §F6]
+- Pages no longer show owner to-dos such as "[Confirm with CMO]" (Live map, Live feed,
+  Station health, Dissemination, WIS2 setup, Sign in). The Station health target now
+  reads "provisional" and the CMO criteria "not set up", on the page and in the audit
+  report (TC-UIR-COPY-001). [Corpus: ui-style] [Corpus: product §F39]
+- CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
+  statistics to the hosted database it points to on every run. The API log names only
+  the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]
+- `POST /api/v1/validate` lists XSD or Schematron under `layers_failed` when that
+  check rejected the file. Both stayed under `layers_passed`, so the page showed a
+  tick on a failed step. Convert and Results now also show the XSD or Schematron
+  message that rejected the file (TC-VAL-STRICT-012). [Corpus: api]
+- Schematron no longer rejects a report whose temperature, dew point or pressure is
+  missing. The Rust engine could not read `xsi:nil`, so rules for units fired on nil
+  values and Convert said "Not valid" (TC-VAL-STRICT-014). [Corpus: product §F2]
+  [Corpus: product §F13]
+- IWXXM validation no longer reports checks that did not run. XSD now runs strictly
+  on every server from local schema copies (IWXXM-US extensions included for the
+  `iwxxm_us` profile), and the API and worker images build the Rust Schematron
+  validator. `GET /health` adds `schematron_available` and answers 503 in the
+  images when the validator is missing (`REQUIRE_NATIVE_VALIDATOR`). Convert and
+  Results say "Passed" only when both checks ran in full; otherwise "Not fully
+  checked" or "Partly checked" with the number of Schematron rules not evaluated.
+  Strict XSD found converter output that was not valid, now fixed: VONA duration,
+  contacts, remarks and next notice; VA SIGMET limit order; METAR/SPECI NSC and NCD
+  cloud; SWXA duplicate ids; VAA volcano without an eruption date
+  (TC-VAL-STRICT-001 to 011). [Corpus: product §F2] [Corpus: product §F13] [Corpus: api]
+- Advisory dates follow the time of conversion. A TCA / VAA / SWXA / VONA
+  `DTG` (and `NXT ADVISORY` / `NXT MSG`) written as `DD/HHMMZ` without the year
+  used to fail conversion; it now resolves like METAR / TAF day stamps from the
+  `bulletin_date` anchor, else the current UTC date
+  (`tac2iwxxm.time_anchor.short_dtg_to_iso`). Explicit `YYYYMMDD` stamps are
+  kept as written, so WMO A2-2 still converts to 2004 and the golden parity
+  gate is unchanged. The workbench re-dates advisory demo bodies on load
+  (`redateAdvisoryExample`) so the official samples no longer show 2004 / 2020 /
+  2024 dates in the preview. [Corpus: product §F26/F27/F28/F32] [Corpus: domain]
+- Conversion is as fast as before the UUID element ids again: about half the time per
+  report. The `NNNN` guard ran two slow patterns over every document, and the id pass
+  read it three times. Output is unchanged (TC-EV047-006). [Corpus: product §F6]
+- A VONA `DUR` value that is not wholly days, hours and minutes, such as
+  `DUR: ONGOING` or `DUR: APPROX 2HR`, is left out of the IWXXM, and a
+  `VONA_DUR_UNREADABLE` warning names the text. Conversion still succeeds. Days are
+  now read, so `DUR: 1 DAY 2HR` gives `P1DT2H` and not `PT2H`
+  (TC-VAL-STRICT-013). [Corpus: product §F32]
+- VAA and TCA lines no longer disappear on conversion. The converter now reads the
+  forms that centres send: `+6HR` and other forecast hours, labels split over two
+  lines, `NOT AVBL` and `NOT PROVIDED`, elevation in feet, wind in knots, `EST VA`,
+  ash not identifiable (with layer winds), times without `Z`, `NO FURTHER ADVISORIES`
+  and "issued by" times. A value the TAC says it does not have is written as nil, as
+  in the WMO examples. Text that still cannot be read gives a `VAA_LINE_UNREADABLE`
+  or `TCA_LINE_UNREADABLE` warning that quotes it. A forecast day in the next month
+  now gets that month (TC-VAL-STRICT-015 to TC-VAL-STRICT-018).
+  [Corpus: product §F26] [Corpus: product §F27] [Corpus: domain]
+- Live coverage gaps left after #1804: a scheduled **Live Canary** workflow
+  (`live-canary.yml`, every 6 h) probes staging and production between deploys
+  and keeps one auto-closing `live-canary` issue per host; **Staging smoke** now
+  first asserts the frontend shell serves the deployed commit
+  (`<meta name="deploy-mark">` from `VITE_FRONTEND_DEPLOY_MARK`, which the
+  frontend Dockerfile previously dropped) so a stuck rollout cannot pass smoke
+  on the previous release; retried-then-passed Playwright tests are annotated
+  by `scripts/ci/check_playwright_flaky.py` and live reports are kept 30 days;
+  the always-red legacy `e2e-tests.yml` workflow is retired. Every live run
+  now writes a `live-eval-summary-<host>` artifact and the **Live evals PR
+  comment** job shows the latest staging and production outcomes on each PR;
+  live smoke jobs pass `SUPABASE_URL` so `ADMIN_*` login cases run instead of
+  skipping (NFR-023 / EV-043 / TC-F30-012). [Corpus: tests] [Corpus: ops]
+- CI reported the stage gate green while the recorded live suites failed by hand:
+  **Staging smoke** now also runs `make test-live-bulletin` and
+  `make test-live-e2e` (Playwright against `app.staging`, report artifact
+  `playwright-live-staging-report`), and **Production smoke** runs the same
+  suites after prod Deploy and on every push to `main` (artifact
+  `playwright-live-prod-report`). The Playwright site-terms storage state moved
+  from a fixed `apps/e2e/test-results/` file to a per-base-URL path under the OS
+  temp dir so concurrent staging/prod runs no longer overwrite each other's
+  seeded origin (#1804, NFR-023 / EV-043 / TC-F30-012). [Corpus: tests]
+  [Corpus: ops]
+- Escape did not dismiss the Convert Help checklist on second open (and at times
+  Privacy settings) on live hosts (#1805). Radix `DismissableLayer` registers a
+  dialog in a passive effect and only treats itself as the top layer after a
+  follow-up render commits; an Escape in that window was ignored. `ui/dialog.tsx`
+  `DialogContent` now closes on an Escape that no layer claimed
+  (`EV-dialog-escape-dismiss`). [Corpus: product §F7/F22] [Corpus: ui-style]
 - Prod Live map showed tiles but **No reports in this view** because CD enabled
   `metar-map-translator` only for staging namespaces; prod cache stayed empty
   (`places: []`). Rollout fills the cache on all namespaces: scale the translator
@@ -39,6 +236,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   hard-convert `TRANSLATION_FAILED` surfaces the Failed-TAC cue; decoding
   library entries include INVALID_AHL / SA / SP / TRANSLATION_FAILED /
   UNKNOWN_ICAO / METAR tokens.
+- Backend tests outside `tests/unit` now run in CI (`make test-integration-backend`)
+  and a skip there fails the job. Before, no job ran most of them, and they skipped
+  silently when schemas or sample data were missing (TC-QV-013). [Corpus: tests]
 
 ### Added
 - Convert operator UX (TT feedback): explicit **Passed** status aligned across

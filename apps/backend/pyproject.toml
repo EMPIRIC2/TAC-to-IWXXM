@@ -17,8 +17,7 @@ dependencies = [
     "pydantic==2.13.4",
     "pydantic-settings==2.14.2",
     "msgspec==0.21.1",
-    "pyjwt==2.13.0",
-    "python-jose[cryptography]==3.5.0",
+    "pyjwt==2.14.0",
     "httpx==0.28.1",
     "requests==2.34.2",
     "prometheus-client==0.25.0",
@@ -150,13 +149,13 @@ iwxxm-dissemination = { workspace = true }
 # [Corpus: tech-spec] docs/technical-requirements.md; [Corpus: system-spec] docs/architecture.md.
 # Run all members: scripts/ci/run_deptry_all.sh
 [tool.deptry]
-known_first_party = ["api", "api_deps", "api_http_helpers", "api_wire", "clients", "config", "metar_iwxxm_api", "models", "msgspec_http", "routers", "schemas", "services", "utilities", "validation", "src"]
+known_first_party = ["api", "api_body_limit", "api_deps", "api_http_helpers", "api_text_guard", "api_validation_errors", "api_wire", "clients", "config", "metar_iwxxm_api", "models", "msgspec_http", "routers", "schemas", "services", "utilities", "validation", "src"]
 pep621_dev_dependency_groups = ["dev"]
 package_module_name_map = { "iwxxm-dissemination" = "dissemination" }
 
 [tool.deptry.per_rule_ignores]
-# python-multipart: FastAPI form parsing; psycopg/asyncpg: SQLAlchemy driver plugins. Baseline debt: python-jose, pyjwt, redis, skyfield have no import in src/ (tests only or dead) — prune in a follow-up.
-DEP002 = ["python-multipart", "python-jose", "pyjwt", "psycopg", "asyncpg", "redis", "skyfield"]
+# python-multipart: FastAPI form parsing; psycopg/asyncpg: SQLAlchemy driver plugins. Baseline debt: pyjwt, redis, skyfield have no import in src/ (tests only or dead) — prune in a follow-up.
+DEP002 = ["python-multipart", "pyjwt", "psycopg", "asyncpg", "redis", "skyfield"]
 # Baseline debt: starlette (via fastapi), yaml (pyyaml), dotenv are imported but not declared directly.
 DEP003 = ["starlette", "yaml", "dotenv"]
 # Baseline debt: a src/ module imports pytest (testing helpers).

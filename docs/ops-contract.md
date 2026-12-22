@@ -2,10 +2,17 @@
 
 > Index: [README.md](README.md) 
 > Env names: [env-variable.md](env-variable.md) 
-> Last updated: 2026-11-26
+> Dissemination channels: [dissemination-posture.md](dissemination-posture.md) 
+> Last updated: 2026-12-05
 
 This document states operational requirements for local run, staging, and
 production. Long runbooks may stay in the local `docs/ops/` feeder.
+
+Exchange-channel posture (AMHS Extended/FTBP for international IWXXM, WIS2
+supplementary, eDIS TAC/backup until NWS confirms IWXXM) lives in
+[dissemination-posture.md](dissemination-posture.md). F16–F19 product drawers
+remain superseded; the posture doc still governs emit rules and future
+connectors.
 
 ## Terms
 
@@ -104,9 +111,24 @@ Do not set retired Auth key aliases after the shim window ends. See
  allowlist denies egress.
 6. Staging→prod setup (FR-064 / NFR-028): after stage Deploy, **Staging smoke**
    must probe live connectivity, `GET /api/v1/station-health/eval-benchmark`
-   (and invalid-ICAO 400), then run `make test-live-api`. WMO/golden example
-   parity stays in the required `test` job that gates Deploy. Do not treat
-   Staging smoke as a substitute for package golden packs.
+   (and invalid-ICAO 400), then run `make test-live-api`, `make test-live-cmo`
+   (CMO convert/lint themes against `https://api.staging.tac-to-iwxxm.com`),
+   `make test-live-bulletin`, and `make test-live-e2e` (Playwright against
+   `https://app.staging.tac-to-iwxxm.com`; report artifact
+   `playwright-live-staging-report`). A failure in any of them fails Staging
+   smoke, which `scripts/ci/staging_gate.sh` requires for the stage→main
+   promote PR (#1804).
+   After **prod** Deploy (tag `v*-*-deploy` or dispatch) and on every push to
+   `main`, **Production smoke** runs the same live API + CMO + bulletin +
+   Playwright suite against `https://api.tac-to-iwxxm.com` /
+   `https://app.tac-to-iwxxm.com` (artifact `playwright-live-prod-report`). A
+   bare `main` push does not Deploy, so that run smokes the prod release that
+   is live at promote time.
+   Manual: `LIVE_API_URL=https://api.staging.tac-to-iwxxm.com make test-live-cmo`
+   (or prod URL). Offline CMO kit: `make test-cmo-regression`; browser:
+   `make test-e2e-cmo`. WMO/golden example parity stays in the required `test`
+   job that gates Deploy. Do not treat Staging smoke as a substitute for
+   package golden packs.
 
 ### Supabase Auth isolation
 

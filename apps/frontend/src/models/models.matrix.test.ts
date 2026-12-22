@@ -2,17 +2,22 @@
  * Evolve-auto test matrix for frontend models + line-count gate
  * (EV-frontend-models-split).
  */
-import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import * as ModelsBarrel from './index';
 import type { Airport } from './airport';
 import type { HealthResponse, MassIngestResponse } from './api';
-import type {
-  ConversionParams,
-  ConvertedFile,
-  StoredConverterPreferences,
-} from './fileConverter';
+import type { ConvertedFile } from './fileConverter';
 import type { LivePlace, LiveReport } from './liveMap';
 import type {
   ConversionResponse,
@@ -26,12 +31,19 @@ import type {
   WorkSessionConvertResult,
 } from './workSession';
 import { airportsData } from '@/data/airportsCatalog';
-import {
-  conversionParamsFromStoredPreferences,
-  initialConversionParams,
-} from '@/utils/fileConverterParams';
 
-const SRC_ROOT = resolve(process.cwd(), 'src');
+const MAX_SOURCE_LINES = 500;
+
+/**
+ * Stryker runs tests from `.stryker-tmp/sandbox-*`, where source files carry
+ * mutant instrumentation and are much longer. The gate must read the files
+ * people edit, so a sandbox working directory maps back to the package root.
+ */
+function packageRootFromCwd(cwd: string): string {
+  return cwd.replace(/[\\/]\.stryker-tmp[\\/]sandbox-[^\\/]+[\\/]?$/, '');
+}
+
+const SRC_ROOT = resolve(packageRootFromCwd(process.cwd()), 'src');
 
 function walkTsFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -47,6 +59,15 @@ function walkTsFiles(dir: string, out: string[] = []): string[] {
     out.push(full);
   }
   return out;
+}
+
+function lineCountOffenders(root: string): { file: string; lines: number }[] {
+  return walkTsFiles(root)
+    .map((file) => {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/).length;
+      return { file: relative(root, file), lines };
+    })
+    .filter((row) => row.lines > MAX_SOURCE_LINES);
 }
 
 describe('frontend models split matrix', () => {
@@ -74,19 +95,6 @@ describe('frontend models split matrix', () => {
       };
       expect(payload.group_trace?.[0]?.token).toBe('METAR');
     });
-
-    it('accepts stored preferences into ConversionParams (V+)', () => {
-      const prefs: StoredConverterPreferences = {
-        bulletinIdExample: 'SAAA00',
-        product: 'METAR',
-        strictLint: true,
-      };
-      const params = conversionParamsFromStoredPreferences(prefs);
-      expect(params.bulletinId).toBe('SAAA00');
-      expect(params.product).toBe('METAR');
-      const _typed: ConversionParams = params;
-      expect(_typed.iwxxmVersion).toBeTruthy();
-    });
   });
 
   describe('validation failure (V−)', () => {
@@ -99,13 +107,6 @@ describe('frontend models split matrix', () => {
         typeof value.longitude === 'number' &&
         Array.isArray(value.reports);
       expect(isLivePlace(bad)).toBe(false);
-    });
-
-    it('falls back safely for empty preferences (V− path still yields params)', () => {
-      const params = conversionParamsFromStoredPreferences({});
-      const baseline = initialConversionParams();
-      expect(params.profile).toBeTruthy();
-      expect(typeof baseline.strictLint).toBe('boolean');
     });
 
     it('rejects mass-ingest responses missing results', () => {
@@ -202,14 +203,69 @@ describe('frontend models split matrix', () => {
 
   describe('line-count gate', () => {
     it('keeps every application source file under 500 lines', () => {
-      const files = walkTsFiles(SRC_ROOT);
-      const offenders = files
-        .map((file) => {
-          const lines = readFileSync(file, 'utf8').split(/\r?\n/).length;
-          return { file: relative(SRC_ROOT, file), lines };
-        })
-        .filter((row) => row.lines > 500);
-      expect(offenders).toEqual([]);
+      expect(lineCountOffenders(SRC_ROOT)).toEqual([]);
+    });
+
+    describe('offender detection', () => {
+      let root = '';
+      const write = (name: string, lines: number) => {
+        const full = join(root, name);
+        mkdirSync(resolve(full, '..'), { recursive: true });
+        writeFileSync(full, Array.from({ length: lines }, () => '//').join('\n'));
+      };
+      beforeEach(() => {
+        root = mkdtempSync(join(tmpdir(), 'line-gate-'));
+      });
+      afterEach(() => {
+        rmSync(root, { recursive: true, force: true });
+      });
+
+      it('accepts a file at the limit', () => {
+        write('ok.ts', MAX_SOURCE_LINES);
+        expect(lineCountOffenders(root)).toEqual([]);
+      });
+
+      it('reports a file one line over the limit', () => {
+        write('ok.ts', MAX_SOURCE_LINES);
+        write(join('nested', 'big.tsx'), MAX_SOURCE_LINES + 1);
+        expect(lineCountOffenders(root)).toEqual([
+          { file: join('nested', 'big.tsx'), lines: MAX_SOURCE_LINES + 1 },
+        ]);
+      });
+
+      it('ignores test files, generated code, and non-TypeScript files', () => {
+        write('big.test.ts', MAX_SOURCE_LINES + 1);
+        write(join('generated', 'big.ts'), MAX_SOURCE_LINES + 1);
+        write('big.json', MAX_SOURCE_LINES + 1);
+        expect(lineCountOffenders(root)).toEqual([]);
+      });
+    });
+
+    describe('source root under Stryker', () => {
+      it.each([
+        ['/repo/apps/frontend/.stryker-tmp/sandbox-ipaJH5', '/repo/apps/frontend'],
+        ['/repo/apps/frontend/.stryker-tmp/sandbox-ipaJH5/', '/repo/apps/frontend'],
+        [
+          'C:\\repo\\apps\\frontend\\.stryker-tmp\\sandbox-1234567',
+          'C:\\repo\\apps\\frontend',
+        ],
+      ])('maps sandbox cwd %s to the package root', (cwd, expected) => {
+        expect(packageRootFromCwd(cwd)).toBe(expected);
+      });
+
+      it.each([
+        '/repo/apps/frontend',
+        '/repo/stryker-tmp/sandbox-1/apps/frontend',
+        '/repo/apps/frontend/.stryker-tmp',
+        '/repo/.stryker-tmp/sandbox-1/apps/frontend',
+      ])('leaves non-sandbox cwd %s unchanged', (cwd) => {
+        expect(packageRootFromCwd(cwd)).toBe(cwd);
+      });
+
+      it('reads the real sources, not an instrumented sandbox copy', () => {
+        expect(SRC_ROOT).not.toContain('.stryker-tmp');
+        expect(statSync(SRC_ROOT).isDirectory()).toBe(true);
+      });
     });
   });
 });

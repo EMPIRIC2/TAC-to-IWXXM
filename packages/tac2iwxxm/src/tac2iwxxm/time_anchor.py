@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from contextvars import ContextVar, Token
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
 from metar_shared.tac_calendar import (
@@ -31,6 +31,7 @@ from metar_shared.tac_calendar import (
 
 _ANCHOR_YM = re.compile(r"\d{4}-\d{2}")
 _ANCHOR_YMD = re.compile(r"\d{4}-\d{2}-\d{2}")
+_SHORT_DTG = re.compile(r"^(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z$")
 _bulletin_anchor: ContextVar[str | None] = ContextVar("tac2iwxxm_bulletin_anchor", default=None)
 
 
@@ -194,6 +195,54 @@ def resolve_year_month(ir: Mapping[str, Any], day: int) -> tuple[int, int] | Non
         return fit_year_month(int(year_text), int(month_text), int(day))
     except SharedImpossibleTacDay as exc:
         raise ImpossibleTacDay(str(exc)) from exc
+
+
+def short_dtg_to_iso(token: str) -> str | None:
+    """
+    Resolve an advisory ``DD/HHMMZ`` stamp to an ISO instant.
+
+    Advisory ``DTG`` / ``NXT ADVISORY`` fields normally carry ``YYYYMMDD/HHMMZ``.
+    A stamp without the year resolves like METAR / TAF day stamps: the bulletin
+    anchor (``bulletin_date``) when the conversion has one, otherwise the current
+    UTC date at conversion time. The day may not fall after the anchor, so a
+    higher day lands in the previous month.
+
+    Parameters
+    ----------
+    token : str
+        Field text, for example ``"25/1900Z"``. Whitespace is ignored.
+
+    Returns
+    -------
+    str | None
+        ``YYYY-MM-DDTHH:MM:00Z`` or ``None`` when the token is not ``DD/HHMMZ``.
+
+    Raises
+    ------
+    ImpossibleTacDay
+        If the day does not exist in the resolved month.
+
+    Examples
+    --------
+    >>> token = push_bulletin_anchor("2026-12-07")
+    >>> try:
+    ...     short_dtg_to_iso("25/1900Z")
+    ... finally:
+    ...     pop_bulletin_anchor(token)
+    '2026-11-25T19:00:00Z'
+    """
+    m = _SHORT_DTG.match(token.strip().replace(" ", ""))
+    if m is None:
+        return None
+    day = int(m.group("dd"))
+    resolved = resolve_year_month({}, day)
+    if resolved is None:
+        try:
+            resolved = infer_year_month(day, datetime.now(UTC).date())
+        except SharedImpossibleTacDay as exc:
+            raise ImpossibleTacDay(str(exc)) from exc
+    year, month = resolved
+    return f"{year:04d}-{month:02d}-{day:02d}T{m.group('hh')}:{m.group('mi')}:00Z"
 
 
 def anchored_prefix(ir: Mapping[str, Any], day: int) -> str | None:

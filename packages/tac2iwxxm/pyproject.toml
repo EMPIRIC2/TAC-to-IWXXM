@@ -5,6 +5,7 @@ description = "Turn Traditional Alphanumeric Code (TAC) aviation weather reports
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
+keywords = ["iwxxm", "metar", "tac", "aviation", "weather", "wmo"]
 dependencies = [
   "hydra-core==1.3.7",
   "msgspec==0.21.1",
@@ -13,6 +14,11 @@ dependencies = [
   "tac-decoding==2026.11.5",
   "reference-lookup==2026.11.5",
 ]
+
+[project.urls]
+Homepage = "https://app.tac-to-iwxxm.com"
+Repository = "https://github.com/EMPIRIC2/TAC-to-IWXXM"
+Documentation = "https://github.com/EMPIRIC2/TAC-to-IWXXM#readme"
 
 [tool.uv.sources]
 metar-shared = { workspace = true }

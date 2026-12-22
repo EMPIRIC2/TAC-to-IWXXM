@@ -15,6 +15,7 @@ Agents start at [AGENTS.md](../AGENTS.md). Writers follow
 | [wmo-782-metar-speci-quality.md](wmo-782-metar-speci-quality.md) | METAR/SPECI handbook quality (lint, form, remarks) |
 | [api-contract.md](api-contract.md) | HTTP narrative contract |
 | [ops-contract.md](ops-contract.md) | Local, staging, and production ops contract |
+| [dissemination-posture.md](dissemination-posture.md) | AMHS / WIS2 / eDIS exchange posture (F16–F19 superseded; rules still normative) |
 | [integration-contract.md](integration-contract.md) | External system integration rules |
 | [data-flows.md](data-flows.md) | Primary data paths |
 | [data-integrations.md](data-integrations.md) | Systems that supply or receive data |

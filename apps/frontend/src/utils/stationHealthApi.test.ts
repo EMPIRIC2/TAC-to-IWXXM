@@ -9,6 +9,7 @@ vi.mock('./apiBase', () => ({
 }));
 
 import {
+  fetchStationHealthDetail,
   fetchStationHealthEvalBenchmark,
   fetchStationHealthList,
   fetchStationHealthMetrics,
@@ -125,5 +126,23 @@ describe('stationHealthApi', () => {
     await expect(fetchStationHealthEvalBenchmark({ icao: 'BAD' })).rejects.toThrow(
       /400/,
     );
+  });
+
+  it('fetches station detail and validates ICAO', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ icao: 'KJFK', wmo_region: 'IV', record_count: 1 }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const body = await fetchStationHealthDetail('kjfk');
+    expect(body.icao).toBe('KJFK');
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/station-health/KJFK');
+    await expect(fetchStationHealthDetail('not-a-station')).rejects.toThrow(
+      /valid ICAO/,
+    );
+
+    const badFetch = vi.fn().mockResolvedValue({ ok: false, status: 502 });
+    vi.stubGlobal('fetch', badFetch);
+    await expect(fetchStationHealthDetail('KJFK')).rejects.toThrow(/502/);
   });
 });

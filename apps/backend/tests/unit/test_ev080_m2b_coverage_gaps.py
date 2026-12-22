@@ -1322,10 +1322,10 @@ async def test_convert_bulletin_non_multipart_and_upload_err(
         )
     assert exc.value.status_code == 415
 
-    async def bad_join(_files: Any) -> tuple[str, str | None]:
-        return "", "file too large"
+    async def bad_join(_files: Any) -> tuple[list[str], str | None]:
+        return [], "file too large"
 
-    monkeypatch.setattr(api_module, "read_upload_files_text", bad_join)
+    monkeypatch.setattr(api_module, "read_upload_files_texts", bad_join)
     resp2 = convert_client.post(
         "/api/v1/convert-bulletin",
         files={

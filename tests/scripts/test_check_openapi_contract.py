@@ -13,10 +13,14 @@ SPEC = REPO_ROOT / "apps" / "frontend" / "openapi" / "openapi.json"
 INTERACTIONS = REPO_ROOT / "tests" / "contracts" / "openapi-interactions.json"
 
 # 2026-11-24 scan after M1 dissemination OpenAPI drop (FR-052..056).
-SCAN_OPERATIONS = 88
-SCAN_STATUSES = 164
-SCAN_REQUEST_FIELDS = 33
-SCAN_RESPONSE_FIELDS = 280
+# 2026-12-08: + station-health stations search and per-station series routes (FR-081).
+# 2026-12-18: + work-session trash, export and import routes; stopped_at, trashed_at,
+# purge_after and decode include_iwxxm (FR-086 FR-088 FR-089).
+# 2026-12-20: + UI redesign phases 3-4 routes (privacy, account, Beta pages).
+SCAN_OPERATIONS = 133
+SCAN_STATUSES = 259
+SCAN_REQUEST_FIELDS = 58
+SCAN_RESPONSE_FIELDS = 384
 
 
 @pytest.fixture

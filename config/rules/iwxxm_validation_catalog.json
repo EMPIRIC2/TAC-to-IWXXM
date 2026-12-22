@@ -591,6 +591,75 @@
       "issue_type": "convert_output",
       "source_access": "public",
       "source_locator": "EUR Doc 014 SIGMET templates; companions INVALID_SIGMET_CNL SIGMET_SEQUENCE"
+    },
+    {
+      "code": "VONA_DUR_UNREADABLE",
+      "severity": "warning",
+      "message_template": "The VONA DUR text could not be read as days, hours or minutes, so the duration was left out of the IWXXM. The IWXXM duration is a time period and cannot hold free text such as ONGOING. Conversion can continue. Give only days, hours and minutes (for example 2HR, 1HR 30MIN or 1 DAY 2HR), or use NIL.",
+      "product": "vona",
+      "tags": [
+        "convert",
+        "duration",
+        "vona"
+      ],
+      "family": "iwxxm",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType",
+      "source_type": "tier1",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-21",
+      "replacement_url": null,
+      "issue_type": "convert_output",
+      "source_access": "public",
+      "source_locator": "IWXXM metFeature.xsd Volcano/duration; fires on convert when any of the DUR text is not days, hours or minutes"
+    },
+    {
+      "code": "VAA_LINE_UNREADABLE",
+      "severity": "warning",
+      "message_template": "Text in a volcanic ash advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST VA CLD +6 HR: 23/0720Z NO VA EXP), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "product": "vaa",
+      "tags": [
+        "convert",
+        "advisory",
+        "vaa"
+      ],
+      "family": "iwxxm",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - volcanicAshAdvisory.xsd VolcanicAshAdvisoryType",
+      "source_type": "tier1",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-21",
+      "replacement_url": null,
+      "issue_type": "convert_output",
+      "source_access": "public",
+      "source_locator": "IWXXM volcanicAshAdvisory.xsd VolcanicAshAdvisoryType; fires on convert when no element is built from some text of a line"
+    },
+    {
+      "code": "TCA_LINE_UNREADABLE",
+      "severity": "warning",
+      "message_template": "Text in a tropical cyclone advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST MAX WIND +6 HR: 45KT), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "product": "tca",
+      "tags": [
+        "convert",
+        "advisory",
+        "tca"
+      ],
+      "family": "iwxxm",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - tropicalCycloneAdvisory.xsd TropicalCycloneAdvisoryType",
+      "source_type": "tier1",
+      "status": "verified",
+      "semantic_identifier": null,
+      "last_verified": "2026-12-21",
+      "replacement_url": null,
+      "issue_type": "convert_output",
+      "source_access": "public",
+      "source_locator": "IWXXM tropicalCycloneAdvisory.xsd TropicalCycloneAdvisoryType; fires on convert when no element is built from some text of a line"
     }
   ]
 }

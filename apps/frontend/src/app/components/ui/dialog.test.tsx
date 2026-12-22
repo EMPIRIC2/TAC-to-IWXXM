@@ -1,6 +1,9 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { openThenEscapeBeforeLayerSettles } from '@/test/dialogEscapeRace';
 
 import {
   Dialog,
@@ -99,5 +102,61 @@ describe('Dialog', () => {
     expect(document.querySelector('.custom-footer')).toHaveTextContent(
       'Footer actions',
     );
+  });
+
+  it('#1805: uncontrolled dialog closes on Escape pressed before the Radix layer settles', async () => {
+    render(
+      <Dialog>
+        <DialogTrigger>Open dialog</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Racy dialog</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    const isMounted = () => screen.queryByText('Racy dialog') !== null;
+    const trigger = screen.getByRole('button', { name: 'Open dialog' });
+
+    await openThenEscapeBeforeLayerSettles(trigger, isMounted);
+    await waitFor(() => expect(isMounted()).toBe(false));
+
+    await openThenEscapeBeforeLayerSettles(trigger, isMounted);
+    await waitFor(() => expect(isMounted()).toBe(false));
+  });
+
+  it('#1805: controlled dialog reports onOpenChange(false) exactly once per Escape', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>Controlled dialog</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    const user = userEvent.setup();
+    await user.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('#1805: onEscapeKeyDown preventDefault keeps the dialog open on the fallback path too', async () => {
+    render(
+      <Dialog>
+        <DialogTrigger>Open dialog</DialogTrigger>
+        <DialogContent onEscapeKeyDown={(event) => event.preventDefault()}>
+          <DialogTitle>Sticky dialog</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    const isMounted = () => screen.queryByText('Sticky dialog') !== null;
+    await openThenEscapeBeforeLayerSettles(
+      screen.getByRole('button', { name: 'Open dialog' }),
+      isMounted,
+    );
+    // Let the Scheduler-queued registration render flush before asserting.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(isMounted()).toBe(true);
+    const user = userEvent.setup();
+    await user.keyboard('{Escape}');
+    expect(isMounted()).toBe(true);
   });
 });

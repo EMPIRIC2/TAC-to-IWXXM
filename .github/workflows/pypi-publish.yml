@@ -382,7 +382,7 @@ jobs:
       # Prefer OIDC Trusted Publisher; when unset/misconfigured for a project,
       # PYPI_API_TOKEN on the `pypi` environment is used as upload fallback.
       - name: Publish to PyPI (OIDC or token)
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           packages-dir: dist/
           password: ${{ secrets.PYPI_API_TOKEN }}

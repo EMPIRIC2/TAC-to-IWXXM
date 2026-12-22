@@ -1,0 +1,12 @@
+{
+  "target_pct": 95,
+  "target_note": "provisional",
+  "cmo_members": [],
+  "cmo_members_note": "Confirm the CMO member station list",
+  "cmo_criteria": {
+    "label": "CMO criteria",
+    "configured": false,
+    "note": "not set up"
+  },
+  "schematron_in_monitoring": false
+}

@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC
+from datetime import UTC, datetime
 from typing import Any, cast
 
 from src.services.station_health_centennial import build_centennial_metrics
-from src.services.station_health_metrics import grade_product_window, letter_grade
+from src.services.station_health_metrics import grade_product_window, letter_grade, window_timedelta
 from src.services.station_health_signals import (
     count_file_formats,
     count_issue_codes,
@@ -16,6 +16,7 @@ from src.services.station_health_signals import (
     extract_maintenance_tags,
     normalize_issue_codes,
 )
+from src.services.station_health_tier1 import compute_tier1_dimensions, tier2_counts
 from src.services.station_health_types import StationMeta, StationRecord
 
 
@@ -210,9 +211,10 @@ def enrich_station_window(
     rows: list[StationRecord],
     window_key: str,
     products: list[dict[str, Any]] | None = None,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
     """
-    Build grades plus maintenance, format, issue, and Centennial rollups.
+    Build grades plus maintenance, format, issue, Centennial, and Tier 1 rollups.
 
     Parameters
     ----------
@@ -224,6 +226,8 @@ def enrich_station_window(
         Window id.
     products : list[dict[str, Any]] | None
         Optional precomputed product grades.
+    now : datetime | None
+        Optional clock for window bounds (UTC).
 
     Returns
     -------
@@ -234,6 +238,25 @@ def enrich_station_window(
     graded = products if products is not None else grade_products_from_records(rows, window_key)
     overall = overall_from_products(graded)
     rollups = _window_quality_rollups(graded)
+    clock = now.astimezone(UTC) if now is not None else datetime.now(UTC)
+    window_end = clock
+    window_start = clock - window_timedelta(window_key)
+    icao = ""
+    if meta is not None and meta.icao:
+        icao = meta.icao
+    elif rows:
+        icao = rows[0].icao
+    tier1 = (
+        compute_tier1_dimensions(
+            icao=icao,
+            rows=rows,
+            window_key=window_key,
+            window_start=window_start,
+            window_end=window_end,
+        )
+        if icao
+        else []
+    )
     return {
         "overall_grade": overall["overall_grade"],
         "overall_score": overall["overall_score"],
@@ -251,6 +274,9 @@ def enrich_station_window(
             missing_digit_rate=float(rollups["missing_digit_rate"]),
             lint_severity_score=float(rollups["lint_severity_score"]),
         ),
+        "tier1_dimensions": tier1,
+        "tier2_counts": tier2_counts(rows),
+        "grading_profile": "car-cmo-v1",
     }
 
 

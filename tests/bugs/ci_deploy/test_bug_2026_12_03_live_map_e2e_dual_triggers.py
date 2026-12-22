@@ -2,8 +2,8 @@
 
 HF-live-map-not-working AC: Playwright map smoke runs on push to stage/main
 (ci-cd e2e-smoke + map-guard) and on the map-guard schedule; neither smoke job
-may continue-on-error. Legacy ``e2e-tests.yml`` stays schedule-free
-(BUG-2026-07-20).
+may continue-on-error. Legacy ``e2e-tests.yml`` was retired (live-canary.yml
+carries the schedule).
 """
 
 from __future__ import annotations

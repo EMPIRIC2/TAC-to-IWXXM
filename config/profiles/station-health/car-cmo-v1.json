@@ -1,0 +1,33 @@
+{
+  "profile_id": "car-cmo-v1",
+  "label": "CAR/CMO profile v1",
+  "icao_availability_compliant_pct": 95.0,
+  "wdqms_normal_pct": 80.0,
+  "wdqms_orange_pct": 30.0,
+  "timeliness_index_compliant_pct": 95.0,
+  "metar_timely_max_seconds": 360,
+  "taf_timely_min_before_validity_seconds": 1800,
+  "taf_timely_max_before_validity_seconds": 3600,
+  "sources": {
+    "metar_availability": "APAC MET SG/28-02; GREPECAS 12/64; WDQMS 80/30",
+    "metar_timeliness": "EUR Doc 018 (T2I-observed received_at)",
+    "taf_availability": "CAR/SAM ANP; regional 95% line",
+    "taf_timeliness": "Annex 3 filing window; CAR/SAM ≥30 min before validity",
+    "tac_syntax_validity": "WMO-No. 306 FM 15/16/51",
+    "iwxxm_xsd_pass": "WMO-No. 306 FM 205; IWXXM 2025-2",
+    "iwxxm_schematron_pass": "EUR Doc 018 originator/translator Schematron validate",
+    "metar_rule_conformance": "Annex 3 App 3 / PANS-MET deterministic checks",
+    "taf_rule_conformance": "Annex 3 ch. 6 structural checks"
+  },
+  "heuristics": {
+    "pressure_jump_hpa_per_hour": {
+      "value": 5.0,
+      "label": "T2I design choice — not a WMO/ICAO published threshold"
+    },
+    "composite_weights": {
+      "label": "T2I design choice — configurable; not a published standard",
+      "deferred": true
+    }
+  },
+  "caveat": "Verify 95%, 6 min, and CAR/SAM 30 min against full ICAO PDFs before freeze."
+}

@@ -20,7 +20,7 @@ from src.services.conversion_profiles_service import ConversionProfilesService
 from src.utilities.conversion import ConversionError
 from src.utilities.iwxxm_pass_through import NOT_XML_CODE, lint_iwxxm_pass_through
 from src.utilities.security import verify_optional_supabase_token
-from tac2iwxxm import BulletinSplitError, iwxxm_filename, parse_ahl
+from tac2iwxxm import BulletinSplitError, apply_operator_ahl, iwxxm_filename, parse_ahl
 
 from .conversion_api_surface import api_surface
 from .conversion_part_1 import (
@@ -58,6 +58,10 @@ async def convert_bulletin(
             "then one or more TAC reports. Empty Bulletin ID / Issuing Center uses "
             "the heading TTAAii and CCCC."
         ),
+    ),
+    ahl: str = Form(
+        default="",
+        description="Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units",
     ),
     profile: str = Form(
         default="",
@@ -121,45 +125,8 @@ async def convert_bulletin(
     Split a WMO AHL bulletin and convert each TAC report.
 
     Partial success is allowed: HTTP 200 when split succeeds even if some reports fail.
-    Per-report ``issues`` / ``fixes`` follow lint-style identity.
-
-
-
-    Parameters
-    ----------
-    request : object
-        Argument ``request``.
-    product : object
-        Argument ``product``.
-    files : object
-        Argument ``files``.
-    manual_text : object
-        Argument ``manual_text``.
-    profile : object
-        Argument ``profile``.
-    semantic_profile : object
-        Argument ``semantic_profile``.
-    exchange_profile : object
-        Argument ``exchange_profile``.
-    conversion_library_id : object
-        Argument ``conversion_library_id``.
-    dissemination_library_id : object
-        Argument ``dissemination_library_id``.
-    iwxxm_version : object
-        Argument ``iwxxm_version``.
-    lint : object
-        Argument ``lint``.
-    extensions : object
-        Argument ``extensions``.
-    propagate_residuals_to_remarks : object
-        Argument ``propagate_residuals_to_remarks``.
-    auth_user : object
-        Argument ``auth_user``.
-
-    Returns
-    -------
-    object
-        Return value.
+    Per-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``
+    prefixes headerless units; multi-file uploads convert independently.
     """
     lib_raw = _form_text(conversion_library_id)
     if lib_raw.strip():
@@ -235,15 +202,19 @@ async def convert_bulletin(
             detail="POST /api/v1/convert-bulletin requires multipart/form-data",
         )
 
-    bulletin_text = manual_text or ""
+    operator_ahl = _form_text(ahl).strip()
+    bulletin_units: list[str] = []
     if files:
-        joined, err = await api_surface.read_upload_files_text(files)
+        chunks, err = await api_surface.read_upload_files_texts(files)
         if err:
             raise HTTPException(status_code=400, detail={"code": "upload_rejected", "message": err})
-        if joined:
-            bulletin_text = joined
+        bulletin_units.extend(chunks)
+    if (manual_text or "").strip():
+        bulletin_units.append(manual_text)
+    elif not bulletin_units and operator_ahl:
+        bulletin_units.append("")
 
-    if not bulletin_text.strip():
+    if not bulletin_units:
         raise HTTPException(
             status_code=400,
             detail={"code": "empty_bulletin", "message": "At least one of files or manual_text is required"},
@@ -253,6 +224,7 @@ async def convert_bulletin(
 
     # F7.t: convert-bulletin with product=iwxxm treats the body as one XML document.
     if product == "IWXXM":
+        bulletin_text = "\n".join(bulletin_units)
         iwxxm_lint = lint_iwxxm_pass_through(bulletin_text)
         issues = [
             LintIssueModel(
@@ -299,34 +271,13 @@ async def convert_bulletin(
             )
         )
 
-    try:
-        split = api_surface.tac2iwxxm_split_bulletin(bulletin_text, product=product)
-    except BulletinSplitError as exc:
-        raise api_surface.bulletin_split_http_error(exc) from exc
+    prepared_units: list[str] = []
+    for unit in bulletin_units:
+        try:
+            prepared_units.append(apply_operator_ahl(unit, operator_ahl or None))
+        except BulletinSplitError as exc:
+            raise api_surface.bulletin_split_http_error(exc) from exc
 
-    if split.meta.report_count > api_surface.MAX_BULLETIN_REPORTS:
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "code": "too_many_reports",
-                "message": (
-                    f"Bulletin contains {split.meta.report_count} reports; limit is {api_surface.MAX_BULLETIN_REPORTS}"
-                ),
-            },
-        )
-
-    bulletin_identifier: str | None = None
-    try:
-        ahl_parts = parse_ahl(split.meta.ahl)
-        yy = int(split.meta.yygggg[:2])
-        hh = int(split.meta.yygggg[2:4])
-        mm = int(split.meta.yygggg[4:6])
-        issued_at = datetime.datetime.now(datetime.UTC).replace(day=yy, hour=hh, minute=mm, second=0, microsecond=0)
-        bulletin_identifier = iwxxm_filename(ahl_parts, issued_at=issued_at)
-    except (TypeError, ValueError):
-        bulletin_identifier = None
-
-    results: list[BulletinReportResultModel] = []
     dissem_lib = _form_text(dissemination_library_id).strip()
     dissem_profiles: ConversionProfilesService | None = None
     if dissem_lib and auth_user is not None:
@@ -364,107 +315,145 @@ async def convert_bulletin(
         )
         return dict(asset.body or {})
 
-    for index, tac in enumerate(split.reports):
-        issues: list[LintIssueModel] = []
-        fixes: list[LintFixModel] = []
-        xml_out: str | None = None
-        ok = True
+    results: list[BulletinReportResultModel] = []
+    first_meta: Any | None = None
+    report_offset = 0
 
-        if lint:
-            lint_report = tac_lint_fn(
-                tac,
-                product=product,
-                profile=profile,
-            )
-            issues.extend(
-                LintIssueModel(
-                    severity=i.severity,
-                    code=i.code,
-                    message=i.message,
-                    location=i.location,
-                    start=getattr(i, "start", None),
-                    end=getattr(i, "end", None),
-                )
-                for i in lint_report.issues
-            )
-            fixes.extend(
-                LintFixModel(code=f.code, message=f.message, replacement=f.replacement) for f in lint_report.fixes
-            )
-            if not lint_report.ok:
-                ok = False
+    for unit_text in prepared_units:
+        try:
+            split = api_surface.tac2iwxxm_split_bulletin(unit_text, product=product)
+        except BulletinSplitError as exc:
+            raise api_surface.bulletin_split_http_error(exc) from exc
 
-        if ok:
-            try:
-                xml_out, _ = api_surface.convert_metar_tac_with_metadata(
+        if split.meta.report_count > api_surface.MAX_BULLETIN_REPORTS:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": "too_many_reports",
+                    "message": (
+                        f"Bulletin contains {split.meta.report_count} reports; "
+                        f"limit is {api_surface.MAX_BULLETIN_REPORTS}"
+                    ),
+                },
+            )
+
+        if first_meta is None:
+            first_meta = split.meta
+
+        bulletin_identifier: str | None = None
+        try:
+            ahl_parts = parse_ahl(split.meta.ahl)
+            yy = int(split.meta.yygggg[:2])
+            hh = int(split.meta.yygggg[2:4])
+            mm = int(split.meta.yygggg[4:6])
+            issued_at = datetime.datetime.now(datetime.UTC).replace(day=yy, hour=hh, minute=mm, second=0, microsecond=0)
+            bulletin_identifier = iwxxm_filename(ahl_parts, issued_at=issued_at)
+        except (TypeError, ValueError):
+            bulletin_identifier = None
+
+        for index, tac in enumerate(split.reports):
+            issues: list[LintIssueModel] = []
+            fixes: list[LintFixModel] = []
+            xml_out: str | None = None
+            ok = True
+
+            if lint:
+                lint_report = tac_lint_fn(
                     tac,
-                    iwxxm_version=iwxxm_version,
-                    reference_time=bulletin_date or None,
-                    validate=False,
                     product=product,
                     profile=profile,
-                    report_status=split.meta.report_status,
-                    propagate_residuals_to_remarks=propagate_residuals_to_remarks,
-                    include_national_remarks=include_national_remarks,
                 )
-            except ConversionError as exc:
-                ok = False
-                xml_out = None
-                issues.append(
+                issues.extend(
                     LintIssueModel(
-                        severity="error",
-                        code="parse_failed",
-                        message=str(exc),
-                        location=None,
+                        severity=i.severity,
+                        code=i.code,
+                        message=i.message,
+                        location=i.location,
+                        start=getattr(i, "start", None),
+                        end=getattr(i, "end", None),
                     )
+                    for i in lint_report.issues
                 )
-
-        if ok and xml_out and wire.exchange_profile:
-            xml_out = apply_exchange_packaging(
-                xml_out,
-                exchange_profile=wire.exchange_profile,
-                bulletin_identifier=bulletin_identifier,
-            )
-
-        if ok and xml_out and dissem_lib:
-            from dissemination.transforms import apply_dissemination_transforms
-            from metar_iwxxm_api.convert_library_hard_cut import resolve_dissemination_transforms
-
-            try:
-                body_transforms = resolve_dissemination_transforms(
-                    dissem_lib,
-                    get_custom_dissemination_body=_custom_dissem_body,
+                fixes.extend(
+                    LintFixModel(code=f.code, message=f.message, replacement=f.replacement) for f in lint_report.fixes
                 )
-                transformed = apply_dissemination_transforms(
+                if not lint_report.ok:
+                    ok = False
+
+            if ok:
+                try:
+                    xml_out, _ = api_surface.convert_metar_tac_with_metadata(
+                        tac,
+                        iwxxm_version=iwxxm_version,
+                        reference_time=bulletin_date or None,
+                        validate=False,
+                        product=product,
+                        profile=profile,
+                        report_status=split.meta.report_status,
+                        propagate_residuals_to_remarks=propagate_residuals_to_remarks,
+                        include_national_remarks=include_national_remarks,
+                    )
+                except ConversionError as exc:
+                    ok = False
+                    xml_out = None
+                    issues.append(
+                        LintIssueModel(
+                            severity="error",
+                            code="parse_failed",
+                            message=str(exc),
+                            location=None,
+                        )
+                    )
+
+            if ok and xml_out and wire.exchange_profile:
+                xml_out = apply_exchange_packaging(
                     xml_out,
-                    body_transforms,
+                    exchange_profile=wire.exchange_profile,
                     bulletin_identifier=bulletin_identifier,
                 )
-            except ValueError as exc:
-                raise HTTPException(status_code=400, detail=str(exc)) from exc
-            xml_out = transformed.xml
 
-        results.append(
-            BulletinReportResultModel(
-                report_index=index,
-                ok=ok and xml_out is not None,
-                tac_input=tac,
-                xml=xml_out if ok else None,
-                issues=issues,
-                fixes=fixes,
+            if ok and xml_out and dissem_lib:
+                from dissemination.transforms import apply_dissemination_transforms
+                from metar_iwxxm_api.convert_library_hard_cut import resolve_dissemination_transforms
+
+                try:
+                    body_transforms = resolve_dissemination_transforms(
+                        dissem_lib,
+                        get_custom_dissemination_body=_custom_dissem_body,
+                    )
+                    transformed = apply_dissemination_transforms(
+                        xml_out,
+                        body_transforms,
+                        bulletin_identifier=bulletin_identifier,
+                    )
+                except ValueError as exc:
+                    raise HTTPException(status_code=400, detail=str(exc)) from exc
+                xml_out = transformed.xml
+
+            results.append(
+                BulletinReportResultModel(
+                    report_index=report_offset + index,
+                    ok=ok and xml_out is not None,
+                    tac_input=tac,
+                    xml=xml_out if ok else None,
+                    issues=issues,
+                    fixes=fixes,
+                )
             )
-        )
+        report_offset += len(split.reports)
 
+    assert first_meta is not None
     return api_surface.msgspec_json_response(
         ConvertBulletinResponse(
             bulletin_meta=BulletinMetaModel(
-                ahl=split.meta.ahl,
-                report_count=split.meta.report_count,
-                tt=split.meta.tt,
-                aa=split.meta.aa,
-                cccc=split.meta.cccc,
-                yygggg=split.meta.yygggg,
-                bbb=split.meta.bbb,
-                report_status=split.meta.report_status,
+                ahl=first_meta.ahl,
+                report_count=len(results),
+                tt=first_meta.tt,
+                aa=first_meta.aa,
+                cccc=first_meta.cccc,
+                yygggg=first_meta.yygggg,
+                bbb=first_meta.bbb,
+                report_status=first_meta.report_status,
             ),
             exchange_profile=wire.exchange_profile,
             results=results,

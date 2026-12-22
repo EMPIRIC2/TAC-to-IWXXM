@@ -78,7 +78,8 @@ GET /health
 {
   "status": "healthy",
   "version": "0.1.0",
-  "tac2iwxxm_available": true
+  "tac2iwxxm_available": true,
+  "schematron_available": true
 }
 ```
 
@@ -119,6 +120,125 @@ Header: `X-API-Key: <plaintext>`. CORS allow-list includes `X-API-Key`.
 
 Demo key: server env `DEMO_API_KEY` (and FE `/config.json` `api.demoApiKey`) for
 operator UI without minting (A-007).
+
+### JSON text with a NUL character
+
+Any request whose path or query string holds the NUL character (`%00`), and
+any `POST`, `PUT` or `PATCH` with a JSON body whose strings or keys hold it
+(`\u0000`), gets **422** `{"detail": "Text cannot contain the NUL
+character (\u0000)."}` before the route runs. Postgres cannot store NUL in
+text. Other bodies pass through unchanged.
+
+### Privacy: consent, usage events, error reports (TR-17)
+
+Base path `/api/v1/privacy`. **Auth**: none. The browser names itself with a
+random `client_id` only. `client_id` must be a hyphenated UUID version 4 with
+the RFC 4122 variant (any letter case; stored lower case). The nil UUID, other
+versions, braces, `urn:uuid:`, and unhyphenated forms give **422**. These
+routes follow the other product routes for `X-API-Key` (send it when
+`API_KEY_REQUIRED=true`). Errors use `{"detail": {"code": "<code>"}}`. Bad
+UUIDs, unknown fields, out-of-range values, and control, zero-width, or bidi
+characters in one-line fields give **422**. The store gives **503**
+`privacy_store_unavailable` when `DATABASE_URL` is unset or the database fails.
+
+Every POST route has a body cap. The server counts bytes while it reads the
+body (chunked bodies too, with no `Content-Length`) and stops with **413**
+`{"detail": {"code": "payload_too_large", "max_bytes": n}}` as soon as the cap
+is passed.
+
+| Method | Path | Body or query | Success | Other codes |
+|--------|------|---------------|---------|-------------|
+| POST | `/consent` | `{client_id, analytics, error_reports, source: "banner"\|"privacy_page", dnt?=false}`, max 4 KB | **201** consent record | 413, 422, 429, 503 |
+| GET | `/consent?client_id=` | | **200** newest consent record | 404 `consent_not_found` |
+| POST | `/events` | `{client_id, events: [1..50 events]}`, max 32 KB | **202** `{"accepted": n}` | 403 `analytics_consent_required`, 413 `payload_too_large` |
+| POST | `/error-reports` | `{client_id, kind, message, page, occurred_at, browser?, stack?}`, max 16 KB | **202** `{"accepted": 1}` | 403 `error_reports_consent_required`, 413 |
+| POST | `/export` | `{client_id}`, max 1 KB | **200** export | 413, 422, 429, 503 |
+| POST | `/delete` | `{client_id}`, max 1 KB | **200** `{deleted_usage_events, deleted_error_reports, consent}` | 413, 422, 429, 503 |
+
+Export and delete take `client_id` in the JSON body, not the query string, so
+it does not reach access logs.
+
+Consent record: `{client_id, analytics, error_reports, source, dnt, policy_version, recorded_at}`.
+Consent rows are append-only; the newest row (by `recorded_at`, then an
+insert sequence for ties) is the current choice. `policy_version` comes from
+`PRIVACY_POLICY_VERSION`. Delete removes the client's events and reports. When
+the client has at least one consent row, delete also appends a consent row with
+both flags off and `source: "delete"`; otherwise it writes nothing and
+`consent` is `null`.
+
+Usage event (no free text): `name` from a fixed list (`page_view`, `nav_click`,
+`convert_started`, `convert_finished`, `convert_failed`, `validate_finished`,
+`download`, `preference_saved`, `consent_changed`, `help_opened`,
+`catalog_search`, `code_search`); `page` is one of the app route paths `/`,
+`/results`, `/history`, `/rule-catalogs`, `/code-names`, `/glossary`,
+`/live-map`, `/station-health`, `/live-feed`, `/dissemination`, `/preferences`,
+`/help`, `/profile`, `/privacy`, `/wis2-setup`, `/login`, `/register`,
+`/reset-password`, or `/other` (the client sends `/other` for any other path);
+`occurred_at` is a timezone-aware time no older than 7 days
+and no more than 5 minutes ahead; optional `product` (METAR, SPECI, TAF, SIGMET,
+AIRMET, VAA, TCA, SWXA, VONA), `duration_ms` (0 to 3600000), `viewport_w` /
+`viewport_h` (0 to 10000), `browser` (`Chrome`, `Edge`, `Firefox`, `Safari`, or
+`Other`, then optionally a space and a 1 to 4 digit major version, for example
+`Firefox 133`).
+
+Error report: `page` and `browser` follow the usage event rules. `kind` is 1
+to 64 characters; the server stores it only when it is one of `Error`,
+`TypeError`, `RangeError`, `SyntaxError`, `ReferenceError`, `EvalError`,
+`URIError`, `AggregateError`, `AbortError`, `NetworkError`, `ChunkLoadError`,
+`SecurityError`, `NotAllowedError`, `QuotaExceededError`, `DOMException`, or
+`UnhandledRejection`, and stores `Error` for any other value. `message` is 1 to
+500 characters; the server turns line breaks and tabs into spaces and drops
+other control, zero-width, and bidi characters. `stack` is max 4000
+characters; the server keeps `\n` and `\t` and drops the other hidden
+characters.
+
+Before storage the server scrubs `message` and `stack`, removing too much
+rather than too little:
+
+1. Normalize: NFKC (fullwidth `＠` becomes `@`), drop zero-width and bidi
+   characters.
+2. URLs: remove `user:pass@` userinfo, fragments, and query strings (with or
+   without a scheme, for example `x.org?token=` or `foo?token=`).
+3. Secrets: `Bearer <token>`, JWT-like `eyJ...` strings, and `token=` /
+   `password=` style values become `[token]`.
+4. Email addresses become `[email]`, including `(at)` / `[at]` / `[dot]`
+   forms, `%40`, non-ASCII parts, `@localhost`, and quoted local parts.
+5. Home directories: the user name in `/Users/<name>/`, `/home/<name>/`, and
+   `C:\Users\<name>\` becomes `[user]`.
+6. Report text: a run of 2 or more TAC-like tokens (any case; split by
+   whitespace, commas, quotes, brackets, or JSON punctuation) that holds a TAC
+   group (product keyword, `DDHHMMZ`, wind, cloud, `Q`/`A` pressure,
+   `TT/DD`, `CAVOK`, `NOSIG`, `RMK`, and others) becomes
+   `[report text removed]`, as does a token glued from TAC groups. A
+   4-letter id after `station` / `airport` / `aerodrome` / `icao` becomes
+   `[station]`.
+
+Export: `{client_id, exported_at, consent_history, usage_events, error_reports, truncated}`,
+newest first, max 5000 rows per list (`truncated: true` when a list hits the cap).
+
+Retention: `privacy_store.purge_expired(now, retention_days)` deletes events and
+reports older than `PRIVACY_RETENTION_DAYS`. When that variable is unset nothing
+is purged. No scheduler runs it.
+
+### Account deletion (TR-18)
+
+```
+DELETE /api/v1/account?client_id=<optional uuid>
+```
+
+**Auth**: `Authorization: Bearer <access token>` (401 without it). Deletes the
+caller's `tac_work_sessions` rows and the Auth user (Supabase Admin API). With
+`client_id`, also deletes that browser's privacy data. The row deletes and the
+Admin API call share one transaction: when the Admin API refuses, the rows stay.
+
+| Status | Body |
+|--------|------|
+| 200 | `{"deleted": true, "deleted_work_sessions": n}` |
+| 401 | missing or invalid token |
+| 502 | `{"detail": {"code": "auth_delete_failed"}}` (nothing deleted) |
+| 503 | `{"detail": {"code": "account_deletion_unavailable"}}` (Supabase URL, server secret key, or database missing) |
+
+Rate limit: 10 per minute per key and IP.
 
 ### Authentication (hybrid operator sessions — FE-direct)
 
@@ -195,6 +315,13 @@ Work history: guest → IndexedDB; logged-in → separate session APIs (JWT).
 - Sessions may **store** `product`/`profile` in `conversion_params` for UI restore. on submit the UI
   **copies** them into multipart fields.
 - No `engine` field; converter is always `tac2iwxxm` after cutover.
+- **Where it stopped** (FR-085, UI redesign phase 2): the response (200, and the 400 "All
+  conversions failed" `detail`) carries `stopped_at` for pasted text: `code`, `message`,
+  `group_index` (one-based), `group_count`, `group_role` (for example `station identifier`,
+  `observation time`), `token`, `start`, `end` (offsets into `manual_text`), `fix_hint` and
+  `unchecked_groups`. It is built from the first critical or error finding (pre-convert lint
+  spans first). `null` when nothing blocks, for uploads, and for empty text. Additive field;
+  older clients ignore it.
 - **Manual entry split**: default is one TAC per non-empty line. For **`product=vaa`**,
   **`tca`**, **`swxa`**, or **`vona`** (VAA quality bar/TCA quality bar/SWXA quality bar/VONA quality bar), `manual_text` is kept as a **single multi-line
   advisory/notice document** (template fields must not be line-split).
@@ -231,8 +358,9 @@ Work history: guest → IndexedDB; logged-in → separate session APIs (JWT).
 
 | Bar control         | `POST /convert` (hard and live)                                                                             | `POST /convert-bulletin`         |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Bulletin ID         | `bulletin_id`                                                                                               | , (AHL supplies the header)      |
-| Issuing Center      | `issuing_center`                                                                                            | —                                |
+| AHL heading (full)  | Syncs Bulletin ID / Issuing Center; optional prefix when TAC body has no AHL                                | `ahl` (optional operator heading)|
+| Bulletin ID         | `bulletin_id`                                                                                               | Discover from AHL when blank     |
+| Issuing Center      | `issuing_center`                                                                                            | Discover from AHL when blank     |
 | IWXXM version       | `iwxxm_version`                                                                                             | `iwxxm_version`                  |
 | On Error = Fail     | `stop_on_error=true`                                                                                        | —                                |
 | Log Level           | `log_level`                                                                                                 | —                                |
@@ -376,8 +504,9 @@ TAC reports. split. convert each via `tac2iwxxm`. Single-report TAC stays on `/a
 
 | Field                            | Required | Default                                         | Description                                                                                                                                                                |
 | -------------------------------- | -------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `files`                          | no\*     | —                                               | Bulletin file(s)                                                                                                                                                           |
-| `manual_text`                    | no\*     | —                                               | Bulletin string                                                                                                                                                            |
+| `files`                          | no\*     | —                                               | Bulletin file(s). When **two or more** non-empty files are posted, each file is split and converted **independently** (per-file AHL). Results are flattened in order. `bulletin_meta` reflects the **first** successful file; `report_count` is the total across files. |
+| `manual_text`                    | no\*     | —                                               | Bulletin string. When files are also present, manual text is treated as an additional bulletin unit after the files.                                                        |
+| `ahl`                            | no       | `""`                                            | Optional operator AHL line (`TTAAii CCCC YYGGgg` optional `BBB`). Validated with `parse_ahl`. When a bulletin unit has no AHL line, this heading is prefixed. When the unit already has an AHL, the embedded heading wins. Malformed values → `INVALID_AHL`. |
 | `product`                        | **yes**  | —                                               | Same enum as convert                                                                                                                                                       |
 | `profile`                        | no       | `annex3`                                        | `annex3` \| `iwxxm_us` , **legacy**; see [ / semantic and exchange profiles proposed wire](#ev-063--f35-proposed-semantic--exchange-wire-not-implemented-until-build-gate) |
 | `iwxxm_version`                  | no       | SoT default                                     | Same enum as convert (`iwxxm_versions.json`)                                                                                                                               |
@@ -696,6 +825,18 @@ lawful free citation exists. paywall rows keep `source_access=paywall` and may e
 public companion via `replacement_url`. Query params may add `issue_type` and
 `source_access` filters (additive).
 
+**Additive (Rule catalogs redesign)**: every row may carry `example_pass`,
+`example_pass_why`, `example_fail`, `example_fail_why` and `source_name` (all string or
+null; older clients ignore them). The examples come from `config/rules/rule_examples.json`,
+which `scripts/rules/build_rule_examples.py` builds from repo TAC fixtures. A unit test
+re-runs the linter on each pair: the fail TAC reports the code and the pass TAC does not.
+Null examples mean no verified example yet (IWXXM rows have none). `source_name` is the
+human name of the standard for `source_id` (for example `icao-annex-3` → `ICAO Annex 3`);
+null for unknown ids. The companion route `GET /api/v1/rule-hits` (Bearer JWT required)
+returns `{"hits": {CODE: n}, "sessions_scanned": m}`: for the caller's non-deleted work
+sessions, each distinct `issues[].code` counts once per session. It returns **401** without
+a valid token and **503** `{"code": "rule_hits_unavailable"}` when the database is down.
+
 ### Quality metrics corpus (operator workbench)
 
 Public read API for the operator **Quality metrics** tab. Serves **precomputed** official
@@ -818,6 +959,8 @@ POST /api/v1/decode-tac
 | `manual_text` or `files` | yes      | TAC text                                                                                   |
 | `product`                | yes\*    | Same enum as convert (\*API may accept omit only if 04 specifies auto , default: required) |
 
+| `include_iwxxm`          | no       | `false`. When `true`, each segment adds `iwxxm_element` (the IWXXM element local name the converter writes for the group, from `tac2iwxxm.group_trace`) and `iwxxm_fragment` (that element from the converted report, at most 12 lines / 900 characters). Both are `null` when the converter writes nothing for the group or the report does not convert (FR-087). |
+
 **Response**:
 
 ```json
@@ -934,7 +1077,26 @@ GET /api/v1/work-sessions/{id}
 PATCH /api/v1/work-sessions/{id}
 DELETE /api/v1/work-sessions/{id}
 POST /api/v1/work-sessions/{id}/restore
+DELETE /api/v1/work-sessions/trash
+GET /api/v1/work-sessions/export
+POST /api/v1/work-sessions/import
 ```
+
+**Trash (FR-089)**: `DELETE /{id}` moves a session to the trash (`deleted_at`). Every session
+response also carries `trashed_at` (same instant as `deleted_at`) and `purge_after`
+(`deleted_at` + 30 days). A daily job in the API deletes sessions trashed more than 30 days ago
+for every operator (`WORK_SESSION_TRASH_PURGE_INTERVAL_SEC`, default 86400, `0` turns it off).
+`DELETE /trash` deletes the operator's trashed sessions now and answers `{"purged": n}`.
+
+**Export and import (FR-088)**: one JSON format for guests and signed-in operators, the one the
+browser store writes: `{"schema": "tac-work-sessions-export-v1", "exported_at": "...",
+"sessions": [...]}`. `GET /export` returns every session of the operator, trash included, newest
+first. `POST /import` (JSON body) adds the sessions as new sessions of the operator (ids and owners
+in the file are ignored; `wip` is stored as `draft`; titles are cleaned) and answers
+`{"imported": n}`. Not JSON, another `schema`, a bad session or more than 500 sessions: **422**
+with a plain `detail`. Body over 5 MB: **413** (checked from `Content-Length` and while reading). The global request-body cap (`MAX_REQUEST_BODY_BYTES`, 2 MB) is raised to 5 MB for this one route.
+These three routes are registered before `/{id}` so they are not read as session ids.
+
 
 **Auth**: Bearer JWT (Supabase Auth). Owner isolation by Auth `user_id`. Exact list/query/body
 shapes finalize in 04 (historical shapes are the starting point).
@@ -947,6 +1109,26 @@ depth. UI still renders titles as text nodes). Operators should not rely on stor
 **Guest users**: Convert/validate/lint/decode/preview/dissemination without login. history local
 
 - persistent loss-of-progress notice.
+
+### Beta pages (Live feed, Station health additions, Dissemination preparation, WIS2 setup)
+
+[Corpus: fr FR-090 to FR-097] [Corpus: dissemination-posture] Beta. All routes are under `/api/v1`. Writes and per-operator data need a Bearer token (401 without one); one operator's rows are never visible to another (404, so ids do not leak). Request bodies reject unknown keys (422) and bodies over the stated size (413). There is **no send or publish route**: nothing here sends a bulletin, and no WIS2 credential is collected or stored.
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| GET | `/live-feed` | public | Reports of the latest 15-minute live-map evaluation (aerodrome reports only, newest first, at most 500): result, warning count, lateness against the Station health timeliness rules, `computed_at`, `age_seconds`, `stale`. Query `q`, `product`, `result` (err, warn, late, ok), `station`, `limit` 1–200, `offset` 0–500. |
+| GET | `/station-health/overview` | public | Per-station "met WMO standards" verdict at the configured target, the nine metrics, converter figures, summary, needs-action list. Query `window` (6h, 1d, 30d, 90d) or `from`/`to` (within the 90 days kept), filters. |
+| GET | `/station-health/audit-report` | public | CSV or PDF audit report (`window` 30d, 90d, 365d; `measures`; `include`). Formula-leading CSV cells are escaped. |
+| GET, PATCH, DELETE | `/station-health/schedules[/{icao}]` | GET public; writes need sign-in | Expected METAR interval, operating hours and TAF validity per station. Shared station settings; only the last writer can delete. Body limit 4 KB. |
+| GET, POST, PATCH | `/station-health/incidents[/{id}]` | GET public; writes need sign-in | Incident log for below-target metrics; only the opener can edit, close or reopen. Body limit 16 KB. |
+| GET, PATCH, DELETE | `/dissemination/station-defaults[/{icao}]` | sign-in | Bulletin heading defaults per station (METAR and TAF TTAAii, CCCC). |
+| GET, POST, PATCH, DELETE | `/dissemination/contacts[/{id}]` | sign-in | Address book (EDIS, WIS2, email, AMHS). |
+| POST | `/dissemination/heading`, `/dissemination/heading/check` | sign-in | Build the abbreviated heading from reports and defaults; check one. |
+| GET, POST, PATCH, DELETE | `/dissemination/drafts[/{id}]` | sign-in | Saved bulletin drafts. EDIS with IWXXM is refused (EDIS takes TAC only). Body limit 64 KB. |
+| GET | `/dissemination/status` | sign-in | `sending_connected: false`, channel states, empty sent log. |
+| GET, PATCH, DELETE | `/wis2-setup` | sign-in | Centre details, what to publish, catalogue description; computed topics use the `recommended` data policy. Credential-like keys are refused. |
+
+Config values the owner must confirm: `config/station-health/verdict.json` (target, CMO member list, CMO criteria, Schematron in monitoring).
 
 ## CORS
 
@@ -1670,7 +1852,16 @@ GET /api/v1/station-health
 | `product` | no       | Filter to one product (`metar`, `speci`, `taf`, …)                         |
 | `grade`   | no       | Filter to one letter (`A`–`F`)                                             |
 | `region`  | no       | WMO Regional Association: `I`–`VI`, or `unknown`                           |
-| `limit`   | no       | Max rows (default 100; max 500 without `region`, max 5000 with `region`)   |
+| `icao`    | no       | Comma-separated list, max 50 entries. Each entry is 2–4 chars `[A-Z0-9]` (case-insensitive, normalised to upper case), optionally followed by `*` for a prefix match (`MK*`). Invalid → **400** `{"detail": "..."}` (same style as the invalid-window error). |
+| `q`       | no       | 1–32 chars after trim; case-insensitive; matches an ICAO prefix or a name substring. Empty after trim or too long → **400**. |
+| `limit`   | no       | Max rows (default 100; max 500 without `region`, `icao`, or `q`; max 5000 with any of them) |
+
+`icao` and `q` filter the station registry **before** grading. The Postgres store
+pushes the filter into the registry SQL `WHERE` clause. The Live map Health
+overlay calls this route with `window=6h`, `icao=<visible ICAOs>` in chunks of
+50, and `limit=5000` (FR-080). The Station health search box sends `icao` when
+the text reads as an ICAO list (comma, `*`, or 2–4 char tokens) and `q`
+otherwise (FR-081).
 
 **Response** (minimum fields):
 
@@ -1719,6 +1910,36 @@ GET /api/v1/station-health
 ```
 
 ```
+GET /api/v1/station-health/stations
+```
+
+**Purpose** (FR-081): Station typeahead for the Station health search box.
+Declared before `/station-health/{icao}` so `stations` is never read as an ICAO.
+
+**Query**:
+
+| Param   | Required | Description |
+| ------- | -------- | ----------- |
+| `q`     | yes      | 1–32 chars; case-insensitive; ICAO prefix or name substring. Invalid → **400**. |
+| `limit` | no       | Default 20; max 50. Outside 1–50 → **422**. Missing `q` → **422**. |
+
+**Response** (`StationHealthStationSearchResponse`): `stations` ordered exact
+ICAO match first, then ICAO prefix matches A–Z, then name matches A–Z.
+`overall_grade` comes from the 6h window (`list_stations(icao_filter=matches)`)
+and is `null` when the station has no graded records.
+
+```json
+{
+  "stations": [
+    { "icao": "TTPP", "name": "Piarco Intl", "wmo_region": "IV", "overall_grade": "A" }
+  ]
+}
+```
+
+Store protocol: `search_stations(query, limit)` returns `icao`, `name`, `country`
+rows from both the in-memory and the Postgres store.
+
+```
 GET /api/v1/station-health/{icao}
 ```
 
@@ -1728,6 +1949,57 @@ GET /api/v1/station-health/{icao}
 `windows` map (`6h` / `1d` / `30d` / `90d`) each with product rows, overall
 grade, maintenance tag counts, file-format counts, issue-id counts, and
 Centennial proxy rows, plus recent `record_count` (rolling 90-day retention).
+Each `windows[<key>]` block also carries `tier1_dimensions` (list of
+`StationTier1DimensionModel`), `tier2_counts` (`nil_count`, `cor_count`,
+`amd_count`, `report_count` integers plus a `notes` string), and
+`grading_profile` (`str`, `car-cmo-v1`) (FR-081). Unknown ICAO → **404**.
+
+```
+GET /api/v1/station-health/{icao}/series
+```
+
+**Purpose** (FR-081): One Tier 1 dimension per time bucket for the station
+panel sparkline.
+
+**Query**:
+
+| Param    | Required | Description |
+| -------- | -------- | ----------- |
+| `metric` | yes      | One of the nine Tier 1 ids: `metar_availability`, `metar_timeliness`, `taf_availability`, `taf_timeliness`, `tac_syntax_validity`, `iwxxm_xsd_pass`, `iwxxm_schematron_pass`, `metar_rule_conformance`, `taf_rule_conformance`. Invalid → **400**. |
+| `window` | no       | `6h`, `1d`, `30d`, or `90d` (default `30d`). |
+| `bucket` | no       | `1h` or `1d`. Default `1h` for `6h` and `1d`; `1d` for `30d` and `90d`. `bucket=1h` with `30d` or `90d` → **400** (point cap). |
+
+At most 90 points (6h/1h → 6, 1d/1h → 24, 30d/1d → 30, 90d/1d → 90). Missing
+`metric` → **422**. Unknown ICAO → **404**. Parameter checks run before the
+station lookup, so a bad `metric` on an unknown ICAO returns **400**.
+
+**Response** (`StationHealthSeriesResponse`):
+
+```json
+{
+  "icao": "TTPP",
+  "metric": "metar_availability",
+  "window": "30d",
+  "bucket": "1d",
+  "computed_at": "2026-12-08T12:00:00Z",
+  "points": [
+    { "t": "2026-11-09T00:00:00Z", "score_pct": 95.8, "band": "A", "numerator": 23, "denominator": 24 },
+    { "t": "2026-11-10T00:00:00Z", "score_pct": null, "band": "n/a", "numerator": 0, "denominator": 0 }
+  ]
+}
+```
+
+`t` is the ISO bucket start in UTC (`Z`), oldest first; the last bucket is the
+current, partial one. `band` uses the Tier 1 tokens (`A`, `B`, `C`, `F`,
+`black`, `pink`, `grey`, `n/a`). Buckets with no expected and no actual records
+still appear with band `n/a` and `null` score so the sparkline has a fixed
+length; a scheduled station with an empty bucket grades `black` with
+`score_pct` 0. Implementation: `services/station_health_series.py`
+(`build_station_series(meta, records, metric, window_key, bucket, now)`) slices
+records per bucket and reuses `compute_tier1_dimensions` per bucket. Store
+protocol: `get_station_series(icao, metric, window_key, bucket)`; both stores
+share `_load_station(icao)` with the detail route. Per-(icao, metric, bucket)
+caching is a follow-up. Routes live in `routers/station_health_station.py`.
 
 ```
 GET /api/v1/station-health/metrics
@@ -1754,9 +2026,19 @@ latest FR-045 live-map evaluation snapshot. Reuses the same store as
 `iwxxm_validation` (`pass` / `fail` / `skip`), `failure_locations`,
 `product_breakdown` (`product` + `failure_count`), optional `icao_filter`.
 
+**Tier 1 dimensions** (per station / window; CAR/CMO profile v1): list and
+detail payloads include `tier1_dimensions` (id, label, score_pct, band,
+numerator, denominator, source, notes, optional schematron_commit),
+`tier2_counts` (NIL/COR/AMD counts only), and `grading_profile`. Missing
+schedule → band `grey`. Timeliness with zero reports → `n/a`. Timeliness uses
+T2I-observed `ingested_at` as `received_at`. See
+[station-health-grading.md](station-health-grading.md). [Corpus: product §F39]
+
 Grade rules (server-side, plain language for operators):
 
-- Availability score = `min(100, 100 * actual / expected)` when the window has
+- **Tier 1 availability** uses the station schedule registry (interval, F/P
+  hours, TAF type) with ICAO 95% / WDQMS 80/30 bands when a schedule exists.
+- Legacy availability score = `min(100, 100 * actual / expected)` when the window has
   enough **ingest**-sourced rows to compare against the fixed cadence (at least
   25% of expected). METAR expects one report per hour. TAF expects one report
   per six hours. SPECI, convert-only samples, and sparse ingest windows score

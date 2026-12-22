@@ -1,0 +1,1415 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/rules/build_rule_examples.py",
+  "note": "Verified against tac_validate.lint; regenerate, do not hand-edit.",
+  "examples": {
+    "AMD_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF AMD TTPP 041200Z 0412/0512 18010KT=",
+      "fail_why": "TAF AMD modifier present",
+      "pass": "TAF TTPP 041115Z 0412/0512 18010KT=",
+      "pass_why": "Same report with no \"AMD\" and \"041115Z\" in place of \"041200Z\", so the rule does not fire."
+    },
+    "AT_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 BECMG AT1603 15010MPS=",
+      "fail_why": "TAF AT time group present",
+      "pass": "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 BECMG TL1604 15010MPS=",
+      "pass_why": "Same report with \"TL1604\" in place of \"AT1603\", so the rule does not fire."
+    },
+    "AUTO_MISPLACED": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK AUTO 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "fail_why": "METAR places AUTO outside the accepted slot after the date/time group",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"AUTO\", so the rule does not fire."
+    },
+    "AUTO_PRESENT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR CWDQ 021100Z AUTO 14002KT 9999 06/05 Q1013=",
+      "fail_why": "METAR AUTO modifier present",
+      "pass": "METAR KJFK 121251Z 18004KT 10SM M05/M12 A3011=",
+      "pass_why": "A METAR report with no lint findings."
+    },
+    "AUTO_VISIBILITY_NOT_OBSERVABLE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z AUTO 18012KT //// FEW040 15/07 A3005=",
+      "fail_why": "METAR AUTO report encodes visibility as //// (temporarily missing or incorrect).",
+      "pass": "METAR KJFK 231751Z AUTO 18012KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"10SM\" in place of \"////\", so the rule does not fire."
+    },
+    "BECMG_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF KJFK 231730Z 2318/2418 18010KT 9999 BECMG 9999/9999 NOSIG=",
+      "fail_why": "TAF BECMG change group present",
+      "pass": "TAF KJFK 231730Z 2318/2424 18010KT=",
+      "pass_why": "A TAF report with no lint findings."
+    },
+    "CAVOK_CONDITIONS_NOT_MET": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT CAVOK +RA 15/07 Q1013=",
+      "fail_why": "METAR CAVOK is present with weather, cloud of operational significance, or visibility below 10 km",
+      "pass": "METAR KJFK 211025Z 18005KT CAVOK 15/07 Q1013=",
+      "pass_why": "Same report with no \"+RA\", so the rule does not fire."
+    },
+    "CAVOK_EXCLUDES_RVR": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT CAVOK R01/P2000 15/07 Q1013=",
+      "fail_why": "METAR CAVOK present with RVR groups",
+      "pass": "METAR KJFK 211025Z 18005KT CAVOK 4000 15/07 Q1013",
+      "pass_why": "Same report with \"4000\" in place of \"R01/P2000\" and no \"=\", so the rule does not fire."
+    },
+    "CAVOK_NSC_BOUNDARY": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 9999 NSC 15/07 Q1013=",
+      "fail_why": "METAR uses 9999 with NSC or NCD when CAVOK would replace visibility, weather, and cloud",
+      "pass": "METAR KJFK 231751Z 18012KT 9999 FEW020 15/07 Q1013=",
+      "pass_why": "Same report with \"FEW020\" in place of \"NSC\", so the rule does not fire."
+    },
+    "CAVOK_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF TNCM 081200Z 0812/0912 VRB03KT CAVOK=",
+      "fail_why": "TAF CAVOK present",
+      "pass": "TAF TNCM 081200Z 0812/0912 VRB",
+      "pass_why": "Same report with \"VRB\" in place of \"VRB03KT CAVOK =\", so the rule does not fire."
+    },
+    "CA_AIRMET_GFA": {
+      "product": "AIRMET",
+      "profile": "ca_eccc",
+      "fail": "CZUL AIRMET 1 VALID 221400/221800 CWEG-\nCZUL MONTREAL FIR FRQ TCU ISOL TS OBS N OF S50 TOP ABV FL300 MOV E 20KT NC=",
+      "fail_why": "AIRMET MANAIR GFA compound phenomenon (FRQ TCU ISOL TS)",
+      "pass": "YUDD AIRMET 1 VALID 101200/101600 YUSO- YUDD FIR CNL=",
+      "pass_why": "A AIRMET report that does not trigger this rule."
+    },
+    "CA_ALTIMETER_INHG": {
+      "product": "METAR",
+      "profile": "ca_eccc",
+      "fail": "METAR KJFK 121251Z 18008KT 1KM FEW250 22/12 A3012=",
+      "fail_why": "METAR inch-of-mercury altimeter (A3012)",
+      "pass": "METAR KJFK 021851Z 31008KT 9999 FEW250 22/14 Q1015=",
+      "pass_why": "Same report with \"021851Z 31008KT 9999\" in place of \"121251Z 18008KT 1KM\" and \"22/14 Q1015\" in place of \"22/12 A3012\", so the rule does not fire."
+    },
+    "CA_ALTIMETER_NOT_OBS": {
+      "product": "METAR",
+      "profile": "ca_eccc",
+      "fail": "METAR CYUL 231800Z 24010KT 9999 FEW240 22/12 A////=",
+      "fail_why": "This METAR shows altimeter as not observable (A////).",
+      "pass": "METAR CYUL 231800Z 24010KT 9999 FEW240 22/12 A3012=",
+      "pass_why": "Same report with \"A3012\" in place of \"A////\", so the rule does not fire."
+    },
+    "CA_REMARK_MANOBS": {
+      "product": "METAR",
+      "profile": "ca_eccc",
+      "fail": "METAR TTPP 021200Z 09010KT 9999 SCT018 28/24 Q1012 RMK SLP123=",
+      "fail_why": "METAR Canadian REMARKS (SLP/PRESFR/PRESRR)",
+      "pass": "METAR TTPP 021200Z 09010KT 9999 SCT018 28/24 Q1012=",
+      "pass_why": "Same report with no \"RMK SLP123\", so the rule does not fire."
+    },
+    "CA_REMARK_NOSPECI": {
+      "product": "METAR",
+      "profile": "ca_eccc",
+      "fail": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK NOSPECI=",
+      "fail_why": "METAR MANOBS no-specials remark (NOSPECI)",
+      "pass": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK PRESRR=",
+      "pass_why": "Same report with \"PRESRR\" in place of \"NOSPECI\", so the rule does not fire."
+    },
+    "CA_REMARK_PRESFR": {
+      "product": "METAR",
+      "profile": "ca_eccc",
+      "fail": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK PRESFR=",
+      "fail_why": "METAR MANOBS pressure falling rapidly (PRESFR)",
+      "pass": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK PRESRR=",
+      "pass_why": "Same report with \"PRESRR\" in place of \"PRESFR\", so the rule does not fire."
+    },
+    "CA_REMARK_PRESRR": {
+      "product": "METAR",
+      "profile": "ca_eccc",
+      "fail": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK PRESRR=",
+      "fail_why": "METAR MANOBS pressure rising rapidly (PRESRR)",
+      "pass": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK PRESFR=",
+      "pass_why": "Same report with \"PRESFR\" in place of \"PRESRR\", so the rule does not fire."
+    },
+    "CA_REMARK_SECTOR_VIS": {
+      "product": "METAR",
+      "profile": "ca_eccc",
+      "fail": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK VIS 1/2 NW=",
+      "fail_why": "METAR MANOBS sector visibility (VIS 1/2 NW)",
+      "pass": "METAR CYYZ 021851Z 31008KT 9999 FEW250 22/14 Q1015 RMK PRESRR=",
+      "pass_why": "Same report with \"PRESRR\" in place of \"VIS 1/2 NW\", so the rule does not fire."
+    },
+    "CA_STATUTE_MILE_VIS": {
+      "product": "TAF",
+      "profile": "ca_eccc",
+      "fail": "TAF TJSJ 081200Z 0812/0912 14006KT 6SM FEW020=",
+      "fail_why": "TAF statute-mile visibility (6SM)",
+      "pass": "TAF TJSJ 081200Z 0812/0912 14006KT 9999 FEW020=",
+      "pass_why": "Same report with \"9999\" in place of \"6SM\", so the rule does not fire."
+    },
+    "CA_TAF_NCLWS": {
+      "product": "TAF",
+      "profile": "ca_eccc",
+      "fail": "TAF CYYZ 021200Z 0212/0312 31008KT 9999 FEW250 WS015/27030KT=",
+      "fail_why": "TAF MANAIR low-level wind shear (WS015/27030KT)",
+      "pass": "TAF KJFK 021200Z 0212/0312 31008KT 9999 FEW250=",
+      "pass_why": "Same report with \"KJFK\" in place of \"CYYZ\" and no \"WS015/27030KT\", so the rule does not fire."
+    },
+    "CLOUD_CB_OR_TCU": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 10SM OVC015CB 15/07 A3005=",
+      "fail_why": "METAR cloud group 'OVC015CB' includes convective type",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM FZRA OVC010 15/07 A3005=",
+      "pass_why": "Same report with \"FZRA OVC010\" in place of \"OVC015CB\", so the rule does not fire."
+    },
+    "CLOUD_COMMON_BASE_CB_TCU": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW010CB FEW010TCU 15/07 Q1013=",
+      "fail_why": "METAR should merge CB and TCU that share a common base into one cloud group",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW010CB 15/07 Q1013=",
+      "pass_why": "Same report with no \"FEW010TCU\", so the rule does not fire."
+    },
+    "CLOUD_HEIGHT_NOT_ASCENDING": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 BKN020 FEW010 15/07 Q1013=",
+      "fail_why": "METAR cloud layer heights are not in ascending order",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW010CB 15/07 Q1013=",
+      "pass_why": "Same report with \"FEW010CB\" in place of \"BKN020 FEW010\", so the rule does not fire."
+    },
+    "CLOUD_LAYER_COUNT_EXCEEDED": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW005 SCT010 BKN015 OVC020 15/07 Q1013=",
+      "fail_why": "METAR reports more than three cloud groups without a CB/TCU fourth-layer exemption",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW005 SCT010 BKN015 15/07 Q1013=",
+      "pass_why": "Same report with no \"OVC020\", so the rule does not fire."
+    },
+    "CLOUD_TYPE_NOT_OBSERVABLE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR MZBZ 081200Z 12010KT 9999 FEW020/// 28/24 Q1013=",
+      "fail_why": "This METAR cloud group uses /// because convective cloud type was not observed.",
+      "pass": "METAR MZBZ 081200Z 12010KT 9999 FEW020 28/24 Q1013=",
+      "pass_why": "Same report with \"FEW020\" in place of \"FEW020///\", so the rule does not fire."
+    },
+    "CLOUD_TYPE_SUFFIX_ONLY_CB_TCU": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 10SM OVC015XX 15/07 A3005=",
+      "fail_why": "METAR Cloud type suffix outside CB TCU or AUTO",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM OVC015CB 15/07 A3005=",
+      "pass_why": "Same report with \"OVC015CB\" in place of \"OVC015XX\", so the rule does not fire."
+    },
+    "CNL_REPORT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 CNL=",
+      "fail_why": "TAF CNL cancel report",
+      "pass": "TAF YUDO 151800Z 1600/1618 INVALID",
+      "pass_why": "Same report with \"INVALID\" in place of \"CNL =\", so the rule does not fire."
+    },
+    "COR_MISPLACED": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK COR 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "fail_why": "METAR places COR outside the accepted slot after the code name or after the date/time group",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"COR\", so the rule does not fire."
+    },
+    "COR_PRESENT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR COR TTPP 041200Z 18008KT 9999 15/07 Q1013=",
+      "fail_why": "METAR COR modifier present",
+      "pass": "METAR TTPP 041200Z 18008KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"COR\" and \"FEW040\" added, so the rule does not fire."
+    },
+    "DEWPOINT_NOT_OBSERVABLE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR YCFS 011300Z AUTO 16008KT 9999 // SCT020 21/// Q1016=",
+      "fail_why": "This METAR shows dewpoint as not observable (tt///).",
+      "pass": "METAR YCFS 011300Z AUTO 16008KT 9999 SCT020 21/15 Q1016=",
+      "pass_why": "Same report with no \"//\" and \"21/15\" in place of \"21///\", so the rule does not fire."
+    },
+    "DIRECTIONAL_VISIBILITY_FORMAT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 121251Z 18008KT 999KM FEW250 22/12 A3012=",
+      "fail_why": "METAR directional minimum visibility '999KM' should be four digits plus a direction (for example 1400SW)",
+      "pass": "METAR KJFK 121251Z 18008KT 9KM FEW250 22/12 A3012=",
+      "pass_why": "Same report with \"9KM\" in place of \"999KM\", so the rule does not fire."
+    },
+    "DVLPG_AREA_QUALIFIER": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "WSUS32 KKCI 021855\nMKCC WST 021855\nCONVECTIVE SIGMET 30C\nVALID UNTIL 2055Z\nTX OK\nFROM 10E MMB DVLPG-20N CDS-30ESE AMA-10E MMB\nAREA TS MOV FROM 22025KT. TOPS TO FL340.",
+      "fail_why": "Convective SIGMET has a misplaced or incomplete DVLPG (developing) qualifier.",
+      "pass": "WSUS32 KKCI 021855\nMKCC WST 021855\nCONVECTIVE SIGMET 30C\nVALID UNTIL 2055Z\nTX OK\nFROM 10E MMB-50WSW END-20N CDS-30ESE AMA-10E MMB\nDVLPG AREA TS MOV FROM 22025KT. TOPS TO FL340.",
+      "pass_why": "Same report with \"MMB-50WSW END-20N\" in place of \"MMB DVLPG-20N\" and \"DVLPG\" added, so the rule does not fire."
+    },
+    "EMPTY_CHANGE_GROUP": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 INTER 0906/0912=",
+      "fail_why": "TAF INTER change group states no forecast conditions",
+      "pass": "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 EMPO 0906/0912 7000 SHRA=",
+      "pass_why": "Same report with \"EMPO\" in place of \"INTER\" and \"7000 SHRA\" added, so the rule does not fire."
+    },
+    "FIRST_GROUPS_FORMAT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR {icao} 010000Z 18008KT 10SM FEW040 15/07 A3005=",
+      "fail_why": "METAR identification groups do not match an accepted METAR/SPECI ± COR/AUTO/NIL and CCCC YYGGggZ shape",
+      "pass": "METAR KJFK 010000Z 18008KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"KJFK\" in place of \"{icao}\", so the rule does not fire."
+    },
+    "FIR_OR_CTA": {
+      "product": "AIRMET",
+      "profile": "annex3",
+      "fail": "YUDD AIRMET 1 VALID 101200/101600 YUSO- YUDD FIR CNL=",
+      "fail_why": "AIRMET FIR/CTA/UIR airspace identity",
+      "pass": "YMMM AIRMET A02",
+      "pass_why": "A AIRMET report that does not trigger this rule."
+    },
+    "FM_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF KJFK 151800Z 1600/1618 13005KT P6SM FM161200 18010KT 9999 BKN020=",
+      "fail_why": "TAF FM change group present",
+      "pass": "TAF KJFK 151800Z 1600/1618 13005KT 9999 BKN020=",
+      "pass_why": "Same report with no \"P6SM FM161200 18010KT\", so the rule does not fire."
+    },
+    "INCOMPLETE_ISSUE_TIME": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF MZBZ 15055Z 1512/1618 09010KT 9999 FEW020=",
+      "fail_why": "This TAF issue time '15055Z' is incomplete.",
+      "pass": "TAF MZBZ 151055Z 1512/1618 09010KT 9999 FEW020 SCT040=",
+      "pass_why": "Same report with \"151055Z\" in place of \"15055Z\" and \"SCT040\" added, so the rule does not fire."
+    },
+    "INTENSITY_CHANGE": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 6 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR SEV ICE FCST FROM SRQ MOV NE 30KT NC=",
+      "fail_why": "SIGMET has intensity trend INTSF/WKN/NC",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD SHANLON FIR/UIR OBSC TS FCST=",
+      "pass_why": "A SIGMET report that does not trigger this rule."
+    },
+    "INVALID_AHL": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "QQUS31 KZNY 121200\nMETAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=",
+      "fail_why": "The WMO abbreviated heading is not valid.",
+      "pass": "SAUS31 KZNY 121200\nMETAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=",
+      "pass_why": "Same report with \"SAUS31\" in place of \"QQUS31\", so the rule does not fire."
+    },
+    "INVALID_CLOUD_TOKEN": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z 18012KT 5SM SCT5 15/07 A3005=",
+      "fail_why": "SPECI invalid cloud/VV token 'SCT5'",
+      "pass": "SPECI KJFK 231751Z 18012KT 5SM BKN020TCU 15/07 A3005=",
+      "pass_why": "Same report with \"BKN020TCU\" in place of \"SCT5\", so the rule does not fire."
+    },
+    "INVALID_CNL_SHAPE": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 CNL AMD=",
+      "fail_why": "TAF CNL must end the message",
+      "pass": "TAF YUDO 151800Z 1600/1618 CNL=",
+      "pass_why": "Same report with no \"AMD\", so the rule does not fire."
+    },
+    "INVALID_NIL": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 121255Z NIL NOSIG=",
+      "fail_why": "METAR NIL must not include body groups",
+      "pass": "METAR KJFK 121255Z NIL=",
+      "pass_why": "Same report with no \"NOSIG\", so the rule does not fire."
+    },
+    "INVALID_NO_VA_EXP": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 1 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR VA NO VA EXP VA CLD FCST WI N4030 E01200 - N4100 E01300 MOV E 10KT=",
+      "fail_why": "VA SIGMET NO VA EXP must not include VA CLD body",
+      "pass": "YUDD SIGMET 1 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR OF TC CENTRE WI N4030 E01200 - N4100 E01300 MOV E 10KT=",
+      "pass_why": "Same report with \"OF TC CENTRE\" in place of \"VA NO VA EXP VA CLD FCST\", so the rule does not fire."
+    },
+    "INVALID_PROB": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF MZBZ 081200Z 0812/0912 12010KT 9999 FEW020 PROB30 4000 TSRA=",
+      "fail_why": "TAF invalid PROB (only 30|40; must not qualify BECMG/FM)",
+      "pass": "TAF MZBZ 081200Z 0812/0912 12010KT 9999 FEW020 PROB40 TEMPO 0818/0822 4000 TSRA=",
+      "pass_why": "Same report with \"PROB40 TEMPO 0818/0822\" in place of \"PROB30\", so the rule does not fire."
+    },
+    "INVALID_REMARK": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2 P03=",
+      "fail_why": "METAR malformed remark 'P03' (P precip needs 4 digits)",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2=",
+      "pass_why": "Same report with no \"P03\", so the rule does not fire."
+    },
+    "INVALID_RVR": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 1/2SM R04/600 FEW040 15/07 A3005=",
+      "fail_why": "METAR invalid RVR token 'R04/600'",
+      "pass": "METAR KJFK 231751Z 18012KT 1/2SM R04/P6000FT FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"R04/P6000FT\" in place of \"R04/600\", so the rule does not fire."
+    },
+    "INVALID_SIGMET_CNL": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 3 VALID 101345/101600 YUSO-\nYUDD SHANLON FIR/UIR CNL SIGMET 2 101200/101600 OBSC TS TOP FL390=",
+      "fail_why": "SIGMET CNL must omit phenomenon/analysis body (RMK remarks are allowed)",
+      "pass": "YUDD SIGMET 3 VALID 101345/101600 YUSO-\nYUDD SHANLON FIR/UIR CNL SIGMET 2 101200/101600=",
+      "pass_why": "Same report with no \"OBSC TS TOP FL390\", so the rule does not fire."
+    },
+    "INVALID_SIGMET_COR": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD COR SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=",
+      "fail_why": "SIGMET must not use COR (cancel + re-issue)",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=",
+      "pass_why": "Same report with no \"COR\", so the rule does not fire."
+    },
+    "INVALID_STNR_MOVEMENT": {
+      "product": "AIRMET",
+      "profile": "annex3",
+      "fail": "YUDD AIRMET 1 VALID 151520/151800 YUSO-\nYUDD SHANLON FIR ISOL TS OBS N OF S50 TOP ABV FL100 STNR MOV E 10KT WKN=",
+      "fail_why": "AIRMET STNR conflicts with MOV",
+      "pass": "YUDD AIRMET 1 VALID 151520/151800 YUSO-\nYUDD SHANLON FIR ISOL TS OBS N OF S50 TOP ABV FL100 STNR WKN=",
+      "pass_why": "Same report with no \"MOV E 10KT\", so the rule does not fire."
+    },
+    "INVALID_TX_TN": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 FM161200 15010MPS TX12/1615Z=",
+      "fail_why": "TAF TX/TN allowed on base forecast only",
+      "pass": "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 FM161200 15010MPS 9999 SCT025=",
+      "pass_why": "Same report with \"9999 SCT025\" in place of \"TX12/1615Z\", so the rule does not fire."
+    },
+    "INVALID_VALIDITY_DURATION": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 2 VALID 101200/101700 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=",
+      "fail_why": "SIGMET VALID period exceeds 4 hours (WS)",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=",
+      "pass_why": "Same report with \"101200/101600\" in place of \"101200/101700\", so the rule does not fire."
+    },
+    "INVALID_VISIBILITY": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 99999 FEW040 15/07 A3005=",
+      "fail_why": "METAR invalid visibility token '99999'",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"10SM\" in place of \"99999\", so the rule does not fire."
+    },
+    "INVALID_WEATHER": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 232045Z 20015KT 3SM QQ BKN020 12/06 A3001=",
+      "fail_why": "SPECI invalid present weather token 'QQ'",
+      "pass": "SPECI KJFK 232045Z 20015G25KT 3SM -SN BKN020 12/06 A3001=",
+      "pass_why": "Same report with \"20015G25KT\" in place of \"20015KT\" and \"-SN\" in place of \"QQ\", so the rule does not fire."
+    },
+    "INVALID_WIND": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z VRBKT 5SM BKN015 15/07 A3005=",
+      "fail_why": "SPECI invalid wind token 'VRBKT'",
+      "pass": "SPECI KJFK 231751Z COR 18012KT 5SM BKN015 15/07 A3005=",
+      "pass_why": "Same report with \"COR 18012KT\" in place of \"VRBKT\", so the rule does not fire."
+    },
+    "IN_TAF_TX_TN_OMITTED": {
+      "product": "TAF",
+      "profile": "in_imd",
+      "fail": "TAF KJFK 231730Z 2318/2424 18010KT=",
+      "fail_why": "TAF does not include TX/TN temperature forecast groups.",
+      "pass": "TAF KJFK 231730Z 2318/2418 NIL=",
+      "pass_why": "Same report with \"2318/2418 NIL\" in place of \"2318/2424 18010KT\", so the rule does not fire."
+    },
+    "MALFORMED_SOURCE_TOKEN": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF HAAB 032130Z 0400/0506 14008KT C A V O K",
+      "fail_why": "TAF looks like a source typo or garbled group 'C A V O K'",
+      "pass": "TAF KJFK 231730Z 2318/2424 18010KT=",
+      "pass_why": "A TAF report with no lint findings."
+    },
+    "MISSING_CCCC": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF X 010000Z 0106/0206 18010KT=",
+      "fail_why": "TAF missing ICAO location (CCCC)",
+      "pass": "TAF TTPP 010000Z 0106/0206 18010KT=",
+      "pass_why": "Same report with \"TTPP\" in place of \"X\", so the rule does not fire."
+    },
+    "MISSING_CHANGE_PERIOD": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 INTER 7000 SHRA=",
+      "fail_why": "TAF INTER is missing the time period (ddhh/ddhh)",
+      "pass": "TAF TTPP 081600Z 0818/0918 10012KT 9999 SCT022 EMPO 0906/0912 7000 SHRA=",
+      "pass_why": "Same report with \"EMPO 0906/0912\" in place of \"INTER\", so the rule does not fire."
+    },
+    "MISSING_DTG": {
+      "product": "SWXA",
+      "profile": "annex3",
+      "fail": "SWX ADVISORY\n\nSWXC: DONLON",
+      "fail_why": "SWXA missing DTG: template field",
+      "pass": "SWX ADVISORY\nDTG: BAD\nSWXC: DONLON",
+      "pass_why": "Same report with \"DTG: BAD\" added, so the rule does not fire."
+    },
+    "MISSING_FIR_OR_CTA": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD OBSC TS FCST=",
+      "fail_why": "SIGMET missing FIR/CTA/UIR airspace identity",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD FIR OBSC TS FCST=",
+      "pass_why": "Same report with \"FIR\" added, so the rule does not fire."
+    },
+    "MISSING_ISSUE_TIME": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF KJFK 1212/1312 10SM=",
+      "fail_why": "TAF missing issue time ddhhmmZ",
+      "pass": "TAF KJFK 231730Z 2318/2424 18010KT=",
+      "pass_why": "A TAF report with no lint findings."
+    },
+    "MISSING_MANDATORY_DIGIT_AS_SOLIDUS": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR TKPK 232100Z 12012KT 9999 ////// 29/25 Q1013=",
+      "fail_why": "METAR uses solidus (/) for a temporarily missing or incorrect mandatory digit.",
+      "pass": "METAR KJFK 121251Z 18004KT 10SM M05/M12 A3011=",
+      "pass_why": "A METAR report with no lint findings."
+    },
+    "MISSING_MAX_WIND": {
+      "product": "TCA",
+      "profile": "annex3",
+      "fail": "TC ADVISORY\nDTG: 20040925/1800Z\nTCAC: MIAMI\nTC: IDA",
+      "fail_why": "TCA missing MAX WIND: template field",
+      "pass": "TC ADVISORY\nDTG: 20040925/1900Z\nTC: GLORIA\nMAX WIND: 22MPS",
+      "pass_why": "Same report with \"20040925/1900Z\" in place of \"20040925/1800Z TCAC: MIAMI\" and \"GLORIA MAX WIND: 22MPS\" in place of \"IDA\", so the rule does not fire."
+    },
+    "MISSING_OBS_OR_FCST": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YMMM SIGMET A1 VALID 010000/010400 YMMC- YMMM MELBOURNE FIR SEV TURB=",
+      "fail_why": "SIGMET missing OBS or FCST",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "MISSING_OBS_TIME": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 18012KT 10SM FEW040 15/07 A3005=",
+      "fail_why": "METAR missing observation time ddhhmmZ",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"231751Z\" added, so the rule does not fire."
+    },
+    "MISSING_QNH": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 10SM 15/07=",
+      "fail_why": "METAR missing QNH/altimeter (Qnnnn/Annnn)",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"FEW040\" added and \"A3005\" added, so the rule does not fire."
+    },
+    "MISSING_SEQUENCE": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=",
+      "fail_why": "SIGMET missing sequence number after SIGMET",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=",
+      "pass_why": "Same report with \"2\" added, so the rule does not fire."
+    },
+    "MISSING_SVO": {
+      "product": "VONA",
+      "profile": "annex3",
+      "fail": "VONA\nVOLCANO: TEST 123456\nDTG: 20261002/1200Z",
+      "fail_why": "VONA missing SVO: template field",
+      "pass": "VONA ADVISORY\nDTG: 20201108/0100Z\nSVO: WASHINGTON\nVOLCANO: MOUNT TEST\nONSET: 20201108/0100Z\nDUR: 6 HR",
+      "pass_why": "A VONA report with no lint findings."
+    },
+    "MISSING_SWXC": {
+      "product": "SWXA",
+      "profile": "annex3",
+      "fail": "SWX ADVISORY\nDTG: BAD",
+      "fail_why": "SWXA missing SWXC: template field",
+      "pass": "SWX ADVISORY\nDTG: BAD\nSWXC: DONLON",
+      "pass_why": "Same report with \"SWXC: DONLON\" added, so the rule does not fire."
+    },
+    "MISSING_TC": {
+      "product": "TCA",
+      "profile": "annex3",
+      "fail": "TC ADVISORY\nDTG: 20040925/1900Z\nMAX WIND: 22MPS",
+      "fail_why": "TCA missing TC: template field",
+      "pass": "TC ADVISORY\nDTG: 20040925/1900Z\nTC: GLORIA\nMAX WIND: 22MPS",
+      "pass_why": "Same report with \"TC: GLORIA\" added, so the rule does not fire."
+    },
+    "MISSING_TC_IDENTITY": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUCC SIGMET 3 VALID 251600/252200 YUDO-\nYUCC AMSWELL FIR CB OBS AT 1600Z WI 250NM OF TC CENTRE TOP FL500 NC=",
+      "fail_why": "TC SIGMET missing cyclone identity (TC … PSN)",
+      "pass": "YUCC SIGMET 3 VALID 251600/252200 YUDO-\nYUCC AMSWELL FIR TC GLORIA PSN N2706 W07306 CB OBS AT 1600Z WI 250NM OF TC CENTRE TOP FL500 STNR=",
+      "pass_why": "Same report with \"TC GLORIA PSN N2706 W07306\" added and \"STNR\" in place of \"NC\", so the rule does not fire."
+    },
+    "MISSING_TEMP_DEWPOINT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 10SM A3005=",
+      "fail_why": "METAR missing temperature/dewpoint tt/td",
+      "pass": "METAR KJFK 231751Z 18012KT CAVOK 15/07 A3005=",
+      "pass_why": "Same report with \"CAVOK 15/07\" in place of \"10SM\", so the rule does not fire."
+    },
+    "MISSING_TERMINATOR": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "taf tncm 081200z 0812/0912",
+      "fail_why": "Bulletin reports should end with '='.",
+      "pass": "TAF KJFK 231730Z 2318/2424 18010KT=",
+      "pass_why": "A TAF report with no lint findings."
+    },
+    "MISSING_VAAC": {
+      "product": "VAA",
+      "profile": "annex3",
+      "fail": "VA ADVISORY\nDTG: NOTADT G",
+      "fail_why": "VAA missing VAAC: template field",
+      "pass": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13",
+      "pass_why": "A VAA report with no lint findings."
+    },
+    "MISSING_VALID": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "SIGMET ALPHA 02",
+      "fail_why": "US WS SIGMET missing VALID UNTIL time",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "MISSING_VALIDITY": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF KJFK 231730Z 18005KT=",
+      "fail_why": "TAF missing validity period ddhh/ddhh",
+      "pass": "TAF KJFK 231730Z 2318/2424 18010KT=",
+      "pass_why": "Same report with \"2318/2424 18010KT\" in place of \"18005KT\", so the rule does not fire."
+    },
+    "MISSING_VA_VOLCANO": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 1 VALID 101200/101600 YUSO- YUDD FIR VA FCST=",
+      "fail_why": "VA SIGMET missing volcano identity (name/MT … PSN)",
+      "pass": "YUDD SIGMET 1 VALID 101200/101600 YUSO- YUDD FIR FOG FCST=",
+      "pass_why": "Same report with \"FOG\" in place of \"VA\", so the rule does not fire."
+    },
+    "MISSING_VISIBILITY": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR MKJP 072300Z 12012KT 30/26 Q1013=",
+      "fail_why": "METAR missing visibility or CAVOK",
+      "pass": "METAR MKJP 072300Z AUTO 12012KT 9999 NCD 30/26 Q1013=",
+      "pass_why": "Same report with \"AUTO\" added and \"9999 NCD\" added, so the rule does not fire."
+    },
+    "MISSING_VOLCANO": {
+      "product": "VAA",
+      "profile": "annex3",
+      "fail": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO",
+      "fail_why": "VAA missing VOLCANO: template field",
+      "pass": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13",
+      "pass_why": "Same report with \"VOLCANO: KARYMSKY 1000-13\" added, so the rule does not fire."
+    },
+    "MISSING_VONA_VOLCANO": {
+      "product": "VONA",
+      "profile": "annex3",
+      "fail": "VONA\nDTG: BAD",
+      "fail_why": "VONA missing VOLCANO: template field",
+      "pass": "VONA ADVISORY\nDTG: 20201108/0100Z\nSVO: WASHINGTON\nVOLCANO: MOUNT TEST\nONSET: 20201108/0100Z\nDUR: 6 HR",
+      "pass_why": "A VONA report with no lint findings."
+    },
+    "MISSING_WIND": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 10SM 15/07 A3005=",
+      "fail_why": "METAR missing surface wind group",
+      "pass": "METAR KJFK 231751Z 18012KT CAVOK 15/07 A3005=",
+      "pass_why": "Same report with \"18012KT CAVOK\" in place of \"10SM\", so the rule does not fire."
+    },
+    "MULTIPLE_PHENOMENA": {
+      "product": "AIRMET",
+      "profile": "annex3",
+      "fail": "CZUL AIRMET 1 VALID 231200/231800 CZUL-\nCZUL FIR FRQ TCU ISOL TS OBS N OF N50 TOP FL350 MOV E 20KT WKN=\nRMK GFACN34",
+      "fail_why": "This AIRMET encodes more than one phenomenon family (phenomena).",
+      "pass": "YUDD AIRMET 1 VALID 101200/101600 YUSO- YUDD FIR CNL=",
+      "pass_why": "A AIRMET report that does not trigger this rule."
+    },
+    "MULTI_REPORT_BULLETIN": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KORD 121151Z 27010KT 10SM FEW050 20/12 A3015=\nSAUS31 KZNY 121200\nMETAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=",
+      "fail_why": "METAR bulletin has multiple TAC reports - one IWXXM report per TAC (Guidance C1)",
+      "pass": "METAR KJFK 121251Z 18004KT 10SM M05/M12 A3011=",
+      "pass_why": "A METAR report with no lint findings."
+    },
+    "NATIONAL_RMK_NOT_INTERNATIONAL": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z 18012KT 5SM BKN015 15/07 A3005 RMK AO2=",
+      "fail_why": "SPECI includes a national RMK section that should not be disseminated internationally",
+      "pass": "SPECI KJFK 231751Z COR 18012KT 5SM BKN015 15/07 A3005=",
+      "pass_why": "Same report with \"COR\" added and no \"RMK AO2\", so the rule does not fire."
+    },
+    "NCD_PRESENT": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z AUTO 18012KT 9999 NCD 15/07 Q1013=",
+      "fail_why": "SPECI NCD present",
+      "pass": "SPECI KJFK 231751Z 18012KT 9999 NSC 15/07 Q1013=",
+      "pass_why": "Same report with no \"AUTO\" and \"NSC\" in place of \"NCD\", so the rule does not fire."
+    },
+    "NCD_REQUIRES_AUTO": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 NCD 15/07 Q1013=",
+      "fail_why": "METAR NCD without AUTO",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 NSC 15/07 Q1013=",
+      "pass_why": "Same report with \"NSC\" in place of \"NCD\", so the rule does not fire."
+    },
+    "NDV_REQUIRES_AUTO": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 NDV FEW040 15/07 Q1013=",
+      "fail_why": "METAR NDV directional-visibility marker without AUTO",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"NDV\", so the rule does not fire."
+    },
+    "NIL_AUTO_CONFLICT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z NIL AUTO=",
+      "fail_why": "METAR includes both NIL and AUTO",
+      "pass": "METAR KJFK 211025Z NIL=",
+      "pass_why": "Same report with no \"AUTO\", so the rule does not fire."
+    },
+    "NIL_MISPLACED": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 121255Z COR NIL=",
+      "fail_why": "METAR places NIL outside the accepted identification slot",
+      "pass": "METAR KJFK 121255Z NIL=",
+      "pass_why": "Same report with no \"COR\", so the rule does not fire."
+    },
+    "NIL_REPORT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z NIL=",
+      "fail_why": "TAF NIL report",
+      "pass": "TAF YUDO 151800Z 1600/1618 CNL=",
+      "pass_why": "Same report with \"1600/1618 CNL\" in place of \"NIL\", so the rule does not fire."
+    },
+    "NOSIG_PRESENT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 NOSIG=",
+      "fail_why": "METAR NOSIG trend present",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with no \"NOSIG\", so the rule does not fire."
+    },
+    "NO_VA_EXP": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "EGGX SIGMET 5 VALID 251800/252200 EGRR-\nEGGX SHANWICK OCEANIC FIR VA ERUPTION MT HEKLA PSN N6359 W01940\nNO VA EXP=",
+      "fail_why": "VA SIGMET NO VA EXP absence token",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "NSC_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 13005MPS 9999 NSC=",
+      "fail_why": "TAF NSC present",
+      "pass": "TAF YUDO 151800Z 1600/1618 13005MPS 9999 NCD=",
+      "pass_why": "Same report with \"NCD\" in place of \"NSC\", so the rule does not fire."
+    },
+    "NSC_WITH_CLOUD_LAYERS": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z 18012KT 9999 NSC FEW015 15/07 Q1013=",
+      "fail_why": "SPECI NSC with FEW/SCT/BKN/OVC in same group",
+      "pass": "SPECI KJFK 231751Z 18012KT 9999 NSC 15/07 Q1013=",
+      "pass_why": "Same report with no \"FEW015\", so the rule does not fire."
+    },
+    "NSW_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 13005MPS 9999 NSW SCT020=",
+      "fail_why": "TAF NSW present",
+      "pass": "TAF YUDO 151800Z 1600/1618 13005MPS 9999 NSC=",
+      "pass_why": "Same report with \"NSC\" in place of \"NSW SCT020\", so the rule does not fire."
+    },
+    "OBS_OR_FCST": {
+      "product": "AIRMET",
+      "profile": "annex3",
+      "fail": "YUDD AIRMET 1 VALID 101200/101600 YUSO- YUDD FIR MTW OBS=",
+      "fail_why": "AIRMET has OBS or FCST",
+      "pass": "YUDD AIRMET 1 VALID 101200/101600 YUSO- YUDD FIR CNL=",
+      "pass_why": "Same report with \"CNL\" in place of \"MTW OBS\", so the rule does not fire."
+    },
+    "ODD_FIELD_ORDER": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 18012KT 231751Z 10SM FEW040 15/07 A3005=",
+      "fail_why": "METAR groups out of A3-2 order (CCCC → ddhhmmZ → wind)",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"231751Z\" moved to the right place, so the rule does not fire."
+    },
+    "POINT_LOCATION": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "EGGX SIGMET 5 VALID 251800/252200 EGRR-\nEGGX SHANWICK OCEANIC FIR VA ERUPTION MT HEKLA PSN N6359 W01940\nNO VA EXP=",
+      "fail_why": "SIGMET single-point location (encode CircleByCenterPoint r=0)",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "POLYGON_LOCATION": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YMMM SIGMET A1 VALID 010000/010400 YMMC-\nYMMM MELBOURNE FIR SEV TURB FCST WI N3000 E15000 - N3100 E15100 FL180/350=",
+      "fail_why": "SIGMET polygon/line WI geometry",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "PRECIP_INTENSITY_VIS_PLAUSIBILITY": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 +RA FEW040 15/07 Q1013=",
+      "fail_why": "METAR Precipitation intensity inconsistent with visibility band in handbook examples",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"+RA\", so the rule does not fire."
+    },
+    "PROB_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF KJFK 151800Z 1600/1618 13005KT 9999 PROB30 1606/1612 4000 -RA=",
+      "fail_why": "TAF PROB30/40 change group present",
+      "pass": "TAF KJFK 151800Z 1600/1618 13005KT 9999 TEMPO 1606/1612 4000 -RA=",
+      "pass_why": "Same report with \"TEMPO\" in place of \"PROB30\", so the rule does not fire."
+    },
+    "QNH_MISSING_AS_SOLIDUS": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR CYUL 231800Z 24010KT 9999 FEW240 22/12 A////=",
+      "fail_why": "METAR encodes missing QNH as Q//// when pressure is temporarily missing or incorrect.",
+      "pass": "METAR CYUL 231800Z 24010KT 9999 FEW240 22/12 A3012=",
+      "pass_why": "Same report with \"A3012\" in place of \"A////\", so the rule does not fire."
+    },
+    "QNH_PREFIX_UNIT_MISMATCH": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q2992=",
+      "fail_why": "METAR Q with inHg-like digits or A with hPa-like digits",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"Q1013\" in place of \"Q2992\", so the rule does not fire."
+    },
+    "RECENT_WEATHER_LIMITS": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 RE12=",
+      "fail_why": "METAR recent weather REw'w' does not meet accepted recent-weather limits",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 RERA=",
+      "pass_why": "Same report with \"RERA\" in place of \"RE12\", so the rule does not fire."
+    },
+    "RECENT_WEATHER_NO_INTENSITY": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 RE+RA=",
+      "fail_why": "METAR REw'w' includes - + or VC",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 RERA=",
+      "pass_why": "Same report with \"RERA\" in place of \"RE+RA\", so the rule does not fire."
+    },
+    "REMARK_US_EXTENSION": {
+      "product": "SPECI",
+      "profile": "iwxxm_us",
+      "fail": "SPECI KJFK 231751Z 18012KT 5SM BKN015 15/07 A3005 RMK AO2=",
+      "fail_why": "SPECI US remarks present (AO1/AO2/SLP/P/T/PK WND)",
+      "pass": "SPECI KJFK 231751Z COR 18012KT 5SM BKN015 15/07 A3005=",
+      "pass_why": "Same report with \"COR\" added and no \"RMK AO2\", so the rule does not fire."
+    },
+    "REUP_REQUIRES_AUTO": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 REUP=",
+      "fail_why": "METAR includes REUP without AUTO",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 RE12=",
+      "pass_why": "Same report with \"RE12\" in place of \"REUP\", so the rule does not fire."
+    },
+    "RVR_MAX_GROUPS": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 0800 R01/0500 R02/0500 R03/0500 R04/0500 R05/P2000 FEW040 15/07 Q1013=",
+      "fail_why": "METAR includes more than four RVR groups",
+      "pass": "METAR KJFK 211025Z 18005KT 0800 R01/0500 R02/0500 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"R03/0500 R04/0500 R05/P2000\", so the rule does not fire."
+    },
+    "RVR_MISSING_AS_SOLIDUS": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 0800 R24///// FEW040 15/07 Q1013=",
+      "fail_why": "METAR encodes missing RVR digits with solidi (for example R24/////) when RVR is temporarily missing or incorrect.",
+      "pass": "METAR KJFK 211025Z 18005KT 0800 R24/0500 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"R24/0500\" in place of \"R24/////\", so the rule does not fire."
+    },
+    "RVR_PRESENT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 1/2SM R04/P6000FT FEW040 15/07 A3005=",
+      "fail_why": "METAR RVR group 'R04/P6000FT' present",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM -RA FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"10SM -RA\" in place of \"1/2SM R04/P6000FT\", so the rule does not fire."
+    },
+    "RVR_SCALE_STEP": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 0800 R24/0510 FEW040 15/07 Q1013=",
+      "fail_why": "METAR RVR value does not follow the accepted reporting steps",
+      "pass": "METAR KJFK 211025Z 18005KT 0800 R24/0500 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"R24/0500\" in place of \"R24/0510\", so the rule does not fire."
+    },
+    "RVR_TENDENCY_FORMAT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 0800 R24/0500X FEW040 15/07 Q1013=",
+      "fail_why": "METAR RVR tendency must be U, D, or N when a tendency is reported",
+      "pass": "METAR KJFK 211025Z 18005KT 0800 R24/0500 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"R24/0500\" in place of \"R24/0500X\", so the rule does not fire."
+    },
+    "SEA_SURFACE_GROUP_FORMAT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 W15/XX=",
+      "fail_why": "METAR WTsTs paired incorrectly with S' vs HHsHsHs",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 W15/S3=",
+      "pass_why": "Same report with \"W15/S3\" in place of \"W15/XX\", so the rule does not fire."
+    },
+    "SIGMET_CNL": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 3 VALID 101345/101600 YUSO-\nYUDD SHANLON FIR/UIR CNL SIGMET 2=",
+      "fail_why": "SIGMET CNL cancel report (RMK allowed)",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD SHANLON FIR/UIR OBSC TS FCST=",
+      "pass_why": "A SIGMET report that does not trigger this rule."
+    },
+    "SIGMET_SEQUENCE": {
+      "product": "AIRMET",
+      "profile": "annex3",
+      "fail": "YUDD AIRMET 1 VALID 101200/101600 YUSO- YUDD FIR CNL=",
+      "fail_why": "AIRMET sequence number present",
+      "pass": "LIMM AIRMET A1 VALID 081200/081600 LIIB- LIMM MILANO FIR MOD ICE OBS AT 1200Z WI N4500 E01000 - N4600 E01100 FL100/200 STNR NC=",
+      "pass_why": "A AIRMET report that does not trigger this rule."
+    },
+    "SINGLE_ALTITUDE": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR OBSC TS FCST N OF N50 TOP FL300 MOV N 15KT NC=",
+      "fail_why": "SIGMET single altitude (same lower/upper)",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP ABV FL390 MOV E 20KT WKN=",
+      "pass_why": "A SIGMET report that does not trigger this rule."
+    },
+    "STNR_MOVEMENT": {
+      "product": "AIRMET",
+      "profile": "annex3",
+      "fail": "LIMM AIRMET A1 VALID 081200/081600 LIIB- LIMM MILANO FIR MOD ICE OBS AT 1200Z WI N4500 E01000 - N4600 E01100 FL100/200 STNR NC=",
+      "fail_why": "AIRMET STNR stationary movement",
+      "pass": "YUDD AIRMET 1 VALID 101200/101600 YUSO- YUDD FIR CNL=",
+      "pass_why": "A AIRMET report that does not trigger this rule."
+    },
+    "SWXA_FCST_NO_SWX_EXP": {
+      "product": "SWXA",
+      "profile": "annex3",
+      "fail": "SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\nSWX EFFECT: HF COM\nADVISORY NR: 2020/1\nOBS SWX: 08/0100Z SEV MNH EQN EQS MSH DAYSIDE MOD NIGHTSIDE\nFCST SWX +6 HR: 08/0700Z NO SWX EXP\nFCST SWX +12 HR: 08/1300Z NO SWX EXP\nFCST SWX +18 HR: 08/1900Z NO SWX EXP\nFCST SWX +24 HR: 09/0100Z NO SWX EXP\nNXT ADVISORY: WILL BE ISSUED BY 20201108/0700Z",
+      "fail_why": "SWXA forecast NO SWX EXP - no space weather expected",
+      "pass": "SWX ADVISORY\nDTG: BAD\nSWXC: DONLON",
+      "pass_why": "A SWXA report with no lint findings."
+    },
+    "SWXA_NO_FURTHER_ADVISORIES": {
+      "product": "SWXA",
+      "profile": "annex3",
+      "fail": "SWX ADVISORY\nDTG:                20201108/0100Z\nSWXC:               KKCI\nSWX EFFECT:         SATCOM\nADVISORY NR:        2020/1\nOBS SWX:            08/0100Z MOD SATCOM DAYSIDE\nFCST SWX +6 HR:     08/0700Z NO SWX EXP\nFCST SWX +12 HR:    08/1300Z NO SWX EXP\nFCST SWX +18 HR:    08/1900Z NO SWX EXP\nFCST SWX +24 HR:    09/0100Z NO SWX EXP\nRMK:                NIL\nNXT ADVISORY:       NO FURTHER ADVISORIES",
+      "fail_why": "SWXA NXT ADVISORY NO FURTHER ADVISORIES - next time inapplicable",
+      "pass": "SWX ADVISORY\nDTG: BAD\nSWXC: DONLON",
+      "pass_why": "A SWXA report with no lint findings."
+    },
+    "SWXA_RMK_NIL": {
+      "product": "SWXA",
+      "profile": "annex3",
+      "fail": "SWX ADVISORY\nDTG: 07/0100Z\nSWXC: DONLON\nADVISORY NR: 2026/1\nSWX EFFECT: HF COM MOD\nOBS SWX: 07/0100Z HNH HSH E18000 - W18000\nRMK: NIL\nNXT ADVISORY: 07/0700Z",
+      "fail_why": "SWXA RMK NIL - remarks inapplicable",
+      "pass": "SWX ADVISORY\nDTG: BAD\nSWXC: DONLON",
+      "pass_why": "A SWXA report with no lint findings."
+    },
+    "TCA_CB_NIL": {
+      "product": "TCA",
+      "profile": "annex3",
+      "fail": "TC ADVISORY\nCB: NIL",
+      "fail_why": "TCA CB NIL - CB missing",
+      "pass": "TC ADVISORY\nDTG: 20040925/1900Z\nTC: GLORIA\nMAX WIND: 22MPS",
+      "pass_why": "A TCA report with no lint findings."
+    },
+    "TCA_NO_MSG_EXP": {
+      "product": "TCA",
+      "profile": "annex3",
+      "fail": "TC ADVISORY\nDTG: 20040925/1900Z\nTCAC: YUFO\nTC: GLORIA\nADVISORY NR: 2004/13\nOBS PSN: 25/1800Z N2706 W07306\nCB: NIL\nMOV: STNR\nINTST CHANGE: WKN\nC: 965HPA\nMAX WIND: 22MPS\nFCST PSN +6 HR: 25/2200Z N2748 W07350\nFCST MAX WIND +6 HR: 22MPS\nRMK: NIL\nNXT MSG: NO MSG EXP",
+      "fail_why": "TCA NXT MSG NO MSG EXP - next time inapplicable",
+      "pass": "TC ADVISORY\nDTG: 20040925/1900Z\nTC: GLORIA\nMAX WIND: 22MPS",
+      "pass_why": "A TCA report with no lint findings."
+    },
+    "TCA_RMK_NIL": {
+      "product": "TCA",
+      "profile": "annex3",
+      "fail": "TC ADVISORY\nDTG: 20040925/1900Z\nTCAC: YUFO\nTC: GLORIA\nADVISORY NR: 2004/13\nOBS PSN: 25/1800Z N2706 W07306\nCB: NIL\nMOV: STNR\nINTST CHANGE: WKN\nC: 965HPA\nMAX WIND: 22MPS\nFCST PSN +6 HR: 25/2200Z N2748 W07350\nFCST MAX WIND +6 HR: 22MPS\nRMK: NIL\nNXT MSG: NO MSG EXP",
+      "fail_why": "TCA RMK NIL - remarks inapplicable",
+      "pass": "TC ADVISORY\nDTG: 20040925/1900Z\nTC: GLORIA\nMAX WIND: 22MPS",
+      "pass_why": "A TCA report with no lint findings."
+    },
+    "TC_CB_GEOMETRY": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUCC SIGMET 3 VALID 251600/252200 YUDO-\nYUCC AMSWELL FIR TC GLORIA PSN N2706 W07306 CB OBS AT 1600Z WI 250NM OF TC CENTRE TOP FL500 STNR=",
+      "fail_why": "TC SIGMET CB geometry WI … OF TC CENTRE",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "TC_CYCLONE_IDENTITY": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUCC SIGMET 3 VALID 251600/252200 YUDO-\nYUCC AMSWELL FIR TC GLORIA PSN N2706 W07306 CB OBS AT 1600Z WI 250NM OF TC CENTRE TOP FL500 STNR=",
+      "fail_why": "TC SIGMET tropical cyclone identity (TC … PSN)",
+      "pass": "YUCC SIGMET 3 VALID 251600/252200 YUDO-\nYUCC AMSWELL FIR CB OBS AT 1600Z WI 250NM OF TC CENTRE TOP FL500 NC=",
+      "pass_why": "Same report with no \"TC GLORIA PSN N2706 W07306\" and \"NC\" in place of \"STNR\", so the rule does not fire."
+    },
+    "TEMPO_PRESENT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR TTPP 081500Z 09010KT 9999 FEW018 30/24 Q1013 TEMPO 2000=",
+      "fail_why": "METAR TEMPO trend present",
+      "pass": "METAR TTPP 081500Z 09010KT 9999 2000NE FEW018 30/24 Q1013 NOSIG=",
+      "pass_why": "Same report with \"2000NE\" added and \"NOSIG\" in place of \"TEMPO 2000\", so the rule does not fire."
+    },
+    "TEMP_DEWPOINT_INVERSION": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 10/12 Q1013=",
+      "fail_why": "METAR dew-point temperature is higher than air temperature",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"15/07\" in place of \"10/12\", so the rule does not fire."
+    },
+    "TL_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 BECMG TL1604 15010MPS=",
+      "fail_why": "TAF TL time group present",
+      "pass": "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 BECMG AT1603 15010MPS=",
+      "pass_why": "Same report with \"AT1603\" in place of \"TL1604\", so the rule does not fire."
+    },
+    "TOP_ABV_OR_BLW": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP ABV FL390 MOV E 20KT WKN=",
+      "fail_why": "SIGMET has TOP ABV/BLW",
+      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=",
+      "pass_why": "Same report with no \"ABV\", so the rule does not fire."
+    },
+    "TREND_CLOUD_LAYERS_INCOMPLETE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW010 SCT020 BKN030 15/07 Q1013 BECMG BKN025=",
+      "fail_why": "METAR TREND that changes cloud must repeat all cloud layers",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW010 SCT020 BKN030 15/07 Q1013 BECMG FEW010 SCT020 BKN025=",
+      "pass_why": "Same report with \"FEW010 SCT020\" added, so the rule does not fire."
+    },
+    "TREND_FM_FORMAT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG FM091200 2000=",
+      "fail_why": "METAR TREND FM time must be four-digit FMGGgg, not TAF FMYYGGgg",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG FM1200 2000=",
+      "pass_why": "Same report with \"FM1200\" in place of \"FM091200\", so the rule does not fire."
+    },
+    "TREND_NCD_OR_SOLIDUS_FORBIDDEN": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG NCD=",
+      "fail_why": "METAR TREND must not use NCD or cloud solidus forms",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG NSC=",
+      "pass_why": "Same report with \"NSC\" in place of \"NCD\", so the rule does not fire."
+    },
+    "TREND_NOSIG_EXCLUSIVITY": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 NOSIG BECMG 2000=",
+      "fail_why": "METAR NOSIG with BECMG TEMPO or trend elements",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG 2000=",
+      "pass_why": "Same report with no \"NOSIG\", so the rule does not fire."
+    },
+    "TREND_NSW_ONLY_IN_CHANGE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 NSW FEW040 15/07 Q1013=",
+      "fail_why": "METAR NSW is only allowed inside TREND change groups",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"NSW\", so the rule does not fire."
+    },
+    "TREND_PROB_FORBIDDEN": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG PROB30 2000=",
+      "fail_why": "METAR TREND forecast must not use PROB",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG 2000=",
+      "pass_why": "Same report with no \"PROB30\", so the rule does not fire."
+    },
+    "TREND_UNIT_MISMATCH": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG 18005MPS=",
+      "fail_why": "METAR TREND wind or visibility units must match the parent METAR/SPECI body",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG 18010KT=",
+      "pass_why": "Same report with \"18010KT\" in place of \"18005MPS\", so the rule does not fire."
+    },
+    "TREND_WIND_V_GROUP_FORBIDDEN": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG 18010KT 090V180=",
+      "fail_why": "METAR TREND wind must not include a directional variation V-group",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 BECMG 18010KT=",
+      "pass_why": "Same report with no \"090V180\", so the rule does not fire."
+    },
+    "TS_WITHOUT_CB": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF KJFK 231730Z 2318/2418 18010KT 8000 TSRA=",
+      "fail_why": "TAF reports thunderstorm (TSRA) without a CB cloud group in the same forecast or observation segment",
+      "pass": "TAF KJFK 231730Z 2318/2418 18005MPS 8000 SCT020=",
+      "pass_why": "Same report with \"18005MPS\" in place of \"18010KT\" and \"SCT020\" in place of \"TSRA\", so the rule does not fire."
+    },
+    "TX_TN_PRESENT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF VIDP 311400Z 3115/3124 27006KT 5000 HZ FEW035 SCT100 TX32/3115Z TN24/3123Z=",
+      "fail_why": "TAF TX/TN temperature forecasts on base",
+      "pass": "TAF VIDP 311400Z 3115/3124 27006KT 5000 HZ BR FEW035 SCT100 BECMG 3121/3123 25010G20KT 3000 BR=",
+      "pass_why": "Same report with \"BR\" added and \"BECMG 3121/3123 25010G20KT 3000 BR\" in place of \"TX32/3115Z TN24/3123Z\", so the rule does not fire."
+    },
+    "UNKNOWN_WMO_MEMBERSHIP": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 121255Z 18008KT 10SM REZZZZ SCT040 22/18 A2992=",
+      "fail_why": "METAR token 'REZZZZ' not in WMO register (recent_weather)",
+      "pass": "METAR KJFK 121255Z 18008KT 10SM RERA SCT040 22/18 A2992=",
+      "pass_why": "Same report with \"RERA\" in place of \"REZZZZ\", so the rule does not fire."
+    },
+    "US_SWXA_SATCOM_NOT_ISSUED": {
+      "product": "SWXA",
+      "profile": "iwxxm_us",
+      "fail": "SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\nSWX EFFECT: SATCOM",
+      "fail_why": "SWXA SATCOM is not issued under US_FAA_NWS",
+      "pass": "SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\nSWX EFFECT: HF COM",
+      "pass_why": "Same report with \"HF COM\" in place of \"SATCOM\", so the rule does not fire."
+    },
+    "US_TAF_BECMG_FORBIDDEN": {
+      "product": "TAF",
+      "profile": "iwxxm_us",
+      "fail": "TAF KJFK 231730Z 2318/2418 18010KT 9999 BECMG 9999/9999 NOSIG=",
+      "fail_why": "TAF BECMG is forbidden under US_FAA_NWS",
+      "pass": "TAF KJFK 231730Z 2318/2424 18010KT=",
+      "pass_why": "A TAF report with no lint findings."
+    },
+    "US_TAF_TEMPO_MAX_4H": {
+      "product": "TAF",
+      "profile": "iwxxm_us",
+      "fail": "TAF KJFK 151800Z 1600/1618 13005KT 9999 TEMPO 1606/1612 4000 -RA=",
+      "fail_why": "TAF TEMPO exceeds 4h maximum under US_FAA_NWS",
+      "pass": "TAF KJFK 151800Z 1600/1618 13005KT 9999 PROB30 1606/1612 4000 -RA=",
+      "pass_why": "Same report with \"PROB30\" in place of \"TEMPO\", so the rule does not fire."
+    },
+    "US_TCA_OBSERVED_CB_NOT_PROVIDED": {
+      "product": "TCA",
+      "profile": "iwxxm_us",
+      "fail": "TC ADVISORY\nDTG: 20040925/1800Z\nTCAC: MIAMI\nTC: IDA\nCB: OBSERVED",
+      "fail_why": "TCA observed CB must be NIL under US_FAA_NWS - observed CB not provided",
+      "pass": "TC ADVISORY\nDTG: 20040925/1800Z\nTCAC: MIAMI\nTC: IDA",
+      "pass_why": "Same report with no \"CB: OBSERVED\", so the rule does not fire."
+    },
+    "VAA_FCST_NO_VA_EXP": {
+      "product": "VAA",
+      "profile": "annex3",
+      "fail": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13\nPSN: N5403 E15927\nAREA: RUSSIA\nSOURCE ELEV: 1536M AMSL\nADVISORY NR: 2024/4\nINFO SOURCE: HIMAWARI\nERUPTION DETAILS: ERUPTION AT 20240923/0000Z FL300 REPORTED\nOBS VA DTG: 23/0100Z\nOBS VA CLD: FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945\n            N5300 E16000 MOV SE 20KT\nFCST VA CLD +6 HR: 23/0700Z NO VA EXP\nRMK: NIL\nNXT ADVISORY: NO FURTHER ADVISORIES",
+      "fail_why": "VAA forecast NO VA EXP - status NO_VOLCANIC_ASH_EXPECTED",
+      "pass": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13",
+      "pass_why": "A VAA report with no lint findings."
+    },
+    "VAA_NO_FURTHER_ADVISORIES": {
+      "product": "VAA",
+      "profile": "annex3",
+      "fail": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13\nPSN: N5403 E15927\nAREA: RUSSIA\nSOURCE ELEV: 1536M AMSL\nADVISORY NR: 2024/4\nINFO SOURCE: HIMAWARI\nERUPTION DETAILS: ERUPTION AT 20240923/0000Z FL300 REPORTED\nOBS VA DTG: 23/0100Z\nOBS VA CLD: FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945\n            N5300 E16000 MOV SE 20KT\nFCST VA CLD +6 HR: 23/0700Z NO VA EXP\nRMK: NIL\nNXT ADVISORY: NO FURTHER ADVISORIES",
+      "fail_why": "VAA NXT ADVISORY NO FURTHER ADVISORIES - next time inapplicable",
+      "pass": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13",
+      "pass_why": "A VAA report with no lint findings."
+    },
+    "VAA_RMK_NIL": {
+      "product": "VAA",
+      "profile": "annex3",
+      "fail": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13\nPSN: N5403 E15927\nAREA: RUSSIA\nSOURCE ELEV: 1536M AMSL\nADVISORY NR: 2024/4\nINFO SOURCE: HIMAWARI\nERUPTION DETAILS: ERUPTION AT 20240923/0000Z FL300 REPORTED\nOBS VA DTG: 23/0100Z\nOBS VA CLD: FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945\n            N5300 E16000 MOV SE 20KT\nFCST VA CLD +6 HR: 23/0700Z NO VA EXP\nRMK: NIL\nNXT ADVISORY: NO FURTHER ADVISORIES",
+      "fail_why": "VAA RMK NIL - remarks inapplicable",
+      "pass": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13",
+      "pass_why": "A VAA report with no lint findings."
+    },
+    "VA_ASH_GEOMETRY": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "EGGX SIGMET 4 VALID 251600/252000 EGRR-\nEGGX SHANWICK OCEANIC FIR VA ERUPTION MT HEKLA PSN N6359 W01940\nVA CLD OBS AT 1600Z WI N6000 W01150 - N5900 W01300 - N6000 W01600 - N6000 W01150 SFC/FL550 NC=",
+      "fail_why": "VA SIGMET ash cloud geometry forecast position",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "VA_CNL_FIR_MOVED": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "EGGX SIGMET 6 VALID 252000/252200 EGRR-\nEGGX SHANWICK OCEANIC FIR CNL SIGMET 4 251600/252000 AND TO FIR EGTT=",
+      "fail_why": "VA SIGMET CNL identifies FIR to which ash has moved",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "VA_VOLCANO_IDENTITY": {
+      "product": "SIGMET",
+      "profile": "annex3",
+      "fail": "EGGX SIGMET 5 VALID 251800/252200 EGRR-\nEGGX SHANWICK OCEANIC FIR VA ERUPTION MT HEKLA PSN N6359 W01940\nNO VA EXP=",
+      "fail_why": "VA SIGMET erupting volcano identity (name/MT PSN)",
+      "pass": "SIGMET QUEBEC 5 VALID UNTIL 270754",
+      "pass_why": "A SIGMET report with no lint findings."
+    },
+    "VISIBILITY_MISSING_AS_SOLIDUS": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT //// FEW040 15/07 Q1013=",
+      "fail_why": "METAR encodes missing or temporarily incorrect visibility as //// (or ////SM); non-AUTO use is a solidus warning; AUTO use is expected sensor-unavailable.",
+      "pass": "METAR KJFK 211025Z 18005KT 1234 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"1234\" in place of \"////\", so the rule does not fire."
+    },
+    "VISIBILITY_SCALE_STEP": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 1234 FEW040 15/07 Q1013=",
+      "fail_why": "METAR visibility value '1234' does not follow the reporting scale",
+      "pass": "METAR KJFK 211025Z 18005KT 1200 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"1200\" in place of \"1234\", so the rule does not fire."
+    },
+    "VONA_DUR_NIL": {
+      "product": "VONA",
+      "profile": "annex3",
+      "fail": "VONA\nDTG:\t\t\t20240216/0130Z\nVOLCANO:\t\tKARYMSKY 300130\nSVO:\t\t\tKVERT\nONSET:\t\t\tNIL\nDUR:\t\t\tNIL",
+      "fail_why": "VONA DUR NIL - duration omitted",
+      "pass": "VONA ADVISORY\nDTG: 20201108/0100Z\nSVO: WASHINGTON\nVOLCANO: MOUNT TEST\nONSET: 20201108/0100Z\nDUR: 6 HR",
+      "pass_why": "A VONA report with no lint findings."
+    },
+    "VONA_ONSET_NIL": {
+      "product": "VONA",
+      "profile": "annex3",
+      "fail": "VONA\nDTG:\t\t\t20240216/0130Z\nVOLCANO:\t\tKARYMSKY 300130\nSVO:\t\t\tKVERT\nONSET:\t\t\tNIL\nDUR:\t\t\tNIL",
+      "fail_why": "VONA ONSET NIL - onsetTime omitted",
+      "pass": "VONA ADVISORY\nDTG: 20201108/0100Z\nSVO: WASHINGTON\nVOLCANO: MOUNT TEST\nONSET: 20201108/0100Z\nDUR: 6 HR",
+      "pass_why": "A VONA report with no lint findings."
+    },
+    "VV_EXCLUDES_CLOUD_LAYERS": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 0800 VV003 FEW010 15/07 Q1013=",
+      "fail_why": "METAR VV group mixed with cloud layers NSC NCD or CAVOK",
+      "pass": "METAR KJFK 211025Z 18005KT 0800 VV003 15/07 Q1013=",
+      "pass_why": "Same report with no \"FEW010\", so the rule does not fire."
+    },
+    "VV_NOT_OBSERVABLE": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z 18012KT 0500 FG VV/// 10/10 A2992=",
+      "fail_why": "SPECI VV - verticalVisibility nil notObservable",
+      "pass": "SPECI KJFK 232045Z 18012KT 5SM 15/07 A3005=",
+      "pass_why": "A SPECI report with no lint findings."
+    },
+    "VV_OMIT": {
+      "product": "TAF",
+      "profile": "annex3",
+      "fail": "TAF YUDO 151800Z 1600/1618 13005MPS 0500 FG VV///=",
+      "fail_why": "TAF VV - omit verticalVisibility without nilReason",
+      "pass": "TAF YUDO 151800Z 1600/1618 13005MPS 0500 FG VV002=",
+      "pass_why": "Same report with \"VV002\" in place of \"VV///\", so the rule does not fire."
+    },
+    "WEATHER_AUTO_UP_OR_SH": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 3000 UP FEW040 15/07 Q1013=",
+      "fail_why": "METAR AUTO present-weather uses UP or SH forms that require automated-system rules",
+      "pass": "METAR KJFK 211025Z 18005KT 3000 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"UP\", so the rule does not fire."
+    },
+    "WEATHER_BR_VIS_BAND": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR TTPP 010000Z 18008KT 0800 FEW040 15/07 Q1013 BR=",
+      "fail_why": "METAR BR outside 1000-5000 m band",
+      "pass": "METAR TTPP 010000Z 18008KT 0750 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"0750\" in place of \"0800\" and no \"BR\", so the rule does not fire."
+    },
+    "WEATHER_DESCRIPTOR_PAIRING": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 2000 MIRA FEW040 15/07 Q1013=",
+      "fail_why": "METAR MI/BC/PR not paired with FG only, or DR/BL not with DU/SA/SN",
+      "pass": "METAR KJFK 211025Z 18005KT 2000 +RA FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"+RA\" in place of \"MIRA\", so the rule does not fire."
+    },
+    "WEATHER_FG_VIS_THRESHOLD": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 2000 FG FEW040 15/07 Q1013=",
+      "fail_why": "METAR FG with prevailing visibility at or above 1000 m",
+      "pass": "METAR KJFK 211025Z 18005KT 0800 FG FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"0800\" in place of \"2000\", so the rule does not fire."
+    },
+    "WEATHER_FZ_REQUIRES_SUBZERO": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 231751Z 18012KT 10SM FZRA OVC010 15/07 A3005=",
+      "fail_why": "METAR FZFG/FZDZ/FZRA without sub-zero temperature evidence",
+      "pass": "METAR KJFK 231751Z 18012KT 10SM OVC015CB 15/07 A3005=",
+      "pass_why": "Same report with \"OVC015CB\" in place of \"FZRA OVC010\", so the rule does not fire."
+    },
+    "WEATHER_SHPL_FORBIDDEN": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 3000 SHPL FEW040 15/07 Q1013=",
+      "fail_why": "METAR includes SHPL, which is not an accepted present-weather combination",
+      "pass": "METAR KJFK 211025Z 18005KT 3000 SHRA FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"SHRA\" in place of \"SHPL\", so the rule does not fire."
+    },
+    "WEATHER_SQ_MIN_SPEED": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18010KT 9999 SQ FEW040 15/07 Q1013=",
+      "fail_why": "METAR SQ with mean wind under 22 kt",
+      "pass": "METAR KJFK 211025Z 18025KT 9999 SQ FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"18025KT\" in place of \"18010KT\", so the rule does not fire."
+    },
+    "WEATHER_VIS_OBSCURATION_THRESHOLD": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 0800 VV003 15/07 Q1013=",
+      "fail_why": "METAR visibility below 5 000 m should include an obscuration or weather cause",
+      "pass": "METAR KJFK 211025Z 18005KT 0800 FG FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"FG FEW040\" in place of \"VV003\", so the rule does not fire."
+    },
+    "WIND_CALM_MISENCODE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18000KT 9999 FEW040 15/07 Q1013=",
+      "fail_why": "METAR calm wind must be 00000KT or 00000MPS",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"18005KT\" in place of \"18000KT\", so the rule does not fire."
+    },
+    "WIND_DIR_VARIATION": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z 27015KT 240V300 10SM FEW040 15/07 A3005=",
+      "fail_why": "SPECI wind direction variation '240V300'",
+      "pass": "SPECI KJFK 231751Z COR 18012KT 10SM FEW040 15/07 A3005=",
+      "pass_why": "Same report with \"COR 18012KT\" in place of \"27015KT 240V300\", so the rule does not fire."
+    },
+    "WIND_GUST_BELOW_THRESHOLD": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18010G15KT 9999 FEW040 15/07 Q1013=",
+      "fail_why": "METAR gust is reported when the maximum does not exceed the mean by at least 10 kt",
+      "pass": "METAR KJFK 211025Z 18010G55KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"18010G55KT\" in place of \"18010G15KT\", so the rule does not fire."
+    },
+    "WIND_PHYSICAL_RANGE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 24070KT 9999 FEW040 15/07 Q1013=",
+      "fail_why": "METAR mean wind '24070KT' is hurricane-force; confirm encode or prefer SPECI criteria",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"18005KT\" in place of \"24070KT\", so the rule does not fire."
+    },
+    "WIND_SHEAR_FORMAT": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 WS XX=",
+      "fail_why": "METAR wind shear group should be WS RDRDR or WS ALL RWY",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with no \"WS XX\", so the rule does not fire."
+    },
+    "WIND_VARIATION_SPAN": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR TTPP 021200Z 09002KT 060V090 9999 SCT018 28/24 Q1012=",
+      "fail_why": "METAR directional variation group requires mean speed at least 3 kt",
+      "pass": "METAR TTPP 021200Z 09012KT 060V150 9999 SCT018 28/24 Q1012=",
+      "pass_why": "Same report with \"09012KT 060V150\" in place of \"09002KT 060V090\", so the rule does not fire."
+    },
+    "WIND_VRB_MISUSE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z VRB15KT 280V350 9999 FEW040 15/07 Q1013=",
+      "fail_why": "METAR wind 'VRB15KT' uses VRB together with a directed variation group",
+      "pass": "METAR KJFK 211025Z VRB02KT 9999 FEW040 15/07 Q1013=",
+      "pass_why": "Same report with \"VRB02KT\" in place of \"VRB15KT 280V350\", so the rule does not fire."
+    },
+    "WIND_VRB_OR_GUST": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 121251Z VRB03KT 10SM 24/18 A3011=",
+      "fail_why": "METAR wind 'VRB03KT' uses VRB and/or gust",
+      "pass": "METAR KJFK 121251Z 18004KT 10SM FEW250 24/18 A3011=",
+      "pass_why": "Same report with \"18004KT\" in place of \"VRB03KT\" and \"FEW250\" added, so the rule does not fire."
+    },
+    "WS_ALL_RWY_EXCLUSIVE": {
+      "product": "METAR",
+      "profile": "annex3",
+      "fail": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 WS ALL RWY WS R24=",
+      "fail_why": "METAR WS ALL RWY with individual WS runway groups",
+      "pass": "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013 WS ALL RWY=",
+      "pass_why": "Same report with no \"WS R24\", so the rule does not fire."
+    },
+    "WX_COLUMN_SEQUENCE": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z 18012KT 10SM RA+ BKN020 15/07 A3005=",
+      "fail_why": "SPECI w'w' violates intensity-descriptor-phenomenon column order",
+      "pass": "SPECI KJFK 231751Z 18012KT 10SM -SHRA BKN020 15/07 A3005=",
+      "pass_why": "Same report with \"-SHRA\" in place of \"RA+\", so the rule does not fire."
+    },
+    "WX_NOT_OBSERVABLE": {
+      "product": "SPECI",
+      "profile": "annex3",
+      "fail": "SPECI KJFK 231751Z 18012KT 9999 // SCT020 15/07 Q1013=",
+      "fail_why": "SPECI present weather - nil notObservable",
+      "pass": "SPECI KJFK 231751Z 18012KT 9999 NSC 15/07 Q1013=",
+      "pass_why": "Same report with \"NSC\" in place of \"// SCT020\", so the rule does not fire."
+    }
+  }
+}

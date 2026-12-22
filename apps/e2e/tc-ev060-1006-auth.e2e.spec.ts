@@ -168,7 +168,7 @@ async function signOutWithFixture(page: Page, fixture: CiLogoutFixture): Promise
     `POST Supabase /auth/v1/token returned ${granted.status()}`,
   ).toBeTruthy();
   // targets the TAC to IWXXM heading
-  await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
+  await expect(page.getByTestId('convert-shell')).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.getByTestId('logout-button')).toBeVisible({ timeout: 20_000 });
@@ -280,7 +280,7 @@ test.describe('TC-EV060-1006 — Auth UAT Playwright', () => {
     await loginAsE2EUser(page);
     await page.reload();
     // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
+    await expect(page.getByTestId('convert-shell')).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByTestId('logout-button')).toBeVisible({ timeout: 20_000 });

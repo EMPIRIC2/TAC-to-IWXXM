@@ -24,6 +24,19 @@ import pytest
 pytestmark = pytest.mark.integration
 
 
+@pytest.fixture
+def converted_iwxxm(client, sample_metars) -> str:
+    """IWXXM 2025-2 made by the convert endpoint."""
+    response = client.post("/api/v1/convert", json={"metars": [sample_metars["KJFK"]], "version": "2025-2"})
+    assert response.status_code == 200, response.text[:500]
+    return response.json()["results"][0]["content"]
+
+
+def _validate_xml(client, xml: str, version: str = "2025-2"):
+    """Post an XML document to ``/api/v1/validate`` (form fields, not JSON)."""
+    return client.post("/api/v1/validate", files={"xml_content": (None, xml), "iwxxm_version": (None, version)})
+
+
 # =============================================================================
 # Extended Coverage: Large Batch Processing
 # =============================================================================
@@ -134,7 +147,7 @@ class TestConvertContractAlignment:
         response = client.post(
             "/api/v1/convert",
             data={
-                "manual_text": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
+                "manual_text": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015=",
                 "iwxxm_version": "2025-2",
                 "validation_level": "schema",
                 "stop_on_error": "true",
@@ -207,36 +220,27 @@ class TestConcurrentRequestHandling:
         assert elapsed < 20.0
 
     @pytest.mark.asyncio
-    async def test_concurrent_validation_requests(self, client, sample_iwxxm):
+    async def test_concurrent_validation_requests(self, client, converted_iwxxm):
         """Test concurrent validation requests."""
 
         async def validate():
-            return client.post(
-                "/api/v1/validate",
-                json={
-                    "iwxxm_xml": sample_iwxxm,
-                    "version": "2023-1",
-                    "validation-level": "comprehensive",
-                },
-            )
+            return _validate_xml(client, converted_iwxxm)
 
         # Launch 10 concurrent validation requests
         tasks = [validate() for _ in range(10)]
         responses = await asyncio.gather(*tasks, return_exceptions=True)
 
-        # Check success rate
-        successful = sum(1 for r in responses if not isinstance(r, Exception) and r.status_code == 200)
-        assert successful >= 8
+        assert all(r.status_code == 200 and r.json()["is_valid"] for r in responses)
 
     @pytest.mark.asyncio
-    async def test_concurrent_mixed_endpoint_requests(self, client, sample_metars, sample_iwxxm):
+    async def test_concurrent_mixed_endpoint_requests(self, client, sample_metars, converted_iwxxm):
         """Test concurrent requests to different endpoints."""
 
         async def convert_request():
             return client.post("/api/v1/convert", json={"metars": [sample_metars["KJFK"]], "version": "2023-1"})
 
         async def validate_request():
-            return client.post("/api/v1/validate", json={"iwxxm_xml": sample_iwxxm, "version": "2023-1"})
+            return _validate_xml(client, converted_iwxxm)
 
         async def versions_request():
             return client.get("/api/v1/versions")
@@ -258,7 +262,7 @@ class TestConcurrentRequestHandling:
 
         # All should succeed
         successful = sum(1 for r in responses if not isinstance(r, Exception) and r.status_code == 200)
-        assert successful >= 5
+        assert successful == len(tasks)
 
 
 # =============================================================================
@@ -397,19 +401,12 @@ class TestVersionRemappingEdgeCases:
         data = response.json()
         assert "detail" in data
 
-    def test_validate_with_version_remapping(self, client, sample_iwxxm):
-        """Test validation with version that requires remapping."""
-        response = client.post(
-            "/api/v1/validate",
-            json={
-                "iwxxm_xml": sample_iwxxm,
-                "version": "2025-1",  # Should remap
-                "validation-level": "schema",
-            },
-        )
+    def test_validate_with_version_remapping(self, client, converted_iwxxm):
+        """2025-1 is validated as 2025-2."""
+        response = _validate_xml(client, converted_iwxxm, version="2025-1")
 
-        # Should handle remapping in validation
-        assert response.status_code in [200, 400]
+        assert response.status_code == 200
+        assert response.json()["version"] == "2025-2"
 
     def test_version_auto_detect_with_multiple_formats(self, client, sample_metars):
         """Test version auto-detection with various version string formats."""
@@ -521,21 +518,14 @@ class TestValidationLayerCombinations:
         # Should handle all combinations
         assert response.status_code in [200, 400]
 
-    def test_validate_endpoint_all_layers(self, client, sample_iwxxm):
-        """Test validate endpoint with all validation layers."""
-        layers = ["schema", "schematron", "icao_opmet", "comprehensive"]
+    def test_validate_endpoint_all_layers(self, client, converted_iwxxm):
+        """A converted report passes XSD and Schematron, and both really run."""
+        response = _validate_xml(client, converted_iwxxm)
 
-        for layer in layers:
-            response = client.post(
-                "/api/v1/validate",
-                json={
-                    "iwxxm_xml": sample_iwxxm,
-                    "version": "2023-1",
-                    "validation-level": layer,
-                },
-            )
-
-            assert response.status_code in [200, 400]
+        assert response.status_code == 200
+        body = response.json()
+        assert body["is_valid"] is True
+        assert {"XML_SCHEMA", "SCHEMATRON"} <= set(body["layers_passed"])
 
 
 # =============================================================================
@@ -621,7 +611,9 @@ class TestResourceExhaustionHandling:
 
     def test_malformed_json_request(self, client):
         """Test handling of malformed JSON in request."""
-        response = client.post("/api/v1/convert", data="{invalid json}", headers={"Content-Type": "application/json"})
+        response = client.post(
+            "/api/v1/convert", content="{invalid json}", headers={"Content-Type": "application/json"}
+        )
 
         # Should return 400 or 422 for malformed JSON
         assert response.status_code in [400, 422]
@@ -631,9 +623,8 @@ class TestResourceExhaustionHandling:
         # Missing 'metars' field
         response = client.post("/api/v1/convert", json={"version": "2023-1"})
 
-        assert response.status_code == 422
-        data = response.json()
-        assert "detail" in data
+        assert response.status_code == 400
+        assert response.json()["detail"]["issues"][0]["code"] == "NO_INPUT"
 
     def test_invalid_field_types(self, client):
         """Test handling of invalid field types."""

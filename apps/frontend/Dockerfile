@@ -39,11 +39,15 @@ ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY
 ARG VITE_APP_URL
 ARG VITE_API_BASE_URL
+# CI passes github.sha; without this ARG/ENV pair the build-arg was dropped and
+# <meta name="deploy-mark"> kept its placeholder (tests/live/test_deploy_mark.py).
+ARG VITE_FRONTEND_DEPLOY_MARK
 
 ENV VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
 ENV VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=${VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY}
 ENV VITE_APP_URL=${VITE_APP_URL}
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+ENV VITE_FRONTEND_DEPLOY_MARK=${VITE_FRONTEND_DEPLOY_MARK}
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY packages/shared/package.json packages/shared/package.json

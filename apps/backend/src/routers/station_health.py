@@ -6,286 +6,33 @@ from typing import cast
 
 from fastapi import APIRouter, HTTPException, Query
 
+from src.routers.station_health_http import (
+    _as_float,
+    _as_int,
+    _as_optional_str,
+    _as_str,
+    _centennial_models,
+    _count_map,
+    _product_models,
+    _products_from_raw,
+    _tier1_models,
+    _tier2_map,
+)
 from src.schemas.station_health import (
-    StationCentennialMetricModel,
     StationHealthDetailResponse,
     StationHealthListResponse,
     StationHealthMetricsResponse,
     StationHealthSummaryModel,
     StationListItemModel,
     StationMetricDefinitionModel,
-    StationProductGradeModel,
     StationWindowModel,
 )
 from src.services.station_health_metrics import WINDOW_SECONDS
+from src.services.station_health_search import normalize_query, parse_icao_filter
 from src.services.station_health_store import get_station_health_store
 from src.services.station_health_wmo_region import normalize_wmo_region
 
-
-def _count_map(raw: object) -> dict[str, int]:
-    """
-    Coerce a count map payload to ``dict[str, int]``.
-
-    Parameters
-    ----------
-    args
-        See function signature.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    if not isinstance(raw, dict):
-        return {}
-    return {_as_str(key): _as_int(value) for key, value in cast(dict[object, object], raw).items()}
-
-
-def _centennial_models(raw: object) -> list[StationCentennialMetricModel]:
-    """
-    Map Centennial metric rows.
-
-    Parameters
-    ----------
-    args
-        See function signature.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    if not isinstance(raw, list):
-        return []
-    out: list[StationCentennialMetricModel] = []
-    for entry in cast(list[object], raw):
-        if not isinstance(entry, dict):
-            continue
-        item = cast(dict[str, object], entry)
-        score_raw = item.get("score")
-        score: float | None = None if score_raw is None else _as_float(score_raw)
-        out.append(
-            StationCentennialMetricModel(
-                id=_as_str(item.get("id")),
-                label=_as_str(item.get("label")),
-                status=_as_str(item.get("status"), "insufficient_data"),
-                score=score,
-                detail=_as_str(item.get("detail")),
-            )
-        )
-    return out
-
-
 router = APIRouter(prefix="/api/v1", tags=["Station health"])
-
-
-def _as_str(value: object, default: str = "") -> str:
-    """
-    Coerce an object to ``str``.
-
-    Parameters
-    ----------
-    value : object
-        Argument ``value``.
-    default : object
-        Argument ``default``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Examples
-    --------
-    >>> _as_str("x")
-    'x'
-    """
-    if value is None:
-        return default
-    return str(value)
-
-
-def _as_float(value: object, default: float = 0.0) -> float:
-    """
-    Coerce an object to ``float``.
-
-    Parameters
-    ----------
-    value : object
-        Argument ``value``.
-    default : object
-        Argument ``default``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Examples
-    --------
-    >>> _as_float(1.5)
-    1.5
-    """
-    if value is None or isinstance(value, bool):
-        return default
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value)
-        except ValueError:
-            return default
-    return default
-
-
-def _as_int(value: object, default: int = 0) -> int:
-    """
-    Coerce an object to ``int``.
-
-    Parameters
-    ----------
-    value : object
-        Argument ``value``.
-    default : object
-        Argument ``default``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Examples
-    --------
-    >>> _as_int(3)
-    3
-    """
-    if value is None or isinstance(value, bool):
-        return default
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default
-
-
-def _as_optional_str(value: object) -> str | None:
-    """
-    Coerce an object to ``str | None``.
-
-    Parameters
-    ----------
-    value : object
-        Argument ``value``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Examples
-    --------
-    >>> _as_optional_str(None) is None
-    True
-    """
-    if value is None:
-        return None
-    return str(value)
-
-
-def _product_dict(value: object) -> dict[str, object] | None:
-    """
-    Narrow one product payload to ``dict[str, object]``.
-
-    Parameters
-    ----------
-    value : object
-        Argument ``value``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Examples
-    --------
-    >>> _product_dict({"product": "METAR"})["product"]
-    'METAR'
-    """
-    if not isinstance(value, dict):
-        return None
-    return cast(dict[str, object], value)
-
-
-def _product_models(
-    raw_products: list[dict[str, object]],
-) -> list[StationProductGradeModel]:
-    """
-    Internal helper ``_product_models``.
-
-    Parameters
-    ----------
-    raw_products : object
-        Argument ``raw_products``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Examples
-    --------
-    >>> _product_models([])
-    []
-    """
-    return [
-        StationProductGradeModel(
-            product=_as_str(item.get("product")),
-            grade=_as_str(item.get("grade")),
-            overall_score=_as_float(item.get("overall_score")),
-            availability_score=_as_float(item.get("availability_score")),
-            actual_count=_as_int(item.get("actual_count")),
-            expected_count=_as_int(item.get("expected_count")),
-            solidus_rate=_as_float(item.get("solidus_rate")),
-            missing_digit_rate=_as_float(item.get("missing_digit_rate")),
-            lint_severity_score=_as_float(item.get("lint_severity_score"), 100.0),
-            lint_error_count=_as_int(item.get("lint_error_count")),
-        )
-        for item in raw_products
-    ]
-
-
-def _products_from_raw(raw: object) -> list[dict[str, object]]:
-    """
-    Collect product dicts from a list-shaped payload.
-
-    Parameters
-    ----------
-    raw : object
-        Argument ``raw``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Examples
-    --------
-    >>> _products_from_raw([{"product": "METAR"}])[0]["product"]
-    'METAR'
-    """
-    if not isinstance(raw, list):
-        return []
-    products: list[dict[str, object]] = []
-    for entry in cast(list[object], raw):
-        product = _product_dict(entry)
-        if product is not None:
-            products.append(product)
-    return products
 
 
 @router.get(
@@ -322,7 +69,7 @@ def list_station_health_metrics() -> StationHealthMetricsResponse:
     "/station-health",
     response_model=StationHealthListResponse,
     summary="List station health grades",
-    responses={400: {"description": "Invalid window"}},
+    responses={400: {"description": "Invalid window, region, icao, or q"}},
 )
 def list_station_health(
     window: str = Query(
@@ -339,11 +86,24 @@ def list_station_health(
         default=100,
         ge=1,
         le=5000,
-        description="Max stations to return (higher when filtering by region)",
+        description="Max stations to return (up to 5000 when filtering by region, icao, or q)",
+    ),
+    icao: str | None = Query(
+        default=None,
+        description=(
+            "Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, "
+            "case-insensitive, with an optional trailing * for a prefix match (MK*)."
+        ),
+    ),
+    q: str | None = Query(
+        default=None,
+        description="Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring",
     ),
 ) -> StationHealthListResponse:
     """
     Serve station report cards for one availability window.
+
+    The ``icao`` and ``q`` filters narrow the station registry before grading.
 
     Parameters
     ----------
@@ -357,6 +117,10 @@ def list_station_health(
         Argument ``region``.
     limit : object
         Argument ``limit``.
+    icao : object
+        Optional comma-separated ICAO list with ``*`` prefixes.
+    q : object
+        Optional free-text filter.
 
     Returns
     -------
@@ -371,10 +135,13 @@ def list_station_health(
         )
     try:
         region_key = normalize_wmo_region(region)
+        icao_filter = parse_icao_filter(icao)
+        query = normalize_query(q)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    # Without a region filter, keep the historical 500 cap.
-    effective_limit = limit if region_key is not None else min(limit, 500)
+    # Without a region / station filter, keep the historical 500 cap.
+    scoped = region_key is not None or icao_filter is not None or query is not None
+    effective_limit = limit if scoped else min(limit, 500)
     payload = cast(
         dict[str, object],
         get_station_health_store().list_stations(
@@ -383,6 +150,8 @@ def list_station_health(
             grade=grade,
             region=region_key,
             limit=effective_limit,
+            icao_filter=icao_filter,
+            query=query,
         ),
     )
     stations_raw = payload.get("stations")
@@ -404,6 +173,9 @@ def list_station_health(
                     file_format_counts=_count_map(item.get("file_format_counts")),
                     issue_code_counts=_count_map(item.get("issue_code_counts")),
                     centennial_metrics=_centennial_models(item.get("centennial_metrics")),
+                    tier1_dimensions=_tier1_models(item.get("tier1_dimensions")),
+                    tier2_counts=_tier2_map(item.get("tier2_counts")),
+                    grading_profile=_as_str(item.get("grading_profile"), "car-cmo-v1"),
                 )
             )
     summary_candidate = payload.get("summary")
@@ -465,6 +237,9 @@ def get_station_health(icao: str) -> StationHealthDetailResponse:
                 file_format_counts=_count_map(typed_block.get("file_format_counts")),
                 issue_code_counts=_count_map(typed_block.get("issue_code_counts")),
                 centennial_metrics=_centennial_models(typed_block.get("centennial_metrics")),
+                tier1_dimensions=_tier1_models(typed_block.get("tier1_dimensions")),
+                tier2_counts=_tier2_map(typed_block.get("tier2_counts")),
+                grading_profile=_as_str(typed_block.get("grading_profile"), "car-cmo-v1"),
             )
     return StationHealthDetailResponse(
         icao=_as_str(detail.get("icao")),

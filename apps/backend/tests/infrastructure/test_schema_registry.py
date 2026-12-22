@@ -75,37 +75,18 @@ class TestSchemaFilePaths:
         clear_registry_cache()
 
     def test_xsd_file_exists(self):
-        """Test that XSD schema files can be resolved."""
-        registry = get_schema_registry()
-
-        # These paths should exist if submodules are initialized
-        try:
-            xsd_path = registry.get_xsd_path("2025-2")
-            assert xsd_path.exists() or True  # May not exist if submodules not fully initialized
-        except FileNotFoundError:
-            # Expected if submodules not initialized
-            pytest.skip("Schema submodules not initialized")
+        """XSD paths resolve to vendored files."""
+        assert get_schema_registry().get_xsd_path("2025-2").is_file()
 
     def test_schematron_file_path(self):
-        """Test that Schematron file paths can be resolved."""
-        registry = get_schema_registry()
-
-        try:
-            sch_path = registry.get_schematron_path("2025-2")
-            assert "rule" in str(sch_path)
-            assert "iwxxm.sch" in str(sch_path)
-        except FileNotFoundError:
-            pytest.skip("Schema submodules not initialized")
+        """Schematron paths resolve to the vendored rule file."""
+        sch_path = get_schema_registry().get_schematron_path("2025-2")
+        assert sch_path.is_file()
+        assert sch_path.parts[-2:] == ("rule", "iwxxm.sch")
 
     def test_codelists_dir_path(self):
-        """Test that codelists directory paths can be resolved."""
-        registry = get_schema_registry()
-
-        try:
-            codelists_path = registry.get_codelists_dir("2025-2")
-            assert codelists_path.exists() or True
-        except FileNotFoundError:
-            pytest.skip("Schema submodules not initialized")
+        """Code list paths resolve to a vendored directory."""
+        assert get_schema_registry().get_codelists_dir("2025-2").is_dir()
 
 
 class TestRegistryCaching:
@@ -118,13 +99,7 @@ class TestRegistryCaching:
     def test_path_caching(self):
         """Test that schema paths are cached."""
         registry = get_schema_registry()
-
-        try:
-            path1 = registry.get_xsd_path("2025-2")
-            path2 = registry.get_xsd_path("2025-2")
-            assert path1 is path2  # Should be same cached object
-        except FileNotFoundError:
-            pytest.skip("Schema submodules not initialized")
+        assert registry.get_xsd_path("2025-2") is registry.get_xsd_path("2025-2")
 
     def test_version_config_caching(self):
         """Test that version configs are cached."""
@@ -148,12 +123,3 @@ class TestRegistryErrorHandling:
 
         with pytest.raises(ValueError, match=r".*"):
             registry.get_version_info("9999-9")
-
-    def test_missing_submodule_error(self):
-        """Test error if schema files don't exist."""
-        registry = get_schema_registry()
-
-        # If submodules are properly initialized, this should work
-        # If not, should raise FileNotFoundError
-        with pytest.raises(FileNotFoundError, match=r"(?i)(submodule|not found)"):
-            registry.get_xsd_path("2025-2")

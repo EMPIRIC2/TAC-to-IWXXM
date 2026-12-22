@@ -6,7 +6,10 @@ Covers success, failure, validation, and mutation permutations for
 
 from __future__ import annotations
 
+import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -231,6 +234,22 @@ def test_table_requires_engine(monkeypatch: pytest.MonkeyPatch) -> None:
         api_key_store._table()
 
 
+def test_engine_and_table_are_built_once(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The first call opens the engine and reads the table; later calls reuse both."""
+    db = tmp_path / "keys.sqlite"
+    with closing(sqlite3.connect(db)) as conn:
+        conn.execute("CREATE TABLE api_keys (id TEXT PRIMARY KEY, key_hash TEXT)")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+pysqlite:///{db}")
+    api_key_store.reset_api_key_store_for_tests()
+    try:
+        table = api_key_store._table()
+        assert set(table.columns.keys()) == {"id", "key_hash"}
+        assert api_key_store._table() is table
+        assert api_key_store._get_engine() is api_key_store._get_engine()
+    finally:
+        api_key_store.reset_api_key_store_for_tests()
+
+
 def test_issue_validation_label_too_long() -> None:
     with pytest.raises(ValueError, match="128"):
         api_key_store.issue_api_key(label="x" * 129)
@@ -430,3 +449,20 @@ def test_router_issue_validation_and_auth_matrix(
     engine.dispose()
     missing_db = client.post("/api/v1/api-keys", json={"label": "ok"})
     assert missing_db.status_code == 503
+
+    # 503 (not an unhandled 500) when the database is unreachable.
+    from sqlalchemy.exc import OperationalError
+
+    def _unreachable(**_kwargs: object) -> None:
+        raise OperationalError("connect", {}, Exception("connection refused"))
+
+    monkeypatch.setattr(api_keys_router, "issue_api_key", _unreachable)
+    monkeypatch.setattr(api_keys_router, "revoke_api_key", _unreachable)
+    down_issue = bare_client.post("/api/v1/api-keys", json={"label": "ok"})
+    assert down_issue.status_code == 503
+    assert down_issue.json()["detail"] == "API key store is unavailable"
+    down_revoke = bare_client.delete(
+        f"/api/v1/api-keys/{uuid4()}",
+        headers={"X-API-Key": "some-key"},
+    )
+    assert down_revoke.status_code == 503

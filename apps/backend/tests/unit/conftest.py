@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import os
 from contextlib import ExitStack
 
 import pytest
+
+# CI sets these for deploy jobs. Unit tests must never open or write to that
+# database, so drop them before any test module or app start-up reads them.
+for _name in ("DATABASE_URL", "SUPABASE_DB_URL", "LIVE_MAP_CACHE_URL"):
+    os.environ.pop(_name, None)
 
 
 @pytest.fixture(autouse=True)
@@ -47,3 +53,15 @@ def _broadcast_split_service_patches(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(um.patch, "object", _object)
     return
+
+
+@pytest.fixture(autouse=True)
+def _reset_map_data_provider_caches(request: pytest.FixtureRequest) -> None:
+    if "test_map_data_providers" not in request.node.nodeid:
+        yield
+        return
+    from map_data_providers_test_support import reset_provider_caches_enter, reset_provider_caches_exit
+
+    reset_provider_caches_enter()
+    yield
+    reset_provider_caches_exit()

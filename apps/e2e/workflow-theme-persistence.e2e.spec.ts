@@ -10,10 +10,8 @@ test.describe('Workflow: Theme Behavior And Persistence', () => {
   }) => {
     await openPublicConverter(page);
 
-    // targets the theme mode switch (light or dark)
-    const themeSwitch = page.getByRole('switch', {
-      name: /^Switch to (light|dark) mode$/,
-    });
+    // The Dark theme switch lives in the side menu tools block (UI redesign).
+    const themeSwitch = page.getByRole('switch', { name: 'Dark theme', exact: true });
     await expect(themeSwitch).toBeVisible();
 
     const initialState = await themeSwitch.getAttribute('aria-checked');
@@ -28,10 +26,7 @@ test.describe('Workflow: Theme Behavior And Persistence', () => {
     await page.reload();
     await openPublicConverter(page);
 
-    // targets the theme mode switch after reload
-    const afterReload = page.getByRole('switch', {
-      name: /^Switch to (light|dark) mode$/,
-    });
+    const afterReload = page.getByRole('switch', { name: 'Dark theme', exact: true });
     await expect(afterReload).toHaveAttribute('aria-checked', toggledState ?? '');
   });
 });

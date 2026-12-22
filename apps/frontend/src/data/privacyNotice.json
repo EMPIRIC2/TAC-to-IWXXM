@@ -1,0 +1,13 @@
+{
+  "_note": "Values in square brackets are placeholders the operator must supply. They show on the Privacy page as written; an empty value shows nothing. Set placeholder to false once a real value is in.",
+  "hostingCountry": { "value": "[country]", "placeholder": true },
+  "retentionPeriod": { "value": "[Retention period]", "placeholder": true },
+  "reAskInterval": { "value": "[12 months]", "months": 12, "placeholder": true },
+  "dataController": { "value": "[Organisation name and address]", "placeholder": true },
+  "privacyContact": { "value": "privacy@example.org", "placeholder": true },
+  "privacyNoticeUrl": { "value": "", "placeholder": true },
+  "signInProviders": {
+    "value": "",
+    "placeholder": true
+  }
+}

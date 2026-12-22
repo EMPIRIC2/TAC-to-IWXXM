@@ -116,5 +116,13 @@ describe('convertParams', () => {
     ).toBe(false);
     expect(optionalTrim(undefined)).toBeUndefined();
     expect(optionalTrim('   ')).toBeUndefined();
+    // BUG-2026-12-08: a bulletin id kept from another product is not sent.
+    const opts = { softPreview: true, propagateResidualsToRemarks: true };
+    expect(
+      convertFieldsFromParamsBar(bar, { ...opts, product: 'TAF' }).bulletinId,
+    ).toBeUndefined();
+    expect(
+      convertFieldsFromParamsBar(bar, { ...opts, product: 'METAR' }).bulletinId,
+    ).toBe('SAAA00');
   });
 });

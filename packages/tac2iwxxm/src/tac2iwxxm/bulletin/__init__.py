@@ -10,12 +10,17 @@ from tac2iwxxm.bulletin._shared import BulletinSplitError as BulletinSplitError
 
 __all__ = [
     "BulletinSplitError",
+    "apply_operator_ahl",
     "bbb_to_report_status",
     "format_ahl",
+    "infer_operator_ahl",
     "iwxxm_filename",
     "map_t1t2",
+    "normalize_ahl_line",
     "parse_ahl",
+    "prepare_text_with_operator_ahl",
     "split_bulletin",
+    "text_has_ahl",
 ]
 
 _shared = _import_module("tac2iwxxm.bulletin._shared")

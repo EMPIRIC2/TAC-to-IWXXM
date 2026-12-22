@@ -125,8 +125,7 @@ class TestVersionDetectorIntegration:
         detector = VersionDetector()
         schemas_path = detector.iwxxm_path
 
-        if not schemas_path.exists():
-            pytest.skip("IWXXM schemas not available in vendor snapshot")
+        assert schemas_path.is_dir(), f"vendored IWXXM schemas missing: {schemas_path}"
 
         # Check for version 2025-2 (should exist in IWXXM/)
         file_checks = detector.check_version_files("2025-2")
@@ -142,25 +141,22 @@ class TestVersionDetectorIntegration:
         detector = VersionDetector()
         schemas_path = detector.iwxxm_path
 
-        if not schemas_path.exists():
-            pytest.skip("IWXXM schemas not available")
+        assert schemas_path.is_dir(), f"vendored IWXXM schemas missing: {schemas_path}"
         versions = detector.detect_versions()
 
         # Should detect at least 2025-2, 2023-1, 2021-2
         version_strings = [v.version for v in versions]
 
         # Latest should be 2025-2 or newer
-        if version_strings:
-            latest = detector.get_latest_version()
-            assert latest in version_strings or latest is None
+        assert {"2025-2", "2023-1"} <= set(version_strings)
+        assert detector.get_latest_version() in version_strings
 
     def test_version_report_with_real_data(self):
         """Test version report generation with real vendored schema data."""
         detector = VersionDetector()
         schemas_path = detector.iwxxm_path
 
-        if not schemas_path.exists():
-            pytest.skip("IWXXM schemas not available")
+        assert schemas_path.is_dir(), f"vendored IWXXM schemas missing: {schemas_path}"
         report = detector.generate_version_report()
 
         # Report should contain version information

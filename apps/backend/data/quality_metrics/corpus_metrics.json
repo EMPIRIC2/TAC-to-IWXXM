@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-29T21:54:26Z",
+  "generated_at": "2026-12-18T23:36:01Z",
   "iwxxm_pin": "2025-2",
   "summaries": [
     {
@@ -331,7 +331,14 @@
           "end": 117
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "speci-A3-2": {
       "stem": "speci-A3-2",
@@ -385,7 +392,14 @@
           "end": 108
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "taf-A5-1": {
       "stem": "taf-A5-1",
@@ -423,7 +437,14 @@
           "end": 85
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "taf-A5-2": {
       "stem": "taf-A5-2",
@@ -453,7 +474,14 @@
           "end": 34
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-A6-1a-TS": {
       "stem": "sigmet-A6-1a-TS",
@@ -493,7 +521,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 69,
           "end": 73
@@ -501,13 +529,20 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 118,
           "end": 121
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-A6-1b-CNL": {
       "stem": "sigmet-A6-1b-CNL",
@@ -523,13 +558,20 @@
         {
           "severity": "info",
           "code": "SIGMET_CNL",
-          "message": "SIGMET CNL cancel report",
+          "message": "SIGMET CNL cancel report (RMK allowed) ICAO",
           "location": "modifier",
           "start": 61,
           "end": 64
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-VA-EGGX": {
       "stem": "sigmet-VA-EGGX",
@@ -569,7 +611,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 114,
           "end": 117
@@ -577,7 +619,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 199,
           "end": 201
@@ -585,21 +627,28 @@
         {
           "severity": "info",
           "code": "VA_VOLCANO_IDENTITY",
-          "message": "VA SIGMET erupting volcano identity (MT/PSN)",
+          "message": "VA SIGMET erupting volcano identity (name/MT PSN)",
           "location": "modifier",
-          "start": 80,
-          "end": 82
+          "start": 89,
+          "end": 92
         },
         {
           "severity": "info",
           "code": "VA_ASH_GEOMETRY",
-          "message": "VA SIGMET ash cloud geometry / forecast position",
+          "message": "VA SIGMET ash cloud geometry forecast position",
           "location": "modifier",
           "start": 68,
           "end": 70
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-multi-location-VA": {
       "stem": "sigmet-multi-location-VA",
@@ -639,7 +688,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 121,
           "end": 124
@@ -647,7 +696,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 236,
           "end": 238
@@ -655,21 +704,28 @@
         {
           "severity": "info",
           "code": "VA_VOLCANO_IDENTITY",
-          "message": "VA SIGMET erupting volcano identity (MT/PSN)",
+          "message": "VA SIGMET erupting volcano identity (name/MT PSN)",
           "location": "modifier",
-          "start": 81,
-          "end": 83
+          "start": 91,
+          "end": 94
         },
         {
           "severity": "info",
           "code": "VA_ASH_GEOMETRY",
-          "message": "VA SIGMET ash cloud geometry / forecast position",
+          "message": "VA SIGMET ash cloud geometry forecast position",
           "location": "modifier",
           "start": 69,
           "end": 71
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "sigmet-A6-2-TC": {
       "stem": "sigmet-A6-2-TC",
@@ -717,7 +773,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "SIGMET OBS or FCST analysis",
+          "message": "SIGMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 87,
           "end": 90
@@ -725,7 +781,7 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "SIGMET intensity change INTSF/WKN/NC",
+          "message": "SIGMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 132,
           "end": 134
@@ -747,7 +803,14 @@
           "end": 59
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "airmet-A6-1a-TS": {
       "stem": "airmet-A6-1a-TS",
@@ -763,7 +826,7 @@
         {
           "severity": "info",
           "code": "SIGMET_SEQUENCE",
-          "message": "AIRMET sequence number present - F24 theme A1",
+          "message": "AIRMET sequence number present",
           "location": "modifier",
           "start": 16,
           "end": 17
@@ -771,7 +834,7 @@
         {
           "severity": "info",
           "code": "FIR_OR_CTA",
-          "message": "AIRMET FIR/CTA/UIR airspace identity - F24 theme A1",
+          "message": "AIRMET FIR/CTA/UIR airspace identity",
           "location": "modifier",
           "start": 62,
           "end": 65
@@ -779,7 +842,7 @@
         {
           "severity": "info",
           "code": "STNR_MOVEMENT",
-          "message": "AIRMET STNR stationary movement - F24 theme A2",
+          "message": "AIRMET STNR stationary movement",
           "location": "modifier",
           "start": 106,
           "end": 110
@@ -787,7 +850,7 @@
         {
           "severity": "info",
           "code": "TOP_ABV_OR_BLW",
-          "message": "AIRMET TOP ABV/BLW level grammar - F24 theme A2",
+          "message": "AIRMET has TOP ABV/BLW (info)",
           "location": "modifier",
           "start": 92,
           "end": 95
@@ -795,7 +858,7 @@
         {
           "severity": "info",
           "code": "OBS_OR_FCST",
-          "message": "AIRMET OBS or FCST analysis - F24 theme A2",
+          "message": "AIRMET has OBS or FCST (info)",
           "location": "modifier",
           "start": 79,
           "end": 82
@@ -803,13 +866,20 @@
         {
           "severity": "info",
           "code": "INTENSITY_CHANGE",
-          "message": "AIRMET intensity change INTSF/WKN/NC - F24 theme A2",
+          "message": "AIRMET has intensity trend INTSF/WKN/NC (info)",
           "location": "modifier",
           "start": 111,
           "end": 114
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "va-advisory-A7-2": {
       "stem": "va-advisory-A7-2",
@@ -825,13 +895,20 @@
         {
           "severity": "info",
           "code": "VAA_FCST_NO_VA_EXP",
-          "message": "VAA forecast NO VA EXP - status NO_VOLCANIC_ASH_EXPECTED (F26 theme V1)",
+          "message": "VAA forecast NO VA EXP - status NO_VOLCANIC_ASH_EXPECTED",
           "location": "forecast",
           "start": 1090,
           "end": 1099
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "tc-advisory-A2-2": {
       "stem": "tc-advisory-A2-2",
@@ -847,13 +924,20 @@
         {
           "severity": "info",
           "code": "TCA_RMK_NIL",
-          "message": "TCA RMK NIL - remarks inapplicable (F27 theme T1)",
+          "message": "TCA RMK NIL - remarks inapplicable",
           "location": "remarks",
           "start": 774,
           "end": 777
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "spacewx-A7-3": {
       "stem": "spacewx-A7-3",
@@ -869,13 +953,20 @@
         {
           "severity": "info",
           "code": "SWXA_FCST_NO_SWX_EXP",
-          "message": "SWXA forecast NO SWX EXP - no space weather expected (F28 theme SX1)",
+          "message": "SWXA forecast NO SWX EXP - no space weather expected",
           "location": "forecast",
           "start": 230,
           "end": 240
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "vona-A7-1": {
       "stem": "vona-A7-1",
@@ -891,7 +982,7 @@
         {
           "severity": "info",
           "code": "VONA_ONSET_NIL",
-          "message": "VONA ONSET NIL - onsetTime omitted (F32 theme V1)",
+          "message": "VONA ONSET NIL - onsetTime omitted",
           "location": "onset",
           "start": 235,
           "end": 238
@@ -899,13 +990,20 @@
         {
           "severity": "info",
           "code": "VONA_DUR_NIL",
-          "message": "VONA DUR NIL - duration omitted (F32 theme V1)",
+          "message": "VONA DUR NIL - duration omitted",
           "location": "duration",
           "start": 246,
           "end": 249
         }
       ],
-      "validate_issues": []
+      "validate_issues": [
+        {
+          "severity": "warning",
+          "code": "SCHEMATRON_SKIPPED",
+          "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
+          "layer": "schematron"
+        }
+      ]
     },
     "spacewx-A7-4": {
       "stem": "spacewx-A7-4",

@@ -1,6 +1,6 @@
 /**
  * LibraryPickersBar unit tests (TC-EVYCL / #1251).
- * M1: ICAO-only display labels; guest fallbacks may still list LIB.* national ids.
+ * M1: ICAO-only display labels; guest fallbacks list only shipped LIB.* ids (#1803).
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -72,6 +72,46 @@ describe('LibraryPickersBar', () => {
     expect(screen.getByTestId('decoding-library-select')).not.toHaveTextContent(
       'decoding ·',
     );
+  });
+
+  it('#1803: guest fallback lists only shipped (ICAO) ids', async () => {
+    render(<LibraryPickersBar values={guestValues} onChange={vi.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByTestId('conversion-library-select')).toBeInTheDocument();
+    });
+    const selects = [
+      ['decoding-library-select', 'decoding'],
+      ['tac-validation-library-select', 'tac_validation'],
+      ['iwxxm-validation-library-select', 'iwxxm_validation'],
+      ['conversion-library-select', 'conversion'],
+    ] as const;
+    for (const [testId, kind] of selects) {
+      const optionValues = Array.from(
+        screen.getByTestId(testId).querySelectorAll('option'),
+      ).map((opt) => opt.getAttribute('value'));
+      expect(optionValues).toEqual([defaultLibraryId(kind)]);
+      expect(optionValues).not.toContain(defaultLibraryId(kind, 'US_FAA_NWS'));
+      expect(optionValues).not.toContain(defaultLibraryId(kind, 'CA_ECCC'));
+    }
+  });
+
+  it('emits the engine profile for a national LIB.* conversion id served by the API', async () => {
+    fetchMock.mockImplementation(async ({ kind }) => ({
+      kind,
+      options: ['ICAO_2025', 'US_FAA_NWS', 'CA_ECCC'].map((line) => ({
+        id: defaultLibraryId(kind === 'dissemination' ? 'conversion' : kind, line),
+        label: line,
+      })),
+    }));
+    const onChange = vi.fn();
+    render(<LibraryPickersBar values={guestValues} onChange={onChange} />);
+    await waitFor(() => {
+      expect(
+        Array.from(
+          screen.getByTestId('conversion-library-select').querySelectorAll('option'),
+        ).map((opt) => opt.getAttribute('value')),
+      ).toContain(defaultLibraryId('conversion', 'US_FAA_NWS'));
+    });
 
     fireEvent.change(screen.getByTestId('conversion-library-select'), {
       target: { value: defaultLibraryId('conversion', 'US_FAA_NWS') },

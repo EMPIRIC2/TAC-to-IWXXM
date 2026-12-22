@@ -15,14 +15,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 E2E = ROOT / "apps" / "e2e"
 LOGOUT_SPEC = E2E / "tc-ev060-1006-auth.e2e.spec.ts"
-DECODE_SPEC = E2E / "tc-ev061-uj064-068.e2e.spec.ts"
-PICKER_SPEC = E2E / "f6e-product-profile-pickers.e2e.spec.ts"
+DECODE_SPEC = E2E / "ui-redesign-convert.e2e.spec.ts"
+PICKER_SPEC = E2E / "ui-redesign-convert.e2e.spec.ts"
 LOGOUT_CHECKER = ROOT / "scripts" / "ci" / "check_e2e_logout_fixture.py"
 LOGOUT_FIXTURE = "apps/e2e/fixtures/ci-logout.json"
 _SKIP_PARTS = {"node_modules", "dist", "test-results"}
 _ABSENCE = re.compile(r"expect\((?P<loc>.{1,240}?)\)\.toHaveCount\(0\)", re.S)
 _LOGOUT_MARKER = "logout returns to guest convert"
-_DECODE_MARKER = "EV-061 T2 — UJ-064"
+_DECODE_MARKER = "UJ-064: an uploaded IWXXM file"
 
 
 def _e2e_texts() -> dict[str, str]:
@@ -58,8 +58,8 @@ def logout_block(spec: str) -> str:
 
 
 def decode_block(spec: str) -> str:
-    """Return the UJ-064 describe body."""
-    return spec.split(_DECODE_MARKER, 1)[1].split("test.describe(", 1)[0]
+    """Return the UJ-064 test body."""
+    return spec.split(_DECODE_MARKER, 1)[1].split("\n  test(", 1)[0]
 
 
 def picker_helper(spec: str) -> str:
@@ -108,12 +108,12 @@ def test_decode_rows_on_stage_are_required() -> None:
 
 def test_decode_count_guard_is_reported() -> None:
     sample = (
-        "test.describe('EV-061 T2 — UJ-064 Validate', () => {\n"
-        "  if (await segments.count()) {\n"
-        "    await expect(segments).toBeVisible();\n"
-        "  }\n"
-        "});\n"
-        "test.describe('next', () => {\n"
+        "  test('UJ-064: an uploaded IWXXM file validates', async () => {\n"
+        "    if (await segments.count()) {\n"
+        "      await expect(segments).toBeVisible();\n"
+        "    }\n"
+        "  });\n"
+        "  test('next', async () => {\n"
     )
     block = decode_block(sample)
     assert "if (await segments.count())" in block

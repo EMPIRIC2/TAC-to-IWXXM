@@ -140,10 +140,10 @@ def test_qa_gap_1437_logout_does_not_skip_when_credentials_are_unset() -> None:
 
 def test_qa_gap_1438_validate_iwxxm_requires_decode_rows() -> None:
     """#1438: the validate-IWXXM spec always requires decode rows."""
-    spec = (E2E / "tc-ev061-uj064-068.e2e.spec.ts").read_text(encoding="utf-8")
-    marker = "EV-061 T2 — UJ-064"
+    spec = (E2E / "ui-redesign-convert.e2e.spec.ts").read_text(encoding="utf-8")
+    marker = "UJ-064: an uploaded IWXXM file"
     assert marker in spec
-    block = spec.split(marker, 1)[1].split("test.describe(", 1)[0]
+    block = spec.split(marker, 1)[1].split("\n  test(", 1)[0]
     assert "if (await segments.count())" not in block
     assert "getByTestId('decode-segments')" in block
     assert "toBeVisible" in block
@@ -152,7 +152,7 @@ def test_qa_gap_1438_validate_iwxxm_requires_decode_rows() -> None:
 
 def test_qa_gap_1439_product_picker_absence_fails_the_test() -> None:
     """#1439: a missing product picker fails the spec instead of skipping."""
-    spec = (E2E / "f6e-product-profile-pickers.e2e.spec.ts").read_text(encoding="utf-8")
+    spec = (E2E / "ui-redesign-convert.e2e.spec.ts").read_text(encoding="utf-8")
     assert "function requireF6ePickers" in spec
     helper = spec.split("function requireF6ePickers", 1)[1].split("\ntest.describe", 1)[
         0

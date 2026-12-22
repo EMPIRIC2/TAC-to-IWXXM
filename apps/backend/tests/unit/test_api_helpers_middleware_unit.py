@@ -254,7 +254,9 @@ def test_health_degraded_when_converter_raises(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(api_module, "convert_metar_tac_with_metadata", fail_convert)
 
-    response = api_module.health()
+    from starlette.responses import Response as _Response
+
+    response = api_module.health(_Response())
 
     assert response.status == "degraded"
     assert response.tac2iwxxm_available is False

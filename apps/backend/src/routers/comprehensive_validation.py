@@ -18,6 +18,36 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1", tags=["Validation"])
 
 
+def _package_level_ok(pkg_report: object, level: str) -> bool:
+    """
+    Say whether one package check (``xsd`` or ``schematron``) passed.
+
+    A check failed when its stage says so, or when the report holds an
+    error finding for that layer. A report with no stage for the level
+    used to count as passed, so a rejected file still listed the check
+    under ``layers_passed``.
+
+    Parameters
+    ----------
+    pkg_report : object
+        ``ValidationReport`` of the package validator.
+    level : str
+        ``xsd`` or ``schematron``.
+
+    Returns
+    -------
+    bool
+        True when the check ran without an error.
+    """
+    for stage in getattr(pkg_report, "stages", None) or []:
+        if str(getattr(stage, "stage", "")).lower() == level and not getattr(stage, "ok", True):
+            return False
+    return not any(
+        str(getattr(issue, "severity", "")) == "error" and str(getattr(issue, "layer", "")).lower() == level
+        for issue in getattr(pkg_report, "issues", None) or []
+    )
+
+
 @router.post(
     "/validate",
     tags=["Validation"],
@@ -273,15 +303,7 @@ async def validate_comprehensive(
                 continue
             if layer_name not in layers_run:
                 layers_run.append(layer_name)
-            stage_ok = True
-            stages_obj = getattr(pkg_report, "stages", None)
-            if isinstance(stages_obj, list):
-                for stage in stages_obj:
-                    if str(getattr(stage, "stage", "")).lower() == pkg_name:
-                        stage_ok = bool(getattr(stage, "ok", pkg_report.ok))
-                        break
-            else:
-                stage_ok = bool(pkg_report.ok)
+            stage_ok = _package_level_ok(pkg_report, pkg_name)
             target = layers_passed if stage_ok else layers_failed
             if layer_name not in target:
                 target.append(layer_name)

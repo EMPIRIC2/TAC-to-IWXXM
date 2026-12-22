@@ -139,6 +139,9 @@ export const CONVERT_LIBRARY_HELP_IWXXM_VALIDATION =
 export const CONVERT_LIBRARY_HELP_CONVERSION =
   'Controls how TAC is mapped into IWXXM for convert and export.';
 export const CONVERT_LIBRARY_CATALOG_LINK = 'View rule catalog';
+/** Status note after a restored session used a library line the API no longer ships. */
+export const CONVERT_LIBRARY_SHIPPED_FALLBACK_NOTE =
+  'This session used a national library line that is no longer available. Libraries were reset to the ICAO / WMO baseline.';
 /**
  * Confirm copy when changing Convert national line / semantic profile.
  *

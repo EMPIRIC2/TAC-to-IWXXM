@@ -150,13 +150,18 @@ def convert(
             Soft-ok result with quarantine XML and ``TRANSLATION_FAILED`` warning.
         """
         span_start, span_end = _content_bounds(tac)
-        quarantine_xml = _quarantine_xml(
-            product_u,
-            tac.strip(),
-            effective_iwxxm_version,
-            bulletin_id=bulletin_id,
-            centre_designator=translation_centre_designator or None,
-            centre_name=translation_centre_name or None,
+        quarantine_xml = refuse_nnnn_on_iwxxm(
+            uuid_gml_ids(
+                _quarantine_xml(
+                    product_u,
+                    tac.strip(),
+                    effective_iwxxm_version,
+                    bulletin_id=bulletin_id,
+                    centre_designator=translation_centre_designator or None,
+                    centre_name=translation_centre_name or None,
+                ),
+                tac.strip(),
+            )
         )
         return ConvertResult(
             ok=True,
@@ -410,6 +415,10 @@ def convert(
         residual_spans=residual_spans,
         issues=issues,
     )
+    if product_u == "VONA":
+        append_vona_duration_issue(tac=tac, ir=cast(dict[str, Any], ir), issues=issues)
+    if product_u in {"VAA", "TCA"}:
+        append_advisory_line_issues(tac=tac, product_u=product_u, ir=cast(dict[str, Any], ir), issues=issues)
     if profile_l in {EMIT_CA_ECCC, EMIT_IWXXM_US}:
         raw_remarks: object = ir.get("remark_issues")
         if isinstance(raw_remarks, list):
@@ -441,10 +450,12 @@ def convert(
             xml,
             designator=translation_centre_designator,
             name=translation_centre_name,
-            heading=(bulletin_id, translation_stamp) if bulletin_id is not None else None,
+            # Common.Report-1: all five translation attributes, bulletin id empty with no heading.
+            heading=(bulletin_id or "", translation_stamp),
         )
 
     xml = _apply_permissible_usage(xml, tac)
+    xml = refuse_nnnn_on_iwxxm(uuid_gml_ids(xml, tac.strip()))
 
     # Soft-preview: surface incomplete time/vis/cloud tokens (Caribbean NMHS notes).
     if preview and product_u in {"METAR", "SPECI"} and isinstance(ir, dict):

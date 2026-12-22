@@ -16,7 +16,7 @@
     "test:e2e:ui": "NODE_PATH=./node_modules playwright test --ui",
     "test:e2e:debug": "NODE_PATH=./node_modules DEBUG=1 playwright test --debug",
     "test:e2e:headed": "NODE_PATH=./node_modules playwright test --headed",
-    "lint": "pnpm -w exec eslint apps/frontend/src --max-warnings 0",
+    "lint": "pnpm -w exec eslint -c config/tooling/eslint.config.js apps/frontend/src --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format:check": "pnpm -w exec prettier --check \"apps/frontend/src/**/*.{ts,tsx,css}\"",
     "openapi:generate": "openapi-typescript openapi/openapi.json -o src/generated/openapi.d.ts",
@@ -67,7 +67,6 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
-    "codemirror": "6.0.2",
     "date-fns": "3.6.0",
     "embla-carousel-react": "8.6.0",
     "idb": "8.0.3",
@@ -113,7 +112,7 @@
     "tailwindcss": "4.1.12",
     "tsx": "4.22.4",
     "typescript": "5.9.3",
-    "vite": "6.4.3",
+    "vite": "6.4.6",
     "vitest": "4.1.11"
   }
 }

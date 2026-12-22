@@ -464,4 +464,37 @@ describe('DecodePanel', () => {
       code: 'CB TOP FL510',
     });
   });
+
+  it('keeps one decode row per METAR token with numbered rows and charts', () => {
+    render(
+      <DecodePanel
+        pinned
+        product="METAR"
+        defaultOpen
+        reportText="METAR KJFK 121251Z 18004KT 10SM"
+        segments={[
+          { start: 0, end: 5, code: 'METAR', explanation: 'Report type' },
+          { start: 6, end: 10, code: 'KJFK', explanation: 'Station KJFK' },
+          {
+            start: 19,
+            end: 26,
+            code: '18004KT',
+            explanation: 'Wind from 180° at 4 kt',
+          },
+          {
+            start: 27,
+            end: 31,
+            code: '10SM',
+            explanation: 'Visibility 10 statute miles',
+          },
+        ]}
+        residuals={[]}
+      />,
+    );
+    expect(screen.getAllByTestId('decode-token-row')).toHaveLength(4);
+    expect(screen.getByText('1.')).toBeInTheDocument();
+    expect(screen.getByTestId('metar-decode-charts')).toBeInTheDocument();
+    expect(screen.getByTestId('metar-token-strip')).toBeInTheDocument();
+    expect(screen.queryByTestId('decode-phrase-row')).not.toBeInTheDocument();
+  });
 });

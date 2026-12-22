@@ -75,6 +75,10 @@ async def convert(
     stop_on_error: bool = Form(default=False, description="Stop processing remaining inputs after first error"),
     bulletin_id: str = Form(default="", description="Optional bulletin identifier"),
     issuing_center: str = Form(default="", description="Optional issuing centre ICAO code"),
+    ahl: str = Form(
+        default="",
+        description="Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless TAC",
+    ),
     lint: bool = Form(default=True, description="Run TAC validation before conversion. On by default."),
     product: str = Form(
         default="METAR",

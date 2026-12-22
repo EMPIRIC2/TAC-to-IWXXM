@@ -23,10 +23,12 @@ from src.utilities.ca_exchange_wire import (
     apply_ca_eccc_collect_output,
     ca_eccc_output_spec_for_request,
 )
+from src.utilities.convert_stop_point import stop_point_for_convert
 from src.utilities.strict_raise import (
     present_raised_severities,
     promote_convert_failure_severity,
 )
+from tac2iwxxm import BulletinSplitError, infer_operator_ahl, prepare_text_with_operator_ahl
 
 from .conversion_api_surface import api_surface
 from .conversion_part_1 import (
@@ -107,6 +109,7 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     logger = _prelude.get("logger")
     manual_entries = _prelude.get("manual_entries")
     manual_text = _prelude.get("manual_text")
+    operator_ahl_form = _prelude.get("ahl")
     manual_with_offsets = _prelude.get("manual_with_offsets")
     meta_output_spec = _prelude.get("meta_output_spec")
     metars = _prelude.get("metars")
@@ -170,6 +173,33 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     xml_payload = _prelude.get("xml_payload")
     if request_body is not None and request_body.metars:
         metars_list = request_body.metars
+
+    operator_ahl = (operator_ahl_form or "").strip()
+    if not operator_ahl:
+        operator_ahl = (
+            infer_operator_ahl(
+                manual_text or "",
+                product=product or "",
+                bulletin_id=bulletin_id or "",
+                issuing_center=issuing_center or "",
+            )
+            or ""
+        )
+    if operator_ahl:
+        try:
+            manual_text = prepare_text_with_operator_ahl(manual_text or "", operator_ahl)
+        except BulletinSplitError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": "INVALID_AHL",
+                    "message": (
+                        "The abbreviated heading is not valid. Use TTAAii CCCC YYGGgg "
+                        "(optional BBB), then one or more TAC reports."
+                    ),
+                },
+            ) from exc
+
     try:
         pasted_heading = reports_for_convert(manual_text or "", product)
     except HeadingPasteError as exc:
@@ -312,6 +342,7 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
                 errors=acc.errors,
                 issues=acc.issues,
                 total_errors=len(acc.errors),
+                stopped_at=stop_point_for_convert(manual_text, files, pre_convert_lint_report, acc.issues),
             ).model_dump(),
         )
     envelope_ok: bool | None = None
@@ -351,5 +382,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
             failed_spans=acc.preview_failed_spans if preview else [],
             group_trace=group_trace,
             raised_severities=list(observed_raised),
+            stopped_at=stop_point_for_convert(manual_text, files, pre_convert_lint_report, promoted_issues),
         )
     )

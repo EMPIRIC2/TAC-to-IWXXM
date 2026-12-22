@@ -8,7 +8,7 @@
  * @example
  * const _ = true;
  */
-export type LiveMapDisplayMode = 'annex3' | 'overlays' | 'temperatures';
+export type LiveMapDisplayMode = 'stations' | 'annex3' | 'overlays' | 'temperatures';
 
 /**
  * Operator temperature unit for the Temperatures mode.
@@ -17,7 +17,8 @@ export type LiveMapDisplayMode = 'annex3' | 'overlays' | 'temperatures';
  */
 export type LiveMapTempUnit = 'C' | 'F';
 
-export const LIVE_MAP_MODE_ANNEX3 = 'Annex 3 products';
+export const LIVE_MAP_MODE_STATIONS = 'Stations';
+export const LIVE_MAP_MODE_ANNEX3 = 'Product layers';
 export const LIVE_MAP_MODE_OVERLAYS = 'Overlays';
 export const LIVE_MAP_MODE_TEMPERATURES = 'Temperatures';
 export const LIVE_MAP_MODE_GROUP = 'Map mode';
@@ -28,6 +29,7 @@ export const LIVE_MAP_TEMP_F = '°F';
 export const LIVE_MAP_SHOW_LATEST = 'Show latest';
 
 export const LIVE_MAP_DISPLAY_MODES = [
+  { id: 'stations' as const, label: LIVE_MAP_MODE_STATIONS },
   { id: 'annex3' as const, label: LIVE_MAP_MODE_ANNEX3 },
   { id: 'overlays' as const, label: LIVE_MAP_MODE_OVERLAYS },
   { id: 'temperatures' as const, label: LIVE_MAP_MODE_TEMPERATURES },
@@ -49,7 +51,12 @@ export const OVERLAY_MAGNITUDE_SCALE_MAX = 2;
  * const _ = true;
  */
 export function isLiveMapDisplayMode(value: string): value is LiveMapDisplayMode {
-  return value === 'annex3' || value === 'overlays' || value === 'temperatures';
+  return (
+    value === 'stations' ||
+    value === 'annex3' ||
+    value === 'overlays' ||
+    value === 'temperatures'
+  );
 }
 
 /**
@@ -173,7 +180,19 @@ export function windVectorSizePx(speedKt: number, scale: number): number {
 }
 
 /**
- * Whether Annex 3 product layer checkboxes should render.
+ * Whether ICAO-labeled station markers are the primary map layer.
+ *
+ * @param mode - Active mode
+ * @returns True in stations mode
+ * @example
+ * const _ = true;
+ */
+export function showsStationMarkers(mode: LiveMapDisplayMode): boolean {
+  return mode === 'stations';
+}
+
+/**
+ * Whether legacy per-product layer checkboxes should render.
  *
  * @param mode - Active mode
  * @returns True only in annex3 mode
@@ -182,6 +201,18 @@ export function windVectorSizePx(speedKt: number, scale: number): number {
  */
 export function showsAnnex3Products(mode: LiveMapDisplayMode): boolean {
   return mode === 'annex3';
+}
+
+/**
+ * Whether hazard/advisory layer toggles render under Stations mode.
+ *
+ * @param mode - Active mode
+ * @returns True in stations mode (area layers only)
+ * @example
+ * const _ = true;
+ */
+export function showsStationsAreaLayers(mode: LiveMapDisplayMode): boolean {
+  return mode === 'stations';
 }
 
 /**

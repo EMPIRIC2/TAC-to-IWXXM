@@ -46,12 +46,16 @@ def test_tc_f6_035_metar_nil_hrefs_match_on_both_global_lines() -> None:
 
 
 def test_tc_f6_035_space_weather_intensity_stays_on_common_nil() -> None:
-    """intensityAndRegion uses common/nil. locationIndicator is an xlink:href."""
+    """The empty analysis uses common/nil. locationIndicator is an xlink:href.
+
+    IWXXM 2025-2 names the element intensityAndRegion; 2023-1 names it region.
+    """
     tac = (_ANNEX3 / "swxa_a7_3.tac").read_text(encoding="utf-8")
     documents = {pin: _convert(tac, product="SWXA", profile="ICAO_2025", iwxxm_version=pin) for pin in _PINS}
     expected = f"{_COMMON}nothingOfOperationalSignificance"
-    for xml in documents.values():
-        assert f'intensityAndRegion nilReason="{expected}"' in xml
+    for pin, xml in documents.items():
+        element = "intensityAndRegion" if pin == "2025-2" else "region"
+        assert f'{element} nilReason="{expected}"' in xml
         assert "iwxxm/nil" not in xml
         assert "locationIndicator" in xml
         assert "locationIndicator nilReason=" not in xml

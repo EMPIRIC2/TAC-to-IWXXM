@@ -58,6 +58,9 @@ IGNORE_GHSA=(
   # same waiver class as GHSA-25mm-r35j-6hgm; floor remains 8.0.0
   "GHSA-9hmx-4f52-v64x"
   "GHSA-xm6h-2993-3ch9"
+  # tar maxDecompressionRatio post-inflate DoS (7.5.22 via oxide) — 2026-12-05
+  # same waiver class; floor remains 8.0.0
+  "GHSA-9239-v992-p74f"
   # fast-uri via stryker ajv — dev-only, same waiver class as EV-097 (2026-09-30)
   "GHSA-hrr3-gc8f-f4qj"
   # Newly published transitive ids on the same dev/test lines (2026-10-24):

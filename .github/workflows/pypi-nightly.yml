@@ -111,7 +111,7 @@ jobs:
           github.event_name == 'schedule'
           || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
         continue-on-error: true
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           packages-dir: dist/
           repository-url: https://test.pypi.org/legacy/

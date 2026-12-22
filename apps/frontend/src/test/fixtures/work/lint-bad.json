@@ -1,0 +1,39 @@
+{
+ "ok": false,
+ "issues": [
+  {
+   "severity": "error",
+   "code": "MISSING_OBS_TIME",
+   "message": "METAR missing observation time ddhhmmZ - A3-2 #3",
+   "location": "time",
+   "start": 0,
+   "end": 49
+  },
+  {
+   "severity": "warning",
+   "code": "FIRST_GROUPS_FORMAT",
+   "message": "METAR identification groups do not match an accepted METAR/SPECI \u00b1 COR/AUTO/NIL and CCCC YYGGggZ shape",
+   "location": "identity",
+   "start": 0,
+   "end": 49
+  },
+  {
+   "severity": "warning",
+   "code": "DIRECTIONAL_VISIBILITY_FORMAT",
+   "message": "METAR directional minimum visibility '1118Z' should be four digits plus a direction (for example 1400SW)",
+   "location": "visibility",
+   "start": 11,
+   "end": 16
+  },
+  {
+   "severity": "warning",
+   "code": "PARTIAL_DECODE",
+   "message": "Some TAC tokens were not decoded. Conversion can still continue; review residual groups.",
+   "location": "decode",
+   "start": 11,
+   "end": 16
+  }
+ ],
+ "fixes": [],
+ "product": "METAR"
+}

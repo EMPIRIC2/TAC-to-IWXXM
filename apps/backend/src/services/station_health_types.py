@@ -108,6 +108,89 @@ DEFAULT_METRICS: tuple[dict[str, Any], ...] = (
         "enabled": True,
         "sort_order": 110,
     },
+    {
+        "id": "metar_availability",
+        "label": "METAR availability",
+        "description": (
+            "Non-NIL METARs ÷ expected slots (CAR/CMO v1: ICAO 95%, WDQMS 80/30). Requires schedule registry (SH-001)."
+        ),
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 120,
+    },
+    {
+        "id": "metar_timeliness",
+        "label": "METAR timeliness",
+        "description": "T2I-observed share received ≤6 min after observation (EUR Doc 018)",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 130,
+    },
+    {
+        "id": "taf_availability",
+        "label": "TAF availability",
+        "description": "TAFs ÷ scheduled cycles (CAR/SAM / ICAO 95% line)",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 140,
+    },
+    {
+        "id": "taf_timeliness",
+        "label": "TAF timeliness",
+        "description": "Share received 60-30 min before validity start (CAR/CMO v1)",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 150,
+    },
+    {
+        "id": "tac_syntax_validity",
+        "label": "TAC syntax validity",
+        "description": "Reports with no lint errors ÷ received (WMO-No. 306)",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 160,
+    },
+    {
+        "id": "iwxxm_xsd_pass",
+        "label": "IWXXM XSD pass rate",
+        "description": "Convert XSD-ok outputs ÷ outputs (FM 205 / IWXXM 2025-2)",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 170,
+    },
+    {
+        "id": "iwxxm_schematron_pass",
+        "label": "IWXXM Schematron pass rate",
+        "description": "Schematron pass ÷ outputs; Schematron commit stored with score",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 180,
+    },
+    {
+        "id": "metar_rule_conformance",
+        "label": "METAR rule conformance",
+        "description": "Annex 3 deterministic checks ÷ received METARs",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 190,
+    },
+    {
+        "id": "taf_rule_conformance",
+        "label": "TAF rule conformance",
+        "description": "Annex 3 ch. 6 structural checks ÷ received TAFs",
+        "unit": "percent",
+        "higher_is_better": True,
+        "enabled": True,
+        "sort_order": 200,
+    },
 )
 
 
@@ -235,12 +318,28 @@ class StationHealthStoreProtocol(Protocol):
         grade: str | None = None,
         region: str | None = None,
         limit: int = 100,
+        icao_filter: tuple[str, ...] | None = None,
+        query: str | None = None,
     ) -> dict[str, Any]:
         """Build the public list payload."""
         ...
 
+    def search_stations(self, query: str, limit: int) -> list[dict[str, Any]]:
+        """Return typeahead candidates (``icao``, ``name``, ``country``)."""
+        ...
+
     def get_station(self, icao: str) -> dict[str, Any] | None:
         """Build the public detail payload."""
+        ...
+
+    def get_station_series(
+        self,
+        icao: str,
+        metric: str,
+        window_key: str,
+        bucket: str,
+    ) -> dict[str, Any] | None:
+        """Build the per-station Tier 1 metric series payload."""
         ...
 
     def purge_expired(self) -> int:

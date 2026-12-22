@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { StrictMode } from 'react';
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+  act,
+  fireEvent,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { WorkSession } from '@metar/shared';
 
@@ -46,7 +52,7 @@ vi.mock('sonner', () => ({
   toast: toastMocks,
 }));
 
-vi.mock('./components/FileConverter', async () => {
+vi.mock('./components/convert/ConvertPage', async () => {
   const { useGlossaryScope } = await import('./components/glossary/GlossaryScope');
   function GlossaryOpenProbe() {
     const { openGlossaryEntry } = useGlossaryScope();
@@ -61,118 +67,114 @@ vi.mock('./components/FileConverter', async () => {
     );
   }
   return {
-    FileConverter: ({
-      onOpenHistory,
-      onOpenPreferences: _onOpenPreferences,
-      onRequestLogin: _onRequestLogin,
-      onLogout: _onLogout,
-      onLoadWorkSession,
-      onNewMetar,
-      onSessionUpdated,
-      onActiveSessionIdChange,
-      onOpenCatalog,
-      pendingMapTac,
-      onPendingMapTacConsumed,
-      isGuest: _isGuest,
+    ConvertPage: ({
+      onRequestLogin,
+      onOpenRule,
+      onNavigate,
+      pendingTac,
+      onPendingTacConsumed,
+      pendingOpensResults,
+      accessToken,
     }: {
-      onOpenHistory?: () => void;
-      onOpenPreferences?: () => void;
-      onRequestLogin?: () => void;
-      onLogout?: () => void | Promise<void>;
-      onLoadWorkSession?: (s: WorkSession) => void;
-      onNewMetar?: () => void;
-      onSessionUpdated?: (s: WorkSession) => void;
-      onActiveSessionIdChange?: (id: string | null) => void;
-      onOpenCatalog?: (
-        family?: 'conversion' | 'lint' | 'iwxxm' | 'decoding',
-        code?: string,
-      ) => void;
-      pendingMapTac?: string | null;
-      onPendingMapTacConsumed?: () => void;
-      isGuest?: boolean;
+      onRequestLogin: () => void;
+      onOpenRule: (code: string) => void;
+      onNavigate: (target: 'results' | 'history' | 'dissemination') => void;
+      pendingTac?: string | null;
+      onPendingTacConsumed?: () => void;
+      pendingOpensResults?: boolean;
+      accessToken?: string;
     }) => (
-      <div data-testid="file-converter">
+      <div
+        data-testid="file-converter"
+        data-token={accessToken ?? ''}
+        data-opens-results={String(Boolean(pendingOpensResults))}
+      >
         <GlossaryOpenProbe />
-        {pendingMapTac ? (
+        {pendingTac ? (
           <button
             type="button"
             data-testid="consume-pending-map-tac"
-            onClick={() => onPendingMapTacConsumed?.()}
+            onClick={() => onPendingTacConsumed?.()}
           >
-            {pendingMapTac}
+            {pendingTac}
           </button>
         ) : null}
         <button
           type="button"
           data-testid="open-history"
-          onClick={() => onOpenHistory?.()}
+          onClick={() => onNavigate('history')}
         >
           History
         </button>
-        {/* Brand banner (ShellBrandBanner) owns Preferences + Sign in / Logout. */}
-        <button type="button" data-testid="new-metar" onClick={() => onNewMetar?.()}>
-          New
+        <button
+          type="button"
+          data-testid="open-results"
+          onClick={() => onNavigate('results')}
+        >
+          Results
         </button>
         <button
           type="button"
-          data-testid="open-catalog"
-          onClick={() => onOpenCatalog?.()}
+          data-testid="open-dissemination"
+          onClick={() => onNavigate('dissemination')}
         >
-          Catalog
+          Send
+        </button>
+        <button
+          type="button"
+          data-testid="fc-request-login"
+          onClick={() => onRequestLogin()}
+        >
+          Request login
         </button>
         <button
           type="button"
           data-testid="open-catalog-with-code"
-          onClick={() => onOpenCatalog?.('lint', 'MISSING_TERMINATOR')}
+          onClick={() => onOpenRule('MISSING_TERMINATOR')}
         >
           Catalog with code
-        </button>
-        <button
-          type="button"
-          data-testid="session-updated"
-          onClick={() =>
-            onSessionUpdated?.({
-              id: 'updated-1',
-              status: 'wip',
-              deleted_at: null,
-            } as WorkSession)
-          }
-        >
-          Session updated
-        </button>
-        <button
-          type="button"
-          data-testid="active-session-id"
-          onClick={() => onActiveSessionIdChange?.('active-from-child')}
-        >
-          Set active
-        </button>
-        <button
-          type="button"
-          data-testid="load-session-fc"
-          onClick={() =>
-            onLoadWorkSession?.({
-              id: 'fc-sess',
-              status: 'wip',
-              deleted_at: null,
-            } as WorkSession)
-          }
-        >
-          Load FC
         </button>
       </div>
     ),
   };
 });
 
+vi.mock('./components/results/ResultsPage', () => ({
+  ResultsPage: ({
+    onEditInConvert,
+    onSend,
+    onOpenRule,
+  }: {
+    onEditInConvert: () => void;
+    onSend: () => void;
+    onOpenRule: (code: string) => void;
+  }) => (
+    <div data-testid="results-view">
+      <button type="button" data-testid="results-edit" onClick={onEditInConvert}>
+        Edit
+      </button>
+      <button type="button" data-testid="results-send" onClick={onSend}>
+        Send
+      </button>
+      <button
+        type="button"
+        data-testid="results-rule"
+        onClick={() => onOpenRule('X_RULE')}
+      >
+        Rule
+      </button>
+    </div>
+  ),
+}));
+
 vi.mock('./components/auth/Login', () => ({
   Login: ({
-    onContinueAsGuest,
+    onOpenPrivacy,
     onLogin,
     onSwitchToRegister,
     onForgotPassword,
   }: {
-    onContinueAsGuest?: () => void;
+    onOpenPrivacy?: () => void;
     onLogin?: (
       email: string,
       needsVerification: boolean,
@@ -183,8 +185,8 @@ vi.mock('./components/auth/Login', () => ({
     onForgotPassword?: () => void;
   }) => (
     <div data-testid="login-view">
-      <button type="button" onClick={onContinueAsGuest}>
-        Continue without signing in
+      <button type="button" data-testid="login-privacy" onClick={onOpenPrivacy}>
+        Privacy
       </button>
       <button
         type="button"
@@ -330,17 +332,33 @@ vi.mock('@/utils/workSessionApi', () => ({
   listWorkSessions: workSessionApiMocks.listWorkSessions,
 }));
 
-vi.mock('./components/MyMetarsPage', () => ({
-  MyMetarsPage: ({
-    onBack,
+vi.mock('./components/history/HistoryPage', () => ({
+  HistoryPage: ({
+    accessToken,
+    onNewConversion,
     onOpenSession,
+    onRequestLogin,
+    onOpenRule,
   }: {
-    onBack: () => void;
+    accessToken?: string;
+    onNewConversion: () => void;
     onOpenSession: (session: WorkSession) => void;
+    onRequestLogin: () => void;
+    onOpenRule: (code: string) => void;
   }) => (
-    <div data-testid="history-view">
-      <button type="button" data-testid="back-converter" onClick={onBack}>
+    <div data-testid="history-view" data-token={accessToken ?? ''}>
+      <button type="button" data-testid="back-converter" onClick={onNewConversion}>
         Back
+      </button>
+      <button type="button" data-testid="history-sign-in" onClick={onRequestLogin}>
+        Sign in
+      </button>
+      <button
+        type="button"
+        data-testid="history-rule"
+        onClick={() => onOpenRule('H_RULE')}
+      >
+        Rule
       </button>
       <button
         type="button"
@@ -348,8 +366,9 @@ vi.mock('./components/MyMetarsPage', () => ({
         onClick={() =>
           onOpenSession({
             id: 'sess-1',
-            status: 'wip',
+            status: 'draft',
             deleted_at: null,
+            manual_tac: 'METAR TTPP 111800Z=',
           } as WorkSession)
         }
       >
@@ -359,12 +378,14 @@ vi.mock('./components/MyMetarsPage', () => ({
   ),
 }));
 
-vi.mock('./components/LintValidationCatalogPage', () => ({
-  LintValidationCatalogPage: ({
+vi.mock('./components/RulesCatalogPage', () => ({
+  RulesCatalogPage: ({
     focusCode,
     initialFamily,
     onFocusHandled,
+    accessToken,
   }: {
+    accessToken?: string;
     focusCode?: string;
     initialFamily?: 'lint' | 'iwxxm';
     onFocusHandled?: () => void;
@@ -373,6 +394,7 @@ vi.mock('./components/LintValidationCatalogPage', () => ({
       data-testid="lint-validation-catalog-page"
       data-focus-code={focusCode ?? ''}
       data-focus-family={initialFamily ?? ''}
+      data-token={accessToken ?? ''}
     >
       <button
         type="button"
@@ -391,41 +413,104 @@ vi.mock('./components/CodeNameDictionaryPage', () => ({
   ),
 }));
 
-vi.mock('./components/StationHealthPage', () => ({
-  StationHealthPage: () => <div data-testid="station-health-page">Station health</div>,
+vi.mock('./components/beta/health/StationHealthBetaPage', () => ({
+  StationHealthBetaPage: ({
+    onNavigate,
+    accessToken,
+  }: {
+    onNavigate: (view: string, search?: string) => void;
+    accessToken?: string;
+  }) => (
+    <div data-testid="health-page" data-token={accessToken ?? ''}>
+      Station health
+      <button
+        type="button"
+        data-testid="station-health-open-live-map"
+        onClick={() => onNavigate('visuals', '?station=ttpp')}
+      >
+        Live map
+      </button>
+      <button
+        type="button"
+        data-testid="station-health-open-feed"
+        onClick={() => onNavigate('feed', '?station=TTPP&product=TAF')}
+      >
+        Live feed
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock('./components/beta/feed/LiveFeedPage', () => ({
+  LiveFeedPage: ({ onOpenResults }: { onOpenResults: (tac: string) => void }) => (
+    <div data-testid="feed-page">
+      <button
+        type="button"
+        data-testid="feed-open-results"
+        onClick={() =>
+          onOpenResults('METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=')
+        }
+      >
+        Open in Results
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock('./components/beta/dissem/DisseminationPage', () => ({
+  DisseminationPage: ({ accessToken }: { accessToken?: string }) => (
+    <div data-testid="dissem-page" data-token={accessToken ?? ''} />
+  ),
+}));
+
+vi.mock('./components/beta/wis2/Wis2SetupPage', () => ({
+  Wis2SetupPage: ({
+    accessToken,
+    onNavigate,
+  }: {
+    accessToken?: string;
+    onNavigate: (view: string, search?: string) => void;
+  }) => (
+    <div data-testid="wis2-page" data-token={accessToken ?? ''}>
+      <button
+        type="button"
+        data-testid="wis2-open-map"
+        onClick={() => onNavigate('visuals')}
+      >
+        Map
+      </button>
+    </div>
+  ),
 }));
 
 vi.mock('./components/PreferencesPage', () => ({
   PreferencesPage: ({
-    userEmail,
-    onOpenConvert,
+    signedIn,
+    accessToken,
     onOpenCatalog,
   }: {
-    userEmail?: string;
-    onOpenConvert?: () => void;
-    onOpenCatalog?: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
+    signedIn?: boolean;
+    accessToken?: string;
+    onOpenCatalog: (family: 'conversion' | 'lint') => void;
   }) => (
-    <div data-testid="preferences-page" data-user-email={userEmail ?? ''}>
+    <div
+      data-testid="preferences-page"
+      data-signed-in={String(signedIn)}
+      data-token={accessToken ?? ''}
+    >
       <button
         type="button"
-        data-testid="preferences-open-convert"
-        onClick={() => onOpenConvert?.()}
+        data-testid="prefs-catalog-lint"
+        onClick={() => onOpenCatalog('lint')}
       >
-        Open Convert
+        Lint
       </button>
       <button
         type="button"
-        data-testid="preferences-open-catalog-lint"
-        onClick={() => onOpenCatalog?.('lint')}
+        data-testid="prefs-catalog-conversion"
+        onClick={() => onOpenCatalog('conversion')}
       >
-        Catalog lint
-      </button>
-      <button
-        type="button"
-        data-testid="preferences-open-catalog-conversion"
-        onClick={() => onOpenCatalog?.('conversion')}
-      >
-        Catalog conversion
+        Conversion
       </button>
     </div>
   ),
@@ -439,10 +524,6 @@ vi.mock('./components/ThemeToggle', () => ({
   ThemeToggle: () => <div data-testid="theme-toggle" />,
 }));
 
-vi.mock('./components/ConvertHelpChecklist', () => ({
-  ConvertHelpChecklist: () => null,
-}));
-
 vi.mock('@/utils/supabase/logout', () => ({
   signOutWithScope: vi.fn().mockResolvedValue(true),
 }));
@@ -451,10 +532,12 @@ vi.mock('./components/ui/sonner', () => ({
   Toaster: () => <div data-testid="toaster" />,
 }));
 
-vi.mock('./components/LiveWorldMap', () => ({
-  LiveWorldMap: ({
+vi.mock('./components/beta/map/LiveMapPage', () => ({
+  LiveMapPage: ({
     onOpenPlace,
+    focusStation,
   }: {
+    focusStation?: string;
     onOpenPlace?: (place: {
       place_key: string;
       product: string;
@@ -463,7 +546,7 @@ vi.mock('./components/LiveWorldMap', () => ({
       reports: { tac: string; observed_at: string }[];
     }) => void;
   }) => (
-    <div data-testid="live-world-map">
+    <div data-testid="map-page" data-focus-station={focusStation ?? ''}>
       <button
         type="button"
         data-testid="mock-map-send"
@@ -520,6 +603,28 @@ vi.mock('./components/LiveWorldMap', () => ({
 
 import App from './App';
 import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
+import { DISPLAY_PREFERENCES_STORAGE_KEY } from '@/utils/displayPreferences';
+
+/** Turn on "Show Beta features" so the menu lists the Beta pages (FR-083). */
+function showBetaPages() {
+  localStorage.setItem(
+    DISPLAY_PREFERENCES_STORAGE_KEY,
+    JSON.stringify({ showBeta: true }),
+  );
+}
+
+/** Open Preferences the way an operator does: Profile, then Preferences. */
+async function openPreferences(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByTestId('shell-tool-profile'));
+  await user.click(screen.getByTestId('workbench-open-preferences'));
+}
+
+/** Menu items marked as the open page. */
+function currentMenuItems() {
+  return within(screen.getByTestId('app-shell-nav'))
+    .queryAllByRole('link')
+    .filter((link) => link.getAttribute('aria-current') === 'page');
+}
 
 describe('App Component (F31 optional Auth)', () => {
   beforeEach(() => {
@@ -561,21 +666,17 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
   });
 
-  it('blocks the public shell until site terms are acknowledged', async () => {
+  it('shows converter and glossary without a full-app terms gate', () => {
     localStorage.clear();
-    const user = userEvent.setup();
-    const view = render(<App />);
-    expect(screen.getByTestId('site-terms-gate')).toBeInTheDocument();
-    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
-    expect(screen.getByTestId('site-terms-continue')).toBeDisabled();
-    await user.click(screen.getByTestId('site-terms-ack'));
-    expect(screen.getByTestId('site-terms-continue')).toBeEnabled();
-    await user.click(screen.getByTestId('site-terms-continue'));
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    view.unmount();
     render(<App />);
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
     expect(screen.queryByTestId('site-terms-gate')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('shell-nav-glossary')).not.toBeInTheDocument();
+    act(() => {
+      window.history.pushState({}, '', '/glossary');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
   });
 
   it('opens login UX from Sign in without blocking convert return path', async () => {
@@ -584,45 +685,100 @@ describe('App Component (F31 optional Auth)', () => {
     await user.click(screen.getByTestId('sign-in-button'));
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
     expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
-    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-tools')).toBeInTheDocument();
     expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
-    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'false',
+    expect(screen.getByTestId('shell-nav-converter')).not.toHaveAttribute(
+      'aria-current',
     );
-    await user.click(
-      screen.getByRole('button', { name: /continue without signing in/i }),
-    );
+    expect(window.location.pathname).toBe('/login');
+    await user.click(screen.getByTestId('login-privacy'));
+    expect(screen.getByTestId('privacy-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-nav-converter'));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
 
-  it('keeps brand banner under tabs on Preferences with Preferences dark-selected', async () => {
+  it('keeps the side menu on Preferences with the Profile tool selected', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await user.click(screen.getByTestId('shell-tool-profile'));
+    expect(screen.getByTestId('profile-page')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-tool-profile')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await user.click(screen.getByTestId('workbench-open-preferences'));
     expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/preferences');
     expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
-    const bar = screen.getByTestId('workbench-top-bar');
-    expect(bar).toBeInTheDocument();
-    expect(bar.compareDocumentPosition(screen.getByTestId('app-shell-nav'))).toBe(
-      Node.DOCUMENT_POSITION_PRECEDING,
-    );
-    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+    expect(screen.getByTestId('shell-tool-profile')).toHaveAttribute(
       'data-selected',
       'true',
     );
-    expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'false',
+    expect(screen.getByTestId('shell-tool-profile')).not.toHaveAttribute(
+      'aria-current',
     );
+    expect(currentMenuItems()).toEqual([]);
   });
 
-  it('opens help checklist from brand banner Help control', async () => {
+  it('opens Sign in from the Convert page callback', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByTestId('convert-help-open'));
-    // ConvertHelpChecklist is mocked; coverage needs the onOpenHelp wiring.
-    expect(screen.getByTestId('workbench-top-bar')).toBeInTheDocument();
+    await user.click(screen.getByTestId('fc-request-login'));
+    expect(screen.getByTestId('login-view')).toBeInTheDocument();
+  });
+
+  it('opens the Help page from the side menu', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-tool-help'));
+    expect(window.location.pathname).toBe('/help');
+    expect(screen.getByTestId('help-page')).toBeInTheDocument();
+  });
+
+  it('opens Privacy and WIS2 setup from the Profile page', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-tool-profile'));
+    expect(screen.getByTestId('profile-wis2-out')).toBeInTheDocument();
+    await user.click(screen.getByTestId('profile-open-privacy'));
+    expect(screen.getByTestId('privacy-page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/privacy');
+  });
+
+  it('opens WIS2 setup from the Profile page when signed in', async () => {
+    const user = userEvent.setup();
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt-profile');
+    render(<App />);
+    await user.click(screen.getByTestId('shell-tool-profile'));
+    await user.click(screen.getByTestId('profile-open-wis2'));
+    expect(screen.getByTestId('wis2-page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/wis2-setup');
+  });
+
+  it('hides the Beta pages from the menu until Show Beta features is on', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByTestId('shell-nav-visuals')).not.toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-beta-off')).toBeInTheDocument();
+    await user.click(screen.getByTestId('shell-nav-beta-turn-on'));
+    expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
+  });
+
+  it('renders the one shell footer on every page except the auth callback', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByTestId('app-shell')).toBeInTheDocument();
+    expect(screen.getAllByTestId('operator-footer')).toHaveLength(1);
+    await user.click(screen.getByTestId('shell-nav-catalog'));
+    expect(screen.getAllByTestId('operator-footer')).toHaveLength(1);
+    act(() => {
+      window.history.pushState({}, '', '/auth/callback');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.getByTestId('callback-view')).toBeInTheDocument();
+    expect(screen.queryByTestId('app-shell')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('operator-footer')).not.toBeInTheDocument();
   });
 
   it('shows toaster and reports missing API base env in production', () => {
@@ -644,10 +800,9 @@ describe('App Component (F31 optional Auth)', () => {
   it('opens history view and returns to converter', async () => {
     const user = userEvent.setup();
     render(<App />);
-    const converter = document.querySelector('[data-testid="file-converter"]');
     await user.click(screen.getByTestId('open-history'));
     expect(screen.getByTestId('history-view')).toBeInTheDocument();
-    expect(document.querySelector('[data-testid="file-converter"]')).toBe(converter);
+    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('back-converter'));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
@@ -657,34 +812,37 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('open-history'));
     await user.click(screen.getByTestId('open-session'));
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
+      'METAR TTPP 111800Z=',
+    );
   });
 
   it('reaches catalog and history from the primary shell nav', async () => {
     const user = userEvent.setup();
+    showBetaPages();
     render(<App />);
 
     expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
     expect(screen.queryByTestId('shell-nav-quality')).not.toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toBeInTheDocument();
     await user.click(screen.getByTestId('shell-nav-visuals'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
     await user.click(screen.getByTestId('shell-nav-converter'));
     expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
     await user.click(screen.getByTestId('shell-nav-catalog'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
-    expect(screen.getByTestId('file-converter')).not.toBeVisible();
+    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-catalog')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
     await user.click(screen.getByTestId('shell-nav-history'));
@@ -696,58 +854,136 @@ describe('App Component (F31 optional Auth)', () => {
     await user.click(screen.getByTestId('shell-nav-dictionary'));
     expect(screen.getByTestId('code-name-dictionary-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-dictionary')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
-    await user.click(screen.getByTestId('shell-nav-glossary'));
-    expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
-    expect(screen.getByTestId('shell-nav-glossary')).toHaveAttribute(
-      'aria-selected',
-      'true',
+    await user.click(screen.getByTestId('shell-nav-results'));
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-nav-results')).toHaveAttribute(
+      'aria-current',
+      'page',
     );
 
-    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toBeInTheDocument();
     expect(screen.queryByTestId('shell-nav-preferences')).not.toBeInTheDocument();
-    expect(screen.getByTestId('workbench-open-preferences')).toHaveAttribute(
+    expect(screen.getByTestId('shell-tool-profile')).toHaveAttribute(
       'data-selected',
       'true',
     );
 
     await user.click(screen.getByTestId('shell-nav-stations'));
-    expect(screen.getByTestId('station-health-page')).toBeInTheDocument();
+    expect(screen.getByTestId('health-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-stations')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
   });
 
-  it('opens Preferences from Convert header and catalog deep-links from Preferences', async () => {
+  it('opens the Live map centred on the station chosen in Station health', async () => {
+    const user = userEvent.setup();
+    showBetaPages();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-stations'));
+    await user.click(screen.getByTestId('station-health-open-live-map'));
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toHaveAttribute(
+      'data-focus-station',
+      'TTPP',
+    );
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      '/live-map?station=ttpp',
+    );
+  });
+
+  it('opens the Live feed for a station from Station health', async () => {
+    const user = userEvent.setup();
+    showBetaPages();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-stations'));
+    await user.click(screen.getByTestId('station-health-open-feed'));
+    expect(screen.getByTestId('feed-page')).toBeInTheDocument();
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      '/live-feed?station=TTPP&product=TAF',
+    );
+  });
+
+  it('opens the Live map with no station when no station is given', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/wis2-setup');
+    render(<App />);
+    await user.click(screen.getByTestId('wis2-open-map'));
+    expect(screen.getByTestId('map-page')).toHaveAttribute('data-focus-station', '');
+  });
+
+  it('hands a Live feed report to Convert and shows Results', async () => {
+    const user = userEvent.setup();
+    showBetaPages();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-feed'));
+    await user.click(screen.getByTestId('feed-open-results'));
+    // Convert takes the report, converts it and opens Results itself.
+    expect(screen.getByTestId('file-converter')).toHaveAttribute(
+      'data-opens-results',
+      'true',
+    );
+    expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
+      'METAR TTPP',
+    );
+    // Opposite state: a History hand-off does not convert on its own.
+    await user.click(screen.getByTestId('consume-pending-map-tac'));
+    await user.click(screen.getByTestId('open-history'));
+    await user.click(screen.getByTestId('open-session'));
+    expect(screen.getByTestId('file-converter')).toHaveAttribute(
+      'data-opens-results',
+      'false',
+    );
+  });
+
+  it('passes the sign-in state to Preferences', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.queryByTestId('preferences-page')).not.toBeInTheDocument();
-    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
-      'data-user-email',
-      'Guest',
+      'data-signed-in',
+      'false',
     );
-    await user.click(screen.getByTestId('preferences-open-catalog-lint'));
-    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
-    await user.click(screen.getByTestId('workbench-open-preferences'));
-    await user.click(screen.getByTestId('preferences-open-catalog-conversion'));
-    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+    await user.click(screen.getByTestId('prefs-catalog-lint'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-family',
+      'lint',
+    );
+    await openPreferences(user);
+    await user.click(screen.getByTestId('prefs-catalog-conversion'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-family',
+      '',
+    );
   });
 
-  it('passes signed-in email into Preferences', async () => {
+  it('passes the signed-in token to Rule catalogs', async () => {
+    const user = userEvent.setup();
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt-cat');
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-catalog'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-token',
+      'jwt-cat',
+    );
+  });
+
+  it('passes the signed-in token into Preferences', async () => {
     const user = userEvent.setup();
     authMocks.isLoggedIn.mockReturnValue(true);
     authMocks.getAccessToken.mockReturnValue('jwt-pref');
     render(<App />);
-    await user.click(screen.getByTestId('workbench-open-preferences'));
+    await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
-      'data-user-email',
-      'Operator',
+      'data-token',
+      'jwt-pref',
     );
   });
 
@@ -756,10 +992,8 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('open-glossary-entry'));
     expect(screen.getByTestId('annex3-glossary-page')).toBeInTheDocument();
-    expect(screen.getByTestId('shell-nav-glossary')).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(window.location.pathname).toBe('/glossary');
+    expect(currentMenuItems()).toEqual([]);
     await waitFor(() => {
       expect(document.getElementById('glossary-entry-sigmet')).toBeTruthy();
     });
@@ -767,25 +1001,26 @@ describe('App Component (F31 optional Auth)', () => {
 
   it('opens Live map from shell nav and sends map TAC into the converter', async () => {
     const user = userEvent.setup();
+    showBetaPages();
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-visuals'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
     expect(screen.getByTestId('shell-nav-visuals')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
 
     await user.click(screen.getByTestId('mock-map-send-empty'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
     expect(screen.queryByTestId('consume-pending-map-tac')).not.toBeInTheDocument();
 
     await user.click(screen.getByTestId('mock-map-send-no-reports'));
-    expect(screen.getByTestId('decode-visuals-page')).toBeInTheDocument();
+    expect(screen.getByTestId('map-page')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('mock-map-send'));
     expect(screen.getByTestId('shell-nav-converter')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
     expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
       'METAR KJFK',
@@ -800,11 +1035,98 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.queryByTestId('dissemination-ops-page')).not.toBeInTheDocument();
   });
 
-  it('stays on the converter when the location is /quality', () => {
+  it('shows the not-found page, not Convert, for an unknown URL', async () => {
     window.history.replaceState({}, '', '/quality/foo-stem');
     render(<App />);
     expect(screen.queryByTestId('shell-nav-quality')).not.toBeInTheDocument();
+    expect(screen.getByTestId('not-found-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
+    expect(screen.getByTestId('app-shell-nav')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/quality/foo-stem');
+    await userEvent.setup().click(screen.getByTestId('not-found-open-convert'));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it.each([
+    ['/', 'file-converter', 'converter'],
+    ['/history', 'history-view', 'history'],
+    ['/rule-catalogs', 'lint-validation-catalog-page', 'catalog'],
+    ['/code-names', 'code-name-dictionary-page', 'dictionary'],
+    ['/live-map', 'map-page', 'visuals'],
+    ['/station-health', 'health-page', 'stations'],
+    ['/results', 'results-view', 'results'],
+    ['/live-feed', 'feed-page', 'feed'],
+    ['/dissemination', 'dissem-page', 'dissemination'],
+  ])(
+    'opens %s directly on its page with its menu item selected',
+    (path, marker, tab) => {
+      window.history.replaceState({}, '', path);
+      render(<App />);
+      expect(screen.getByTestId(marker)).toBeVisible();
+      expect(screen.getByTestId(`shell-nav-${tab}`)).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(window.location.pathname).toBe(path);
+    },
+  );
+
+  it.each([
+    ['/preferences', 'preferences-page'],
+    ['/login', 'login-view'],
+    ['/register', 'register-view'],
+    ['/reset-password', 'reset-view'],
+    ['/glossary', 'annex3-glossary-page'],
+    ['/profile', 'profile-page'],
+    ['/privacy', 'privacy-page'],
+    ['/wis2-setup', 'wis2-page'],
+    ['/help', 'help-page'],
+  ])('opens %s directly with no menu item selected', (path, marker) => {
+    window.history.replaceState({}, '', path);
+    render(<App />);
+    expect(screen.getByTestId(marker)).toBeInTheDocument();
+    expect(currentMenuItems()).toEqual([]);
+    expect(window.location.pathname).toBe(path);
+  });
+
+  it('writes the page URL and title on menu clicks and follows Back', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByTestId('shell-nav-catalog'));
+    expect(window.location.pathname).toBe('/rule-catalogs');
+    expect(document.title).toMatch(/^Rule catalogs/);
+    await user.click(screen.getByTestId('shell-nav-dictionary'));
+    expect(window.location.pathname).toBe('/code-names');
+    act(() => {
+      window.history.replaceState({}, '', '/rule-catalogs');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('code-name-dictionary-page')).not.toBeInTheDocument();
+  });
+
+  it('opens /live-map?station= centred on that station', () => {
+    window.history.replaceState({}, '', '/live-map?station=mzbz');
+    render(<App />);
+    expect(screen.getByTestId('map-page')).toHaveAttribute(
+      'data-focus-station',
+      'MZBZ',
+    );
+  });
+
+  it('ignores an invalid ?station= on /live-map', () => {
+    window.history.replaceState({}, '', '/live-map?station=%3Cscript%3E');
+    render(<App />);
+    expect(screen.getByTestId('map-page')).toHaveAttribute('data-focus-station', '');
+  });
+
+  it('does not read ?station= as a map focus on other pages', async () => {
+    window.history.replaceState({}, '', '/station-health?station=TTPP');
+    render(<App />);
+    await userEvent.setup().click(screen.getByTestId('shell-nav-visuals'));
+    expect(window.location.search).toBe('');
+    expect(screen.getByTestId('map-page')).toHaveAttribute('data-focus-station', '');
   });
 
   it('handles popstate for auth callback paths', async () => {
@@ -838,29 +1160,6 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('callback-view')).toBeInTheDocument();
   });
 
-  it('resumes an active draft from IndexedDB on load', async () => {
-    workSessionMocks.listLocalWorkSessions.mockResolvedValue({
-      items: [
-        {
-          id: 'active-1',
-          status: 'wip',
-          deleted_at: null,
-          title: 'Draft',
-        },
-      ],
-      total: 1,
-      page: 1,
-      limit: 20,
-    });
-
-    render(<App />);
-
-    await waitFor(() => {
-      expect(workSessionMocks.listLocalWorkSessions).toHaveBeenCalled();
-    });
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-  });
-
   it('runs one-time guest sessionStorage migrate on init (E17-14)', async () => {
     render(<App />);
     await waitFor(() => {
@@ -868,47 +1167,40 @@ describe('App Component (F31 optional Auth)', () => {
     });
   });
 
-  it('logs work session init failures without crashing', async () => {
-    const consoleErrorSpy = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
-    workSessionMocks.listLocalWorkSessions.mockRejectedValueOnce(new Error('idb down'));
-    render(<App />);
-    await waitFor(() => {
-      expect(consoleErrorSpy).toHaveBeenCalled();
-    });
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    consoleErrorSpy.mockRestore();
-  });
-
-  it('hydrates logged-in user and resumes server work session', async () => {
+  it('hands the signed-in token to Convert and History', async () => {
+    const user = userEvent.setup();
     authMocks.isLoggedIn.mockReturnValue(true);
     authMocks.getAccessToken.mockReturnValue('server-jwt');
-    workSessionApiMocks.listWorkSessions.mockResolvedValue({
-      items: [
-        {
-          id: 'srv-1',
-          status: 'wip',
-          deleted_at: null,
-        },
-        {
-          id: 'finished',
-          status: 'finished',
-          deleted_at: null,
-        },
-      ],
-      total: 2,
-      page: 1,
-      limit: 20,
-    });
-
     render(<App />);
-    await waitFor(() => {
-      expect(workSessionApiMocks.listWorkSessions).toHaveBeenCalledWith('server-jwt', {
-        limit: 20,
-      });
-    });
     expect(screen.getByTestId('logout-button')).toBeInTheDocument();
+    expect(screen.getByTestId('file-converter')).toHaveAttribute(
+      'data-token',
+      'server-jwt',
+    );
+    await user.click(screen.getByTestId('open-history'));
+    expect(screen.getByTestId('history-view')).toHaveAttribute(
+      'data-token',
+      'server-jwt',
+    );
+  });
+
+  it('keeps loading when the guest storage move fails', async () => {
+    workSessionMocks.migrateGuestSessionStorageToIndexedDb.mockRejectedValueOnce(
+      new Error('idb'),
+    );
+    render(<App />);
+    await waitFor(() =>
+      expect(workSessionMocks.migrateGuestSessionStorageToIndexedDb).toHaveBeenCalled(),
+    );
+    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+  });
+
+  it('opens Results when signed in', () => {
+    authMocks.isLoggedIn.mockReturnValue(true);
+    authMocks.getAccessToken.mockReturnValue('jwt');
+    window.history.replaceState({}, '', '/results');
+    render(<App />);
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
   });
 
   it('login success runs auto-upload hydration toasts', async () => {
@@ -1092,17 +1384,6 @@ describe('App Component (F31 optional Auth)', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('FileConverter session callbacks and new metar', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByTestId('session-updated'));
-    await user.click(screen.getByTestId('active-session-id'));
-    await user.click(screen.getByTestId('new-metar'));
-    await user.click(screen.getByTestId('load-session-fc'));
-    await user.click(screen.getByTestId('open-catalog'));
-    expect(screen.getByTestId('lint-validation-catalog-page')).toBeInTheDocument();
-  });
-
   it('opens catalog with focus code from console deep link', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -1131,34 +1412,33 @@ describe('App Component (F31 optional Auth)', () => {
     // Re-enter callback via layout path is already covered; drive register/verified via remount
   });
 
-  it('skips duplicate work-session init once marked done', async () => {
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('tok');
-    workSessionApiMocks.listWorkSessions.mockResolvedValue({
-      items: [],
-      total: 0,
-      page: 1,
-      limit: 20,
-    });
-    render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
-    await waitFor(() => {
-      expect(workSessionApiMocks.listWorkSessions).toHaveBeenCalled();
-    });
-  });
-
-  it('history view shows Operator email when authenticated with empty email', async () => {
+  it('opens Results, Dissemination and rules from Convert, Results and History', async () => {
     const user = userEvent.setup();
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('tok');
     render(<App />);
-    await waitFor(() => {
-      expect(screen.getByTestId('logout-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('open-history'));
-    expect(screen.getByTestId('history-view')).toBeInTheDocument();
+    await user.click(screen.getByTestId('open-results'));
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/results');
+    await user.click(screen.getByTestId('results-rule'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-code',
+      'X_RULE',
+    );
+    await user.click(screen.getByTestId('shell-nav-results'));
+    await user.click(screen.getByTestId('results-send'));
+    expect(window.location.pathname).toBe('/dissemination');
+    await user.click(screen.getByTestId('shell-nav-results'));
+    await user.click(screen.getByTestId('results-edit'));
+    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    await user.click(screen.getByTestId('open-dissemination'));
+    expect(window.location.pathname).toBe('/dissemination');
+    await user.click(screen.getByTestId('shell-nav-history'));
+    await user.click(screen.getByTestId('history-rule'));
+    expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
+      'data-focus-code',
+      'H_RULE',
+    );
+    await user.click(screen.getByTestId('shell-nav-history'));
+    await user.click(screen.getByTestId('history-sign-in'));
+    expect(screen.getByTestId('login-view')).toBeInTheDocument();
   });
 });

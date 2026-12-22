@@ -451,6 +451,62 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/live-map/providers/status",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/search",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/search",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/{icao}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/stations/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/metar/flight-categories",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/metar/flight-categories",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_map_data_providers.py"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/profiles/catalog",
       "status": 200,
       "request_fields": [],
@@ -1639,7 +1695,9 @@
         "status",
         "title",
         "updated_at",
-        "user_id"
+        "user_id",
+        "purge_after",
+        "trashed_at"
       ],
       "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
     },
@@ -1665,7 +1723,9 @@
         "status",
         "title",
         "updated_at",
-        "user_id"
+        "user_id",
+        "purge_after",
+        "trashed_at"
       ],
       "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
     },
@@ -1689,7 +1749,9 @@
         "status",
         "title",
         "updated_at",
-        "user_id"
+        "user_id",
+        "purge_after",
+        "trashed_at"
       ],
       "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
     },
@@ -1713,7 +1775,9 @@
         "status",
         "title",
         "updated_at",
-        "user_id"
+        "user_id",
+        "purge_after",
+        "trashed_at"
       ],
       "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
     },
@@ -1737,7 +1801,9 @@
         "status",
         "title",
         "updated_at",
-        "user_id"
+        "user_id",
+        "purge_after",
+        "trashed_at"
       ],
       "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
     },
@@ -1760,6 +1826,1009 @@
         "version"
       ],
       "covered_by": "apps/backend/tests/unit/test_api_helpers_middleware_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/stations",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "stations"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_search.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/stations",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_search.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/stations",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_search.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "icao",
+        "metric",
+        "window",
+        "bucket",
+        "computed_at",
+        "points"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 404,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/{icao}/series",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_station_health_series.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/trash",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purged"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/export",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "exported_at",
+        "sessions"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 200,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [
+        "imported"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 413,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 422,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at",
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at",
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at",
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions",
+      "status": 201,
+      "request_fields": [
+        "product"
+      ],
+      "response_fields": [
+        "purge_after",
+        "trashed_at",
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/{session_id}/restore",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purge_after",
+        "trashed_at",
+        "created_at",
+        "id",
+        "product",
+        "status",
+        "title",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/account",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "deleted",
+        "deleted_work_sessions"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_account_delete_tr18.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/account",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_account_delete_tr18.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/dissemination/contacts/{contact_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/dissemination/contacts/{contact_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/dissemination/drafts/{draft_id}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/dissemination/drafts/{draft_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/dissemination/station-defaults/{icao}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/dissemination/station-defaults/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 404,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/wis2-setup",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_wis2_setup_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dissemination/contacts",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dissemination/drafts",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dissemination/drafts/{draft_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dissemination/drafts/{draft_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dissemination/station-defaults",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dissemination/status",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-feed",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "age_seconds",
+        "computed_at",
+        "counts",
+        "interval_seconds",
+        "items",
+        "last_hour",
+        "retention_hours",
+        "stale",
+        "total"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_live_feed_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-feed",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_live_feed_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/privacy/consent",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "analytics",
+        "client_id",
+        "dnt",
+        "error_reports",
+        "policy_version",
+        "recorded_at",
+        "source"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/privacy/consent",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/rule-hits",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_rule_hits_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/rule-hits",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_rule_hits_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/audit-report",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_audit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/audit-report",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_audit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/incidents",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "incidents"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/incidents",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/overview",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "cmo_criteria",
+        "computed_at",
+        "countries",
+        "needs_action",
+        "range",
+        "schematron_in_monitoring",
+        "stations",
+        "summary",
+        "target_note",
+        "target_pct",
+        "window"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_overview.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/overview",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_overview.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/overview",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_overview.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/schedules",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "schedules"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "icao",
+        "metar_interval_minutes",
+        "operating",
+        "operating_hours_utc",
+        "set_by_me",
+        "source",
+        "taf_type_hours",
+        "updated_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 404,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/wis2-setup",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_wis2_setup_api.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/dissemination/contacts/{contact_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/dissemination/contacts/{contact_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_defaults_contacts.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/dissemination/drafts/{draft_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/dissemination/drafts/{draft_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/dissemination/station-defaults/{icao}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/dissemination/station-defaults/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/incidents/{incident_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "closed_at",
+        "corrective_action",
+        "detail",
+        "icao",
+        "id",
+        "metric_id",
+        "opened_at",
+        "opened_by_me",
+        "status",
+        "title"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/incidents/{incident_id}",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/incidents/{incident_id}",
+      "status": 404,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/incidents/{incident_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 200,
+      "request_fields": [
+        "metar_interval_minutes",
+        "operating"
+      ],
+      "response_fields": [
+        "icao",
+        "metar_interval_minutes",
+        "operating",
+        "operating_hours_utc",
+        "set_by_me",
+        "source",
+        "taf_type_hours",
+        "updated_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 401,
+      "request_fields": [
+        "metar_interval_minutes",
+        "operating"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 413,
+      "request_fields": [
+        "metar_interval_minutes",
+        "operating"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 422,
+      "request_fields": [
+        "metar_interval_minutes",
+        "operating"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/wis2-setup",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_wis2_setup_api.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/wis2-setup",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_wis2_setup_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/contacts",
+      "status": 201,
+      "request_fields": [
+        "address",
+        "channel",
+        "name",
+        "products"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/contacts",
+      "status": 422,
+      "request_fields": [
+        "address",
+        "channel",
+        "name",
+        "products"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/drafts",
+      "status": 201,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/drafts",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_drafts.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/heading",
+      "status": 200,
+      "request_fields": [
+        "reports"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/heading",
+      "status": 422,
+      "request_fields": [
+        "reports"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/heading/check",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/dissemination/heading/check",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_dissemination_heading.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/consent",
+      "status": 201,
+      "request_fields": [
+        "analytics",
+        "client_id",
+        "error_reports",
+        "source"
+      ],
+      "response_fields": [
+        "analytics",
+        "client_id",
+        "dnt",
+        "error_reports",
+        "policy_version",
+        "recorded_at",
+        "source"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/consent",
+      "status": 422,
+      "request_fields": [
+        "analytics",
+        "client_id",
+        "error_reports",
+        "source"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/delete",
+      "status": 200,
+      "request_fields": [
+        "client_id"
+      ],
+      "response_fields": [
+        "consent",
+        "deleted_error_reports",
+        "deleted_usage_events"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/delete",
+      "status": 422,
+      "request_fields": [
+        "client_id"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/error-reports",
+      "status": 202,
+      "request_fields": [
+        "client_id",
+        "kind",
+        "message",
+        "occurred_at",
+        "page"
+      ],
+      "response_fields": [
+        "accepted"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/error-reports",
+      "status": 422,
+      "request_fields": [
+        "client_id",
+        "kind",
+        "message",
+        "occurred_at",
+        "page"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/events",
+      "status": 202,
+      "request_fields": [
+        "client_id",
+        "events"
+      ],
+      "response_fields": [
+        "accepted"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/events",
+      "status": 422,
+      "request_fields": [
+        "client_id",
+        "events"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/export",
+      "status": 200,
+      "request_fields": [
+        "client_id"
+      ],
+      "response_fields": [
+        "client_id",
+        "consent_history",
+        "error_reports",
+        "exported_at",
+        "truncated",
+        "usage_events"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/privacy/export",
+      "status": 422,
+      "request_fields": [
+        "client_id"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_privacy_analytics_tr17.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/station-health/incidents",
+      "status": 201,
+      "request_fields": [
+        "icao",
+        "metric_id",
+        "title"
+      ],
+      "response_fields": [
+        "closed_at",
+        "corrective_action",
+        "detail",
+        "icao",
+        "id",
+        "metric_id",
+        "opened_at",
+        "opened_by_me",
+        "status",
+        "title"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/station-health/incidents",
+      "status": 401,
+      "request_fields": [
+        "icao",
+        "metric_id",
+        "title"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/station-health/incidents",
+      "status": 409,
+      "request_fields": [
+        "icao",
+        "metric_id",
+        "title"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/station-health/incidents",
+      "status": 413,
+      "request_fields": [
+        "icao",
+        "metric_id",
+        "title"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/station-health/incidents",
+      "status": 422,
+      "request_fields": [
+        "icao",
+        "metric_id",
+        "title"
+      ],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
     }
   ],
   "source": "consumer-tests"

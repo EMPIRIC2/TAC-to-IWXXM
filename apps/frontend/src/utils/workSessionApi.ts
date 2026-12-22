@@ -203,3 +203,70 @@ export async function listAdminWorkSessions(
   });
   return parseJson<WorkSessionListResponse>(response);
 }
+
+/**
+ * History file written by export and read by import, signed in or not.
+ * @example
+ * const _ = true;
+ */
+export interface WorkSessionExportDoc {
+  schema: 'tac-work-sessions-export-v1';
+  exported_at: string;
+  sessions: WorkSession[];
+}
+
+/**
+ * Delete the operator's trashed sessions for good.
+ *
+ * **Endpoint**: DELETE /api/v1/work-sessions/trash
+ * @param accessToken - Bearer JWT
+ * @returns How many sessions were deleted
+ * @example
+ * const _ = true;
+ */
+export async function emptyWorkSessionTrash(accessToken: string): Promise<number> {
+  const response = await fetch(apiUrl('/work-sessions/trash'), {
+    method: 'DELETE',
+    headers: authHeaders(accessToken),
+  });
+  return (await parseJson<{ purged: number }>(response)).purged;
+}
+
+/**
+ * Every session of the operator, trash included, as a history file.
+ *
+ * **Endpoint**: GET /api/v1/work-sessions/export
+ * @param accessToken - Bearer JWT
+ * @example
+ * const _ = true;
+ */
+export async function exportWorkSessions(
+  accessToken: string,
+): Promise<WorkSessionExportDoc> {
+  const response = await fetch(apiUrl('/work-sessions/export'), {
+    headers: authHeaders(accessToken),
+  });
+  return parseJson<WorkSessionExportDoc>(response);
+}
+
+/**
+ * Add the sessions of a history file to the operator's account.
+ *
+ * **Endpoint**: POST /api/v1/work-sessions/import
+ * @param accessToken - Bearer JWT
+ * @param body - History file text
+ * @returns How many sessions were added
+ * @example
+ * const _ = true;
+ */
+export async function importWorkSessions(
+  accessToken: string,
+  body: string,
+): Promise<number> {
+  const response = await fetch(apiUrl('/work-sessions/import'), {
+    method: 'POST',
+    headers: authHeaders(accessToken),
+    body,
+  });
+  return (await parseJson<{ imported: number }>(response)).imported;
+}

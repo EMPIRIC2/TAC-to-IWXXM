@@ -8,19 +8,20 @@ from datetime import UTC, datetime
 from threading import Lock
 from typing import Any
 
-from src.services.station_health_aggregate import enrich_station_window
 from src.services.station_health_metrics import (
     RETENTION_SECONDS,
     WINDOW_SECONDS,
     count_solidus_signals,
     window_timedelta,
 )
+from src.services.station_health_search import icao_matches, query_matches, rank_search_matches
+from src.services.station_health_series import build_station_series
 from src.services.station_health_signals import (
     detect_file_format,
     extract_maintenance_tags,
     normalize_issue_codes,
 )
-from src.services.station_health_store_rows import region_filter_key, station_list_row
+from src.services.station_health_store_rows import region_filter_key, station_detail_payload, station_list_row
 from src.services.station_health_types import (
     DEFAULT_METRICS,
     StationHealthStoreProtocol,
@@ -179,6 +180,8 @@ class StationHealthStore:
         grade: str | None = None,
         region: str | None = None,
         limit: int = 100,
+        icao_filter: tuple[str, ...] | None = None,
+        query: str | None = None,
     ) -> dict[str, Any]:
         """
         Build the public list payload for one window.
@@ -195,6 +198,10 @@ class StationHealthStore:
             Optional WMO region filter (``I``-``VI`` or ``unknown``).
         limit : object
             Max stations to return.
+        icao_filter : tuple[str, ...] | None
+            Parsed ``icao`` list filter (exact codes or ``MK*`` prefixes).
+        query : str | None
+            Normalised ``q`` filter (ICAO prefix or name substring).
 
         Returns
         -------
@@ -203,8 +210,8 @@ class StationHealthStore:
         """
         if window_key not in WINDOW_SECONDS:
             window_key = "6h"
-        # Region-scoped loads may need every station in that association.
-        max_limit = 5000 if region else 500
+        # Region- or station-scoped loads may need every station in that scope.
+        max_limit = 5000 if (region or icao_filter or query) else 500
         limit = max(1, min(int(limit), max_limit))
         now = datetime.now(UTC)
         retention_cutoff = now - window_timedelta("90d")
@@ -214,8 +221,13 @@ class StationHealthStore:
         region_key = region_filter_key(region)
 
         with self._lock:
-            stations = dict(self._stations)
-            records = [row for row in self._records if row.observed_at >= cutoff]
+            # Station filters apply before grading. [Corpus: api §Station health]
+            stations = {
+                icao: meta
+                for icao, meta in self._stations.items()
+                if icao_matches(icao, icao_filter) and query_matches(icao, meta.name, query)
+            }
+            records = [row for row in self._records if row.observed_at >= cutoff and row.icao in stations]
 
         by_icao: dict[str, list[StationRecord]] = {}
         for row in records:
@@ -254,6 +266,48 @@ class StationHealthStore:
             },
         }
 
+    def search_stations(self, query: str, limit: int) -> list[dict[str, Any]]:
+        """
+        Return typeahead candidates ordered exact ICAO, ICAO prefix, then name.
+
+        Parameters
+        ----------
+        query : str
+            Normalised ``q`` value.
+        limit : int
+            Maximum rows.
+
+        Returns
+        -------
+        list[dict[str, Any]]
+            Rows with ``icao``, ``name`` and ``country``.
+        """
+        with self._lock:
+            rows = [{"icao": icao, "name": meta.name, "country": meta.country} for icao, meta in self._stations.items()]
+        return rank_search_matches(rows, query, limit=limit)
+
+    def _load_station(self, icao: str) -> tuple[StationMeta, list[StationRecord]] | None:
+        """
+        Load registry metadata and retained observations for one ICAO.
+
+        Parameters
+        ----------
+        icao : str
+            Station ICAO (any case).
+
+        Returns
+        -------
+        tuple[StationMeta, list[StationRecord]] | None
+            Metadata and rows, or ``None`` when unknown.
+        """
+        code = (icao or "").strip().upper()
+        with self._lock:
+            meta = self._stations.get(code)
+            if meta is None:
+                return None
+            records = [row for row in self._records if row.icao == code]
+        return meta, records
+
     def get_station(self, icao: str) -> dict[str, Any] | None:
         """
         Build the public detail payload for one ICAO.
@@ -268,36 +322,43 @@ class StationHealthStore:
         dict[str, Any] | None
             Detail payload, or ``None`` when unknown.
         """
-        code = (icao or "").strip().upper()
-        with self._lock:
-            meta = self._stations.get(code)
-            if meta is None:
-                return None
-            records = [row for row in self._records if row.icao == code]
+        loaded = self._load_station(icao)
+        if loaded is None:
+            return None
+        meta, records = loaded
+        return station_detail_payload(meta, records)
 
-        windows: dict[str, Any] = {}
-        now = datetime.now(UTC)
-        retention_cutoff = now - window_timedelta("90d")
-        records = [row for row in records if row.observed_at >= retention_cutoff]
-        for window_key in WINDOW_SECONDS:
-            cutoff = max(now - window_timedelta(window_key), retention_cutoff)
-            window_rows = [row for row in records if row.observed_at >= cutoff]
-            windows[window_key] = enrich_station_window(
-                meta=meta,
-                rows=window_rows,
-                window_key=window_key,
-            )
-        return {
-            "icao": code,
-            "name": meta.name,
-            "wmo_region": wmo_region_for_icao(code, country=meta.country),
-            "windows": windows,
-            "record_count": len(records),
-            "maintenance_tag_counts": windows.get("90d", {}).get("maintenance_tag_counts", {}),
-            "file_format_counts": windows.get("90d", {}).get("file_format_counts", {}),
-            "issue_code_counts": windows.get("90d", {}).get("issue_code_counts", {}),
-            "centennial_metrics": windows.get("90d", {}).get("centennial_metrics", []),
-        }
+    def get_station_series(
+        self,
+        icao: str,
+        metric: str,
+        window_key: str,
+        bucket: str,
+    ) -> dict[str, Any] | None:
+        """
+        Build the per-station Tier 1 series payload.
+
+        Parameters
+        ----------
+        icao : str
+            Station ICAO.
+        metric : str
+            Tier 1 metric id.
+        window_key : str
+            Window id.
+        bucket : str
+            Bucket id (``1h`` / ``1d``).
+
+        Returns
+        -------
+        dict[str, Any] | None
+            Series payload, or ``None`` when the station is unknown.
+        """
+        loaded = self._load_station(icao)
+        if loaded is None:
+            return None
+        meta, records = loaded
+        return build_station_series(meta=meta, records=records, metric=metric, window_key=window_key, bucket=bucket)
 
     def purge_expired(self) -> int:
         """

@@ -1,0 +1,87 @@
+{
+ "product": "METAR",
+ "segments": [
+  {
+   "start": 0,
+   "end": 5,
+   "code": "METAR",
+   "explanation": "Report type (routine meteorological aerodrome report)",
+   "iwxxm_element": "METAR",
+   "iwxxm_fragment": "<iwxxm:METAR gml:id=\"metar.nosig.ttpp\" reportStatus=\"NORMAL\" permissibleUsage=\"OPERATIONAL\" automatedStation=\"false\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"t.issue\">\n      <gml:timePosition>2023-06-11T18:00:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"ad.ttpp\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"ad.ts.ttpp\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n\u2026"
+  },
+  {
+   "start": 6,
+   "end": 10,
+   "code": "TTPP",
+   "explanation": "Station TTPP",
+   "iwxxm_element": "designator",
+   "iwxxm_fragment": "<aixm:designator>TTPP</aixm:designator>"
+  },
+  {
+   "start": 11,
+   "end": 18,
+   "code": "111800Z",
+   "explanation": "Observation time on day 11 at 18:00 UTC",
+   "iwxxm_element": "observationTime",
+   "iwxxm_fragment": "<iwxxm:observationTime>\n  <gml:TimeInstant gml:id=\"t.obs\">\n    <gml:timePosition>2023-06-11T18:00:00Z</gml:timePosition>\n  </gml:TimeInstant>\n</iwxxm:observationTime>"
+  },
+  {
+   "start": 19,
+   "end": 26,
+   "code": "09012KT",
+   "explanation": "Surface wind from 90\u00b0 at 12 kt",
+   "iwxxm_element": "surfaceWind",
+   "iwxxm_fragment": "<iwxxm:surfaceWind>\n  <iwxxm:AerodromeSurfaceWind variableWindDirection=\"false\">\n    <iwxxm:meanWindDirection uom=\"deg\">90</iwxxm:meanWindDirection>\n    <iwxxm:meanWindSpeed uom=\"[kn_i]\">12</iwxxm:meanWindSpeed>\n  </iwxxm:AerodromeSurfaceWind>\n</iwxxm:surfaceWind>"
+  },
+  {
+   "start": 27,
+   "end": 31,
+   "code": "9999",
+   "explanation": "Prevailing visibility 9999 m",
+   "iwxxm_element": "prevailingVisibility",
+   "iwxxm_fragment": "<iwxxm:prevailingVisibility uom=\"m\">10000</iwxxm:prevailingVisibility>"
+  },
+  {
+   "start": 32,
+   "end": 38,
+   "code": "FEW022",
+   "explanation": "Few clouds at 2,200 ft",
+   "iwxxm_element": "CloudLayer",
+   "iwxxm_fragment": "<iwxxm:CloudLayer>\n  <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>\n  <iwxxm:base uom=\"[ft_i]\">2200</iwxxm:base>\n</iwxxm:CloudLayer>"
+  },
+  {
+   "start": 39,
+   "end": 44,
+   "code": "31/24",
+   "explanation": "Temperature 31 \u00b0C, dewpoint 24 \u00b0C",
+   "iwxxm_element": "airTemperature",
+   "iwxxm_fragment": "<iwxxm:airTemperature uom=\"Cel\">31.0</iwxxm:airTemperature>"
+  },
+  {
+   "start": 45,
+   "end": 50,
+   "code": "Q1013",
+   "explanation": "QNH 1013 hPa, the altimeter setting reduced to mean sea level",
+   "iwxxm_element": "qnh",
+   "iwxxm_fragment": "<iwxxm:qnh uom=\"hPa\">1013</iwxxm:qnh>"
+  },
+  {
+   "start": 51,
+   "end": 56,
+   "code": "NOSIG",
+   "explanation": "No significant change expected",
+   "iwxxm_element": "trendForecast",
+   "iwxxm_fragment": "<iwxxm:trendForecast nilReason=\"http://codes.wmo.int/common/nil/noSignificantChange\"/>"
+  },
+  {
+   "start": 56,
+   "end": 57,
+   "code": "=",
+   "explanation": "Report terminator",
+   "iwxxm_element": null,
+   "iwxxm_fragment": null
+  }
+ ],
+ "residuals": [],
+ "summary": "Report type (routine meteorological aerodrome report); Station TTPP; Observation time on day 11 at 18:00 UTC; Surface wind from 90\u00b0 at 12 kt; Prevailing visibility 9999 m; Few clouds at 2,200 ft; Temperature 31 \u00b0C, dewpoint 24 \u00b0C; QNH 1013 hPa, the altimeter setting reduced to mean sea level; No significant change expected."
+}

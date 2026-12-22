@@ -92,5 +92,5 @@ def test_convert_rejects_invalid_visibility_tokens(tac: str) -> None:
     codes = {i.code for i in result.issues}
     assert "TRANSLATION_FAILED" in codes
     assert result.xml is not None
-    assert "translation.failed" in result.xml
+    assert "translationFailedTAC=" in result.xml
     assert "prevailingVisibility" not in result.xml

@@ -1,3 +1,5 @@
+import { ahlFitsProduct } from './ahlHeading';
+
 /**
  * Map FileConverter conversion parameters onto `/api/v1/convert` multipart fields
  * and client-side conversion/validation/lint log filtering ().
@@ -124,6 +126,12 @@ export function convertFieldsFromParamsBar(
     softPreview: boolean;
     propagateResidualsToRemarks: boolean;
     includeNationalRemarks?: boolean;
+    /**
+     * Resolved product of the TAC being sent. When set, a bulletin id whose
+     * data type does not fit the product is left out: the server builds a
+     * heading from bulletin id + issuing centre and rejects a mismatch.
+     */
+    product?: string;
   },
 ): {
   bulletinId?: string;
@@ -157,7 +165,9 @@ export function convertFieldsFromParamsBar(
     options.softPreview,
   );
   return {
-    bulletinId: optionalTrim(bar.bulletinId),
+    bulletinId: ahlFitsProduct(bar.bulletinId, options.product)
+      ? optionalTrim(bar.bulletinId)
+      : undefined,
     issuingCenter: optionalTrim(bar.issuingCenter),
     reportVariant: optionalTrim(bar.reportVariant),
     profile: bar.profile,

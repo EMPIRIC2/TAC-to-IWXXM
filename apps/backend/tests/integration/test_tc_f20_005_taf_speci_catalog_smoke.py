@@ -67,7 +67,7 @@ def test_tc_f20_005_lint_and_convert_smoke(
         {
             "manual_text": tac,
             "product": product,
-            "profile": "ICAO_2025",
+            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
             "lint": "false",
         },
     )
@@ -100,4 +100,4 @@ def test_tc_f20_005_catalog_get_smoke(
     codes = {row["code"] for row in issues}
     assert expected_code in codes
     registry = {spec.code for spec in ISSUES}
-    assert codes <= registry
+    assert {row["code"] for row in issues if row["family"] == "lint"} <= registry

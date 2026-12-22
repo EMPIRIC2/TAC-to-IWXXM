@@ -13,7 +13,6 @@ import { drawForPlace } from '@metar/live-map-geometry';
 import {
   cardLayout,
   copyOpacity,
-  pointerSlack,
   popupWidth,
   shapePaint,
   shiftLatLng,
@@ -25,6 +24,7 @@ import {
   type StationCluster,
 } from '@/utils/liveMapStationCluster';
 import { StationClusterPopup } from '@/app/components/StationClusterPopup';
+import { StationDrilldownPanel } from '@/app/components/StationDrilldownPanel';
 import { StationPopup } from '@/app/components/StationPopup';
 
 export { StationPopup } from '@/app/components/StationPopup';
@@ -42,6 +42,32 @@ export const EMPTY_PLACES: LivePlace[] = [];
  */
 export function placesMatch(current: LivePlace[], next: LivePlace[]): boolean {
   return JSON.stringify(current) === JSON.stringify(next);
+}
+
+/**
+ * Pan the map so the open popup sits in the middle of the map pane.
+ *
+ * The popup hangs above its anchor, so the pan target is the popup's
+ * own midpoint, not the marker.
+ *
+ * @param layer - Layer whose popup is open
+ * @param map - Leaflet map
+ * @example
+ * const _ = true;
+ */
+export function centerPopup(layer: L.Layer, map: L.Map): void {
+  const popup = (
+    layer as L.Layer & { getPopup?: () => L.Popup | undefined }
+  ).getPopup?.();
+  const latLng = popup?.getLatLng?.();
+  const element = popup?.getElement?.();
+  if (!latLng || !element) {
+    return;
+  }
+  const anchor = map.latLngToContainerPoint(latLng);
+  const size = map.getSize();
+  const middleY = anchor.y - element.offsetHeight / 2;
+  map.panBy([anchor.x - size.x / 2, middleY - size.y / 2], { animate: true });
 }
 
 /**
@@ -94,55 +120,6 @@ export function pointOf(place: LivePlace): [number, number] {
   return [place.latitude, place.longitude];
 }
 
-type PointerPath = {
-  _clickTolerance?: () => number;
-  _containsPoint?: (point: L.Point, closed?: boolean) => boolean;
-  _point?: L.Point;
-  _radius?: number;
-};
-
-/**
- * Keep the pointer on the dot or along the edge. [Corpus: product §F37]
- *
- * A wide halo opened the card while the pointer was still on empty map.
- * The inside of a polygon or circle stays free so the map can still be moved.
- *
- * @param layer - Drawn shape
- * @param kind - Point, line, polygon, or circle
- * @example
- * const _ = true;
- */
-export function fitPointerTarget(
-  layer: L.Layer,
-  kind: 'point' | 'polygon' | 'line' | 'circle',
-) {
-  const path = layer as PointerPath;
-  path._clickTolerance = () => pointerSlack(kind);
-  if (kind === 'polygon') {
-    const stroke = (
-      L.Polyline.prototype as unknown as {
-        _containsPoint: (point: L.Point, closed?: boolean) => boolean;
-      }
-    )._containsPoint;
-    path._containsPoint = function (point: L.Point) {
-      return stroke.call(this, point, true);
-    };
-    return;
-  }
-  if (kind === 'circle') {
-    path._containsPoint = function (point: L.Point) {
-      const shape = this as PointerPath;
-      if (!shape._point || shape._radius === undefined) {
-        return false;
-      }
-      return (
-        Math.abs(point.distanceTo(shape._point) - shape._radius) <=
-        pointerSlack('circle')
-      );
-    };
-  }
-}
-
 /**
  * Draw one place as a point, polygon, line, or circle.
  *
@@ -193,6 +170,14 @@ export function drawPlace(
   return layer.addTo(map);
 }
 
+import { fitPointerTarget } from '@/utils/liveMapIcaoChip';
+
+export {
+  drawStationIcaoMarker,
+  fitPointerTarget,
+  paintStationIcaoHover,
+} from '@/utils/liveMapIcaoChip';
+
 /**
  * Brighten a shape under the pointer, then put the resting paint back.
  *
@@ -233,6 +218,78 @@ export function redrawCanvas(map: L.Map): void {
  * @param layer - Station layer
  * @param cluster - Same-station members
  * @param roots - React roots to unmount with the layer
+ * @example
+ * const _ = true;
+ */
+/**
+ * Open the station drill-down panel on a map marker (Stations mode).
+ *
+ * @param layer - Station marker layer
+ * @param cluster - Cached reports at one station
+ * @param roots - React roots to unmount with the layer
+ * @param map - Leaflet map
+ * @param onLoad - Send TAC to Convert
+ * @param onOpenStationHealth - Optional F39 navigation
+ * @param recenter - Pan the popup to the pane centre (off when reopening after a repaint)
+ * @example
+ * const _ = true;
+ */
+export function showStationDrilldownPopup(
+  layer: L.Layer,
+  cluster: StationCluster,
+  roots: Root[],
+  map: L.Map,
+  onLoad: (tac: string) => void,
+  onOpenStationHealth?: (icao: string) => void,
+  recenter = true,
+) {
+  const stale = roots.splice(0);
+  stale.forEach((root) => {
+    root.unmount();
+  });
+  const node = document.createElement('div');
+  const root = createRoot(node);
+  const layout = cardLayout(map.getSize().x);
+  flushSync(() => {
+    root.render(
+      <StationDrilldownPanel
+        cluster={cluster}
+        layout={layout}
+        onLoad={onLoad}
+        onOpenStationHealth={onOpenStationHealth}
+        onClose={() => {
+          (layer as L.Layer & { closePopup?: () => void }).closePopup?.();
+        }}
+      />,
+    );
+  });
+  roots.push(root);
+  const width = Math.min(420, popupWidth(map.getSize().x));
+  layer.bindPopup(node, {
+    maxWidth: width,
+    minWidth: Math.min(320, width),
+    autoPan: false,
+    keepInView: false,
+    autoClose: true,
+    closeOnClick: true,
+    className: 'live-map-popup live-map-station-drilldown',
+  });
+  layer.openPopup();
+  layer.getPopup()?.update();
+  if (recenter) {
+    centerPopup(layer, map);
+  }
+}
+
+/**
+ * Open a scrolling popup on a station or same-station cluster.
+ *
+ * @param layer - Station layer
+ * @param cluster - Same-station members
+ * @param roots - React roots to unmount with the layer
+ * @param map - Leaflet map
+ * @param onShowing - Remembers the TAC on the card
+ * @param onLoad - Loads TAC into the converter
  * @example
  * const _ = true;
  */
@@ -288,6 +345,7 @@ export function showClusterPopup(
   });
   layer.openPopup();
   layer.getPopup()?.update();
+  centerPopup(layer, map);
 }
 
 /**
@@ -339,6 +397,7 @@ export function showPopup(
   });
   layer.openPopup();
   layer.getPopup()?.update();
+  centerPopup(layer, map);
 }
 
 /**

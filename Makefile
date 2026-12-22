@@ -22,7 +22,7 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	pypi-calver-bump \
 	iwxxm-us-compat-smoke codelist-uri-drift \
 	test-unit-workspace test-unit-workspace-py test-unit-shared-py test-unit-shared-js test-unit-workspace-js \
-	test-unit-backend test-unit-auth test-unit-frontend \
+	test-unit-backend test-integration-backend test-unit-auth test-unit-frontend \
 	test-unit-tac2iwxxm test-unit-reference-lookup test-unit-iwxxm-validate test-unit-tac-validate \
 	test-unit-dissemination test-unit-workflows test-unit-worker test-bugs \
 	test-schemathesis test-mutation test-mutation-poc test-mutation-python test-mutation-js \
@@ -63,8 +63,9 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	lint-tac2iwxxm lint-iwxxm-validate lint-tac-validate lint-dissemination \
 	lint-fix lint-fix-py lint-fix-backend lint-fix-auth lint-fix-frontend \
 	dev dev-kill dev-servers dev-servers-kill \
-	test-e2e-playwright test-e2e-playwright-smoke test-e2e-t2-product \
-	test-live-connectivity test-live-connectivity-doks-provisional test-live-topology-doks-provisional test-live-api test-live-integration test-live-e2e test-live-e2e-doks-provisional test-live-bulletin test-live-feeds test-live-profile test-live \
+	test-e2e-playwright test-e2e-playwright-smoke test-e2e-cmo test-e2e-t2-product \
+	test-cmo-regression \
+	test-live-connectivity test-live-connectivity-doks-provisional test-live-topology-doks-provisional test-live-api test-live-cmo test-live-integration test-live-e2e test-live-e2e-doks-provisional test-live-bulletin test-live-page-urls test-live-feeds test-live-profile test-live \
 	test-integration test-coverage-scripts test-bats check-openapi-contract \
 	collect-e2e-coverage \
 	coverage coverage-backend coverage-frontend coverage-shared \
@@ -305,12 +306,21 @@ test-unit-backend:
 		--cov-fail-under=100 -v)
 	$(UV) run python scripts/ci/check_per_file_coverage.py apps/backend/coverage.json
 
+# Every backend test folder except the ones with their own job: unit (test-unit-backend),
+# contract (test-schemathesis), live and live_api (deployed or public services), and
+# *_pg.py (need a Postgres in PHASE4_PG_URL). New folders are picked up automatically.
+# DATABASE_URL is empty so a run never touches a local database. [Corpus: tests]
+test-integration-backend:
+	cd apps/backend && DATABASE_URL= $(UV) run pytest tests \
+		--ignore=tests/unit --ignore=tests/contract --ignore=tests/live \
+		--ignore-glob='*_pg.py' -m "not live_api" --no-cov -q
+
 # F34 / EV-059 / #727 — Schemathesis OpenAPI property suite (TC-F34-001..002 / TC-F34-007).
 # Knobs: SCHEMATHESIS_MAX_EXAMPLES (≤25), Hypothesis seed via --hypothesis-seed.
 # Budget ceiling locked — do not raise max-examples above 25 without AskQuestion.
 test-schemathesis:
 	@mkdir -p .quality-reports
-	(cd apps/backend && SCHEMATHESIS_MAX_EXAMPLES=$${SCHEMATHESIS_MAX_EXAMPLES:-25} \
+	set -o pipefail; (cd apps/backend && SCHEMATHESIS_MAX_EXAMPLES=$${SCHEMATHESIS_MAX_EXAMPLES:-25} \
 		$(UV) run pytest tests/contract/test_schemathesis_openapi.py \
 		-m schemathesis --override-ini addopts= \
 		--override-ini "filterwarnings=default" -v \
@@ -779,18 +789,32 @@ test-e2e-playwright:
 
 test-e2e-playwright-smoke:
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
-		tac-file-conversion.e2e.spec.ts \
-		uj079-reference-lookup.e2e.spec.ts \
-		site-terms-gate.e2e.spec.ts \
+		ui-redesign-convert.e2e.spec.ts \
+		ui-redesign-results-history.e2e.spec.ts \
+		ui-redesign-convert-regressions.e2e.spec.ts \
+		ui-redesign-adversarial.e2e.spec.ts \
+		ui-redesign-design-lock.e2e.spec.ts \
 		site-terms-gate.e2e.spec.ts \
 		tc-ev060-1006-auth.e2e.spec.ts \
-		f6e-product-profile-pickers.e2e.spec.ts \
-		f37-live-map.e2e.spec.ts
+		f37-live-map.e2e.spec.ts \
+		page-urls.e2e.spec.ts
 	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
-		tc-ev061-uj064-068.e2e.spec.ts --grep "required decode rows"
+		ui-redesign-convert.e2e.spec.ts --grep "required decode rows"
+
+# CMO Caribbean Playwright (stage/main dedicated job; not in smoke budget)
+test-e2e-cmo:
+	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test \
+		ui-redesign-convert-regressions.e2e.spec.ts \
+		t025-rmks-remarks.e2e.spec.ts \
+		metar-wind-trend-min-vis.e2e.spec.ts
 
 test-e2e-t2-product:
-	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test tac-file-conversion.e2e.spec.ts
+	cd apps/e2e && METAR_CONFIG_ENV=local $(PNPM) exec playwright test ui-redesign-convert.e2e.spec.ts
+
+# CMO / Caribbean tester Python kit (Tester regression + CI/CD bugs matrix)
+test-cmo-regression:
+	@paths=$$(grep -v '^[[:space:]]*#' scripts/ci/cmo_regression_paths.txt | grep -v '^[[:space:]]*$$' | tr '\n' ' '); \
+	$(UV) run pytest $$paths --no-cov -q
 
 # --- Live E2E harness (H3–H6, manual signoff) ---
 
@@ -844,6 +868,11 @@ test-live-api:
 	@$(load_dotenv); \
 	$(UV) run pytest apps/backend/tests/infrastructure/test_live_api_health.py -m live_api -v --tb=short --no-cov
 
+# CMO live convert/lint themes against LIVE_API_URL (staging or prod/main)
+test-live-cmo:
+	@$(load_dotenv); \
+	$(UV) run pytest tests/live/test_cmo_live_api.py -m live_api -v --tb=short --no-cov
+
 test-live-integration:
 	@$(load_dotenv); \
 	$(UV) run pytest tests/integration/test_live_stack.py -m live -v --tb=short --no-cov
@@ -883,6 +912,18 @@ test-live-e2e-doks-provisional:
 test-live-bulletin:
 	@$(load_dotenv); \
 	$(UV) run pytest tests/live/test_tc_live_f6_030_bulletin.py -m live_api -v --tb=short --no-cov
+
+# Deploy-mark gate — frontend shell serves the commit CI deployed (EXPECTED_DEPLOY_MARK)
+# or at least a substituted mark (canary). Requires LIVE_FRONTEND_URL.
+test-live-deploy-mark:
+	@$(load_dotenv); \
+	$(UV) run pytest tests/live/test_deploy_mark.py -m live_api -v --tb=short --no-cov
+
+# Page-URL gate — each page route serves its own document; unknown paths give HTTP 404.
+# Requires LIVE_FRONTEND_URL.
+test-live-page-urls:
+	@$(load_dotenv); \
+	$(UV) run pytest tests/live/test_page_urls_live.py -m live_api -v --tb=short --no-cov
 
 # TC-LIVE-FEEDS — NOAA AWC + MET Norway, plus KNMI when KNMI_OPEN_DATA_API_KEY is in .env.
 # Manual only (). Not part of test-live.

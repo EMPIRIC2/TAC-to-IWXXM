@@ -20,6 +20,10 @@ FIXTURE = (
     / "metar_multi_ahl_bulletin.txt"
 )
 
+# Canonical conversion library id (ICAO_2025). Legacy ``profile=annex3`` was
+# removed after the 2026-10-31 deprecation window (EV-1025, PR #1738; #1801).
+CONVERSION_LIBRARY_ID = "LIB.CONVERSION.ICAO_2025"
+
 pytestmark = [pytest.mark.live, pytest.mark.live_api]
 
 
@@ -59,7 +63,9 @@ def test_tc_live_f6_030_convert_bulletin(live_api: str, live_token: str | None) 
             files={
                 "files": ("metar_multi_ahl_bulletin.txt", bulletin, "text/plain"),
                 "product": (None, "METAR"),
-                "profile": (None, "annex3"),
+                # EV-1025 / #1801: the ``annex3`` wire alias is retired; send the
+                # canonical conversion library id (ICAO_2025).
+                "conversion_library_id": (None, CONVERSION_LIBRARY_ID),
                 "iwxxm_version": (None, "2025-2"),
             },
         )

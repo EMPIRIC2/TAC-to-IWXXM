@@ -1,16 +1,22 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { FileConverter } from './components/FileConverter';
-import { MyMetarsPage } from './components/MyMetarsPage';
-import { LintValidationCatalogPage } from './components/LintValidationCatalogPage';
-import { DecodeVisualsPage } from './components/DecodeVisualsPage';
+import { useState, useEffect, useCallback } from 'react';
+import { ConvertPage, type ConvertTarget } from './components/convert/ConvertPage';
+import { HistoryPage } from './components/history/HistoryPage';
+import { ResultsPage } from './components/results/ResultsPage';
+import { RulesCatalogPage } from './components/RulesCatalogPage';
 import { CodeNameDictionaryPage } from './components/CodeNameDictionaryPage';
 import { Annex3GlossaryPage } from './components/Annex3GlossaryPage';
 import { GlossaryScope } from './components/glossary/GlossaryScope';
-import { StationHealthPage } from './components/StationHealthPage';
 import { PreferencesPage } from './components/PreferencesPage';
-import { AppShellNav, type ShellPrimaryView } from './components/AppShellNav';
-import { ShellBrandBanner } from './components/ShellBrandBanner';
-import { ConvertHelpChecklist } from './components/ConvertHelpChecklist';
+import { NotFoundPage } from './components/NotFoundPage';
+import { AppShell } from './components/AppShell';
+import { HelpPage } from './components/HelpPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { ProfilePage } from './components/ProfilePage';
+import { LiveFeedPage } from './components/beta/feed/LiveFeedPage';
+import { LiveMapPage } from './components/beta/map/LiveMapPage';
+import { StationHealthBetaPage } from './components/beta/health/StationHealthBetaPage';
+import { DisseminationPage } from './components/beta/dissem/DisseminationPage';
+import { Wis2SetupPage } from './components/beta/wis2/Wis2SetupPage';
 import type { LivePlace } from '@/utils/liveMap';
 import { Login } from './components/auth/Login';
 import { Register } from './components/auth/Register';
@@ -18,23 +24,20 @@ import { EmailVerification } from './components/auth/EmailVerification';
 import { AuthCallback } from './components/auth/AuthCallback';
 import { PasswordReset } from './components/auth/PasswordReset';
 import { Toaster } from './components/ui/sonner';
-import { TermsConsentGate } from './components/TermsConsentGate';
 import { toast } from 'sonner';
 import { ThemeProvider } from './components/ThemeProvider';
 import { getAccessToken, isLoggedIn, logout } from '@/utils/authService';
 import { autoUploadEligibleLocalDrafts } from '@/utils/autoUploadLocalDrafts';
+import { endExpiredSessionOnlySignIn } from '@/utils/keepSignedIn';
+import { dropUnknownStoredTheme } from '@/utils/storedTheme';
 
 import { requireApiBaseUrl } from '@/utils/apiBase';
 import type { WorkSession } from '@metar/shared';
-import {
-  listLocalWorkSessions,
-  migrateGuestSessionStorageToIndexedDb,
-} from '@/utils/localWorkSessionStore';
-import { listWorkSessions } from '@/utils/workSessionApi';
-import {
-  acknowledgeSiteTerms,
-  hasAcknowledgedSiteTerms,
-} from '@/utils/privacyPreferences';
+import { migrateGuestSessionStorageToIndexedDb } from '@/utils/localWorkSessionStore';
+import { resetWorkStore } from '@/utils/workStore';
+import { useAppRoute } from '@/hooks/useAppRoute';
+import type { AppView } from '@/utils/appRoutes';
+import { readStationFromUrl } from '@/utils/stationHealthUrl';
 
 /**
  * Validate required environment variables on app load.
@@ -53,151 +56,57 @@ function validateApiEnv() {
   }
 }
 
-type AppView =
-  | ShellPrimaryView
-  | 'login'
-  | 'register'
-  | 'verify'
-  | 'callback'
-  | 'reset';
-
-/**
- * Function `isPrimaryShellView`.
- */
-function isPrimaryShellView(view: AppView): view is ShellPrimaryView {
-  return (
-    view === 'converter' ||
-    view === 'visuals' ||
-    view === 'history' ||
-    view === 'catalog' ||
-    view === 'dictionary' ||
-    view === 'glossary' ||
-    view === 'preferences' ||
-    view === 'stations'
-  );
-}
-
 /**
  * Operator shell — boots to the public converter (guest). Optional Supabase Auth
  * login is available for long-term server sessions (F31 / F21 Amended).
  */
 function App() {
+  // Before anything reads storage: a sign-in that was to end with the
+  // browser session goes, and so does a stored theme that is not a theme.
+  useState(() => {
+    endExpiredSessionOnlySignIn();
+    dropUnknownStoredTheme();
+  });
   const initiallyLoggedIn = isLoggedIn();
-  const [currentView, setCurrentView] = useState<AppView>('converter');
+  const [currentView, setCurrentView] = useAppRoute();
   const [catalogFocusCode, setCatalogFocusCode] = useState<string | null>(null);
   const [catalogFocusFamily, setCatalogFocusFamily] = useState<'lint' | 'iwxxm' | null>(
     null,
   );
   const [glossaryFocusTermId, setGlossaryFocusTermId] = useState<string | null>(null);
-  const [termsAcknowledged, setTermsAcknowledged] = useState(hasAcknowledgedSiteTerms);
   const [userEmail, setUserEmail] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(initiallyLoggedIn);
   const [accessToken, setAccessToken] = useState(() =>
     initiallyLoggedIn ? getAccessToken() || '' : '',
   );
-  const [activeWorkSessionId, setActiveWorkSessionId] = useState<string | null>(null);
-  const [loadedWorkSession, setLoadedWorkSession] = useState<WorkSession | null>(null);
-  /** TAC handed off from Live map / Map Send → Convert. */
+  /** TAC handed off from Live map / Map Send or History → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
-  const [helpChecklistOpen, setHelpChecklistOpen] = useState(false);
-  const sessionInitRef = useRef<string | null>(null);
+  /** The pending report came from Live feed: convert it and open Results. */
+  const [pendingOpensResults, setPendingOpensResults] = useState(false);
 
   useEffect(() => {
     validateApiEnv();
+    void migrateGuestSessionStorageToIndexedDb().catch(() => undefined);
   }, []);
 
-  useEffect(() => {
-    const onPopState = () => {
-      if (
-        window.location.pathname.includes('/auth/callback') ||
-        window.location.pathname.includes('/auth/confirm')
-      ) {
-        setCurrentView('callback');
-      }
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const initializeWorkSessions = useCallback(async (token?: string | null) => {
-    if (sessionInitRef.current === 'done') {
-      return;
-    }
-    sessionInitRef.current = 'done';
-
+  const runPostLoginHydration = useCallback(async (token: string) => {
     try {
-      await migrateGuestSessionStorageToIndexedDb();
-      if (token) {
-        const response = await listWorkSessions(token, { limit: 20 });
-        const activeSession =
-          response.items.find(
-            (session) => session.status !== 'finished' && session.deleted_at == null,
-          ) ?? null;
-        if (activeSession) {
-          setActiveWorkSessionId(activeSession.id);
-          setLoadedWorkSession(activeSession);
-        }
-        return;
+      const result = await autoUploadEligibleLocalDrafts(token);
+      if (result.uploaded > 0) {
+        toast.success(
+          `Uploaded ${result.uploaded} local draft${result.uploaded === 1 ? '' : 's'} to your account`,
+        );
       }
-
-      const response = await listLocalWorkSessions({ limit: 20 });
-      const activeSession =
-        response.items.find(
-          (session) => session.status !== 'finished' && session.deleted_at == null,
-        ) ?? null;
-
-      if (activeSession) {
-        setActiveWorkSessionId(activeSession.id);
-        setLoadedWorkSession(activeSession);
+      if (result.errors.length > 0) {
+        toast.error(
+          `Could not upload ${result.errors.length} local draft${result.errors.length === 1 ? '' : 's'}`,
+        );
       }
     } catch (error) {
-      console.error('[App] work session init failed:', error);
-      sessionInitRef.current = null;
+      console.error('[App] auto-upload on login failed:', error);
+      toast.error('Failed to upload local drafts after sign-in');
     }
   }, []);
-
-  /* eslint-disable react-hooks/set-state-in-effect -- F7.h resume IndexedDB on load */
-  useEffect(() => {
-    const token = initiallyLoggedIn ? getAccessToken() : null;
-    void initializeWorkSessions(token);
-  }, [initializeWorkSessions, initiallyLoggedIn]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  useLayoutEffect(() => {
-    if (
-      window.location.pathname.includes('/auth/callback') ||
-      window.location.pathname.includes('/auth/confirm')
-    ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCurrentView('callback');
-    }
-  }, []);
-
-  const runPostLoginHydration = useCallback(
-    async (token: string) => {
-      try {
-        const result = await autoUploadEligibleLocalDrafts(token);
-        if (result.uploaded > 0) {
-          toast.success(
-            `Uploaded ${result.uploaded} local draft${result.uploaded === 1 ? '' : 's'} to your account`,
-          );
-        }
-        if (result.errors.length > 0) {
-          toast.error(
-            `Could not upload ${result.errors.length} local draft${result.errors.length === 1 ? '' : 's'}`,
-          );
-        }
-      } catch (error) {
-        console.error('[App] auto-upload on login failed:', error);
-        toast.error('Failed to upload local drafts after sign-in');
-      }
-      sessionInitRef.current = null;
-      setActiveWorkSessionId(null);
-      setLoadedWorkSession(null);
-      await initializeWorkSessions(token);
-    },
-    [initializeWorkSessions],
-  );
 
   const handleLogin = (
     email: string,
@@ -245,248 +154,239 @@ function App() {
     setIsAuthenticated(false);
     setUserEmail('');
     setAccessToken('');
-    setActiveWorkSessionId(null);
-    setLoadedWorkSession(null);
-    sessionInitRef.current = null;
+    resetWorkStore();
     setCurrentView('converter');
-    void initializeWorkSessions(null);
   };
 
   const handleSwitchToConverter = () => {
     setCurrentView('converter');
   };
 
-  const handleOpenHistory = () => {
-    setCurrentView('history');
-  };
+  const handleOpenGlossaryEntry = useCallback(
+    (entryId: string) => {
+      setGlossaryFocusTermId(entryId);
+      setCurrentView('glossary');
+    },
+    [setCurrentView],
+  );
 
-  const handleOpenPreferences = () => {
-    setCurrentView('preferences');
-  };
-
-  const handleShellNavigate = (view: ShellPrimaryView) => {
-    setCurrentView(view);
-  };
-
-  const handleOpenGlossaryEntry = useCallback((entryId: string) => {
-    setGlossaryFocusTermId(entryId);
-    setCurrentView('glossary');
-  }, []);
-
+  const [mapFocusStation, setMapFocusStation] = useState(() =>
+    currentView === 'visuals' ? readStationFromUrl() : '',
+  );
   const handleMapOpenPlace = (place: LivePlace) => {
     const tac = place.reports[0]?.tac?.trim() ?? '';
     if (!tac) {
       return;
     }
     setPendingMapTac(tac);
-    setCurrentView('converter');
-  };
-
-  const handleRequestLogin = () => {
-    setCurrentView('login');
-  };
-
-  const handleContinueAsGuest = () => {
+    setPendingOpensResults(false);
     setCurrentView('converter');
   };
 
   const handleLoadWorkSession = (session: WorkSession) => {
-    setActiveWorkSessionId(session.id);
-    setLoadedWorkSession(session);
+    setPendingMapTac(session.manual_tac);
+    setPendingOpensResults(false);
     setCurrentView('converter');
   };
 
-  const handleNewMetar = () => {
-    setActiveWorkSessionId(null);
-    setLoadedWorkSession(null);
+  const handleOpenRule = (code: string) => {
+    setCatalogFocusCode(code);
+    setCatalogFocusFamily(null);
+    setCurrentView('catalog');
   };
 
-  const handleSessionUpdated = (session: WorkSession) => {
-    setLoadedWorkSession(session);
-    setActiveWorkSessionId(session.id);
+  const handleConvertTarget = (target: ConvertTarget) => {
+    setCurrentView(target);
   };
 
   const isGuest = !isAuthenticated;
-  const showTermsGate = isPrimaryShellView(currentView) && !termsAcknowledged;
-  const showShellNav =
-    isPrimaryShellView(currentView) ||
-    currentView === 'login' ||
-    currentView === 'register' ||
-    currentView === 'reset' ||
-    currentView === 'verify';
-  const showBrandBanner = showShellNav;
-  /** Preferences and auth views leave every peer tab unselected. */
-  const shellNavActiveView: ShellPrimaryView | null = isPrimaryShellView(currentView)
-    ? currentView
-    : null;
+  /** Every page except the auth callback renders inside the shell. */
+  const showShell = currentView !== 'callback';
+  const openView = (view: AppView) => setCurrentView(view);
+  /** Beta pages open other pages, some with a query such as `?station=TTPP`. */
+  const openBetaView = (view: AppView, search?: string) => {
+    if (view === 'visuals') {
+      setMapFocusStation(
+        new URLSearchParams(search ?? '').get('station')?.toUpperCase() ?? '',
+      );
+    }
+    setCurrentView(view, search);
+  };
+  const betaToken = isAuthenticated ? accessToken : undefined;
+  /** Live feed hands a report to Convert, then shows Results. */
+  const handleOpenInResults = (tac: string) => {
+    setPendingMapTac(tac);
+    setPendingOpensResults(true);
+    setCurrentView('converter');
+  };
+
+  const pages = (
+    <>
+      {currentView === 'login' && (
+        <Login
+          onLogin={handleLogin}
+          onSwitchToRegister={() => setCurrentView('register')}
+          onForgotPassword={() => setCurrentView('reset')}
+          onOpenPrivacy={() => setCurrentView('privacy')}
+        />
+      )}
+
+      {currentView === 'register' && (
+        <Register
+          onRegister={handleRegister}
+          onSwitchToLogin={() => setCurrentView('login')}
+        />
+      )}
+
+      {currentView === 'reset' && (
+        <PasswordReset onBackToLogin={() => setCurrentView('login')} />
+      )}
+
+      {currentView === 'verify' && (
+        <EmailVerification
+          email={userEmail}
+          onVerified={handleVerified}
+          onBackToLogin={() => setCurrentView('login')}
+        />
+      )}
+
+      {currentView === 'converter' && (
+        <ConvertPage
+          accessToken={isAuthenticated ? accessToken : undefined}
+          isGuest={isGuest}
+          onRequestLogin={() => setCurrentView('login')}
+          onOpenRule={handleOpenRule}
+          onNavigate={handleConvertTarget}
+          pendingTac={pendingMapTac}
+          onPendingTacConsumed={() => setPendingMapTac(null)}
+          pendingOpensResults={pendingOpensResults}
+        />
+      )}
+
+      {currentView === 'results' && (
+        <ResultsPage
+          accessToken={isAuthenticated ? accessToken : undefined}
+          onEditInConvert={handleSwitchToConverter}
+          onSend={() => setCurrentView('dissemination')}
+          onOpenRule={handleOpenRule}
+        />
+      )}
+
+      {currentView === 'visuals' && (
+        <LiveMapPage
+          onNavigate={openBetaView}
+          onOpenPlace={handleMapOpenPlace}
+          focusStation={mapFocusStation}
+        />
+      )}
+
+      {currentView === 'history' && (
+        <HistoryPage
+          accessToken={isAuthenticated ? accessToken : undefined}
+          onRequestLogin={() => setCurrentView('login')}
+          onOpenSession={handleLoadWorkSession}
+          onNewConversion={handleSwitchToConverter}
+          onOpenRule={handleOpenRule}
+        />
+      )}
+
+      {currentView === 'catalog' && (
+        <RulesCatalogPage
+          onNavigate={openView}
+          focusCode={catalogFocusCode ?? undefined}
+          initialFamily={catalogFocusFamily ?? undefined}
+          accessToken={isAuthenticated ? accessToken : undefined}
+          onFocusHandled={() => {
+            setCatalogFocusCode(null);
+            setCatalogFocusFamily(null);
+          }}
+        />
+      )}
+
+      {currentView === 'dictionary' && <CodeNameDictionaryPage onNavigate={openView} />}
+
+      {currentView === 'glossary' && (
+        <Annex3GlossaryPage
+          focusTermId={glossaryFocusTermId}
+          onFocusHandled={() => setGlossaryFocusTermId(null)}
+        />
+      )}
+
+      {currentView === 'stations' && (
+        <StationHealthBetaPage onNavigate={openBetaView} accessToken={betaToken} />
+      )}
+
+      {currentView === 'preferences' && (
+        <PreferencesPage
+          onNavigate={openView}
+          signedIn={isAuthenticated}
+          accessToken={isAuthenticated ? accessToken : undefined}
+          onOpenCatalog={(family) => {
+            setCatalogFocusFamily(
+              family === 'lint' || family === 'iwxxm' ? family : null,
+            );
+            setCatalogFocusCode(null);
+            setCurrentView('catalog');
+          }}
+        />
+      )}
+
+      {currentView === 'feed' && (
+        <LiveFeedPage onNavigate={openBetaView} onOpenResults={handleOpenInResults} />
+      )}
+
+      {currentView === 'dissemination' && (
+        <DisseminationPage onNavigate={openBetaView} accessToken={betaToken} />
+      )}
+
+      {currentView === 'wis2' && (
+        <Wis2SetupPage onNavigate={openBetaView} accessToken={betaToken} />
+      )}
+
+      {currentView === 'notFound' && (
+        <NotFoundPage onOpenConvert={handleSwitchToConverter} />
+      )}
+
+      {currentView === 'callback' && (
+        <AuthCallback
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          onVerified={handleVerified}
+        />
+      )}
+
+      {currentView === 'help' && <HelpPage onNavigate={openView} />}
+
+      {currentView === 'privacy' && <PrivacyPage onNavigate={openView} />}
+
+      {currentView === 'profile' && (
+        <ProfilePage
+          onNavigate={openView}
+          isGuest={isGuest}
+          userEmail={userEmail}
+          accessToken={isAuthenticated ? accessToken : undefined}
+          onSignedOut={handleLogout}
+        />
+      )}
+    </>
+  );
 
   return (
     <ThemeProvider>
       <GlossaryScope openGlossaryEntry={handleOpenGlossaryEntry}>
-        {showTermsGate ? (
-          <TermsConsentGate
-            onAcknowledge={() => {
-              acknowledgeSiteTerms();
-              setTermsAcknowledged(true);
-            }}
-          />
+        {showShell ? (
+          <AppShell
+            activeView={currentView}
+            onNavigate={openView}
+            isGuest={isGuest}
+            userEmail={userEmail || 'Operator'}
+            onLogout={handleLogout}
+          >
+            {pages}
+          </AppShell>
         ) : (
-          <>
-            {showShellNav && (
-              <AppShellNav
-                activeView={shellNavActiveView}
-                onNavigate={handleShellNavigate}
-              />
-            )}
-
-            {showBrandBanner && (
-              <ShellBrandBanner
-                preferencesSelected={currentView === 'preferences'}
-                onOpenPreferences={handleOpenPreferences}
-                onOpenHelp={() => setHelpChecklistOpen(true)}
-                isGuest={isGuest}
-                onRequestLogin={handleRequestLogin}
-                onLogout={handleLogout}
-              />
-            )}
-
-            <ConvertHelpChecklist
-              open={helpChecklistOpen}
-              onOpenChange={setHelpChecklistOpen}
-            />
-
-            {currentView === 'login' && (
-              <Login
-                onLogin={handleLogin}
-                onSwitchToRegister={() => setCurrentView('register')}
-                onForgotPassword={() => setCurrentView('reset')}
-                onContinueAsGuest={handleContinueAsGuest}
-              />
-            )}
-
-            {currentView === 'register' && (
-              <Register
-                onRegister={handleRegister}
-                onSwitchToLogin={() => setCurrentView('login')}
-              />
-            )}
-
-            {currentView === 'reset' && (
-              <PasswordReset onBackToLogin={() => setCurrentView('login')} />
-            )}
-
-            {currentView === 'verify' && (
-              <EmailVerification
-                email={userEmail}
-                onVerified={handleVerified}
-                onBackToLogin={() => setCurrentView('login')}
-              />
-            )}
-
-            {(currentView === 'converter' ||
-              currentView === 'visuals' ||
-              currentView === 'history' ||
-              currentView === 'catalog' ||
-              currentView === 'dictionary' ||
-              currentView === 'glossary' ||
-              currentView === 'preferences' ||
-              currentView === 'stations') && (
-              <div hidden={currentView !== 'converter'}>
-                <FileConverter
-                  onLogout={handleLogout}
-                  userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
-                  accessToken={isAuthenticated ? accessToken : undefined}
-                  isGuest={isGuest}
-                  suppressBrandBanner
-                  onRequestLogin={handleRequestLogin}
-                  onOpenHistory={handleOpenHistory}
-                  onOpenPreferences={handleOpenPreferences}
-                  onLoadWorkSession={handleLoadWorkSession}
-                  onNewMetar={handleNewMetar}
-                  onSessionUpdated={handleSessionUpdated}
-                  onActiveSessionIdChange={setActiveWorkSessionId}
-                  activeWorkSessionId={activeWorkSessionId}
-                  loadedWorkSession={loadedWorkSession}
-                  pendingMapTac={pendingMapTac}
-                  onPendingMapTacConsumed={() => setPendingMapTac(null)}
-                  onOpenCatalog={(family, code) => {
-                    if (code) {
-                      setCatalogFocusCode(code);
-                    } else {
-                      setCatalogFocusCode(null);
-                    }
-                    if (family === 'lint' || family === 'iwxxm') {
-                      setCatalogFocusFamily(family);
-                    } else {
-                      setCatalogFocusFamily(null);
-                    }
-                    setCurrentView('catalog');
-                  }}
-                />
-              </div>
-            )}
-
-            {currentView === 'visuals' && (
-              <DecodeVisualsPage onOpenPlace={handleMapOpenPlace} />
-            )}
-
-            {currentView === 'history' && (
-              <MyMetarsPage
-                accessToken={isAuthenticated ? accessToken : undefined}
-                userEmail={isAuthenticated ? userEmail || 'Operator' : 'Local history'}
-                onBack={handleSwitchToConverter}
-                onOpenSession={handleLoadWorkSession}
-              />
-            )}
-
-            {currentView === 'catalog' && (
-              <LintValidationCatalogPage
-                focusCode={catalogFocusCode ?? undefined}
-                initialFamily={catalogFocusFamily ?? undefined}
-                onFocusHandled={() => {
-                  setCatalogFocusCode(null);
-                  setCatalogFocusFamily(null);
-                }}
-              />
-            )}
-
-            {currentView === 'dictionary' && <CodeNameDictionaryPage />}
-
-            {currentView === 'glossary' && (
-              <Annex3GlossaryPage
-                focusTermId={glossaryFocusTermId}
-                onFocusHandled={() => setGlossaryFocusTermId(null)}
-              />
-            )}
-
-            {currentView === 'stations' && <StationHealthPage />}
-
-            {currentView === 'preferences' && (
-              <PreferencesPage
-                userEmail={isGuest ? 'Guest' : userEmail || 'Operator'}
-                onOpenConvert={handleSwitchToConverter}
-                onOpenCatalog={(family) => {
-                  if (family === 'lint' || family === 'iwxxm') {
-                    setCatalogFocusFamily(family);
-                  } else {
-                    setCatalogFocusFamily(null);
-                  }
-                  setCatalogFocusCode(null);
-                  setCurrentView('catalog');
-                }}
-              />
-            )}
-
-            {currentView === 'callback' && (
-              <AuthCallback
-                onLogin={handleLogin}
-                onRegister={handleRegister}
-                onVerified={handleVerified}
-              />
-            )}
-          </>
+          pages
         )}
-
         <Toaster />
       </GlossaryScope>
     </ThemeProvider>

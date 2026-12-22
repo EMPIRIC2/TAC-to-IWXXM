@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from tac2iwxxm.gml_ids import uuid_for_gml_id
 from tac2iwxxm.taf_time_links import (
     base_forecast_phenomenon_href,
     failed_preview_nil_element,
@@ -57,11 +58,12 @@ def test_tc_f6_051_vrb_and_prob_taf_time_links_resolve() -> None:
     for tac in (_VRB, _PROB):
         xml = _convert(tac)
         assert unresolved_internal_hrefs(xml) == ()
-        assert 'xlink:href="#t.valid"' in xml
-        assert 'gml:id="t.valid"' in xml
+        valid = uuid_for_gml_id("t.valid", tac)
+        assert f'xlink:href="#{valid}"' in xml
+        assert f'gml:id="{valid}"' in xml
         assert "00000000-0000-4000-8000-000000000001" not in xml
     prob = _convert(_PROB)
-    assert 'gml:id="t.chg.1"' in prob
+    assert f'gml:id="{uuid_for_gml_id("t.chg.1", _PROB)}"' in prob
     assert "PROBABILITY_40_TEMPORARY_FLUCTUATIONS" in prob
 
 

@@ -13,9 +13,15 @@ import sys
 from collections.abc import Awaitable, Callable
 
 try:
+    from .api_body_limit import BodyLimitMiddleware
     from .api_http_helpers import ConvertRequestLoggingMiddleware, make_custom_openapi
+    from .api_text_guard import NulTextGuardMiddleware
+    from .api_validation_errors import install_validation_errors
 except ImportError:  # pragma: no cover - standalone script load
+    from api_body_limit import BodyLimitMiddleware
     from api_http_helpers import ConvertRequestLoggingMiddleware, make_custom_openapi
+    from api_text_guard import NulTextGuardMiddleware
+    from api_validation_errors import install_validation_errors
 
 # Add src directory to path for imports (for local uvicorn execution)
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -123,6 +129,7 @@ get_validation_orchestrator = api_deps.get_validation_orchestrator
 iwxxm_validate_fn = api_deps.iwxxm_validate_fn
 msgspec_json_response = api_deps.msgspec_json_response
 read_upload_files_text = api_deps.read_upload_files_text
+read_upload_files_texts = api_deps.read_upload_files_texts
 read_uploaded_text = api_deps.read_uploaded_text
 statistics_service = api_deps.statistics_service
 tac2iwxxm_split_bulletin = api_deps.tac2iwxxm_split_bulletin
@@ -131,7 +138,9 @@ webhook_service = api_deps.webhook_service
 # Routers import ``src.api`` as api_surface; load after wire/deps re-exports (TD-3b).
 try:
     from .routers import (
+        account,
         api_keys,
+        beta_pages,
         comprehensive_validation,
         conversion,
         conversion_meta,
@@ -142,18 +151,25 @@ try:
         icao_opmet,
         live_check,
         live_map,
+        live_map_data,
         mass_ingest,
+        privacy_analytics,
         quality_metrics,
         rule_catalogs,
+        rule_hits,
         station_health,
         station_health_eval,
+        station_health_station,
         tac_quality,
         validation,
         work_sessions,
+        work_sessions_trash,
     )
 except ImportError:
     from routers import (
+        account,
         api_keys,
+        beta_pages,
         comprehensive_validation,
         conversion,
         conversion_meta,
@@ -164,20 +180,29 @@ except ImportError:
         icao_opmet,
         live_check,
         live_map,
+        live_map_data,
         mass_ingest,
+        privacy_analytics,
         quality_metrics,
         rule_catalogs,
+        rule_hits,
         station_health,
         station_health_eval,
+        station_health_station,
         tac_quality,
         validation,
         work_sessions,
+        work_sessions_trash,
     )
 
 app = FastAPI(
-    title="METAR to IWXXM Backend API",
+    title="TAC to IWXXM API",
     version="0.1.0",
-    description="Convert TAC messages to IWXXM XML and validate the result.",
+    description=(
+        "HTTP API for the TAC to IWXXM operator platform: convert aviation TAC "
+        "(METAR, SPECI, TAF, SIGMET family, and related products) to IWXXM XML "
+        "and run validation."
+    ),
     lifespan=database_lifespan,
     openapi_tags=[
         {
@@ -206,6 +231,9 @@ app = FastAPI(
 install_fastapi_observability(app=app, service_name="backend")
 install_abuse_controls(app)
 install_api_key_auth(app)
+install_validation_errors(app)  # 422 without input echo (NaN, deep nesting, surrogates, secrets)
+app.add_middleware(NulTextGuardMiddleware)  # 422 for JSON text Postgres cannot store (NUL)
+app.add_middleware(BodyLimitMiddleware)  # 64 KB cap on Beta write paths, before the body is read
 
 
 allowed_origins = get_cors_origins()
@@ -309,6 +337,12 @@ except Exception as e:  # pragma: no cover - defensive
     logger.error(f"DEBUG: Failed to include evaluation router: {e}", exc_info=True)
 
 try:
+    # Trash, export and import first: /trash and /export are not session ids.
+    app.include_router(
+        work_sessions_trash.router,
+        prefix="/api/v1/work-sessions",
+        tags=["Work Sessions"],
+    )
     app.include_router(
         work_sessions.router,
         prefix="/api/v1/work-sessions",
@@ -354,17 +388,25 @@ except Exception as e:  # pragma: no cover - defensive
 
 try:
     app.include_router(api_keys.router)
+    app.include_router(privacy_analytics.router)
+    app.include_router(rule_hits.router)
+    app.include_router(account.router)
     app.include_router(health.router)
     app.include_router(conversion_meta.router)
     app.include_router(tac_quality.router)
     app.include_router(rule_catalogs.router)
     app.include_router(conversion.router)
     app.include_router(comprehensive_validation.router)
+    app.include_router(live_map_data.router)
     app.include_router(live_map.router)
     app.include_router(live_check.router)
+    # Beta page APIs: fixed station-health paths must mount before station_health/{icao}.
+    app.include_router(beta_pages.router)
     # Eval-benchmark must mount before station_health/{icao} or "eval-benchmark"
     # is captured as an ICAO path param.
     app.include_router(station_health_eval.router)
+    # /station-health/stations must mount before station_health/{icao} too.
+    app.include_router(station_health_station.router)
     app.include_router(station_health.router)
     logger.info("DEBUG: included TD-3b routers successfully")
 except Exception as e:  # pragma: no cover - defensive

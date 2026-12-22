@@ -41,7 +41,7 @@ export interface PrivacyPreferences {
   noticeSchemaVersion: number | null;
   /**
    * ISO timestamp when the public quality disclaimer and site terms were
-   * acknowledged. Null until the operator continues past the gate.
+   * acknowledged. Null until the operator confirms on first Convert.
    */
   termsAcknowledgedAt: string | null;
 }
@@ -153,10 +153,11 @@ function normalizePrivacyPreferences(input: unknown): PrivacyPreferences {
  * Function `readStoredPreferences`.
  */
 function readStoredPreferences(): PrivacyPreferences {
-  if (typeof localStorage === 'undefined') {
-    return defaultPrivacyPreferences();
-  }
   try {
+    // Reading `localStorage` itself throws when the browser blocks storage.
+    if (typeof localStorage === 'undefined') {
+      return defaultPrivacyPreferences();
+    }
     const raw = localStorage.getItem(PRIVACY_PREFS_STORAGE_KEY);
     if (!raw) {
       return defaultPrivacyPreferences();
@@ -171,10 +172,14 @@ function readStoredPreferences(): PrivacyPreferences {
  * Function `writeStoredPreferences`.
  */
 function writeStoredPreferences(prefs: PrivacyPreferences): void {
-  if (typeof localStorage === 'undefined') {
-    return;
+  try {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    localStorage.setItem(PRIVACY_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    // Storage blocked: the choice applies in this tab only.
   }
-  localStorage.setItem(PRIVACY_PREFS_STORAGE_KEY, JSON.stringify(prefs));
 }
 
 /**
@@ -349,8 +354,12 @@ export function canPersistWorkHistoryLocal(prefs?: PrivacyPreferences): boolean 
  * const _ = true;
  */
 export function clearPrivacyPreferences(): void {
-  if (typeof localStorage === 'undefined') {
-    return;
+  try {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    localStorage.removeItem(PRIVACY_PREFS_STORAGE_KEY);
+  } catch {
+    // Storage blocked: nothing is stored.
   }
-  localStorage.removeItem(PRIVACY_PREFS_STORAGE_KEY);
 }

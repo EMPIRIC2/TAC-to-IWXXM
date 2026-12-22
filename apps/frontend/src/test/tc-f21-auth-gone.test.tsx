@@ -45,12 +45,16 @@ vi.mock('sonner', () => ({
   Toaster: () => null,
 }));
 
-vi.mock('@/app/components/FileConverter', () => ({
-  FileConverter: () => <div data-testid="file-converter" />,
+vi.mock('@/app/components/convert/ConvertPage', () => ({
+  ConvertPage: () => <div data-testid="file-converter" />,
 }));
 
-vi.mock('@/app/components/MyMetarsPage', () => ({
-  MyMetarsPage: () => <div data-testid="my-metars" />,
+vi.mock('@/app/components/results/ResultsPage', () => ({
+  ResultsPage: () => <div data-testid="results-view" />,
+}));
+
+vi.mock('@/app/components/history/HistoryPage', () => ({
+  HistoryPage: () => <div data-testid="my-metars" />,
 }));
 
 vi.mock('@/app/components/auth/Login', () => ({
@@ -90,6 +94,7 @@ vi.mock('@/app/components/ui/sonner', () => ({
 import App from '@/app/App';
 import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 import userEvent from '@testing-library/user-event';
+import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 
 /**
  *
@@ -104,7 +109,7 @@ function authHeaderFromFetchCall(): string | undefined {
 describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
+    resetWorkbenchTestStorage();
     acknowledgeSiteTerms();
     vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
     (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
@@ -135,7 +140,7 @@ describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
     expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
   });
 
-  it('opens optional login UX from Sign in and returns via continue-as-guest', async () => {
+  it('opens optional login UX from Sign in and returns to Convert from the menu', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -143,9 +148,7 @@ describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
     expect(screen.queryByTestId('file-converter')).not.toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole('button', { name: /continue without signing in/i }),
-    );
+    await user.click(screen.getByRole('link', { name: 'Convert' }));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
 

@@ -48,7 +48,8 @@ env:
   # Canonical Supabase secrets (preferred). Deprecated FRONTEND_VITE_* kept for one-release shim.
   SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
   SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  # No product DATABASE_URL here: CI must not reach a hosted database. Jobs that need
+  # Postgres start their own container (TC-CI-DB-001).
   FRONTEND_VITE_SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
   FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
   # Default bake URLs are prod; Deploy jobs override per environment (EV-043).
@@ -322,6 +323,11 @@ jobs:
           python -m pip install --upgrade pip uv
           uv sync
 
+      # Backend and bug suites assert that Schematron ran; a missing validator fails them.
+      - name: Build Rust Schematron validator
+        if: matrix.package == 'backend' || matrix.package == 'bugs'
+        uses: ./.github/actions/build-iwxxm-validate-native
+
       - name: Install pnpm
         if: matrix.package == 'shared' || matrix.package == 'frontend'
         uses: pnpm/action-setup@v4
@@ -365,6 +371,11 @@ jobs:
             --cov-report=term-missing \
             --cov-fail-under=100 -v)
           uv run python scripts/ci/check_per_file_coverage.py apps/backend/coverage.json
+
+      # Separate run with --no-cov: these tests do not count towards the unit coverage gate.
+      - name: Run backend integration tests
+        if: matrix.package == 'backend'
+        run: make test-integration-backend
 
       # F31 / EV-047 — JWKS Auth units; package + per-file ≥95% (D-S056-cov95-scope=2).
       - name: Run auth unit tests with coverage
@@ -516,9 +527,10 @@ jobs:
         if: matrix.package == 'bugs'
         run: uv run pytest tests/bugs -m "not live and not live_api" --no-cov -v
 
-      - name: Run Caribbean tester regression kit
+      - name: Run Caribbean / CMO tester regression kit
         if: matrix.package == 'bugs'
-        run: uv run pytest tests/regression/caribbean_tester --no-cov -q
+        # Full CMO path list (scripts/ci/cmo_regression_paths.txt) — same as Tester regression.
+        run: make test-cmo-regression
 
       - name: Upload package coverage XML artifact
         if: always() && contains(fromJSON('["shared","auth","backend","tac2iwxxm","iwxxm-validate","tac-validate","workflows"]'), matrix.package)
@@ -806,6 +818,84 @@ jobs:
               throw err;
             }
 
+  # Live evals visible on every PR: latest live-eval summary artifacts from the
+  # stage (Staging smoke) and main (Production smoke) runs, rendered as a sticky
+  # comment. Read-only against Actions; soft-fails on transient GitHub errors.
+  live-eval-pr-comment:
+    runs-on: ubuntu-latest
+    name: Live evals PR comment
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+      - name: Download latest live-eval summaries (stage + main)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p live-eval-artifacts
+          for host in staging production; do
+            # Newest artifact of that name across completed runs (any branch/event).
+            id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=live-eval-summary-${host}&per_page=1" \
+              --jq '[.artifacts[] | select(.expired == false)][0].id // empty')"
+            if [ -z "${id}" ]; then
+              echo "::notice::no live-eval-summary-${host} artifact yet"
+              continue
+            fi
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}/zip" > "live-eval-artifacts/${host}.zip"
+            unzip -o -q "live-eval-artifacts/${host}.zip" -d "live-eval-artifacts/${host}"
+          done
+      - name: Format live-eval markdown
+        run: python3 scripts/ci/format_live_eval_pr_comment.py live-eval-artifacts > live-eval-pr-comment.md
+      - name: Post or update sticky live-eval PR comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- live-eval-pr-comment -->';
+            const body = fs.readFileSync('live-eval-pr-comment.md', 'utf8');
+            if (!body.includes(marker)) {
+              core.setFailed('live-eval comment missing sticky marker');
+              return;
+            }
+            const transient = new Set([429, 500, 502, 503]);
+            try {
+              const { data: comments } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                per_page: 100,
+              });
+              const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: context.issue.number,
+                  body,
+                });
+              }
+            } catch (err) {
+              const status = err.status ?? err.response?.status;
+              if (transient.has(status)) {
+                core.warning(`Live-eval sticky comment skipped (GitHub API ${status}): ${err.message}`);
+                return;
+              }
+              throw err;
+            }
+
   # Postgres service + idempotent alembic upgrade head.
   test-alembic:
     if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.ops != 'none') }}
@@ -1045,6 +1135,9 @@ jobs:
           python -m pip install --upgrade pip uv
           uv sync
 
+      - name: Build Rust Schematron validator
+        uses: ./.github/actions/build-iwxxm-validate-native
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
@@ -1077,6 +1170,67 @@ jobs:
           retention-days: 7
 
   # ============================================================================
+  # E2E CMO — Caribbean tester Playwright (CMO-01..29 operator UX / convert journeys).
+  # Dedicated job keeps e2e-smoke budget small; required for Deploy like e2e-smoke.
+  # ============================================================================
+  e2e-cmo:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && github.event.inputs.ops != 'none') }}
+    runs-on: ubuntu-latest
+    name: E2E CMO (Playwright)
+    env:
+      METAR_CONFIG_ENV: local
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip uv
+          uv sync
+
+      - name: Build Rust Schematron validator
+        uses: ./.github/actions/build-iwxxm-validate-native
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser (chromium)
+        run: pnpm --filter @metar/e2e exec playwright install chromium
+
+      - name: Run CMO Playwright specs
+        run: make test-e2e-cmo
+
+      - name: Upload CMO Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-cmo-report
+          path: |
+            apps/e2e/playwright-report/
+            apps/e2e/test-results/
+          retention-days: 7
+
+  # ============================================================================
   # E2E FULL — Playwright full suite on stage→main promote PRs only (EV-061 / #1015).
   # Distinct from e2e-smoke (Deploy needs). Required check context: E2E Full (Playwright).
   # ============================================================================
@@ -1084,8 +1238,27 @@ jobs:
     runs-on: ubuntu-latest
     name: E2E Full (Playwright)
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    # The Beta pages, consent and analytics need Postgres. Demo stations are local seed data.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tac_e2e
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
     env:
       METAR_CONFIG_ENV: local
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
+      LIVE_MAP_CACHE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
+      LIVE_MAP_EVAL_REFRESH_ENABLED: "1"
+      PLAYWRIGHT_API_BASE_URL: http://localhost:18001
       # Auth routes need URL (F31). Publishable key already set at workflow env.
       SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
       # Non-production logout fixture. The require step fails if this file is missing.
@@ -1110,6 +1283,9 @@ jobs:
           python -m pip install --upgrade pip uv
           uv sync
 
+      - name: Build Rust Schematron validator
+        uses: ./.github/actions/build-iwxxm-validate-native
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
@@ -1124,6 +1300,14 @@ jobs:
 
       - name: Install Playwright browser (chromium)
         run: pnpm --filter @metar/e2e exec playwright install chromium
+
+      # Last step before the tests: the Live map's "Latest" filter covers one hour.
+      - name: Migrate and seed the browser test database
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/tac_e2e
+        run: |
+          make db-migrate
+          cd apps/backend && uv run python scripts/seed_beta_pages_demo.py --database-url "$DATABASE_URL"
 
       - name: Run Playwright full suite
         run: make test-e2e-playwright
@@ -1148,7 +1332,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     name: Deploy (${{ github.ref_name }})
-    needs: [test, test-alembic, rust-crates-gate, tac2iwxxm-native, converter-perf, e2e-smoke, openaip-station-lookup]
+    needs: [test, test-alembic, rust-crates-gate, tac2iwxxm-native, converter-perf, e2e-smoke, e2e-cmo, openaip-station-lookup]
     if: |
       (github.event.inputs.ops != 'staging-alembic-hmac' && github.event.inputs.ops != 'ghcr-doks-pull') && (
       (github.event_name == 'push' && github.ref == 'refs/heads/stage') ||
@@ -1391,12 +1575,22 @@ jobs:
     env:
       LIVE_API_URL: https://api.staging.tac-to-iwxxm.com
       LIVE_FRONTEND_URL: https://app.staging.tac-to-iwxxm.com
+      # The frontend image bakes VITE_FRONTEND_DEPLOY_MARK=github.sha; smoke must
+      # run against this commit, not the previous release behind a stuck rollout.
+      EXPECTED_DEPLOY_MARK: ${{ github.sha }}
+      # Non-production logout fixture for TC-EV060-1006-003 (same as e2e-smoke / e2e-cmo).
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
       # Host-header fallback until Porkbun A records → staging LB (EV-044).
       STAGING_LB_IP: "143.244.202.13"
       DOKS_LB_IP: "143.244.202.13"
       # Optional auth for authenticated live_api cases (public probes always run).
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      # login_with_backoff needs the GoTrue origin; the publishable key is workflow env.
+      SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
+      # Per-suite junit XML for the live-eval summary artifact / PR comment. The job
+      # default names the staging_smoke.sh eval-benchmark pytest; live steps override.
+      PYTEST_ADDOPTS: --junitxml=live-eval/smoke-benchmark.xml
       # NFR-007 — convert/lint/validate live_api cases need X-API-Key when required.
       DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
     steps:
@@ -1412,11 +1606,190 @@ jobs:
         run: |
           python -m pip install --upgrade pip uv
           uv sync
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser (chromium)
+        run: pnpm --filter @metar/e2e exec playwright install chromium
       - name: Wait briefly for ingress/TLS
         run: sleep 20
       - name: Run staging smoke (connectivity + eval benchmark)
         # FR-064 / NFR-028 — curl probes include station-health/eval-benchmark.
         run: bash scripts/deploy/staging_smoke.sh
+      - name: Frontend serves the deployed commit (deploy mark)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-deploy-mark.xml
+        run: make test-live-deploy-mark
+      - name: Each page URL serves its own document; unknown paths 404
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-page-urls.xml
+        run: make test-live-page-urls
       - name: Live API tests (FR-064 / NFR-028)
         # Public live_api cases required; authenticated cases skip without ADMIN_*.
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-api.xml
         run: make test-live-api
+      - name: Live CMO convert/lint themes
+        # Representative CMO-01..29 API cases against staging (not health-only).
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-cmo.xml
+        run: make test-live-cmo
+      # #1804 — the recorded live suites below were manual-only; CI reported green
+      # while they failed. No continue-on-error: a failure fails Staging smoke,
+      # which scripts/ci/staging_gate.sh requires for the stage→main promote PR
+      # (EV-043 / TC-F30-012).
+      - name: Live bulletin (TC-LIVE-F6-030)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-bulletin.xml
+        run: make test-live-bulletin
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
+      - name: Live Playwright e2e (app.staging)
+        # DISABLE_AUTH=false; signs in with ADMIN_* via the live frontend.
+        run: make test-live-e2e
+      - name: Report flaky Playwright tests (retried-then-passed)
+        # retries=2 hides intermittent failures as passes; annotate + step summary.
+        if: always()
+        run: python3 scripts/ci/check_playwright_flaky.py apps/e2e/test-results/results.json
+      - name: Write live-eval summary
+        if: always()
+        run: |
+          LIVE_EVAL_RECORDED_AT="$(date -u +%Y-%m-%dT%H:%MZ)" \
+          python3 scripts/ci/live_eval_summary.py --host staging \
+            --out live-eval/live-eval-summary-staging.json \
+            --junit-dir live-eval --playwright apps/e2e/test-results/results.json
+      - name: Upload live-eval summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-eval-summary-staging
+          path: live-eval/live-eval-summary-staging.json
+          retention-days: 90
+      - name: Upload live Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-live-staging-report
+          path: |
+            apps/e2e/playwright-report/
+            apps/e2e/test-results/
+          # 30 days so a live regression trend can be reconstructed between promotes.
+          retention-days: 30
+
+  # ============================================================================
+  # PRODUCTION / MAIN live smoke — live API + CMO + bulletin + Playwright e2e
+  # against prod. Runs after prod Deploy (tag *-deploy or dispatch) and, since
+  # #1804, on every push to main (stage→main promote). Deploy does not run on a
+  # bare main push (prod Deploy is the tag / dispatch gate), so the main-push
+  # path requires the full Test (*) matrix instead of a Deploy result and smokes
+  # the prod release that is live at promote time.
+  # Manual: workflow_dispatch with LIVE_API_URL=https://api.tac-to-iwxxm.com make test-live-cmo
+  # ============================================================================
+  production-smoke:
+    runs-on: ubuntu-latest
+    name: Production smoke (live CMO)
+    needs: [deploy, test]
+    # !cancelled() lets this job evaluate when Deploy was skipped (main push).
+    if: |
+      !cancelled() && (
+        (needs.deploy.result == 'success' && (
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && startsWith(github.ref_name, 'v') && endsWith(github.ref_name, '-deploy')) ||
+          (github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'production')
+        )) ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.result == 'success' && needs.deploy.result != 'failure')
+      )
+    permissions:
+      contents: read
+    env:
+      LIVE_API_URL: https://api.tac-to-iwxxm.com
+      LIVE_FRONTEND_URL: https://app.tac-to-iwxxm.com
+      # Non-production logout fixture for TC-EV060-1006-003 (same as e2e-smoke / e2e-cmo).
+      E2E_LOGOUT_FIXTURE: apps/e2e/fixtures/ci-logout.json
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      # login_with_backoff needs the GoTrue origin; the publishable key is workflow env.
+      SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
+      # Per-suite junit XML for the live-eval summary artifact / PR comment. The job
+      # default names the staging_smoke.sh eval-benchmark pytest; live steps override.
+      PYTEST_ADDOPTS: --junitxml=live-eval/smoke-benchmark.xml
+      DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install uv and workspace
+        run: |
+          python -m pip install --upgrade pip uv
+          uv sync
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser (chromium)
+        run: pnpm --filter @metar/e2e exec playwright install chromium
+      - name: Wait briefly for ingress/TLS
+        run: sleep 20
+      - name: Live API health
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-api.xml
+        run: make test-live-api
+      - name: Each page URL serves its own document; unknown paths 404
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-page-urls.xml
+        run: make test-live-page-urls
+      - name: Live CMO convert/lint themes (main/prod)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-cmo.xml
+        run: make test-live-cmo
+      - name: Live bulletin (TC-LIVE-F6-030, prod)
+        env:
+          PYTEST_ADDOPTS: --junitxml=live-eval/live-bulletin.xml
+        run: make test-live-bulletin
+      - name: Require non-production logout fixture
+        run: python3 scripts/ci/check_e2e_logout_fixture.py
+      - name: Live Playwright e2e (app prod)
+        run: make test-live-e2e
+      - name: Report flaky Playwright tests (retried-then-passed)
+        # retries=2 hides intermittent failures as passes; annotate + step summary.
+        if: always()
+        run: python3 scripts/ci/check_playwright_flaky.py apps/e2e/test-results/results.json
+      - name: Write live-eval summary
+        if: always()
+        run: |
+          LIVE_EVAL_RECORDED_AT="$(date -u +%Y-%m-%dT%H:%MZ)" \
+          python3 scripts/ci/live_eval_summary.py --host production \
+            --out live-eval/live-eval-summary-production.json \
+            --junit-dir live-eval --playwright apps/e2e/test-results/results.json
+      - name: Upload live-eval summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-eval-summary-production
+          path: live-eval/live-eval-summary-production.json
+          retention-days: 90
+      - name: Upload live Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-live-prod-report
+          path: |
+            apps/e2e/playwright-report/
+            apps/e2e/test-results/
+          # 30 days so a live regression trend can be reconstructed between promotes.
+          retention-days: 30

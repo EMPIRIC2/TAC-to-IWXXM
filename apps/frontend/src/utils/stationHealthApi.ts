@@ -4,6 +4,20 @@
 
 import { apiUrl } from './apiBase';
 
+export {
+  fetchStationHealthSeries,
+  fetchStationHealthStationSearch,
+  STATION_HEALTH_SERIES_METRICS,
+} from './stationHealthStationApi';
+export type {
+  StationHealthSeriesMetric,
+  StationHealthSeriesParams,
+  StationHealthSeriesPoint,
+  StationHealthSeriesResponse,
+  StationHealthStationSearchItem,
+  StationHealthStationSearchResponse,
+} from './stationHealthStationApi';
+
 /**
  * Per-product grade row for one station window.
  * @example
@@ -36,6 +50,23 @@ export interface StationCentennialMetric {
 }
 
 /**
+ * Tier 1 WMO/ICAO-traceable dimension for one station window.
+ * @example
+ * const _ = true;
+ */
+export interface StationTier1Dimension {
+  id: string;
+  label: string;
+  score_pct?: number | null;
+  band: string;
+  numerator: number;
+  denominator: number;
+  source: string;
+  notes?: string;
+  schematron_commit?: string | null;
+}
+
+/**
  * One station row in the health list payload.
  * @example
  * const _ = true;
@@ -51,6 +82,9 @@ export interface StationHealthListItem {
   file_format_counts?: Record<string, number>;
   issue_code_counts?: Record<string, number>;
   centennial_metrics?: StationCentennialMetric[];
+  tier1_dimensions?: StationTier1Dimension[];
+  tier2_counts?: Record<string, unknown>;
+  grading_profile?: string;
 }
 
 /**
@@ -66,6 +100,36 @@ export interface StationHealthListResponse {
     station_count: number;
     grade_counts: Record<string, number>;
   };
+}
+
+/**
+ * Detail payload for GET `/api/v1/station-health/{icao}`.
+ *
+ * @example
+ * const _ = true;
+ */
+export interface StationHealthDetailResponse {
+  icao: string;
+  name?: string | null;
+  wmo_region: string;
+  record_count: number;
+  windows?: Record<string, StationHealthDetailWindow>;
+}
+
+/**
+ * One window block on the station detail payload.
+ *
+ * @example
+ * const _ = true;
+ */
+export interface StationHealthDetailWindow {
+  overall_grade: string;
+  overall_score: number;
+  tier1_dimensions?: StationTier1Dimension[];
+  products?: StationProductGrade[];
+  issue_code_counts?: Record<string, number>;
+  tier2_counts?: Record<string, unknown>;
+  grading_profile?: string;
 }
 
 /**
@@ -91,6 +155,10 @@ export interface StationHealthListParams {
   product?: string;
   grade?: string;
   region?: string;
+  /** Comma list of ICAO ids; a trailing `*` matches a prefix (for example `MK*`). */
+  icao?: string;
+  /** Free-text station search: ICAO prefix or name fragment. */
+  q?: string;
   limit?: number;
   signal?: AbortSignal;
 }
@@ -110,6 +178,8 @@ function listQuerySuffix(params: StationHealthListParams): string {
     ['product', params.product],
     ['grade', params.grade],
     ['region', params.region],
+    ['icao', params.icao],
+    ['q', params.q],
   ];
   for (const [key, value] of stringFilters) {
     const trimmed = value?.trim();
@@ -122,6 +192,33 @@ function listQuerySuffix(params: StationHealthListParams): string {
   }
   const encoded = query.toString();
   return encoded ? `?${encoded}` : '';
+}
+
+/**
+ * Fetch one station health detail row (6h window block by default on server).
+ *
+ * @param icao - ICAO id
+ * @param signal - Optional abort signal
+ * @returns Detail payload with per-window grades
+ * @example
+ * const _ = true;
+ */
+export async function fetchStationHealthDetail(
+  icao: string,
+  signal?: AbortSignal,
+): Promise<StationHealthDetailResponse> {
+  const code = icao.trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9]{3}$/.test(code)) {
+    throw new Error('station-health detail requires a valid ICAO code');
+  }
+  const response = await fetch(apiUrl(`/station-health/${code}`), {
+    method: 'GET',
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`station-health detail failed: ${response.status}`);
+  }
+  return response.json() as Promise<StationHealthDetailResponse>;
 }
 
 /**

@@ -46,7 +46,7 @@ REQUIRED_APPROVED_OMITS = frozenset(
 FE_EXECUTABLE_EXCLUDES = frozenset(
     {
         "src/utils/tacEditorSpans.ts",
-        "src/app/components/TacEditor.tsx",
+        "src/app/components/convert/ConvertInputPanel.tsx",
         "src/utils/liveAssist.ts",
         "src/hooks/useLiveWorkbenchAssist.ts",
         "src/utils/gunzip.ts",

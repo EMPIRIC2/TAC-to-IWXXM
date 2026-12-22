@@ -1,7 +1,7 @@
 # TAC to IWXXM
 
 [![CI/CD](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/ci-cd.yml)
-[![E2E](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/e2e-tests.yml/badge.svg)](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/e2e-tests.yml)
+[![Live Canary](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/live-canary.yml/badge.svg)](https://github.com/EMPIRIC2/TAC-to-IWXXM/actions/workflows/live-canary.yml)
 
 This repository turns aviation Traditional Alphanumeric Code (TAC) into
 World Meteorological Organization (WMO) IWXXM XML.
@@ -58,8 +58,8 @@ controls are marked beta. Send feedback through
 
 Operator notes:
 
-- [One-pager](apps/frontend/public/help/operator-one-pager.md)
-- [Handbook](apps/frontend/public/help/operator-handbook.md)
+- [One-pager](apps/frontend/public/help-files/operator-one-pager.md)
+- [Handbook](apps/frontend/public/help-files/operator-handbook.md)
 
 The Help control in the converter header opens in-app instructions and links the one-pager.
 

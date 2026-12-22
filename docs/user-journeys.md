@@ -2,7 +2,7 @@
 
 > Matrix: [user-journeys.csv](user-journeys.csv) 
 > Tests: [test-plan.csv](test-plan.csv) 
-> Last updated: 2026-11-10
+> Last updated: 2026-12-08
 
 The CSV matrix is the source of truth for journey rows.
 This file defines columns and linkage rules only.
