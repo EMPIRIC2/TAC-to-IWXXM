@@ -132,6 +132,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   check rejected the file. Both stayed under `layers_passed`, so the page showed a
   tick on a failed step. Convert and Results now also show the XSD or Schematron
   message that rejected the file (TC-VAL-STRICT-012). [Corpus: api]
+- Schematron no longer rejects a report whose temperature, dew point or pressure is
+  missing. The Rust engine could not read `xsi:nil`, so rules for units fired on nil
+  values and Convert said "Not valid" (TC-VAL-STRICT-014). [Corpus: product §F2]
+  [Corpus: product §F13]
 - IWXXM validation no longer reports checks that did not run. XSD now runs strictly
   on every server from local schema copies (IWXXM-US extensions included for the
   `iwxxm_us` profile), and the API and worker images build the Rust Schematron
