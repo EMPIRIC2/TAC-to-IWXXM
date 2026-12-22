@@ -1238,8 +1238,27 @@ jobs:
     runs-on: ubuntu-latest
     name: E2E Full (Playwright)
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    # The Beta pages, consent and analytics need Postgres. Demo stations are local seed data.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tac_e2e
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
     env:
       METAR_CONFIG_ENV: local
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
+      LIVE_MAP_CACHE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
+      LIVE_MAP_EVAL_REFRESH_ENABLED: "1"
+      PLAYWRIGHT_API_BASE_URL: http://localhost:18001
       # Auth routes need URL (F31). Publishable key already set at workflow env.
       SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
       # Non-production logout fixture. The require step fails if this file is missing.
@@ -1281,6 +1300,14 @@ jobs:
 
       - name: Install Playwright browser (chromium)
         run: pnpm --filter @metar/e2e exec playwright install chromium
+
+      # Last step before the tests: the Live map's "Latest" filter covers one hour.
+      - name: Migrate and seed the browser test database
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/tac_e2e
+        run: |
+          make db-migrate
+          cd apps/backend && uv run python scripts/seed_beta_pages_demo.py --database-url "$DATABASE_URL"
 
       - name: Run Playwright full suite
         run: make test-e2e-playwright
