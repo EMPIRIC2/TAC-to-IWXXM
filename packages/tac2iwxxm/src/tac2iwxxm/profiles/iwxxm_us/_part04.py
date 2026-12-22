@@ -26,6 +26,7 @@ def emit_sigmet_iwxxm_us(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     xml = _with_us_namespace(xml)
     for prefix in ("basic", "conv", "va", "tc", "cnl"):
         xml = xml.replace(f'gml:id="sigmet.{prefix}.', 'gml:id="sigmet.us.', 1)
+    xml = _with_affected_states(xml, ir)
     ext = _sigmet_weather_hazards_extension(ir)
     return _inject_evolving_extension(xml, ext, "</iwxxm:SIGMETEvolvingCondition>")
 
@@ -49,7 +50,7 @@ def emit_airmet_iwxxm_us(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     """
     from tac2iwxxm.profiles.annex3_emit import emit_airmet_annex3
 
-    xml = emit_airmet_annex3(ir, iwxxm_version=iwxxm_version)
+    xml = emit_airmet_annex3(ir, iwxxm_version=iwxxm_version, with_outlook=True)
     xml = _with_us_namespace(xml)
     xml = xml.replace('gml:id="airmet.basic.', 'gml:id="airmet.us.', 1)
     ext = _airmet_weather_hazards_extension(ir)
@@ -73,3 +74,34 @@ def emit_airmet_iwxxm_us(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     if frzlvl_ext and "</iwxxm:AIRMET>" in xml:
         xml = xml.replace("</iwxxm:AIRMET>", f"{frzlvl_ext}</iwxxm:AIRMET>", 1)
     return xml
+
+
+def _with_affected_states(xml: str, ir: dict[str, Any]) -> str:
+    """
+    Add the states of a convective SIGMET to its area.
+
+    Parameters
+    ----------
+    xml : str
+        SIGMET XML.
+    ir : dict[str, Any]
+        Parsed product fields.
+
+    Returns
+    -------
+    str
+        XML with ``AffectedStates``, or the same XML when there is no area or no state.
+    """
+    states = str(ir.get("affected_states", "")).strip()
+    if not states or not ir.get("convective"):
+        return xml
+    return xml.replace(
+        "</aixm:horizontalProjection>",
+        f"""</aixm:horizontalProjection>
+              <aixm:extension>
+                <iwxxm-us:AffectedStates gml:id="states.{str(ir["fir"]).lower()}">
+                  <iwxxm-us:stateIDs>{escape(states)}</iwxxm-us:stateIDs>
+                </iwxxm-us:AffectedStates>
+              </aixm:extension>""",
+        1,
+    )

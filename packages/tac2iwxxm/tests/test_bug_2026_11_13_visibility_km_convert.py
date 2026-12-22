@@ -87,10 +87,11 @@ def test_missing_visibility_without_km_emits_missing_flag() -> None:
     ],
     ids=["miles", "five_digit", "long_km", "4digit_km"],
 )
-def test_convert_rejects_invalid_visibility_tokens(tac: str) -> None:
+def test_convert_quotes_invalid_visibility_tokens(tac: str) -> None:
     result = convert(tac, product="METAR")
-    codes = {i.code for i in result.issues}
-    assert "TRANSLATION_FAILED" in codes
+    left_out = [issue.message for issue in result.issues if issue.code == "TAC_TEXT_LEFT_OUT"]
+    assert len(left_out) == 1
+    assert f'"{tac.split()[4]}"' in left_out[0]
     assert result.xml is not None
-    assert "translationFailedTAC=" in result.xml
+    assert "translationFailedTAC=" not in result.xml
     assert "prevailingVisibility" not in result.xml

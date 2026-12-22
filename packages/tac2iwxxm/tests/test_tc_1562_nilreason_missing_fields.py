@@ -1,7 +1,7 @@
 """#1562: omitted METAR/SPECI fields emit common/nil/missing; lint stays error.
 
 Combinatorial matrix: success omit->nilReason x profiles; present fields must not
-gain spurious nilReason; malformed inputs stay TRANSLATION_FAILED; lint MISSING_*
+gain spurious nilReason; a malformed group is a nil and a warning quotes it; lint MISSING_*
 severity stays error. [Corpus: product §F6] [Corpus: product §F15] [Corpus: tests]
 """
 
@@ -70,13 +70,21 @@ _OMIT_CASES: list[tuple[str, str, str, tuple[str, ...], tuple[str, ...]]] = [
     ),
 ]
 
-_FAIL_CLOSED: list[tuple[str, str, str, str]] = [
-    ("typo_wind_vbr", "METAR", "METAR TKPK 232100Z VBR02KT 9999 FEW014CB 29/25 Q1013=", "missing wind group"),
+# (case_id, product, tac, quoted text, nil element)
+_MALFORMED: list[tuple[str, str, str, list[str], str]] = [
+    (
+        "typo_wind_vbr",
+        "METAR",
+        "METAR TKPK 232100Z VBR02KT 9999 FEW014CB 29/25 Q1013=",
+        ["VBR02KT"],
+        "surfaceWind",
+    ),
     (
         "partial_temp_tt_slash",
         "METAR",
         "METAR KJFK 231751Z 18012KT 10SM 15/ A3005=",
-        "missing temperature/dewpoint group",
+        [],
+        "dewpointTemperature",
     ),
 ]
 
@@ -140,21 +148,27 @@ def test_present_fields_do_not_get_spurious_nilreason(profile: str) -> None:
 
 @pytest.mark.parametrize("profile", _PROFILES)
 @pytest.mark.parametrize(
-    ("case_id", "product", "tac", "message"),
-    _FAIL_CLOSED,
-    ids=[row[0] for row in _FAIL_CLOSED],
+    ("case_id", "product", "tac", "quoted", "nil_element"),
+    _MALFORMED,
+    ids=[row[0] for row in _MALFORMED],
 )
-def test_malformed_groups_stay_translation_failed(
+def test_a_malformed_group_is_nil_and_the_rest_converts(
     profile: str,
     case_id: str,
     product: str,
     tac: str,
-    message: str,
+    quoted: list[str],
+    nil_element: str,
 ) -> None:
     del case_id
     result = convert(tac, product=product, profile=profile)
-    assert any(i.code == "TRANSLATION_FAILED" and i.message == message for i in result.issues), result.issues
-    assert result.xml is None or "MeteorologicalAerodromeObservation" not in (result.xml or "")
+    left_out = [i.message for i in result.issues if i.code == "TAC_TEXT_LEFT_OUT"]
+    assert len(left_out) == len(quoted)
+    assert all(f'"{text}"' in message for text, message in zip(quoted, left_out, strict=True))
+    assert not any(i.code == "TRANSLATION_FAILED" for i in result.issues)
+    assert result.xml is not None
+    assert re.search(rf'<iwxxm:{nil_element} [^>]*nilReason="{_NIL_MISSING}"', result.xml)
+    assert "prevailingVisibility" in result.xml
 
 
 @pytest.mark.parametrize("profile", _PROFILES)

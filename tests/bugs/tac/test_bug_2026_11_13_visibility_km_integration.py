@@ -131,9 +131,11 @@ def test_still_invalid_visibility_forms(tac: str, product: str, code: str) -> No
     report = lint(tac, product=product)
     assert any(i.code == code for i in report.issues)
     result = convert(tac, product=product)
-    assert any(i.code == "TRANSLATION_FAILED" for i in result.issues)
+    left_out = [i.message for i in result.issues if i.code == "TAC_TEXT_LEFT_OUT"]
+    assert len(left_out) == 1
+    assert f'"{tac.split()[4]}"' in left_out[0]
     assert result.xml is not None
-    assert "translationFailedTAC=" in result.xml
+    assert "translationFailedTAC=" not in result.xml
     assert "prevailingVisibility" not in result.xml
 
 

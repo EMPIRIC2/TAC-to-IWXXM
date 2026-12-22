@@ -7,14 +7,16 @@ import re
 from typing import Any
 
 from tac2iwxxm.bulletin import BulletinSplitError, parse_ahl
+from tac2iwxxm.code_list_policy import resolve_national_href
 from tac2iwxxm.slot_builders.metar_speci import parse_statute_mile_fraction
-from tac2iwxxm.taf_prob import is_unqualified_probability, probability_tempo_parts
 from tac2iwxxm.time_anchor import iso_stamp
+from tac2iwxxm.unread_text import READ, TacReader
 from tac2iwxxm.visibility_measure import (
     TAF_STATUTE_MILE_GROUP,
     prevailing_from_metre_group,
     prevailing_from_statute_miles,
 )
+from tac2iwxxm.weather_codes import PRESENT_WEATHER_CODES
 from metar_shared.time_tokens import (
     find_taf_issue_time_hit,
     incomplete_issue_time_message,
@@ -27,21 +29,23 @@ _TAF = re.compile(
     re.DOTALL,
 )
 
-_TAF_NIL_ONLY = re.compile(
-    r"^(?:TAF\s+)?(?:AMD\s+|COR\s+)?(?P<station>[A-Z][A-Z0-9]{3})\s+"
-    r"(?P<issue>\d{6})Z\s+NIL\b(?P<body>.*)$",
-    re.DOTALL,
+# The schema limits, taf.xsd and common.xsd.
+_MAX_CLOUD_LAYERS = 4
+_MAX_WEATHER_CODES = 3
+_MAX_TEMPERATURE_PAIRS = 2
+
+_WIND = re.compile(
+    r"(?<![\w/])(?P<dir>\d{3}|VRB)(?P<above>P)?(?P<spd>\d{2,3})"
+    r"(?:G(?P<gust_above>P)?(?P<gust>\d{2,3}))?(?P<uom>KT|MPS)\b"
 )
 
-_WIND = re.compile(r"\b(?P<dir>\d{3}|VRB)(?P<spd>\d{2,3})(?:G(?P<gust>\d{2,3}))?(?P<uom>KT|MPS)\b")
-
-_VIS_M = re.compile(r"\b(?P<vis>\d{4})\b")
+_VIS_M = re.compile(r"(?<![\w/])(?P<vis>\d{4})(?![\w/])")
 
 _VIS_SM = TAF_STATUTE_MILE_GROUP
 
 _NCLWS = re.compile(r"\bWS(?P<height>\d{3})/(?P<dir>\d{3})(?P<spd>\d{2,3})KT\b")
 
-_CLOUD = re.compile(r"\b(?P<amt>FEW|SCT|BKN|OVC)(?P<base>\d{3}|///)(?P<ctype>CB|TCU)?\b")
+_CLOUD = re.compile(r"(?<![\w/])(?P<amt>FEW|SCT|BKN|OVC)(?P<base>\d{3}|///)(?P<ctype>CB|TCU)?(?![\w/])")
 
 _NSC = re.compile(r"\bNSC\b")
 
@@ -59,18 +63,22 @@ _CNL = re.compile(r"\bCNL\b")
 
 _CAVOK = re.compile(r"\bC(?:AVOK|\s+A\s+V\s+O\s+K)\b")
 
-_BECMG = re.compile(
-    r"\bBECMG(?:\s+(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
-    re.DOTALL,
-)
+_NSW = re.compile(r"\bNSW\b")
 
-_TEMPO = re.compile(
-    r"\b(?:TEMPO|EMPO)(?:\s+(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
-    re.DOTALL,
-)
+_ICE_CRYSTALS = re.compile(r"(?<![\w/+-])IC(?![\w/])")
 
-_INTER = re.compile(
-    r"\bINTER(?:\s+(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
+_TX = re.compile(r"\bTX(?P<value>M?\d{2})/(?P<ddhh>\d{4})Z?\b")
+
+_TN = re.compile(r"\bTN(?P<value>M?\d{2})/(?P<ddhh>\d{4})Z?\b")
+
+_REMARKS = re.compile(r"\bRMKS?\b")
+
+# A report ends at ``=``. When that is missing, the next TAF heading ends it.
+_REPORT_END = re.compile(r"=|\bTAF\s+(?:(?:AMD|COR)\s+)?[A-Z][A-Z0-9]{3}\s+\d{6}Z")
+
+_CHANGE_HEADER = re.compile(
+    r"(?:PROB(?P<pct>30|40)\b\s*)?(?P<kind>TEMPO|EMPO|BECMG|INTER)?\b"
+    r"(?:\s*(?P<from>\d{4})/(?P<to>\d{4}))?\s*(?P<body>.*)$",
     re.DOTALL,
 )
 

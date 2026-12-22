@@ -484,7 +484,7 @@ def _advisory_centre(tac: str, label: str) -> str | None:
         Original TAC text.
 
     label : str
-        One of ``VAAC``, ``TCAC``, or ``SWXC``.
+        One of ``VAAC``, ``TCAC``, ``SWXC`` or ``SVO``.
 
     Returns
     -------

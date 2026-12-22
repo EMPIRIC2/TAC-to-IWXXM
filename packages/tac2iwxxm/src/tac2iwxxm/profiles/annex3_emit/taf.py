@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
+from tac2iwxxm.location_indicator import location_indicator_xml
 from tac2iwxxm.profiles.annex3_emit._common import *
 from tac2iwxxm.profiles.annex3_emit.taf_cloud import taf_cloud_block
 from tac2iwxxm.taf_time_links import base_forecast_phenomenon_href
@@ -139,8 +140,7 @@ def _taf_aerodrome_block(station: str, *, include_arp: bool) -> str:
         <aixm:AirportHeliportTimeSlice gml:id="ad.ts.{station.lower()}">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
-          <aixm:designator>{escape(station)}</aixm:designator>{name}
-          <aixm:locationIndicatorICAO>{escape(station)}</aixm:locationIndicatorICAO>{arp}
+          <aixm:designator>{escape(station)}</aixm:designator>{name}{location_indicator_xml(station)}{arp}
         </aixm:AirportHeliportTimeSlice>
       </aixm:timeSlice>
     </aixm:AirportHeliport>
@@ -196,15 +196,22 @@ def _taf_wind_block(fcst: dict[str, Any]) -> str:
         spd = str(fcst["wind_speed_kt"])
         uom = "[kn_i]"
         gust = fcst.get("wind_gust_kt")
+    above = {
+        name: f"\n          <iwxxm:{name}Operator>ABOVE</iwxxm:{name}Operator>" if fcst.get(key) else ""
+        for name, key in (("meanWindSpeed", "wind_speed_above"), ("windGustSpeed", "wind_gust_above"))
+    }
     gust_xml = ""
     if gust is not None:
-        gust_xml = f'\n          <iwxxm:windGustSpeed uom="{uom}">{_fmt_taf_speed(gust)}</iwxxm:windGustSpeed>'
+        gust_xml = (
+            f'\n          <iwxxm:windGustSpeed uom="{uom}">{_fmt_taf_speed(gust)}</iwxxm:windGustSpeed>'
+            f"{above['windGustSpeed']}"
+        )
     direction = ""
     if not variable:
         direction = f'\n          <iwxxm:meanWindDirection uom="deg">{fcst["wind_dir_deg"]}</iwxxm:meanWindDirection>'
     return f"""      <iwxxm:surfaceWind>
         <iwxxm:AerodromeSurfaceWindForecast variableWindDirection="{str(variable).lower()}">{direction}
-          <iwxxm:meanWindSpeed uom="{uom}">{spd}</iwxxm:meanWindSpeed>{gust_xml}
+          <iwxxm:meanWindSpeed uom="{uom}">{spd}</iwxxm:meanWindSpeed>{above["meanWindSpeed"]}{gust_xml}
         </iwxxm:AerodromeSurfaceWindForecast>
       </iwxxm:surfaceWind>
 """
@@ -227,18 +234,46 @@ def _taf_weather_block(fcst: dict[str, Any]) -> str:
     codes = fcst.get("weather")
     if not isinstance(codes, list) or not codes:
         return ""
-    # CA national forecast weather (e.g. IC) is emitted only via iwxxm-ca extension.
-    skip_national = bool(fcst.get("ca_forecast_weather_hrefs"))
+    if codes == ["NSW"]:
+        return f'      <iwxxm:weather nilReason="{_NIL_HREF.format(reason="nothingOfOperationalSignificance")}"/>\n'
+    return "".join(
+        f'      <iwxxm:weather xlink:href="{escape(_WX_HREF.format(code=str(code)))}"/>\n'
+        for code in cast(list[Any], codes)
+    )
+
+
+def _taf_temperature_block(ir: dict[str, Any]) -> str:
+    """
+    Write the pairs of maximum and minimum temperature.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed TAF.
+
+    Returns
+    -------
+    str
+        One ``iwxxm:temperature`` for each pair.
+    """
     parts: list[str] = []
-    for raw_code in cast(list[Any], codes):
-        token = str(raw_code)
-        if skip_national and token.upper() == "IC":
-            continue
-        href = escape(_WX_HREF.format(code=token))
-        parts.append(f'      <iwxxm:weather xlink:href="{href}"/>')
-    if not parts:
-        return ""
-    return "\n".join(parts) + "\n"
+    for idx, pair in enumerate(cast(list[dict[str, Any]], ir.get("temperatures") or []), start=1):
+        limits = "".join(
+            f"""
+          <iwxxm:{name}AirTemperature uom="Cel">{pair[f"{key}_c"]}</iwxxm:{name}AirTemperature>
+          <iwxxm:{name}AirTemperatureTime>
+            <gml:TimeInstant gml:id="t.{key}.{idx}">
+              <gml:timePosition>{pair[f"{key}_time"]}</gml:timePosition>
+            </gml:TimeInstant>
+          </iwxxm:{name}AirTemperatureTime>"""
+            for name, key in (("maximum", "max"), ("minimum", "min"))
+        )
+        parts.append(f"""      <iwxxm:temperature>
+        <iwxxm:AerodromeAirTemperatureForecast>{limits}
+        </iwxxm:AerodromeAirTemperatureForecast>
+      </iwxxm:temperature>
+""")
+    return "".join(parts)
 
 
 def _taf_change_forecasts(ir: dict[str, Any], station: str) -> str:
@@ -268,7 +303,7 @@ def _taf_change_forecasts(ir: dict[str, Any], station: str) -> str:
         indicator = str(change.get("change_indicator") or "BECOMING")
         cavok = "true" if change.get("cavok") else "false"
         vis = "" if change.get("cavok") else _taf_visibility_block(change)
-        wind = "" if change.get("cavok") else _taf_wind_block(change)
+        wind = _taf_wind_block(change)
         weather = "" if change.get("cavok") else _taf_weather_block(change)
         cloud = "" if change.get("cavok") else taf_cloud_block(change, gml_id=f"cloud.chg.{idx}.{station.lower()}")
         parts.append(
@@ -395,8 +430,8 @@ def emit_taf_annex3(
 
     aerodrome = _taf_aerodrome_block(station, include_arp=station == "YUDO")
 
-    # NIL without validity - empty baseForecast; omit validPeriod when unknown.
-    if ir.get("nil") and "valid_from_day" not in ir:
+    # A NIL report has an empty baseForecast and no period (TAF-3).
+    if ir.get("nil"):
         return f"""<?xml version="1.0" encoding="UTF-8"?>
 <iwxxm:TAF xmlns:iwxxm="{ns}"
     xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -417,27 +452,28 @@ def emit_taf_annex3(
 
     begin, end = _taf_period(ir)
 
-    if ir.get("nil"):
-        base_fcst = '  <iwxxm:baseForecast nilReason="http://codes.wmo.int/common/nil/missing"/>\n'
-        changes = ""
-    else:
-        cavok = "true" if ir.get("cavok") else "false"
-        base_wind_src = dict(ir)
-        base_wind_src["_base_wind_decimal"] = True
-        wind = _taf_wind_block(base_wind_src)  # TAF-7: required even when CAVOK
-        weather = "" if ir.get("cavok") else _taf_weather_block(ir)
-        vis = ""
-        cloud = ""
-        if not ir.get("cavok"):
-            vis = _taf_visibility_block(ir)
-            cloud = taf_cloud_block(ir, gml_id=f"cloud.base.{station.lower()}")
-        base_fcst = f"""  <iwxxm:baseForecast>
+    cavok = "true" if ir.get("cavok") else "false"
+    base_wind_src = dict(ir)
+    base_wind_src["_base_wind_decimal"] = True
+    # TAF-7 and TAF-8 ask for wind and cloud. A TAF that gives none says so with a nil.
+    wind = (
+        _taf_wind_block(base_wind_src)
+        or f'      <iwxxm:surfaceWind nilReason="{_NIL_HREF.format(reason="missing")}"/>\n'
+    )
+    weather = "" if ir.get("cavok") else _taf_weather_block(ir)
+    vis = ""
+    cloud = ""
+    if not ir.get("cavok"):
+        vis = _taf_visibility_block(ir)
+        cloud = taf_cloud_block(ir, gml_id=f"cloud.base.{station.lower()}")
+        cloud = cloud or f'      <iwxxm:cloud nilReason="{_NIL_HREF.format(reason="missing")}"/>\n'
+    base_fcst = f"""  <iwxxm:baseForecast>
     <iwxxm:MeteorologicalAerodromeForecast gml:id="fcst.base.{station.lower()}" cloudAndVisibilityOK="{cavok}">
       <iwxxm:phenomenonTime xlink:href="{base_forecast_phenomenon_href()}"/>
-{vis}{wind}{weather}{cloud}{forecast_extension}    </iwxxm:MeteorologicalAerodromeForecast>
+{vis}{wind}{weather}{cloud}{_taf_temperature_block(ir)}{forecast_extension}    </iwxxm:MeteorologicalAerodromeForecast>
   </iwxxm:baseForecast>
 """
-        changes = _taf_change_forecasts(ir, station)
+    changes = _taf_change_forecasts(ir, station)
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <iwxxm:TAF xmlns:iwxxm="{ns}"

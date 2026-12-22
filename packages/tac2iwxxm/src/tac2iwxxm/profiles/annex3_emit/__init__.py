@@ -31,9 +31,9 @@ from tac2iwxxm.profiles.annex3_emit.tca import _assert_tca_advisory_xml, emit_tc
 from tac2iwxxm.profiles.annex3_emit.vaa import _assert_vaa_advisory_xml, emit_vaa_annex3
 from tac2iwxxm.profiles.annex3_emit.vona import (
     _assert_vona_xml,
-    _vona_ash_movement_token,
     emit_vona_annex3,
 )
+from tac2iwxxm.profiles.annex3_emit.vona_ash import _vona_ash_movement_token
 
 __all__ = [
     "_assert_swxa_advisory_xml",

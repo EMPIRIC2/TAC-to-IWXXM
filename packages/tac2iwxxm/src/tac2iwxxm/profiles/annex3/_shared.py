@@ -6,6 +6,8 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
+from tac2iwxxm.location_indicator import location_indicator_xml
+
 NS = {
     "2025-2": "http://icao.int/iwxxm/2025-2",
     "2023-1": "http://icao.int/iwxxm/2023-1",
@@ -27,6 +29,10 @@ NIL_NSC = "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
 NIL_NCD = "http://codes.wmo.int/common/nil/notDetectedByAutoSystem"
 
 NIL_NOT_OBS = "http://codes.wmo.int/common/nil/notObservable"
+
+NIL_INAPPLICABLE = "http://codes.wmo.int/common/nil/inapplicable"
+
+SEA_STATE_HREF = "http://codes.wmo.int/bufr4/codeflag/0-22-061/{state}"
 
 NIL_WITHHELD = "http://codes.wmo.int/common/nil/withheld"
 

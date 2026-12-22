@@ -20,7 +20,7 @@ INTERACTIONS = REPO_ROOT / "tests" / "contracts" / "openapi-interactions.json"
 SCAN_OPERATIONS = 133
 SCAN_STATUSES = 259
 SCAN_REQUEST_FIELDS = 58
-SCAN_RESPONSE_FIELDS = 384
+SCAN_RESPONSE_FIELDS = 385
 
 
 @pytest.fixture

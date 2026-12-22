@@ -55,7 +55,7 @@ def test_cancellation_with_remark_converts_as_cancellation() -> None:
     assert result.ok
     assert result.xml is not None
     assert 'isCancelReport="true"' in result.xml
-    assert "cancelledReportSequenceNumber>3<" in result.xml
+    assert "cancelledReportSequenceNumber>A3<" in result.xml
     assert "LORENZO" not in result.xml
     assert "RMK" not in result.xml
     assert "<aixm:type>FIC</aixm:type>" in result.xml

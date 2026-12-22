@@ -10,21 +10,9 @@ from typing import Any, cast
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.profiles.annex3_emit._common import *
+from tac2iwxxm.profiles.annex3_emit.swxa_region import swxa_region_xml
 
-# Approximate lat bands / circles for SpaceWxLocation codes (vendor spacewx-A7-*).
-_SWXA_BANDS: dict[str, str] = {
-    "HNH": "60 180\n                                                                90 180\n                                                                90 -180\n                                                                60 -180\n                                                                60 180",
-    "MNH": "30 180\n                                                                60 180\n                                                                60 -180\n                                                                30 -180\n                                                                30 180",
-    "EQN": "00 180\n                                                                30 180\n                                                                30 -180\n                                                                00 -180\n                                                                00 180",
-    "EQS": "-30 180\n                                                                00 180\n                                                                00 -180\n                                                                -30 -180\n                                                                -30 180",
-    "MSH": "-60 180\n                                                                -30 180\n                                                                -30 -180\n                                                                -60 -180\n                                                                -60 180",
-    "HSH": "-90 180\n                                                                -60 180\n                                                                -60 -180\n                                                                -90 -180\n                                                                -90 180",
-}
-_SWXA_CIRCLES: dict[str, tuple[str, int]] = {
-    "DAYLIGHT_SIDE": ("-16.71 70.94", 10100),
-    "DAYSIDE": ("-16.71 70.94", 10100),
-    "NIGHTSIDE": ("9999 9999", 10100),
-}
+_NIL = "http://codes.wmo.int/common/nil"
 _SWXA_FORBIDDEN_ROOTS = frozenset(
     {
         "SIGMET",
@@ -35,155 +23,6 @@ _SWXA_FORBIDDEN_ROOTS = frozenset(
         "AIRMET",
     }
 )
-
-
-def _swxa_location_code(loc: str, iwxxm_version: str) -> str:
-    """
-    Return the SpaceWxLocation code-list entry that the IWXXM release accepts.
-
-    Parameters
-    ----------
-    loc : str
-        Location from the IR.
-    iwxxm_version : str
-        IWXXM release line.
-
-    Returns
-    -------
-    str
-        ``DAYSIDE`` in IWXXM 2025-2 and ``DAYLIGHT_SIDE`` in earlier releases;
-        other codes are the same in every release.
-
-    Examples
-    --------
-    >>> _swxa_location_code("DAYSIDE", "2023-1")
-    'DAYLIGHT_SIDE'
-    >>> _swxa_location_code("daylight_side", "2025-2")
-    'DAYSIDE'
-    >>> _swxa_location_code("HNH", "2025-2")
-    'HNH'
-    """
-    code = loc.upper()
-    if code in {"DAYSIDE", "DAYLIGHT_SIDE"}:
-        return "DAYSIDE" if iwxxm_version == "2025-2" else "DAYLIGHT_SIDE"
-    return code
-
-
-def _swxa_region_xml(
-    loc: str,
-    *,
-    slug: str,
-    idx: int,
-    iwxxm_version: str = "2025-2",
-    lower_fl: int | None = None,
-    polygon: list[tuple[float, float]] | None = None,
-) -> str:
-    """
-    Write one ``iwxxm:region`` with its airspace volume.
-
-    Parameters
-    ----------
-    loc : str
-        SpaceWxLocation code. Not used when ``polygon`` is given.
-    slug : str
-        Id part for the advisory centre.
-    idx : int
-        Region number in the analysis.
-    iwxxm_version : str, optional
-        IWXXM release line.
-    lower_fl : int | None, optional
-        Flight level of ``ABV FLnnn``.
-    polygon : list[tuple[float, float]] | None, optional
-        Points of a region given by coordinates.
-
-    Returns
-    -------
-    str
-        Region XML. A coordinate region has a nil ``locationIndicator``.
-    """
-    code = _swxa_location_code(loc, iwxxm_version)
-    href = f"http://codes.wmo.int/49-2/SpaceWxLocation/{code}"
-    rid = f"swxa.reg.{slug}.{idx}"
-    indicator = f'<iwxxm:locationIndicator xlink:href="{href}"/>'
-    limits = ""
-    if lower_fl is not None:
-        limits = f"""
-                                    <aixm:upperLimit uom="OTHER" xsi:nil="true" nilReason="unknown"/>
-                                    <aixm:lowerLimit uom="FL">{lower_fl:03d}</aixm:lowerLimit>
-                                    <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>"""
-    if polygon:
-        indicator = '<iwxxm:locationIndicator xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
-        pos_list = "\n                                                                ".join(
-            f"{_fmt_coord(lat)} {_fmt_coord(lon)}" for lat, lon in polygon
-        )
-        surface = f"""
-                                        <aixm:Surface gml:id="{rid}.sfc" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
-                                            <gml:patches>
-                                                <gml:PolygonPatch>
-                                                    <gml:exterior>
-                                                        <gml:LinearRing>
-                                                            <gml:posList>
-                                                                {pos_list}
-                                                            </gml:posList>
-                                                        </gml:LinearRing>
-                                                    </gml:exterior>
-                                                </gml:PolygonPatch>
-                                            </gml:patches>
-                                        </aixm:Surface>"""
-    elif code in _SWXA_CIRCLES:
-        pos, radius = _SWXA_CIRCLES[code]
-        surface = f"""
-                                        <aixm:Surface gml:id="{rid}.sfc" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
-                                            <gml:patches>
-                                                <gml:PolygonPatch>
-                                                    <gml:exterior>
-                                                        <gml:Ring>
-                                                            <gml:curveMember>
-                                                                <gml:Curve gml:id="{rid}.curve">
-                                                                    <gml:segments>
-                                                                        <gml:CircleByCenterPoint numArc="1">
-                                                                            <gml:pos>{pos}</gml:pos>
-                                                                            <gml:radius uom="km">{radius}</gml:radius>
-                                                                        </gml:CircleByCenterPoint>
-                                                                    </gml:segments>
-                                                                </gml:Curve>
-                                                            </gml:curveMember>
-                                                        </gml:Ring>
-                                                    </gml:exterior>
-                                                </gml:PolygonPatch>
-                                            </gml:patches>
-                                        </aixm:Surface>"""
-    else:
-        pos_list = _SWXA_BANDS.get(
-            code,
-            "90 180\n                                                                -90 180\n                                                                -90 -180\n                                                                90 -180\n                                                                90 180",
-        )
-        surface = f"""
-                                        <aixm:Surface gml:id="{rid}.sfc" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
-                                            <gml:patches>
-                                                <gml:PolygonPatch>
-                                                    <gml:exterior>
-                                                        <gml:LinearRing>
-                                                            <gml:posList>
-                                                                {pos_list}
-                                                            </gml:posList>
-                                                        </gml:LinearRing>
-                                                    </gml:exterior>
-                                                </gml:PolygonPatch>
-                                            </gml:patches>
-                                        </aixm:Surface>"""
-    return f"""
-                    <iwxxm:region>
-                        <iwxxm:SpaceWeatherRegion gml:id="{rid}">
-                            <iwxxm:location>
-                                <aixm:AirspaceVolume gml:id="{rid}.vol">{limits}
-                                    <aixm:horizontalProjection>{surface}
-                                    </aixm:horizontalProjection>
-                                </aixm:AirspaceVolume>
-                            </iwxxm:location>
-                            {indicator}
-                        </iwxxm:SpaceWeatherRegion>
-                    </iwxxm:region>"""
 
 
 def _swxa_analysis_xml(
@@ -216,29 +55,35 @@ def _swxa_analysis_xml(
     str
         Analysis XML. With no region it has a nil element with the reason.
     """
-    time_iso = block.get("time") or "9999-01-01T00:00:00Z"
     aid = f"swxa.an.{slug}.{idx}"
     grouped = iwxxm_version == "2025-2"
     # gml:id must be unique in the document: later analyses add their index.
     region_slug = slug if idx == 0 else f"{slug}.a{idx}"
     parts: list[str] = []
     loc_i = 0
+    written: list[dict[str, Any]] = []
     for g_idx, group in enumerate([] if block.get("no_swx_exp") else list(block.get("groups") or [])):
-        lower_fl = group.get("lower_fl")
+        area = {key: value for key, value in group.items() if key != "intensity"}
+        if not grouped and area in written:
+            # The intensity is in the phenomenon code, so the same region is written once.
+            continue
+        written.append(area)
         regions: list[tuple[str, list[tuple[float, float]] | None]] = [
             (str(loc), None) for loc in list(group.get("locations") or [])
         ]
-        if not regions and group.get("polygon"):
-            regions = [("", [(float(lat), float(lon)) for lat, lon in group["polygon"]])]
+        if group.get("polygon"):
+            regions.append(("", [(float(lat), float(lon)) for lat, lon in group["polygon"]]))
         regions_xml = ""
         for loc, polygon in regions:
-            regions_xml += _swxa_region_xml(
+            regions_xml += swxa_region_xml(
                 loc,
                 slug=region_slug,
                 idx=loc_i,
                 iwxxm_version=iwxxm_version,
-                lower_fl=lower_fl,
+                lower_fl=group.get("lower_fl"),
                 polygon=polygon,
+                upper_fl=group.get("upper_fl"),
+                longitudes=group.get("longitudes"),
             )
             loc_i += 1
         if not regions_xml:
@@ -258,17 +103,43 @@ def _swxa_analysis_xml(
     if not parts:
         reason = "nothingOfOperationalSignificance" if block.get("no_swx_exp") else "missing"
         tag = "intensityAndRegion" if grouped else "region"
-        parts.append(f'\n            <iwxxm:{tag} nilReason="http://codes.wmo.int/common/nil/{reason}"/>')
+        parts.append(f'\n            <iwxxm:{tag} nilReason="{_NIL}/{reason}"/>')
+    time_xml = f'<iwxxm:phenomenonTime nilReason="{_NIL}/missing"/>'
+    if block.get("time"):
+        time_xml = f"""<iwxxm:phenomenonTime>
+                <gml:TimeInstant gml:id="{aid}.t">
+                    <gml:timePosition>{escape(str(block["time"]))}</gml:timePosition>
+                </gml:TimeInstant>
+            </iwxxm:phenomenonTime>"""
     return f"""
     <iwxxm:analysis>
         <iwxxm:SpaceWeatherAnalysis gml:id="{aid}" timeIndicator="{time_indicator}">
-            <iwxxm:phenomenonTime>
-                <gml:TimeInstant gml:id="{aid}.t">
-                    <gml:timePosition>{escape(str(time_iso))}</gml:timePosition>
-                </gml:TimeInstant>
-            </iwxxm:phenomenonTime>{"".join(parts)}
+            {time_xml}{"".join(parts)}
         </iwxxm:SpaceWeatherAnalysis>
     </iwxxm:analysis>"""
+
+
+def _swxa_effects(ir: dict[str, Any]) -> list[str]:
+    """
+    Return the effect codes of the advisory.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed advisory.
+
+    Returns
+    -------
+    list[str]
+        ``effects``, or the one ``effect``.
+
+    Examples
+    --------
+    >>> _swxa_effects({"effect": "GNSS"}), _swxa_effects({})
+    (['GNSS'], [])
+    """
+    effects = ir.get("effects") or [ir.get("effect")]
+    return [str(effect) for effect in cast(list[object], effects) if effect]
 
 
 def _swxa_phenomena(ir: dict[str, Any]) -> list[str]:
@@ -295,9 +166,7 @@ def _swxa_phenomena(ir: dict[str, Any]) -> list[str]:
     ['HF_COM_SEV', 'HF_COM_MOD']
     """
     given = [str(code) for code in list(ir.get("phenomena") or [])]
-    effect = str(ir.get("effect") or "")
-    if given or not effect:
-        return given
+    effects = [effect for effect in _swxa_effects(ir) if f"{effect}_MOD" not in given and f"{effect}_SEV" not in given]
     blocks: list[object] = [ir.get("observation"), *cast(list[object], list(ir.get("forecasts") or []))]
     intensities: list[str] = []
     for block in blocks:
@@ -307,7 +176,7 @@ def _swxa_phenomena(ir: dict[str, Any]) -> list[str]:
             intensity = str(group.get("intensity", "MOD"))
             if intensity not in intensities:
                 intensities.append(intensity)
-    return [f"{effect}_{intensity}" for intensity in intensities]
+    return [*given, *(f"{effect}_{intensity}" for effect in effects for intensity in intensities)]
 
 
 def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
@@ -345,8 +214,10 @@ def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     swxc = str(ir["swxc"])
     issue = str(ir["issue_time"])
     slug = re.sub(r"[^a-z0-9]+", ".", swxc.lower()).strip(".") or "swxc"
-    effect = str(ir.get("effect") or "")
     advisory_number = str(ir.get("advisory_number") or "")
+    number_xml = f'<iwxxm:advisoryNumber nilReason="{_NIL}/missing"/>'
+    if advisory_number:
+        number_xml = f"<iwxxm:advisoryNumber>{escape(advisory_number)}</iwxxm:advisoryNumber>"
 
     override = ir.get("report_status")
     report_status = str(override) if override in {"NORMAL", "AMENDMENT", "CORRECTION"} else "NORMAL"
@@ -355,7 +226,7 @@ def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     for num in list(ir.get("replaced_advisory_numbers") or []):
         replaced_xml += f"\n    <iwxxm:replacedAdvisoryNumber>{escape(str(num))}</iwxxm:replacedAdvisoryNumber>"
 
-    effect_xml = f"\n    <iwxxm:effect>{escape(effect)}</iwxxm:effect>" if effect else ""
+    effect_xml = "".join(f"\n    <iwxxm:effect>{escape(effect)}</iwxxm:effect>" for effect in _swxa_effects(ir))
     if iwxxm_version != "2025-2":
         # Releases before 2025-2 have no ``effect`` element: one phenomenon code for each effect and intensity.
         effect_xml = "".join(
@@ -387,12 +258,15 @@ def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                 )
             )
 
+    if not analyses:
+        analyses.append(f'\n    <iwxxm:analysis nilReason="{_NIL}/missing"/>')
+
     if ir.get("remarks") and not ir.get("remarks_nil"):
         remarks_xml = f"\n    <iwxxm:remarks>{escape(str(ir['remarks']))}</iwxxm:remarks>"
     elif ir.get("remarks_nil"):
         remarks_xml = '\n    <iwxxm:remarks nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
     else:
-        remarks_xml = ""
+        remarks_xml = f'\n    <iwxxm:remarks nilReason="{_NIL}/missing"/>'
 
     if ir.get("next_advisory_nil"):
         next_xml = '\n    <iwxxm:nextAdvisoryTime nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
@@ -404,7 +278,7 @@ def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         </gml:TimeInstant>
     </iwxxm:nextAdvisoryTime>"""
     else:
-        next_xml = ""
+        next_xml = f'\n    <iwxxm:nextAdvisoryTime nilReason="{_NIL}/missing"/>'
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <iwxxm:SpaceWeatherAdvisory xmlns:iwxxm="{ns}"
@@ -432,7 +306,7 @@ def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             </aixm:timeSlice>
         </aixm:Unit>
     </iwxxm:issuingSpaceWeatherCentre>
-    <iwxxm:advisoryNumber>{escape(advisory_number)}</iwxxm:advisoryNumber>{replaced_xml}{effect_xml}{"".join(analyses)}{remarks_xml}{next_xml}
+    {number_xml}{replaced_xml}{effect_xml}{"".join(analyses)}{remarks_xml}{next_xml}
 </iwxxm:SpaceWeatherAdvisory>
 """
     return _assert_swxa_advisory_xml(xml)

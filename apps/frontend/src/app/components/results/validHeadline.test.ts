@@ -2,7 +2,8 @@
  * TC-VAL-STRICT-009: the headline says "Passed" only when XSD and Schematron
  * both ran in full. A skipped check or unevaluated rules change the title
  * on Convert and on Results.
- * [Corpus: fr FR-085 FR-087] [Corpus: ui-style] [Corpus: tests TC-VAL-STRICT-009]
+ * TC-VAL-STRICT-024: a lost part of the TAC also changes it.
+ * [Corpus: fr FR-085 FR-087] [Corpus: ui-style] [Corpus: tests TC-VAL-STRICT-009 TC-VAL-STRICT-024]
  */
 import { describe, expect, it } from 'vitest';
 
@@ -74,5 +75,29 @@ describe('TC-VAL-STRICT-009 valid headline', () => {
       'Checks passed (1 skipped on this server) · 2 notes',
     );
     expect(validTitle(['Schematron'], 8)).toContain('did not run');
+  });
+});
+
+describe('TC-VAL-STRICT-024 lost part of the TAC', () => {
+  const title = 'Not complete — part of the report is not in the IWXXM';
+
+  it('does not say Passed, although XSD and Schematron passed', () => {
+    const lost = { ...report('passed', 'passed', 0), complete: false };
+    expect(validHeadline(lost)).toEqual({ tone: 'info', title });
+    expect(resultStrip(lost)).toMatchObject({ tone: 'info', icon: 'alert', title });
+    expect(resultsStrip(lost)).toEqual({
+      tone: 'info',
+      title,
+      sub: 'XSD and Schematron passed · 0 notes',
+    });
+  });
+
+  it('comes before a check that did not run', () => {
+    expect(validTitle(['Schematron'], 8, false)).toBe(title);
+  });
+
+  it('says Passed when the server says complete', () => {
+    const whole = { ...report('passed', 'passed', 0), complete: true };
+    expect(validHeadline(whole).title).toBe('Passed — IWXXM ready to send');
   });
 });
