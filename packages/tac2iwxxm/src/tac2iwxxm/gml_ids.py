@@ -17,8 +17,7 @@ import hashlib
 import re
 import uuid
 
-_GML_ID = re.compile(r'(\bgml:id=")([^"]+)(")')
-_LOCAL_HREF = re.compile(r'(\bxlink:href="#)([^"]+)(")')
+_GML_ID = re.compile(r'gml:id="([^"]+)"')
 _UUID_ID = re.compile(r"uuid\.[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 
 
@@ -71,32 +70,20 @@ def uuid_gml_ids(xml: str, seed: str) -> str:
     >>> out = uuid_gml_ids('<a gml:id="t.obs"/><b xlink:href="#t.obs"/>', "METAR")
     >>> "t.obs" in out
     False
-    >>> _GML_ID.search(out).group(2) == _LOCAL_HREF.search(out).group(2)
+    >>> f'xlink:href="#{_GML_ID.findall(out)[0]}"' in out
     True
     """
     renamed = {
         readable: uuid_for_gml_id(readable, seed)
-        for readable in {match.group(2) for match in _GML_ID.finditer(xml)}
+        for readable in set(_GML_ID.findall(xml))
         if _UUID_ID.fullmatch(readable) is None
     }
 
-    def swap(match: re.Match[str]) -> str:
-        """
-        Return the attribute with its id replaced when the id was renamed.
-
-        Parameters
-        ----------
-        match : re.Match[str]
-            One ``gml:id`` or local ``xlink:href`` attribute.
-
-        Returns
-        -------
-        str
-            Attribute text.
-        """
-        return f"{match.group(1)}{renamed.get(match.group(2), match.group(2))}{match.group(3)}"
-
-    return _LOCAL_HREF.sub(swap, _GML_ID.sub(swap, xml))
+    # Whole quoted values are swapped, so one id never matches inside a longer one.
+    for readable, renamed_id in renamed.items():
+        xml = xml.replace(f'gml:id="{readable}"', f'gml:id="{renamed_id}"')
+        xml = xml.replace(f'xlink:href="#{readable}"', f'xlink:href="#{renamed_id}"')
+    return xml
 
 
 __all__ = ["uuid_for_gml_id", "uuid_gml_ids"]
