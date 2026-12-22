@@ -67,7 +67,14 @@ export async function validateReport(
     state: failed ? 'failed' : 'passed',
     xsd,
     schematron,
-    messages: (wire.issues ?? []).map((issue) => issue.message),
+    // XSD and Schematron findings arrive as package issues; without them a
+    // rejected file would show no reason.
+    messages: [
+      ...(wire.issues ?? []).map((issue) => issue.message),
+      ...(wire.package_issues ?? [])
+        .filter((issue) => issue.severity === 'error')
+        .map((issue) => issue.message),
+    ],
     unchecked: (wire.package_issues ?? []).filter(
       (issue) => issue.code === UNCHECKED_RULE_CODE,
     ).length,

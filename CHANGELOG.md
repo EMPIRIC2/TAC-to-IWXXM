@@ -110,6 +110,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- `POST /api/v1/validate` lists XSD or Schematron under `layers_failed` when that
+  check rejected the file. Both stayed under `layers_passed`, so the page showed a
+  tick on a failed step. Convert and Results now also show the XSD or Schematron
+  message that rejected the file (TC-VAL-STRICT-012). [Corpus: api]
 - IWXXM validation no longer reports checks that did not run. XSD now runs strictly
   on every server from local schema copies (IWXXM-US extensions included for the
   `iwxxm_us` profile), and the API and worker images build the Rust Schematron
