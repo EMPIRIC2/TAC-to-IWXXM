@@ -50,7 +50,7 @@ describe('design fidelity 4 filters baseline', () => {
     const hint = screen.getByTestId('health-filter-group-hint');
     expect(grid).not.toContainElement(hint);
     expect(screen.getByTestId('health-filters')).toContainElement(hint);
-    expect(hint).toHaveTextContent('CMO member list [to confirm]');
+    expect(hint).toHaveTextContent('CMO member list (not set up)');
     expect(screen.getByTestId('health-filter-group')).toHaveAttribute(
       'aria-describedby',
       'health-f-group-hint',

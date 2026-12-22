@@ -82,7 +82,7 @@ describe('load states', () => {
     );
     expect(rowIds()).toEqual(['TTPP', 'TAPA', 'TBPB']);
     expect(screen.getByTestId('health-foot')).toHaveTextContent(
-      'Showing 3 of 3 stations, not met first · Target 95% [confirm CAR / CMO target] · a blank cell means the metric does not apply',
+      'Showing 3 of 3 stations, not met first · Target 95% (provisional) · a blank cell means the metric does not apply',
     );
     expect(screen.getByTestId('health-foot')).not.toHaveTextContent('sample data');
     expect(screen.getByTestId('health-tile-rep')).toHaveTextContent('2 of 3 met');
@@ -92,7 +92,7 @@ describe('load states', () => {
       boxShadow: 'inset 4px 0 0 var(--error-solid)',
     });
     expect(screen.getByTestId('health-beta-notice')).toHaveTextContent(
-      '95% target [confirm CAR / CMO target]',
+      '95% target (provisional)',
     );
     expect(document.body.textContent).not.toMatch(/\bGrade\b/);
     expect(fetchOverview).toHaveBeenCalledWith(
@@ -255,7 +255,7 @@ describe('search, status and filters', () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByTestId('health-filter-group-hint')).toHaveTextContent(
-      '[to confirm]',
+      '(not set up)',
     );
     expect(
       within(screen.getByTestId('health-filter-country')).getAllByRole('option'),

@@ -75,9 +75,8 @@ export function Wis2Topics({ setup }: { setup: Wis2Setup }) {
           {WIS2_TEXT.topicsEmpty}
         </p>
       )}
-      {/* One text node, so no reader joins the parts with an extra space. */}
       <span className="bp-hint" data-testid="wis2-topics-hint">
-        {`${WIS2_TEXT.topicsHint} ${WIS2_TEXT.topicsConfirm}`}
+        {WIS2_TEXT.topicsHint}
       </span>
       {setup.topics_missing.map((missing) => (
         <span
@@ -268,9 +267,6 @@ export function Wis2CatalogueBody(props: Wis2StepBodyProps) {
         multiline
         label={WIS2_TEXT.description}
       />
-      <p className="bp-small" style={{ margin: 0 }}>
-        {WIS2_TEXT.catalogueConfirm}
-      </p>
     </>
   );
 }
