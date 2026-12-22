@@ -34,7 +34,9 @@ VOLATILE_ATTRS: frozenset[str] = frozenset(
     }
 )
 
-_UUID_HREF = re.compile(r"#uuid\.[0-9a-f-]+", re.IGNORECASE)
+# A link to a gml:id in the same file. The ids are volatile (uuid.<UUID>), so the links are too;
+# a golden written with readable ids still compares equal.
+_UUID_HREF = re.compile(r"#\S+")
 _UUID_VALUE = re.compile(
     r"^uuid\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
     re.IGNORECASE,

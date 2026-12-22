@@ -4,19 +4,19 @@
     xmlns:gml="http://www.opengis.net/gml/3.2"
     xmlns:aixm="http://www.aixm.aero/schema/5.1.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    gml:id="metar.nosig.ttpp"
+    gml:id="uuid.f208e979-e8f0-4c8e-bf05-e22957a06db9"
     reportStatus="NORMAL"
     permissibleUsage="OPERATIONAL"
     automatedStation="false">
   <iwxxm:issueTime>
-    <gml:TimeInstant gml:id="t.issue">
+    <gml:TimeInstant gml:id="uuid.18601701-9aed-4465-9094-a93a3424f4d1">
       <gml:timePosition>2023-06-08T16:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:issueTime>
   <iwxxm:aerodrome>
-    <aixm:AirportHeliport gml:id="ad.ttpp">
+    <aixm:AirportHeliport gml:id="uuid.86af683b-a067-428f-a473-533b2fbf3bd5">
       <aixm:timeSlice>
-        <aixm:AirportHeliportTimeSlice gml:id="ad.ts.ttpp">
+        <aixm:AirportHeliportTimeSlice gml:id="uuid.4dd5e5a2-1f4f-4132-bbf9-d60dc1fbe98e">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:designator>TTPP</aixm:designator>
@@ -26,12 +26,12 @@
     </aixm:AirportHeliport>
   </iwxxm:aerodrome>
   <iwxxm:observationTime>
-    <gml:TimeInstant gml:id="t.obs">
+    <gml:TimeInstant gml:id="uuid.a723ac8c-4b17-4123-8509-9ab7d29ec7c1">
       <gml:timePosition>2023-06-08T16:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:observationTime>
   <iwxxm:observation>
-    <iwxxm:MeteorologicalAerodromeObservation gml:id="obs.1" cloudAndVisibilityOK="false">
+    <iwxxm:MeteorologicalAerodromeObservation gml:id="uuid.83c511be-b9b5-42bf-9a2b-2059a684801b" cloudAndVisibilityOK="false">
       <iwxxm:airTemperature uom="Cel">32.0</iwxxm:airTemperature>
       <iwxxm:dewpointTemperature uom="Cel">23.0</iwxxm:dewpointTemperature>
       <iwxxm:qnh uom="hPa">1014</iwxxm:qnh>

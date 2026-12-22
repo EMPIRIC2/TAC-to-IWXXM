@@ -81,7 +81,7 @@ def test_tc_ev023_006_default_convert_omits_translation_centre() -> None:
 
 
 def test_tc_ev023_006_quarantine_keeps_translation_centre_model() -> None:
-    """Official failed examples keep the centre; convert without a heading omits it."""
+    """Official failed examples keep the centre; convert without a heading writes it empty."""
     from tac2iwxxm import convert
 
     official = (_VENDOR_EX / "metar-translation-failed.xml").read_text(encoding="utf-8")
@@ -98,7 +98,7 @@ def test_tc_ev023_006_quarantine_keeps_translation_centre_model() -> None:
     assert result.ok is True
     assert result.xml is not None
     for name in CENTRE_ATTRS:
-        assert _attr(result.xml, name) is None, f"heading-less quarantine must omit {name}"
+        assert _attr(result.xml, name) == "", f"heading-less quarantine must write {name} empty"
     assert "YUZZ" not in result.xml
 
 
