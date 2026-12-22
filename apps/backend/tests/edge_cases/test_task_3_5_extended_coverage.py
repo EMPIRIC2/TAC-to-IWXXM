@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
+from _integration_helpers import GENERATED_SAMPLES
 from src.testing.metar_test_generator import METARTestGenerator
 from src.validation.semantic_rules import (
     CloudLayerValidationRule,
@@ -90,15 +91,14 @@ class TestExtendedValidationCoverage:
 
     @pytest.fixture(scope="session")
     def test_cases(self):
-        """Generate 500+ test cases from live METAR data."""
-        generator = METARTestGenerator()
+        """Load the committed METAR sample."""
+        generator = METARTestGenerator(cache_dir=GENERATED_SAMPLES)
         print("\n🔄 Generating 500+ test cases for Task 3.5...")
 
         # Generate large diverse sample
         test_cases = generator.diverse_sample(count=500, hours=24, use_cache=True)
 
-        if not test_cases:
-            pytest.skip("Unable to generate test cases")
+        assert test_cases, "committed METAR sample is empty"
 
         print(f"Generated {len(test_cases)} test cases")
         return test_cases
@@ -402,14 +402,13 @@ class TestValidationRuleEffectiveness:
     @pytest.fixture(scope="session")
     def test_cases(self):
         """Generate test cases."""
-        generator = METARTestGenerator()
+        generator = METARTestGenerator(cache_dir=GENERATED_SAMPLES)
         test_cases = generator.diverse_sample(count=500, hours=24, use_cache=True)
-        return test_cases if test_cases else []
+        return test_cases
 
     def test_rule_effectiveness_summary(self, test_cases):
         """Summarize rule effectiveness."""
-        if not test_cases:
-            pytest.skip("No test cases generated")
+        assert test_cases, "committed METAR sample is empty"
 
         print(f"\n\n{'=' * 80}")
         print("RULE EFFECTIVENESS ANALYSIS")

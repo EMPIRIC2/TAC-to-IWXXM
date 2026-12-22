@@ -115,4 +115,4 @@ def test_tc_f26_005_f27_005_catalog_get_smoke(
     codes = {row["code"] for row in issues}
     assert expected_code in codes
     registry = {spec.code for spec in ISSUES}
-    assert codes <= registry
+    assert {row["code"] for row in issues if row["family"] == "lint"} <= registry

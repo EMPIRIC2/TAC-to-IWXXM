@@ -43,6 +43,17 @@ Tests are organized into logical subdirectories by domain:
 
 **Total: 72 test files, 1,090+ tests** ✅
 
+## What CI runs
+
+| Command | Folders |
+| ------- | ------- |
+| `make test-unit-backend` | `unit/`, with the 100% per-file coverage gate |
+| `make test-integration-backend` | every other folder, without coverage; a skip fails when `CI` is set |
+| `make test-schemathesis` | `contract/` |
+
+Not in a pull request job: tests marked `live_api` and `live/` (public or deployed
+services), and `integration/*_pg.py` (set `PHASE4_PG_URL` to a disposable Postgres).
+
 ## Running Tests
 
 ### By Category
@@ -225,8 +236,7 @@ Global fixtures in `test_fixtures.py`:
 
 Shared test utilities (root level):
 
-- `_xml_utils.py` - XML parsing and comparison
-- `_comparative_xml_utils.py` - Deep XML diff utilities
+- `_integration_helpers.py` - Station conversion helper and path to the committed METAR sample
 - `_integration_helpers.py` - Integration test helpers
 
 ## Adding Tests

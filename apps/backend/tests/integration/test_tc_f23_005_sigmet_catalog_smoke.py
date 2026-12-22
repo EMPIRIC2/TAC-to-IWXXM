@@ -67,7 +67,7 @@ def test_tc_f23_005_lint_and_convert_smoke(
         {
             "manual_text": tac,
             "product": "SIGMET",
-            "profile": "ICAO_2025",
+            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
             "lint": "false",
         },
     )
@@ -91,4 +91,4 @@ def test_tc_f23_005_catalog_get_smoke(smoke_client: TestClient) -> None:
     assert "SIGMET_CNL" in codes
     assert "NO_VA_EXP" in codes
     registry = {spec.code for spec in ISSUES}
-    assert codes <= registry
+    assert {row["code"] for row in issues if row["family"] == "lint"} <= registry

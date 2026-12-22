@@ -1,13 +1,13 @@
-"""Comprehensive tests for ICAO OPMET Statistics endpoints with admin authentication.
+"""Comprehensive tests for ICAO OPMET Statistics endpoints.
 
 This test suite covers:
 - Translation Centre identification (public endpoint)
-- Statistics query endpoints (admin-only)
-- Recent statistics endpoint (admin-only)
-- Regional statistics endpoint (admin-only)
+- Statistics query endpoints
+- Recent statistics endpoint
+- Regional statistics endpoint
 - Airport region endpoint (public)
 - Health check endpoint (public)
-- Admin role enforcement
+- Access without a login
 - Pagination testing
 - Date range validation
 - Error scenarios
@@ -22,19 +22,6 @@ import pytest
 from fastapi.testclient import TestClient
 from src.api import app
 from src.utilities.security import verify_supabase_token
-
-
-@pytest.fixture
-def client():
-    """Create test client with mocked regular user authentication."""
-
-    async def override_verify_token():
-        return {"sub": "test-user-id", "aud": "test-project", "role": "user"}
-
-    app.dependency_overrides[verify_supabase_token] = override_verify_token
-    client = TestClient(app)
-    yield client
-    app.dependency_overrides.clear()
 
 
 @pytest.fixture
@@ -102,7 +89,7 @@ class TestTranslationCentreInfo:
 
 
 class TestTranslationStatistics:
-    """Test POST /api/v1/translation/statistics endpoint (admin-only)."""
+    """Test POST /api/v1/translation/statistics endpoint."""
 
     def test_statistics_query_success(self, admin_client, mock_statistics_service):
         """Test querying statistics with admin authentication."""
@@ -313,39 +300,9 @@ class TestTranslationStatistics:
         data = response.json()
         assert "validation_layer_success_rates" in data
 
-    def test_statistics_requires_admin_auth(self, client, mock_statistics_service):
-        """Test regular user cannot access statistics endpoint."""
-        # Note: Currently admin check is commented out in router
-        # When implemented, this should return 403
-        response = client.post(
-            "/api/v1/translation/statistics",
-            json={
-                "start_date": "2026-02-01T00:00:00Z",
-                "end_date": "2026-02-13T23:59:59Z",
-            },
-        )
-
-        # Currently passes due to commented auth
-        # TODO: Update to assert 403 when admin auth is enabled
-        assert response.status_code in [200, 403]
-
-    def test_statistics_unauthenticated_rejected(self, unauthenticated_client):
-        """Test unauthenticated user cannot access statistics."""
-        response = unauthenticated_client.post(
-            "/api/v1/translation/statistics",
-            json={
-                "start_date": "2026-02-01T00:00:00Z",
-                "end_date": "2026-02-13T23:59:59Z",
-            },
-        )
-
-        # Should require authentication (when uncommented in router)
-        # TODO: Update to assert 401 when auth is enabled
-        assert response.status_code in [200, 401]
-
 
 class TestRecentStatistics:
-    """Test GET /api/v1/translation/statistics/recent endpoint (admin-only)."""
+    """Test GET /api/v1/translation/statistics/recent endpoint."""
 
     def test_recent_statistics_default_24h(self, admin_client, mock_statistics_service):
         """Test getting recent statistics with default 24 hour window."""
@@ -427,7 +384,7 @@ class TestRecentStatistics:
 
 
 class TestStatisticsByRegion:
-    """Test GET /api/v1/translation/statistics/by-region endpoint (admin-only)."""
+    """Test GET /api/v1/translation/statistics/by-region endpoint."""
 
     def test_statistics_by_region_success(self, admin_client, mock_statistics_service):
         """Test getting statistics grouped by ICAO region."""
@@ -546,33 +503,10 @@ class TestTranslationHealth:
         assert "status" in data
 
 
-class TestAdminRoleEnforcement:
-    """Test admin role enforcement across statistics endpoints."""
+class TestStatisticsArePublic:
+    """Statistics need no login: the router and docs/api/openapi.json say so. [Corpus: api]"""
 
-    def test_non_admin_cannot_query_statistics(self, client):
-        """Test non-admin user is denied access to statistics endpoints."""
-        endpoints = [
-            (
-                "/api/v1/translation/statistics",
-                "POST",
-                {"start_date": "2026-02-01T00:00:00Z", "end_date": "2026-02-13T23:59:59Z"},
-            ),
-            ("/api/v1/translation/statistics/recent", "GET", None),
-            (
-                "/api/v1/translation/statistics/by-region?start_date=2026-02-01T00:00:00Z&end_date=2026-02-13T23:59:59Z",
-                "GET",
-                None,
-            ),
-        ]
-
-        for url, method, json_data in endpoints:
-            response = client.post(url, json=json_data) if method == "POST" else client.get(url)
-
-            assert response.status_code == 403, f"Expected 403 for {method} {url}"
-            assert "admin" in response.json()["detail"].lower()
-
-    def test_admin_can_access_all_statistics(self, admin_client, mock_statistics_service):
-        """Test admin user can access all statistics endpoints."""
+    def test_statistics_need_no_token(self, unauthenticated_client, mock_statistics_service):
         mock_statistics_service.get_statistics.return_value = {
             "period_start": datetime(2026, 2, 1),
             "period_end": datetime(2026, 2, 13),
@@ -586,17 +520,13 @@ class TestAdminRoleEnforcement:
             "translations_by_version": {},
             "validation_layer_success_rates": {},
         }
+        mock_statistics_service.get_statistics_by_region.return_value = {}
+        period = {"start_date": "2026-02-01T00:00:00Z", "end_date": "2026-02-13T23:59:59Z"}
 
-        endpoints = [
-            (
-                "/api/v1/translation/statistics",
-                "POST",
-                {"start_date": "2026-02-01T00:00:00Z", "end_date": "2026-02-13T23:59:59Z"},
-            ),
-            ("/api/v1/translation/statistics/recent", "GET", None),
+        responses = [
+            unauthenticated_client.post("/api/v1/translation/statistics", json=period),
+            unauthenticated_client.get("/api/v1/translation/statistics/recent"),
+            unauthenticated_client.get("/api/v1/translation/statistics/by-region", params=period),
         ]
 
-        for url, method, json_data in endpoints:
-            response = admin_client.post(url, json=json_data) if method == "POST" else admin_client.get(url)
-
-            assert response.status_code == 200, f"Expected 200 for {method} {url}"
+        assert [r.status_code for r in responses] == [200, 200, 200]

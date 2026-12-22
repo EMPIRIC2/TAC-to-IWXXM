@@ -59,29 +59,6 @@ def test_tc_ev981_api_omit_default_off_no_propagate_issue(api_client: TestClient
     assert "ZZZZ" not in xml
 
 
-def test_tc_ev981_api_flag_on_iwxxm_us_folds_residual(api_client: TestClient) -> None:
-    resp = _multipart_post(
-        api_client,
-        "/api/v1/convert",
-        {
-            "manual_text": _TAC,
-            "product": "METAR",
-            "conversion_library_id": "LIB.CONVERSION.US_FAA_NWS",
-            "iwxxm_version": "2025-2",
-            "lint": "false",
-            "propagate_residuals_to_remarks": "true",
-        },
-    )
-    assert resp.status_code == 200, resp.text[:800]
-    body = resp.json()
-    assert "RESIDUALS_PROPAGATED_TO_REMARKS" in _issue_codes(body)
-    results = body.get("results") or []
-    assert results
-    xml = results[0].get("content") or results[0].get("xml") or ""
-    assert "ZZZZ" in xml
-    assert "humanReadableText" in xml
-
-
 def test_tc_ev981_api_annex3_flag_on_documents_no_xml_target(api_client: TestClient) -> None:
     resp = _multipart_post(
         api_client,

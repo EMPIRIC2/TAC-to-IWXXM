@@ -1,13 +1,14 @@
 """Part 1 of ``metar_test_generator.py`` (line-cap split)."""
 
 import logging
-from dataclasses import field
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
 
 
+@dataclass
 class METARTestCase:
     """
     A single METAR test case with metadata.
@@ -82,6 +83,7 @@ class METARTestCase:
         return score
 
 
+@dataclass
 class CoverageReport:
     """
     Coverage tracking for generated test cases.

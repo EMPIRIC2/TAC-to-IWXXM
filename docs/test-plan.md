@@ -28,6 +28,7 @@ This file defines columns, test tiers, and linkage rules.
 | Tier | Scope | Typical command |
 |------|-------|-----------------|
 | Local unit and package CI | Libraries and backend without live hosts | `make test-unit` |
+| Backend integration | Every `apps/backend/tests` folder except `unit`, `contract`, `live`; a skip fails when `CI` is set (TC-QV-013) | `make test-integration-backend` (job **Test (backend)**) |
 | Live API | Health, convert, and validate against a live API | `make test-live-api` |
 | Staging→prod live gate | Staging smoke curl + eval-benchmark + live API + bulletin + Playwright (FR-064 / NFR-028 / NFR-023, #1804) | stage Deploy → Staging smoke (`scripts/deploy/staging_smoke.sh` + `make test-live-deploy-mark` + `make test-live-api` + `make test-live-cmo` + `make test-live-bulletin` + `make test-live-e2e`); flaky Playwright tests annotated by `scripts/ci/check_playwright_flaky.py`, report kept 30 days); required by `staging_gate.sh` for stage→main |
 | Live deploy mark | Frontend shell serves the commit CI deployed (`<meta name="deploy-mark">` = `github.sha`) | `EXPECTED_DEPLOY_MARK=<sha> make test-live-deploy-mark` (Staging smoke, first live step) |

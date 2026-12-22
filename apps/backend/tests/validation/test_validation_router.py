@@ -115,16 +115,17 @@ class TestValidateSingleEndpoint:
         assert "execution_time_ms" in data
         assert "validated_at" in data
 
-    def test_validate_invalid_icao(self, client):
-        """Test validation fails with invalid ICAO."""
+    def test_validate_unknown_icao_warns(self, client):
+        """An unknown ICAO code warns and does not block (F3)."""
         response = client.post(
             "/api/v1/validation/validate", json={"content": "METAR ZZZZ 101200Z 12012KT 9999 FEW020 22/14 Q1018"}
         )
         assert response.status_code == 200
         data = response.json()
 
-        assert data["passed"] is False
-        assert data["total_issues"] > 0
+        assert data["passed"] is True
+        assert data["total_issues"] == 1
+        assert data["results"][0]["issues"][0]["code"] == "UNKNOWN_ICAO"
 
     def test_validate_invalid_syntax(self, client):
         """Test validation detects syntax errors."""
@@ -147,16 +148,9 @@ class TestValidateSingleEndpoint:
 
     def test_validate_service_error_handling(self, client):
         """Test error handling when service raises exception."""
-        with patch("src.routers.validation.ValidationService") as mock_service_class:
-            mock_instance = MagicMock()
-            mock_instance.validate_all_layers.side_effect = RuntimeError("Service error")
-            mock_service_class.return_value = mock_instance
-
-            # Need to get fresh service
-            import src.routers.validation as val_router
-
-            val_router._validation_service = mock_instance
-
+        service = MagicMock()
+        service.validate.side_effect = RuntimeError("Service error")
+        with patch("src.routers.validation.get_validation_service", return_value=service):
             response = client.post("/api/v1/validation/validate", json={"content": "METAR FAOR 101200Z"})
 
             assert response.status_code == 500
@@ -169,14 +163,12 @@ class TestValidateSingleEndpoint:
         )
         data = response.json()
 
-        # Valid METAR should return results
-        if response.status_code == 200 and "results" in data:
-            assert len(data["results"]) > 0
-            for result in data["results"]:
-                assert "passed" in result
-                assert "layer" in result
-                assert "issues" in result
-                assert "execution_time_ms" in result
+        assert response.status_code == 200
+        assert [result["layer"] for result in data["results"]] == ["airport_icao", "tac_syntax"]
+        for result in data["results"]:
+            assert result["passed"] is True
+            assert "issues" in result
+            assert "execution_time_ms" in result
 
 
 class TestValidateMultipleEndpoint:
