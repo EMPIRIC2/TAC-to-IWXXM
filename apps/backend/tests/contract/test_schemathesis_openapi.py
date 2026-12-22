@@ -63,6 +63,8 @@ _DATABASE_PATH_PREFIXES: tuple[str, ...] = (
     "/api/v1/privacy/export",
     "/api/v1/dissemination/contacts",
     "/api/v1/dissemination/drafts",
+    # Reads the station defaults when a generated report names a station.
+    "/api/v1/dissemination/heading",
     "/api/v1/dissemination/station-defaults",
     "/api/v1/wis2-setup",
     "/api/v1/station-health/incidents",

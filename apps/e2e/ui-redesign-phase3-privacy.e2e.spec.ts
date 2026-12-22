@@ -232,8 +232,11 @@ test.describe('UI redesign phase 3 privacy export and delete', () => {
     await expect(page.getByTestId('privacy-verdict')).toHaveText(
       'Usage analytics and error reports are on',
     );
+    // The page also reads the consent (GET, 200): wait for the write.
     const recorded = page.waitForResponse(
-      (response) => response.url().includes('/api/v1/privacy/consent'),
+      (response) =>
+        response.url().includes('/api/v1/privacy/consent') &&
+        response.request().method() === 'POST',
       { timeout: 90_000 },
     );
     await page.getByTestId('privacy-all-off').click();
