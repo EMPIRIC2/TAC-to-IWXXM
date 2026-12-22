@@ -48,7 +48,10 @@ def test_statute_mile_group_keeps_the_mixed_fraction() -> None:
     assert half.group("vis") == "1/2"
     assert ten is not None
     assert ten.group("vis") == "10"
-    assert METAR_STATUTE_MILE_GROUP.search("P6SM") is None
+    metar_less = METAR_STATUTE_MILE_GROUP.search("M1/4SM")
+    assert metar_less is not None
+    assert metar_less.group("mod") == "M"
+    assert metar_less.group("vis") == "1/4"
     taf_greater = TAF_STATUTE_MILE_GROUP.search("P6SM")
     assert taf_greater is not None
     assert taf_greater.group("mod") == "P"

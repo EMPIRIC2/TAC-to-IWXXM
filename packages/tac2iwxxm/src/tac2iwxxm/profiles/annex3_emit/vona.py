@@ -9,6 +9,7 @@ from typing import Any, cast
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.profiles.annex3_emit._common import *
+from tac2iwxxm.profiles.annex3_emit.vona_ash import vona_ash_feature_xml, vona_level, vona_point_xml, vona_volume_xml
 from tac2iwxxm.vona_duration import vona_iso_duration
 
 _VONA_FORBIDDEN_ROOTS = frozenset(
@@ -27,9 +28,6 @@ _VONA_FORBIDDEN_ROOTS = frozenset(
 )
 
 _MET_FEATURE = "http://codes.wmo.int/iwxxm/MeteorologicalFeature"
-_IWXXM_NIL = "http://codes.wmo.int/iwxxm/nil"
-
-
 _NIL_MISSING = "http://codes.wmo.int/common/nil/missing"
 
 
@@ -59,6 +57,37 @@ def _required_text(element: str, value: object) -> str:
     if value:
         return f"\n    <iwxxm:{element}>{escape(str(value))}</iwxxm:{element}>"
     return f'\n    <iwxxm:{element} nilReason="{_NIL_MISSING}"/>'
+
+
+def _colour_xml(element: str, colour: object, iwxxm_version: str) -> str:
+    """
+    Write a colour code element, nil when the notice has no colour that can be read.
+
+    Parameters
+    ----------
+    element : str
+        Local element name in the ``iwxxm`` namespace.
+    colour : object
+        Colour word, or ``None``.
+    iwxxm_version : str
+        IWXXM release line.
+
+    Returns
+    -------
+    str
+        Element XML.
+
+    Examples
+    --------
+    >>> _colour_xml("currentColourCode", None, "2025-2")
+    '<iwxxm:currentColourCode xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/missing"/>'
+    """
+    from tac2iwxxm.codelists import aviation_colour_href
+
+    if not colour:
+        return f'<iwxxm:{element} xsi:nil="true" nilReason="{_NIL_MISSING}"/>'
+    href = aviation_colour_href(str(colour), iwxxm_version=iwxxm_version)
+    return f'<iwxxm:{element} xlink:href="{escape(href)}"/>'
 
 
 def _fmt_coord(value: float) -> str:
@@ -105,101 +134,14 @@ def _vona_a7_1_peer(ir: dict[str, Any]) -> bool:
         Return value.
     """
     # ruff: noqa: F403, F405
+    position = cast(dict[str, float], ir.get("position") or {})
     return (
         str(ir.get("notice_number") or "") == "2021/4"
         and str(ir.get("volcano_name") or "").upper() == "KARYMSKY"
         and str(ir.get("svo") or "").upper() == "KVERT"
         and str(ir.get("issue_time") or "") == "2024-02-16T01:30:00Z"
+        and (position.get("lat"), position.get("lon")) == (54.05, 159.45)
     )
-
-
-# XSD ``VolcanicAshCloudMovementType`` (vona.xsd) - do not invent tokens.
-_VONA_ASH_MOVEMENT = frozenset(
-    {
-        "UNKNOWN",
-        "OBSCURED",
-        "VERTICAL",
-        "N",
-        "NE",
-        "E",
-        "SE",
-        "S",
-        "SW",
-        "W",
-        "NW",
-    }
-)
-
-
-def _vona_ash_movement_token(raw: str | None) -> str | None:
-    """
-    Internal helper ``_vona_ash_movement_token``.
-
-    Parameters
-    ----------
-    raw : str | None
-        Argument ``raw``.
-
-    Returns
-    -------
-    str | None
-        Return value.
-    """
-    if raw is None:
-        return None
-    token = re.sub(r"\s+", " ", str(raw).strip().upper())
-    if not token:
-        return None
-    if token not in _VONA_ASH_MOVEMENT:
-        raise ValueError(f"unknown VONA MOV / ash movement token: {raw!r} (not in VolcanicAshCloudMovementType)")
-    return token
-
-
-def _vona_ash_phenomenon_property(
-    ir: dict[str, Any],
-    *,
-    peer: bool,
-    vol_slug: str,
-) -> str:
-    """
-    Internal helper ``_vona_ash_phenomenon_property``.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Argument ``ir``.
-
-    peer : bool
-        Argument ``peer``.
-
-    vol_slug : str
-        Argument ``vol_slug``.
-
-    Returns
-    -------
-    str
-        Return value.
-    """
-    height_source = ir.get("height_source")
-    movement = _vona_ash_movement_token(cast(str | None, ir.get("movement")))
-    use_extent = (not peer) and bool(height_source or movement)
-    if not use_extent:
-        return f'<iwxxm:phenomenonProperty nilReason="{_IWXXM_NIL}/inapplicable"></iwxxm:phenomenonProperty>'
-
-    hs_xml = (
-        f"\n                    <iwxxm:heightSource>{escape(str(height_source))}</iwxxm:heightSource>"
-        if height_source
-        else f'\n                    <iwxxm:heightSource xsi:nil="true" nilReason="{_IWXXM_NIL}/unknown"/>'
-    )
-    mov_xml = (
-        f"\n                    <iwxxm:movement>{escape(movement)}</iwxxm:movement>"
-        if movement
-        else f'\n                    <iwxxm:movement xsi:nil="true" nilReason="{_IWXXM_NIL}/unknown"/>'
-    )
-    return f"""<iwxxm:phenomenonProperty>
-                <iwxxm:VolcanicAshCloudVerticalExtent gml:id="vona.ash.extent.{vol_slug}">{hs_xml}{mov_xml}
-                </iwxxm:VolcanicAshCloudVerticalExtent>
-            </iwxxm:phenomenonProperty>"""
 
 
 def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
@@ -226,8 +168,6 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     str
         An IWXXM ``VolcanoObservatoryNoticeForAviation`` document (F32 / EV-032).
     """
-    from tac2iwxxm.codelists import aviation_colour_href
-
     product = str(ir.get("product", "VONA")).upper()
     if product != "VONA":
         raise ValueError(f"VONA emitter product/root guard: expected product VONA, found {product!r}")
@@ -247,11 +187,11 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", ".", svo.lower()).strip(".") or "svo"
     volcano = str(ir.get("volcano_name") or "UNKNOWN")
     vol_slug = re.sub(r"[^a-z0-9]+", ".", volcano.lower()).strip(".") or "volcano"
-    pos = cast(dict[str, Any], ir.get("position") or {})
-    lat = float(pos["lat"])
-    lon = float(pos["lon"])
+    pos = cast(dict[str, float], ir.get("position") or {})
     peer = _vona_a7_1_peer(ir)
-    pos_txt = _VONA_A7_1_POS_TXT if peer else f"{_fmt_coord(lat)} {_fmt_coord(lon)}"
+    pos_txt = _fmt_coord(pos["lat"]) + " " + _fmt_coord(pos["lon"]) if pos else ""
+    if peer:
+        pos_txt = _VONA_A7_1_POS_TXT
     collective_id = _VONA_A7_1_COLLECTIVE_ID if peer else f"{slug}.collective"
     volcano_id = _VONA_A7_1_VOLCANO_ID if peer else vol_slug
     ash_id = _VONA_A7_1_ASH_ID if peer else f"{vol_slug}.ash"
@@ -259,16 +199,13 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     override = ir.get("report_status")
     report_status = str(override) if override in {"NORMAL", "AMENDMENT", "CORRECTION"} else "NORMAL"
 
-    current_href = aviation_colour_href(str(ir["current_colour"]), iwxxm_version=iwxxm_version)
-    previous_xml = ""
-    if ir.get("previous_colour"):
-        prev_href = aviation_colour_href(str(ir["previous_colour"]), iwxxm_version=iwxxm_version)
-        previous_xml = f'\n    <iwxxm:previousColourCode xlink:href="{escape(prev_href)}"/>'
+    current_xml = _colour_xml("currentColourCode", ir.get("current_colour"), iwxxm_version)
+    # The notice always has a current code; an earlier one can be absent.
+    previous = ir.get("previous_colour")
+    previous_xml = "\n    " + _colour_xml("previousColourCode", previous, iwxxm_version) if previous else ""
 
-    source_elev = ir.get("source_elevation_m")
-    ash_hgt = ir.get("ash_cloud_height_m")
-    lower_elev = int(source_elev) if source_elev is not None else 0
-    upper_elev = int(ash_hgt) if ash_hgt is not None else lower_elev
+    source_level = vona_level(ir.get("source_elevation_m"), None)
+    ash_level = vona_level(ir.get("ash_cloud_height_m"), ir.get("ash_cloud_fl"))
 
     designator = ir.get("originating_centre_designator")
     designator_xml = (
@@ -306,47 +243,28 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                         </gml:TimePeriod>
                     </iwxxm:duration>"""
 
+    volume_xml = vona_volume_xml(pos_txt, upper=ash_level or source_level, lower=source_level)
+    point_xml = vona_point_xml(pos_txt, vol_slug)
+
     source_elev_xml = ""
-    if source_elev is not None:
+    if source_level is not None:
         source_elev_xml = f"""
                     <iwxxm:sourceElevation>
                         <iwxxm:ElevatedLevel gml:id="vona.elev.src.{vol_slug}" srsDimension="2" srsName="http://www.opengis.net/def/ers/EPSG/0/4326">
-                            <iwxxm:elevation uom="M">{int(source_elev)}</iwxxm:elevation>
+                            <iwxxm:elevation uom="M">{source_level[1]}</iwxxm:elevation>
                             <iwxxm:verticalReference>MSL</iwxxm:verticalReference>
                         </iwxxm:ElevatedLevel>
                     </iwxxm:sourceElevation>"""
 
-    ash_feature = ""
-    phenomena_ash = ""
-    if ash_hgt is not None:
-        phenomena_ash = f'\n    <iwxxm:phenomenaList xlink:href="{_MET_FEATURE}/VOLCANIC_ASH"/>'
-        ash_feature = f"""
-    <iwxxm:feature>
-        <iwxxm:MeteorologicalFeature gml:id="vona.feat.ash.{vol_slug}">
-            <gml:identifier codeSpace="http://vona/volcanic_ash_cloud">{escape(ash_id)}</gml:identifier>
-            <iwxxm:phenomenonCategory>volcanicObservations</iwxxm:phenomenonCategory>
-            <iwxxm:phenomenonTime>
-                <gml:TimeInstant gml:id="vona.t.ash.{vol_slug}">
-                    <gml:timePosition>{escape(phen_time)}</gml:timePosition>
-                </gml:TimeInstant>
-            </iwxxm:phenomenonTime>
-            <iwxxm:phenomenon xlink:href="{_MET_FEATURE}/VOLCANIC_ASH"/>
-            <iwxxm:phenomenonGeometry>
-                <iwxxm:ElevatedLevel gml:id="vona.elev.ash.{vol_slug}" srsDimension="2" srsName="http://www.opengis.net/def/ers/EPSG/0/4326">
-                    <iwxxm:elevation uom="M">{int(ash_hgt)}</iwxxm:elevation>
-                    <iwxxm:verticalReference>MSL</iwxxm:verticalReference>
-                </iwxxm:ElevatedLevel>
-            </iwxxm:phenomenonGeometry>
-            {_vona_ash_phenomenon_property(ir, peer=peer, vol_slug=vol_slug)}
-        </iwxxm:MeteorologicalFeature>
-    </iwxxm:feature>"""
+    ash_feature = vona_ash_feature_xml(ir, peer=peer, vol_slug=vol_slug, ash_id=ash_id, phen_time=phen_time)
+    phenomena_ash = f'\n    <iwxxm:phenomenaList xlink:href="{_MET_FEATURE}/VOLCANIC_ASH"/>' if ash_feature else ""
 
     # contacts, remarks and nextNotice are required by the XSD; an absent field states that it is missing.
     contacts_xml = _required_text("contacts", ir.get("contacts"))
     remarks_xml = _required_text("remarks", ir.get("remarks"))
     next_xml = _required_text("nextNotice", ir.get("next_notice"))
-    region = str(ir.get("state_or_region") or "")
-    notice = str(ir.get("notice_number") or "")
+    region_xml = _required_text("stateOrRegion", ir.get("state_or_region"))
+    notice_xml = _required_text("noticeNumber", ir.get("notice_number"))
     activity = str(ir.get("activity_status") or "UNKNOWN")
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -364,17 +282,7 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             <gml:beginPosition>{escape(phen_time)}</gml:beginPosition>
             <gml:endPosition>{escape(phen_time)}</gml:endPosition>
         </gml:TimePeriod>
-    </iwxxm:boundingPeriod>
-    <iwxxm:boundingVolume>
-        <iwxxm:ElevatedEnvelope>
-            <gml:lowerCorner srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">{pos_txt}</gml:lowerCorner>
-            <gml:upperCorner srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">{pos_txt}</gml:upperCorner>
-            <iwxxm:upperElevation uom="M">{upper_elev}</iwxxm:upperElevation>
-            <iwxxm:upperVerticalReference>MSL</iwxxm:upperVerticalReference>
-            <iwxxm:lowerElevation uom="M">{lower_elev}</iwxxm:lowerElevation>
-            <iwxxm:lowerVerticalReference>MSL</iwxxm:lowerVerticalReference>
-        </iwxxm:ElevatedEnvelope>
-    </iwxxm:boundingVolume>
+    </iwxxm:boundingPeriod>{volume_xml}
     <iwxxm:phenomenaList xlink:href="{_MET_FEATURE}/VOLCANO"/>{phenomena_ash}
     <iwxxm:issueTime>
         <gml:TimeInstant gml:id="vona.t.issue.{slug}">
@@ -410,11 +318,7 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                 </gml:TimeInstant>
             </iwxxm:phenomenonTime>
             <iwxxm:phenomenon xlink:href="{_MET_FEATURE}/VOLCANO"/>
-            <iwxxm:phenomenonGeometry>
-                <gml:Point gml:id="vona.pt.{vol_slug}" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/ers/EPSG/0/4326">
-                    <gml:pos>{pos_txt}</gml:pos>
-                </gml:Point>
-            </iwxxm:phenomenonGeometry>
+            {point_xml}
             <iwxxm:phenomenonProperty>
                 <iwxxm:Volcano gml:id="vona.volcano.{vol_slug}">
                     <iwxxm:name>{escape(volcano)}</iwxxm:name>{iavcei_xml}{source_elev_xml}
@@ -422,10 +326,8 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                 </iwxxm:Volcano>
             </iwxxm:phenomenonProperty>
         </iwxxm:MeteorologicalFeature>
-    </iwxxm:feature>{ash_feature}
-    <iwxxm:stateOrRegion>{escape(region)}</iwxxm:stateOrRegion>
-    <iwxxm:noticeNumber>{escape(notice)}</iwxxm:noticeNumber>
-    <iwxxm:currentColourCode xlink:href="{escape(current_href)}"/>{previous_xml}{contacts_xml}{remarks_xml}{next_xml}
+    </iwxxm:feature>{ash_feature}{region_xml}{notice_xml}
+    {current_xml}{previous_xml}{contacts_xml}{remarks_xml}{next_xml}
 </iwxxm:VolcanoObservatoryNoticeForAviation>
 """
     return _assert_vona_xml(xml)

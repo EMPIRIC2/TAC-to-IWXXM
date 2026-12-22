@@ -20,7 +20,8 @@ from pathlib import Path
 import pytest
 from iwxxm_validate.xsd import validate_xsd
 from tac2iwxxm.gml_ids import uuid_for_gml_id, uuid_gml_ids
-from tac2iwxxm.profiles.annex3_emit.swxa import _swxa_analysis_xml, _swxa_phenomena, _swxa_region_xml
+from tac2iwxxm.profiles.annex3_emit.swxa import _swxa_analysis_xml, _swxa_phenomena
+from tac2iwxxm.profiles.annex3_emit.swxa_region import swxa_region_xml
 from tac2iwxxm.slot_builders.swxa import _parse_intensity_regions, parse_swxa
 
 from tac2iwxxm import convert
@@ -194,21 +195,25 @@ def test_tc_sch_full_003_space_weather_coordinate_region() -> None:
 
 def test_tc_sch_full_003_space_weather_region_parser() -> None:
     """TC-SCH-FULL-003: only code-list locations are kept; coordinates and levels are not locations."""
-    assert _parse_intensity_regions("HNH HSH E18000 - W18000 ABV FL350") == [
-        {"intensity": "MOD", "locations": ["HNH", "HSH"], "polygon": [], "lower_fl": 350}
-    ]
-    assert _parse_intensity_regions("SEV MNH DAYLIGHT SIDE MOD NIGHTSIDE") == [
-        {"intensity": "SEV", "locations": ["MNH", "DAYSIDE"], "polygon": [], "lower_fl": None},
-        {"intensity": "MOD", "locations": ["NIGHTSIDE"], "polygon": [], "lower_fl": None},
-    ]
-    assert _parse_intensity_regions("S3030 W07530 - S40 E010") == [
-        {"intensity": "MOD", "locations": [], "polygon": [(-30.5, -75.5), (-40.0, 10.0)], "lower_fl": None}
-    ]
-    assert _parse_intensity_regions("SEV N80 W180 - N70 W075") == [
-        {"intensity": "SEV", "locations": [], "polygon": [(80.0, -180.0), (70.0, -75.0)], "lower_fl": None}
-    ]
-    assert _parse_intensity_regions("ABV FL350 XXX") == []
-    assert _parse_intensity_regions("MOD") == []
+
+    def _group(intensity: str, locations: list[str], **values: object) -> dict[str, object]:
+        empty = {"polygon": [], "longitudes": None, "lower_fl": None, "upper_fl": None}
+        return {"intensity": intensity, "locations": locations, **empty, **values}
+
+    assert _parse_intensity_regions("MOD HNH HSH E18000 - W18000 ABV FL350") == (
+        [_group("MOD", ["HNH", "HSH"], lower_fl=350)],
+        [],
+    )
+    assert _parse_intensity_regions("SEV MNH DAYLIGHT SIDE MOD NIGHTSIDE") == (
+        [_group("SEV", ["MNH", "DAYSIDE"]), _group("MOD", ["NIGHTSIDE"])],
+        [],
+    )
+    ring = [(-30.5, -75.5), (-40.0, 10.0), (-50.0, 0.0), (-30.5, -75.5)]
+    assert _parse_intensity_regions("SEV S3030 W07530 - S40 E010 - S50 E000") == ([_group("SEV", [], polygon=ring)], [])
+    # Two points are not an area.
+    assert _parse_intensity_regions("SEV N80 W180 - N70 W075") == ([], ["SEV N80 W180 - N70 W075"])
+    assert _parse_intensity_regions("ABV FL350 XXX") == ([], ["ABV FL350 XXX"])
+    assert _parse_intensity_regions("MOD") == ([], ["MOD"])
 
 
 def test_tc_sch_full_004_space_weather_2023_1_structure() -> None:
@@ -261,7 +266,7 @@ def test_tc_sch_full_004_space_weather_analysis_without_regions() -> None:
     earlier = _swxa_analysis_xml(block, time_indicator="FORECAST", slug="donlon", idx=1, iwxxm_version="2023-1")
     assert '<iwxxm:intensityAndRegion nilReason="http://codes.wmo.int/common/nil/missing"/>' in current
     assert '<iwxxm:region nilReason="http://codes.wmo.int/common/nil/missing"/>' in earlier
-    band = _swxa_region_xml("HNH", slug="donlon", idx=0)
+    band = swxa_region_xml("HNH", slug="donlon", idx=0)
     assert "SpaceWxLocation/HNH" in band
     assert "lowerLimit" not in band
 
@@ -307,7 +312,7 @@ def test_tc_sch_full_005_volcanic_ash_names_follow_the_release(
     assert [issue.message for issue in validate_xsd(xml, version)] == []
 
 
-@pytest.mark.parametrize("tac", ["METAR TTPP 211200Z 08010KT 9999 FEW020 28/// Q1012=", "METAR TTPP NIL="])
+@pytest.mark.parametrize("tac", ["METAR TTPP 2112Z 08010KT 9999 FEW020 28/24 Q1012=", "METAR TTPP NIL="])
 @pytest.mark.parametrize("version", ["2023-1", "2025-2"])
 def test_tc_sch_full_002_failed_metar_shell_is_schema_valid(tac: str, version: str) -> None:
     """TC-SCH-FULL-002: reports that end as a failed shell have aerodrome before observationTime."""

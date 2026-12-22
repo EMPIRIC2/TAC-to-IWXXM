@@ -6,6 +6,21 @@ from typing import Any
 
 import msgspec
 
+# Issues that say that a part of the report is not in the IWXXM. ``REMARKS_EXCLUDED`` is not
+# one: the international report has no remarks. ``PARTIAL_DECODE`` is about the decoder.
+INCOMPLETE_CODES = frozenset(
+    {
+        "MALFORMED_REMARKS",
+        "REMARKS_MARKER_RESIDUAL",
+        "TAC_GROUP_NOT_CONVERTED",
+        "TAC_TEXT_LEFT_OUT",
+        "TCA_LINE_UNREADABLE",
+        "TRANSLATION_FAILED",
+        "VAA_LINE_UNREADABLE",
+        "VONA_DUR_UNREADABLE",
+    }
+)
+
 
 class ConvertIssue(msgspec.Struct, frozen=True):
     """
@@ -94,5 +109,17 @@ class ConvertResult(msgspec.Struct, frozen=True):
     suggested_filename: str | None = None
     xml_gzip: bytes | None = None
 
+    @property
+    def complete(self) -> bool:
+        """
+        Tell whether each part of the report is in the IWXXM.
 
-__all__ = ["ConvertIssue", "ConvertResult"]
+        Returns
+        -------
+        bool
+            ``False`` when conversion failed or an issue names a part that is not in the IWXXM.
+        """
+        return self.ok and not any(issue.code in INCOMPLETE_CODES for issue in self.issues)
+
+
+__all__ = ["INCOMPLETE_CODES", "ConvertIssue", "ConvertResult"]

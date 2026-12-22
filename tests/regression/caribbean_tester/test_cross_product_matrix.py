@@ -177,16 +177,16 @@ def test_sigmet_decr_and_cnl_on_both_pins() -> None:
         assert 'isCancelReport="true"' in cancel.xml
 
 
-def test_soft_preview_still_emits_xml_on_parse_failure() -> None:
+def test_soft_preview_still_emits_xml_with_a_bad_wind_group() -> None:
     bad = "METAR TKPK 232100Z VBR02KT 9999 FEW014CB 29/25 Q1013="
     hard = convert(bad, product="METAR", bulletin_date="2026-10-23")
     soft = convert(bad, product="METAR", preview=True, bulletin_date="2026-10-23")
-    assert any(issue.message == "missing wind group" for issue in hard.issues)
+    assert any('"VBR02KT" was left out' in issue.message for issue in hard.issues)
     assert soft.xml is not None
     assert soft.ok is False
 
 
-def test_mkjp_unobserved_visibility_and_incomplete_dewpoint_fail_closed() -> None:
+def test_mkjp_unobserved_visibility_and_incomplete_dewpoint_are_nil() -> None:
     mkjp = "METAR MKJP 072300Z 12012KT //// ////// 30/26 Q1013="
     ok = convert(mkjp, product="METAR", bulletin_date="2026-10-08")
     assert ok.ok is True
@@ -195,7 +195,9 @@ def test_mkjp_unobserved_visibility_and_incomplete_dewpoint_fail_closed() -> Non
 
     incomplete = "METAR TRPG 081100Z 13013KT 080V150 9999 BKN019 27/ Q1016"
     bad = convert(incomplete, product="METAR", bulletin_date="2026-10-08")
-    assert any("temperature/dewpoint" in issue.message for issue in bad.issues)
+    assert bad.xml is not None
+    assert '<iwxxm:airTemperature uom="Cel">27.0<' in bad.xml
+    assert '<iwxxm:dewpointTemperature uom="N/A" xsi:nil="true"' in bad.xml
 
 
 def test_taf_amd_not_sked_and_multiline() -> None:

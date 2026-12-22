@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
+from tac2iwxxm.location_indicator import location_indicator_xml
 from tac2iwxxm.profiles.annex3 import NS, build_observation_and_trends, obs_timestamp
 
 _US_NS = 'xmlns:iwxxm-us="http://www.weather.gov/iwxxm-us/3.0"'

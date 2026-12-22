@@ -46,22 +46,6 @@ def parse_taf(tac: str, *, product: str = "TAF") -> dict[str, Any]:
 
     mods = _modifier_flags(joined)
 
-    match = _TAF_NIL_ONLY.match(joined)
-    if match is not None:
-        issue = match.group("issue")
-        return {
-            "ir_version": 1,
-            "product": "TAF",
-            "station": match.group("station"),
-            "issue_day": int(issue[0:2]),
-            "issue_hour": int(issue[2:4]),
-            "issue_minute": int(issue[4:6]),
-            "nil": True,
-            "amendment": mods["amendment"],
-            "correction": mods["correction"],
-            "raw": joined,
-        }
-
     match = _TAF.match(joined)
     if match is None:
         upper = joined.upper()
@@ -75,22 +59,6 @@ def parse_taf(tac: str, *, product: str = "TAF") -> dict[str, Any]:
     body = match.group("body") or ""
     valid_from = match.group("valid_from")
     valid_to = match.group("valid_to")
-    if valid_from is None or valid_to is None:
-        if not _NIL.search(body):
-            raise ValueError("unable to parse TAF header")
-        return {
-            "ir_version": 1,
-            "product": "TAF",
-            "station": match.group("station"),
-            "issue_day": int(issue[0:2]),
-            "issue_hour": int(issue[2:4]),
-            "issue_minute": int(issue[4:6]),
-            "nil": True,
-            "amendment": mods["amendment"],
-            "correction": mods["correction"],
-            "raw": joined,
-        }
-
     ir: dict[str, Any] = {
         "ir_version": 1,
         "product": "TAF",
@@ -98,43 +66,36 @@ def parse_taf(tac: str, *, product: str = "TAF") -> dict[str, Any]:
         "issue_day": int(issue[0:2]),
         "issue_hour": int(issue[2:4]),
         "issue_minute": int(issue[4:6]),
-        "valid_from_day": int(valid_from[0:2]),
-        "valid_from_hour": int(valid_from[2:4]),
-        "valid_to_day": int(valid_to[0:2]),
-        "valid_to_hour": int(valid_to[2:4]),
-        "nil": bool(_NIL.search(body)),
-        "cancel": bool(_CNL.search(body)),
-        "cavok": bool(_CAVOK.search(body)),
         "amendment": mods["amendment"],
         "correction": mods["correction"],
         "raw": joined,
     }
-
-    if ir["nil"] or ir["cancel"]:
+    report, remarks, rest = _split_first_report(body)
+    empty = _parse_empty_report(ir, report, has_period=valid_from is not None)
+    if valid_from is None or valid_to is None:
+        if not ir["nil"]:
+            raise ValueError("unable to parse TAF header")
+    elif ir["nil"]:
+        # Rule TAF-3 allows no period in a NIL report.
+        _note_unread(ir, f"{valid_from}/{valid_to}")
+    else:
+        ir["valid_from_day"], ir["valid_from_hour"] = int(valid_from[0:2]), int(valid_from[2:4])
+        ir["valid_to_day"], ir["valid_to_hour"] = int(valid_to[0:2]), int(valid_to[2:4])
+    for text in (remarks, rest):
+        _note_unread(ir, text)
+    if empty:
         return ir
 
-    # Split base body from change groups (incl. BoM INTER).
-    first_change = re.search(rf"\b{_CHANGE_TOKEN}\b", body)
-    base_body = body if first_change is None else body[: first_change.start()]
-    change_body = "" if first_change is None else body[first_change.start() :]
-
-    base = _parse_forecast_body(base_body, cavok_ok=True)
-    ir.update(base)
-    if ir.get("cavok"):
-        ir["cavok"] = True
-
-    nclws = _parse_nclws(base_body)
-    if nclws is not None:
-        ir["nclws"] = nclws
-
-    wx_hrefs = _ca_forecast_weather_hrefs(list(ir.get("weather") or []))
-    if wx_hrefs:
-        ir["ca_forecast_weather_hrefs"] = wx_hrefs
-
-    alt = _ALT_INHG.search(base_body)
-    if alt is not None:
-        # US TAF forecast lowest altimeter (hundredths inHg).
-        ir["forecast_altimeter_inhg"] = int(alt.group("alt")) / 100.0
+    # The temperatures can follow the last change group, but they belong to the whole TAF.
+    reader = TacReader(report)
+    temperatures = _parse_temperatures(ir, reader)
+    if temperatures:
+        ir["temperatures"] = temperatures
+    report = reader.text.replace(READ, " ")
+    first_change = re.search(rf"\b{_CHANGE_TOKEN}\b", report)
+    split_at = len(report) if first_change is None else first_change.start()
+    _parse_base_forecast(ir, report[:split_at])
+    change_body = report[split_at:]
 
     # AU BoM RMK T/Q + TAF3 (D-EV087-taf3) — scanned on full body including RMK.
     m_taf3 = _TAF3_MARKER.search(body)
@@ -182,12 +143,11 @@ def parse_taf(tac: str, *, product: str = "TAF") -> dict[str, Any]:
     if national_tokens:
         ir["national_remark_tokens"] = national_tokens
 
-    if change_body:
-        changes = _parse_change_groups(ir, change_body)
-        if changes:
-            ir["change_forecasts"] = changes
-            inter_tokens = [c["tac_change_indicator"] for c in changes if c.get("tac_change_indicator") == "INTER"]
-            if inter_tokens:
-                ir.setdefault("national_remark_tokens", []).extend(inter_tokens)
+    changes = _parse_change_groups(ir, change_body)
+    if changes:
+        ir["change_forecasts"] = changes
+        inter_tokens = [c["tac_change_indicator"] for c in changes if c.get("tac_change_indicator") == "INTER"]
+        if inter_tokens:
+            ir.setdefault("national_remark_tokens", []).extend(inter_tokens)
 
     return ir

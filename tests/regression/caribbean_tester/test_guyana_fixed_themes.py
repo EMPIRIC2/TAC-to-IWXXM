@@ -59,7 +59,7 @@ _ACC_CASES: list[tuple[str, str, str, set[str]]] = [
             "N0647 W05802 - N0652 W05720 - N0612 W05716 - N0545 W05800 - "
             "N0620 W05855 - N0704 W05828 TOP FL400 MOV W NC="
         ),
-        set(),
+        {"TAC_TEXT_LEFT_OUT"},  # ISOL has no place next to EMBD TS
     ),
     (
         "ACC-07",

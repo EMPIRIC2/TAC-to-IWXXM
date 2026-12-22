@@ -242,7 +242,7 @@ def test_taf_kt_gust_wx_and_empty_change_groups() -> None:
 
 
 def test_swxa_parser_edges() -> None:
-    from tac2iwxxm.slot_builders.swxa import _day_hhmm_to_iso, _fields, _parse_intensity_regions
+    from tac2iwxxm.slot_builders.swxa import _parse_intensity_regions
 
     with pytest.raises(ValueError, match="expected product SWXA"):
         parse_swxa("SWX ADVISORY", product="VAA")
@@ -253,12 +253,10 @@ def test_swxa_parser_edges() -> None:
     with pytest.raises(ValueError, match="missing SWXC"):
         parse_swxa("SWX ADVISORY\nDTG: 20161108/0100Z")
 
-    # Blank lines + continuation lines in _fields; location-before-intensity → MOD.
-    assert _fields("FOO: one\n\n  continued\n")["FOO"] == "one continued"
-    assert _day_hhmm_to_iso("not-a-stamp", issue_iso="2016-11-08T01:00:00Z") is None
-    groups = _parse_intensity_regions("HNH EQN")
-    assert groups
-    assert groups[0]["intensity"] == "MOD"
+    # A region with no intensity takes the one of the effect line; no intensity is invented.
+    groups, _ = _parse_intensity_regions("HNH EQN", intensities=("SEV",))
+    assert groups[0]["intensity"] == "SEV"
+    assert _parse_intensity_regions("HNH EQN") == ([], ["HNH EQN"])
 
     tac = """SWX ADVISORY
 DTG: 20161108/0100Z

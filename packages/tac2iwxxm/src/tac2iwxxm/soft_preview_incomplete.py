@@ -73,6 +73,24 @@ def incomplete_issues_from_ir(
                 location="visibility",
             )
         )
+    if ir.get("wind_missing"):
+        out.append(
+            ConvertIssue(
+                severity="error",
+                code="MISSING_WIND",
+                message=f"This {product_u} is missing the surface wind group. Add the wind group.",
+                location="wind",
+            )
+        )
+    if ir.get("temp_missing") or ir.get("dewpoint_missing"):
+        out.append(
+            ConvertIssue(
+                severity="error",
+                code="MISSING_TEMP_DEWPOINT",
+                message=f"This {product_u} is missing temperature/dewpoint (tt/td). Add the temperature group.",
+                location="temperature",
+            )
+        )
     if ir.get("visibility_not_observable"):
         out.append(
             ConvertIssue(

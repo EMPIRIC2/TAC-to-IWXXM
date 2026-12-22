@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 import pytest
-from tac2iwxxm.profiles.annex3._part01 import _surface_wind_inner
+from tac2iwxxm.profiles.annex3 import _surface_wind_inner
 from tac2iwxxm.profiles.annex3_emit.taf import _taf_wind_block
 from tac_validate import lint
 
@@ -199,24 +199,25 @@ def test_m_delete_allowed_missing_wind_emits_nil() -> None:
     assert "MISSING_WIND" in {issue.code for issue in lint(_MISSING_WIND, product="METAR").issues}
 
 
-def test_m_delete_rejected_malformed_wind_quarantines() -> None:
-    """Delete + rejected: malformed wind -> TRANSLATION_FAILED, no meanWindSpeed."""
+def test_m_delete_rejected_malformed_wind_is_quoted() -> None:
+    """Delete + rejected: malformed wind -> TAC_TEXT_LEFT_OUT, no meanWindSpeed."""
     result = convert(_MALFORMED, product="METAR", bulletin_date="2026-10-24")
     assert result.ok is True
-    assert any(issue.code == "TRANSLATION_FAILED" for issue in result.issues)
-    assert result.xml is None or "meanWindSpeed" not in (result.xml or "")
+    assert any(issue.code == "TAC_TEXT_LEFT_OUT" for issue in result.issues)
+    assert result.xml is not None
+    assert "meanWindSpeed" not in result.xml
 
 
 # --- Failure / validation - -------------------------------------------------------------
 
 
 def test_f_vminus_typo_and_malformed_wind_lint_and_convert() -> None:
-    """F x V-: INVALID_WIND lint + convert quarantine (no fake 0 m/s)."""
+    """F x V-: INVALID_WIND lint + a convert warning (no fake 0 m/s)."""
     for tac in (_MALFORMED, _TYPO_WIND):
         codes = {issue.code for issue in lint(tac, product="METAR").issues}
         assert "INVALID_WIND" in codes
         result = convert(tac, product="METAR", bulletin_date="2026-10-24")
-        assert any(issue.code == "TRANSLATION_FAILED" for issue in result.issues)
+        assert any(issue.code == "TAC_TEXT_LEFT_OUT" for issue in result.issues)
         xml = result.xml or ""
         assert 'meanWindSpeed uom="m/s">0' not in xml
 

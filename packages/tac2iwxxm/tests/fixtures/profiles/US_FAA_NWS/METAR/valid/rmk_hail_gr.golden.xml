@@ -47,7 +47,6 @@
           <iwxxm:prevailingVisibility uom="m">4828</iwxxm:prevailingVisibility>
         </iwxxm:AerodromeHorizontalVisibility>
       </iwxxm:visibility>
-      <iwxxm:presentWeather xlink:href="http://codes.wmo.int/306/4678/-GR"/>
       <iwxxm:cloud>
         <iwxxm:AerodromeCloud>
           <iwxxm:layer>

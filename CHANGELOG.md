@@ -5,6 +5,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- Every conversion now checks that each part of the TAC is in the IWXXM. Text that no part
+  of the converter accounts for gives a `TAC_GROUP_NOT_CONVERTED` warning that quotes it and
+  gives its place, for example the mistyped `NOISG`. `POST /api/v1/convert` has a new field
+  `complete`. When it is false, Convert and Results say "Not complete" and not "Passed",
+  because XSD and Schematron cannot see a value that is absent (TC-VAL-STRICT-024).
+  [Corpus: product §F6] [Corpus: product §F7] [Corpus: api] [Corpus: ui-style]
 - UI redesign phase 2: Convert, Results and History rebuilt to the design canvas.
   Convert shows one result panel (Notes, Decoded, IWXXM, Validation, Files), the
   step while converting with Cancel, where a failed report stopped and how to fix
@@ -110,6 +116,53 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- An advisory with `STATUS: EXER` is now marked non-operational, for exercise. It was marked
+  operational (TC-VAL-STRICT-024). [Corpus: domain]
+- A METAR or SPECI bulletin with no trailing `=` converts again when the bulletin fields are
+  set. It gave HTTP 400 `empty_bulletin`. Two reports with no `=` between them stay two reports
+  (TC-VAL-STRICT-023). [Corpus: api] [Corpus: product §F6]
+- Space weather advisory and VONA text no longer disappears on conversion. `FCST SWX +6HR:`
+  is read as `+6 HR`. The IWXXM now has the longitudes of a band (`HNH E120-W060`), levels
+  such as `FL300-450`, each effect, and an ash height given as a flight level. A forecast after
+  the end of a month is in the next month. `NO VA CLD PRODUCED` no longer stops the
+  translation of a VONA. A bad group is a nil, and a `TAC_TEXT_LEFT_OUT` warning quotes the
+  text (TC-VAL-STRICT-022). An intensity that the advisory does not give is no longer `MOD`.
+  An untranslated VONA is now valid IWXXM: the schema gives a VONA no
+  `translationFailedTAC` attribute, so its `remarks` hold the TAC.
+  [Corpus: product §F28] [Corpus: product §F32] [Corpus: domain]
+- METAR and SPECI text no longer disappears on conversion. The IWXXM now has every
+  runway visual range, wind shear, sea temperature with sea state or wave height, vertical
+  visibility (`VV002`), clear sky (`SKC`, `CLR`), clouds with solidi (`///015`, `//////CB`),
+  wind above 99 KT, `M1/4SM`, and the wind and clouds of a trend. A trend after midnight
+  is on the next day. A bad group no longer stops the report: the value is a nil, and a
+  `TAC_TEXT_LEFT_OUT` warning quotes the text. The same warning quotes text with no place in
+  the IWXXM, such as runway state, a fourth weather code and a fifth cloud layer
+  (TC-VAL-STRICT-021). A station such as `K05U` no longer gets an ICAO indicator, which the
+  schema rejects. A preview with a bad wind or temperature group stays not ok, now with
+  `MISSING_WIND` or `MISSING_TEMP_DEWPOINT`. A `"` in an untranslated report no longer makes
+  broken XML.
+  [Corpus: product §F15] [Corpus: product §F20] [Corpus: domain]
+- TAF text no longer disappears on conversion. The IWXXM now has `PROB30` and `PROB40`
+  groups with no `TEMPO`, the `TX` and `TN` temperatures, `NSW`, the wind of a change
+  group with `CAVOK`, wind above 99 KT (`240P99KT`) and `BKN///`. A change group in the
+  next month gets that month. `NIL` or `FM` in a remark no longer changes the forecast,
+  and a second report is no longer mixed into the first. A `NIL` report has no period,
+  and a TAF with no wind or cloud says so with a nil. Text with no place in the IWXXM
+  gives a `TAC_TEXT_LEFT_OUT` warning that quotes it: remarks, wind shear, turbulence
+  and icing groups, a fourth weather code, a fifth cloud layer (TC-VAL-STRICT-020).
+  [Corpus: product §F20] [Corpus: domain]
+- SIGMET and AIRMET text no longer disappears on conversion. The IWXXM now has the
+  forecast position (`FCST AT 1600Z WI ...`), limits in feet and metres (`SFC/9000FT`),
+  `FL180/FL240`, observed and forecast times, movement and limits of ash clouds, any
+  volcano name, areas given by four sides, `WI 60KM OF LINE` and two lines, the letter
+  of the sequence number (`A3`, not `3`), the region that ash moved to, and AIRMET
+  surface visibility, cloud and wind. An AIRMET names the region as the TAC does. Text
+  that still has no place in the IWXXM gives one `TAC_TEXT_LEFT_OUT` warning that quotes
+  it and gives its position, for example the speed of `MOV E 10-15KT`, or a movement
+  next to a forecast position (rule SIGMET-7). US-only text (affected states, AIRMET
+  outlook, freezing levels) is written by the US profile only, so the other profiles
+  give valid IWXXM (TC-VAL-STRICT-019). [Corpus: product §F23] [Corpus: product §F24]
+  [Corpus: domain]
 - Converted IWXXM now meets official Schematron rules that the validator did not
   check before. Every `gml:id` is `uuid.` plus a version 4 UUID, derived from the
   TAC so the same TAC gives the same XML, and in-file links follow

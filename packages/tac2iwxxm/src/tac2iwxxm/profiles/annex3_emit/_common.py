@@ -203,6 +203,7 @@ __all__ = [
     "_AIR_PHENOM_HREF",
     "_CLOUD_HREF",
     "_CLOUD_TYPE_HREF",
+    "_NIL_HREF",
     "_NS",
     "_SIG_PHENOM_HREF",
     "_SIG_WX_PHENOMENA_CODES",

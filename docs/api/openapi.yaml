@@ -5680,11 +5680,17 @@ components:
             -
                             type: null
           description: "Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks."
+        complete:
+          type: boolean
+          title: Complete
+          description: True when each part of each report is in the IWXXM. False when a conversion failed or when an issue quotes text that is not in the IWXXM.
+          readOnly: true
       type: object
       required:
         - total_processed
         - successful
         - failed
+        - complete
       title: ConversionResponse
       description: Response from conversion endpoint with results and errors.
       example:

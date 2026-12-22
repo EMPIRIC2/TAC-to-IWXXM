@@ -35,7 +35,6 @@ def test_parse_vona_rejects_wrong_product_and_missing_header() -> None:
     [
         ("DTG:\t\tBAD\n", "DTG"),
         ("VOLCANO:\t\t\n", "VOLCANO"),
-        ("PSN:\t\tBAD\n", "PSN"),
         ("SVO:\t\t\n", "SVO"),
         ("CURRENT COLOUR CODE:\t\t\n", "CURRENT COLOUR"),
     ],
@@ -91,8 +90,9 @@ def test_parse_vona_activity_and_hemisphere_edges() -> None:
     assert "continued contact" in str(ir.get("contacts") or "")
     assert "remark two" in str(ir.get("remarks") or "")
 
-    with pytest.raises(ValueError, match="unknown VONA ACT STS"):
-        parse_vona(tac.replace("HEIGHTENED_UNREST", "NOT A STATUS"), product="VONA")
+    unknown = parse_vona(tac.replace("HEIGHTENED_UNREST", "NOT A STATUS"), product="VONA")
+    assert unknown["activity_status"] == "UNKNOWN"
+    assert unknown["unread_lines"] == [{"label": "ACT STS", "text": "NOT A STATUS"}]
 
 
 def test_emit_vona_without_ash_and_with_onset() -> None:
@@ -100,6 +100,8 @@ def test_emit_vona_without_ash_and_with_onset() -> None:
     no_ash = {
         **ir,
         "ash_cloud_height_m": None,
+        "height_source": None,
+        "movement": None,
         "onset_time": "2024-02-16T01:00:00Z",
         "duration": "2HR",
         "previous_colour": None,

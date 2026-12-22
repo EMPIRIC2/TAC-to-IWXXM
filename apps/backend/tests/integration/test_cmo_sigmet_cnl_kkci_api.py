@@ -69,7 +69,7 @@ def test_api_convert_kkci_oceanic_succeeds(api_client: TestClient) -> None:
     results = body.get("results") or []
     assert results, body
     xml = results[0].get("content") or results[0].get("xml") or ""
-    assert "sequenceNumber>12<" in xml
+    assert "sequenceNumber>ALFA 12<" in xml
     assert 'speedOfMotion uom="[kn_i]">10</iwxxm:speedOfMotion>' in xml
 
 

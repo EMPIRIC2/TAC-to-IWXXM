@@ -50,23 +50,17 @@ def _sigmet_location_analysis_xml(
     """
     suffix = f"{fir.lower()}.{index}"
     intensity = str(loc.get("intensity_change", "NO_CHANGE"))
-    obs_ir = {
-        "lower_fl": loc.get("lower_fl"),
-        "upper_fl": loc.get("upper_fl"),
-        "lower_surface": loc.get("lower_surface"),
-    }
     obs_geometry_override = cast(dict[str, Any], loc["geometry"])
     if wmo_va_eggx_ring:
-        obs_geometry_override = {"kind": "polygon", "pos_list": _EGGX_OBS_POS}
+        obs_geometry_override = _wmo_va_eggx_geometry(obs_geometry_override, reverse=True)
     geometry = _sigmet_geometry_xml(
-        obs_ir,
+        loc,
         fir=fir,
         gid=suffix,
         geometry=obs_geometry_override,
         wmo_multi_location_va_ring=wmo_multi_location_va_ring,
     )
-    obs_hhmm = str(loc.get("obs_hhmm") or begin[11:13] + begin[14:16])
-    obs_time = f"{begin[:10]}T{obs_hhmm[0:2]}:{obs_hhmm[2:4]}:00Z"
+    obs_time = _near_validity_start(begin, str(loc.get("obs_hhmm") or begin[11:13] + begin[14:16]))
     # WMO multi-location VA: materialize OBS/FCST instants once; later collections
     # xlink:href them (vendor density canonical empty phenomenonTime).
     reuse_times = wmo_multi_location_va_ring and index > 0
@@ -88,19 +82,16 @@ def _sigmet_location_analysis_xml(
     forecast_raw = loc.get("forecast")
     if isinstance(forecast_raw, dict):
         forecast = cast(dict[str, Any], forecast_raw)
-        fcst_geometry = forecast.get("geometry")
-        if wmo_va_eggx_ring:
-            fcst_geometry = {"kind": "polygon", "pos_list": _EGGX_FCST_POS}
+        fcst_geometry = forecast.get("geometry") or ({} if forecast.get("no_va_exp") else None)
+        if wmo_va_eggx_ring and fcst_geometry:
+            fcst_geometry = _wmo_va_eggx_geometry(cast(dict[str, Any], fcst_geometry))
         if isinstance(fcst_geometry, dict):
-            hhmm_raw = forecast.get("hhmm")
-            fcst_hhmm = str(hhmm_raw if hhmm_raw is not None else end[11:13] + end[14:16])
-            fcst_time = f"{end[:10]}T{fcst_hhmm[0:2]}:{fcst_hhmm[2:4]}:00Z"
+            fcst_time = _near_validity_start(begin, str(forecast["hhmm"]), after=True)
             fcst_geom = _sigmet_geometry_xml(
-                {},
+                forecast,
                 fir=fir,
                 gid=f"{suffix}.fcst",
-                geometry=cast(dict[str, Any], fcst_geometry),
-                include_limits=False,
+                geometry=cast(dict[str, Any], fcst_geometry) or None,
                 wmo_multi_location_va_ring=wmo_multi_location_va_ring,
             )
             if reuse_times:
@@ -136,7 +127,7 @@ def _sigmet_location_analysis_xml(
         <iwxxm:SIGMETEvolvingConditionCollection gml:id="evolving.{suffix}" timeIndicator="OBSERVATION">
           {obs_phenomenon_time}
           <iwxxm:member>
-            <iwxxm:SIGMETEvolvingCondition gml:id="cond.{suffix}" intensityChange="{escape(intensity)}">{geometry}
+            <iwxxm:SIGMETEvolvingCondition gml:id="cond.{suffix}" intensityChange="{escape(intensity)}">{geometry}{_sigmet_motion_xml(loc)}
             </iwxxm:SIGMETEvolvingCondition>
           </iwxxm:member>
         </iwxxm:SIGMETEvolvingConditionCollection>
@@ -171,7 +162,7 @@ def _sigmet_volcano_xml(ir: dict[str, Any]) -> str:
     lon = float(volcano["lon"])
     # Multi-location VA (#809) or single OBS(+FCST) VA cloud path (#856 EGGX).
     pos_fmt = (
-        _EGGX_VOLCANO_POS
+        f"{round(lat, 2)} {round(lon, 2)}"
         if _is_wmo_sigmet_va_eggx(ir)
         else (f"{lat:.2f} {lon:.2f}" if _is_wmo_sigmet_multi_location_va_yudd(ir) else f"{lat:.4f} {lon:.4f}")
     )
@@ -254,9 +245,8 @@ def _sigmet_tropical_cyclone_xml(ir: dict[str, Any]) -> str:
     str
         Return value.
     """
-    name = ir.get("tropical_cyclone_name")
-    if not isinstance(name, str) or not name.strip():
-        return ""
+    # The schema says to write "NN" when the cyclone has no name.
+    name = str(ir.get("tropical_cyclone_name") or "NN")
     slug = re.sub(r"[^a-z0-9]+", "", name.lower()) or "tc"
     return f"""
   <iwxxm:tropicalCyclone>
@@ -286,7 +276,9 @@ def _sigmet_tc_position_xml(ir: dict[str, Any], *, gid: str) -> str:
     """
     pos = ir.get("tropical_cyclone_position")
     if not isinstance(pos, dict) or "lat" not in pos or "lon" not in pos:
-        return ""
+        # Schematron SIGMETEvolvingCondition-5 asks for the element in every cyclone SIGMET.
+        return """
+              <iwxxm:tropicalCyclonePosition nilReason="http://codes.wmo.int/common/nil/missing"/>"""
     lat = float(cast(dict[str, Any], pos)["lat"])
     lon = float(cast(dict[str, Any], pos)["lon"])
     pos_txt = _sigmet_tc_format_pos(lat, lon)
@@ -298,7 +290,7 @@ def _sigmet_tc_position_xml(ir: dict[str, Any], *, gid: str) -> str:
               </iwxxm:tropicalCyclonePosition>"""
 
 
-def _sigmet_tc_forecast_xml(ir: dict[str, Any], *, fir: str, end: str) -> str:
+def _sigmet_tc_forecast_xml(ir: dict[str, Any], *, fir: str, begin: str) -> str:
     """
     Internal helper ``_sigmet_tc_forecast_xml``.
 
@@ -310,8 +302,8 @@ def _sigmet_tc_forecast_xml(ir: dict[str, Any], *, fir: str, end: str) -> str:
     fir : str
         Argument ``fir``.
 
-    end : str
-        Argument ``end``.
+    begin : str
+        Start of validity.
 
     Returns
     -------
@@ -325,16 +317,7 @@ def _sigmet_tc_forecast_xml(ir: dict[str, Any], *, fir: str, end: str) -> str:
     lat = float(f["lat"])
     lon = float(f["lon"])
     pos_txt = _sigmet_tc_format_pos(lat, lon)
-    hhmm = str(f.get("hhmm", "0000"))
-    day = int(ir["valid_to_day"])
-    # Prefer VALID end day; vendor A6-2 uses end-of-validity forecast time.
-    hour = int(hhmm[:2]) if len(hhmm) == 4 and hhmm.isdigit() else int(ir["valid_to_hour"])
-    minute = int(hhmm[2:4]) if len(hhmm) == 4 and hhmm.isdigit() else int(ir["valid_to_minute"])
-    from tac2iwxxm.time_anchor import iso_stamp
-
-    fcst_time = iso_stamp(ir, day, hour, minute, legacy="2012-08")
-    if fcst_time > end:
-        fcst_time = end
+    fcst_time = _near_validity_start(begin, str(f["hhmm"]), after=True)
     return f"""
       <iwxxm:forecastPositionAnalysis>
         <iwxxm:SIGMETPositionCollection gml:id="fcst.pos.{fir.lower()}">
@@ -390,16 +373,7 @@ def emit_convective_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> 
     )
     geometry = _sigmet_geometry_xml(ir, fir=fir)
     motion = _sigmet_motion_xml(ir)
-    states = str(ir.get("affected_states", "")).strip()
-    states_xml = ""
-    if states:
-        states_xml = f"""
-              <aixm:extension>
-                <iwxxm-us:AffectedStates gml:id="states.{fir.lower()}">
-                  <iwxxm-us:stateIDs>{escape(states)}</iwxxm-us:stateIDs>
-                </iwxxm-us:AffectedStates>
-              </aixm:extension>"""
-    units = f"""<?xml version="1.0" encoding="UTF-8"?>
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
 <iwxxm:SIGMET xmlns:iwxxm="{ns}"
     xmlns:xlink="http://www.w3.org/1999/xlink"
     xmlns:gml="http://www.opengis.net/gml/3.2"
@@ -481,11 +455,3 @@ def emit_convective_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> 
   </iwxxm:analysisCollection>
 </iwxxm:SIGMET>
 """
-    # Inject AffectedStates inside AirspaceVolume when geometry present.
-    if states_xml and "<aixm:AirspaceVolume" in units:
-        units = units.replace(
-            "</aixm:horizontalProjection>",
-            f"</aixm:horizontalProjection>{states_xml}",
-            1,
-        )
-    return units

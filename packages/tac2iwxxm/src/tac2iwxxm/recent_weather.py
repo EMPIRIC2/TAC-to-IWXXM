@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
-from re import Pattern
+from tac2iwxxm.weather_codes import RECENT_WEATHER_CODES
 
 
-def accept_recent_code(code: str, *, weather_token: Pattern[str]) -> str | None:
+def accept_recent_code(code: str) -> str | None:
     """
     Return ``code`` when it is recent weather, including bare ``SH``.
 
     Parameters
     ----------
     code : str
-        The token after the ``RE`` prefix.
-
-    weather_token : Pattern[str]
-        Present-weather pattern. A match means the code is a complete weather group.
+        The token after the ``RE`` prefix. ``//`` was not observed.
 
     Returns
     -------
@@ -24,12 +21,11 @@ def accept_recent_code(code: str, *, weather_token: Pattern[str]) -> str | None:
 
     Examples
     --------
-    >>> import re
-    >>> accept_recent_code("SH", weather_token=re.compile("SHRA"))
+    >>> accept_recent_code("SH")
     'SH'
-    >>> accept_recent_code("FOO", weather_token=re.compile("SHRA")) is None
+    >>> accept_recent_code("FOO") is None
     True
     """
-    if code == "SH" or weather_token.fullmatch(code):
+    if code in {"SH", "//"} or code in RECENT_WEATHER_CODES:
         return code
     return None

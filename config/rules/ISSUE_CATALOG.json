@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json",
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "issues": [
     {
       "code": "AIRPORT_ICAO",
@@ -2175,6 +2175,32 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 Table A2-3"
+    },
+    {
+      "code": "TAC_GROUP_NOT_CONVERTED",
+      "severity": "warning",
+      "message_template": "A part of the report has no value in the IWXXM, and the converter did not read it or did not write it. The message quotes the text and gives its place. Conversion can continue. Check the spelling of that part (for example NOSIG, not NOISG). If the spelling is correct, report the text as a converter fault.",
+      "product": null,
+      "tags": [
+        "convert",
+        "residual"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - text with no value in the IWXXM is found after conversion and quoted"
+    },
+    {
+      "code": "TAC_TEXT_LEFT_OUT",
+      "severity": "warning",
+      "message_template": "Some text of the report is not in the IWXXM: it could not be read, or IWXXM has no element for it. The message quotes the text and gives its place. Conversion can continue. Check that the rest of the report is enough to use without this text, or write the text as the ICAO template does (for example MOV E 10KT, not MOV E 10-15KT).",
+      "product": null,
+      "tags": [
+        "convert",
+        "residual"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - text with no IWXXM element is left out and quoted"
     },
     {
       "code": "TAF_CHANGE_INDICATOR_MISSING",

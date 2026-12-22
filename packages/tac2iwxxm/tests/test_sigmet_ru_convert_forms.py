@@ -6,6 +6,7 @@ from typing import Any
 
 from tac2iwxxm.profiles.annex3_emit.sigmet import _motion_deg_text, _sigmet_motion_xml
 from tac2iwxxm.slot_builders.sigmet_airmet import _apply_motion, parse_sigmet
+from tac2iwxxm.unread_text import TacReader
 
 _HEADER = "USTV SIGMET 2 VALID 051330/051730 USTR- USTV TYUMEN FIR "
 
@@ -82,9 +83,9 @@ def test_direction_only_slash_unit_and_line_widths() -> None:
 
 def test_motion_helper_ignores_stationary_and_missing_groups() -> None:
     stationary: dict[str, Any] = {"stationary": True}
-    _apply_motion(stationary, "MOV NE 20KMH")
+    _apply_motion(stationary, TacReader("MOV NE 20KMH"))
     assert "motion_speed_kmh" not in stationary
 
     quiet: dict[str, Any] = {"stationary": False}
-    _apply_motion(quiet, "SEV ICE FCST NC")
+    _apply_motion(quiet, TacReader("SEV ICE FCST NC"))
     assert "motion_dir_deg" not in quiet

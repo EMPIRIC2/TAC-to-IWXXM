@@ -15,6 +15,7 @@ from tac_decoding.match import MatchContext, match_tac
 from tac_decoding.packs import load_packs
 
 from tac2iwxxm.bulletin import BulletinSplitError, iwxxm_filename, parse_ahl
+from tac2iwxxm.completeness import append_lost_group_issues
 from tac2iwxxm.convert_allowlist import products_for
 from tac2iwxxm.decode import decode_tac
 from tac2iwxxm.emit_map import emit_with_map
@@ -41,6 +42,7 @@ from tac2iwxxm.profile_registry import (
     supported_iwxxm_versions_for_profile,
     supported_report_variants_for_profile,
 )
+from tac2iwxxm.location_indicator import location_indicator_xml
 from tac2iwxxm.profiles.annex3 import obs_timestamp
 from tac2iwxxm.profiles.annex3_emit import (
     emit_swxa_annex3,
@@ -140,7 +142,7 @@ _STATUS_TEST = re.compile(r"(?im)^\s*STATUS:\s*TEST\s*$")
 
 _THIS_IS_A_TEST = re.compile(r"THIS IS A TEST", re.IGNORECASE)
 
-_EXERCISE_WORD = re.compile(r"\bEXERCISE\b", re.IGNORECASE)
+_EXERCISE_WORD = re.compile(r"\bEXER(?:CISE)?\b", re.IGNORECASE)
 
 _RMK_LINE = re.compile(r"RMK\s*:\s*(.*)$", re.IGNORECASE)
 
@@ -158,6 +160,7 @@ _ADVISORY_CENTRE = {
     "VAAC": re.compile(r"^VAAC:\s*(\S+)", re.MULTILINE),
     "TCAC": re.compile(r"^TCAC:\s*(\S+)", re.MULTILINE),
     "SWXC": re.compile(r"^SWXC:\s*(\S+)", re.MULTILINE),
+    "SVO": re.compile(r"^SVO:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE),
 }
 
 _ROOT_OPEN = re.compile(r"(<(?:iwxxm|iwxxm-ca):[A-Za-z]+\b)([^>]*)(>)", re.DOTALL)
@@ -282,44 +285,72 @@ def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[Con
     )
 
 
-def append_advisory_line_issues(*, tac: str, product_u: str, ir: dict[str, Any], issues: list[ConvertIssue]) -> None:
-    """Append one warning for each VAA or TCA line that is not fully in the IWXXM.
+def append_unread_text_issues(
+    *, tac: str, product_u: str, profile_l: str, ir: dict[str, Any], issues: list[ConvertIssue]
+) -> None:
+    """Append one warning for each part of the report that is not in the IWXXM.
 
     Parameters
     ----------
     tac:
         Source TAC text.
     product_u:
-        ``VAA`` or ``TCA``.
+        Product code such as ``SIGMET``.
+    profile_l:
+        Emit profile. Some text is written by one national profile only.
     ir:
-        Convert intermediate representation; ``unread_lines`` holds the label and
-        the text that was left out.
+        Convert intermediate representation; ``unread_lines`` holds the text that
+        was left out, with the label of its line for an advisory or a VONA.
     issues:
         Mutable convert issue list to extend.
 
     Examples
     --------
-    >>> found = []
-    >>> lines = [{"label": "MOV", "text": "N SLW"}]
-    >>> append_advisory_line_issues(tac="MOV: N SLW", product_u="TCA", ir={"unread_lines": lines}, issues=found)
-    >>> found[0].code, found[0].start, found[0].end
+    >>> def warn(tac, product, lines):
+    ...     found = []
+    ...     append_unread_text_issues(tac=tac, product_u=product, profile_l="annex3", ir=lines, issues=found)
+    ...     return found[0].code, found[0].start, found[0].end
+    >>> warn("MOV: N SLW", "TCA", {"unread_lines": [{"label": "MOV", "text": "N SLW"}]})
     ('TCA_LINE_UNREADABLE', 5, 10)
+    >>> warn("SEV TURB MOV E 10-15KT", "SIGMET", {"unread_lines": [{"label": "", "text": "10-15KT"}]})
+    ('TAC_TEXT_LEFT_OUT', 15, 22)
     """
-    for line in cast(list[dict[str, str]], ir.get("unread_lines") or []):
+    other_profile = [
+        text
+        for profile, key in ((EMIT_IWXXM_US, "us_only_text"), (EMIT_CA_ECCC, "ca_only_text"))
+        if profile_l != profile
+        for text in cast(list[str], ir.get(key) or [])
+    ]
+    lines = [
+        line
+        for line in cast(list[dict[str, str]], ir.get("unread_lines") or [])
+        if line["label"] or not any(line["text"] in text for text in other_profile)
+    ]
+    lines.extend({"label": "", "text": " ".join(text.split())} for text in other_profile)
+    for line in lines:
         label, text = line["label"], line["text"]
-        # Labels can be split or lack the space in "+6HR", so allow any spacing.
-        spaced = r"\s*".join(re.escape(part) for part in re.findall(r"[A-Z]+|\d+|\S", label.upper()))
-        found = re.search(rf"(?mi)^[ \t]*{spaced}\s*:?", tac)
-        if found and text:
+        found = None
+        if label:
+            # Labels can be split or lack the space in "+6HR", so allow any spacing.
+            spaced = r"\s*".join(re.escape(part) for part in re.findall(r"[A-Z]+|\d+|\S", label.upper()))
+            found = re.search(rf"(?mi)^[ \t]*{spaced}\s*:?", tac)
+        if text and (found or not label):
             words = re.compile(r"\s+".join(map(re.escape, text.split())), re.IGNORECASE)
-            found = words.search(tac, found.end()) or found
-        what = f'"{text}" could not be read and was left out of the IWXXM' if text else "has no value that can be read"
+            found = words.search(tac, found.end() if found else 0) or found
+        if product_u in {"VAA", "TCA"} and label:
+            what = (
+                f'"{text}" could not be read and was left out of the IWXXM' if text else "has no value that can be read"
+            )
+            code, message = f"{product_u}_LINE_UNREADABLE", f"{product_u} line {label}: {what}."
+        else:
+            code = "TAC_TEXT_LEFT_OUT"
+            message = f'{product_u} text "{text}" was left out of the IWXXM: it could not be read or IWXXM has no place for it.'
         issues.append(
             ConvertIssue(
                 severity="warning",
-                code=f"{product_u}_LINE_UNREADABLE",
-                message=f"{product_u} line {label}: {what}.",
-                location=label.lower(),
+                code=code,
+                message=message,
+                location=label.lower() or "report text",
                 start=found.start() if found else None,
                 end=found.end() if found else None,
             )

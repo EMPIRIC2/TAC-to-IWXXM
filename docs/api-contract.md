@@ -398,6 +398,8 @@ existing string fields.
 
 **Response**: `ConversionResponse`; see docs/guides/API.md. Additive optional `raised_severities` lists severities raised for the request; all issues stay in `issues[]`. Convert success with IWXXM validation errors stays HTTP 200 with downloadable XML. Convert path failures promote to severity `critical`. IWXXM validation findings stay at `error`. When decode leaves residual TAC tokens, convert and `POST /lint-tac` emit warning code `PARTIAL_DECODE` (registry default warning; not a pack-engine lint emit).
 
+**`complete`** (additive boolean on `ConversionResponse`): `true` when each part of each report is in the IWXXM. It is `false` when a conversion failed, or when an issue quotes text that is not in the IWXXM (`INCOMPLETE_CODES` in `tac2iwxxm.models`, for example `TAC_TEXT_LEFT_OUT` and `TAC_GROUP_NOT_CONVERTED`). The converter gives `TAC_GROUP_NOT_CONVERTED` when it finds no value for a group in the finished document and no other issue names that group. METAR and SPECI remarks do not make it `false`: the international report has no remarks, and `REMARKS_EXCLUDED` tells the client. The check looks for the value in the document, not in a given element.
+
 Each `ConversionResult` includes optional `tac_input` (original TAC echo) for input traceability ([](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/594)).
 
 **Errors** (general TAC conversion): Prefer existing `errors` / `issues` arrays; include machine-readable `code` when applicable:

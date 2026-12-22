@@ -39,7 +39,7 @@ def test_success_sycj_sequence_and_movement_encoded() -> None:
     result = convert(tac, product="SIGMET", profile="ICAO_2025", iwxxm_version="2025-2")
     assert result.ok
     assert result.xml is not None
-    assert "sequenceNumber>1<" in result.xml
+    assert "sequenceNumber>A1<" in result.xml
     assert 'directionOfMotion uom="deg">270' in result.xml
     residuals = [item.text for item in decode_tac(tac, product="SIGMET").residuals]
     assert "A1" not in residuals
@@ -57,7 +57,7 @@ def test_success_sycj_compound_movement_midpoint() -> None:
     result = convert(tac, product="SIGMET", profile="ICAO_2025", iwxxm_version="2025-2")
     assert result.ok
     assert result.xml is not None
-    assert "sequenceNumber>3<" in result.xml
+    assert "sequenceNumber>A3<" in result.xml
     assert 'directionOfMotion uom="deg">292.5' in result.xml
     residual_text = " ".join(item.text for item in decode_tac(tac, product="SIGMET").residuals)
     assert "W-NW" not in residual_text
@@ -93,7 +93,7 @@ def test_mutation_cnl_with_rmk_tc_accepted() -> None:
     assert result.ok
     assert result.xml is not None
     assert 'isCancelReport="true"' in result.xml
-    assert "cancelledReportSequenceNumber>3<" in result.xml
+    assert "cancelledReportSequenceNumber>A3<" in result.xml
     residuals = [item.text for item in decode_tac(tac, product="SIGMET").residuals]
     assert "A3" not in residuals
     assert "A4" not in residuals
@@ -138,7 +138,7 @@ def test_success_kkci_oceanic_converts(
     result = convert(tac, product="SIGMET", profile="ICAO_2025", iwxxm_version="2025-2")
     assert result.ok
     assert result.xml is not None
-    assert f"sequenceNumber>{sequence}<" in result.xml
+    assert f"sequenceNumber>{ir['sequence_label']}<" in result.xml
     assert "posList" in result.xml
     assert "translationFailedTAC" not in result.xml
 

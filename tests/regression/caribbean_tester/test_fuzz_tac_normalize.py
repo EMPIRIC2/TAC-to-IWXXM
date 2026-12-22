@@ -67,11 +67,11 @@ def test_fuzz_gts_metar_on_pins(station: str, pin: str, lowercase: bool) -> None
 @pytest.mark.parametrize(
     ("tac", "product", "expect_issue_substr"),
     [
-        ("METAR TKPK 232100Z VBR02KT 9999 FEW014CB 29/25 Q1013=", "METAR", "wind"),
+        ("METAR TKPK 232100Z VBR02KT 9999 FEW014CB 29/25 Q1013=", "METAR", "VBR02KT"),
         (
-            "METAR TRPG 081100Z 13013KT 080V150 9999 BKN019 27/ Q1016",
+            "METAR TRPG 081100Z 13013KT 080V150 9999 BKN019 2X/ Q1016",
             "METAR",
-            "temperature/dewpoint",
+            "2X/",
         ),
         ("METAR MKJP 072300Z 12012KT //// ////// 30/26 Q1013=", "METAR", None),
         ("taf tncm 081200z 0812/0912 14006kt 9999 few020=", "TAF", None),
