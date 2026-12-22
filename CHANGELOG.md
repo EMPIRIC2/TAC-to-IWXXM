@@ -110,6 +110,18 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- SIGMET and AIRMET text no longer disappears on conversion. The IWXXM now has the
+  forecast position (`FCST AT 1600Z WI ...`), limits in feet and metres (`SFC/9000FT`),
+  `FL180/FL240`, observed and forecast times, movement and limits of ash clouds, any
+  volcano name, areas given by four sides, `WI 60KM OF LINE` and two lines, the letter
+  of the sequence number (`A3`, not `3`), the region that ash moved to, and AIRMET
+  surface visibility, cloud and wind. An AIRMET names the region as the TAC does. Text
+  that still has no place in the IWXXM gives one `TAC_TEXT_LEFT_OUT` warning that quotes
+  it and gives its position, for example the speed of `MOV E 10-15KT`, or a movement
+  next to a forecast position (rule SIGMET-7). US-only text (affected states, AIRMET
+  outlook, freezing levels) is written by the US profile only, so the other profiles
+  give valid IWXXM (TC-VAL-STRICT-019). [Corpus: product §F23] [Corpus: product §F24]
+  [Corpus: domain]
 - Converted IWXXM now meets official Schematron rules that the validator did not
   check before. Every `gml:id` is `uuid.` plus a version 4 UUID, derived from the
   TAC so the same TAC gives the same XML, and in-file links follow

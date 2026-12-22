@@ -2149,6 +2149,16 @@
       "note": "App 2 Table A2-3"
     },
     {
+      "code": "TAC_TEXT_LEFT_OUT",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "tac2iwxxm",
+      "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
+      "ticket": "",
+      "note": "text with no IWXXM element is left out and quoted"
+    },
+    {
       "code": "TAF_CHANGE_INDICATOR_MISSING",
       "status": "paywall",
       "source_id": "icao-annex-3",

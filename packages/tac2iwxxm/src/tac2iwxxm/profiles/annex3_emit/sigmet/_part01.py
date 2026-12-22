@@ -238,7 +238,7 @@ def _sigmet_header_units(
       </aixm:timeSlice>
     </aixm:Airspace>
   </iwxxm:issuingAirTrafficServicesRegion>
-  <iwxxm:sequenceNumber>{int(ir["sequence"])}</iwxxm:sequenceNumber>
+  <iwxxm:sequenceNumber>{_sequence_number(ir, "sequence")}</iwxxm:sequenceNumber>
 """
 
 
@@ -354,56 +354,7 @@ def _sigmet_geometry_xml(
 
     suffix = gid if gid is not None else fir.lower()
     geom = geometry if geometry is not None else ir.get("geometry")
-    top_fl = ir.get("top_fl")
-    lower_fl = ir.get("lower_fl")
-    upper_fl = ir.get("upper_fl", top_fl)
-    if top_fl is not None and upper_fl is None:
-        upper_fl = top_fl
-
-    limits = ""
-    if include_limits:
-        if ir.get("lower_surface") in {"SFC", "GND"} and upper_fl is not None:
-            limits = f"""
-              <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
-              <aixm:lowerLimit>GND</aixm:lowerLimit>
-              <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>"""
-        elif ir.get("lower_surface") == "FRZLVL" and upper_fl is not None:
-            inline_lo = ir.get("inline_frzlvl_lo")
-            if inline_lo is not None:
-                limits = f"""
-              <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
-              <aixm:lowerLimit uom="FL">{int(inline_lo)}</aixm:lowerLimit>
-              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>"""
-            else:
-                limits = f"""
-              <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>"""
-        elif ir.get("lower_ft") is not None and upper_fl is not None:
-            unit = "[ft_i]" if str(ir.get("lower_unit", "FT")).upper() == "FT" else "m"
-            limits = f"""
-              <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
-              <aixm:lowerLimit uom="{unit}">{int(ir["lower_ft"])}</aixm:lowerLimit>
-              <aixm:lowerLimitReference>MSL</aixm:lowerLimitReference>"""
-        elif lower_fl is not None and upper_fl is not None:
-            limits = f"""
-              <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>
-              <aixm:lowerLimit uom="FL">{int(lower_fl)}</aixm:lowerLimit>
-              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>"""
-        elif upper_fl is not None:
-            limits = f"""
-              <aixm:upperLimit uom="FL">{int(upper_fl)}</aixm:upperLimit>
-              <aixm:upperLimitReference>STD</aixm:upperLimitReference>"""
-            if ir.get("top_qualifier") == "ABV":
-                # WMO Guidance / airmet-A6-1a-TS: TOP ABV → maximumLimit nil unknown.
-                limits += """
-              <aixm:maximumLimit xsi:nil="true" nilReason="unknown"/>"""
-            elif ir.get("top_qualifier") == "BLW":
-                limits += """
-              <aixm:minimumLimit xsi:nil="true" nilReason="unknown"/>"""
+    limits = _vertical_limits_xml(ir) if include_limits else ""
 
     if isinstance(geom, dict):
         g = cast(dict[str, Any], geom)
@@ -411,6 +362,7 @@ def _sigmet_geometry_xml(
             lat = float(g["lat"])
             lon = float(g["lon"])
             radius = int(g["radius_nm"]) if g.get("kind") == "circle" and "radius_nm" in g else 0
+            radius_uom = "km" if g.get("radius_unit") == "KM" else "[nmi_i]"
             # TC SIGMET circles follow A6-2-TC pos formatting (#835); other products keep .4f.
             pos_txt = (
                 _sigmet_tc_format_pos(lat, lon)
@@ -431,7 +383,7 @@ def _sigmet_geometry_xml(
                                   <gml:segments>
                                     <gml:CircleByCenterPoint numArc="1">
                                       <gml:pos>{pos_txt}</gml:pos>
-                                      <gml:radius uom="[nmi_i]">{radius}</gml:radius>
+                                      <gml:radius uom="{radius_uom}">{radius}</gml:radius>
                                     </gml:CircleByCenterPoint>
                                   </gml:segments>
                                 </gml:Curve>

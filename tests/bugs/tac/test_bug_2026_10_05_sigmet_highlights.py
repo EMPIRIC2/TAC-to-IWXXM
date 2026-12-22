@@ -30,7 +30,7 @@ def test_screenshot_sigmet_converts_and_pairs_the_selected_token() -> None:
     assert result.ok
     assert result.xml
     assert "-75.3333 -142.0000" in result.xml
-    assert 'uom="[ft_i]">9000</aixm:lowerLimit>' in result.xml
+    assert 'uom="FT">9000</aixm:lowerLimit>' in result.xml
 
     rows = trace_emitted_groups(_TAC, "SIGMET")
     latitude = next(row for row in rows if row["token"] == "S7520")

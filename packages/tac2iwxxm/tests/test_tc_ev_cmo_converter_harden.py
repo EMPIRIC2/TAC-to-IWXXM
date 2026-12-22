@@ -109,7 +109,7 @@ def test_sigmet_cnl_valid_keyword_before_period() -> None:
     assert result.ok
     assert result.xml is not None
     assert 'isCancelReport="true"' in result.xml
-    assert "cancelledReportSequenceNumber>3<" in result.xml
+    assert "cancelledReportSequenceNumber>A3<" in result.xml
     # WC AHL keeps TropicalCycloneSIGMET family root for CNL (EV-029).
     assert "TropicalCycloneSIGMET" in result.xml
 

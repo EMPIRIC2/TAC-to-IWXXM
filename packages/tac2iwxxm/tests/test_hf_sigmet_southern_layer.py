@@ -22,7 +22,7 @@ def test_southern_oceanic_sigmet_keeps_polygon_and_feet_layer() -> None:
     assert result.xml
     assert "PARSE_ERROR" not in [issue.code for issue in result.issues]
     assert "-75.3333 -142.0000" in result.xml
-    assert 'uom="[ft_i]">9000</aixm:lowerLimit>' in result.xml
+    assert 'uom="FT">9000</aixm:lowerLimit>' in result.xml
     assert 'uom="FL">290</aixm:upperLimit>' in result.xml
     assert result.xml.count('uom="FL">290</aixm:upperLimit>') == 1
 
@@ -36,7 +36,7 @@ def test_metres_to_flight_level_uses_metre_lower_limit() -> None:
     result = convert(tac, product="SIGMET", preview=True)
     assert result.ok
     assert result.xml
-    assert 'uom="m">1000</aixm:lowerLimit>' in result.xml
+    assert 'uom="M">1000</aixm:lowerLimit>' in result.xml
     assert 'uom="FL">100</aixm:upperLimit>' in result.xml
 
 

@@ -893,8 +893,8 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
 
     real_airmet_emit = ap_mod.emit_airmet_annex3
 
-    def _strip_outlook_token(ir: dict[str, Any], *, iwxxm_version: str) -> str:
-        return real_airmet_emit(ir, iwxxm_version=iwxxm_version).replace(
+    def _strip_outlook_token(ir: dict[str, Any], *, iwxxm_version: str, with_outlook: bool) -> str:
+        return real_airmet_emit(ir, iwxxm_version=iwxxm_version, with_outlook=with_outlook).replace(
             'gml:id="cond.yyyy.outlook.1"',
             'gml:id="cond.yyyy.obs.9"',
         )

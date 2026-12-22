@@ -120,10 +120,10 @@ def test_annex3_helper_coverage() -> None:
 
     assert ap._sigmet_volcano_xml({}) == ""
     assert ap._sigmet_volcano_xml({"volcano": {"name": ""}}) == ""
-    assert ap._sigmet_tropical_cyclone_xml({}) == ""
-    assert ap._sigmet_tc_position_xml({}, gid="x") == ""
-    assert ap._sigmet_tc_forecast_xml({}, fir="YUDD", end="2012-08-10T16:00:00Z") == ""
-    # Forecast time clamped when after end.
+    assert ap._sigmet_tropical_cyclone_xml({}).count("<metce:name>NN</metce:name>") == 1
+    assert ap._sigmet_tc_position_xml({}, gid="x").count("nilReason=") == 1
+    assert ap._sigmet_tc_forecast_xml({}, fir="YUDD", begin="2012-08-10T12:00:00Z") == ""
+    # The forecast time is the time in the TAC, even when it is after the end of validity.
     fcst_xml = ap._sigmet_tc_forecast_xml(
         {
             "tropical_cyclone_forecast": {"lat": 10.0, "lon": -20.0, "hhmm": "1800"},
@@ -132,9 +132,9 @@ def test_annex3_helper_coverage() -> None:
             "valid_to_minute": 0,
         },
         fir="YUDD",
-        end="2012-08-10T16:00:00Z",
+        begin="2012-08-10T12:00:00Z",
     )
-    assert "2012-08-10T16:00:00Z" in fcst_xml
+    assert "2012-08-10T18:00:00Z" in fcst_xml
 
     with pytest.raises(ValueError, match="expected product VAA"):
         ap.emit_vaa_annex3({"product": "TCA", "vaac": "X", "volcano": "Y", "issue_time": "t"}, iwxxm_version="2025-2")

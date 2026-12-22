@@ -83,10 +83,11 @@ def _parse_us_domestic_ws_sigmet(
     phenomenon = _detect_phenomenon(body, _SIG_PHENOMENA)
     if phenomenon is not None:
         ir["phenomenon"] = phenomenon
+    reader = TacReader(body)
     if not ir.get("cancel") and not ir.get("phenomenon"):
         # Fail closed before VOR geometry so missing-hazard TACs do not raise UnknownVOR.
         raise ValueError("SIGMET body missing phenomenon")
-    blw = _US_DOMESTIC_WS_BLW.search(body)
+    blw = reader.take(_US_DOMESTIC_WS_BLW)
     if blw is not None:
         ir["top_fl"] = int(blw.group("fl"))
         ir["top_qualifier"] = "BLW"
@@ -94,4 +95,7 @@ def _parse_us_domestic_ws_sigmet(
     vor_geometry = parse_vor_reference_geometry(f"FROM {geom_src}")
     if vor_geometry is not None:
         ir["geometry"] = vor_geometry
+        reader.mark(0, len(geom_src))
+    _take_phenomenon(reader, phenomenon)
+    _collect_unread(ir, header=[states, *reader.unread()])
     return ir
