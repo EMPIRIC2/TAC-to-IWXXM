@@ -18,22 +18,13 @@ _EFFECT_MAP = {
     "RADIATION": "RADIATION",
 }
 _INTENSITY = frozenset({"SEV", "MOD"})
-_LOCATION = frozenset(
-    {
-        "HNH",
-        "MNH",
-        "EQN",
-        "EQS",
-        "MSH",
-        "HSH",
-        "DAYLIGHT_SIDE",
-        "DAYSIDE",
-        "NIGHTSIDE",
-        "N80",
-        "N70",
-        "N60",
-    }
-)
+_LOCATION = frozenset({"HNH", "MNH", "EQN", "EQS", "MSH", "HSH", "DAYSIDE", "NIGHTSIDE"})
+# Old advisories write DAYLIGHT SIDE; the 2025 template writes DAYSIDE. The IR keeps DAYSIDE
+# and the emitter picks the code-list entry of the IWXXM release.
+_DAYLIGHT_SIDE = re.compile(r"\bDAYLIGHT[ _]SIDE\b")
+_VERTEX = re.compile(r"\b(?P<ns>[NS])(?P<lat>\d{2})(?P<latm>\d{2})?\s+(?P<ew>[EW])(?P<lon>\d{3})(?P<lonm>\d{2})?\b")
+_ABOVE_FL = re.compile(r"\bABV\s+FL(?P<fl>\d{3})\b")
+_PHENOMENON_INTENSITY = re.compile(r"^(?P<effect>.+?)\s+(?P<intensity>MOD|SEV)$")
 
 
 def _fields(text: str) -> dict[str, str]:
@@ -114,59 +105,85 @@ def _day_hhmm_to_iso(token: str, *, issue_iso: str) -> str | None:
     return f"{issue_iso[0:4]}-{issue_iso[5:7]}-{m.group('dd')}T{m.group('hh')}:{m.group('mi')}:00Z"
 
 
-def _normalize_location(tok: str) -> str:
+def _polygon(body: str) -> list[tuple[float, float]]:
     """
-    Internal helper ``_normalize_location``.
-
-    Parameters
-    ----------
-    tok : str
-        Argument ``tok``.
-
-    Returns
-    -------
-    str
-        Return value.
-    """
-    upper = tok.upper()
-    if upper == "DAYSIDE":
-        return "DAYLIGHT_SIDE"
-    return upper
-
-
-def _parse_intensity_regions(body: str) -> list[dict[str, Any]]:
-    """
-    Internal helper ``_parse_intensity_regions``.
+    Return the latitude and longitude points written in one analysis line.
 
     Parameters
     ----------
     body : str
-        Argument ``body``.
+        Analysis text, for example ``MOD N80 W180-N70 W075-N80 W180 ABV FL400``.
+
+    Returns
+    -------
+    list[tuple[float, float]]
+        ``(latitude, longitude)`` in degrees, south and west negative.
+
+    Examples
+    --------
+    >>> _polygon("MOD N80 W180-N7030 E015-N80 W180")
+    [(80.0, -180.0), (70.5, 15.0), (80.0, -180.0)]
+    """
+    points: list[tuple[float, float]] = []
+    for match in _VERTEX.finditer(body):
+        lat = int(match.group("lat")) + int(match.group("latm") or 0) / 60
+        lon = int(match.group("lon")) + int(match.group("lonm") or 0) / 60
+        points.append((-lat if match.group("ns") == "S" else lat, -lon if match.group("ew") == "W" else lon))
+    return points
+
+
+def _parse_intensity_regions(body: str) -> list[dict[str, Any]]:
+    """
+    Parse the intensity and region part of one analysis line.
+
+    Parameters
+    ----------
+    body : str
+        Analysis text after the day and time group.
 
     Returns
     -------
     list[dict[str, Any]]
-        Return value.
+        One group for each intensity. ``locations`` holds SpaceWxLocation
+        codes, ``polygon`` holds points when the line gives coordinates, and
+        ``lower_fl`` holds the level of ``ABV FLnnn``.
     """
-    tokens = body.split()
+    upper_body = _DAYLIGHT_SIDE.sub("DAYSIDE", body.upper())
+    above = _ABOVE_FL.search(upper_body)
+    lower_fl = int(above.group("fl")) if above else None
+    polygon = _polygon(upper_body)
     groups: list[dict[str, Any]] = []
     current_intensity: str | None = None
     current_locs: list[str] = []
-    for tok in tokens:
-        upper = tok.upper()
+
+    def close_group() -> None:
+        """
+        Store the open group when it has a region.
+        """
+        if current_intensity is not None and (current_locs or polygon):
+            groups.append(
+                {
+                    "intensity": current_intensity,
+                    "locations": list(current_locs),
+                    "polygon": [] if current_locs else polygon,
+                    "lower_fl": lower_fl,
+                }
+            )
+
+    for upper in upper_body.split():
         if upper in _INTENSITY:
-            if current_intensity is not None and current_locs:
-                groups.append({"intensity": current_intensity, "locations": list(current_locs)})
+            close_group()
             current_intensity = upper
             current_locs = []
             continue
-        # Skip bare coordinate / FL fragments for v1; location codes only.
-        if upper in _LOCATION or re.fullmatch(r"[A-Z]{3}", upper):
+        # Location codes only; coordinates and levels are read from the whole line.
+        if upper in _LOCATION:
             if current_intensity is None:
                 current_intensity = "MOD"
-            current_locs.append(_normalize_location(upper))
-    if current_intensity is not None and current_locs:
-        groups.append({"intensity": current_intensity, "locations": list(current_locs)})
+            current_locs.append(upper)
+    if current_intensity is None and polygon:
+        current_intensity = "MOD"
+    close_group()
     return groups
 
 
@@ -237,14 +254,20 @@ def parse_swxa(tac: str, *, product: str = "SWXA") -> dict[str, Any]:
 
     effect_raw = fields.get("SWX EFFECT", "").strip().upper()
     effect = _EFFECT_MAP.get(effect_raw, effect_raw.replace(" ", "_") if effect_raw else "")
+    # Templates before 2025 put the intensity in the effect line: HF COM MOD AND GNSS MOD.
+    phenomena = [
+        f"{_EFFECT_MAP.get(m.group('effect'), m.group('effect').replace(' ', '_'))}_{m.group('intensity')}"
+        for m in (_PHENOMENON_INTENSITY.match(part.strip()) for part in effect_raw.split(" AND "))
+        if m is not None
+    ]
     advisory_number = fields.get("ADVISORY NR", "").strip()
     replaced = fields.get("NR RPLC", "").strip()
     replaced_list = [p for p in re.split(r"\s+", replaced) if p] if replaced else []
 
     observation = _parse_obs_or_fcst(fields.get("OBS SWX", ""), issue_iso=issue)
     forecasts: list[dict[str, Any]] = []
-    for hours in (6, 12, 18, 24):
-        key = f"FCST SWX +{hours} HR"
+    for hours in (0, 6, 12, 18, 24):
+        key = f"FCST SWX +{hours} HR" if hours else "FCST SWX"
         parsed = _parse_obs_or_fcst(fields.get(key, ""), issue_iso=issue)
         if parsed is not None:
             parsed["horizon_hours"] = hours
@@ -265,6 +288,7 @@ def parse_swxa(tac: str, *, product: str = "SWXA") -> dict[str, Any]:
         "issue_time": issue,
         "swxc": swxc,
         "effect": effect,
+        "phenomena": phenomena,
         "advisory_number": advisory_number,
         "replaced_advisory_numbers": replaced_list,
         "observation": observation,

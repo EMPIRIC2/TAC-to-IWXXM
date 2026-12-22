@@ -93,7 +93,7 @@ def test_tc_f6_036_bulletin_convert_returns_gzip_filename() -> None:
 
 
 def test_tc_f6_036_no_heading_is_not_invented_and_canada_stays_xml() -> None:
-    """A bare report gets no bulletin id. The Canada datamart name stays .xml."""
+    """A bare report gets an empty bulletin id. The Canada datamart name stays .xml."""
     result = convert(
         _BARE,
         product="METAR",
@@ -104,7 +104,7 @@ def test_tc_f6_036_no_heading_is_not_invented_and_canada_stays_xml() -> None:
         translation_centre_name=_CENTRE_NAME,
     )
     assert result.ok is True, result.issues
-    assert "translatedBulletinID" not in (result.xml or "")
+    assert 'translatedBulletinID=""' in (result.xml or "")
     assert result.suggested_filename is None
     parts = parse_ahl("SAUS31 KZNY 121200")
     spec = build_ca_eccc_output_spec(

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from tac2iwxxm.geometry.reference_point import UnknownVOR, parse_vor_reference_geometry
+from tac2iwxxm.gml_ids import uuid_for_gml_id
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_airmet
 
 from metar_shared.xml_canonical import canonicalize_xml
@@ -45,7 +46,7 @@ def test_tc_ev084_001_airmet_waus_multisection(us_manifest: dict) -> None:
     assert result.xml
     assert "gml:posList" in result.xml
     assert "FreezingLevelForecast" in result.xml
-    assert "cond.chiz.outlook.1" in result.xml
+    assert uuid_for_gml_id("cond.chiz.outlook.1", tac.strip()) in result.xml
     expected = canonicalize_xml((FIXTURES / case["golden"]).read_text(encoding="utf-8"))
     assert canonicalize_xml(result.xml) == expected
 

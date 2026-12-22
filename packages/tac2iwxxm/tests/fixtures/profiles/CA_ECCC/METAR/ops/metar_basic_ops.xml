@@ -5,21 +5,24 @@
     xmlns:gml="http://www.opengis.net/gml/3.2"
     xmlns:aixm="http://www.aixm.aero/schema/5.1.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    gml:id="metar.ca.alt.a.cyul"
+    gml:id="uuid.4fbd9933-c907-4dde-99c3-3f4f81e42318"
     reportStatus="NORMAL"
     permissibleUsage="OPERATIONAL"
     automatedStation="false"
     translationCentreDesignator="CWAO"
-    translationCentreName="Environment and Climate Change Canada">
+    translationCentreName="Environment and Climate Change Canada"
+    translatedBulletinID=""
+    translatedBulletinReceptionTime="2023-06-23T18:00:00Z"
+    translationTime="2023-06-23T18:00:00Z">
   <iwxxm:issueTime>
-    <gml:TimeInstant gml:id="t.issue">
+    <gml:TimeInstant gml:id="uuid.5151afe5-b1d9-4ab1-86c4-4eaf3feec37d">
       <gml:timePosition>2023-06-23T18:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:issueTime>
   <iwxxm:aerodrome>
-    <aixm:AirportHeliport gml:id="ad.cyul">
+    <aixm:AirportHeliport gml:id="uuid.0e7bda1a-60fc-4ec2-8992-08539875b2d1">
       <aixm:timeSlice>
-        <aixm:AirportHeliportTimeSlice gml:id="ad.ts.cyul">
+        <aixm:AirportHeliportTimeSlice gml:id="uuid.78a158b0-2c34-415a-801a-bee98251fa3e">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:designator>CYUL</aixm:designator>
@@ -29,12 +32,12 @@
     </aixm:AirportHeliport>
   </iwxxm:aerodrome>
   <iwxxm:observationTime>
-    <gml:TimeInstant gml:id="t.obs">
+    <gml:TimeInstant gml:id="uuid.fc7e37aa-f5be-4446-91f6-ec1f26ef2ffc">
       <gml:timePosition>2023-06-23T18:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:observationTime>
   <iwxxm:observation>
-    <iwxxm:MeteorologicalAerodromeObservation gml:id="obs.1" cloudAndVisibilityOK="false">
+    <iwxxm:MeteorologicalAerodromeObservation gml:id="uuid.9c340986-e417-46a5-9666-1a124227a25b" cloudAndVisibilityOK="false">
       <iwxxm:airTemperature uom="Cel">22.0</iwxxm:airTemperature>
       <iwxxm:dewpointTemperature uom="Cel">12.0</iwxxm:dewpointTemperature>
       <iwxxm:qnh uom="hPa">1020</iwxxm:qnh>

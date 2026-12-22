@@ -110,10 +110,17 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
-- Schematron no longer rejects a report whose temperature, dew point or pressure is
-  missing. The Rust engine could not read `xsi:nil`, so rules for units fired on nil
-  values and Convert said "Not valid" (TC-VAL-STRICT-014). [Corpus: product §F2]
-  [Corpus: product §F13]
+- Converted IWXXM now meets official Schematron rules that the validator did not
+  check before. Every `gml:id` is `uuid.` plus a version 4 UUID, derived from the
+  TAC so the same TAC gives the same XML, and in-file links follow
+  (`Common.BasicReport-3`). A translated or failed report carries all five
+  translation attributes, empty when there is no heading or centre
+  (`Common.Report-1`); a failed METAR or SPECI has its elements in schema order.
+  Space weather advisories write code-list locations only (`DAYSIDE` in 2025-2,
+  `DAYLIGHT_SIDE` before), regions given by coordinates, and the 2023-1 structure
+  for IWXXM 2023-1. Volcanic ash advisories for IWXXM 2023-1 write
+  `summitElevation` and status `IDENTIFIABLE` (D-034, TC-SCH-FULL-001 to
+  TC-SCH-FULL-005). [Corpus: domain] [Corpus: product §F6]
 - Pages no longer show owner to-dos such as "[Confirm with CMO]" (Live map, Live feed,
   Station health, Dissemination, WIS2 setup, Sign in). The Station health target now
   reads "provisional" and the CMO criteria "not set up", on the page and in the audit
@@ -125,6 +132,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   check rejected the file. Both stayed under `layers_passed`, so the page showed a
   tick on a failed step. Convert and Results now also show the XSD or Schematron
   message that rejected the file (TC-VAL-STRICT-012). [Corpus: api]
+- Schematron no longer rejects a report whose temperature, dew point or pressure is
+  missing. The Rust engine could not read `xsi:nil`, so rules for units fired on nil
+  values and Convert said "Not valid" (TC-VAL-STRICT-014). [Corpus: product §F2]
+  [Corpus: product §F13]
 - IWXXM validation no longer reports checks that did not run. XSD now runs strictly
   on every server from local schema copies (IWXXM-US extensions included for the
   `iwxxm_us` profile), and the API and worker images build the Rust Schematron
