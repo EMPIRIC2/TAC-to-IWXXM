@@ -41,6 +41,65 @@ def _quarantine_identity(product: str, tac: str, now: str) -> str:
     return _unit_xml(tag, _advisory_centre(tac, label), unit_type=unit_type)
 
 
+def _failed_vona_xml(tac: str, *, ns: str, time_block: str) -> str:
+    """
+    Write the shell of a VONA that could not be translated.
+
+    A VONA is a feature collection, not a report, so the schema gives it no
+    ``translationFailedTAC`` attribute. The TAC is kept in ``remarks``.
+
+    Parameters
+    ----------
+    tac : str
+        Original TAC text.
+    ns : str
+        IWXXM namespace.
+    time_block : str
+        ``issueTime`` element.
+
+    Returns
+    -------
+    str
+        Valid notice with nil elements and the TAC.
+    """
+    centre = _unit_xml("originatingCentre", _advisory_centre(tac, "SVO"), unit_type="OTHER:SVO")
+
+    def _nil(*tags: str) -> str:
+        """
+        Write elements with the reason ``missing``.
+
+        Parameters
+        ----------
+        *tags : str
+            Local element names.
+
+        Returns
+        -------
+        str
+            One line for each element.
+        """
+        return "".join(f'  <iwxxm:{tag} nilReason="{_NIL_MISSING}"/>\n' for tag in tags)
+
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<iwxxm:VolcanoObservatoryNoticeForAviation xmlns:iwxxm="{ns}" '
+        'xmlns:gml="http://www.opengis.net/gml/3.2" '
+        'xmlns:aixm="http://www.aixm.aero/schema/5.1.1" '
+        'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
+        'gml:id="vona.translation.failed" reportStatus="NORMAL" permissibleUsage="OPERATIONAL">\n'
+        '  <gml:identifier codeSpace="http://vona/centre">vona.translation.failed</gml:identifier>\n'
+        f"{time_block}{centre}"
+        "  <iwxxm:phenomenonCategory>volcanicObservations</iwxxm:phenomenonCategory>\n"
+        f"{_nil('feature', 'stateOrRegion', 'noticeNumber')}"
+        f'  <iwxxm:currentColourCode xsi:nil="true" nilReason="{_NIL_MISSING}"/>\n'
+        f'  <iwxxm:previousColourCode xsi:nil="true" nilReason="{_NIL_MISSING}"/>\n'
+        f"{_nil('contacts')}"
+        f"  <iwxxm:remarks>translationFailedTAC: {escape(' '.join(tac.split()))}</iwxxm:remarks>\n"
+        f"{_nil('nextNotice')}"
+        "</iwxxm:VolcanoObservatoryNoticeForAviation>\n"
+    )
+
+
 def _quarantine_xml(
     product: str,
     tac: str,
@@ -108,6 +167,8 @@ def _quarantine_xml(
     </gml:TimeInstant>
   </iwxxm:issueTime>
 """
+    if product == "VONA":
+        return _failed_vona_xml(tac, ns=ns, time_block=time_block)
     if product in {"METAR", "SPECI"}:
         # Schema order: issueTime, aerodrome, observationTime.
         aerodrome += f"""  <iwxxm:observationTime>

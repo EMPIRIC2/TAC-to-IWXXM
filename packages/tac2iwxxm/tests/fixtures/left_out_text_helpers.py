@@ -67,7 +67,9 @@ def silent_numbers(tac: str, *, product: str, start: int) -> list[str]:
         result = convert(text, product=product)
         xml = re.sub(r'uuid\.[0-9a-f-]+|(?:translat\w+Time)="[^"]*"', "", result.xml or "")
         return xml, [
-            issue.message for issue in result.issues if issue.code in {"TAC_TEXT_LEFT_OUT", "REMARKS_EXCLUDED"}
+            issue.message
+            for issue in result.issues
+            if issue.code in {"TAC_TEXT_LEFT_OUT", "REMARKS_EXCLUDED", "VONA_DUR_UNREADABLE"}
         ]
 
     before = _outcome(tac)

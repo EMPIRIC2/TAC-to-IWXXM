@@ -304,6 +304,8 @@ def test_annex3_helper_coverage() -> None:
     assert ap._vona_ash_movement_token(None) is None
     assert ap._vona_ash_movement_token("  ") is None
     assert ap._vona_ash_movement_token("NE") == "NE"
+    with pytest.raises(ValueError, match="ash movement token"):
+        ap._vona_ash_movement_token("SSW")
 
     with pytest.raises(ValueError, match="missing VolcanoObservatoryNoticeForAviation"):
         ap._assert_vona_xml("<root/>")

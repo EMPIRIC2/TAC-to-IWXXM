@@ -55,6 +55,8 @@ When convert cannot build an operational report for **product-shaped** TAC, it
 still emits an official-shaped IWXXM shell with `@translationFailedTAC` set to
 the original TAC text ([Corpus: product §F6], #1563, D-031). The shell must not
 invent phenomenon tokens, encode illegal geometry, or pretend parse succeeded.
+The schema gives a VONA no `@translationFailedTAC`, so an untranslated VONA has the
+TAC in `remarks`, after the text `translationFailedTAC:` ([Corpus: product §F32]).
 
 | Layer | Policy |
 |-------|--------|

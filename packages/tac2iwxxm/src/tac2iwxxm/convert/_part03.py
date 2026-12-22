@@ -442,7 +442,8 @@ def convert(
             translation_centre_designator, translation_centre_name = default_ca_translation_centre()
         emit_translation_centre = True
 
-    if emit_translation_centre:
+    # A VONA is a feature collection: the schema gives it no translation attributes.
+    if emit_translation_centre and product_u != "VONA":
         # METAR/SPECI: translationTime attrs match observationTime (TAC stamp), not wall clock.
         translation_stamp = issued_text
         if product_u in {"METAR", "SPECI"}:

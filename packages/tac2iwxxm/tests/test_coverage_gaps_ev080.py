@@ -163,8 +163,7 @@ def test_bulletin_format_ahl_with_bbb_and_vona_empty(monkeypatch: pytest.MonkeyP
 # ---------------------------------------------------------------------------
 
 
-def test_vona_fields_blank_volcano_and_spaced_activity() -> None:
-    assert vona_mod._fields("FOO: bar\n\n  cont\n")["FOO"] == "bar cont"
+def test_vona_blank_volcano_and_spaced_activity() -> None:
     assert vona_mod._parse_volcano("   ") == ("", None)
     # Spaced form maps via underscore compact key (cleaned form not in map)
     assert vona_mod._map_activity("DECREASED ACTIVITY") == "DECREASED_ACTIVITY"
@@ -187,15 +186,12 @@ def test_vona_fields_blank_volcano_and_spaced_activity() -> None:
     assert ir["activity_status"] == "ERUPTION_ONGOING"
 
 
-def test_swxa_fields_continuation_and_intensity_flush() -> None:
-    fields = swxa_mod._fields("DTG: 20161108/0100Z\n\n  EXTRA\n")
-    assert "EXTRA" in fields["DTG"]
-    # intensity with locations flushed at end
-    groups = swxa_mod._parse_intensity_regions("MOD HNH HSH")
+def test_swxa_intensity_flush() -> None:
+    groups, _ = swxa_mod._parse_intensity_regions("MOD HNH HSH")
     assert groups
     assert groups[0]["intensity"] == "MOD"
-    # trailing intensity without locations → no final flush (branch false)
-    assert swxa_mod._parse_intensity_regions("SEV") == []
+    # an intensity with no region is left out
+    assert swxa_mod._parse_intensity_regions("SEV") == ([], ["SEV"])
 
 
 def test_vaa_tca_dtg_alt_form_and_fields_blank() -> None:

@@ -68,17 +68,15 @@ def test_tc_ev038_011_a7_1_peer_keeps_inapplicable_ash_property() -> None:
 
 
 def test_tc_ev038_011_negative_unknown_mov_token() -> None:
-    """Negative: MOV outside XSD enum → quarantine (product-shaped TAC)."""
+    """Negative: a MOV that the XSD does not have is nil, and a warning quotes it."""
     from tac2iwxxm import convert
 
     tac = ACCEPT_TAC.read_text(encoding="utf-8").replace("MOV:\t\t\tSW", "MOV:\t\t\tXYZ")
     result = convert(tac, product="VONA", profile=PROFILE, iwxxm_version=IWXXM_VERSION)
-    assert result.ok is True  # translationFailedTAC quarantine shell
-    assert "translationFailedTAC" in result.xml
-    assert "VolcanicAshCloudVerticalExtent" not in result.xml
-    joined = " ".join(f"{i.code}:{i.message}" for i in (result.issues or []))
-    assert "TRANSLATION_FAILED" in joined
-    assert "MOV" in joined.upper() or "movement" in joined.lower()
+    assert result.ok is True
+    assert "translationFailedTAC" not in result.xml
+    assert '<iwxxm:movement xsi:nil="true"/>' in result.xml
+    assert any('text "XYZ" was left out' in issue.message for issue in result.issues)
 
 
 @pytest.mark.parametrize(

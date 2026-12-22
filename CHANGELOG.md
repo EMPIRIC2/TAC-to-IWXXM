@@ -110,6 +110,15 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- Space weather advisory and VONA text no longer disappears on conversion. `FCST SWX +6HR:`
+  is read as `+6 HR`. The IWXXM now has the longitudes of a band (`HNH E120-W060`), levels
+  such as `FL300-450`, each effect, and an ash height given as a flight level. A forecast after
+  the end of a month is in the next month. `NO VA CLD PRODUCED` no longer stops the
+  translation of a VONA. A bad group is a nil, and a `TAC_TEXT_LEFT_OUT` warning quotes the
+  text (TC-VAL-STRICT-022). An intensity that the advisory does not give is no longer `MOD`.
+  An untranslated VONA is now valid IWXXM: the schema gives a VONA no
+  `translationFailedTAC` attribute, so its `remarks` hold the TAC.
+  [Corpus: product §F28] [Corpus: product §F32] [Corpus: domain]
 - METAR and SPECI text no longer disappears on conversion. The IWXXM now has every
   runway visual range, wind shear, sea temperature with sea state or wave height, vertical
   visibility (`VV002`), clear sky (`SKC`, `CLR`), clouds with solidi (`///015`, `//////CB`),

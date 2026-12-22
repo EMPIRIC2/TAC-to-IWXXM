@@ -159,6 +159,7 @@ _ADVISORY_CENTRE = {
     "VAAC": re.compile(r"^VAAC:\s*(\S+)", re.MULTILINE),
     "TCAC": re.compile(r"^TCAC:\s*(\S+)", re.MULTILINE),
     "SWXC": re.compile(r"^SWXC:\s*(\S+)", re.MULTILINE),
+    "SVO": re.compile(r"^SVO:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE),
 }
 
 _ROOT_OPEN = re.compile(r"(<(?:iwxxm|iwxxm-ca):[A-Za-z]+\b)([^>]*)(>)", re.DOTALL)
@@ -298,7 +299,7 @@ def append_unread_text_issues(
         Emit profile. Some text is written by one national profile only.
     ir:
         Convert intermediate representation; ``unread_lines`` holds the text that
-        was left out, with the label of its line for a VAA or a TCA.
+        was left out, with the label of its line for an advisory or a VONA.
     issues:
         Mutable convert issue list to extend.
 
@@ -335,7 +336,7 @@ def append_unread_text_issues(
         if text and (found or not label):
             words = re.compile(r"\s+".join(map(re.escape, text.split())), re.IGNORECASE)
             found = words.search(tac, found.end() if found else 0) or found
-        if label:
+        if product_u in {"VAA", "TCA"} and label:
             what = (
                 f'"{text}" could not be read and was left out of the IWXXM' if text else "has no value that can be read"
             )

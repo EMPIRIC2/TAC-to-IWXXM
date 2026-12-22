@@ -63,14 +63,14 @@ def test_tc_f6_035_space_weather_intensity_stays_on_common_nil() -> None:
 
 
 def test_tc_f6_035_vona_stays_on_iwxxm_nil() -> None:
-    """2025-2 VONA keeps iwxxm/nil. 2023-1 VONA keeps its current empty nil set."""
+    """2025-2 VONA keeps iwxxm/nil. 2023-1 has no VONA, so its untranslated shell says that all is missing."""
     tac = (_ANNEX3 / "vona_a7_1.tac").read_text(encoding="utf-8")
     current = _convert(tac, product="VONA", profile="ICAO_2025", iwxxm_version="2025-2")
     previous = _convert(tac, product="VONA", profile="ICAO_2025", iwxxm_version="2023-1")
     assert f"{_IWXXM}inapplicable" in current
     assert "common/nil" not in current
-    assert _reasons(previous) == []
-    assert "common/nil" not in previous
+    assert "translationFailedTAC: " in previous
+    assert set(_reasons(previous)) == {"http://codes.wmo.int/common/nil/missing"}
     assert "iwxxm/nil" not in previous
 
 
