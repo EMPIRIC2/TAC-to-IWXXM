@@ -56,6 +56,7 @@ from iwxxm_validate.code_ca_validate import validate_code_ca_membership
 from iwxxm_validate.models import Issue, StageResult, ValidationReport, issues_from_rust
 from iwxxm_validate.native import rust_available, rust_module
 from iwxxm_validate.schematron import validate_schematron
+from iwxxm_validate.schematron_saxon import saxon_available, validate_schematron_saxon
 from iwxxm_validate.xsd import validate_xsd, validate_xsd_at_path
 
 _RUST_LAYER_TO_STAGE = {
@@ -345,7 +346,12 @@ def validate_ca_eccc_layered(
         append_stage(STAGE_WMO_XSD, wmo_xsd_issues)
 
     if run_schematron and not ca_substitution_root and not _has_error(all_issues):
-        if rust_available():
+        if saxon_available():
+            sch_issues = _remap_issues(
+                validate_schematron_saxon(xml_content, iwxxm_version),
+                STAGE_WMO_SCH,
+            )
+        elif rust_available():
             sch_issues = _run_rust_stage(
                 xml_content,
                 xsd_path=core_xsd,
