@@ -25,3 +25,13 @@ def test_target_leaves_out_only_the_documented_paths() -> None:
         "'*_pg.py'",
     }
     assert '-m "not live_api"' in recipe
+
+
+def test_skip_rule_leaves_live_suites_alone() -> None:
+    """Staging smoke runs live_api tests with CI set; they may skip by what the stack allows."""
+    conftest = (ROOT / "apps/backend/tests/conftest.py").read_text(encoding="utf-8")
+    hook = conftest.split("def pytest_runtest_makereport", 1)[1].split(
+        "\n@pytest.fixture", 1
+    )[0]
+    exemption = hook.index('if "live_api" in item.keywords:')
+    assert exemption < hook.index('report.outcome = "failed"')

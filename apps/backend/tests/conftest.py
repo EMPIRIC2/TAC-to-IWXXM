@@ -49,6 +49,9 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]) ->
     report = outcome.get_result()
     if not (report.skipped and os.environ.get("CI")) or hasattr(report, "wasxfail"):
         return
+    if "live_api" in item.keywords:
+        # Live suites run against a deployed stack and skip by what that stack allows.
+        return
     if item.path.relative_to(_TESTS_DIR).parts[0] not in _OWN_SKIP_RULES:
         report.outcome = "failed"
         report.longrepr = f"Skip is not allowed in CI: {report.longrepr}"
