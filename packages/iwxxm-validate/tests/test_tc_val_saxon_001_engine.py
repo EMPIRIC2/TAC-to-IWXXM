@@ -6,6 +6,9 @@ Spec: docs/test-plan.csv TC-VAL-SAXON-001..004.
 
 from __future__ import annotations
 
+import re
+import subprocess
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -124,3 +127,58 @@ def test_tc_val_saxon_004_engine_choice(metar_xml: str, monkeypatch: pytest.Monk
 
     monkeypatch.setattr(schematron_saxon.importlib.util, "find_spec", lambda _name: None)
     assert schematron_saxon.saxon_available() is False
+
+
+def test_tc_val_saxon_004_ready_means_installed_and_compiled(monkeypatch: pytest.MonkeyPatch) -> None:
+    """TC-VAL-SAXON-004: ready is true for a release that compiles, false with no Saxon or broken rules."""
+    assert schematron_saxon.saxon_ready() is True
+    assert schematron_saxon.saxon_ready("no-such-release") is False
+    monkeypatch.setattr(schematron_saxon, "saxon_available", lambda: False)
+    assert schematron_saxon.saxon_ready() is False
+
+
+THREAD_FIRST = """
+import threading
+from pathlib import Path
+from iwxxm_validate.schematron_saxon import validate_schematron_saxon
+xml = Path(r"{metar}").read_text(encoding="utf-8")
+seen = []
+for _ in range(2):
+    worker = threading.Thread(target=lambda: seen.append(validate_schematron_saxon(xml, "2025-2")))
+    worker.start()
+    worker.join()
+seen.append(validate_schematron_saxon(xml, "2025-2"))
+print("issues", seen)
+"""
+
+
+def test_tc_val_saxon_004_process_exits_cleanly_when_a_worker_thread_starts_saxon() -> None:
+    """TC-VAL-SAXON-004: Saxon started in a worker thread (as the API does) leaves exit code 0."""
+    done = subprocess.run(
+        [sys.executable, "-c", THREAD_FIRST.format(metar=METAR)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert "issues [[], [], []]" in done.stdout
+    assert "Fatal error" not in done.stderr
+    assert done.returncode == 0
+
+
+def test_tc_val_saxon_003_rust_names_the_rules_when_saxon_stops(metar_xml: str) -> None:
+    """TC-VAL-SAXON-003: a file with two values where a rule reads one stays rejected, with the failed rule named."""
+    from iwxxm_validate import rust_available
+
+    if not rust_available():
+        pytest.skip("iwxxm_validate._rust not built (make build-iwxxm-validate-native)")
+    one = re.search(r"<iwxxm:prevailingVisibility[^>]*>[^<]*</iwxxm:prevailingVisibility>", metar_xml)
+    assert one is not None
+    two = metar_xml.replace(one.group(0), one.group(0) * 2, 1)
+    two, swapped = re.subn(r'(<iwxxm:airTemperature[^>]*uom=")Cel"', r'\1K"', two, count=1)
+    assert swapped == 1
+    report = validate_iwxxm(two, iwxxm_version="2025-2", levels=("schematron",))
+    codes = [issue.code for issue in report.issues if issue.severity == "error"]
+    assert report.ok is False
+    assert codes[0] == "SCHEMATRON_VALIDATE_ERROR"
+    assert "METAR_SPECI.MeteorologicalAerodromeObservation-3" in codes

@@ -10,11 +10,13 @@ SVRL. Every rule is evaluated. Code lists that the rules read with
 
 from __future__ import annotations
 
+import ctypes
 import importlib.util
 import re
+import threading
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import lxml.etree as _lxml_etree
 
@@ -34,6 +36,7 @@ _ALLOWED_PROTOCOLS = "http://saxon.sf.net/feature/allowedProtocols"
 # with no file of its own (3.0.0) reads the oldest later copy, so IWXXM 3.0.0 is checked
 # against the 2021-2 code lists. Owner decision 2026-12-21: "Use 2021-2 lists" (D-035).
 _CODELIST_PINS: tuple[str, ...] = ("2021-2", "2023-1", "2025-2")
+_COMPILE_LOCK = threading.Lock()
 
 
 def saxon_available() -> bool:
@@ -46,6 +49,29 @@ def saxon_available() -> bool:
         True when ``saxonche`` can be imported.
     """
     return importlib.util.find_spec("saxonche") is not None
+
+
+def _keep_for_process_life(handle: Any) -> Any:
+    """
+    Hold one Saxon object until the process ends, so Python never frees it.
+
+    SaxonC aborts the process when an object is freed at interpreter exit from
+    a thread other than the one that started Saxon (the API starts it in a
+    worker thread). One extra reference means no free is attempted; the
+    operating system reclaims the memory when the process ends.
+
+    Parameters
+    ----------
+    handle : Any
+        Saxon processor or compiled stylesheet.
+
+    Returns
+    -------
+    Any
+        The same object.
+    """
+    ctypes.pythonapi.Py_IncRef(ctypes.py_object(handle))
+    return handle
 
 
 @lru_cache(maxsize=1)
@@ -61,11 +87,11 @@ def _processor() -> Any:
     Any
         ``saxonche.PySaxonProcessor`` (open-source edition).
     """
-    from saxonche import PySaxonProcessor  # noqa: PLC0415 - optional at import time
+    import saxonche  # imported on first use; the package ships no type hints
 
-    processor = PySaxonProcessor(license=False)
+    processor: Any = cast("Any", saxonche).PySaxonProcessor(license=False)
     processor.set_configuration_property(_ALLOWED_PROTOCOLS, "file")
-    return processor
+    return _keep_for_process_life(processor)
 
 
 def _codelist_file(name: str, iwxxm_version: str) -> Path | None:
@@ -126,12 +152,32 @@ def _localise_rules(sch_path: Path, iwxxm_version: str) -> tuple[str, tuple[str,
             removed.append(f"{pattern.get('id', 'rule')}: not evaluated, no local copy of code list {missing[0]}")
             check.getparent().remove(check)
             continue
-        check.set("test", _DOCUMENT_CALL.sub(lambda match: f"document('{local[match.group(1)]}')", test))
+        for name, uri in local.items():
+            test = test.replace(f"'{name}'", f"'{uri}'")
+        check.set("test", test)
     return etree.tostring(tree, encoding="unicode"), tuple(removed)
 
 
-@lru_cache(maxsize=16)
 def _compiled_rules(iwxxm_version: str) -> tuple[Any, tuple[str, ...]]:
+    """
+    Return the compiled rules of one release; one thread compiles, the others wait.
+
+    Parameters
+    ----------
+    iwxxm_version : str
+        IWXXM release line.
+
+    Returns
+    -------
+    tuple[Any, tuple[str, ...]]
+        Saxon executable, and messages for checks that could not be compiled in.
+    """
+    with _COMPILE_LOCK:
+        return _compile_rules(iwxxm_version)
+
+
+@lru_cache(maxsize=16)
+def _compile_rules(iwxxm_version: str) -> tuple[Any, tuple[str, ...]]:
     """
     Compile the rules of one release to a Saxon executable (once per process).
 
@@ -150,7 +196,7 @@ def _compiled_rules(iwxxm_version: str) -> tuple[Any, tuple[str, ...]]:
     xslt = processor.new_xslt30_processor()
     pipeline = xslt.compile_stylesheet(stylesheet_file=str(_PIPELINE))
     stylesheet = pipeline.transform_to_string(xdm_node=processor.parse_xml(xml_text=rules))
-    return xslt.compile_stylesheet(stylesheet_text=stylesheet), removed
+    return _keep_for_process_life(xslt.compile_stylesheet(stylesheet_text=stylesheet)), removed
 
 
 def _issues_from_svrl(svrl: str) -> list[Issue]:
@@ -232,7 +278,7 @@ def validate_schematron_saxon(xml_content: str, iwxxm_version: str) -> list[Issu
         executable, removed = _compiled_rules(iwxxm_version)
     except FileNotFoundError as exc:
         return [Issue(severity="error", code="SCHEMATRON_NOT_FOUND", message=str(exc), layer=_LAYER)]
-    except Exception as exc:  # noqa: BLE001 - any compiler failure must reject, not pass
+    except Exception as exc:  # any compiler failure must reject, not pass
         return [
             Issue(
                 severity="error",
@@ -245,7 +291,7 @@ def validate_schematron_saxon(xml_content: str, iwxxm_version: str) -> list[Issu
         document = _processor().parse_xml(xml_text=etree.tostring(root, encoding="unicode"))
         svrl = executable.transform_to_string(xdm_node=document)
         issues = _issues_from_svrl(svrl)
-    except Exception as exc:  # noqa: BLE001 - any engine failure must reject, not pass
+    except Exception as exc:  # any engine failure must reject, not pass
         return [
             Issue(
                 severity="error",
@@ -261,11 +307,38 @@ def validate_schematron_saxon(xml_content: str, iwxxm_version: str) -> list[Issu
     return issues
 
 
+def saxon_ready(iwxxm_version: str = "2025-2") -> bool:
+    """
+    Return True when Saxon is installed and the rules of one release compile.
+
+    The first call compiles the rules (under one second) and later calls reuse
+    them, so a health probe that calls this keeps the compile out of the first
+    validation request.
+
+    Parameters
+    ----------
+    iwxxm_version : str, optional
+        IWXXM release line to compile. By default ``'2025-2'``.
+
+    Returns
+    -------
+    bool
+        True when a Schematron check on Saxon can run for that release.
+    """
+    if not saxon_available():
+        return False
+    try:
+        _compiled_rules(iwxxm_version)
+    except Exception:  # any failure means the engine is not ready
+        return False
+    return True
+
+
 def clear_saxon_cache() -> None:
     """
     Drop compiled rules (tests and path changes).
     """
-    _compiled_rules.cache_clear()
+    _compile_rules.cache_clear()
 
 
-__all__ = ["clear_saxon_cache", "saxon_available", "validate_schematron_saxon"]
+__all__ = ["clear_saxon_cache", "saxon_available", "saxon_ready", "validate_schematron_saxon"]

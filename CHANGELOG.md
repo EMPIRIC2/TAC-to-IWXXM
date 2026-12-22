@@ -74,6 +74,17 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   follow-up. [Corpus: api]
 
 ### Changed
+- IWXXM Schematron now runs on a full XSLT2 engine (SaxonC-HE through `saxonche`,
+  with the SchXslt compiler). Every official rule is evaluated, so a valid file
+  reads "Passed" again instead of "Partly checked", and faults the Rust engine
+  could not check are rejected with the rule named (for example a non-operational
+  report with no reason, or a link that is not in its WMO code list). Code lists
+  are read from local files only; IWXXM 3.0.0 uses the 2021-2 lists (D-035). The
+  Rust engine stays as the fallback and still runs the Canadian profile.
+  `GET /health` is `healthy` only with Saxon, and the API and worker images fail
+  to build when Saxon cannot compile the rules (TC-VAL-SAXON-001 to
+  TC-VAL-SAXON-006, TC-VAL-STRICT-008). The images grow by about 109 MB.
+  [Corpus: product §F2] [Corpus: tech-spec] [Corpus: env]
 - An address that is not a page now shows Page not found with HTTP 404. Before,
   every address returned the Convert page with HTTP 200 (`nginx.conf`).
   [Corpus: system-spec §Page URLs]

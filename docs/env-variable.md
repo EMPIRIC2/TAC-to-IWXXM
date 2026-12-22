@@ -55,7 +55,7 @@ docs.
 | Auth JWT verify (server) | JWKS-only (PyJWT + fetched JWKS); cache keys with TTL | API only; `SUPABASE_JWT_SECRET` retired for product verify |
 | Public API key (demo) | `DEMO_API_KEY` | API / `.env`; plaintext demo key accepted without DB row (A-007); FE may mirror as `api.demoApiKey` |
 | API key enforcement | `API_KEY_REQUIRED` | API / `.env` (default **false** until set); staging/prod set **true** (NFR-007) |
-| Require Rust Schematron validator | `REQUIRE_NATIVE_VALIDATOR` | API image sets **1**: `GET /health` answers 503 when `iwxxm_validate._rust` does not import, so a build that would skip Schematron never becomes ready. Unset locally |
+| Require the full Schematron engine | `REQUIRE_NATIVE_VALIDATOR` | API image sets **1**: `GET /health` answers 503 when the Saxon engine (`saxonche`) is missing or cannot compile the IWXXM 2025-2 rules, so a build that would check only part of the rules never becomes ready. Unset locally |
 | API key issue rate limit | `RATE_LIMIT_API_KEY_ISSUE_PER_MIN` | API / `.env` (default **5** per IP) |
 | Privacy policy version (TR-17) | `PRIVACY_POLICY_VERSION` | API / `.env` (default **2026-12-18**); stamped on each consent record |
 | Privacy data retention (TR-17) | `PRIVACY_RETENTION_DAYS` | API / `.env`; unset = nothing is purged (period not chosen yet); used by `purge_expired` |

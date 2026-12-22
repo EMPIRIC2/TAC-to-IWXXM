@@ -2143,9 +2143,12 @@ export interface paths {
          * API health
          * @description Check API health, conversion availability and the Schematron validator.
          *
-         *     With ``REQUIRE_NATIVE_VALIDATOR=1`` (set in the API image) a missing Rust
-         *     validator answers 503, so a build that would skip Schematron never
-         *     becomes ready.
+         *     ``schematron_available`` is true when a Schematron check can run: on Saxon
+         *     (every rule) or on the Rust fallback (some rules reported as not evaluated).
+         *     Without Saxon the status is ``degraded``. With ``REQUIRE_NATIVE_VALIDATOR=1``
+         *     (set in the API image) a missing Saxon engine answers 503, so a build that
+         *     would check only part of the rules never becomes ready. The first call
+         *     compiles the IWXXM 2025-2 rules, so the first validation request does not.
          */
         get: operations["health_health_get"];
         put?: never;
@@ -11502,7 +11505,7 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
-            /** @description Rust Schematron validator is required and missing */
+            /** @description Full Schematron engine is required and missing */
             503: {
                 headers: {
                     [name: string]: unknown;

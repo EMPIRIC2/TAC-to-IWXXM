@@ -39,8 +39,10 @@ COPY vendor/schemas vendor/schemas
 RUN ln -s /app/vendor/schemas /app/schemas \
     && uv sync --frozen --no-dev --package metar-worker
 
-# Rust Schematron validator (iwxxm_validate._rust). Without it the IWXXM 2025-2
-# Schematron check is skipped, so the build fails when it does not import.
+# Schematron engines. SaxonC-HE (saxonche, installed by uv sync) evaluates every
+# official rule. The Rust validator (iwxxm_validate._rust) is the fallback and
+# runs the Canadian profile. The build fails when Saxon cannot compile the rules
+# of a release or the Rust validator does not import.
 # The toolchain is removed in the same layer to keep the image small.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
@@ -52,6 +54,7 @@ RUN apt-get update \
         && VIRTUAL_ENV=/app/.venv /app/.venv/bin/maturin develop --release \
             --manifest-path rust/Cargo.toml --uv) \
     && /app/.venv/bin/python -c "import iwxxm_validate._rust" \
+    && /app/.venv/bin/python -c "from iwxxm_validate.schematron_saxon import saxon_ready as r; assert all(r(v) for v in ('2023-1', '2025-2', '3.0.0'))" \
     && uv pip uninstall --python /app/.venv/bin/python maturin \
     && rm -rf packages/iwxxm-validate/rust/target "$HOME/.cargo" "$HOME/.rustup" \
     && apt-get purge -y --auto-remove build-essential \

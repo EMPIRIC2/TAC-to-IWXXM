@@ -3,7 +3,7 @@
 Each broken file is an official WMO example with one planted fault, and the
 test requires the exact error. Valid official examples must pass.
 
-Spec: docs/test-plan.csv TC-VAL-STRICT-001..006.
+Spec: docs/test-plan.csv TC-VAL-STRICT-001..006, TC-VAL-SAXON-005, TC-VAL-SAXON-006.
 [Corpus: product §F2] [Corpus: product §F13] [Corpus: tests]
 """
 
@@ -145,8 +145,8 @@ def test_tc_val_strict_003_schematron_rejects_known_bad(metar_xml: str, fault: s
 
 
 @pytest.mark.parametrize("fault", sorted(SAXON_ONLY_FAULTS))
-def test_tc_val_strict_015_saxon_rejects_what_rust_cannot_check(metar_xml: str, fault: str) -> None:
-    """TC-VAL-STRICT-015: a missing usage reason and a bad code-list link are rejected with the rule named."""
+def test_tc_val_saxon_005_saxon_rejects_what_rust_cannot_check(metar_xml: str, fault: str) -> None:
+    """TC-VAL-SAXON-005: a missing usage reason and a bad code-list link are rejected with the rule named."""
     pattern, replacement, rule = SAXON_ONLY_FAULTS[fault]
     report = validate_iwxxm(_swap(metar_xml, pattern, replacement), iwxxm_version="2025-2")
     errors = [issue for issue in report.issues if issue.severity == "error"]
@@ -156,12 +156,12 @@ def test_tc_val_strict_015_saxon_rejects_what_rust_cannot_check(metar_xml: str, 
 
 
 @pytest.mark.parametrize("fault", sorted(SAXON_ONLY_FAULTS))
-def test_tc_val_strict_015_rust_fallback_says_what_it_did_not_check(
+def test_tc_val_saxon_005_rust_fallback_says_what_it_did_not_check(
     metar_xml: str,
     fault: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """TC-VAL-STRICT-015: with no Saxon the same fault passes, and the report names unevaluated rules."""
+    """TC-VAL-SAXON-005: with no Saxon the same fault passes, and the report names unevaluated rules."""
     _require_rust()
     monkeypatch.setattr(importlib.import_module("iwxxm_validate.validate_iwxxm"), "saxon_available", lambda: False)
     pattern, replacement, _rule = SAXON_ONLY_FAULTS[fault]
@@ -175,8 +175,8 @@ def test_tc_val_strict_015_rust_fallback_says_what_it_did_not_check(
     [case for case in _official_examples() if case[0] != "3.0.0"],
     ids=lambda value: getattr(value, "name", value),
 )
-def test_tc_val_strict_016_official_examples_pass_with_every_rule_evaluated(version: str, path: Path) -> None:
-    """TC-VAL-STRICT-016: every official 2023-1 and 2025-2 example passes with no issue at all."""
+def test_tc_val_saxon_006_official_examples_pass_with_every_rule_evaluated(version: str, path: Path) -> None:
+    """TC-VAL-SAXON-006: every official 2023-1 and 2025-2 example passes with no issue at all."""
     report = validate_iwxxm(path.read_text(encoding="utf-8"), iwxxm_version=version)
     assert report.ok is True
     assert report.issues == []
@@ -187,8 +187,8 @@ def test_tc_val_strict_016_official_examples_pass_with_every_rule_evaluated(vers
     [case[1] for case in _official_examples() if case[0] == "3.0.0"],
     ids=lambda value: value.name,
 )
-def test_tc_val_strict_016_official_3_0_examples_pass_schematron(path: Path) -> None:
-    """TC-VAL-STRICT-016: IWXXM 3.0.0 examples pass every rule, read against the 2021-2 code lists (D-035)."""
+def test_tc_val_saxon_006_official_3_0_examples_pass_schematron(path: Path) -> None:
+    """TC-VAL-SAXON-006: IWXXM 3.0.0 examples pass every rule, read against the 2021-2 code lists (D-035)."""
     from iwxxm_validate.schematron_saxon import validate_schematron_saxon
 
     assert validate_schematron_saxon(path.read_text(encoding="utf-8"), "3.0.0") == []

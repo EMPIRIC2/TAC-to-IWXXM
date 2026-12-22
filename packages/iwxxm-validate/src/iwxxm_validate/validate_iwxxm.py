@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 
 from iwxxm_validate.ca_eccc_bundle import CA_ECCC_IWXXM_VERSION
 from iwxxm_validate.ca_eccc_validate import validate_ca_eccc_layered
@@ -154,7 +154,20 @@ def _validate_core_levels(
         if "wellformed" in selected:
             issues.extend(run_wellformed_lxml(xml_content))
         if not any(issue.code == "XML_SYNTAX_ERROR" for issue in issues):
-            issues.extend(validate_schematron_saxon(xml_content, iwxxm_version))
+            saxon_issues = validate_schematron_saxon(xml_content, iwxxm_version)
+            issues.extend(saxon_issues)
+            if rust_available() and any(issue.code == "SCHEMATRON_VALIDATE_ERROR" for issue in saxon_issues):
+                # Saxon stops at the first rule it cannot evaluate (for example two values
+                # where a rule reads one, in a file that also fails XSD). The file stays
+                # rejected; Rust adds the names of the rules that failed.
+                raw_rules: list[dict[str, Any]] = cast("Any", rust_module()).validate_document(
+                    xml_content,
+                    xsd_path="",
+                    sch_path=str(schematron_path(iwxxm_version)),
+                    catalog_roots=catalog_roots(iwxxm_version, profile=profile),
+                    levels=["schematron"],
+                )
+                issues.extend(issue for issue in issues_from_rust(raw_rules) if issue.severity == "error")
     elif rust_available():
         rust = rust_module()
         assert rust is not None

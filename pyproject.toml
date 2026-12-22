@@ -257,7 +257,7 @@ max-complexity = 10
 "**/test_*.py" = ["ANN", "D"]
 "**/conftest.py" = ["ANN", "D"]
 # lxml / PyO3 boundaries — third-party handles without complete stubs (typing-policy)
-"packages/iwxxm-validate/src/iwxxm_validate/{canonical_xml,c14n,native,schematron,xsd}.py" = ["ANN401"]
+"packages/iwxxm-validate/src/iwxxm_validate/{canonical_xml,c14n,native,schematron,schematron_saxon,xsd}.py" = ["ANN401"]
 # tac2iwxxm exec-namespace splits: _shared imports feed _part bodies via package globals
 "packages/tac2iwxxm/src/tac2iwxxm/**/_shared.py" = ["F401", "F403", "I001", "E402"]
 "packages/tac2iwxxm/src/tac2iwxxm/**/_part*.py" = ["F401", "F403", "F405", "F821", "E402", "I001", "D"]
