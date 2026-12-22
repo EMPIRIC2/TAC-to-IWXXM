@@ -79,11 +79,10 @@ def _quarantine_xml(
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     designator = centre_designator or ""
     centre = centre_name or ""
-    bulletin_attr = f'translatedBulletinID="{escape(bulletin_id)}" ' if bulletin_id else ""
-    if bulletin_id or designator or centre:
-        centre_attr = f'translationCentreDesignator="{escape(designator)}" translationCentreName="{escape(centre)}" '
-    else:
-        centre_attr = ""
+    # Common.Report-1: a translated report must carry all five translation attributes.
+    # A value that is not known (no heading, no centre set) is written empty.
+    bulletin_attr = f'translatedBulletinID="{escape(bulletin_id or "")}" '
+    centre_attr = f'translationCentreDesignator="{escape(designator)}" translationCentreName="{escape(centre)}" '
     station_m = _STATION_AFTER_PRODUCT.search(tac)
     station = station_m.group("station").upper() if station_m else "YUDO"
     aerodrome = ""
@@ -107,9 +106,9 @@ def _quarantine_xml(
     </gml:TimeInstant>
   </iwxxm:issueTime>
 """
-    observation_time = ""
     if product in {"METAR", "SPECI"}:
-        observation_time = f"""  <iwxxm:observationTime>
+        # Schema order: issueTime, aerodrome, observationTime.
+        aerodrome += f"""  <iwxxm:observationTime>
     <gml:TimeInstant gml:id="t.obs">
       <gml:timePosition>{now}</gml:timePosition>
     </gml:TimeInstant>
@@ -130,7 +129,7 @@ def _quarantine_xml(
         f"{centre_attr}"
         f'translationTime="{now}" '
         f'translationFailedTAC="{failed_tac}">\n'
-        f"{time_block}{aerodrome}{observation_time}{_quarantine_identity(product, tac, now)}"
+        f"{time_block}{aerodrome}{_quarantine_identity(product, tac, now)}"
         f"</iwxxm:{root}>\n"
     )
 

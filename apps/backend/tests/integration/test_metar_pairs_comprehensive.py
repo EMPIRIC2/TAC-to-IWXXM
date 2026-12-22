@@ -15,22 +15,9 @@ from src.utilities.conversion import convert_metar_tac_with_metadata
 DATA_DIR = Path(__file__).resolve().parents[4] / "vendor" / "schemas" / "iwxxm-translation" / "Amd79-80-2023" / "metar"
 TAC_FILES = sorted(DATA_DIR.glob("*.tac"))
 
-# The 2025-2 Schematron run reports a wrong unit for a value that is xsi:nil="true",
-# although the rule exempts nil values. The WMO reference XML fails the same way.
-NIL_UNIT_FALSE_POSITIVE = {"BGTL-290039Z", "BIAR-290000Z", "CWFD-290000Z"}
-
 
 def _root_name(xml: str) -> str:
     return re.search(r"<(?:\w+:)?(METAR|SPECI)\b", xml).group(1)
-
-
-def _cases():
-    for path in TAC_FILES:
-        for version in ("2023-1", "2025-2"):
-            marks = ()
-            if version == "2025-2" and path.stem in NIL_UNIT_FALSE_POSITIVE:
-                marks = pytest.mark.xfail(strict=True, reason="Product bug: Schematron rejects xsi:nil values")
-            yield pytest.param(path, version, id=f"{path.stem}-{version}", marks=marks)
 
 
 def test_metar_pairs_discovered():
@@ -39,7 +26,8 @@ def test_metar_pairs_discovered():
     assert all(path.with_suffix(".xml").is_file() for path in TAC_FILES)
 
 
-@pytest.mark.parametrize(("tac_path", "version"), list(_cases()))
+@pytest.mark.parametrize("version", ["2023-1", "2025-2"])
+@pytest.mark.parametrize("tac_path", TAC_FILES, ids=lambda path: path.stem)
 def test_vendored_report_converts_to_valid_iwxxm(tac_path: Path, version: str):
     """The document is valid, in the requested version, with the reference root element."""
     tac = tac_path.read_text(encoding="utf-8").strip().removesuffix("=") + "="

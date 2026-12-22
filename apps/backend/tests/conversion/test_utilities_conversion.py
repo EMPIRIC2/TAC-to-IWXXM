@@ -42,6 +42,12 @@ def test_convert_blank_text_raises():
         convert_metar_tac_with_metadata("", validate=False)
 
 
+def test_convert_none_raises():
+    """``None`` is refused, never converted."""
+    with pytest.raises((ConversionError, TypeError, AttributeError)):
+        convert_metar_tac_with_metadata(None, validate=False)
+
+
 def test_conversion_error_is_exception():
     """Test that ConversionError is an Exception subclass."""
     assert issubclass(ConversionError, Exception)

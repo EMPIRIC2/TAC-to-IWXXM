@@ -21,8 +21,12 @@ def _attr(xml: str, name: str) -> str | None:
     return match.group(1) if match else None
 
 
-def test_tc_f6_039_failed_metar_without_a_heading_omits_the_centre() -> None:
-    """A failed paste with no heading does not invent a centre or a bulletin id."""
+def test_tc_f6_039_failed_metar_without_a_heading_invents_no_centre() -> None:
+    """A failed paste with no heading does not invent a centre or a bulletin id.
+
+    The three attributes are present and empty: Common.Report-1 requires them
+    on every translated report.
+    """
     result = convert(
         _FAILED_BARE,
         product="METAR",
@@ -37,9 +41,9 @@ def test_tc_f6_039_failed_metar_without_a_heading_omits_the_centre() -> None:
     assert "YUZZ" not in xml
     assert "Fictional translation centre" not in xml
     assert "TTAAiiCCCYYGGgg" not in xml
-    assert "translationCentreDesignator" not in xml
-    assert "translationCentreName" not in xml
-    assert "translatedBulletinID" not in xml
+    assert _attr(xml, "translationCentreDesignator") == ""
+    assert _attr(xml, "translationCentreName") == ""
+    assert _attr(xml, "translatedBulletinID") == ""
 
 
 def test_tc_f6_039_failed_bulletin_keeps_the_heading_and_centre() -> None:
@@ -74,6 +78,6 @@ def test_tc_f6_039_supplied_centre_without_a_heading_is_kept() -> None:
     xml = result.xml or ""
     assert _attr(xml, "translationCentreDesignator") == _CENTRE
     assert _attr(xml, "translationCentreName") == _CENTRE_NAME
-    assert "translatedBulletinID" not in xml
+    assert _attr(xml, "translatedBulletinID") == ""
     assert "YUZZ" not in xml
     assert "TTAAiiCCCYYGGgg" not in xml

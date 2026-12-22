@@ -5,21 +5,24 @@
     xmlns:gml="http://www.opengis.net/gml/3.2"
     xmlns:aixm="http://www.aixm.aero/schema/5.1.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    gml:id="lwis.ca.cyla"
+    gml:id="uuid.999d0926-0a7b-4300-b78e-a5ae49867aae"
     reportStatus="NORMAL"
     permissibleUsage="OPERATIONAL"
     automatedStation="true"
     translationCentreDesignator="CWAO"
-    translationCentreName="Environment and Climate Change Canada">
+    translationCentreName="Environment and Climate Change Canada"
+    translatedBulletinID=""
+    translatedBulletinReceptionTime="2023-06-29T20:00:00Z"
+    translationTime="2023-06-29T20:00:00Z">
   <iwxxm:issueTime>
-    <gml:TimeInstant gml:id="t.issue">
+    <gml:TimeInstant gml:id="uuid.da91f0d8-fd18-4048-972a-8f4aeeb14712">
       <gml:timePosition>2023-06-29T20:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:issueTime>
   <iwxxm:aerodrome>
-    <aixm:AirportHeliport gml:id="ad.cyla">
+    <aixm:AirportHeliport gml:id="uuid.7e6e4522-d1f2-479d-92e6-7b8490bd96bb">
       <aixm:timeSlice>
-        <aixm:AirportHeliportTimeSlice gml:id="ad.ts.cyla">
+        <aixm:AirportHeliportTimeSlice gml:id="uuid.c6252774-f85a-4251-9430-4beeda7f025b">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:designator>CYLA</aixm:designator>
@@ -29,12 +32,12 @@
     </aixm:AirportHeliport>
   </iwxxm:aerodrome>
   <iwxxm:observationTime>
-    <gml:TimeInstant gml:id="t.obs">
+    <gml:TimeInstant gml:id="uuid.2b68a4b9-3cec-4c8e-84f1-d65c7a52e0ca">
       <gml:timePosition>2023-06-29T20:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:observationTime>
   <iwxxm:observation>
-    <iwxxm:MeteorologicalAerodromeObservation gml:id="obs.1" cloudAndVisibilityOK="false">
+    <iwxxm:MeteorologicalAerodromeObservation gml:id="uuid.89cc7152-30c0-4447-8af9-0e6aa7b9efbc" cloudAndVisibilityOK="false">
       <iwxxm:airTemperature uom="Cel">0.0</iwxxm:airTemperature>
       <iwxxm:dewpointTemperature uom="Cel">-2.0</iwxxm:dewpointTemperature>
       <iwxxm:qnh uom="hPa">990.9</iwxxm:qnh>

@@ -151,13 +151,16 @@ def convert(
         """
         span_start, span_end = _content_bounds(tac)
         quarantine_xml = refuse_nnnn_on_iwxxm(
-            _quarantine_xml(
-                product_u,
+            uuid_gml_ids(
+                _quarantine_xml(
+                    product_u,
+                    tac.strip(),
+                    effective_iwxxm_version,
+                    bulletin_id=bulletin_id,
+                    centre_designator=translation_centre_designator or None,
+                    centre_name=translation_centre_name or None,
+                ),
                 tac.strip(),
-                effective_iwxxm_version,
-                bulletin_id=bulletin_id,
-                centre_designator=translation_centre_designator or None,
-                centre_name=translation_centre_name or None,
             )
         )
         return ConvertResult(
@@ -443,11 +446,12 @@ def convert(
             xml,
             designator=translation_centre_designator,
             name=translation_centre_name,
-            heading=(bulletin_id, translation_stamp) if bulletin_id is not None else None,
+            # Common.Report-1: all five translation attributes, bulletin id empty with no heading.
+            heading=(bulletin_id or "", translation_stamp),
         )
 
     xml = _apply_permissible_usage(xml, tac)
-    xml = refuse_nnnn_on_iwxxm(xml)
+    xml = refuse_nnnn_on_iwxxm(uuid_gml_ids(xml, tac.strip()))
 
     # Soft-preview: surface incomplete time/vis/cloud tokens (Caribbean NMHS notes).
     if preview and product_u in {"METAR", "SPECI"} and isinstance(ir, dict):

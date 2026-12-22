@@ -22,11 +22,6 @@ def _load_reports() -> dict[str, dict]:
 
 REPORTS = _load_reports()
 
-# Product bug, same as NIL_UNIT_FALSE_POSITIVE in test_metar_pairs_comprehensive.py: no
-# pressure group gives a nil qnh, which the 2025-2 Schematron run rejects. Empty this
-# set when the bug is fixed; the exact comparison below then enforces it.
-KNOWN_INVALID = {"2023-1": [], "2025-2": ["METAR HKNK 161700Z 00000KT 9999 -RA BKN017 18/10"]}
-
 
 def test_sample_covers_regions_and_phenomena():
     """The sample keeps its spread; losing the files must fail, not skip."""
@@ -38,11 +33,11 @@ def test_sample_covers_regions_and_phenomena():
 
 @pytest.mark.parametrize("version", ["2023-1", "2025-2"])
 def test_reports_convert_to_valid_iwxxm(version):
-    """Every report, apart from the listed bug, gives a schema-valid document for its own station."""
+    """Every report gives a schema-valid document for its own station."""
     problems = []
     for tac, case in REPORTS.items():
         xml, result = convert_metar_tac_with_metadata(tac, iwxxm_version=version)
         station = f"<aixm:locationIndicatorICAO>{case['station_id']}</aixm:locationIndicatorICAO>"
         if not result.is_valid or station not in xml or f"http://icao.int/iwxxm/{version}" not in xml:
             problems.append(tac)
-    assert problems == KNOWN_INVALID[version]
+    assert problems == []
