@@ -75,14 +75,17 @@ def _quarantine_xml(
     root = _QUARANTINE_ROOT.get(product, product)
     ns = _PREVIEW_NS.get(iwxxm_version, _PREVIEW_NS["2025-2"])
     gml_id = f"{product.lower()}.translation.failed"
-    failed_tac = escape(" ".join(tac.split()))
+    quotes = {'"': "&quot;"}
+    failed_tac = escape(" ".join(tac.split()), quotes)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     designator = centre_designator or ""
     centre = centre_name or ""
     # Common.Report-1: a translated report must carry all five translation attributes.
     # A value that is not known (no heading, no centre set) is written empty.
-    bulletin_attr = f'translatedBulletinID="{escape(bulletin_id or "")}" '
-    centre_attr = f'translationCentreDesignator="{escape(designator)}" translationCentreName="{escape(centre)}" '
+    bulletin_attr = f'translatedBulletinID="{escape(bulletin_id or "", quotes)}" '
+    centre_attr = (
+        f'translationCentreDesignator="{escape(designator, quotes)}" translationCentreName="{escape(centre, quotes)}" '
+    )
     station_m = _STATION_AFTER_PRODUCT.search(tac)
     station = station_m.group("station").upper() if station_m else "YUDO"
     aerodrome = ""
@@ -93,8 +96,7 @@ def _quarantine_xml(
         <aixm:AirportHeliportTimeSlice gml:id="ad.ts.{station.lower()}">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
-          <aixm:designator>{station}</aixm:designator>
-          <aixm:locationIndicatorICAO>{station}</aixm:locationIndicatorICAO>
+          <aixm:designator>{station}</aixm:designator>{location_indicator_xml(station)}
         </aixm:AirportHeliportTimeSlice>
       </aixm:timeSlice>
     </aixm:AirportHeliport>
@@ -359,7 +361,11 @@ def _inject_translation_centre(
     str
         XML with centre attributes on the first ``iwxxm:*`` root start tag.
     """
-    extra = f'\n    translationCentreDesignator="{escape(designator)}"\n    translationCentreName="{escape(name)}"'
+    quotes = {'"': "&quot;"}
+    extra = (
+        f'\n    translationCentreDesignator="{escape(designator, quotes)}"'
+        f'\n    translationCentreName="{escape(name, quotes)}"'
+    )
     if heading is not None:
         bulletin_id, translation_time = heading
         extra += (

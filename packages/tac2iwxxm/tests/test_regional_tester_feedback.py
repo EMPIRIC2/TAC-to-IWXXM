@@ -6,8 +6,10 @@ and Saint Lucia packs. Failures that are incomplete TAC stay failures.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
+import pytest
 from tac2iwxxm.convert import convert
 
 _SPECI_DIRECTION = "SPECI TNCM 061126Z 09008KT 2000E SHRA BKN016 27/24 Q1016 TEMPO SHRA="
@@ -117,18 +119,25 @@ def test_truncated_sigmet_header_still_fails() -> None:
     assert any(issue.message == "unable to parse SIGMET header" for issue in result.issues)
 
 
-def test_incomplete_tac_from_the_packet_still_fails_closed() -> None:
-    # Malformed wind / partial temp stay fail-closed. Clean visibility omission
-    # converts with nilReason missing (#1562) — covered in test_tc_1562_*.
-    cases = {
-        _TAF_NO_PERIOD: ("TAF", "unable to parse TAF header"),
-        _METAR_TYPO_WIND: ("METAR", "missing wind group"),
-        _METAR_BAD_WIND: ("METAR", "missing wind group"),
-        _METAR_NO_DEWPOINT: ("METAR", "missing temperature/dewpoint group"),
-    }
-    for tac, (product, message) in cases.items():
-        result = convert(tac, product=product)
-        assert any(issue.message == message for issue in result.issues), (product, message, result.issues)
+def test_incomplete_taf_from_the_packet_still_fails_closed() -> None:
+    result = convert(_TAF_NO_PERIOD, product="TAF")
+    assert any(issue.message == "unable to parse TAF header" for issue in result.issues)
+
+
+@pytest.mark.parametrize(
+    ("tac", "nil_element"),
+    [
+        (_METAR_TYPO_WIND, "surfaceWind"),
+        (_METAR_BAD_WIND, "surfaceWind"),
+        (_METAR_NO_DEWPOINT, "dewpointTemperature"),
+    ],
+)
+def test_one_bad_metar_group_from_the_packet_is_nil_and_the_rest_converts(tac: str, nil_element: str) -> None:
+    result = convert(tac, product="METAR")
+    assert result.xml is not None
+    assert not any(issue.code == "TRANSLATION_FAILED" for issue in result.issues)
+    assert re.search(rf'<iwxxm:{nil_element} [^>]*nilReason="http://codes.wmo.int/common/nil/missing"', result.xml)
+    assert "prevailingVisibility" in result.xml
 
 
 def test_omitted_visibility_from_the_packet_emits_nilreason() -> None:

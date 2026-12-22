@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
+from tac2iwxxm.location_indicator import location_indicator_xml
 from tac2iwxxm.profiles.annex3_emit._common import *
 from tac2iwxxm.profiles.annex3_emit.taf_cloud import taf_cloud_block
 from tac2iwxxm.taf_time_links import base_forecast_phenomenon_href
@@ -139,8 +140,7 @@ def _taf_aerodrome_block(station: str, *, include_arp: bool) -> str:
         <aixm:AirportHeliportTimeSlice gml:id="ad.ts.{station.lower()}">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
-          <aixm:designator>{escape(station)}</aixm:designator>{name}
-          <aixm:locationIndicatorICAO>{escape(station)}</aixm:locationIndicatorICAO>{arp}
+          <aixm:designator>{escape(station)}</aixm:designator>{name}{location_indicator_xml(station)}{arp}
         </aixm:AirportHeliportTimeSlice>
       </aixm:timeSlice>
     </aixm:AirportHeliport>

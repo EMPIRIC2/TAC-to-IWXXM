@@ -40,3 +40,34 @@ PRESENT_WEATHER_CODES = frozenset(
     VCBLSA VCBLSN VCDS VCFC VCFG VCPO VCSH VCSS VCTS VCVA
     """.split()  # noqa: SIM905 - a list of 402 strings is hard to read
 )
+
+RECENT_WEATHER_CODES: frozenset[str] = frozenset(
+    [
+        "BLSN",
+        "DS",
+        "DZ",
+        "FC",
+        "FZDZ",
+        "FZRA",
+        "FZUP",
+        "PL",
+        "RA",
+        "RASN",
+        "SG",
+        "SHGR",
+        "SHGS",
+        "SHRA",
+        "SHSN",
+        "SHUP",
+        "SN",
+        "SS",
+        "TS",
+        "TSGR",
+        "TSGS",
+        "TSRA",
+        "TSSN",
+        "TSUP",
+        "UP",
+        "VA",
+    ]
+)

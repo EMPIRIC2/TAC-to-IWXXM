@@ -110,6 +110,18 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- METAR and SPECI text no longer disappears on conversion. The IWXXM now has every
+  runway visual range, wind shear, sea temperature with sea state or wave height, vertical
+  visibility (`VV002`), clear sky (`SKC`, `CLR`), clouds with solidi (`///015`, `//////CB`),
+  wind above 99 KT, `M1/4SM`, and the wind and clouds of a trend. A trend after midnight
+  is on the next day. A bad group no longer stops the report: the value is a nil, and a
+  `TAC_TEXT_LEFT_OUT` warning quotes the text. The same warning quotes text with no place in
+  the IWXXM, such as runway state, a fourth weather code and a fifth cloud layer
+  (TC-VAL-STRICT-021). A station such as `K05U` no longer gets an ICAO indicator, which the
+  schema rejects. A preview with a bad wind or temperature group stays not ok, now with
+  `MISSING_WIND` or `MISSING_TEMP_DEWPOINT`. A `"` in an untranslated report no longer makes
+  broken XML.
+  [Corpus: product §F15] [Corpus: product §F20] [Corpus: domain]
 - TAF text no longer disappears on conversion. The IWXXM now has `PROB30` and `PROB40`
   groups with no `TEMPO`, the `TX` and `TN` temperatures, `NSW`, the wind of a change
   group with `CAVOK`, wind above 99 KT (`240P99KT`) and `BKN///`. A change group in the

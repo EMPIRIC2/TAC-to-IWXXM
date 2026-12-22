@@ -46,22 +46,18 @@ def _remarks_free_text(remarks: str) -> str:
     return leftover
 
 
-def _parse_remarks(rest: str, ir: dict[str, Any]) -> None:
+def _parse_remarks(remarks: str, ir: dict[str, Any]) -> None:
     """
     Internal helper ``_parse_remarks``.
 
     Parameters
     ----------
-    rest : str
-        Argument ``rest``.
+    remarks : str
+        Text after ``RMK``.
 
     ir : dict[str, Any]
         Argument ``ir``.
     """
-    rmk = _RMK.search(rest)
-    if rmk is None:
-        return
-    remarks = rmk.group("rmk")
     ir["remarks_present"] = True
     ir["remarks_text"] = remarks.strip().rstrip("=").strip()
     issues: list[str] = list(ir.get("remark_issues") or [])

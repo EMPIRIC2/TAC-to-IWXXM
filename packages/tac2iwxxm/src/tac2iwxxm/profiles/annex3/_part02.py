@@ -54,16 +54,17 @@ def _trend_forecasts(ir: dict[str, Any]) -> str:
             vis = f'\n      <iwxxm:prevailingVisibility uom="m">{trend["visibility_m"]}</iwxxm:prevailingVisibility>'
             if trend.get("visibility_above"):
                 vis += "\n      <iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>"
+            elif trend.get("visibility_below"):
+                vis += "\n      <iwxxm:prevailingVisibilityOperator>BELOW</iwxxm:prevailingVisibilityOperator>"
 
         weather = _trend_weather_block(trend)
-        cloud = ""
-        if trend.get("cloud_nsc"):
-            cloud = f'\n      <iwxxm:cloud nilReason="{NIL_NSC}"/>'
+        cloud = _trend_cloud_block(trend, idx)
+        wind = _trend_wind_block(trend)
 
         parts.append(
             f"""  <iwxxm:trendForecast>
     <iwxxm:MeteorologicalAerodromeTrendForecast gml:id="trend.{idx}" changeIndicator="{indicator}"{cavok_attr}>
-{phen}{time_ind}{vis}{weather}{cloud}
+{phen}{time_ind}{vis}{wind}{weather}{cloud}
     </iwxxm:MeteorologicalAerodromeTrendForecast>
   </iwxxm:trendForecast>
 """
@@ -150,7 +151,7 @@ def build_observation_and_trends(
 
     observation = f"""  <iwxxm:observation>
     <iwxxm:MeteorologicalAerodromeObservation gml:id="obs.1" cloudAndVisibilityOK="{cavok_attr}">
-{temp_xml}{dew_xml}{qnh_xml}{_surface_wind_inner(ir, peak_extension=peak_extension)}{vis_block}{rvr_block}{wx_block}{cloud}{recent}{addendum_extension}    </iwxxm:MeteorologicalAerodromeObservation>
+{temp_xml}{dew_xml}{qnh_xml}{_surface_wind_inner(ir, peak_extension=peak_extension)}{vis_block}{rvr_block}{wx_block}{cloud}{recent}{_wind_shear_block(ir)}{_sea_block(ir)}{addendum_extension}    </iwxxm:MeteorologicalAerodromeObservation>
   </iwxxm:observation>
 """
     return observation, _trend_forecasts(ir)
@@ -198,8 +199,7 @@ def _aerodrome_block(station: str) -> str:
         <aixm:AirportHeliportTimeSlice gml:id="ad.ts.{station.lower()}">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
-          <aixm:designator>{station}</aixm:designator>
-          <aixm:locationIndicatorICAO>{station}</aixm:locationIndicatorICAO>
+          <aixm:designator>{station}</aixm:designator>{location_indicator_xml(station)}
         </aixm:AirportHeliportTimeSlice>
       </aixm:timeSlice>
     </aixm:AirportHeliport>

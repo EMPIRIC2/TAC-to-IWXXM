@@ -156,6 +156,8 @@ def _visibility_block(ir: dict[str, Any], *, visibility_extension: str = "") -> 
     vis_op = ""
     if ir.get("visibility_above"):
         vis_op = "\n          <iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>"
+    elif ir.get("visibility_below"):
+        vis_op = "\n          <iwxxm:prevailingVisibilityOperator>BELOW</iwxxm:prevailingVisibilityOperator>"
     min_vis = ""
     if ir.get("min_visibility_m") is not None:
         min_vis = f'\n          <iwxxm:minimumVisibility uom="m">{ir["min_visibility_m"]}</iwxxm:minimumVisibility>'
@@ -203,39 +205,52 @@ def _rvr_block(ir: dict[str, Any], *, rvr_extension: str = "") -> str:
         if ir.get("visibility_not_observable") or ir.get("visibility_missing") or low_vis:
             return f'      <iwxxm:rvr xsi:nil="true" nilReason="{NIL_MISSING}"/>\n'
         return ""
-    rvr = cast(dict[str, Any], rvr_raw)
-    rwy = escape(str(rvr["runway"]))
+    first = cast(dict[str, Any], rvr_raw)
+    parts = [_runway_visual_range(first, key=str(first["runway"]).lower(), extension=rvr_extension)]
+    more = cast(list[dict[str, Any]], ir.get("more_rvr") or [])
+    for idx, entry in enumerate(more, start=2):
+        extension = str(entry.get("extension") or "")
+        parts.append(_runway_visual_range(entry, key=f"{idx}.{entry['runway']}".lower(), extension=extension))
+    return "".join(parts)
+
+
+def _runway_visual_range(rvr: dict[str, Any], *, key: str, extension: str) -> str:
+    """
+    Write the visual range of one runway.
+
+    Parameters
+    ----------
+    rvr : dict[str, Any]
+        Runway, range and tendency.
+    key : str
+        Text that makes the identifiers unique in the report.
+    extension : str
+        ``iwxxm_us`` extension with the two ends of a range, or an empty string.
+
+    Returns
+    -------
+    str
+        One ``iwxxm:rvr`` element.
+    """
     tend = str(rvr.get("tendency") or "")
     tend_attr = f' pastTendency="{tend}"' if tend else ""
-    if rvr.get("variable"):
-        if rvr_extension:
-            # iwxxm-us: mean withheld; min/max live in AerodromeVariableRVR extension.
-            mean_xml = f'          <iwxxm:meanRVR uom="m" xsi:nil="true" nilReason="{NIL_WITHHELD}"/>'
-            ext = f"\n{rvr_extension}"
-        else:
-            # annex3 path: no US extension - emit midpoint mean for XSD shape.
-            mid = round((int(rvr["min_m"]) + int(rvr["max_m"])) / 2)
-            mean_xml = f'          <iwxxm:meanRVR uom="m">{mid}</iwxxm:meanRVR>'
-            ext = ""
+    if rvr.get("not_observable"):
+        mean_xml = f'          <iwxxm:meanRVR uom="N/A" xsi:nil="true" nilReason="{NIL_NOT_OBS}"/>'
+    elif rvr.get("variable") and extension:
+        # iwxxm-us: mean withheld; min/max live in AerodromeVariableRVR extension.
+        mean_xml = f'          <iwxxm:meanRVR uom="m" xsi:nil="true" nilReason="{NIL_WITHHELD}"/>'
+    elif rvr.get("variable"):
+        # annex3 path: no US extension - emit midpoint mean for XSD shape.
+        mid = round((int(rvr["min_m"]) + int(rvr["max_m"])) / 2)
+        mean_xml = f'          <iwxxm:meanRVR uom="m">{mid}</iwxxm:meanRVR>'
     else:
         op = str(rvr.get("operator") or "")
         op_xml = f"\n          <iwxxm:meanRVROperator>{op}</iwxxm:meanRVROperator>" if op else ""
         mean_xml = f'          <iwxxm:meanRVR uom="m">{rvr["mean_m"]}</iwxxm:meanRVR>{op_xml}'
-        ext = f"\n{rvr_extension}" if rvr_extension else ""
+    ext = f"\n{extension}" if extension else ""
     return f"""      <iwxxm:rvr>
         <iwxxm:AerodromeRunwayVisualRange{tend_attr}>
-          <iwxxm:runway>
-            <aixm:RunwayDirection gml:id="rwy.{rwy.lower()}">
-              <aixm:timeSlice>
-                <aixm:RunwayDirectionTimeSlice gml:id="rwy.ts.{rwy.lower()}">
-                  <gml:validTime/>
-                  <aixm:interpretation>SNAPSHOT</aixm:interpretation>
-                  <aixm:designator>{rwy}</aixm:designator>
-                </aixm:RunwayDirectionTimeSlice>
-              </aixm:timeSlice>
-            </aixm:RunwayDirection>
-          </iwxxm:runway>
-{mean_xml}{ext}
+{_runway_xml(str(rvr["runway"]), key)}{mean_xml}{ext}
         </iwxxm:AerodromeRunwayVisualRange>
       </iwxxm:rvr>
 """
@@ -287,6 +302,9 @@ def _recent_weather_block(ir: dict[str, Any]) -> str:
         return ""
     parts: list[str] = []
     for code in cast(list[Any], codes_raw):
+        if code == "//":
+            parts.append(f'      <iwxxm:recentWeather xsi:nil="true" nilReason="{NIL_NOT_OBS}"/>')
+            continue
         href = escape(WX_HREF.format(code=str(code)))
         parts.append(f'      <iwxxm:recentWeather xlink:href="{href}"/>')
     return ("\n".join(parts) + "\n") if parts else ""
@@ -313,10 +331,11 @@ def _cloud_block(ir: dict[str, Any], *, cloud_layer_extension: str = "") -> str:
         return f'      <iwxxm:cloud xsi:nil="true" nilReason="{NIL_NSC}"/>\n'
     if ir.get("ncd"):
         return f'      <iwxxm:cloud xsi:nil="true" nilReason="{NIL_NCD}"/>\n'
-    if ir.get("vertical_visibility_not_observable"):
+    vertical = _vertical_visibility_xml(ir)
+    if vertical:
         return f"""      <iwxxm:cloud>
         <iwxxm:AerodromeCloud>
-          <iwxxm:verticalVisibility uom="N/A" xsi:nil="true" nilReason="{NIL_NOT_OBS}"/>
+{vertical}
         </iwxxm:AerodromeCloud>
       </iwxxm:cloud>
 """
@@ -335,30 +354,10 @@ def _cloud_block(ir: dict[str, Any], *, cloud_layer_extension: str = "") -> str:
         if str(layer.get("amount") or "") in {"BKN", "OVC"}:
             ceil_idx = i
             break
-    layer_xml: list[str] = []
-    for i, layer in enumerate(layers):
-        href = CLOUD_HREF.format(amt=layer["amount"])
-        ctype = layer.get("cloud_type")
-        ctype_xml = ""
-        if ctype:
-            thref = escape(CLOUD_TYPE_HREF.format(ctype=str(ctype)))
-            ctype_xml = f'\n              <iwxxm:cloudType xlink:href="{thref}"/>'
-        ext = ""
-        if cloud_layer_extension and i == ceil_idx:
-            ext = f"\n{cloud_layer_extension}"
-        if layer.get("base_not_observable"):
-            base_xml = f'<iwxxm:base uom="N/A" xsi:nil="true" nilReason="{NIL_NOT_OBS}"/>'
-        else:
-            base_xml = f'<iwxxm:base uom="[ft_i]">{layer["base_ft"]}</iwxxm:base>'
-        layer_xml.append(
-            f"""          <iwxxm:layer>
-            <iwxxm:CloudLayer>
-              <iwxxm:amount xlink:href="{escape(href)}"/>
-              {base_xml}{ctype_xml}{ext}
-            </iwxxm:CloudLayer>
-          </iwxxm:layer>"""
-        )
-    joined = "\n".join(layer_xml)
+    joined = "\n".join(
+        _cloud_layer_xml(layer, extension=cloud_layer_extension if i == ceil_idx else "")
+        for i, layer in enumerate(layers)
+    )
     return f"""      <iwxxm:cloud>
         <iwxxm:AerodromeCloud>
 {joined}
@@ -386,29 +385,22 @@ def _surface_wind_inner(ir: dict[str, Any], *, peak_extension: str = "") -> str:
     """
     if ir.get("wind_missing"):
         return f'      <iwxxm:surfaceWind xsi:nil="true" nilReason="{NIL_MISSING}"/>\n'
+    if ir.get("wind_not_observable"):
+        return f'      <iwxxm:surfaceWind xsi:nil="true" nilReason="{NIL_NOT_OBS}"/>\n'
 
     variable = bool(ir.get("wind_variable"))
     var_attr = "true" if variable else "false"
     if variable:
         wind_dir = ""
+    elif ir.get("wind_dir_not_observable"):
+        wind_dir = f'\n          <iwxxm:meanWindDirection uom="N/A" xsi:nil="true" nilReason="{NIL_NOT_OBS}"/>'
     else:
         wind_dir = f'\n          <iwxxm:meanWindDirection uom="deg">{ir["wind_dir_deg"]}</iwxxm:meanWindDirection>'
 
-    if ir.get("wind_speed_mps") is not None:
-        speed_uom = "m/s"
-        speed_val = _fmt_speed(ir["wind_speed_mps"], force_one_decimal=True)
-        gust_raw = ir.get("wind_gust_mps")
-    else:
-        speed_uom = "[kn_i]"
-        # WMO SPECI A3-2 uses one decimal on mean; keep integers for pack fixtures via int values.
-        speed_val = _fmt_speed(ir["wind_speed_kt"], force_one_decimal=str(ir.get("station")) == "YUDO")
-        gust_raw = ir.get("wind_gust_kt")
-
-    wind_gust = ""
-    if gust_raw is not None:
-        # Vendor SPECI gust is integer; mean may be decimal.
-        gust_txt = _fmt_speed(gust_raw, force_one_decimal=False)
-        wind_gust = f'\n          <iwxxm:windGustSpeed uom="{speed_uom}">{gust_txt}</iwxxm:windGustSpeed>'
+    # WMO SPECI A3-2 uses one decimal on mean and none on the gust.
+    one_decimal = ir.get("wind_speed_mps") is not None or str(ir.get("station")) == "YUDO"
+    wind_speed = _speed_xml(ir, "meanWindSpeed", "speed", one_decimal=one_decimal)
+    wind_gust = _speed_xml(ir, "windGustSpeed", "gust")
 
     extremes = ""
     if ir.get("wind_dir_ccw_deg") is not None and ir.get("wind_dir_cw_deg") is not None:
@@ -418,8 +410,7 @@ def _surface_wind_inner(ir: dict[str, Any], *, peak_extension: str = "") -> str:
             f'\n          <iwxxm:extremeCounterClockwiseWindDirection uom="deg">{ir["wind_dir_ccw_deg"]}</iwxxm:extremeCounterClockwiseWindDirection>'
         )
     return f"""      <iwxxm:surfaceWind>
-        <iwxxm:AerodromeSurfaceWind variableWindDirection="{var_attr}">{wind_dir}
-          <iwxxm:meanWindSpeed uom="{speed_uom}">{speed_val}</iwxxm:meanWindSpeed>{wind_gust}{extremes}
+        <iwxxm:AerodromeSurfaceWind variableWindDirection="{var_attr}">{wind_dir}{wind_speed}{wind_gust}{extremes}
 {peak_extension}        </iwxxm:AerodromeSurfaceWind>
       </iwxxm:surfaceWind>
 """

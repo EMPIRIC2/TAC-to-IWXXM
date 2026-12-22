@@ -48,6 +48,9 @@ def emit_metar_speci_iwxxm_us(
     peak = _peak_wind_extension(ir)
     wshft = _wind_shift_extension(ir)
     var_rvr = _variable_rvr_extension(ir)
+    if ir.get("more_rvr"):
+        more = [{**entry, "extension": _variable_rvr_extension({"rvr": entry})} for entry in ir["more_rvr"]]
+        ir = {**ir, "more_rvr": more}
     vis_ext = _visibility_us_extension(ir)
     cloud_ext = _cloud_layer_us_extension(ir)
     observation, trends = build_observation_and_trends(
@@ -81,8 +84,7 @@ def emit_metar_speci_iwxxm_us(
         <aixm:AirportHeliportTimeSlice gml:id="ad.ts.{station.lower()}">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
-          <aixm:designator>{station}</aixm:designator>
-          <aixm:locationIndicatorICAO>{station}</aixm:locationIndicatorICAO>
+          <aixm:designator>{station}</aixm:designator>{location_indicator_xml(station)}
         </aixm:AirportHeliportTimeSlice>
       </aixm:timeSlice>
     </aixm:AirportHeliport>

@@ -41,6 +41,7 @@ from tac2iwxxm.profile_registry import (
     supported_iwxxm_versions_for_profile,
     supported_report_variants_for_profile,
 )
+from tac2iwxxm.location_indicator import location_indicator_xml
 from tac2iwxxm.profiles.annex3 import obs_timestamp
 from tac2iwxxm.profiles.annex3_emit import (
     emit_swxa_annex3,
