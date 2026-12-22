@@ -12,6 +12,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 logger = logging.getLogger(__name__)
@@ -145,7 +146,8 @@ async def init_db_engine(
 
     try:
         database_url = get_database_url()
-        logger.info(f"Initializing database engine with URL: {database_url[:50]}...")
+        # Host only: the user name and password must never reach a log.
+        logger.info("Initializing database engine for host %s", make_url(database_url).host)
 
         # Create async engine
         _engine = create_async_engine(
