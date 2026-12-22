@@ -14,14 +14,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 from lxml import etree
 
 from tac2iwxxm import ConvertResult, convert
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
 
-from advisory_line_helpers import FIXTURES, NS, REPO_ROOT, validation_errors, xpath_text
+from advisory_line_helpers import FIXTURES, NS, validation_errors, xpath_text
+from left_out_text_helpers import left_out, reports_of_each_shape, silent_numbers
 
 RING = "WI N4230 E02115 - N4230 E02145 - N4315 E02115 - N4230 E02115"
 RING_POS = "42.5000 21.2500 42.5000 21.7500 43.2500 21.2500 42.5000 21.2500"
@@ -47,21 +47,6 @@ def _run(tac: str, profile: str = "annex3") -> tuple[ConvertResult, Any]:
     assert result.ok, result.issues
     assert result.xml
     return result, etree.fromstring(result.xml.encode())
-
-
-def _left_out(result: ConvertResult, tac: str) -> list[str]:
-    """Text named by the warnings; each one points at that text in the TAC."""
-    found: list[str] = []
-    for issue in result.issues:
-        if issue.code != "TAC_TEXT_LEFT_OUT":
-            continue
-        assert issue.severity == "warning"
-        quoted = re.search(r'text "(.*)" was left out', issue.message, re.DOTALL)
-        assert quoted is not None
-        assert issue.start is not None
-        assert " ".join(tac[issue.start : issue.end].split()) == quoted.group(1)
-        found.append(quoted.group(1))
-    return found
 
 
 def _limits(root: Any, area: str = ANALYSIS) -> list[str]:
@@ -95,7 +80,7 @@ def test_tc_val_strict_019_sigmet_limits(text: str, limits: list[str]) -> None:
     tac = _sigmet(f"SEV TURB OBS AT 1155Z {RING} {text} MOV E 10KT NC")
     result, root = _run(tac)
     assert _limits(root) == limits
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
@@ -104,7 +89,7 @@ def test_tc_val_strict_019_level_without_a_unit_is_named(text: str) -> None:
     tac = _sigmet(f"SEV TURB OBS {RING} {text} NC")
     result, root = _run(tac)
     assert _limits(root) == []
-    assert _left_out(result, tac) == [text]
+    assert left_out(result, tac) == [text]
 
 
 def test_tc_val_strict_019_forecast_position_is_written() -> None:
@@ -116,31 +101,31 @@ def test_tc_val_strict_019_forecast_position_is_written() -> None:
     assert xpath_text(root, f"{FORECAST}//gml:timePosition/text()") == ["2012-08-10T16:00:00Z"]
     assert xpath_text(root, "//@timeIndicator") == ["OBSERVATION"]
     # Rule SIGMET-7 does not allow a movement together with a forecast position.
-    assert _left_out(result, tac) == ["MOV E 10-15KT"]
+    assert left_out(result, tac) == ["MOV E 10-15KT"]
     assert not validation_errors(str(result.xml))
 
 
 @pytest.mark.parametrize(
-    ("body", "left_out"),
+    ("body", "expected"),
     [
         (f"SEV TURB OBS {RING} FL250 FCST AT 1600Z ENTIRE FIR", ["FCST AT 1600Z ENTIRE FIR"]),
         (f"SEV TURB OBS {RING} FL250 FCST AT 111600Z {LATER}", None),
         ("TC GLORIA PSN N2706 W07306 CB OBS AT 1200Z WI 250NM OF TC CENTRE TOP FL500 NC FCST AT 1600Z TC CENTRE", None),
     ],
 )
-def test_tc_val_strict_019_forecast_that_cannot_be_read_is_named(body: str, left_out: list[str] | None) -> None:
+def test_tc_val_strict_019_forecast_that_cannot_be_read_is_named(body: str, expected: list[str] | None) -> None:
     tac = _sigmet(body)
     result, root = _run(tac)
     assert root.xpath(FORECAST, namespaces=NS) == []
-    named = _left_out(result, tac)
-    assert named == left_out if left_out else named[0].startswith(("FCST AT", "111600Z", "N4330")), named
+    named = left_out(result, tac)
+    assert named == expected if expected else named[0].startswith(("FCST AT", "111600Z", "N4330")), named
 
 
 def test_tc_val_strict_019_speed_range_keeps_the_direction() -> None:
     tac = _sigmet(f"SEV TURB OBS {RING} FL250 MOV E 10-15KT NC")
     result, root = _run(tac)
     assert xpath_text(root, "//iwxxm:directionOfMotion/text()") == ["90"]
-    assert _left_out(result, tac) == ["10-15KT"]
+    assert left_out(result, tac) == ["10-15KT"]
     assert not validation_errors(str(result.xml))
 
 
@@ -155,7 +140,7 @@ def test_tc_val_strict_019_movement(text: str, degrees: str, speed: str) -> None
     assert abs(got - float(degrees)) <= 0.5
     assert xpath_text(root, "//iwxxm:speedOfMotion/text()") == [speed]
     assert xpath_text(root, "//@intensityChange") == ["INTENSIFY"]
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
 
 
 @pytest.mark.parametrize(
@@ -173,12 +158,12 @@ def test_tc_val_strict_019_areas(area: str, expected: str) -> None:
     tac = _sigmet(f"SEV TURB OBS {area} FL250/370 NC")
     result, root = _run(tac)
     assert expected in xpath_text(root, "//gml:posList/text()")[0]
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
 @pytest.mark.parametrize(
-    ("area", "left_out"),
+    ("area", "expected"),
     [
         ("N OF N50", ["N OF N50"]),
         ("N OF N50 AND W OF E010", ["N OF N50 AND W OF E010"]),
@@ -189,11 +174,11 @@ def test_tc_val_strict_019_areas(area: str, expected: str) -> None:
         ("LINE N0137 E10216 - N0339 E10341 AND NE OF LINE N0424 E09913 - N0548 E10100", None),
     ],
 )
-def test_tc_val_strict_019_area_that_cannot_be_drawn_is_named(area: str, left_out: list[str] | None) -> None:
+def test_tc_val_strict_019_area_that_cannot_be_drawn_is_named(area: str, expected: list[str] | None) -> None:
     tac = _sigmet(f"SEV TURB OBS {area} FL250/370 NC")
     result, _ = _run(tac)
-    named = _left_out(result, tac)
-    assert named == left_out if left_out else named
+    named = left_out(result, tac)
+    assert named == expected if expected else named
     assert not validation_errors(str(result.xml))
 
 
@@ -204,14 +189,14 @@ def test_tc_val_strict_019_circle(unit: str, uom: str) -> None:
     assert xpath_text(root, "//gml:pos/text()") == ["50.5000 10.2500"]
     assert xpath_text(root, "//gml:radius/text()") == ["30"]
     assert xpath_text(root, "//gml:radius/@uom") == [uom]
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
 def test_tc_val_strict_019_second_hazard_and_second_report_are_named() -> None:
     tac = _sigmet(f"SEV TURB SEV ICE OBS {RING} FL250 STNR MOV E 10KT NC") + " YUDD SIGMET 3 VALID 101200/101600="
     result, _ = _run(tac)
-    assert _left_out(result, tac) == ["YUDD SIGMET 3 VALID 101200/101600", "SEV ICE", "MOV E 10KT"]
+    assert left_out(result, tac) == ["YUDD SIGMET 3 VALID 101200/101600", "SEV ICE", "MOV E 10KT"]
 
 
 def test_tc_val_strict_019_next_report_after_a_missing_end_sign_stays_apart() -> None:
@@ -220,7 +205,7 @@ def test_tc_val_strict_019_next_report_after_a_missing_end_sign_stays_apart() ->
     result, root = _run(tac)
     assert xpath_text(root, "//iwxxm:phenomenon/@*")[0].endswith("/FRQ_TS")
     assert xpath_text(root, "//gml:posList/text()") == [RING_POS]
-    assert len(_left_out(result, tac)) == 1
+    assert len(left_out(result, tac)) == 1
 
 
 @pytest.mark.parametrize(("seq", "label"), [("A3", "A3"), ("ALFA 12", "ALFA 12"), ("02", "2")])
@@ -243,7 +228,7 @@ def test_tc_val_strict_019_ash_cloud_keeps_limits_movement_and_volcano() -> None
     assert xpath_text(root, "//iwxxm:speedOfMotion/text()")[0] == "5"
     assert xpath_text(root, "//@intensityChange") == ["INTENSIFY", "NO_CHANGE"]
     assert xpath_text(root, "//metce:name/text()") == ["SANTA MARIA"]
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
@@ -253,7 +238,7 @@ def test_tc_val_strict_019_ash_not_expected_at_the_forecast_time() -> None:
     )
     result, root = _run(tac)
     assert "nothingOfOperationalSignificance" in xpath_text(root, f"{FORECAST}//iwxxm:geometry/@nilReason")[0]
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
@@ -261,7 +246,7 @@ def test_tc_val_strict_019_second_ash_area_that_cannot_be_read_is_named() -> Non
     tac = _sigmet(f"VA CLD OBS AT 1200Z {RING} SFC/FL130 NC AND VA CLD OBS IN ENTIRE FIR SFC/FL200")
     result, root = _run(tac)
     assert xpath_text(root, "//gml:posList/text()") == [RING_POS]
-    assert any("IN ENTIRE FIR" in text for text in _left_out(result, tac))
+    assert any("IN ENTIRE FIR" in text for text in left_out(result, tac))
 
 
 def test_tc_val_strict_019_ash_with_no_area_is_at_the_volcano() -> None:
@@ -276,7 +261,7 @@ def test_tc_val_strict_019_ash_moved_to_another_region(text: str) -> None:
     result, root = _run(tac)
     assert xpath_text(root, "//iwxxm:volcanicAshMovedToFIR//aixm:designator/text()") == ["YUDO"]
     assert xpath_text(root, "//iwxxm:cancelledReportSequenceNumber/text()") == ["A1"]
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
@@ -303,7 +288,7 @@ def test_tc_val_strict_019_cyclone_with_no_name_is_nn(head: str, position: list[
     result, root = _run(tac)
     assert xpath_text(root, "//metce:TropicalCyclone/metce:name/text()") == ["NN"]
     assert xpath_text(root, "//iwxxm:analysis//iwxxm:tropicalCyclonePosition//gml:pos/text()") == position
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
@@ -315,7 +300,7 @@ def test_tc_val_strict_019_cyclone_with_us_spelling_and_product_identifier() -> 
     result, root = _run(tac)
     assert xpath_text(root, f"{FORECAST}//gml:pos/text()") == ["17.50 135.9167"]
     assert xpath_text(root, f"{ANALYSIS}//iwxxm:phenomenonTime//gml:timePosition/text()")[0].endswith("T12:00:00Z")
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
@@ -342,7 +327,7 @@ def test_tc_val_strict_019_airmet_values(body: str, path: str, expected: list[st
     assert xpath_text(root, "//iwxxm:analysis//iwxxm:phenomenonTime//gml:timePosition/text()") == [
         "2014-05-10T11:55:00Z"
     ]
-    assert _left_out(result, tac) == []
+    assert left_out(result, tac) == []
     assert not validation_errors(str(result.xml))
 
 
@@ -351,7 +336,7 @@ def test_tc_val_strict_019_airmet_with_two_areas_names_the_time_of_each() -> Non
     tac = _airmet(f"{area} AND {area}")
     result, root = _run(tac)
     assert len(root.xpath(COND, namespaces=NS)) == 2
-    assert _left_out(result, tac) == ["OBS AT 1155Z WI", "OBS AT 1155Z WI"]
+    assert left_out(result, tac) == ["OBS AT 1155Z WI", "OBS AT 1155Z WI"]
     assert not validation_errors(str(result.xml))
 
 
@@ -364,70 +349,45 @@ def test_tc_val_strict_019_outlook_with_no_known_hazard_fails_whole() -> None:
 def test_tc_val_strict_019_airmet_time_that_the_rules_refuse_is_named(when: str) -> None:
     tac = _airmet(f"ISOL TS {when} {RING} TOP ABV FL100 NC")
     result, _ = _run(tac)
-    assert when.split()[-1] in " ".join(_left_out(result, tac))
+    assert when.split()[-1] in " ".join(left_out(result, tac))
     assert not validation_errors(str(result.xml))
 
 
 def test_tc_val_strict_019_national_text_is_named_by_the_other_profiles() -> None:
     chart = _airmet(f"ISOL TS OBS {RING} TOP ABV FL100 NC RMK GFACN31")
     result, _ = _run(chart)
-    assert _left_out(result, chart) == ["RMK GFACN31"]
+    assert left_out(result, chart) == ["RMK GFACN31"]
     national, _ = _run(chart, "ca_eccc")
-    assert _left_out(national, chart) == []
+    assert left_out(national, chart) == []
 
     outlook = (FIXTURES / "profiles/US_FAA_NWS/AIRMET/valid/airmet_ice_outlook.tac").read_text(encoding="utf-8")
     result, _ = _run(outlook)
-    assert _left_out(result, outlook)[0].startswith("OTLK VALID 2100/0300 MOD ICE")
+    assert left_out(result, outlook)[0].startswith("OTLK VALID 2100/0300 MOD ICE")
     assert not validation_errors(str(result.xml))
 
     states = (FIXTURES / "profiles/US_FAA_NWS/SIGMET/valid/sigmet_conv_wst.tac").read_text(encoding="utf-8")
     result, _ = _run(states)
-    assert _left_out(result, states) == ["11C", "NE SD"]
+    assert left_out(result, states) == ["11C", "NE SD"]
     assert not validation_errors(str(result.xml))
     national, _ = _run(states, "iwxxm_us")
-    assert _left_out(national, states) == ["11C"]
+    assert left_out(national, states) == ["11C"]
 
 
 @pytest.mark.parametrize(
-    ("text", "left_out"),
+    ("text", "expected"),
     [("BTN FRZLVL AND FL200", ["FRZLVL"]), ("BTN FRZLVL AND FL200 FRZLVL 060-100", ["FRZLVL 060-100"])],
 )
-def test_tc_val_strict_019_freezing_level(text: str, left_out: list[str]) -> None:
+def test_tc_val_strict_019_freezing_level(text: str, expected: list[str]) -> None:
     tac = _airmet(f"MOD ICE OBS {RING} {text} NC")
     result, _ = _run(tac)
-    named = [quoted.removeprefix("BTN ") for quoted in _left_out(result, tac)]
-    assert named == left_out
+    named = [quoted.removeprefix("BTN ") for quoted in left_out(result, tac)]
+    assert named == expected
 
 
 # --- the whole of the test data --------------------------------------------------
 
 
-def _strings(node: object) -> list[str]:
-    if isinstance(node, str):
-        return [node]
-    children = node.values() if isinstance(node, dict) else node if isinstance(node, list) else []
-    return [text for child in children for text in _strings(child)]
-
-
-def _reports() -> dict[str, str]:
-    """One SIGMET or AIRMET of each shape in the quality matrices, the fixtures and the WMO examples."""
-    texts: dict[str, str] = {}
-    for folder in ("lint", "convert", "validate"):
-        for path in sorted((REPO_ROOT / "tests/quality_matrices/testdata" / folder).rglob("*.yml")):
-            for case in yaml.safe_load(path.read_text(encoding="utf-8")).get("cases") or []:
-                for text in _strings([case.get("tac"), case.get("input")]):
-                    texts.setdefault(text, f"{path.stem}/{case.get('bucket')}/{case.get('case_id')}")
-    examples = REPO_ROOT / "vendor" / "schemas" / "iwxxm" / "2025-2" / "IWXXM" / "examples"
-    for path in sorted([*FIXTURES.rglob("*.tac"), *examples.glob("*.tac"), *examples.glob("*.txt")]):
-        texts.setdefault(path.read_text(encoding="utf-8", errors="replace"), path.stem)
-    found: dict[str, tuple[str, str]] = {}
-    for text, source in texts.items():
-        if re.search(r"\b(?:SIGMET|AIRMET)\b", text) and "VALID" in text and "<" not in text:
-            found.setdefault(re.sub(r"\d", "#", " ".join(text.split())), (source, text))
-    return dict(found.values())
-
-
-REPORTS = _reports()
+REPORTS = reports_of_each_shape(lambda text: re.search(r"\b(?:SIGMET|AIRMET)\b", text) and "VALID" in text)
 
 
 def test_tc_val_strict_019_the_test_data_is_found() -> None:
@@ -444,18 +404,6 @@ def test_tc_val_strict_019_every_number_counts(source: str) -> None:
         pytest.skip("the whole TAC is kept, or an error names the fault")
     assert not validation_errors(xml)
 
-    def _outcome(text: str) -> object:
-        result = convert(text, product=product)
-        xml = re.sub(r'uuid\.[0-9a-f-]+|(?:translat\w+Time)="[^"]*"', "", result.xml or "")
-        return xml, [issue.message for issue in result.issues if issue.code == "TAC_TEXT_LEFT_OUT"]
-
-    body = re.search(r"VALID[^-]*?(?:-|Z\s)", tac)
-    assert body is not None
-    before = _outcome(tac)
-    silent = []
-    for number in re.finditer(r"\d+", tac[body.end() :]):
-        at = body.end() + number.start()
-        changed = "4" if tac[at] != "4" else "3"
-        if _outcome(tac[:at] + changed + tac[at + 1 :]) == before:
-            silent.append(tac[max(0, at - 15) : at + 10])
-    assert silent == []
+    header = re.search(r"VALID[^-]*?(?:-|Z\s)", tac)
+    assert header is not None
+    assert silent_numbers(tac, product=product, start=header.end()) == []

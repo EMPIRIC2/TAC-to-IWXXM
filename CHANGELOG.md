@@ -110,6 +110,15 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- TAF text no longer disappears on conversion. The IWXXM now has `PROB30` and `PROB40`
+  groups with no `TEMPO`, the `TX` and `TN` temperatures, `NSW`, the wind of a change
+  group with `CAVOK`, wind above 99 KT (`240P99KT`) and `BKN///`. A change group in the
+  next month gets that month. `NIL` or `FM` in a remark no longer changes the forecast,
+  and a second report is no longer mixed into the first. A `NIL` report has no period,
+  and a TAF with no wind or cloud says so with a nil. Text with no place in the IWXXM
+  gives a `TAC_TEXT_LEFT_OUT` warning that quotes it: remarks, wind shear, turbulence
+  and icing groups, a fourth weather code, a fifth cloud layer (TC-VAL-STRICT-020).
+  [Corpus: product §F20] [Corpus: domain]
 - SIGMET and AIRMET text no longer disappears on conversion. The IWXXM now has the
   forecast position (`FCST AT 1600Z WI ...`), limits in feet and metres (`SFC/9000FT`),
   `FL180/FL240`, observed and forecast times, movement and limits of ash clouds, any

@@ -10,6 +10,9 @@ import re
 # Stands in for text that was read. It is not a space, so no pattern can match across it.
 READ = "\x00"
 
+# Punctuation round a run. The sign of a weather code such as ``-BR`` is not punctuation.
+_EDGES = re.compile(r"^(?:[ .,;=]|-(?!\w))+|[ .,;=-]+$")
+
 
 class TacReader:
     """
@@ -116,5 +119,5 @@ class TacReader:
         for run in self.text.split(READ):
             words = [word.strip(".,;:=-") for word in run.split() if re.search(r"\w", word)]
             if not all(joining and joining.fullmatch(word) for word in words):
-                runs.append(" ".join(run.split()).strip(" .,;=-"))
+                runs.append(_EDGES.sub("", " ".join(run.split())))
         return runs
