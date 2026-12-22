@@ -141,26 +141,13 @@ class TestUiSoftPreviewConnection:
 
 
 class TestUiWorkSessionsConnection:
-    """F21 / F7.h: work-sessions HTTP is gone; FE uses IndexedDB."""
+    """F31: long-term work sessions need sign-in; guests use browser storage."""
 
-    def test_work_sessions_http_gone_for_frontend(self, client: TestClient) -> None:
-        created = client.post(
-            "/api/v1/work-sessions",
-            headers={"Authorization": "Bearer t"},
-            json={
-                "product": "taf",
-                "status": "draft",
-                "title": "TAF draft",
-                "manual_tac": "TAF KJFK 121730Z 1218/1324 18010KT=",
-            },
-        )
-        assert created.status_code == 404, created.text
-
-        listed = client.get(
-            "/api/v1/work-sessions?product=metar,speci",
-            headers={"Authorization": "Bearer t"},
-        )
-        assert listed.status_code == 404
+    def test_work_sessions_require_sign_in(self) -> None:
+        guest = TestClient(app)
+        created = guest.post("/api/v1/work-sessions", json={"product": "taf", "manual_tac": "TAF KJFK"})
+        assert created.status_code == 401, created.text
+        assert guest.get("/api/v1/work-sessions?product=metar,speci").status_code == 401
 
 
 class TestUiBrowserCorsConnection:

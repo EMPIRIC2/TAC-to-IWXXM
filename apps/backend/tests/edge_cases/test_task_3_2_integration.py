@@ -6,6 +6,7 @@ Tests enhanced cloud layer validation against real METAR test data.
 import re
 
 import pytest
+from _integration_helpers import GENERATED_SAMPLES
 from src.testing.metar_test_generator import METARTestGenerator
 from src.validation.semantic_rules import (
     CloudLayerValidationRule,
@@ -15,14 +16,13 @@ from src.validation.semantic_rules import (
 
 @pytest.fixture(scope="session")
 def test_cases():
-    """Generate test cases from live API data."""
-    generator = METARTestGenerator()
+    """Load the committed METAR sample."""
+    generator = METARTestGenerator(cache_dir=GENERATED_SAMPLES)
     print("\n🔄 Generating test cases for Task 3.2...")
 
     test_cases = generator.diverse_sample(count=50, hours=3, use_cache=True)
 
-    if not test_cases:
-        pytest.skip("Unable to generate test cases")
+    assert test_cases, "committed METAR sample is empty"
 
     return test_cases
 
@@ -152,8 +152,7 @@ class TestCloudLayerValidationWithRealData:
                 max_alt = max(l["altitude_m"] for l in layers)
                 altitude_ranges.append(max_alt)
 
-        if not layer_counts:
-            pytest.skip("No multi-layer cloud cases")
+        assert layer_counts, "No multi-layer cloud cases"
 
         # Calculate statistics
         avg_layers = sum(layer_counts) / len(layer_counts)
@@ -209,8 +208,7 @@ class TestCloudLayerValidationWithRealData:
                 seq = " → ".join([l["coverage"] for l in sorted(layers, key=lambda x: x["altitude_m"])])
                 coverage_sequences.append(seq)
 
-        if not coverage_counts:
-            pytest.skip("No cloud data")
+        assert coverage_counts, "No cloud data"
 
         # Report statistics
         print(f"\n\n{'=' * 70}")

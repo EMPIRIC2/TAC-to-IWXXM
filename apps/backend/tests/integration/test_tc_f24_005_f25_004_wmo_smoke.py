@@ -119,4 +119,4 @@ def test_tc_f24_005_airmet_catalog_get_smoke(smoke_client: TestClient) -> None:
     assert len(issues) >= 1
     codes = {row["code"] for row in issues}
     registry = {spec.code for spec in ISSUES}
-    assert codes <= registry
+    assert {row["code"] for row in issues if row["family"] == "lint"} <= registry

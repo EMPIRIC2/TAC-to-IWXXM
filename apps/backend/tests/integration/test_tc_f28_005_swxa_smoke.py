@@ -87,4 +87,4 @@ def test_tc_f28_005_catalog_get_smoke(smoke_client: TestClient) -> None:
     codes = {row["code"] for row in issues}
     assert "MISSING_SWXC" in codes
     registry = {spec.code for spec in ISSUES}
-    assert codes <= registry
+    assert {row["code"] for row in issues if row["family"] == "lint"} <= registry

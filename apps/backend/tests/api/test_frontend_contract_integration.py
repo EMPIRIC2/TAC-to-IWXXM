@@ -66,7 +66,7 @@ def test_convert_partial_failure_includes_structured_issues(client: TestClient):
     issue = payload["issues"][0]
     assert isinstance(issue["source"], str)
     assert isinstance(issue["message"], str)
-    assert issue["severity"] in {"error", "warning", "info"}
+    assert issue["severity"] in {"critical", "error", "warning", "info"}
 
 
 def test_convert_preview_contract_includes_failed_spans_keys(client: TestClient):

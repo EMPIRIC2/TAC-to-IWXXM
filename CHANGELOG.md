@@ -224,6 +224,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   hard-convert `TRANSLATION_FAILED` surfaces the Failed-TAC cue; decoding
   library entries include INVALID_AHL / SA / SP / TRANSLATION_FAILED /
   UNKNOWN_ICAO / METAR tokens.
+- Backend tests outside `tests/unit` now run in CI (`make test-integration-backend`)
+  and a skip there fails the job. Before, no job ran most of them, and they skipped
+  silently when schemas or sample data were missing (TC-QV-013). [Corpus: tests]
 
 ### Added
 - Convert operator UX (TT feedback): explicit **Passed** status aligned across
