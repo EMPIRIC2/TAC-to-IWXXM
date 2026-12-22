@@ -70,7 +70,6 @@ export const WIS2_TEXT = {
     'The WIS2 channels your reports are published under. Other centres subscribe to them.',
   topicsLabel: ' your reports will use',
   topicsHint: 'Built from your centre-id.',
-  topicsConfirm: '[Confirm the topic names with CMO]',
   topicsEmpty: 'Add your centre-id in step 1 and save to see the topics.',
   topicMissing:
     '{product} has no WIS2 aviation topic yet, so it is not published to WIS2.',
@@ -84,8 +83,6 @@ export const WIS2_TEXT = {
   policyCore: 'Core (free and unrestricted)',
   coreWarning: 'Aviation data on WIS2 should be recommended, not core.',
   description: 'Description',
-  catalogueConfirm:
-    '[Confirm: does CMO publish this record for members, or does each member?]',
   sideHead: 'WIS2 on the WMO website',
   sideIntro: 'Check your data, the catalogue and the official guidance at the source.',
   openWebsite: 'Open the WIS2 website',

@@ -455,13 +455,13 @@ function ageText(seconds: number | null): string {
  * Retention part of the footer.
  *
  * @param hours - Hours kept
- * @returns Text, or the design's to-do marker when not known
+ * @returns Text, or an empty string when not known
  * @example
  * const _ = true;
  */
 function keepsText(hours: number): string {
   if (!Number.isFinite(hours) || hours <= 0) {
-    return C.LIVE_FEED_FOOT_KEEPS_UNKNOWN;
+    return '';
   }
   return plural(hours, C.LIVE_FEED_FOOT_KEEPS_ONE, C.LIVE_FEED_FOOT_KEEPS);
 }
@@ -484,8 +484,8 @@ export function feedFooter(data: LiveFeedResponse): string {
     const age = ageText(data.age_seconds);
     source = age ? `${source}, ${age}` : source;
   }
-  const line = [source, C.LIVE_FEED_FOOT_ROWS, keepsText(data.retention_hours)].join(
-    ' · ',
-  );
+  const line = [source, C.LIVE_FEED_FOOT_ROWS, keepsText(data.retention_hours)]
+    .filter(Boolean)
+    .join(' · ');
   return `${line}. ${C.LIVE_FEED_FOOT_LATE_MEANS}`;
 }
