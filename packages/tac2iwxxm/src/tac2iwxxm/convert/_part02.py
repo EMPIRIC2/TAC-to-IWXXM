@@ -107,8 +107,9 @@ def _quarantine_xml(
     </gml:TimeInstant>
   </iwxxm:issueTime>
 """
+    observation_time = ""
     if product in {"METAR", "SPECI"}:
-        time_block += f"""  <iwxxm:observationTime>
+        observation_time = f"""  <iwxxm:observationTime>
     <gml:TimeInstant gml:id="t.obs">
       <gml:timePosition>{now}</gml:timePosition>
     </gml:TimeInstant>
@@ -129,7 +130,7 @@ def _quarantine_xml(
         f"{centre_attr}"
         f'translationTime="{now}" '
         f'translationFailedTAC="{failed_tac}">\n'
-        f"{time_block}{aerodrome}{_quarantine_identity(product, tac, now)}"
+        f"{time_block}{aerodrome}{observation_time}{_quarantine_identity(product, tac, now)}"
         f"</iwxxm:{root}>\n"
     )
 

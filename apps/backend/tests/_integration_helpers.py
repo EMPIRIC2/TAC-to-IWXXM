@@ -11,10 +11,14 @@ Can be used standalone or integrated into test fixtures.
 
 import asyncio
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
 from src.clients.aviation_weather_client import AviationWeatherClient
-from src.utilities.conversion import convert_metar_tac
+from src.utilities.conversion import convert_metar_tac_with_metadata
+
+# METARs fetched once from aviationweather.gov and committed, so tests need no network.
+GENERATED_SAMPLES = Path(__file__).resolve().parents[3] / "data" / "_test-data" / "generated-tests"
 
 
 @dataclass
@@ -60,7 +64,7 @@ class IntegrationTestHelper:
 
         try:
             # Fetch METAR data from Aviation Weather API
-            async with AviationWeatherClient() as client:
+            async with self.client or AviationWeatherClient() as client:
                 metar_data = await client.fetch_metar_batch([station_id], hours)
 
             if not metar_data or station_id not in metar_data:
@@ -76,7 +80,7 @@ class IntegrationTestHelper:
 
             # Convert METAR TAC to IWXXM
             try:
-                converted_iwxxm = convert_metar_tac(raw_tac)
+                converted_iwxxm, _ = convert_metar_tac_with_metadata(raw_tac)
                 result.converted_iwxxm = converted_iwxxm
             except Exception as e:
                 result.conversion_error = str(e)

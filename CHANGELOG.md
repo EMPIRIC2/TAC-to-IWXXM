@@ -110,6 +110,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- A METAR or SPECI that cannot be translated (for example a `18///` temperature
+  group) now gives schema-valid IWXXM: the failed-translation document put
+  `observationTime` before `aerodrome`, which the XSD rejects. [Corpus: product §F6]
+- Backend tests outside `tests/unit` now run in CI (`make test-integration-backend`)
+  and a skip there fails the job. Before, no job ran most of them, and they skipped
+  silently when schemas or sample data were missing (TC-QV-013). [Corpus: tests]
 - `POST /api/v1/validate` lists XSD or Schematron under `layers_failed` when that
   check rejected the file. Both stayed under `layers_passed`, so the page showed a
   tick on a failed step. Convert and Results now also show the XSD or Schematron

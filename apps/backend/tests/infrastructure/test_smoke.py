@@ -99,9 +99,9 @@ class TestSmokeConversion:
         """Each non-empty manual input line is treated as an individual TAC entry."""
         multiline = "\n".join(
             [
-                "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
+                "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015=",
                 "",
-                "METAR EGLL 161220Z 09010KT 9999 SCT030 10/05 Q1018",
+                "METAR EGLL 161220Z 09010KT 9999 SCT030 10/05 Q1018=",
             ]
         )
 
@@ -123,6 +123,22 @@ class TestSmokeConversion:
         assert "metadata" in data
         assert data["metadata"]["bulletin_id"] == "SAAA00"
         assert data["metadata"]["issuing_center"] == "KWBC"
+
+    @pytest.mark.xfail(
+        strict=True,
+        reason="Product bug: with both bulletin fields set, a report without '=' is rejected as empty_bulletin",
+    )
+    def test_bulletin_fields_accept_report_without_terminator(self, client):
+        """MISSING_TERMINATOR is advisory, so filling the bulletin fields must not reject the report."""
+        response = client.post(
+            "/api/v1/convert",
+            data={
+                "manual_text": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
+                "bulletin_id": "SAAA00",
+                "issuing_center": "KWBC",
+            },
+        )
+        assert response.status_code == 200, response.text[:300]
 
     def test_manual_cor_input_converts_successfully(self, client):
         """Corrected METAR should pass manual-input validation and conversion."""

@@ -371,6 +371,11 @@ jobs:
             --cov-fail-under=100 -v)
           uv run python scripts/ci/check_per_file_coverage.py apps/backend/coverage.json
 
+      # Separate run with --no-cov: these tests do not count towards the unit coverage gate.
+      - name: Run backend integration tests
+        if: matrix.package == 'backend'
+        run: make test-integration-backend
+
       # F31 / EV-047 — JWKS Auth units; package + per-file ≥95% (D-S056-cov95-scope=2).
       - name: Run auth unit tests with coverage
         if: matrix.package == 'auth'

@@ -4,6 +4,7 @@ import os
 from typing import ClassVar
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 from src.api import app, get_cors_origins
 from src.utilities.security import verify_supabase_token
@@ -17,21 +18,27 @@ class TestCorsConfiguration:
     def test_cors_origins_from_environment(self):
         """Test deprecated METAR_CORS_ORIGINS fallback when config has no corsOrigins."""
         env = {**self._MISSING_PROFILE, "METAR_CORS_ORIGINS": "https://example.com,http://localhost:3000"}
-        with patch.dict(os.environ, env, clear=False):
+        with (
+            patch.dict(os.environ, env, clear=False),
+            pytest.warns(DeprecationWarning, match="METAR_CORS_ORIGINS is deprecated"),
+        ):
             origins = get_cors_origins()
 
-            assert "https://example.com" in origins
-            assert "http://localhost:3000" in origins
+        assert "https://example.com" in origins
+        assert "http://localhost:3000" in origins
 
     def test_cors_origins_with_spaces(self):
         """Test CORS origins with extra whitespace."""
         env = {**self._MISSING_PROFILE, "METAR_CORS_ORIGINS": " https://example.com , http://localhost:3000 "}
-        with patch.dict(os.environ, env, clear=False):
+        with (
+            patch.dict(os.environ, env, clear=False),
+            pytest.warns(DeprecationWarning, match="METAR_CORS_ORIGINS is deprecated"),
+        ):
             origins = get_cors_origins()
 
-            assert "https://example.com" in origins
-            assert "http://localhost:3000" in origins
-            assert " https://example.com" not in origins
+        assert "https://example.com" in origins
+        assert "http://localhost:3000" in origins
+        assert " https://example.com" not in origins
 
     def test_cors_origins_empty_env_var(self):
         """Test CORS origins when env var is empty string uses config defaults."""
@@ -59,19 +66,25 @@ class TestCorsConfiguration:
     def test_cors_origins_single_origin(self):
         """Test CORS origins with single origin via deprecated env."""
         env = {**self._MISSING_PROFILE, "METAR_CORS_ORIGINS": "https://single.example.com"}
-        with patch.dict(os.environ, env, clear=False):
+        with (
+            patch.dict(os.environ, env, clear=False),
+            pytest.warns(DeprecationWarning, match="METAR_CORS_ORIGINS is deprecated"),
+        ):
             origins = get_cors_origins()
 
-            assert "https://single.example.com" in origins
+        assert "https://single.example.com" in origins
 
     def test_cors_origins_with_trailing_comma(self):
         """Test CORS origins with trailing comma."""
         env = {**self._MISSING_PROFILE, "METAR_CORS_ORIGINS": "https://example.com,"}
-        with patch.dict(os.environ, env, clear=False):
+        with (
+            patch.dict(os.environ, env, clear=False),
+            pytest.warns(DeprecationWarning, match="METAR_CORS_ORIGINS is deprecated"),
+        ):
             origins = get_cors_origins()
 
-            assert "https://example.com" in origins
-            assert "" not in origins
+        assert "https://example.com" in origins
+        assert "" not in origins
 
 
 class TestHealthEndpointEdgeCases:
@@ -153,7 +166,7 @@ class TestAppInitialization:
     def test_app_title_set(self):
         """Test app has proper title."""
         assert app.title is not None
-        assert "METAR" in app.title
+        assert app.title == "TAC to IWXXM API"
 
     def test_app_version_set(self):
         """Test app has version."""
@@ -226,7 +239,7 @@ class TestRequestValidation:
         """Test request without Content-Type header."""
         client = TestClient(app)
 
-        response = client.post("/api/v1/convert", data="some data")
+        response = client.post("/api/v1/convert", content="some data")
 
         # Should handle gracefully
         assert response.status_code in [200, 400, 401, 415, 422]
@@ -235,7 +248,7 @@ class TestRequestValidation:
         """Test request with unsupported Content-Type."""
         client = TestClient(app)
 
-        response = client.post("/api/v1/convert", data="some data", headers={"Content-Type": "application/xml"})
+        response = client.post("/api/v1/convert", content="some data", headers={"Content-Type": "application/xml"})
 
         # Should handle or reject
         assert response.status_code in [200, 400, 401, 415, 422]

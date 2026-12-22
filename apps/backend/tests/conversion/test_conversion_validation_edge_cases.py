@@ -13,7 +13,7 @@ Run with: pytest -m edge_case -v
 These tests are meant to be fixed as solutions are implemented.
 """
 
-from io import StringIO
+from io import BytesIO
 
 import pytest
 from lxml import etree
@@ -52,7 +52,7 @@ class TestEdgeCasesCavok:
 
         # Parse and check for visibility element
         parser = etree.XMLParser(remove_blank_text=True)
-        doc = etree.parse(StringIO(iwxxm_xml), parser)
+        doc = etree.parse(BytesIO(iwxxm_xml.encode()), parser)
         root = doc.getroot()
         nsmap = root.nsmap
 
@@ -93,7 +93,7 @@ class TestEdgeCasesCloudLayers:
         )
 
         parser = etree.XMLParser(remove_blank_text=True)
-        doc = etree.parse(StringIO(iwxxm_xml), parser)
+        doc = etree.parse(BytesIO(iwxxm_xml.encode()), parser)
         root = doc.getroot()
         nsmap = root.nsmap
 
@@ -138,7 +138,7 @@ class TestEdgeCasesTempoTrend:
 
         # Parse to validate structure
         parser = etree.XMLParser(remove_blank_text=True)
-        doc = etree.parse(StringIO(iwxxm_xml), parser)
+        doc = etree.parse(BytesIO(iwxxm_xml.encode()), parser)
         assert doc.getroot() is not None
 
 
@@ -292,7 +292,7 @@ class TestEdgeCasesAltimeter:
 
         # Parse and verify QNH/altimeter is present
         parser = etree.XMLParser(remove_blank_text=True)
-        doc = etree.parse(StringIO(iwxxm_xml), parser)
+        doc = etree.parse(BytesIO(iwxxm_xml.encode()), parser)
         root = doc.getroot()
         nsmap = root.nsmap
 

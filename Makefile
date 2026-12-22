@@ -22,7 +22,7 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	pypi-calver-bump \
 	iwxxm-us-compat-smoke codelist-uri-drift \
 	test-unit-workspace test-unit-workspace-py test-unit-shared-py test-unit-shared-js test-unit-workspace-js \
-	test-unit-backend test-unit-auth test-unit-frontend \
+	test-unit-backend test-integration-backend test-unit-auth test-unit-frontend \
 	test-unit-tac2iwxxm test-unit-reference-lookup test-unit-iwxxm-validate test-unit-tac-validate \
 	test-unit-dissemination test-unit-workflows test-unit-worker test-bugs \
 	test-schemathesis test-mutation test-mutation-poc test-mutation-python test-mutation-js \
@@ -305,6 +305,15 @@ test-unit-backend:
 		--cov-report=term-missing \
 		--cov-fail-under=100 -v)
 	$(UV) run python scripts/ci/check_per_file_coverage.py apps/backend/coverage.json
+
+# Every backend test folder except the ones with their own job: unit (test-unit-backend),
+# contract (test-schemathesis), live and live_api (deployed or public services), and
+# *_pg.py (need a Postgres in PHASE4_PG_URL). New folders are picked up automatically.
+# DATABASE_URL is empty so a run never touches a local database. [Corpus: tests]
+test-integration-backend:
+	cd apps/backend && DATABASE_URL= $(UV) run pytest tests \
+		--ignore=tests/unit --ignore=tests/contract --ignore=tests/live \
+		--ignore-glob='*_pg.py' -m "not live_api" --no-cov -q
 
 # F34 / EV-059 / #727 — Schemathesis OpenAPI property suite (TC-F34-001..002 / TC-F34-007).
 # Knobs: SCHEMATHESIS_MAX_EXAMPLES (≤25), Hypothesis seed via --hypothesis-seed.
