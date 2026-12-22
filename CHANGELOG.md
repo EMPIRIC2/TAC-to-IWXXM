@@ -156,6 +156,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   gate is unchanged. The workbench re-dates advisory demo bodies on load
   (`redateAdvisoryExample`) so the official samples no longer show 2004 / 2020 /
   2024 dates in the preview. [Corpus: product §F26/F27/F28/F32] [Corpus: domain]
+- Conversion is as fast as before the UUID element ids again: about half the time per
+  report. The `NNNN` guard ran two slow patterns over every document, and the id pass
+  read it three times. Output is unchanged (TC-EV047-006). [Corpus: product §F6]
 - A VONA `DUR` value that is not wholly days, hours and minutes, such as
   `DUR: ONGOING` or `DUR: APPROX 2HR`, is left out of the IWXXM, and a
   `VONA_DUR_UNREADABLE` warning names the text. Conversion still succeeds. Days are
