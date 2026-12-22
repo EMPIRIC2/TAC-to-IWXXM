@@ -115,6 +115,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `VONA_DUR_UNREADABLE` warning names the text. Conversion still succeeds. Days are
   now read, so `DUR: 1 DAY 2HR` gives `P1DT2H` and not `PT2H`
   (TC-VAL-STRICT-013). [Corpus: product §F32]
+- CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
+  statistics to the hosted database it points to on every run. The API log names only
+  the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]
 - `POST /api/v1/validate` lists XSD or Schematron under `layers_failed` when that
   check rejected the file. Both stayed under `layers_passed`, so the page showed a
   tick on a failed step. Convert and Results now also show the XSD or Schematron
