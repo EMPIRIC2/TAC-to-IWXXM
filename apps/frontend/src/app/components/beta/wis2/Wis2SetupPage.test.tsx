@@ -200,9 +200,9 @@ describe('Wis2SetupPage verdict and steps', () => {
     const topics = screen.getByTestId('wis2-topics');
     expect(topics).toHaveTextContent('/data/recommended/weather/aviation/metar');
     expect(topics).not.toHaveTextContent('/data/core/');
-    expect(
-      screen.getByText(/\[Confirm the topic names with CMO\]/),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('wis2-topics-hint')).toHaveTextContent(
+      /^Built from your centre-id\.$/,
+    );
     expect(screen.getByTestId('wis2-topic-missing-sigmet')).toHaveTextContent(
       'SIGMET has no WIS2 aviation topic yet',
     );
@@ -240,7 +240,6 @@ describe('Wis2SetupPage verdict and steps', () => {
       WIS2_TEXT.coreWarning,
     );
     expect(policy).toHaveAttribute('aria-describedby', 'wis2-core-warning');
-    expect(screen.getByText(WIS2_TEXT.catalogueConfirm)).toBeInTheDocument();
   });
 });
 

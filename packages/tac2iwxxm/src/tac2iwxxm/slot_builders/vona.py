@@ -341,7 +341,7 @@ def parse_vona(tac: str, *, product: str = "VONA") -> dict[str, Any]:
     activity = _map_activity(act_raw) if act_raw else "UNKNOWN"
 
     onset_raw = fields.get("ONSET", "").strip()
-    dur_raw = fields.get("DUR", "").strip()
+    dur_raw = fields.get("DUR", "").strip().rstrip("=").strip()
     onset_time = None if _nilish(onset_raw) else (_parse_dtg(onset_raw) or onset_raw)
     duration = None if _nilish(dur_raw) else dur_raw
 

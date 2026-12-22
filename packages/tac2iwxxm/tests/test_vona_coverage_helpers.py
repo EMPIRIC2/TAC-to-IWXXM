@@ -101,7 +101,7 @@ def test_emit_vona_without_ash_and_with_onset() -> None:
         **ir,
         "ash_cloud_height_m": None,
         "onset_time": "2024-02-16T01:00:00Z",
-        "duration": "PT2H",
+        "duration": "2HR",
         "previous_colour": None,
         "contacts": None,
         "remarks": None,

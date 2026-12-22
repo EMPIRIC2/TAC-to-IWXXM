@@ -110,10 +110,32 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- Converted IWXXM now meets official Schematron rules that the validator did not
+  check before. Every `gml:id` is `uuid.` plus a version 4 UUID, derived from the
+  TAC so the same TAC gives the same XML, and in-file links follow
+  (`Common.BasicReport-3`). A translated or failed report carries all five
+  translation attributes, empty when there is no heading or centre
+  (`Common.Report-1`); a failed METAR or SPECI has its elements in schema order.
+  Space weather advisories write code-list locations only (`DAYSIDE` in 2025-2,
+  `DAYLIGHT_SIDE` before), regions given by coordinates, and the 2023-1 structure
+  for IWXXM 2023-1. Volcanic ash advisories for IWXXM 2023-1 write
+  `summitElevation` and status `IDENTIFIABLE` (D-034, TC-SCH-FULL-001 to
+  TC-SCH-FULL-005). [Corpus: domain] [Corpus: product §F6]
+- Pages no longer show owner to-dos such as "[Confirm with CMO]" (Live map, Live feed,
+  Station health, Dissemination, WIS2 setup, Sign in). The Station health target now
+  reads "provisional" and the CMO criteria "not set up", on the page and in the audit
+  report (TC-UIR-COPY-001). [Corpus: ui-style] [Corpus: product §F39]
+- CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
+  statistics to the hosted database it points to on every run. The API log names only
+  the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]
 - `POST /api/v1/validate` lists XSD or Schematron under `layers_failed` when that
   check rejected the file. Both stayed under `layers_passed`, so the page showed a
   tick on a failed step. Convert and Results now also show the XSD or Schematron
   message that rejected the file (TC-VAL-STRICT-012). [Corpus: api]
+- Schematron no longer rejects a report whose temperature, dew point or pressure is
+  missing. The Rust engine could not read `xsi:nil`, so rules for units fired on nil
+  values and Convert said "Not valid" (TC-VAL-STRICT-014). [Corpus: product §F2]
+  [Corpus: product §F13]
 - IWXXM validation no longer reports checks that did not run. XSD now runs strictly
   on every server from local schema copies (IWXXM-US extensions included for the
   `iwxxm_us` profile), and the API and worker images build the Rust Schematron
@@ -134,6 +156,23 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   gate is unchanged. The workbench re-dates advisory demo bodies on load
   (`redateAdvisoryExample`) so the official samples no longer show 2004 / 2020 /
   2024 dates in the preview. [Corpus: product §F26/F27/F28/F32] [Corpus: domain]
+- Conversion is as fast as before the UUID element ids again: about half the time per
+  report. The `NNNN` guard ran two slow patterns over every document, and the id pass
+  read it three times. Output is unchanged (TC-EV047-006). [Corpus: product §F6]
+- A VONA `DUR` value that is not wholly days, hours and minutes, such as
+  `DUR: ONGOING` or `DUR: APPROX 2HR`, is left out of the IWXXM, and a
+  `VONA_DUR_UNREADABLE` warning names the text. Conversion still succeeds. Days are
+  now read, so `DUR: 1 DAY 2HR` gives `P1DT2H` and not `PT2H`
+  (TC-VAL-STRICT-013). [Corpus: product §F32]
+- VAA and TCA lines no longer disappear on conversion. The converter now reads the
+  forms that centres send: `+6HR` and other forecast hours, labels split over two
+  lines, `NOT AVBL` and `NOT PROVIDED`, elevation in feet, wind in knots, `EST VA`,
+  ash not identifiable (with layer winds), times without `Z`, `NO FURTHER ADVISORIES`
+  and "issued by" times. A value the TAC says it does not have is written as nil, as
+  in the WMO examples. Text that still cannot be read gives a `VAA_LINE_UNREADABLE`
+  or `TCA_LINE_UNREADABLE` warning that quotes it. A forecast day in the next month
+  now gets that month (TC-VAL-STRICT-015 to TC-VAL-STRICT-018).
+  [Corpus: product §F26] [Corpus: product §F27] [Corpus: domain]
 - Live coverage gaps left after #1804: a scheduled **Live Canary** workflow
   (`live-canary.yml`, every 6 h) probes staging and production between deploys
   and keeps one auto-closing `live-canary` issue per host; **Staging smoke** now
@@ -197,6 +236,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   hard-convert `TRANSLATION_FAILED` surfaces the Failed-TAC cue; decoding
   library entries include INVALID_AHL / SA / SP / TRANSLATION_FAILED /
   UNKNOWN_ICAO / METAR tokens.
+- Backend tests outside `tests/unit` now run in CI (`make test-integration-backend`)
+  and a skip there fails the job. Before, no job ran most of them, and they skipped
+  silently when schemas or sample data were missing (TC-QV-013). [Corpus: tests]
 
 ### Added
 - Convert operator UX (TT feedback): explicit **Passed** status aligned across

@@ -29,36 +29,123 @@ def _vaa_motion(match: re.Match[str]) -> dict[str, int | float]:
     return recorded
 
 
-def _fields(text: str) -> dict[str, str]:
+def _clean(value: str) -> str:
     """
-    Internal helper ``_fields``.
+    Return a field value on one line, without the report end mark.
+
+    Parameters
+    ----------
+    value : str
+        Raw field value.
+
+    Returns
+    -------
+    str
+        Value with single spaces and no trailing ``=`` or ``$$``.
+    """
+    return " ".join(value.split()).rstrip("=$ ")
+
+
+def _normalise_labels(text: str) -> str:
+    """
+    Write forecast and position labels in the template form.
+
+    ``FCST PSN +6HR:``, a label split over two lines and a label without its
+    colon all name the same template line. Text after ``RMK:`` needs the colon,
+    because remarks are free text.
 
     Parameters
     ----------
     text : str
-        Argument ``text``.
+        Advisory TAC.
+
+    Returns
+    -------
+    str
+        The TAC with ``FCST VA CLD +6 HR:`` style labels.
+    """
+    remarks = _RMK_LABEL.search(text)
+    limit = remarks.start() if remarks else len(text)
+
+    def _label(match: re.Match[str]) -> str:
+        """
+        Rewrite one forecast label.
+
+        Parameters
+        ----------
+        match : re.Match[str]
+            ``_FCST_LABEL`` match.
+
+        Returns
+        -------
+        str
+            Template label, or the text unchanged when it is not a label.
+        """
+        hours = match.group("hours")
+        if not match.group("colon") and (hours is None or match.start() > limit):
+            return match.group(0)
+        what = " ".join(match.group("what").upper().split())
+        return f"FCST {what}: " if hours is None else f"FCST {what} +{int(hours)} HR: "
+
+    head = _PSN_WITHOUT_COLON.sub("PSN: ", text[:limit])
+    limit = len(head)
+    return _FCST_LABEL.sub(_label, head + text[remarks.start() :] if remarks else head)
+
+
+def _fields(
+    text: str,
+    *,
+    known: frozenset[str] | None = None,
+    unread: list[dict[str, str]] | None = None,
+) -> dict[str, str]:
+    """
+    Split an advisory into its labelled lines.
+
+    Parameters
+    ----------
+    text : str
+        Advisory TAC.
+
+    known : frozenset[str] | None, optional
+        Template labels. A line with any other label, or a repeated label,
+        goes to ``unread``. ``None`` accepts every label.
+
+    unread : list[dict[str, str]] | None, optional
+        Collects lines that no element is built from.
 
     Returns
     -------
     dict[str, str]
-        Return value.
+        Value for each label, in TAC order.
     """
+    lines: list[list[str]] = []
+    seen: set[str] = set()
+    for raw in _normalise_labels(text).splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        in_remarks = bool(lines) and lines[-1][0] == "RMK"
+        match = _FIELD_LINE.match(line)
+        if match is None and not in_remarks and (forecast := _FCST_LINE.match(line)):
+            # Never read it as part of the line above.
+            lines.append(["FCST", forecast.group("val").strip()])
+            continue
+        if match:
+            key = re.sub(r"\s+", " ", match.group("key").strip().upper())
+            template = known is None or key in known or key.startswith("FCST ")
+            # Remarks are free text: only a template label not used yet ends them.
+            if not (in_remarks and (not template or key in seen)):
+                lines.append([key, match.group("val").strip()])
+                seen.add(key)
+                continue
+        if lines:
+            lines[-1][1] = f"{lines[-1][1]} {line}".strip()
     out: dict[str, str] = {}
-    current_key: str | None = None
-    for raw in text.splitlines():
-        line = raw.rstrip()
-        if not line.strip():
-            continue
-        match = _FIELD_LINE.match(line.strip())
-        if match and re.fullmatch(r"[A-Z0-9 /+]+", match.group("key").strip()):
-            current_key = re.sub(r"\s+", " ", match.group("key").strip().upper())
-            out[current_key] = match.group("val").strip()
-            continue
-        if current_key is not None:
-            cont = line.strip()
-            if cont:  # pragma: no branch — blank lines already skipped above
-                prev = out.get(current_key, "")
-                out[current_key] = f"{prev} {cont}".strip() if prev else cont
+    for key, value in lines:
+        if known is not None and unread is not None and (key in out or not (key in known or key.startswith("FCST "))):
+            unread.append({"label": key, "text": _clean(value)})
+        else:
+            out[key] = value
     return out
 
 
@@ -101,12 +188,37 @@ def _day_hhmm_to_iso(token: str, *, issue_iso: str) -> str | None:
     str | None
         Return value.
     """
-    m = _DAY_HHMM.search(token.replace(" ", ""))
+    m = _DAY_HHMM.search(token)
     if m is None:
         return None
-    year = issue_iso[0:4]
-    month = issue_iso[5:7]
-    return f"{year}-{month}-{m.group('dd')}T{m.group('hh')}:{m.group('mi')}:00Z"
+    issued = datetime.fromisoformat(issue_iso)
+    # The TAC gives the day only: take the month that puts it nearest to the issue time.
+    near: list[datetime] = []
+    for month in (issued.replace(day=1) - timedelta(days=1), issued, issued.replace(day=28) + timedelta(days=4)):
+        try:
+            near.append(datetime(month.year, month.month, int(m["dd"]), int(m["hh"]), int(m["mi"]), tzinfo=UTC))
+        except ValueError:
+            continue
+    if not near:
+        return None
+    return _iso(min(near, key=lambda when: abs(when - issued)))
+
+
+def _iso(when: datetime) -> str:
+    """
+    Format a UTC time for IWXXM.
+
+    Parameters
+    ----------
+    when : datetime
+        UTC time.
+
+    Returns
+    -------
+    str
+        ``YYYY-MM-DDTHH:MM:SSZ``.
+    """
+    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _latlon(token: str, *, ndigits: int | None = 2) -> tuple[float, float] | None:
@@ -133,6 +245,9 @@ def _latlon(token: str, *, ndigits: int | None = 2) -> tuple[float, float] | Non
         return None
     lat_raw = m.group("lat")
     lon_raw = m.group("lon")
+    if len(lat_raw) == 4 and len(lon_raw) == 6:
+        # ``N5019 E155027``: tenths on one side only, so the longitude can be read two ways.
+        return None
     if len(lat_raw) == 4:
         lat = int(lat_raw[0:2]) + int(lat_raw[2:4]) / 60.0
     else:
@@ -140,7 +255,7 @@ def _latlon(token: str, *, ndigits: int | None = 2) -> tuple[float, float] | Non
     if len(lon_raw) == 5:
         lon = int(lon_raw[0:3]) + int(lon_raw[3:5]) / 60.0
     else:
-        lon = int(lon_raw[0:3]) + int(lon_raw[3:5]) / 60.0
+        lon = int(lon_raw[0:3]) + int(lon_raw[3:5]) / 60.0 + int(lon_raw[5:6]) / 600.0
     if m.group("ns") == "S":
         lat = -lat
     if m.group("ew") == "W":
@@ -206,29 +321,54 @@ def _pos_list(points: list[tuple[float, float]]) -> str:
 
 def _parse_ash_clouds(blob: str) -> list[dict[str, Any]]:
     """
-    Internal helper ``_parse_ash_clouds``.
+    Read the ash clouds of an ``OBS VA CLD`` or ``FCST VA CLD`` value.
 
     Parameters
     ----------
     blob : str
-        Argument ``blob``.
+        Field value.
 
     Returns
     -------
     list[dict[str, Any]]
-        Return value.
+        One entry for each cloud with a level and an area.
     """
-    upper = " ".join(blob.split())
-    if re.search(r"\bNO\s+VA\s+EXP\b", upper):
-        return []
+    return _read_ash_clouds(blob)[0]
+
+
+def _read_ash_clouds(blob: str, *, motion: bool = True) -> tuple[list[dict[str, Any]], str]:
+    """
+    Read ash clouds and report the text that no cloud was built from.
+
+    Parameters
+    ----------
+    blob : str
+        Field value.
+
+    motion : bool, optional
+        ``False`` for forecasts: the IWXXM forecast cloud has no motion, so
+        ``MOV`` text counts as left out.
+
+    Returns
+    -------
+    tuple[list[dict[str, Any]], str]
+        The clouds, and the text left out (empty when all was read).
+    """
+    upper = _clean(blob).upper()
     clouds: list[dict[str, Any]] = []
+    left: list[str] = []
+    pos = 0
     for match in _CLOUD_CHUNK.finditer(upper):
-        level = match.group("level").upper()
+        left.append(upper[pos : match.start()])
+        pos = match.end()
+        level = match.group("level")
         body = match.group("body")
         points = [
             _point_to_pair(m.group("ns"), m.group("lat"), m.group("ew"), m.group("lon")) for m in _POINT.finditer(body)
         ]
-        if not points:
+        if len(set(points)) < 3:
+            # Fewer than three points enclose no area.
+            left.append(match.group(0))
             continue
         cloud: dict[str, Any] = {"pos_list": _pos_list(points)}
         sfc = _SFC_FL.search(level)
@@ -243,131 +383,13 @@ def _parse_ash_clouds(blob: str) -> list[dict[str, Any]]:
             cloud["upper_fl"] = int(band.group("hi"))
             cloud["lower_ref"] = "STD"
             cloud["upper_ref"] = "STD"
-        mov = _MOV.search(body)
+        rest = _POINT.sub(" ", body)
+        mov = _MOV.search(rest) if motion else None
         if mov:
             cloud.update(_vaa_motion(mov))
+            if not mov.group("range"):
+                rest = rest.replace(mov.group(0), " ")
+        left.append(re.sub(r"(?<!\S)-+(?!\S)", " ", rest))
         clouds.append(cloud)
-    return clouds
-
-
-def _parse_eruption(details: str) -> tuple[str | None, str]:
-    """
-    Internal helper ``_parse_eruption``.
-
-    Parameters
-    ----------
-    details : str
-        Argument ``details``.
-
-    Returns
-    -------
-    tuple[str | None, str]
-        Return value.
-    """
-    text = " ".join(details.split())
-    m = _ERUPTION_AT.search(text)
-    if not m:
-        return None, text
-    return _parse_dtg(m.group("dtg")), m.group("rest").strip()
-
-
-def parse_vaa(tac: str, *, product: str = "VAA") -> dict[str, Any]:
-    """
-    Parse a Volcanic Ash Advisory TAC into IR.
-
-    Parameters
-    ----------
-    tac : str
-        VAA TAC text.
-
-    product : str, optional
-        Expected ``VAA``.
-
-    Returns
-    -------
-    dict[str, Any]
-        A Volcanic Ash Advisory TAC into IR.
-    """
-    if product.upper() != "VAA":
-        raise ValueError(f"product mismatch: expected VAA, found {product}")
-
-    text = tac.strip()
-    if "VA ADVISORY" not in text.upper():
-        raise ValueError("unable to parse VAA: missing VA ADVISORY header")
-
-    fields = _fields(text)
-    dtg = fields.get("DTG")
-    issue = _parse_dtg(dtg or "") if dtg else None
-    if issue is None:
-        raise ValueError("unable to parse VAA DTG")
-
-    psn = _latlon(fields.get("PSN", ""))
-    elev = fields.get("SOURCE ELEV", "")
-    elev_m = None
-    elev_match = re.search(r"(\d+)\s*M", elev.upper())
-    if elev_match:
-        elev_m = int(elev_match.group(1))
-
-    eruption_date, eruption_details = _parse_eruption(fields.get("ERUPTION DETAILS", ""))
-
-    obs_time = _day_hhmm_to_iso(fields.get("OBS VA DTG", ""), issue_iso=issue)
-    observation_clouds = _parse_ash_clouds(fields.get("OBS VA CLD", ""))
-
-    forecasts: list[dict[str, Any]] = []
-    for hours in (6, 12, 18):
-        key = f"FCST VA CLD +{hours} HR"
-        raw = fields.get(key, "")
-        if not raw:
-            continue
-        parts = " ".join(raw.split())
-        time_iso = _day_hhmm_to_iso(parts, issue_iso=issue)
-        if re.search(r"\bNO\s+VA\s+EXP\b", parts.upper()):
-            forecasts.append(
-                {
-                    "hours": hours,
-                    "time": time_iso,
-                    "status": "NO_VOLCANIC_ASH_EXPECTED",
-                    "clouds": [],
-                }
-            )
-        else:
-            # Drop leading day/time token before cloud levels.
-            cloud_blob = re.sub(r"^\d{2}/\d{4}Z\s*", "", parts)
-            forecasts.append(
-                {
-                    "hours": hours,
-                    "time": time_iso,
-                    "status": "PROVIDED",
-                    "clouds": _parse_ash_clouds(cloud_blob),
-                }
-            )
-
-    remarks = " ".join(fields.get("RMK", "").split())
-    remarks_nil = not remarks or remarks.upper() == "NIL"
-
-    next_adv = _parse_dtg(fields.get("NXT ADVISORY", "")) if fields.get("NXT ADVISORY") else None
-
-    return {
-        "ir_version": 1,
-        "product": "VAA",
-        # F26 theme V2 / TC-F26-006 - advisory root under product=vaa (never VolcanicAshSIGMET).
-        "iwxxm_root": "VolcanicAshAdvisory",
-        "issue_time": issue,
-        "vaac": fields.get("VAAC", "UNKNOWN"),
-        "volcano": fields.get("VOLCANO", "UNKNOWN"),
-        "area": fields.get("AREA", ""),
-        "advisory_number": fields.get("ADVISORY NR", ""),
-        "information_source": fields.get("INFO SOURCE", ""),
-        "eruption_details": eruption_details,
-        "eruption_date": eruption_date,
-        "lat": psn[0] if psn else None,
-        "lon": psn[1] if psn else None,
-        "source_elevation_m": elev_m,
-        "observation_time": obs_time,
-        "observation_clouds": observation_clouds,
-        "forecasts": forecasts,
-        "remarks": "" if remarks_nil else remarks,
-        "remarks_nil": remarks_nil,
-        "next_advisory_time": next_adv,
-        "raw": text,
-    }
+    left.append(upper[pos:])
+    return clouds, " ".join(" ".join(left).split())

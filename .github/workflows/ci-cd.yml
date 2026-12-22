@@ -48,7 +48,8 @@ env:
   # Canonical Supabase secrets (preferred). Deprecated FRONTEND_VITE_* kept for one-release shim.
   SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
   SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  # No product DATABASE_URL here: CI must not reach a hosted database. Jobs that need
+  # Postgres start their own container (TC-CI-DB-001).
   FRONTEND_VITE_SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
   FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.FRONTEND_VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
   # Default bake URLs are prod; Deploy jobs override per environment (EV-043).
@@ -370,6 +371,11 @@ jobs:
             --cov-report=term-missing \
             --cov-fail-under=100 -v)
           uv run python scripts/ci/check_per_file_coverage.py apps/backend/coverage.json
+
+      # Separate run with --no-cov: these tests do not count towards the unit coverage gate.
+      - name: Run backend integration tests
+        if: matrix.package == 'backend'
+        run: make test-integration-backend
 
       # F31 / EV-047 — JWKS Auth units; package + per-file ≥95% (D-S056-cov95-scope=2).
       - name: Run auth unit tests with coverage
@@ -1232,8 +1238,27 @@ jobs:
     runs-on: ubuntu-latest
     name: E2E Full (Playwright)
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    # The Beta pages, consent and analytics need Postgres. Demo stations are local seed data.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tac_e2e
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
     env:
       METAR_CONFIG_ENV: local
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
+      LIVE_MAP_CACHE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
+      LIVE_MAP_EVAL_REFRESH_ENABLED: "1"
+      PLAYWRIGHT_API_BASE_URL: http://localhost:18001
       # Auth routes need URL (F31). Publishable key already set at workflow env.
       SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}
       # Non-production logout fixture. The require step fails if this file is missing.
@@ -1275,6 +1300,14 @@ jobs:
 
       - name: Install Playwright browser (chromium)
         run: pnpm --filter @metar/e2e exec playwright install chromium
+
+      # Last step before the tests: the Live map's "Latest" filter covers one hour.
+      - name: Migrate and seed the browser test database
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/tac_e2e
+        run: |
+          make db-migrate
+          cd apps/backend && uv run python scripts/seed_beta_pages_demo.py --database-url "$DATABASE_URL"
 
       - name: Run Playwright full suite
         run: make test-e2e-playwright

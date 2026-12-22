@@ -90,14 +90,12 @@ describe('WIS2 setup findings', () => {
     expect(screen.getByTestId('wis2-step-4-line').tagName).toBe('BDI');
   });
 
-  it('20: the step 3 topics hint has one space before the confirm marker', async () => {
+  it('20: the step 3 topics hint is one sentence with no owner to-do', async () => {
     const user = await renderReady();
     await user.click(screen.getByTestId('wis2-step-3-toggle'));
     const hint = screen.getByTestId('wis2-topics-hint');
     expect(hint.childNodes).toHaveLength(1);
-    expect(hint.textContent).toBe(
-      'Built from your centre-id. [Confirm the topic names with CMO]',
-    );
+    expect(hint.textContent).toBe('Built from your centre-id.');
     expect(screen.getByTestId('wis2-supplementary')).toBeInTheDocument();
   });
 });

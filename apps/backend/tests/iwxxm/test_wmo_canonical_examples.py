@@ -161,14 +161,8 @@ class TestWMOExamplesManifest:
 
     def test_examples_exist_for_all_versions(self, test_versions, examples_loader):
         """Verify examples directory exists for all supported versions."""
-        missing_versions = []
-
-        missing_versions.extend(version for version in test_versions if not examples_loader.load_examples(version))
-        if missing_versions:
-            pytest.skip(
-                f"Examples not available for: {', '.join(missing_versions)}. "
-                f"Check vendor/schemas/iwxxm pin or mirror service."
-            )
+        missing = [version for version in test_versions if not examples_loader.load_examples(version)]
+        assert not missing, f"vendored WMO examples missing for: {missing}"
 
     def test_example_counts_reasonable(self, test_versions, examples_loader):
         """Verify each version has reasonable number of examples (>20)."""
@@ -220,8 +214,7 @@ class TestWMOExamplesManifest:
     def test_ev024_in_scope_stems_loaded_with_tac(self, examples_loader):
         """TC-EV024-007: in-scope product stems exist as TAC↔XML pairs under the pin."""
         examples = examples_loader.load_examples("2025-2")
-        if not examples:
-            pytest.skip("Examples not available for 2025-2 under vendor/mirror")
+        assert examples, "vendored WMO examples missing for 2025-2"
 
         by_id = {ex.example_id: ex for ex in examples}
         missing = [stem for stem in EV024_IN_SCOPE_STEMS if stem not in by_id]
@@ -238,8 +231,7 @@ class TestWMOExamplesManifest:
     def test_ev024_convert_deferred_stems_documented(self, examples_loader):
         """TC-EV024-007: convert-deferred stems remain on validate inventory when present."""
         examples = examples_loader.load_examples("2025-2")
-        if not examples:
-            pytest.skip("Examples not available for 2025-2 under vendor/mirror")
+        assert examples, "vendored WMO examples missing for 2025-2"
 
         by_id = {ex.example_id: ex for ex in examples}
         for stem in EV024_CONVERT_DEFERRED_STEMS:

@@ -66,7 +66,7 @@ def test_tc_f15_004_lint_and_convert_smoke(
         {
             "manual_text": tac,
             "product": product,
-            "profile": "ICAO_2025",
+            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
             "lint": "false",
         },
     )
@@ -88,4 +88,4 @@ def test_tc_f15_004_catalog_get_smoke(smoke_client: TestClient, product: str) ->
     codes = {row["code"] for row in issues}
     assert "MISSING_OBS_TIME" in codes or "MISSING_CCCC" in codes
     registry = {spec.code for spec in ISSUES}
-    assert codes <= registry
+    assert {row["code"] for row in issues if row["family"] == "lint"} <= registry

@@ -133,7 +133,7 @@ def test_still_invalid_visibility_forms(tac: str, product: str, code: str) -> No
     result = convert(tac, product=product)
     assert any(i.code == "TRANSLATION_FAILED" for i in result.issues)
     assert result.xml is not None
-    assert "translation.failed" in result.xml
+    assert "translationFailedTAC=" in result.xml
     assert "prevailingVisibility" not in result.xml
 
 

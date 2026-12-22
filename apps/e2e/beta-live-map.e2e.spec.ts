@@ -66,7 +66,8 @@ test.describe('Beta Live map', () => {
     await notice.locator('summary').click();
     await expect(notice).toHaveAttribute('open', '');
     await expect(notice).toContainText('Station details and the stations table');
-    await expect(notice).toContainText('[Confirm');
+    // Opposite state: the notice text above is visible; only owner to-dos are gone.
+    await expect(notice).not.toContainText('[Confirm');
   });
 
   test('TC-BETA-MAP-003 Filters toggle opens and closes the panel', async ({

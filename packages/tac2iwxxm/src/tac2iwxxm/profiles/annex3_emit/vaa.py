@@ -41,6 +41,75 @@ def _vaa_deg_text(degrees: int | float) -> str:
     return f"{number:.1f}"
 
 
+def _vaa_text_xml(element: str, ir: dict[str, Any], slot: str) -> str:
+    """
+    Write a free-text element, nil when the TAC says it has no value.
+
+    Parameters
+    ----------
+    element : str
+        IWXXM element name.
+
+    ir : dict[str, Any]
+        Parsed advisory.
+
+    slot : str
+        IR key of the text. ``<slot>_nil_reason`` holds the nil reason.
+
+    Returns
+    -------
+    str
+        The element.
+    """
+    # ruff: noqa: F403, F405
+    if ir.get(f"{slot}_nil_reason"):
+        return f"\n    <iwxxm:{element}{_nil_attr(str(ir[f'{slot}_nil_reason']))}/>"
+    return f"\n    <iwxxm:{element}>{escape(str(ir.get(slot, '')))}</iwxxm:{element}>"
+
+
+def _vaa_wind_xml(wind: dict[str, Any], *, gid: str) -> str:
+    """
+    Write the wind of one layer, given when ash is not identifiable.
+
+    Parameters
+    ----------
+    wind : dict[str, Any]
+        Layer wind from ``parse_vaa``.
+
+    gid : str
+        ``gml:id`` prefix.
+
+    Returns
+    -------
+    str
+        The ``iwxxm:wind`` element, as in the WMO example ``FVAG01SABM-1600``.
+    """
+    if wind["lower_fl"] is None:
+        lower = "<aixm:lowerLimit>GND</aixm:lowerLimit>"
+        lower_ref = "SFC"
+    else:
+        lower = f'<aixm:lowerLimit uom="FL">{wind["lower_fl"]}</aixm:lowerLimit>'
+        lower_ref = "STD"
+    direction = ""
+    if wind["direction_deg"] is not None:
+        direction = f"""
+                    <iwxxm:windDirection uom="deg">{wind["direction_deg"]}</iwxxm:windDirection>"""
+    return f"""
+            <iwxxm:wind>
+                <iwxxm:WindObservedOrEstimated gml:id="{gid}" variableWindDirection="{"false" if direction else "true"}">
+                    <iwxxm:verticalLayer>
+                        <aixm:AirspaceLayer gml:id="{gid}.layer">
+                            <aixm:upperLimit uom="FL">{wind["upper_fl"]}</aixm:upperLimit>
+                            <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+                            {lower}
+                            <aixm:lowerLimitReference>{lower_ref}</aixm:lowerLimitReference>
+                        </aixm:AirspaceLayer>
+                    </iwxxm:verticalLayer>{direction}
+                    <iwxxm:windSpeed uom="{wind["speed_uom"]}">{wind["speed"]}</iwxxm:windSpeed>
+                </iwxxm:WindObservedOrEstimated>
+            </iwxxm:wind>"""
+
+
 def _vaa_cloud_extent_xml(cloud: dict[str, Any], *, gid: str) -> str:
     """
     Internal helper ``_vaa_cloud_extent_xml``.
@@ -155,20 +224,36 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                     <gml:pos>{lat} {lon}</gml:pos>
                 </gml:Point>
             </metce:position>"""
+    elif ir.get("position_nil_reason"):
+        pos = f"\n            <metce:position{_nil_attr(str(ir['position_nil_reason']))}/>"
     # metce:EruptingVolcano requires eruptionDate; with no date the volcano is a plain metce:Volcano.
     volcano_el = "EruptingVolcano" if ir.get("eruption_date") else "Volcano"
     eruption_date_xml = ""
     if ir.get("eruption_date"):
         eruption_date_xml = f"\n            <metce:eruptionDate>{escape(str(ir['eruption_date']))}</metce:eruptionDate>"
     elev = ""
+    # IWXXM 2025-2 renamed summitElevation to sourceElevationAMSL and the observed status
+    # IDENTIFIABLE to PROVIDED.
+    current = iwxxm_version == "2025-2"
+    elev_tag = "sourceElevationAMSL" if current else "summitElevation"
     if ir.get("source_elevation_m") is not None:
-        elev = f'\n    <iwxxm:sourceElevationAMSL uom="m">{ir["source_elevation_m"]}</iwxxm:sourceElevationAMSL>'
-    area = ""
-    if ir.get("area"):
-        area = f"\n    <iwxxm:stateOrRegion>{escape(str(ir['area']))}</iwxxm:stateOrRegion>"
+        elev = f'\n    <iwxxm:{elev_tag} uom="m">{ir["source_elevation_m"]}</iwxxm:{elev_tag}>'
+    elif ir.get("source_elevation_ft") is not None:
+        elev = f'\n    <iwxxm:{elev_tag} uom="[ft_i]">{ir["source_elevation_ft"]}</iwxxm:{elev_tag}>'
+    elif ir.get("source_elevation_nil_reason"):
+        elev = f'\n    <iwxxm:{elev_tag} uom="N/A"{_nil_attr(str(ir["source_elevation_nil_reason"]), nillable=True)}/>'
+    area = _vaa_text_xml("stateOrRegion", ir, "area") if ir.get("area") else ""
 
     obs_clouds: list[dict[str, Any]] = list(ir.get("observation_clouds") or [])
-    if obs_clouds and ir.get("observation_time"):
+    obs_status = str(ir.get("observation_status") or ("PROVIDED" if obs_clouds else ""))
+    if not current:
+        # Before 2025-2 the only statuses are IDENTIFIABLE and NOT_IDENTIFIABLE.
+        obs_status = {"PROVIDED": "IDENTIFIABLE", "NOT_IDENTIFIABLE": "NOT_IDENTIFIABLE"}.get(obs_status, "")
+    if obs_status:
+        estimated = ' isEstimated="true"' if ir.get("observation_estimated") else ""
+        wind_xml = "".join(
+            _vaa_wind_xml(wind, gid=f"obs.wind.{idx}") for idx, wind in enumerate(ir.get("observation_winds") or [])
+        )
         ash_xml: list[str] = []
         for idx, cloud in enumerate(obs_clouds):
             extent = _vaa_cloud_extent_xml(cloud, gid=f"obs.cloud.{idx}")
@@ -181,12 +266,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             )
         observation = f"""
     <iwxxm:observation>
-        <iwxxm:VolcanicAshObservedOrEstimatedConditions gml:id="obs.{slug}" status="PROVIDED">
-            <iwxxm:phenomenonTime>
-                <gml:TimeInstant gml:id="t.obs">
-                    <gml:timePosition>{escape(str(ir["observation_time"]))}</gml:timePosition>
-                </gml:TimeInstant>
-            </iwxxm:phenomenonTime>{"".join(ash_xml)}
+        <iwxxm:VolcanicAshObservedOrEstimatedConditions gml:id="obs.{slug}" status="{obs_status}"{estimated}>{_phenomenon_time_xml(ir.get("observation_time"), gid="t.obs")}{wind_xml}{"".join(ash_xml)}
         </iwxxm:VolcanicAshObservedOrEstimatedConditions>
     </iwxxm:observation>"""
     else:
@@ -195,9 +275,6 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     forecast_blocks: list[str] = []
     for idx, fcst in enumerate(list(ir.get("forecasts") or [])):
         status = str(fcst.get("status", "PROVIDED"))
-        time_iso = fcst.get("time")
-        if not time_iso:
-            continue
         clouds: list[dict[str, Any]] = list(fcst.get("clouds") or [])
         ash_xml_fcst: list[str] = []
         for cidx, cloud in enumerate(clouds):
@@ -219,12 +296,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         forecast_blocks.append(
             f"""
     <iwxxm:forecast>
-        <iwxxm:VolcanicAshForecastConditions gml:id="fcst.{idx}" status="{escape(status)}">
-            <iwxxm:phenomenonTime>
-                <gml:TimeInstant gml:id="t.fcst.{idx}">
-                    <gml:timePosition>{escape(str(time_iso))}</gml:timePosition>
-                </gml:TimeInstant>
-            </iwxxm:phenomenonTime>{"".join(ash_xml_fcst)}
+        <iwxxm:VolcanicAshForecastConditions gml:id="fcst.{idx}" status="{escape(status)}">{_phenomenon_time_xml(fcst.get("time"), gid=f"t.fcst.{idx}")}{"".join(ash_xml_fcst)}
         </iwxxm:VolcanicAshForecastConditions>
     </iwxxm:forecast>"""
         )
@@ -235,14 +307,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     elif ir.get("remarks_nil"):
         remarks_xml = '\n    <iwxxm:remarks nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
 
-    next_xml = ""
-    if ir.get("next_advisory_time"):
-        next_xml = f"""
-    <iwxxm:nextAdvisoryTime>
-        <gml:TimeInstant gml:id="t.next">
-            <gml:timePosition>{escape(str(ir["next_advisory_time"]))}</gml:timePosition>
-        </gml:TimeInstant>
-    </iwxxm:nextAdvisoryTime>"""
+    next_xml = _next_advisory_xml(ir)
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <iwxxm:VolcanicAshAdvisory xmlns:iwxxm="{ns}"
@@ -275,10 +340,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         <metce:{volcano_el} gml:id="volcano.{slug}">
             <metce:name>{escape(volcano)}</metce:name>{pos}{eruption_date_xml}
         </metce:{volcano_el}>
-    </iwxxm:volcano>{area}{elev}
-    <iwxxm:advisoryNumber>{escape(str(ir.get("advisory_number", "")))}</iwxxm:advisoryNumber>
-    <iwxxm:informationSource>{escape(str(ir.get("information_source", "")))}</iwxxm:informationSource>
-    <iwxxm:eruptionDetails>{escape(str(ir.get("eruption_details", "")))}</iwxxm:eruptionDetails>{observation}{"".join(forecast_blocks)}{remarks_xml}{next_xml}
+    </iwxxm:volcano>{area}{elev}{_vaa_text_xml("advisoryNumber", ir, "advisory_number")}{_vaa_text_xml("informationSource", ir, "information_source")}{_vaa_text_xml("eruptionDetails", ir, "eruption_details")}{observation}{"".join(forecast_blocks)}{remarks_xml}{next_xml}
 </iwxxm:VolcanicAshAdvisory>
 """
     return _assert_vaa_advisory_xml(xml)

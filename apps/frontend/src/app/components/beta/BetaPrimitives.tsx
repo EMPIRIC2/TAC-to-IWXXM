@@ -195,7 +195,7 @@ export interface BetaNoticeProps {
   summary: string;
   /** Parts that work. */
   worksNow: readonly string[];
-  /** Parts that do not work yet. */
+  /** Parts that do not work yet; an empty list hides the column. */
   notYet: readonly string[];
   /** Open a page without a reload. */
   onNavigate: (view: AppView) => void;
@@ -240,17 +240,19 @@ export function BetaNotice({
             ))}
           </ul>
         </div>
-        <div>
-          <div className="bp-notice__h">
-            <span aria-hidden="true">○ </span>
-            {BETA_NOTICE_NOT_YET}
+        {notYet.length > 0 ? (
+          <div>
+            <div className="bp-notice__h">
+              <span aria-hidden="true">○ </span>
+              {BETA_NOTICE_NOT_YET}
+            </div>
+            <ul>
+              {notYet.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
-          <ul>
-            {notYet.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
+        ) : null}
       </div>
       <p className="bp-notice__links">
         <a href={BETA_FEEDBACK_ISSUES_URL} target="_blank" rel="noopener noreferrer">

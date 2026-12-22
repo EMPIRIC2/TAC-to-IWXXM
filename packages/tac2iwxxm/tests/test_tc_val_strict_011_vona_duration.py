@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 from iwxxm_validate.xsd import validate_xsd
-from tac2iwxxm.profiles.annex3_emit.vona import _iso_duration
+from tac2iwxxm.vona_duration import vona_iso_duration
 
 from tac2iwxxm import convert
 
@@ -51,7 +51,7 @@ NXT NOTICE: WILL BE ISSUED BY 20240223/0130Z
     ],
 )
 def test_tc_val_strict_011_iso_duration(text: str, iso: str) -> None:
-    assert _iso_duration(text) == iso
+    assert vona_iso_duration(text) == iso
 
 
 def test_tc_val_strict_011_duration_without_onset_is_valid() -> None:

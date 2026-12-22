@@ -1,8 +1,8 @@
 """Station health verdict settings: target, CMO criteria, Schematron flag (FR-090..FR-097).
 
 The values in ``config/station-health/verdict.json`` are owner settings, not
-facts: the 95% target and the CMO criteria stay marked "to confirm" until the
-owner confirms them. A missing or broken file gives the same safe defaults.
+facts: the 95% target and the CMO criteria stay marked "provisional" and
+"not set up" until the owner confirms them. A missing or broken file gives the same safe defaults.
 [Corpus: fr FR-090..FR-097] [Corpus: tech-spec TR-13..TR-16]
 """
 
@@ -21,9 +21,9 @@ logger = logging.getLogger(__name__)
 _DEFAULT_PATH: Final[Path] = Path(__file__).resolve().parents[4] / "config" / "station-health" / "verdict.json"
 
 DEFAULT_TARGET_PCT: Final[float] = 95.0
-DEFAULT_TARGET_NOTE: Final[str] = "Confirm CAR / CMO target"
+DEFAULT_TARGET_NOTE: Final[str] = "provisional"
 DEFAULT_CMO_LABEL: Final[str] = "CMO criteria"
-DEFAULT_CMO_NOTE: Final[str] = "To confirm"
+DEFAULT_CMO_NOTE: Final[str] = "not set up"
 
 
 @dataclass(frozen=True, slots=True)

@@ -33,7 +33,8 @@ def iwxxm_has_aftn_nnnn(xml: str) -> bool:
         True when a trailing or standalone ``NNNN`` terminator is present.
     """
     text = xml or ""
-    if not text.strip():
+    # Both patterns need the literal; the scan is far cheaper than a regex over the document.
+    if "NNNN" not in text:
         return False
     if _NNNN_TRAILER.search(text):
         return True

@@ -21,6 +21,7 @@ from tac2iwxxm.emit_map import emit_with_map
 from tac2iwxxm.exchange_output import default_ca_translation_centre
 from tac2iwxxm.geometry.reference_point import UnknownVOR
 from tac2iwxxm.ir_source import IR_SOURCE_ENV, resolve_ir_source
+from tac2iwxxm.gml_ids import uuid_gml_ids
 from tac2iwxxm.iwxxm_guards import refuse_nnnn_on_iwxxm
 from tac2iwxxm.models import (
     AhlParts,
@@ -64,6 +65,7 @@ from tac2iwxxm.time_anchor import (
     pop_bulletin_anchor,
     push_bulletin_anchor,
 )
+from tac2iwxxm.vona_duration import vona_iso_duration
 from metar_shared.time_tokens import is_incomplete_issue_time_message
 
 _SUPPORTED_PRODUCTS = frozenset({"METAR", "SPECI", "TAF", "SIGMET", "AIRMET", "VAA", "TCA", "SWXA", "VONA"})
@@ -237,3 +239,88 @@ def append_remarks_outcome_issues(
                     end=first_marker.end,
                 )
             )
+
+
+def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[ConvertIssue]) -> None:
+    """Append VONA_DUR_UNREADABLE when ``DUR`` text is left out of the IWXXM.
+
+    ``iwxxm:duration`` is a time period, so text that is not wholly days,
+    hours and minutes has no valid form there.
+
+    Parameters
+    ----------
+    tac:
+        Source TAC text.
+    ir:
+        Convert intermediate representation; only VONA sets ``duration``.
+    issues:
+        Mutable convert issue list to extend.
+
+    Examples
+    --------
+    >>> found = []
+    >>> append_vona_duration_issue(tac="DUR: ONGOING", ir={"duration": "ONGOING"}, issues=found)
+    >>> found[0].code, found[0].start, found[0].end
+    ('VONA_DUR_UNREADABLE', 5, 12)
+    """
+    words = str(ir.get("duration") or "").split()
+    text = " ".join(words)
+    if not text or vona_iso_duration(text):
+        return
+    match = re.search(r"(?m)^\s*DUR\s*:\s*(" + r"\s+".join(map(re.escape, words)) + ")", tac)
+    issues.append(
+        ConvertIssue(
+            severity="warning",
+            code="VONA_DUR_UNREADABLE",
+            message=(
+                f'VONA DUR "{text}" could not be read as days, hours or minutes, so the duration was left out of the IWXXM.'
+            ),
+            location="duration",
+            start=match.start(1) if match else None,
+            end=match.end(1) if match else None,
+        )
+    )
+
+
+def append_advisory_line_issues(*, tac: str, product_u: str, ir: dict[str, Any], issues: list[ConvertIssue]) -> None:
+    """Append one warning for each VAA or TCA line that is not fully in the IWXXM.
+
+    Parameters
+    ----------
+    tac:
+        Source TAC text.
+    product_u:
+        ``VAA`` or ``TCA``.
+    ir:
+        Convert intermediate representation; ``unread_lines`` holds the label and
+        the text that was left out.
+    issues:
+        Mutable convert issue list to extend.
+
+    Examples
+    --------
+    >>> found = []
+    >>> lines = [{"label": "MOV", "text": "N SLW"}]
+    >>> append_advisory_line_issues(tac="MOV: N SLW", product_u="TCA", ir={"unread_lines": lines}, issues=found)
+    >>> found[0].code, found[0].start, found[0].end
+    ('TCA_LINE_UNREADABLE', 5, 10)
+    """
+    for line in cast(list[dict[str, str]], ir.get("unread_lines") or []):
+        label, text = line["label"], line["text"]
+        # Labels can be split or lack the space in "+6HR", so allow any spacing.
+        spaced = r"\s*".join(re.escape(part) for part in re.findall(r"[A-Z]+|\d+|\S", label.upper()))
+        found = re.search(rf"(?mi)^[ \t]*{spaced}\s*:?", tac)
+        if found and text:
+            words = re.compile(r"\s+".join(map(re.escape, text.split())), re.IGNORECASE)
+            found = words.search(tac, found.end()) or found
+        what = f'"{text}" could not be read and was left out of the IWXXM' if text else "has no value that can be read"
+        issues.append(
+            ConvertIssue(
+                severity="warning",
+                code=f"{product_u}_LINE_UNREADABLE",
+                message=f"{product_u} line {label}: {what}.",
+                location=label.lower(),
+                start=found.start() if found else None,
+                end=found.end() if found else None,
+            )
+        )

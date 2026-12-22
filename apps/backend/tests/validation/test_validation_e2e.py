@@ -49,21 +49,19 @@ class TestCompleteValidationWorkflow:
             assert aggregated_result.passed is True
             assert len(aggregated_result.layers_validated) >= 2
 
-    def test_validation_blocked_on_invalid_icao(self):
-        """Test that validation is blocked on invalid ICAO."""
+    def test_unknown_icao_warns_without_blocking(self):
+        """A well-formed but unknown ICAO code warns; it does not block (F3)."""
         service = get_validation_service()
 
         tac = "METAR ZZZZ 101200Z 12012KT 10SM FEW020 22/14 A3005"
 
-        # Try direct validation (should raise)
-        with pytest.raises(ValidationError):
-            service.validate_airport_icao(tac)
+        direct = service.validate_airport_icao(tac)
+        assert direct.passed is True
+        assert [issue.code for issue in direct.issues] == ["UNKNOWN_ICAO"]
 
-        # Try aggregated validation (should fail gracefully)
         aggregated = service.validate_all_layers(tac)
-
-        assert aggregated.passed is False
-        assert aggregated.total_issues >= 1
+        assert aggregated.passed is True
+        assert aggregated.total_issues == 1
 
     def test_evaluation_service_with_xml_comparison(self):
         """Test evaluation service XML comparison workflow."""
@@ -109,7 +107,7 @@ class TestCompleteValidationWorkflow:
         # Add invalid cases
         test_cases.extend(
             [
-                ("METAR ZZZZ 101200Z ...", False),  # Invalid ICAO
+                ("METAR ZZZZ 101200Z ...", True),  # Unknown ICAO only warns
                 ("METAR ABC 101200Z ...", False),  # Too short
             ]
         )

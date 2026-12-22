@@ -8,6 +8,7 @@ convert → XSD+Schematron + M-golden. T4.2 deepens convert fidelity if goldens 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -106,7 +107,7 @@ def test_tc_f23_003_va_eggx_content_signals() -> None:
     assert ir.get("iwxxm_root") == "VolcanicAshSIGMET"
     result = convert(tac, product="SIGMET", profile=PROFILE, iwxxm_version=IWXXM_VERSION)
     assert result.ok is True
-    assert 'gml:id="sigmet.va.' in result.xml
+    assert re.search(r'<iwxxm:VolcanicAshSIGMET [^>]*gml:id="uuid\.[0-9a-f-]{36}"', result.xml)
     assert 'xlink:href="http://codes.wmo.int/49-2/SigWxPhenomena/VA"' in result.xml or "SigWxPhenomena/VA" in result.xml
 
 

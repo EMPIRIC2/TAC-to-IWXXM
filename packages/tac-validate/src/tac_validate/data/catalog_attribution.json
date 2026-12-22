@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-01",
+  "generated": "2026-12-21",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AIRPORT_ICAO": {
@@ -1067,6 +1067,13 @@
       "note": "App 2 A2-1/A2-2",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2"
     },
+    "TCA_LINE_UNREADABLE": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "tropicalCycloneAdvisory.xsd TropicalCycloneAdvisoryType: text with no IWXXM element is left out and quoted",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - tropicalCycloneAdvisory.xsd TropicalCycloneAdvisoryType: text with no IWXXM element is left out and quoted"
+    },
     "TCA_NO_MSG_EXP": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -1284,6 +1291,13 @@
       "note": "App 2 A2-1/A2-2",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2"
     },
+    "VAA_LINE_UNREADABLE": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "volcanicAshAdvisory.xsd VolcanicAshAdvisoryType: text with no IWXXM element is left out and quoted",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - volcanicAshAdvisory.xsd VolcanicAshAdvisoryType: text with no IWXXM element is left out and quoted"
+    },
     "VAA_NO_FURTHER_ADVISORIES": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -1360,6 +1374,13 @@
       "status": "ok",
       "note": "Guidance silent residual; AHL/FM205/XSD cites ok",
       "source_attribution": "vona-ahl-fm205 - vendor:documentation/webpages/AHL.asciidoc - Guidance silent residual; AHL/FM205/XSD cites ok"
+    },
+    "VONA_DUR_UNREADABLE": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType; free text is left out",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - metFeature.xsd types iwxxm:duration as gml:TimePeriodPropertyType; free text is left out"
     },
     "VONA_ONSET_NIL": {
       "source_id": "vona-ahl-fm205",
