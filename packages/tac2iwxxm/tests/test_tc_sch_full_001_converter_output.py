@@ -305,3 +305,14 @@ def test_tc_sch_full_005_volcanic_ash_names_follow_the_release(
         "nextAdvisoryTime",
     }
     assert [issue.message for issue in validate_xsd(xml, version)] == []
+
+
+@pytest.mark.parametrize("tac", ["METAR TTPP 211200Z 08010KT 9999 FEW020 28/// Q1012=", "METAR TTPP NIL="])
+@pytest.mark.parametrize("version", ["2023-1", "2025-2"])
+def test_tc_sch_full_002_failed_metar_shell_is_schema_valid(tac: str, version: str) -> None:
+    """TC-SCH-FULL-002: reports that end as a failed shell have aerodrome before observationTime."""
+    result = convert(tac, product="METAR", profile="annex3", iwxxm_version=version)
+    xml = result.xml or ""
+    assert "translationFailedTAC=" in xml
+    assert _top_level(xml) == ["issueTime", "aerodrome", "observationTime"]
+    assert [issue.message for issue in validate_xsd(xml, version)] == []
