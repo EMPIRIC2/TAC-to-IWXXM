@@ -7,7 +7,7 @@ test.describe('Admin routes removed', () => {
   test('converter has no admin dashboard heading or view option', async ({ page }) => {
     await page.goto('/');
     // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
+    await expect(page.getByTestId('convert-shell')).toBeVisible({
       timeout: 10_000,
     });
     // Opposite state: the converter heading is visible, so these admin controls are absent.

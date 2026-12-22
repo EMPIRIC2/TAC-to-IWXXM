@@ -39,13 +39,13 @@ export function BetaBadge({ showHelp = false, className }: BetaBadgeProps) {
       <Badge
         variant="outline"
         data-testid="beta-badge"
-        className="border-amber-600/40 text-amber-800 dark:text-amber-200"
+        className="border-warning-border text-beta-text"
       >
         {BETA_BADGE_LABEL}
       </Badge>
       {showHelp ? (
         <span
-          className="text-xs text-gray-600 dark:text-gray-300"
+          className="text-xs text-muted-foreground"
           data-testid="beta-feedback-help"
         >
           {BETA_FEEDBACK_HELP}{' '}
@@ -54,7 +54,7 @@ export function BetaBadge({ showHelp = false, className }: BetaBadgeProps) {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="beta-feedback-link"
-            className="underline underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+            className="underline underline-offset-2 hover:text-foreground"
           >
             {BETA_FEEDBACK_LINK_LABEL}
           </a>

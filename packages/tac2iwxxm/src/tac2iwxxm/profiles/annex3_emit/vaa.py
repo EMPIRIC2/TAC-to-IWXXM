@@ -155,6 +155,8 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                     <gml:pos>{lat} {lon}</gml:pos>
                 </gml:Point>
             </metce:position>"""
+    # metce:EruptingVolcano requires eruptionDate; with no date the volcano is a plain metce:Volcano.
+    volcano_el = "EruptingVolcano" if ir.get("eruption_date") else "Volcano"
     eruption_date_xml = ""
     if ir.get("eruption_date"):
         eruption_date_xml = f"\n            <metce:eruptionDate>{escape(str(ir['eruption_date']))}</metce:eruptionDate>"
@@ -270,9 +272,9 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         </aixm:Unit>
     </iwxxm:issuingVolcanicAshAdvisoryCentre>
     <iwxxm:volcano>
-        <metce:EruptingVolcano gml:id="volcano.{slug}">
+        <metce:{volcano_el} gml:id="volcano.{slug}">
             <metce:name>{escape(volcano)}</metce:name>{pos}{eruption_date_xml}
-        </metce:EruptingVolcano>
+        </metce:{volcano_el}>
     </iwxxm:volcano>{area}{elev}
     <iwxxm:advisoryNumber>{escape(str(ir.get("advisory_number", "")))}</iwxxm:advisoryNumber>
     <iwxxm:informationSource>{escape(str(ir.get("information_source", "")))}</iwxxm:informationSource>

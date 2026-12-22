@@ -56,10 +56,6 @@ def _codes(response_json: dict) -> set[str]:
     return {row["code"] for row in response_json["issues"]}
 
 
-def _rows_by_code(response_json: dict) -> dict[str, dict]:
-    return {row["code"]: row for row in response_json["issues"]}
-
-
 def test_tc_ev1120_018_icao_excludes_national_only_demo_codes(client: TestClient) -> None:
     """ICAO_2025 must not surface US/CA national-only demo codes (UJ-073 step 1)."""
     icao = _codes(
@@ -71,63 +67,6 @@ def test_tc_ev1120_018_icao_excludes_national_only_demo_codes(client: TestClient
     assert icao >= _SHARED_ALWAYS
     assert icao.isdisjoint(_US_NATIONAL_ONLY)
     assert icao.isdisjoint(_CA_NATIONAL_ONLY)
-
-
-@pytest.mark.skip(
-    reason="FR-019..022 / M1: national semantic profiles not on product ship list",
-)
-def test_tc_ev1120_018_us_profile_includes_us_national_only(client: TestClient) -> None:
-    """US_FAA_NWS returns shared union US national-only; CA-only stays hidden."""
-    payload = client.get(
-        "/api/v1/lint-issue-catalog",
-        params={"semantic_profile": "US_FAA_NWS"},
-    ).json()
-    us = _codes(payload)
-    assert us >= _SHARED_ALWAYS
-    assert us >= _US_NATIONAL_ONLY
-    assert us.isdisjoint(_CA_NATIONAL_ONLY)
-
-
-@pytest.mark.skip(
-    reason="FR-019..022 / M1: national semantic profiles not on product ship list",
-)
-def test_tc_ev1120_018_ca_profile_includes_ca_national_only(client: TestClient) -> None:
-    """CA_ECCC returns shared union CA national-only; US-only stays hidden."""
-    payload = client.get(
-        "/api/v1/lint-issue-catalog",
-        params={"semantic_profile": "CA_ECCC"},
-    ).json()
-    ca = _codes(payload)
-    assert ca >= _SHARED_ALWAYS
-    assert ca >= _CA_NATIONAL_ONLY
-    assert ca.isdisjoint(_US_NATIONAL_ONLY)
-
-
-@pytest.mark.skip(
-    reason="FR-019..022 / M1: national semantic profiles not on product ship list",
-)
-def test_tc_ev1120_018_mined_rows_keep_https_provenance(client: TestClient) -> None:
-    """Mined deepen codes keep public https provenance (no planning-token attribution)."""
-    required = {
-        "US_TAF_PROB40_NOT_USED": "US_FAA_NWS",
-        "US_METAR_STATUTE_MILE_VIS": "US_FAA_NWS",
-        "US_METAR_INHG_ALTIMETER": "US_FAA_NWS",
-        "CA_METAR_UP_AWOS_ONLY": "CA_ECCC",
-        "IWXXM_US_ADDENDUM_REMARKS": "US_FAA_NWS",
-        "IWXXM_CA_CODE_REGISTRY": "CA_ECCC",
-    }
-    for code, profile in required.items():
-        payload = client.get(
-            "/api/v1/lint-issue-catalog",
-            params={"semantic_profile": profile},
-        ).json()
-        row = _rows_by_code(payload)[code]
-        url = row.get("source_url") or ""
-        assert url.startswith("https://"), f"{code} missing https provenance"
-        attribution = row.get("source_attribution") or ""
-        assert _INTERNAL_DOC_REF.search(attribution) is None, (
-            f"{code} attribution leaks planning tokens: {attribution!r}"
-        )
 
 
 def test_tc_ev1120_018_omit_params_preserves_full_catalog(client: TestClient) -> None:

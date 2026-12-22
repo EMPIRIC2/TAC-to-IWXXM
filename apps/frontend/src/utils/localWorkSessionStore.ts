@@ -328,6 +328,42 @@ export async function restoreLocalWorkSession(sessionId: string): Promise<WorkSe
   return row;
 }
 
+/** Days a trashed report stays before it is deleted for good (FR-089). */
+export const LOCAL_TRASH_RETENTION_DAYS = 30;
+
+/**
+ * Delete trashed local sessions for good: all of them, or those trashed before `before`.
+ *
+ * @param before - Only delete sessions trashed before this instant.
+ * @returns How many sessions were deleted.
+ * @example
+ * // await purgeLocalTrash();
+ */
+export async function purgeLocalTrash(before?: Date): Promise<number> {
+  const db = await getDb();
+  const cutoff = before?.toISOString();
+  const doomed = (await db.getAll(STORE)).filter(
+    (s) => s.deleted_at != null && (cutoff === undefined || s.deleted_at < cutoff),
+  );
+  for (const session of doomed) {
+    await db.delete(STORE, session.id);
+  }
+  return doomed.length;
+}
+
+/**
+ * Delete local sessions trashed more than 30 days ago.
+ *
+ * @param now - Current time.
+ * @returns How many sessions were deleted.
+ * @example
+ * // await purgeExpiredLocalTrash();
+ */
+export async function purgeExpiredLocalTrash(now: Date = new Date()): Promise<number> {
+  const day = 24 * 60 * 60 * 1000;
+  return purgeLocalTrash(new Date(now.getTime() - LOCAL_TRASH_RETENTION_DAYS * day));
+}
+
 /**
  * List local work sessions with optional filters and pagination.
  *

@@ -61,19 +61,72 @@ jobs:
           SCHEMATHESIS_MAX_EXAMPLES: "25"
         run: make test-schemathesis
 
+  # Routes that read or write Postgres, and signed-in routes with a UUID subject.
+  schemathesis-database:
+    runs-on: ubuntu-latest
+    name: Schemathesis (database routes)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    # TC-F34-007 — hard ceiling; do not raise without AskQuestion.
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tac_schemathesis
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/tac_schemathesis
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip uv
+          uv sync
+
+      - name: Migrate the database
+        run: make db-migrate
+
+      - name: Run Schemathesis suite on database routes
+        env:
+          # TC-F34-007 / D-S069-01-budget — max-examples ≤ 25
+          SCHEMATHESIS_MAX_EXAMPLES: "25"
+          SCHEMATHESIS_DATABASE: "1"
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_schemathesis
+        run: make test-schemathesis
+
   schemathesis-gate:
     runs-on: ubuntu-latest
     name: Schemathesis gate
-    needs: [changes, schemathesis]
+    needs: [changes, schemathesis, schemathesis-database]
     if: always()
     steps:
       - name: Require suite when paths matched
         run: |
           run="${{ needs.changes.outputs.run }}"
           result="${{ needs.schemathesis.result }}"
-          echo "path_filter_run=${run} schemathesis_result=${result}"
+          database_result="${{ needs.schemathesis-database.result }}"
+          echo "path_filter_run=${run} schemathesis_result=${result} database_result=${database_result}"
           if [ "${run}" != "true" ]; then
             echo "Paths outside Schemathesis filter — gate pass"
             exit 0
           fi
           test "${result}" = "success"
+          test "${database_result}" = "success"

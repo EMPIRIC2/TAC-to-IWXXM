@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "issues": [
+  {
+   "severity": "info",
+   "code": "NOSIG_PRESENT",
+   "message": "METAR NOSIG trend present",
+   "location": "modifier",
+   "start": 51,
+   "end": 56
+  }
+ ],
+ "fixes": [],
+ "product": "METAR"
+}

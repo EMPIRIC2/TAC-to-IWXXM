@@ -6,7 +6,10 @@ Covers success, failure, validation, and mutation permutations for
 
 from __future__ import annotations
 
+import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -229,6 +232,22 @@ def test_table_requires_engine(monkeypatch: pytest.MonkeyPatch) -> None:
     api_key_store.reset_api_key_store_for_tests()
     with pytest.raises(RuntimeError, match="DATABASE_URL"):
         api_key_store._table()
+
+
+def test_engine_and_table_are_built_once(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The first call opens the engine and reads the table; later calls reuse both."""
+    db = tmp_path / "keys.sqlite"
+    with closing(sqlite3.connect(db)) as conn:
+        conn.execute("CREATE TABLE api_keys (id TEXT PRIMARY KEY, key_hash TEXT)")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+pysqlite:///{db}")
+    api_key_store.reset_api_key_store_for_tests()
+    try:
+        table = api_key_store._table()
+        assert set(table.columns.keys()) == {"id", "key_hash"}
+        assert api_key_store._table() is table
+        assert api_key_store._get_engine() is api_key_store._get_engine()
+    finally:
+        api_key_store.reset_api_key_store_for_tests()
 
 
 def test_issue_validation_label_too_long() -> None:

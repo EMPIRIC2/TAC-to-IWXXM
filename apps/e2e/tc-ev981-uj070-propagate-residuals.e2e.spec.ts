@@ -49,6 +49,11 @@ test.describe('EV-981 — UJ-070 Keep Remarks (residuals + national)', () => {
     const toggle = page.getByTestId('keep-remarks-toggle');
     await expect(toggle).toBeVisible();
     await toggle.check();
+    // The drawer is modal: close it before typing, as an operator must.
+    await page.keyboard.press('Escape');
+    await expect(
+      page.getByRole('dialog', { name: 'Report options', exact: true }),
+    ).toBeHidden();
     await fillManualTac(page, 'METAR KJFK 251451Z 18005KT 10SM FEW050 22/12 A2992=');
     await page.getByTestId('convert-button').click();
     await expect.poll(() => postedPropagate).toBe('true');

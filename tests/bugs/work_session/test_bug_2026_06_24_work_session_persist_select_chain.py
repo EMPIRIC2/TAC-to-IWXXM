@@ -10,6 +10,9 @@ Root cause: supabase-py 2.28 insert/update builders have no ``.select()``;
 S038 / EV-031 / F30: ``work_session_service`` persists via SQLAlchemy /
 ``DATABASE_URL`` (DO Postgres), not supabase-py. Source + ``_handle_db_error``
 guards remain (no skip wrappers).
+
+UI redesign phase 2 (FR-085) retired ``useWorkSessionSync``; the frontend now
+persists work sessions through ``apps/frontend/src/utils/historyBackend.ts``.
 """
 
 from __future__ import annotations

@@ -57,11 +57,11 @@ export function TermsConsentGate({
       >
         <DialogHeader>
           <DialogTitle id="site-terms-title">{SITE_TERMS_TITLE}</DialogTitle>
-          <DialogDescription className="text-left text-sm text-gray-700 dark:text-gray-200">
+          <DialogDescription className="text-left text-sm text-secondary-text">
             {SITE_TERMS_BODY}
           </DialogDescription>
         </DialogHeader>
-        <label className="flex items-start gap-2 text-sm text-gray-800 dark:text-gray-100">
+        <label className="flex items-start gap-2 text-sm text-foreground">
           <input
             type="checkbox"
             className="mt-1 h-4 w-4"

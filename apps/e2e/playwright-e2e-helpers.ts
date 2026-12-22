@@ -1,7 +1,7 @@
 import { APIRequestContext, expect, Page } from '@playwright/test';
 import { fillManualTac } from './playwright-tac-editor';
 
-export { applyTacSpanFix, fillManualTac } from './playwright-tac-editor';
+export { fillManualTac } from './playwright-tac-editor';
 export {
   E2E_SUPABASE_ANON_KEY,
   E2E_SUPABASE_URL,
@@ -80,30 +80,26 @@ export async function playwrightApiFetch(
   return request.fetch(url, { ...options, headers });
 }
 
-/** Dismiss the F22 first-visit privacy notice when present. */
+/**
+ * Answer the first-visit consent banner with "No thanks" when it shows, then
+ * close the confirmation line. (The F22 privacy notice it replaced is gone.)
+ * [Corpus: fr FR-100]
+ */
 export async function dismissPrivacyNoticeIfPresent(page: Page): Promise<void> {
-  const notice = page.getByTestId('privacy-notice');
-  if ((await notice.count()) === 0) {
+  const banner = page.getByTestId('consent-banner');
+  if ((await banner.count()) === 0) {
     return;
   }
-  try {
-    await page
-      .getByRole('button', { name: 'Dismiss privacy notice', exact: true })
-      .click();
-  } catch (error) {
-    if ((await notice.count()) === 0) {
-      return;
-    }
-    throw error;
-  }
-  // Opposite state: the notice was on the page before dismiss.
-  await expect(notice).toHaveCount(0);
+  await banner.getByRole('button', { name: 'No thanks', exact: true }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  // Opposite state: the banner was on the page before the answer.
+  await expect(banner).toHaveCount(0);
 }
 
 /** Open the public converter shell (F21 — no login / JWT). */
 export async function openPublicConverter(page: Page): Promise<void> {
-  // targets the TAC to IWXXM heading
-  const heading = page.getByRole('heading', { name: /^TAC to IWXXM$/ });
+  // The Convert page (UI redesign phase 2) has its own heading.
+  const heading = page.getByTestId('convert-shell');
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   try {
     await expect(heading).toBeVisible({ timeout: 10000 });
@@ -116,22 +112,6 @@ export async function openPublicConverter(page: Page): Promise<void> {
     return;
   }
   await dismissPrivacyNoticeIfPresent(page);
-}
-
-/**
- * Leave the Calmer Convert empty hero so convert-shell / Settings / Expand
- * parameters are available. Types a seed METAR (no example chip — #1436).
- *
- * Prefer {@link openPublicConverter} alone when a test asserts empty-hero UX.
- */
-export async function leaveCalmEmptyHero(page: Page): Promise<void> {
-  const hero = page.getByTestId('convert-empty-hero');
-  if ((await hero.count()) === 0) {
-    return;
-  }
-  await fillManualTac(page, 'METAR KJFK 010000Z 00000KT 10SM SKC 10/00 A2992=');
-  await expect(hero).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.getByTestId('convert-button')).toBeVisible();
 }
 
 /** Click the Convert control (strip or empty-hero CTA; both use convert-button). */
@@ -157,14 +137,10 @@ export async function openSignInFormThenReturn(page: Page): Promise<void> {
   await expect(
     page.getByRole('button', { name: 'Sign in to account', exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole('button', {
-      name: 'Continue to converter without signing in',
-      exact: true,
-    })
-    .click();
+  // Sign in has no guest button in the redesign: the menu goes back to Convert.
+  await page.getByTestId('shell-nav-converter').click();
   // targets the TAC to IWXXM heading
-  await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
+  await expect(page.getByTestId('convert-shell')).toBeVisible({
     timeout: 10_000,
   });
 }
@@ -172,9 +148,8 @@ export async function openSignInFormThenReturn(page: Page): Promise<void> {
 /** Open the optional register view from the public converter (F31 / UJ-003). */
 export async function gotoRegister(page: Page): Promise<void> {
   await gotoLogin(page);
-  await page
-    .getByRole('button', { name: 'Go to registration page', exact: true })
-    .click();
+  // Sign in links to Create account (phase 3 restyle). [Corpus: fr FR-098]
+  await page.getByTestId('login-create').click();
   await expect(page.getByTestId('register-view')).toBeVisible({ timeout: 10_000 });
 }
 
@@ -190,79 +165,135 @@ export async function loginAsE2EUser(page: Page): Promise<void> {
     );
   }
   await openPublicConverter(page);
-  await fillManualTac(page, 'METAR KJFK');
-  const guestNotice = page.getByTestId('guest-loss-notice');
-  await expect(guestNotice).toBeVisible();
   await gotoLogin(page);
   await page.locator('#email').fill(E2E_USER_EMAIL);
   await page.locator('#password').fill(E2E_USER_PASSWORD);
   await page.getByRole('button', { name: 'Sign in to account', exact: true }).click();
-  // targets the TAC to IWXXM heading
-  await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(page.getByTestId('convert-shell')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('logout-button')).toBeVisible({ timeout: 20_000 });
-  // Opposite state: the guest loss notice is visible when unsaved TAC is present.
-  await expect(guestNotice).toHaveCount(0);
-}
-
-/** Open the public converter (F21 — no login / mock JWT). */
-export async function openConverterWithMockSession(page: Page): Promise<void> {
-  await openPublicConverter(page);
 }
 
 /**
  * Local T2 path: F21 public app — open converter without login/JWT.
  *
- * Leaves the calm empty hero intact. Call {@link leaveCalmEmptyHero},
- * {@link fillManualTac}, or {@link openConvertSettings} when shell chrome is required.
+ * Leaves the calm empty hero intact. Call {@link fillManualTac} or
+ * {@link openConvertSettings} when shell chrome is required.
  */
 export async function openConverterForE2e(page: Page): Promise<void> {
   await openPublicConverter(page);
 }
 
-/** Operator input-mode button suffixes (`data-testid="input-mode-…"`). */
-export type E2eInputMode = 'tac' | 'ahl_bulletin' | 'collect_iwxxm' | 'validate_iwxxm';
-
-const EMPTY_HERO_OTHER_TASK: Record<Exclude<E2eInputMode, 'tac'>, string> = {
-  ahl_bulletin: 'Convert a full bulletin (AHL)',
-  validate_iwxxm: 'Validate existing IWXXM',
-  collect_iwxxm: 'Build a COLLECT bundle',
-};
-
-/** Open Convert Settings (shell required — not calm empty hero). */
+/** Open the Report options drawer on Convert (UI redesign phase 2). */
 export async function openConvertSettings(page: Page): Promise<void> {
-  await leaveCalmEmptyHero(page);
-  const settings = page.getByTestId('convert-settings');
-  await expect(page.getByTestId('convert-settings-cog')).toBeVisible();
-  if ((await settings.getAttribute('open')) === null) {
+  if ((await page.getByTestId('convert-options').count()) === 0) {
     await page.getByTestId('convert-settings-cog').click();
   }
-  await expect(settings).toHaveAttribute('open', '');
+  await expect(
+    page.getByRole('dialog', { name: 'Report options', exact: true }),
+  ).toBeVisible();
 }
 
-/** Open Preferences → Conversion steps (library pickers). */
-export async function openConvertLibraryPickers(page: Page): Promise<void> {
+/**
+ * Open one section of the Convert result panel (UI redesign phase 2).
+ *
+ * @param page - Playwright page hosting Convert.
+ * @param section - Section test id suffix: notes, decoded, xml, validation or files.
+ * @param timeoutMs - Max wait for the result after convert.
+ */
+export async function openConvertSection(
+  page: Page,
+  section: 'notes' | 'decoded' | 'xml' | 'validation' | 'files',
+  timeoutMs = 45_000,
+): Promise<void> {
+  await ensureConvertResultsDrawerOpen(page, timeoutMs);
+  const toggle = page.getByTestId(`convert-acc-${section}`);
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
+/**
+ * Open Preferences through the side menu: Profile, then Preferences.
+ * [Corpus: ui-style §Side menu]
+ */
+export async function openPreferencesFromShell(page: Page): Promise<void> {
+  await page.getByTestId('shell-tool-profile').click();
   await page.getByTestId('workbench-open-preferences').click();
-  await expect(page.getByTestId('preferences-page')).toBeVisible();
+}
+
+/**
+ * Open the Help page from the side menu. The help checklist dialog it used
+ * to open is gone: Help is a page of sections (phase 3).
+ * [Corpus: ui-style §Help]
+ */
+export async function openHelpPage(page: Page): Promise<void> {
+  await page.getByTestId('shell-tool-help').click();
+  await expect(page.getByTestId('help-page')).toBeVisible();
+}
+
+/**
+ * Open a Beta page from the side menu. Beta pages are hidden until
+ * "Show Beta features" is on, so the preference is turned on first when the
+ * item is absent. [Corpus: fr FR-083]
+ */
+export async function openBetaNavItem(
+  page: Page,
+  view: 'visuals' | 'feed' | 'stations' | 'dissemination',
+): Promise<void> {
+  const item = page.getByTestId(`shell-nav-${view}`);
+  if ((await item.count()) === 0) {
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'tac-to-iwxxm.display-preferences',
+        JSON.stringify({ showBeta: true }),
+      );
+      window.dispatchEvent(new StorageEvent('storage'));
+    });
+  }
+  await item.click();
+}
+
+/**
+ * On Preferences: open the Converting section, then its "Conversion steps"
+ * disclosure, so the library pickers show. [Corpus: fr FR-099]
+ */
+async function revealConversionSteps(page: Page): Promise<void> {
+  await expect(page.getByTestId('preferences-page')).toBeVisible({ timeout: 20_000 });
+  const section = page.getByTestId('prefs-section-c');
+  if ((await section.getAttribute('data-open')) !== 'true') {
+    await section.locator('h2.pg-h2 > button[aria-expanded]').click();
+  }
+  await expect(section).toHaveAttribute('data-open', 'true');
+  const details = section.locator('details', {
+    has: page.locator('summary', { hasText: 'Conversion steps' }),
+  });
+  if ((await details.getAttribute('open')) === null) {
+    await details.locator('summary').click();
+  }
+  await expect(details).toHaveAttribute('open', '');
   await expect(page.getByTestId('preferences-conversion-steps')).toBeVisible();
   await expect(page.getByTestId('library-pickers-bar')).toBeVisible();
 }
 
-/** Choose TAC / AHL / collect / validate input mode (hero Other tasks or Settings). */
-export async function selectInputMode(page: Page, mode: E2eInputMode): Promise<void> {
-  const hero = page.getByTestId('convert-empty-hero');
-  if (await hero.isVisible()) {
-    if (mode === 'tac') {
-      return;
-    }
-    await page.getByRole('button', { name: EMPTY_HERO_OTHER_TASK[mode] }).click();
-    return;
-  }
+/**
+ * Go to /preferences and show the conversion-step library pickers
+ * (Converting section, "Conversion steps"). Changes there apply at once.
+ * [Corpus: fr FR-099]
+ */
+export async function openConversionSteps(page: Page): Promise<void> {
+  await page.goto('/preferences', { waitUntil: 'domcontentloaded' });
+  await dismissPrivacyNoticeIfPresent(page);
+  await revealConversionSteps(page);
+}
 
-  await openConvertSettings(page);
-  await expect(page.getByTestId('input-mode-group')).toBeVisible();
-  await page.getByTestId(`input-mode-${mode}`).click();
+/**
+ * Open Preferences from the side menu (keeps the Convert state of the
+ * single-page app) and show the conversion-step library pickers.
+ */
+export async function openConvertLibraryPickers(page: Page): Promise<void> {
+  await openPreferencesFromShell(page);
+  await revealConversionSteps(page);
 }
 
 /**
@@ -292,110 +323,40 @@ export async function ensureConvertResultsDrawerOpen(
   page: Page,
   timeoutMs = 45_000,
 ): Promise<void> {
-  const drawer = page.getByTestId('convert-results-drawer');
-  await expect(drawer).toBeVisible({ timeout: timeoutMs });
-  if ((await drawer.getAttribute('data-open')) !== 'true') {
-    await page.getByTestId('convert-results-drawer-toggle').click();
-    await expect(drawer).toHaveAttribute('data-open', 'true');
-  }
+  // UI redesign phase 2: one result panel (or the failed panel) under the input.
+  await expect(
+    page.getByTestId('convert-result').or(page.getByTestId('convert-failed')),
+  ).toBeVisible({
+    timeout: timeoutMs,
+  });
 }
 
 /**
- * Open the Results → IWXXM tab and wait for Live IWXXM XML (conversion output).
+ * Open the IWXXM section of the Convert result and wait for the XML.
  *
  * @param page - Playwright page hosting the converter.
- * @param timeoutMs - Max wait for preview XML after convert.
+ * @param timeoutMs - Max wait for the result after convert.
  */
 export async function openConvertIwxxmTab(
   page: Page,
   timeoutMs = 45_000,
 ): Promise<void> {
-  await ensureConvertResultsDrawerOpen(page, timeoutMs);
-  await expect
-    .poll(async () => page.locator('[data-testid^="result-item-"]').count(), {
-      timeout: timeoutMs,
-    })
-    .toBeGreaterThan(0);
-  await page.getByTestId('convert-results-tab-iwxxm').click();
-  await expect(page.getByTestId('iwxxm-preview-xml')).toBeVisible({
-    timeout: 15_000,
-  });
+  await openConvertSection(page, 'xml', timeoutMs);
+  await expect(page.getByTestId('iwxxm-preview-xml')).toBeVisible({ timeout: 15_000 });
 }
 
 /**
- * Open the Results drawer Downloads tab (file management rows only).
- *
- * After convert the drawer defaults to IWXXM preview; Downloads lists files for
- * download/copy/remove. Conversion XML lives on the IWXXM tab.
+ * Open the Files section of the Convert result (download, remove, ZIP).
  *
  * @param page - Playwright page hosting the converter.
- * @param timeoutMs - Max wait for the drawer after convert.
+ * @param timeoutMs - Max wait for the result after convert.
  */
 export async function openConvertDownloadsTab(
   page: Page,
   timeoutMs = 45_000,
 ): Promise<void> {
-  await ensureConvertResultsDrawerOpen(page, timeoutMs);
-  // Wait for convert to finish before selecting Downloads. Result rows are
-  // force-mounted (often hidden under the default IWXXM tab). Selecting
-  // Downloads too early races auto-switch back to IWXXM after convert lands.
-  await expect
-    .poll(async () => page.locator('[data-testid^="result-item-"]').count(), {
-      timeout: timeoutMs,
-    })
-    .toBeGreaterThan(0);
-  // Close Settings if left open — the right-aligned panel can intercept tab clicks.
-  await page.locator('[data-testid="convert-settings"]').evaluate((el) => {
-    el.removeAttribute('open');
-  });
-  await page.getByTestId('convert-results-tab-downloads').click();
-  await expect(
-    page.getByRole('region', { name: 'Conversion results', exact: true }),
-  ).toBeVisible({ timeout: 15_000 });
-}
-
-/**
- * Open Results → Decoder (decode panel lives in the declutter drawer).
- *
- * @param page - Playwright page hosting the converter.
- */
-export async function openConvertDecoderTab(page: Page): Promise<void> {
-  await leaveCalmEmptyHero(page);
-  await ensureConvertResultsDrawerOpen(page);
-  await page.getByTestId('convert-results-tab-decoder').click();
-  await expect(page.getByTestId('decode-panel')).toBeVisible();
-}
-
-/**
- * Open Results → TAC Validation (status strip, findings, TAC Validation log).
- *
- * Internal tab id remains `console` (`convert-results-tab-console`). Post-F37 /
- * calm Convert: WorkbenchConsole was removed from this tab; the shell is
- * `convert-console-panel` (status strip + lint findings + optional ErrorLogPanel).
- *
- * @param page - Playwright page hosting the converter.
- */
-export async function openConvertConsoleTab(page: Page): Promise<void> {
-  // CI retrigger marker for PR check suite (EV-ui-nav-prefs-eval).
-  await leaveCalmEmptyHero(page);
-  await ensureConvertResultsDrawerOpen(page);
-  await page.getByRole('tab', { name: 'TAC Validation', exact: true }).click();
-  await expect(page.getByTestId('convert-console-panel')).toBeVisible();
-}
-
-/**
- * Clear pending files and manual TAC via Settings (Clear is no longer top-bar).
- *
- * @param page - Playwright page hosting the converter.
- */
-export async function clearConvertWorkbench(page: Page): Promise<void> {
-  await openConvertSettings(page);
-  await page
-    .getByRole('button', {
-      name: 'Clear all pending files and manual input',
-      exact: true,
-    })
-    .click();
+  await openConvertSection(page, 'files', timeoutMs);
+  await expect(page.getByTestId('convert-files')).toBeVisible({ timeout: 15_000 });
 }
 
 /**

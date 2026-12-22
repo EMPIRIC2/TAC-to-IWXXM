@@ -1,6 +1,9 @@
 @import './fonts.css';
 @import './tailwind.css';
 @import './theme.css';
+@import './shell.css';
+@import './workpages.css';
+@import './settings-pages.css';
 
 .leaflet-div-icon.live-map-region {
   background: transparent;
@@ -12,7 +15,7 @@
   transform: translate(-50%, -50%);
   white-space: nowrap;
   border-radius: 9999px;
-  background: #1e3a8a;
+  background: var(--map-region-chip);
   color: #fff;
   border: 2px solid #fff;
   padding: 2px 8px;

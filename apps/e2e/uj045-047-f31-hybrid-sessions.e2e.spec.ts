@@ -3,6 +3,8 @@
  *
  * Spec: docs/test-plan.md TC-F31-001..006; S038 / EV-031.
  * Provisional DOKS: `make test-live-e2e-doks-provisional` (D-S038-t63-waive).
+ * Phase 3: TC-F31-005 reads the Privacy page (the settings dialog is gone).
+ * [Corpus: fr FR-100]
  */
 import { expect, test } from '@playwright/test';
 import {
@@ -51,19 +53,11 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
 
     await openPublicConverter(page);
     await expect(page.getByTestId('sign-in-button')).toBeVisible();
-    // Opposite state: the notice is visible after unsaved guest TAC.
-    await expect(page.getByTestId('guest-loss-notice')).toHaveCount(0);
-
     await fillManualTac(page, 'METAR KJFK');
-    await expect(page.getByTestId('guest-loss-notice')).toBeVisible();
-    await expect(page.getByTestId('guest-loss-notice')).toContainText(
-      /Progress may be lost without signing in/i,
-    );
 
     await convertManualMetar(page, SAMPLE_METAR);
     await openConvertDownloadsTab(page, 30_000);
     expect(authHeaders).toEqual([]);
-    await expect(page.getByTestId('guest-loss-notice')).toBeVisible();
   });
 
   test('TC-F31-003: Auth session gates work-sessions; convert stays public', async ({
@@ -141,51 +135,40 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
     });
   });
 
-  test('TC-F31-005: privacy settings disclose Auth cookies + work-history gate', async ({
+  test('TC-F31-005: Privacy discloses the sign-in session and where history is kept', async ({
     page,
   }) => {
     await openPublicConverter(page);
-    await page
-      .getByRole('button', { name: 'Open privacy settings', exact: true })
-      .click();
-    await expect(page.getByTestId('privacy-settings-dialog')).toBeVisible();
-    await expect(
-      page.getByText(/Supabase Auth session cookies when signed in/i),
-    ).toBeVisible();
-    await expect(
-      page.getByText(/Guest work history and converter sessions/i),
-    ).toBeVisible();
-
-    const workHistory = page.getByLabel('Store guest work history in this browser', {
-      exact: true,
-    });
-    await expect(workHistory).toBeVisible();
-    // Disclosure + toggle presence is the live gate; footer Save can sit off-viewport.
-    await expect(workHistory).toBeEnabled();
-    await page.keyboard.press('Escape');
-    // Opposite state: the dialog is open before Escape.
-    await expect(page.getByTestId('privacy-settings-dialog')).toHaveCount(0);
+    // Phase 3: the privacy settings dialog is gone; the footer opens Privacy.
+    // Its guest work-history switch is gone too (history always stays in
+    // this browser for a guest). [Corpus: fr FR-100]
+    await page.getByTestId('footer-privacy').click();
+    const essential = page.getByTestId('privacy-essential');
+    await expect(essential).toBeVisible();
+    await essential.getByText('What is collected').click();
+    await expect(essential).toContainText(
+      'Sign-in session, your preferences, and your consent choice.',
+    );
+    await expect(essential).toContainText(
+      'Reports in History stay in this browser unless you sign in.',
+    );
+    await essential.getByText('What is collected').click();
+    // Opposite state: the details were open before the second click.
+    await expect(essential.getByText('Sign-in session, your preferences')).toBeHidden();
   });
 
-  test('TC-F31-006 smoke: optional Sign in entry from guest notice', async ({
+  test('TC-F31-006 smoke: optional Sign in entry from Report options', async ({
     page,
   }) => {
     await openPublicConverter(page);
     await fillManualTac(page, 'METAR KJFK');
-    await expect(page.getByTestId('guest-loss-notice')).toBeVisible();
-    await page
-      .getByTestId('guest-loss-notice')
-      .getByRole('button', { name: 'Sign in', exact: true })
-      .click();
+    // The guest notice became "Drafts stay on this device" in Report options (FR-085).
+    await page.getByTestId('convert-settings-cog').click();
+    await page.getByTestId('convert-sign-in').click();
     await expect(page.getByTestId('login-view')).toBeVisible();
-    await page
-      .getByRole('button', {
-        name: 'Continue to converter without signing in',
-        exact: true,
-      })
-      .click();
-    // targets the TAC to IWXXM heading
-    await expect(page.getByRole('heading', { name: /^TAC to IWXXM$/ })).toBeVisible();
+    // Sign in has no guest button in the redesign: the menu goes back to Convert.
+    await page.getByTestId('shell-nav-converter').click();
+    await expect(page.getByTestId('convert-shell')).toBeVisible();
     await dismissPrivacyNoticeIfPresent(page);
   });
 });

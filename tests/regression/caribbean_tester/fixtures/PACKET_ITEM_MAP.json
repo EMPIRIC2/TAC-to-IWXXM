@@ -40,7 +40,7 @@
       "packet_item_id": "Q03",
       "source_file": "questionnaire/NMHS User Evaluation (all Services)",
       "test_node_ids": [
-        "apps/frontend/public/help/operator-one-pager.md"
+        "apps/frontend/public/help-files/operator-one-pager.md"
       ],
       "status": "PARTIAL",
       "notes": "",
@@ -159,8 +159,7 @@
       "packet_item_id": "Q12",
       "source_file": "questionnaire/NMHS User Evaluation (all Services)",
       "test_node_ids": [
-        "apps/frontend/src/utils/resultCard.test.ts",
-        "apps/frontend/src/app/components/IwxxmPreviewPane.test.tsx"
+        "apps/frontend/src/utils/resultCard.test.ts"
       ],
       "status": "COVERED",
       "notes": "",
@@ -238,7 +237,7 @@
       "packet_item_id": "Q18",
       "source_file": "questionnaire/NMHS User Evaluation (all Services)",
       "test_node_ids": [
-        "apps/frontend/src/app/components/FileConverter.tsx"
+        "apps/frontend/src/app/components/convert/ConvertPage.test.tsx"
       ],
       "status": "COVERED",
       "notes": "",
@@ -276,7 +275,6 @@
       "packet_item_id": "N1b",
       "source_file": "TT/regional N-series",
       "test_node_ids": [
-        "apps/frontend/src/app/components/IwxxmPreviewPane.test.tsx",
         "tests/regression/caribbean_tester/test_interop_policies.py::test_soft_preview_never_shows_valid_with_publishable_status",
         "tests/regression/caribbean_tester/test_output_validation_warning_catalog.py::test_caribbean_issue_catalog_lists_output_validation_warning"
       ],

@@ -110,7 +110,6 @@ def test_validate_iwxxm_ca_eccc_accepts_3_0_0_rust_path(monkeypatch: pytest.Monk
             {"validate_document": staticmethod(lambda *a, **k: [])},
         )(),
     )
-    monkeypatch.setattr(vi, "xsd_path", lambda _v: xsd)
     monkeypatch.setattr(vi, "schematron_path", lambda _v: sch)
     monkeypatch.setattr(
         vi,
@@ -166,19 +165,12 @@ def test_validate_xsd_schema_not_available(monkeypatch: pytest.MonkeyPatch) -> N
 def test_validate_xsd_schema_parse_error(monkeypatch: pytest.MonkeyPatch) -> None:
     clear_xsd_cache()
 
-    def boom(_version: str) -> etree.XMLSchema:
+    def boom(*_args: str) -> etree.XMLSchema:
         raise etree.XMLSchemaParseError("fatal parse")
 
     monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", boom)
     issues = validate_xsd("<root/>", "2023-1")
     assert issues[0].code == "SCHEMA_PARSE_ERROR"
-
-
-def test_validate_xsd_import_warning_none_schema(monkeypatch: pytest.MonkeyPatch) -> None:
-    clear_xsd_cache()
-    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda _v: None)
-    issues = validate_xsd("<root/>", "2025-2")
-    assert issues[0].code == "SCHEMA_IMPORT_WARNING"
 
 
 def test_validate_xsd_success_with_fake_schema(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -190,7 +182,7 @@ def test_validate_xsd_success_with_fake_schema(monkeypatch: pytest.MonkeyPatch) 
         def validate(self, _doc: object) -> bool:
             return True
 
-    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda _v: _Ok())
+    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda *_a: _Ok())
     assert validate_xsd("<root/>", "2023-1") == []
 
 
@@ -204,7 +196,7 @@ def test_validate_xsd_failure_with_error_log(monkeypatch: pytest.MonkeyPatch) ->
         def validate(self, _doc: object) -> bool:
             return False
 
-    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda _v: _Bad())
+    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda *_a: _Bad())
     issues = validate_xsd("<root/>", "2023-1")
     assert issues[0].code == "XSD_VALIDATION_ERROR"
     assert issues[0].location == "line 1, column 2"
@@ -219,7 +211,7 @@ def test_validate_xsd_failure_empty_error_log(monkeypatch: pytest.MonkeyPatch) -
         def validate(self, _doc: object) -> bool:
             return False
 
-    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda _v: _Bad())
+    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda *_a: _Bad())
     issues = validate_xsd("<root/>", "2023-1")
     assert issues[0].code == "XSD_VALIDATION_ERROR"
 
@@ -233,12 +225,12 @@ def test_validate_xsd_validate_raises(monkeypatch: pytest.MonkeyPatch) -> None:
         def validate(self, _doc: object) -> bool:
             raise RuntimeError("boom")
 
-    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda _v: _Boom())
+    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", lambda *_a: _Boom())
     issues = validate_xsd("<root/>", "2023-1")
     assert issues[0].code == "XSD_VALIDATE_ERROR"
 
 
-def test_compile_schema_2025_substitution_returns_none(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_compile_schema_2025_substitution_is_hard_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     clear_xsd_cache()
     xsd_file = tmp_path / "iwxxm.xsd"
     xsd_file.write_text(
@@ -251,9 +243,10 @@ def test_compile_schema_2025_substitution_returns_none(monkeypatch: pytest.Monke
         raise etree.XMLSchemaParseError("substitutionGroup missing for 2025")
 
     monkeypatch.setattr(etree, "XMLSchema", raise_sub)
-    from iwxxm_validate import xsd as xsd_mod
-
-    assert xsd_mod._compile_schema("2025-2") is None
+    # A schema that does not compile is a hard error, never a silent pass.
+    issues = validate_xsd("<root/>", "2025-2")
+    assert [issue.code for issue in issues] == ["SCHEMA_PARSE_ERROR"]
+    assert issues[0].severity == "error"
 
 
 def test_schematron_malformed_xml() -> None:
@@ -442,7 +435,7 @@ def test_us_catalog_path_none(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
 def test_validate_xsd_generic_compile_error(monkeypatch: pytest.MonkeyPatch) -> None:
     clear_xsd_cache()
 
-    def boom(_version: str) -> etree.XMLSchema:
+    def boom(*_args: str) -> etree.XMLSchema:
         raise ValueError("unsupported")
 
     monkeypatch.setattr("iwxxm_validate.xsd._compile_schema", boom)
@@ -483,7 +476,7 @@ def test_api_returns_immediately_for_mocked_xsd_syntax_error(monkeypatch: pytest
         message="bad XML",
         layer="xsd",
     )
-    monkeypatch.setattr("iwxxm_validate.api.validate_xsd", lambda _xml, _version: [syntax_issue])
+    monkeypatch.setattr("iwxxm_validate.api.validate_xsd", lambda *_a, **_k: [syntax_issue])
 
     report = validate(
         "<root/>",
@@ -584,7 +577,7 @@ def test_validate_xsd_at_path_success(monkeypatch: pytest.MonkeyPatch, tmp_path:
     assert validate_xsd_at_path("<root/>", xsd_file, layer="ca_xsd") == []
 
 
-def test_compile_schema_file_substitution_gap_returns_none(
+def test_compile_schema_file_substitution_gap_raises(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -602,7 +595,8 @@ def test_compile_schema_file_substitution_gap_returns_none(
         raise etree.XMLSchemaParseError("substitutionGroup missing")
 
     monkeypatch.setattr(etree, "XMLSchema", raise_sub)
-    assert xsd_mod._compile_schema_file(str(xsd_file)) is None
+    with pytest.raises(etree.XMLSchemaParseError):
+        xsd_mod._compile_schema_file(str(xsd_file))
 
 
 def test_run_wellformed_lxml_syntax_error() -> None:
@@ -784,17 +778,6 @@ def test_validate_ca_xsd_layer_wmo_root_without_extensions() -> None:
     assert issues == []
 
 
-def test_validate_xsd_at_path_schema_none_import_warning(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from iwxxm_validate.xsd import clear_xsd_cache, validate_xsd_at_path
-
-    clear_xsd_cache()
-    xsd_file = tmp_path / "gap.xsd"
-    xsd_file.write_text("<?xml version='1.0'?><xs:schema/>", encoding="utf-8")
-    monkeypatch.setattr("iwxxm_validate.xsd._compile_schema_file", lambda _p: None)
-    issues = validate_xsd_at_path("<root/>", xsd_file, layer="ca_xsd")
-    assert issues[0].code == "SCHEMA_IMPORT_WARNING"
-
-
 def test_validate_ca_eccc_layered_missing_product_xsd(monkeypatch: pytest.MonkeyPatch) -> None:
     """CA_PRODUCT_XSD_NOT_FOUND when national XSD applies but path is missing.
 
@@ -857,18 +840,18 @@ def test_lxml_core_levels_stop_after_wellformed_error(monkeypatch: pytest.Monkey
         layer="wellformed",
     )
     monkeypatch.setattr(vi, "rust_available", lambda: False)
-    monkeypatch.setattr(vi, "run_wellformed_lxml", lambda _xml: [syntax_issue])
+    monkeypatch.setattr(vi, "validate_xsd", lambda *_a, **_k: [syntax_issue])
     monkeypatch.setattr(
         vi,
-        "validate",
-        lambda *_args, **_kwargs: pytest.fail("XSD fallback must be skipped after syntax failure"),
+        "validate_schematron",
+        lambda *_args, **_kwargs: pytest.fail("Schematron must be skipped after syntax failure"),
     )
 
     report = vi._validate_core_levels(
         "<bad>",
         iwxxm_version="2023-1",
         profile="annex3",
-        selected=("wellformed", "xsd"),
+        selected=("xsd", "schematron"),
     )
 
     assert report.issues == [syntax_issue]

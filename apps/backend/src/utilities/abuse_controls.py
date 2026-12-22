@@ -33,6 +33,9 @@ DEFAULT_DISSEMINATION_PER_MIN = 10
 DEFAULT_MASS_INGEST_PER_MIN = 10
 DEFAULT_API_KEY_ISSUE_PER_MIN = 5
 DEFAULT_MAX_BODY_BYTES = 2_097_152
+#: History import route and its larger body cap (same as ``MAX_IMPORT_BYTES``).
+WORK_SESSION_IMPORT_PATH = "/api/v1/work-sessions/import"
+WORK_SESSION_IMPORT_MAX_BYTES = 5 * 1024 * 1024
 DEFAULT_MASS_INGEST_MAX_FILES = 200
 DEFAULT_MASS_INGEST_MAX_FILE_BYTES = 5_242_880
 DEFAULT_MASS_INGEST_MAX_TOTAL_BYTES = 52_428_800
@@ -329,6 +332,9 @@ class MaxBodySizeMiddleware:
         """
         if str(path).startswith(MASS_INGEST_PATH_PREFIX):
             return get_mass_ingest_max_total_bytes()
+        if str(path) == WORK_SESSION_IMPORT_PATH:
+            # History files up to 5 MB; the route enforces its own cap (FR-088).
+            return max(self.max_bytes, WORK_SESSION_IMPORT_MAX_BYTES)
         return self.max_bytes
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:

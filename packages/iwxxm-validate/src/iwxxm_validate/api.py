@@ -180,7 +180,7 @@ def validate(
         )
 
     if "xsd" in selected:
-        issues.extend(validate_xsd(xml_content, iwxxm_version))
+        issues.extend(validate_xsd(xml_content, iwxxm_version, profile=profile))
         # Malformed XML already reported - skip Schematron
         if any(issue.code == "XML_SYNTAX_ERROR" for issue in issues):
             return ValidationReport(

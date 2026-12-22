@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import logging
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -10,73 +10,245 @@ from typing import Any
 import lxml.etree as _lxml_etree
 
 from iwxxm_validate.models import Issue
-from iwxxm_validate.paths import xsd_path
+from iwxxm_validate.paths import repo_root, us_catalog_path, vendor_iwxxm_root, version_dir, xsd_path
 
 _XSD_LAYER_DEFAULT = "xsd"
 
 # lxml ships without complete type stubs; bind as Any for strict basedpyright.
 etree: Any = _lxml_etree
 
-logger = logging.getLogger(__name__)
+
+# Remote schema locations the IWXXM XSDs import, and the folder under
+# ``externalSchema`` that holds a local copy (see ``catalog.template.xml``).
+_REMOTE_PREFIXES: tuple[tuple[str, str], ...] = (
+    ("http://schemas.opengis.net/", "schemas.opengis.net/"),
+    ("http://schemas.wmo.int/", "schemas.wmo.int/"),
+    ("http://www.aixm.aero/schema/", "aero/aixm/"),
+    ("http://www.w3.org/", "org/w3c/"),
+)
+_IWXXM_REMOTE = "http://schemas.wmo.int/iwxxm/"
+
+
+def _external_roots() -> list[Path]:
+    """
+    Return the folders that hold local copies of the imported schemas.
+
+    Returns
+    -------
+    list[Path]
+        Existing ``externalSchema`` folders, best first.
+    """
+    candidates = [
+        vendor_iwxxm_root() / "externalSchema",
+        repo_root() / "vendor" / "schemas" / "iwxxm-translation" / "externalSchema",
+    ]
+    return [path for path in candidates if path.is_dir()]
+
+
+def local_schema_path(url: str, entry_dir: Path) -> Path | None:
+    """
+    Map a remote schema location to its local copy.
+
+    Parameters
+    ----------
+    url : str
+        Location an XSD imports or includes.
+    entry_dir : Path
+        Folder of the XSD that validation starts from.
+
+    Returns
+    -------
+    Path or None
+        Local file, or ``None`` when the location is not a known remote one
+        or no copy exists.
+
+    Examples
+    --------
+    >>> from pathlib import Path
+    >>> local_schema_path("common.xsd", Path(".")) is None
+    True
+    """
+    if url.startswith(_IWXXM_REMOTE):
+        # http://schemas.wmo.int/iwxxm/<version>/<file> is the pin being validated.
+        version, _, name = url[len(_IWXXM_REMOTE) :].partition("/")
+        if not name:
+            return None
+        if (entry_dir / name).is_file():
+            return entry_dir / name
+        try:
+            local = version_dir(version) / "IWXXM" / name
+        except FileNotFoundError:
+            return None
+        return local if local.is_file() else None
+    for prefix, folder in _REMOTE_PREFIXES:
+        if url.startswith(prefix):
+            rest = folder + url[len(prefix) :]
+            for root in _external_roots():
+                local = root / rest
+                if local.is_file():
+                    return local
+            return None
+    return None
+
+
+class _LocalSchemaResolver(etree.Resolver):  # type: ignore[misc]
+    """Serve imported schemas from local copies; never from the network."""
+
+    def __init__(self, entry_dir: Path) -> None:
+        """
+        Remember where the pinned IWXXM schema lives.
+
+        Parameters
+        ----------
+        entry_dir : Path
+            Folder of the XSD that validation starts from.
+        """
+        super().__init__()  # pyright: ignore[reportUnknownMemberType]  # lxml has no stubs
+        self._entry_dir = entry_dir
+
+    def resolve(self, url: str, _pubid: str, context: Any) -> Any:
+        """
+        Resolve one schema location.
+
+        Parameters
+        ----------
+        url : str
+            Schema location.
+        _pubid : str
+            Public id (unused).
+        context : Any
+            lxml resolver context.
+
+        Returns
+        -------
+        Any
+            lxml input source, or ``None`` for lxml's default file lookup.
+        """
+        local = local_schema_path(url, self._entry_dir)
+        if local is None:
+            return None
+        return self.resolve_filename(str(local), context)
+
+
+def _schema_entry(path: Path) -> Path:
+    """
+    Return the XSD to compile for ``path``.
+
+    ``iwxxm-collect.xsd`` covers both single reports and bulletins
+    (``collect:MeteorologicalBulletin``), so it replaces ``iwxxm.xsd``.
+
+    Parameters
+    ----------
+    path : Path
+        Requested XSD.
+
+    Returns
+    -------
+    Path
+        XSD to compile.
+    """
+    collect = path.with_name("iwxxm-collect.xsd")
+    if path.name == "iwxxm.xsd" and collect.is_file():
+        return collect
+    return path
 
 
 @lru_cache(maxsize=32)
-def _compile_schema_file(xsd_file: str) -> Any | None:
+def _compile_schema_file(xsd_file: str) -> Any:
     """
-    Internal helper ``_compile_schema_file``.
+    Compile an XSD, reading imported schemas from local copies.
 
     Parameters
     ----------
-    xsd_file : object
-        Argument ``xsd_file``.
+    xsd_file : str
+        Path of the XSD.
 
     Returns
     -------
-    object
-        Return value.
+    Any
+        Compiled ``lxml`` schema.
     """
-    path = Path(xsd_file)
-    try:
-        doc = etree.parse(str(path))
-        return etree.XMLSchema(doc)
-    except etree.XMLSchemaParseError as exc:
-        msg = str(exc)
-        if "substitutionGroup" in msg:
-            logger.warning("Non-blocking XSD import gap for %s: %s", path, msg)
-            return None
-        raise
+    path = _schema_entry(Path(xsd_file))
+    parser = etree.XMLParser(no_network=True)
+    parser.resolvers.add(_LocalSchemaResolver(path.parent))
+    return etree.XMLSchema(etree.parse(str(path), parser))
+
+
+_US_NAMESPACE = "http://www.weather.gov/iwxxm-us/3.0"
+_XSD_NAMESPACE = "http://www.w3.org/2001/XMLSchema"
+
+
+@lru_cache(maxsize=8)
+def _us_entry_schema(iwxxm_xsd: str, us_dir: str) -> Path:
+    """
+    Write a schema that joins the IWXXM XSD and the IWXXM-US extension XSDs.
+
+    IWXXM-US elements sit in their own namespace inside IWXXM extension
+    points, so a strict check needs both sets of declarations.
+
+    Parameters
+    ----------
+    iwxxm_xsd : str
+        IWXXM XSD to import.
+    us_dir : str
+        Folder with the IWXXM-US ``*.xsd`` files.
+
+    Returns
+    -------
+    Path
+        Entry XSD in a temporary folder, next to the IWXXM-US include list.
+    """
+    out = Path(tempfile.mkdtemp(prefix="iwxxm-us-xsd-"))
+    includes = "".join(
+        f'<include schemaLocation="{path.resolve().as_uri()}"/>' for path in sorted(Path(us_dir).glob("*.xsd"))
+    )
+    (out / "iwxxm-us.xsd").write_text(
+        f'<schema xmlns="{_XSD_NAMESPACE}" targetNamespace="{_US_NAMESPACE}" '
+        f'elementFormDefault="qualified">{includes}</schema>',
+        encoding="utf-8",
+    )
+    entry = out / "entry.xsd"
+    iwxxm_ns = etree.parse(iwxxm_xsd).getroot().get("targetNamespace") or ""
+    iwxxm_import = (
+        f'<import namespace="{iwxxm_ns}" schemaLocation="{Path(iwxxm_xsd).as_uri()}"/>'
+        if iwxxm_ns
+        else f'<include schemaLocation="{Path(iwxxm_xsd).as_uri()}"/>'
+    )
+    entry.write_text(
+        f'<schema xmlns="{_XSD_NAMESPACE}">{iwxxm_import}'
+        f'<import namespace="{_US_NAMESPACE}" schemaLocation="iwxxm-us.xsd"/></schema>',
+        encoding="utf-8",
+    )
+    return entry
 
 
 @lru_cache(maxsize=16)
-def _compile_schema(iwxxm_version: str) -> Any | None:
+def _compile_schema(iwxxm_version: str, profile: str = "annex3") -> Any:
     """
-    Internal helper ``_compile_schema``.
+    Compile the IWXXM XSD of a release.
 
     Parameters
     ----------
-    iwxxm_version : object
-        Argument ``iwxxm_version``.
+    iwxxm_version : str
+        IWXXM release line.
+    profile : str, optional
+        ``iwxxm_us`` adds the IWXXM-US extension XSDs. By default ``'annex3'``.
 
     Returns
     -------
-    object
-        Return value.
+    Any
+        Compiled ``lxml`` schema.
     """
-    path = xsd_path(iwxxm_version)
-    try:
-        doc = etree.parse(str(path))
-        return etree.XMLSchema(doc)
-    except etree.XMLSchemaParseError as exc:
-        msg = str(exc)
-        if "substitutionGroup" in msg and "2025" in iwxxm_version:
-            logger.warning("Non-blocking XSD import gap for %s: %s", iwxxm_version, msg)
-            return None
-        raise
+    path = _schema_entry(xsd_path(iwxxm_version).resolve())
+    us_catalog = us_catalog_path() if profile == "iwxxm_us" else None
+    if us_catalog is not None:
+        path = _us_entry_schema(str(path), str(us_catalog.parent.resolve()))
+    return _compile_schema_file(str(path))
 
 
 def _validate_against_schema(
     xml_content: str,
-    schema: Any | None,
+    schema: Any,
     *,
     layer: str,
     schema_label: str,
@@ -110,18 +282,6 @@ def _validate_against_schema(
                 message=f"XML parsing failed: {exc}",
                 layer=layer,
                 location=f"line {getattr(exc, 'lineno', '?')}",
-            )
-        ]
-
-    if schema is None:
-        return [
-            Issue(
-                severity="warning",
-                code="SCHEMA_IMPORT_WARNING",
-                message=(
-                    f"Schema has import resolution issues for {schema_label} (non-blocking); strict XSD check skipped"
-                ),
-                layer=layer,
             )
         ]
 
@@ -218,7 +378,7 @@ def validate_xsd_at_path(
     return _validate_against_schema(xml_content, schema, layer=layer, schema_label=str(path))
 
 
-def validate_xsd(xml_content: str, iwxxm_version: str) -> list[Issue]:
+def validate_xsd(xml_content: str, iwxxm_version: str, *, profile: str = "annex3") -> list[Issue]:
     """
     Validate IWXXM XML against the vendored XSD.
 
@@ -235,7 +395,7 @@ def validate_xsd(xml_content: str, iwxxm_version: str) -> list[Issue]:
         Empty on success; otherwise schema / parse findings.
     """
     try:
-        schema = _compile_schema(iwxxm_version)
+        schema = _compile_schema(iwxxm_version, profile)
     except FileNotFoundError as exc:
         return [
             Issue(

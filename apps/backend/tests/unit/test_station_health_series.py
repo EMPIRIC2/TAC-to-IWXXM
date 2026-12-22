@@ -273,7 +273,9 @@ def test_postgres_store_get_station_series_from_rows() -> None:
     payload = store.get_station_series("KJFK", "tac_syntax_validity", "1d", "1h")
     assert payload is not None
     assert len(payload["points"]) == 24
-    assert payload["points"][-1]["numerator"] == 1
+    # The report is 3 minutes old: in the first minutes of an hour it sits in the bucket before the last.
+    assert sum(point["numerator"] for point in payload["points"][-2:]) == 1
+    assert sum(point["numerator"] for point in payload["points"]) == 1
 
 
 def test_postgres_store_get_station_series_unknown_and_error() -> None:

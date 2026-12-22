@@ -55,7 +55,14 @@ docs.
 | Auth JWT verify (server) | JWKS-only (PyJWT + fetched JWKS); cache keys with TTL | API only; `SUPABASE_JWT_SECRET` retired for product verify |
 | Public API key (demo) | `DEMO_API_KEY` | API / `.env`; plaintext demo key accepted without DB row (A-007); FE may mirror as `api.demoApiKey` |
 | API key enforcement | `API_KEY_REQUIRED` | API / `.env` (default **false** until set); staging/prod set **true** (NFR-007) |
+| Require Rust Schematron validator | `REQUIRE_NATIVE_VALIDATOR` | API image sets **1**: `GET /health` answers 503 when `iwxxm_validate._rust` does not import, so a build that would skip Schematron never becomes ready. Unset locally |
 | API key issue rate limit | `RATE_LIMIT_API_KEY_ISSUE_PER_MIN` | API / `.env` (default **5** per IP) |
+| Privacy policy version (TR-17) | `PRIVACY_POLICY_VERSION` | API / `.env` (default **2026-12-18**); stamped on each consent record |
+| Privacy data retention (TR-17) | `PRIVACY_RETENTION_DAYS` | API / `.env`; unset = nothing is purged (period not chosen yet); used by `purge_expired` |
+| Privacy usage-event rate limit | `RATE_LIMIT_PRIVACY_EVENTS_PER_MIN` | API / `.env` (default **60**) |
+| Privacy error-report rate limit | `RATE_LIMIT_PRIVACY_ERRORS_PER_MIN` | API / `.env` (default **20**) |
+| Privacy consent / export / delete rate limit | `RATE_LIMIT_PRIVACY_PER_MIN` | API / `.env` (default **20**) |
+| Account deletion Admin API key (TR-18) | `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_ROLE_KEY`) | API secret only, never FE; with `SUPABASE_URL`; unset = `DELETE /api/v1/account` answers 503 |
 | Public rate limit (per key+IP) | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **60**) |
 | mass file ingest rate limit | `RATE_LIMIT_MASS_INGEST_PER_MIN` | API / `.env` (default **10**) |
 | Dissemination rate limit | `RATE_LIMIT_DISSEMINATION_PER_MIN` | API / `.env` (default **10**) |
@@ -81,6 +88,8 @@ docs.
 | Live map import cap (live TAC map) | `LIVE_MAP_IMPORT_LIMIT` | API timer only, default `40` |
 | Live map cache (live TAC map) | `LIVE_MAP_CACHE_URL` | Same product database as `DATABASE_URL` |
 | Live map eval cron interval (FR-045) | `LIVE_MAP_EVAL_INTERVAL_SEC` | API or worker schedule; default **900** (15 minutes); staging and prod |
+| Work-session trash purge interval (FR-089) | `WORK_SESSION_TRASH_PURGE_INTERVAL_SEC` | API; seconds between purges of sessions trashed more than 30 days ago; default **86400** (daily), minimum 60, `0` or `off` turns the purge off (local runs against a shared database) |
+| Station health verdict config (FR-091) | `STATION_HEALTH_VERDICT_CONFIG_PATH` | API; optional path override for `config/station-health/verdict.json` (target, CMO members, CMO criteria) |
 | Live map eval refresh route (FR-045) | `LIVE_MAP_EVAL_REFRESH_ENABLED` | API; default **false** (public POST refresh off; cron owns writes) |
 | AWC map provider warm loop (F37) | `AWC_MAP_PROVIDER_REFRESH` | API / map-translator; default **1** (bulk METAR + stations on ~5m TTL) |
 | AWC live METAR/TAF API cache TTL | `AWC_MAP_DATA_API_TTL_SEC` | Default **240** seconds |

@@ -32,12 +32,15 @@ from .live_map_cache_part_1 import (
     _PlaceJson,
     _product,
     _radius_m,
+    _received_at,
     _ReportJson,
     _stamp,
     _tac,
     _translation_status,
     engine_for_url,
     live_map_reports,
+    received_now,
+    received_text,
     retention_cutoff,
 )
 
@@ -126,7 +129,7 @@ class LiveMapCache:
         cutoff_stamp = _stamp(retention_cutoff())
         with self._engine.begin() as conn:
             existing = conn.execute(
-                select(_tac, _iwxxm, _issues_json, _translation_status).where(
+                select(_tac, _iwxxm, _issues_json, _translation_status, _received_at).where(
                     _place_key == report.place_key,
                     _product == report.product,
                     _observed_at == stamp,
@@ -135,6 +138,8 @@ class LiveMapCache:
             kept_iwxxm = report.iwxxm
             kept_issues = json.dumps(list(report.issues))
             kept_status = report.translation_status
+            # A refresh of a stored row keeps the first receive time (FR-090).
+            kept_received = existing[4] if existing is not None and existing[4] is not None else received_now()
             if (
                 existing is not None
                 and existing[0] == report.tac
@@ -165,6 +170,7 @@ class LiveMapCache:
                     iwxxm=kept_iwxxm,
                     issues_json=kept_issues,
                     translation_status=kept_status,
+                    received_at=kept_received,
                 )
             )
             ids = conn.execute(
@@ -262,6 +268,7 @@ class LiveMapCache:
                     _radius_m,
                     _iwxxm,
                     _issues_json,
+                    _received_at,
                 )
                 .where(
                     _product.in_(products),
@@ -305,6 +312,7 @@ class LiveMapCache:
                         "tac": str(row.tac),
                         "iwxxm": str(row.iwxxm) if row.iwxxm else None,
                         "issues": issues,
+                        "received_at": received_text(row.received_at),
                     }
                 )
         return list(grouped.values())
