@@ -146,8 +146,8 @@ describe('selection, compare and foot', () => {
   });
 
   it('writes the foot and the needs action line', () => {
-    expect(footText(2, 3, true, 95, 'Confirm CAR / CMO target')).toBe(
-      'Showing 2 of 3 stations, not met first · Target 95% [confirm CAR / CMO target] · a blank cell means the metric does not apply',
+    expect(footText(2, 3, true, 95, 'provisional')).toBe(
+      'Showing 2 of 3 stations, not met first · Target 95% (provisional) · a blank cell means the metric does not apply',
     );
     expect(footText(2, 3, false, 90, '')).toBe(
       'Showing 2 of 3 stations · Target 90% · a blank cell means the metric does not apply',
@@ -199,7 +199,7 @@ describe('selection, compare and foot', () => {
       countries: [],
       cmoConfigured: false,
     });
-    expect(empty.notYet[2]).toBe('95% target [confirm CAR / CMO target]');
+    expect(empty.notYet[2]).toBe('95% target (provisional)');
     const loaded = pageValues(overview({ target_pct: 90, target_note: '' }));
     expect(loaded.notYet[2]).toBe('90% target');
     expect(loaded.cmoConfigured).toBe(true);

@@ -3,7 +3,7 @@
 Builds a header block and sections (metrics by station, below-target list,
 incidents, metric definitions) from the overview data. The stores keep only
 90 days of reports, so the longest period is 90 days. CMO criteria are never invented: while they are not set the
-report says "CMO criteria: to confirm". [Corpus: fr FR-090..FR-097] [Corpus: api]
+report says "CMO criteria: not set up". [Corpus: fr FR-090..FR-097] [Corpus: api]
 """
 
 from __future__ import annotations
@@ -231,7 +231,7 @@ def _measure_lines(payload: dict[str, Any], measures: tuple[str, ...]) -> list[t
         lines.append(("WMO WDQMS availability categories", "per station, in the station table"))
     if "cmo" in measures:
         cmo = payload["cmo_criteria"]
-        value = cmo["note"] if cmo["configured"] else "to confirm"
+        value = cmo["note"] if cmo["configured"] else "not set up"
         lines.append((str(cmo["label"]), value))
     return lines
 
@@ -308,7 +308,7 @@ def build_audit_report(
         ("Report", "Station health audit report"),
         ("Period", f"{WINDOW_NAMES[window]}: {payload['range']['start']} to {payload['range']['end']}"),
         ("Generated", payload["computed_at"]),
-        ("Target", f"{payload['target_pct']:g}% [{payload['target_note']}]"),
+        ("Target", f"{payload['target_pct']:g}% ({payload['target_note']})"),
         ("Stations", f"{summary['station_count']} with reports; {summary['met_count']} met WMO standards"),
     ]
     if not payload["schematron_in_monitoring"]:

@@ -23,7 +23,6 @@ import {
   LMP_METRICS_FAILED,
   LMP_METRICS_FAILED_SUB,
   LMP_METRICS_LOADING,
-  LMP_NOTICE_NOT_YET,
   LMP_NOTICE_SUMMARY,
   LMP_NOTICE_WORKS,
   LMP_REGION_CHIPS,
@@ -268,7 +267,7 @@ export function LiveMapPage({ onNavigate, focusStation = '' }: LiveMapPageProps)
         pageId="map"
         summary={LMP_NOTICE_SUMMARY}
         worksNow={LMP_NOTICE_WORKS}
-        notYet={LMP_NOTICE_NOT_YET}
+        notYet={[]}
         onNavigate={onNavigate}
       />
       {filtOpen ? <LiveMapFilterPanel filters={filters} onChange={setFilters} /> : null}

@@ -6,7 +6,7 @@
  */
 
 import type { HealthOverview, HealthStation } from './stationHealthOverviewApi';
-import { confirmNote, fill, SH, SH_METRIC_NAMES } from './stationHealthPageCopy';
+import { statusNote, fill, SH, SH_METRIC_NAMES } from './stationHealthPageCopy';
 import {
   colKind,
   isMetric,
@@ -386,7 +386,7 @@ export function footText(
 ): string {
   const count =
     fill(SH.showing, { x: shown, y: total }) + (ranked ? SH.notMetFirst : '');
-  const tgt = fill(SH.targetFoot, { t: formatPct(target) }) + confirmNote(note, false);
+  const tgt = fill(SH.targetFoot, { t: formatPct(target) }) + statusNote(note);
   return `${count} · ${tgt} · ${SH.blankCell}`;
 }
 
@@ -473,9 +473,6 @@ export function pageValues(data: HealthOverview | null): HealthPageValues {
       ? data.cmo_criteria
       : { label: SH.defaultCmoLabel, configured: false, note: SH.defaultCmoNote },
     cmoConfigured: stations.some((s) => s.cmo_member),
-    notYet: [
-      ...SH.notYet,
-      `${formatPct(target)}% ${SH.targetItem}${confirmNote(note, false)}`,
-    ],
+    notYet: [...SH.notYet, `${formatPct(target)}% ${SH.targetItem}${statusNote(note)}`],
   };
 }

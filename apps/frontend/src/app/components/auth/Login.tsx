@@ -177,7 +177,7 @@ export function Login({
           Continue with your organisation
         </Button>
         <p className="pg-hint" style={{ marginTop: 6 }}>
-          Not available yet. {PRIVACY_NOTICE.signInProviders}
+          {`Not available yet. ${PRIVACY_NOTICE.signInProviders}`.trim()}
         </p>
       </div>
     </AuthFrame>

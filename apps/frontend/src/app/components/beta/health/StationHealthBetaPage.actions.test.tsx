@@ -158,14 +158,14 @@ describe('needs action', () => {
 describe('definitions and export', () => {
   it('opens the definitions with the API target', async () => {
     vi.mocked(api.fetchHealthOverview).mockResolvedValueOnce(
-      overview({ target_pct: 90, target_note: 'Confirm CMO target' }),
+      overview({ target_pct: 90, target_note: 'provisional' }),
     );
     await renderPage();
     const toggle = screen.getByTestId('health-how-toggle');
     expect(toggle).toHaveTextContent('Definitions, the 90% target and sources.');
     fireEvent.click(toggle);
     expect(screen.getByTestId('health-how-target')).toHaveTextContent(
-      '90% for availability and timeliness, as in ICAO regional OPMET monitoring. [Confirm CMO target]',
+      '90% for availability and timeliness, as in ICAO regional OPMET monitoring. (provisional)',
     );
     expect(screen.getByTestId('health-how-list')).toHaveTextContent(
       'from 15 min before to 6 min after observation time',
@@ -204,7 +204,7 @@ describe('audit report', () => {
     await renderPage('tok');
     fireEvent.click(screen.getByTestId('health-audit-open'));
     const drawer = await screen.findByTestId('health-audit');
-    expect(drawer).toHaveTextContent('CMO criteria [to confirm]');
+    expect(drawer).toHaveTextContent('CMO criteria (not set up)');
     expect(drawer).toHaveTextContent(
       'ICAO OPMET monitoring (availability, timeliness, 95%)',
     );
@@ -256,7 +256,7 @@ describe('audit report', () => {
     render(<StationHealthBetaPage onNavigate={nav} />);
     fireEvent.click(screen.getByTestId('health-audit-open'));
     expect(await screen.findByTestId('health-audit')).toHaveTextContent(
-      'CMO criteria [to confirm]',
+      'CMO criteria (not set up)',
     );
   });
 
@@ -271,7 +271,7 @@ describe('audit report', () => {
     expect(await screen.findByTestId('health-audit')).toHaveTextContent(
       'CMO rule 2026',
     );
-    expect(screen.getByTestId('health-audit')).not.toHaveTextContent('[to confirm]');
+    expect(screen.getByTestId('health-audit')).not.toHaveTextContent('(not set up)');
   });
 
   it('gives focus back to the Audit report button on Escape', async () => {

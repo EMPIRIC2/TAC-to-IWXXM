@@ -12,7 +12,7 @@ import {
   type AuditReportQuery,
 } from '@/utils/stationHealthOverviewApi';
 import { formatPct } from '@/utils/stationHealthPageCells';
-import { confirmNote, fill } from '@/utils/stationHealthPageCopy';
+import { statusNote, fill } from '@/utils/stationHealthPageCopy';
 import { SH_AUDIT } from '@/utils/stationHealthPageCopyForms';
 import { saveBlob } from '@/utils/stationHealthPageCsv';
 import { apiErrorText } from '@/utils/stationHealthPageForms';
@@ -166,7 +166,7 @@ export function HealthAuditDrawer({
     { key: 'wdqms', label: SH_AUDIT.wdqms },
     {
       key: 'cmo',
-      label: cmo.label + (cmo.configured ? '' : confirmNote(cmo.note, false)),
+      label: cmo.label + (cmo.configured ? '' : statusNote(cmo.note)),
     },
   ];
 
