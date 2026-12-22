@@ -9,6 +9,7 @@ from typing import Any, cast
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.profiles.annex3_emit._common import *
+from tac2iwxxm.vona_duration import vona_iso_duration
 
 _VONA_FORBIDDEN_ROOTS = frozenset(
     {
@@ -58,39 +59,6 @@ def _required_text(element: str, value: object) -> str:
     if value:
         return f"\n    <iwxxm:{element}>{escape(str(value))}</iwxxm:{element}>"
     return f'\n    <iwxxm:{element} nilReason="{_NIL_MISSING}"/>'
-
-
-_DUR_PART = re.compile(r"(\d+)\s*(HR|H|MIN|M)\b")
-
-
-def _iso_duration(text: str) -> str:
-    """
-    Turn a VONA ``DUR`` value such as ``2HR`` or ``1HR 30MIN`` into ISO 8601.
-
-    Parameters
-    ----------
-    text : str
-        ``DUR`` field text.
-
-    Returns
-    -------
-    str
-        ISO 8601 duration such as ``PT2H``, or ``""`` when the text has no
-        hours or minutes to read.
-
-    Examples
-    --------
-    >>> _iso_duration("1HR 30MIN")
-    'PT1H30M'
-    >>> _iso_duration("ONGOING")
-    ''
-    """
-    parts = _DUR_PART.findall(text.upper())
-    hours = sum(int(value) for value, unit in parts if unit.startswith("H"))
-    minutes = sum(int(value) for value, unit in parts if unit.startswith("M"))
-    if not hours and not minutes:
-        return ""
-    return "PT" + (f"{hours}H" if hours else "") + (f"{minutes}M" if minutes else "")
 
 
 def _fmt_coord(value: float) -> str:
@@ -321,7 +289,7 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                         </gml:TimeInstant>
                     </iwxxm:onsetTime>"""
     duration_xml = ""
-    iso_duration = _iso_duration(str(ir.get("duration") or ""))
+    iso_duration = vona_iso_duration(str(ir.get("duration") or ""))
     if iso_duration:
         # ``iwxxm:duration`` is a gml:TimePeriodPropertyType, so plain text is not valid.
         begin = (

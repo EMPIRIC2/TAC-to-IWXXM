@@ -595,7 +595,7 @@
     {
       "code": "VONA_DUR_UNREADABLE",
       "severity": "warning",
-      "message_template": "The VONA DUR text could not be read as hours or minutes, so the duration was left out of the IWXXM. The IWXXM duration is a time period and cannot hold free text such as ONGOING. Conversion can continue. Give the duration in hours or minutes (for example 2HR or 1HR 30MIN), or use NIL.",
+      "message_template": "The VONA DUR text could not be read as days, hours or minutes, so the duration was left out of the IWXXM. The IWXXM duration is a time period and cannot hold free text such as ONGOING. Conversion can continue. Give only days, hours and minutes (for example 2HR, 1HR 30MIN or 1 DAY 2HR), or use NIL.",
       "product": "vona",
       "tags": [
         "convert",
@@ -613,7 +613,7 @@
       "replacement_url": null,
       "issue_type": "convert_output",
       "source_access": "public",
-      "source_locator": "IWXXM metFeature.xsd Volcano/duration; fires on convert when DUR has no hours or minutes"
+      "source_locator": "IWXXM metFeature.xsd Volcano/duration; fires on convert when any of the DUR text is not days, hours or minutes"
     }
   ]
 }

@@ -53,7 +53,7 @@ def test_tc_val_strict_013_unreadable_duration_gives_one_warning() -> None:
     assert note.severity == "warning"
     assert note.location == "duration"
     assert note.message == (
-        'VONA DUR "ONGOING" could not be read as hours or minutes, so the duration was left out of the IWXXM.'
+        'VONA DUR "ONGOING" could not be read as days, hours or minutes, so the duration was left out of the IWXXM.'
     )
     assert tac[note.start : note.end] == "ONGOING"
 
@@ -64,13 +64,44 @@ def test_tc_val_strict_013_unreadable_duration_gives_one_warning() -> None:
         ("DUR:\t\tABOUT A DAY", "ABOUT A DAY"),
         ("DUR: ONGOING=", "ONGOING"),
         ("DUR: 0HR", "0HR"),
+        ("DUR: APPROX 2HR", "APPROX 2HR"),
+        ("DUR: 2HR OR MORE", "2HR OR MORE"),
+        ("DUR: 2-3HR", "2-3HR"),
+        ("DUR: 1.5HR", "1.5HR"),
+        ("DUR: 2HR 3HR", "2HR 3HR"),
+        ("DUR: 1 WEEK 2HR", "1 WEEK 2HR"),
+        ("DUR: 2HR AND", "2HR AND"),
         ("DUR: ONGOING SINCE\n     LAST NOTICE", "ONGOING SINCE LAST NOTICE"),
         ("DUR:\n     ONGOING", "ONGOING"),
     ],
 )
 def test_tc_val_strict_013_warning_names_the_text(line: str, text: str) -> None:
-    (note,) = _notes(VONA.format(dur=line))
+    tac = VONA.format(dur=line)
+    (note,) = _notes(tac)
     assert f'"{text}"' in note.message
+    assert "<iwxxm:duration>" not in (convert(tac, product="vona").xml or "")
+
+
+@pytest.mark.parametrize(
+    ("text", "iso"),
+    [
+        ("2HR", "PT2H"),
+        ("30MIN", "PT30M"),
+        ("1HR 30MIN", "PT1H30M"),
+        ("1HR30MIN", "PT1H30M"),
+        ("1 DAY 2HR", "P1DT2H"),
+        ("2 DAYS", "P2D"),
+        ("1 DAY, 2HR AND 30MIN", "P1DT2H30M"),
+        ("1 DAY AND 30MIN", "P1DT30M"),
+        ("1 DAY\n     2HR", "P1DT2H"),
+    ],
+)
+def test_tc_val_strict_013_whole_text_is_written(text: str, iso: str) -> None:
+    result = convert(VONA.format(dur=f"DUR: {text}"), product="vona")
+    assert result.xml
+    assert f"<gml:duration>{iso}</gml:duration>" in result.xml
+    assert validate_xsd(result.xml, "2025-2") == []
+    assert [issue for issue in result.issues if issue.code == CODE] == []
 
 
 @pytest.mark.parametrize(

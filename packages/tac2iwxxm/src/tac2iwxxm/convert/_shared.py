@@ -45,7 +45,6 @@ from tac2iwxxm.profiles.annex3_emit import (
     emit_swxa_annex3,
     emit_vona_annex3,
 )
-from tac2iwxxm.profiles.annex3_emit.vona import _iso_duration
 from tac2iwxxm.profiles.ca_eccc import CA_IWXXM_VERSION
 from tac2iwxxm.slot_builders.metar_speci import fold_observation_case, parse_metar_speci
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_airmet, parse_sigmet
@@ -65,6 +64,7 @@ from tac2iwxxm.time_anchor import (
     pop_bulletin_anchor,
     push_bulletin_anchor,
 )
+from tac2iwxxm.vona_duration import vona_iso_duration
 from metar_shared.time_tokens import is_incomplete_issue_time_message
 
 _SUPPORTED_PRODUCTS = frozenset({"METAR", "SPECI", "TAF", "SIGMET", "AIRMET", "VAA", "TCA", "SWXA", "VONA"})
@@ -243,8 +243,8 @@ def append_remarks_outcome_issues(
 def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[ConvertIssue]) -> None:
     """Append VONA_DUR_UNREADABLE when ``DUR`` text is left out of the IWXXM.
 
-    ``iwxxm:duration`` is a time period, so text without hours or minutes has no
-    valid form there.
+    ``iwxxm:duration`` is a time period, so text that is not wholly days,
+    hours and minutes has no valid form there.
 
     Parameters
     ----------
@@ -264,7 +264,7 @@ def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[Con
     """
     words = str(ir.get("duration") or "").split()
     text = " ".join(words)
-    if not text or _iso_duration(text):
+    if not text or vona_iso_duration(text):
         return
     match = re.search(r"(?m)^\s*DUR\s*:\s*(" + r"\s+".join(map(re.escape, words)) + ")", tac)
     issues.append(
@@ -272,7 +272,7 @@ def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[Con
             severity="warning",
             code="VONA_DUR_UNREADABLE",
             message=(
-                f'VONA DUR "{text}" could not be read as hours or minutes, so the duration was left out of the IWXXM.'
+                f'VONA DUR "{text}" could not be read as days, hours or minutes, so the duration was left out of the IWXXM.'
             ),
             location="duration",
             start=match.start(1) if match else None,
