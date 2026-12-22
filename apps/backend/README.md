@@ -421,7 +421,6 @@ fastapi>=0.110
 uvicorn>=0.23
 python-multipart>=0.0.20
 pyjwt>=2.8.0
-python-jose[cryptography]>=3.3.0
 httpx>=0.28.1
 ```
 

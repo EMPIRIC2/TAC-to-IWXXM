@@ -116,6 +116,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 - Backend tests outside `tests/unit` now run in CI (`make test-integration-backend`)
   and a skip there fails the job. Before, no job ran most of them, and they skipped
   silently when schemas or sample data were missing (TC-QV-013). [Corpus: tests]
+- CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
+  statistics to the hosted database it points to on every run. The API log names only
+  the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]
 - `POST /api/v1/validate` lists XSD or Schematron under `layers_failed` when that
   check rejected the file. Both stayed under `layers_passed`, so the page showed a
   tick on a failed step. Convert and Results now also show the XSD or Schematron
