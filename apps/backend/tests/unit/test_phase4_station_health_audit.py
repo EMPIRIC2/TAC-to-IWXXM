@@ -64,7 +64,7 @@ def test_csv_default(seeded) -> None:
     assert re.fullmatch(r'attachment; filename="station-health-audit-30d-\d{8}\.csv"', disposition)
     rows = _rows(response.text)
     assert rows[0] == ["Report", "Station health audit report"]
-    assert ["Target", "95% [Confirm CAR / CMO target]"] in rows
+    assert ["Target", "95% (provisional)"] in rows
     assert ["Note", "Supports QMS evidence for Annex 3 quality management."] in rows
     assert ["IWXXM Schematron", "not run in monitoring; the column is blank"] in rows
     assert not any(row and row[0] == "CMO criteria" for row in rows)
@@ -96,7 +96,7 @@ def test_csv_cmo_and_90d(seeded) -> None:
     )
     rows = _rows(response.text)
     assert "station-health-audit-90d-" in response.headers["content-disposition"]
-    assert ["CMO criteria", "to confirm"] in rows
+    assert ["CMO criteria", "not set up"] in rows
     assert seeded.client.get(URL, params={"window": "365d"}).status_code == 422
     assert ["Metrics by station"] not in rows
     assert ["Metric definitions and data sources"] in rows

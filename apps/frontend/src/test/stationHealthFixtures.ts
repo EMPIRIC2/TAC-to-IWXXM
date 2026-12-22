@@ -96,8 +96,8 @@ export function overview(over: Partial<HealthOverview> = {}): HealthOverview {
     range: { start: '2026-11-17T00:00:00Z', end: '2026-12-17T00:00:00Z' },
     computed_at: '2026-12-16T18:00:00Z',
     target_pct: 95,
-    target_note: 'Confirm CAR / CMO target',
-    cmo_criteria: { label: 'CMO criteria', configured: false, note: 'To confirm' },
+    target_note: 'provisional',
+    cmo_criteria: { label: 'CMO criteria', configured: false, note: 'not set up' },
     schematron_in_monitoring: false,
     stations: STATIONS,
     summary: {

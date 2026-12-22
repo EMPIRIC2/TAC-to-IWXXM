@@ -78,9 +78,9 @@ def test_empty_store(clients) -> None:
         "open_incidents": 0,
         "schematron_not_run": True,
     }
-    assert payload["cmo_criteria"] == {"label": "CMO criteria", "configured": False, "note": "To confirm"}
+    assert payload["cmo_criteria"] == {"label": "CMO criteria", "configured": False, "note": "not set up"}
     assert payload["target_pct"] == 95.0
-    assert payload["target_note"] == "Confirm CAR / CMO target"
+    assert payload["target_note"] == "provisional"
     assert "grade" not in json.dumps(payload)
 
 

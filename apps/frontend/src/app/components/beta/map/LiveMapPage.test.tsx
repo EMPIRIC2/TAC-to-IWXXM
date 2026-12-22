@@ -228,9 +228,10 @@ describe('LiveMapPage', () => {
     expect(screen.getByTestId('map-legend')).toHaveTextContent(
       'OpenStreetMap contributors, ODbL',
     );
-    expect(screen.getByTestId('map-beta-notice')).toHaveTextContent(
-      '[Confirm: export of the current view]',
-    );
+    const notice = screen.getByTestId('map-beta-notice');
+    expect(notice).toHaveTextContent('Station details and the stations table');
+    // Nothing is listed as missing, so the column is left out.
+    expect(notice).not.toHaveTextContent('Not yet');
     expect(drawPlace).toHaveBeenCalled();
   });
 

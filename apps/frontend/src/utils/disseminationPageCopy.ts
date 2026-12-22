@@ -186,7 +186,7 @@ export const DT = {
     'The name that identifies the publishing centre on WIS2. It is part of every topic.',
   topic:
     'The WIS2 channel the data is published under. Subscribers choose which topics to receive.',
-  edis: 'Email Data Input System of the US National Weather Service. It takes bulletins by email and relays them onward. [confirm wording]',
+  edis: 'Email Data Input System of the US National Weather Service. It takes bulletins by email and relays them onward.',
 } as const;
 
 /** Labels of the heading fields. */

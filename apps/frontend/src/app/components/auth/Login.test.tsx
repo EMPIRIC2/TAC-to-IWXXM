@@ -49,9 +49,7 @@ describe('Login', () => {
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
     expect(screen.getByTestId('login-keep')).toBeChecked();
     expect(screen.getByTestId('login-organisation')).toBeDisabled();
-    expect(
-      screen.getByText(/Not available yet\. \[Confirm which sign-in providers/),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Not available yet.')).toBeInTheDocument();
     expect(screen.getByTestId('auth-account-adds')).toHaveTextContent(
       'What an account adds',
     );

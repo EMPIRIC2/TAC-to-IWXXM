@@ -110,12 +110,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
-- A METAR or SPECI that cannot be translated (for example a `18///` temperature
-  group) now gives schema-valid IWXXM: the failed-translation document put
-  `observationTime` before `aerodrome`, which the XSD rejects. [Corpus: product §F6]
-- Backend tests outside `tests/unit` now run in CI (`make test-integration-backend`)
-  and a skip there fails the job. Before, no job ran most of them, and they skipped
-  silently when schemas or sample data were missing (TC-QV-013). [Corpus: tests]
+- Pages no longer show owner to-dos such as "[Confirm with CMO]" (Live map, Live feed,
+  Station health, Dissemination, WIS2 setup, Sign in). The Station health target now
+  reads "provisional" and the CMO criteria "not set up", on the page and in the audit
+  report (TC-UIR-COPY-001). [Corpus: ui-style] [Corpus: product §F39]
 - CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert
   statistics to the hosted database it points to on every run. The API log names only
   the database host (TC-CI-DB-001). [Corpus: ops] [Corpus: env]
@@ -206,6 +204,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   hard-convert `TRANSLATION_FAILED` surfaces the Failed-TAC cue; decoding
   library entries include INVALID_AHL / SA / SP / TRANSLATION_FAILED /
   UNKNOWN_ICAO / METAR tokens.
+- A METAR or SPECI that cannot be translated (for example a `18///` temperature
+  group) now gives schema-valid IWXXM: the failed-translation document put
+  `observationTime` before `aerodrome`, which the XSD rejects. [Corpus: product §F6]
+- Backend tests outside `tests/unit` now run in CI (`make test-integration-backend`)
+  and a skip there fails the job. Before, no job ran most of them, and they skipped
+  silently when schemas or sample data were missing (TC-QV-013). [Corpus: tests]
 
 ### Added
 - Convert operator UX (TT feedback): explicit **Passed** status aligned across

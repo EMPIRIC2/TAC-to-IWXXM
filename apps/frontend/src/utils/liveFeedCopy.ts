@@ -172,9 +172,6 @@ export const LIVE_FEED_FOOT_ROWS = 'open a row for the report text and timing';
 export const LIVE_FEED_FOOT_KEEPS_ONE = 'keeps the last 1 hour';
 /** Footer: hours kept. */
 export const LIVE_FEED_FOOT_KEEPS = 'keeps the last {n} hours';
-/** Footer: retention not known (owner to-do marker from the design). */
-export const LIVE_FEED_FOOT_KEEPS_UNKNOWN =
-  '[confirm how far back the feed keeps reports]';
 /** Footer: what late means with live data. */
 export const LIVE_FEED_FOOT_LATE_MEANS =
   'Late means this app received the report after the window; times come from the Aviation Weather Center pull.';
@@ -259,6 +256,5 @@ export const LIVE_FEED_COPY: OperatorVisibleCopyEntry[] = [
   { id: 'feed.foot-rows', text: LIVE_FEED_FOOT_ROWS },
   { id: 'feed.foot-keeps-one', text: LIVE_FEED_FOOT_KEEPS_ONE },
   { id: 'feed.foot-keeps', text: LIVE_FEED_FOOT_KEEPS },
-  { id: 'feed.foot-keeps-unknown', text: LIVE_FEED_FOOT_KEEPS_UNKNOWN },
   { id: 'feed.foot-late-means', text: LIVE_FEED_FOOT_LATE_MEANS },
 ];

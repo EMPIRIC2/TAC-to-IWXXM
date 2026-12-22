@@ -17,9 +17,6 @@ export const SH_METAR_WINDOW = 'from 15 min before to 6 min after observation ti
 /** TAF timeliness window, as the monitoring profile measures it. */
 export const SH_TAF_WINDOW = '30 to 60 min before validity start';
 
-/** Owner to-do after a timeliness window that differs from the design. */
-export const SH_WINDOW_CONFIRM = '[confirm against the CAR / CMO rule]';
-
 /** Page copy, keyed by role. */
 export const SH = {
   title: 'Station health',
@@ -27,16 +24,16 @@ export const SH = {
   worksNow: [
     'METAR and TAF timeliness for each station',
     'TAC syntax valid and IWXXM XSD pass',
-    'Audit report and CSV export [confirm]',
+    'Audit report and CSV export',
   ],
   notYet: [
     'Availability: needs the expected report schedule for each station',
     'IWXXM Schematron pass: not run in monitoring',
   ],
   targetItem: 'target',
-  defaultTargetNote: 'Confirm CAR / CMO target',
+  defaultTargetNote: 'provisional',
   defaultCmoLabel: 'CMO criteria',
-  defaultCmoNote: 'To confirm',
+  defaultCmoNote: 'not set up',
   period: 'Period',
   periods: {
     '6h': 'Last 6 hours',
@@ -62,7 +59,7 @@ export const SH = {
   all: 'All',
   allStations: 'All stations',
   cmoMembers: 'CMO members',
-  cmoToConfirm: 'CMO member list [to confirm]',
+  cmoToConfirm: 'CMO member list (not set up)',
   products: { both: 'METAR and TAF', metar: 'METAR', taf: 'TAF' },
   clearFilters: 'Clear filters',
   noMatchHead: 'No stations match these filters',
@@ -151,7 +148,7 @@ export const SH = {
   noSchematronSub: 'Only XSD validation runs in monitoring.',
   turnOnSchematron: 'Turn on Schematron',
   schematronNote:
-    'Schematron in monitoring is set by the service operator, not on this page. [confirm how]',
+    'Schematron in monitoring is set by the service operator, not on this page.',
   incidentLog: 'Incident log',
   howKicker: 'How each metric is measured',
   howLine: 'Definitions, the {t}% target and sources.',
@@ -171,11 +168,11 @@ export const SH_HOW_BEFORE = [
   },
   {
     dt: 'METAR timeliness (%)',
-    dd: `Received ${SH_METAR_WINDOW}. Excludes SPECI, NIL and AMD; includes COR. ${SH_WINDOW_CONFIRM}`,
+    dd: `Received ${SH_METAR_WINDOW}. Excludes SPECI, NIL and AMD; includes COR.`,
   },
   {
     dt: 'TAF timeliness (%)',
-    dd: `Received ${SH_TAF_WINDOW}. Excludes NIL and AMD; includes COR. ${SH_WINDOW_CONFIRM}`,
+    dd: `Received ${SH_TAF_WINDOW}. Excludes NIL and AMD; includes COR.`,
   },
 ] as const;
 
@@ -199,7 +196,7 @@ export const SH_HOW_MIDDLE = [
 export const SH_HOW_AFTER = [
   {
     dt: 'Meets WMO standards',
-    dd: 'Availability, timeliness, TAC syntax valid, IWXXM XSD pass and IWXXM Schematron pass are all at or above the target. ICAO Annex 3 conformance is not part of this yet. [Confirm against the WMO dashboard]',
+    dd: 'Availability, timeliness, TAC syntax valid, IWXXM XSD pass and IWXXM Schematron pass are all at or above the target. ICAO Annex 3 conformance is not part of this yet.',
   },
   {
     dt: 'Converter',
@@ -224,8 +221,8 @@ export const SH_METRIC_NAMES: Record<HealthMetricId, string> = {
 export const SH_METRIC_TIPS: Record<HealthMetricId, string> = {
   metar_availability: 'Reports received ÷ reports expected in the period.',
   taf_availability: 'Reports received ÷ reports expected in the period.',
-  metar_timeliness: `Share of METARs received ${SH_METAR_WINDOW}. ${SH_WINDOW_CONFIRM}`,
-  taf_timeliness: `Share of TAFs received ${SH_TAF_WINDOW}. ${SH_WINDOW_CONFIRM}`,
+  metar_timeliness: `Share of METARs received ${SH_METAR_WINDOW}.`,
+  taf_timeliness: `Share of TAFs received ${SH_TAF_WINDOW}.`,
   tac_syntax_validity: 'Share of reports that pass the TAC checks in Rule catalogs.',
   iwxxm_xsd_pass: 'Share of converted reports that pass the IWXXM schema.',
   iwxxm_schematron_pass:
@@ -303,21 +300,16 @@ export function fill(
 }
 
 /**
- * Put an owner to-do note in brackets, with the first letter in the case asked.
+ * Put a setting's status note in parentheses after its name.
  *
- * @param note - Note such as "Confirm CAR / CMO target"
- * @param upper - Upper-case first letter
- * @returns ` [confirm …]`, or an empty string
+ * @param note - Note such as "provisional" or "not set up"
+ * @returns ` (provisional)`, or an empty string
  * @example
  * const _ = true;
  */
-export function confirmNote(note: string, upper: boolean): string {
+export function statusNote(note: string): string {
   const text = note.trim();
-  if (!text) {
-    return '';
-  }
-  const first = upper ? text.charAt(0).toUpperCase() : text.charAt(0).toLowerCase();
-  return ` [${first}${text.slice(1)}]`;
+  return text ? ` (${text})` : '';
 }
 
 /**
@@ -329,7 +321,6 @@ export const STATION_HEALTH_PAGE_COPY: OperatorVisibleCopyEntry[] = [
   ...copyEntries('health.window', {
     SH_METAR_WINDOW,
     SH_TAF_WINDOW,
-    SH_WINDOW_CONFIRM,
   }),
   ...copyEntries('health', SH),
   ...copyEntries('health.how-before', SH_HOW_BEFORE),
