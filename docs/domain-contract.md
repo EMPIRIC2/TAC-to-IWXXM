@@ -67,6 +67,28 @@ Regional ICAO guidance for failed translation is cited in the session RAIDD
 decision (tracked SoT: `docs/decisions.csv`; no ADR tree this rebaseline per
 D-025). Do not put internal doc ids on operator UI surfaces.
 
+The shell carries all five translation attributes (`translatedBulletinID`,
+`translatedBulletinReceptionTime`, `translationCentreDesignator`,
+`translationCentreName`, `translationTime`). The official rule `Common.Report-1`
+requires them on every translated report. When the text has no bulletin heading
+or the caller gives no centre, the attribute is present and empty. The converter
+does not invent a bulletin id or a centre (D-034). A successful conversion that
+writes a translation centre obeys the same rule.
+
+## IWXXM ids
+
+Every `gml:id` in converter output is `uuid.` plus a version 4 UUID. The
+official rule `Common.BasicReport-3` (IWXXM 2021-2 and later) requires this
+form. The converter derives each UUID from the TAC text and the internal id of
+the element (D-034):
+
+- The same TAC gives the same XML each time.
+- Two different reports do not share ids.
+- Each in-file link (`xlink:href="#..."`) points at the new id of its target.
+
+Golden comparison ignores ids and in-file links
+(`metar_shared.xml_canonical`). [Corpus: product §F6] [Corpus: tests]
+
 ## Roles
 
 | Role | Question | Engine |

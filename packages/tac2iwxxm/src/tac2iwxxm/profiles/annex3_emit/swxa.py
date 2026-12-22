@@ -298,10 +298,12 @@ def _swxa_phenomena(ir: dict[str, Any]) -> list[str]:
     effect = str(ir.get("effect") or "")
     if given or not effect:
         return given
-    blocks = [ir.get("observation"), *list(ir.get("forecasts") or [])]
+    blocks: list[object] = [ir.get("observation"), *cast(list[object], list(ir.get("forecasts") or []))]
     intensities: list[str] = []
     for block in blocks:
-        for group in list(block.get("groups") or []) if isinstance(block, dict) else []:
+        if not isinstance(block, dict):
+            continue
+        for group in cast(list[dict[str, Any]], cast(dict[str, Any], block).get("groups") or []):
             intensity = str(group.get("intensity", "MOD"))
             if intensity not in intensities:
                 intensities.append(intensity)

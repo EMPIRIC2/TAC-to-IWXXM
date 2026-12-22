@@ -39,7 +39,9 @@ CONVERT_QUARANTINE_ATTRS = (
     "translationTime",
     "translatedBulletinReceptionTime",
 )
-_OMITTED_WITHOUT_HEADING = (
+# Common.Report-1 needs all five translation attributes, so these are written empty
+# (nothing invented) when the paste has no heading and the caller gives no centre.
+_EMPTY_WITHOUT_HEADING = (
     "translationCentreDesignator",
     "translationCentreName",
     "translatedBulletinID",
@@ -79,13 +81,13 @@ def assert_quarantine_attr_matrix(xml: str) -> None:
 
 
 def assert_convert_quarantine_omits_placeholder_centre(xml: str) -> None:
-    """Heading-less convert quarantine keeps the TAC shell and drops the placeholders."""
+    """Heading-less convert quarantine keeps the TAC shell and writes no placeholder value."""
     missing = [a for a in CONVERT_QUARANTINE_ATTRS if _attr(xml, a) is None]
     assert not missing, f"missing quarantine attrs: {missing}"
     assert _attr(xml, "reportStatus") == "NORMAL"
     assert _attr(xml, "permissibleUsage") == "OPERATIONAL"
-    for name in _OMITTED_WITHOUT_HEADING:
-        assert _attr(xml, name) is None, f"heading-less quarantine must omit {name}"
+    for name in _EMPTY_WITHOUT_HEADING:
+        assert _attr(xml, name) == "", f"heading-less quarantine must write {name} empty"
     assert "YUZZ" not in xml
     assert "Fictional translation centre" not in xml
     assert "TTAAiiCCCYYGGgg" not in xml
