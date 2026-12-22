@@ -110,6 +110,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- A METAR or SPECI bulletin with no trailing `=` converts again when the bulletin fields are
+  set. It gave HTTP 400 `empty_bulletin`. Two reports with no `=` between them stay two reports
+  (TC-VAL-STRICT-023). [Corpus: api] [Corpus: product §F6]
 - Space weather advisory and VONA text no longer disappears on conversion. `FCST SWX +6HR:`
   is read as `+6 HR`. The IWXXM now has the longitudes of a band (`HNH E120-W060`), levels
   such as `FL300-450`, each effect, and an ash height given as a flight level. A forecast after

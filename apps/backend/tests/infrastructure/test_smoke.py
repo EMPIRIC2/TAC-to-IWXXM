@@ -124,10 +124,6 @@ class TestSmokeConversion:
         assert data["metadata"]["bulletin_id"] == "SAAA00"
         assert data["metadata"]["issuing_center"] == "KWBC"
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="Product bug: with both bulletin fields set, a report without '=' is rejected as empty_bulletin",
-    )
     def test_bulletin_fields_accept_report_without_terminator(self, client):
         """MISSING_TERMINATOR is advisory, so filling the bulletin fields must not reject the report."""
         response = client.post(
@@ -139,6 +135,9 @@ class TestSmokeConversion:
             },
         )
         assert response.status_code == 200, response.text[:300]
+        data = response.json()
+        assert data["total_processed"] == 1
+        assert "KJFK" in str(data["results"])
 
     def test_manual_cor_input_converts_successfully(self, client):
         """Corrected METAR should pass manual-input validation and conversion."""

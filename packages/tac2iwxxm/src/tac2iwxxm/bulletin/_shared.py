@@ -71,8 +71,9 @@ _AHL_LINE = re.compile(
 
 _BBB_VALID = re.compile(r"^(?:AA|CC|RR)[A-X]$")
 
+# The ``=`` is advisory: with none, a report ends at the next report or at the end of the text.
 _TAC_METAR_SPECI = re.compile(
-    r"^(?:METAR|SPECI)\s+(?:COR\s+)?[A-Z][A-Z0-9]{3}\s.+?=",
+    r"^(?:METAR|SPECI)\s+(?:COR\s+)?[A-Z][A-Z0-9]{3}\s.+?(?:=|(?=^(?:METAR|SPECI)\s)|\Z)",
     re.MULTILINE | re.DOTALL | re.IGNORECASE,
 )
 
