@@ -218,7 +218,8 @@ class TestConversionZipEndpoint:
             names = zf.namelist()
             assert "errors.txt" in names
             errors_txt = zf.read("errors.txt").decode("utf-8")
-            assert "TAC only" in errors_txt
+            assert "sample.xml: " in errors_txt
+            assert "global declaration" in errors_txt
 
     def test_zip_invalid_utf8_writes_errors_file(self, client):
         """ZIP conversion should report invalid UTF-8 uploads in errors.txt."""

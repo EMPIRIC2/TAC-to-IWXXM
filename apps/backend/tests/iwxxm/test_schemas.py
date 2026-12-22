@@ -4,6 +4,7 @@ import pathlib
 import sys
 
 import pytest
+from pydantic import ValidationError
 
 # Ensure src layout path precedence
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -35,16 +36,11 @@ def test_conversion_result_valid():
     assert result.size_bytes == 100
 
 
-def test_conversion_result_minimal():
-    """Test ConversionResult with minimal required fields."""
-    result = ConversionResult(
-        name="test.xml",
-        content="<xml>test</xml>",
-    )
-    assert result.name == "test.xml"
-    assert result.content == "<xml>test</xml>"
-    assert result.source is None
-    assert result.size_bytes is None
+def test_conversion_result_requires_source_and_size():
+    """``source`` and ``size_bytes`` are required."""
+    with pytest.raises(ValidationError) as exc:
+        ConversionResult(name="test.xml", content="<xml>test</xml>")
+    assert {error["loc"][0] for error in exc.value.errors()} == {"source", "size_bytes"}
 
 
 def test_conversion_result_validation():
@@ -60,8 +56,8 @@ def test_conversion_response_valid():
     """Test ConversionResponse schema."""
     response = ConversionResponse(
         results=[
-            ConversionResult(name="file1.xml", content="<xml/>"),
-            ConversionResult(name="file2.xml", content="<xml/>"),
+            ConversionResult(name="file1.xml", content="<xml/>", source="file", size_bytes=6),
+            ConversionResult(name="file2.xml", content="<xml/>", source="file", size_bytes=6),
         ],
         errors=["Error 1"],
         total_processed=3,
@@ -145,7 +141,7 @@ def test_health_response_degraded():
 
 def test_schema_json_serialization():
     """Test that schemas can be serialized to JSON."""
-    result = ConversionResult(name="test.xml", content="<xml/>")
+    result = ConversionResult(name="test.xml", content="<xml/>", source="file", size_bytes=6)
     json_data = result.model_dump_json()
     assert isinstance(json_data, str)
     assert "test.xml" in json_data
@@ -157,6 +153,7 @@ def test_schema_dict_conversion():
     result = ConversionResult(
         name="test.xml",
         content="<xml/>",
+        source="file",
         size_bytes=42,
     )
     data_dict = result.model_dump()

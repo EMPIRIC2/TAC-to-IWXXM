@@ -6,6 +6,7 @@ Tests enhanced visibility-weather validation against real METAR test data.
 import re
 
 import pytest
+from _integration_helpers import GENERATED_SAMPLES
 from src.testing.metar_test_generator import METARTestGenerator
 from src.validation.semantic_rules import (
     IssueSeverity,
@@ -15,14 +16,13 @@ from src.validation.semantic_rules import (
 
 @pytest.fixture(scope="session")
 def test_cases():
-    """Generate test cases from live API data."""
-    generator = METARTestGenerator()
+    """Load the committed METAR sample."""
+    generator = METARTestGenerator(cache_dir=GENERATED_SAMPLES)
     print("\n🔄 Generating test cases for Task 3.3...")
 
     test_cases = generator.diverse_sample(count=50, hours=3, use_cache=True)
 
-    if not test_cases:
-        pytest.skip("Unable to generate test cases")
+    assert test_cases, "committed METAR sample is empty"
 
     return test_cases
 
@@ -143,8 +143,7 @@ class TestVisibilityWeatherIntegration:
                 if vis:
                     visibility_by_phenomenon[p].append(vis)
 
-        if not phenomenon_counts:
-            pytest.skip("No weather phenomena in test data")
+        assert phenomenon_counts, "No weather phenomena in test data"
 
         # Report statistics
         print(f"\n\n{'=' * 70}")
