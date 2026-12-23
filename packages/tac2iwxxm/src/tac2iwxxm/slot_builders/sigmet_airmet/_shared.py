@@ -5,6 +5,7 @@ from __future__ import annotations
 # Imports/constants consumed by exec'd part bodies.
 import math
 import re
+from functools import cache
 from typing import Any, cast
 
 from tac2iwxxm.geometry.reference_point import parse_vor_reference_geometry

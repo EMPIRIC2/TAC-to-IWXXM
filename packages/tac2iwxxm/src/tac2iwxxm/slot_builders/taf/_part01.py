@@ -133,8 +133,6 @@ def _parse_visibility(reader: TacReader) -> dict[str, Any]:
             "visibility_km": km,
             "visibility_m": km * 1000,
             "visibility_above": km >= 10,
-            "visibility_display_uom": "[km_i]",
-            "visibility_display_value": km,
         }
     vis = reader.take(_VIS_M)
     if vis is None:

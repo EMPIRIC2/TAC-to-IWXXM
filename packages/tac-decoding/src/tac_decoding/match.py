@@ -273,20 +273,31 @@ def _take_tokens(
     tuple[MatchSpan | None, int, int]
         Return value.
     """
+    # This loop runs for every rule at every token, so it stays free of calls that can wait.
+    left = len(tokens) - index
+    texts: list[str] = []
     for rule in rules:
-        steps = _bump(steps, max_steps)
-        count = len(rule.patterns)
-        if index + count > len(tokens):
+        steps += 1
+        if steps > max_steps:
+            _bump(steps - 1, max_steps)
+        patterns = rule.patterns
+        count = len(patterns)
+        if count > left:
             continue
-        chunk = tokens[index : index + count]
-        if not all(pattern.fullmatch(token.group(0)) for pattern, token in zip(rule.patterns, chunk, strict=True)):
-            continue
-        start = chunk[0].start()
-        end = chunk[-1].end()
-        groups = tuple(token.group(0) for token in chunk)
-        span = MatchSpan(start, end, tac[start:end], explain(rule, groups), rule.id)
-        return span, count, steps
-    return None, 0, steps
+        while len(texts) < count:
+            texts.append(tokens[index + len(texts)].group(0))
+        for place, pattern in enumerate(patterns):
+            if pattern.fullmatch(texts[place]) is None:
+                break
+        else:
+            chunk = tokens[index : index + count]
+            break
+    else:
+        return None, 0, steps
+    start = chunk[0].start()
+    end = chunk[-1].end()
+    span = MatchSpan(start, end, tac[start:end], explain(rule, tuple(texts[:count])), rule.id)
+    return span, count, steps
 
 
 def _match_labels(

@@ -18,6 +18,8 @@ from collections import Counter
 from tac2iwxxm.completeness_facts import (
     COMPASS,
     GROUP_RULES,
+    HAS_DIGIT_OR_SOLIDUS,
+    LETTER_RULES,
     PART_OF_WORD,
     TEMPORARY,
     WORD_OF_TAC,
@@ -154,7 +156,7 @@ def _kept(facts: Facts, word: str) -> bool:
     """
     if word in _JOINING or not any(map(str.isalnum, word)) or facts.has_text(word, *_BECOMES.get(word, ())):
         return True
-    for pattern, rule in GROUP_RULES:
+    for pattern, rule in GROUP_RULES if HAS_DIGIT_OR_SOLIDUS.search(word) else LETTER_RULES:
         match = pattern.fullmatch(word)
         if match is not None:
             return rule(facts, match)
