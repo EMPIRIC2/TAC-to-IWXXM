@@ -381,3 +381,19 @@ def test_validate_ca_eccc_layered_rust_schematron_failure(
     )
     assert report.ok is False
     assert any(i.code == "SCH_FAIL" for i in report.issues)
+
+
+def test_validate_ca_eccc_without_rust_skips_schematron(monkeypatch: pytest.MonkeyPatch) -> None:
+    """TC-VAL-SAXON-007: without Rust, a Canadian report says that Schematron was skipped.
+
+    The WMO rules reject national forms on Saxon, so this profile must not move to it.
+    """
+    saxon = MagicMock()
+    monkeypatch.setattr("iwxxm_validate.schematron.validate_schematron_saxon", saxon)
+    monkeypatch.setattr("iwxxm_validate.ca_eccc_validate.resolve_ca_eccc_bundle", lambda **_: _bundle())
+    monkeypatch.setattr("iwxxm_validate.ca_eccc_validate.ca_eccc_catalog_roots", lambda _v: [])
+    monkeypatch.setattr("iwxxm_validate.ca_eccc_validate.rust_available", lambda: False)
+    xml = "<?xml version='1.0'?><iwxxm:METAR xmlns:iwxxm='http://icao.int/iwxxm/3.0'/>"
+    report = validate_ca_eccc_layered(xml, iwxxm_version="3.0.0", levels=("schematron",))
+    assert "SCHEMATRON_SKIPPED" in {issue.code for issue in report.issues}
+    saxon.assert_not_called()
