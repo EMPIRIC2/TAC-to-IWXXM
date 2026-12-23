@@ -36,6 +36,7 @@ def match_tac(
     max_steps: int = MATCH_STEP_BUDGET,
     locale: str = ENGLISH,
     hook: ExplanationHook | None = None,
+    explanations: bool = True,
 ) -> MatchResult:
     """
     Match ``tac`` with ``pack``. The same text explains the same way on every pin.
@@ -60,6 +61,10 @@ def match_tac(
     hook : ExplanationHook | None, optional
         Explanation hook.
 
+    explanations : bool, optional
+        Write the explanation of each span. A caller that reads only the codes and the
+        rule ids passes ``False``; each explanation is then empty.
+
     Returns
     -------
     MatchResult
@@ -67,7 +72,7 @@ def match_tac(
     """
     require_locale(locale)
     ctx = context or MatchContext()
-    explain = _Explain(locale, hook or ExplanationHook())
+    explain = _Explain(locale, hook or ExplanationHook(), wanted=explanations)
     if pack.layout == "stub":
         return _stub(tac, ctx)
     if pack.layout == "token_stream":
@@ -81,6 +86,7 @@ class _Explain:
 
     locale: str
     hook: ExplanationHook
+    wanted: bool = True
 
     def __call__(self, rule: Rule, groups: tuple[str, ...] = (), value: str | None = None) -> str:
         """
@@ -102,6 +108,8 @@ class _Explain:
         str
             Return value.
         """
+        if not self.wanted:
+            return ""
         template = self.hook.template_for(rule.id, rule.explain)
         return render_template(template, groups, value=value, locale=self.locale)
 
@@ -273,31 +281,27 @@ def _take_tokens(
     tuple[MatchSpan | None, int, int]
         Return value.
     """
-    # This loop runs for every rule at every token, so it stays free of calls that can wait.
-    left = len(tokens) - index
-    texts: list[str] = []
-    for rule in rules:
-        steps += 1
-        if steps > max_steps:
-            _bump(steps - 1, max_steps)
+    # This loop runs for every rule at every token, so it does as little as it can: the first
+    # word turns down almost every rule.
+    word = tokens[index].group(0)
+    for position, rule in enumerate(rules, start=steps + 1):
+        if position > max_steps:
+            _bump(position - 1, max_steps)
         patterns = rule.patterns
-        count = len(patterns)
-        if count > left:
+        if patterns[0].fullmatch(word) is None:
             continue
-        while len(texts) < count:
-            texts.append(tokens[index + len(texts)].group(0))
-        for place, pattern in enumerate(patterns):
-            if pattern.fullmatch(texts[place]) is None:
-                break
-        else:
-            chunk = tokens[index : index + count]
+        chunk = tokens[index : index + len(patterns)]
+        words = tuple(token.group(0) for token in chunk)
+        if len(words) == len(patterns) and all(
+            pattern.fullmatch(text) for pattern, text in zip(patterns, words, strict=True)
+        ):
             break
     else:
-        return None, 0, steps
+        return None, 0, steps + len(rules)
     start = chunk[0].start()
     end = chunk[-1].end()
-    span = MatchSpan(start, end, tac[start:end], explain(rule, tuple(texts[:count])), rule.id)
-    return span, count, steps
+    span = MatchSpan(start, end, tac[start:end], explain(rule, words), rule.id)
+    return span, len(words), position
 
 
 def _match_labels(

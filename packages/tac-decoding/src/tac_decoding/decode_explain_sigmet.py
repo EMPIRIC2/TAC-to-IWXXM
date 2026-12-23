@@ -41,7 +41,7 @@ def _explain_sigmet_airmet(token: str, *, product: str, seen: dict[str, int]) ->
     """
     upper = token.upper().rstrip(":")
     # Drop a lone report-style trailing period, but keep ellipsis (``…`` / ``...``).
-    if re.search(r"(?<!\.)\.$", upper):
+    if upper.endswith(".") and not upper.endswith(".."):
         upper = upper[:-1]
     if upper in {"SIGMET", "AIRMET"} and seen.get("rtype", 0) == 0:
         seen["rtype"] = 1
@@ -86,7 +86,7 @@ def _explain_sigmet_airmet(token: str, *, product: str, seen: dict[str, int]) ->
         else:
             label = str(int(m.group("num_b")))
         return f"Sequence number ({label})"
-    if re.fullmatch(r"\d{6}", upper) and not seen.get("valid_period"):
+    if len(upper) == 6 and upper.isdecimal() and not seen.get("valid_period"):
         return f"Issue time day {int(upper[:2])} {upper[2:4]}:{upper[4:]} UTC"
     if seen.get("cnl") and not seen.get("cnl_seq") and (m := _SIG_SEQ.match(upper)):
         # Lettered or numeric cancelled sequence (``CNL SIGMET A3 …`` / ``CNL SIGMET 2 …``).

@@ -225,11 +225,14 @@ def lost_words(tac: str, product: str, xml: str) -> list[re.Match[str]]:
     for phrase, becomes in _PHRASES:
         skip.extend(found.span() for found in phrase.finditer(text) if any(facts.words[word] for word in becomes))
     skip.extend(_reference_points(facts, text))
+    skipped = bytearray(len(text))
+    for start, end in skip:
+        skipped[start:end] = b"\x01" * (end - start)
     once = _ONCE | _HAZARD if product in {"SIGMET", "AIRMET"} else _ONCE
     seen: Counter[str] = Counter()
     lost: list[re.Match[str]] = []
     for found in WORD_OF_TAC.finditer(text):
-        if any(start <= found.start() < end for start, end in skip):
+        if skipped[found.start()]:
             continue
         seen[found.group()] += 1
         facts.need = 1 if found.group() in once else seen[found.group()]
