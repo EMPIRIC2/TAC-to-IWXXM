@@ -95,6 +95,7 @@ respx==0.23.1
 rich==15.0.0
 rpds-py==2026.6.3
 ruff==0.15.17
+saxonche==13.1.1
 schemathesis==4.24.3
 sentry-sdk==2.66.1
 sgp4==2.25

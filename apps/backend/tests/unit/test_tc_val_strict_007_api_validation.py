@@ -73,22 +73,28 @@ def test_tc_val_strict_007_schematron_runs_and_rejects_planted_fault() -> None:
 
 
 @pytest.mark.parametrize(
-    ("available", "required", "status_code", "status"),
+    ("saxon", "rust", "required", "status_code", "status", "available"),
     [
-        (True, "1", 200, "healthy"),
-        (False, "", 200, "degraded"),
-        (False, "1", 503, "degraded"),
+        (True, True, "1", 200, "healthy", True),
+        (True, False, "1", 200, "healthy", True),
+        (False, True, "", 200, "degraded", True),
+        (False, True, "1", 503, "degraded", True),
+        (False, False, "", 200, "degraded", False),
+        (False, False, "1", 503, "degraded", False),
     ],
 )
 def test_tc_val_strict_008_health_reports_the_validator(
     monkeypatch: pytest.MonkeyPatch,
-    available: bool,
+    saxon: bool,
+    rust: bool,
     required: str,
     status_code: int,
     status: str,
+    available: bool,
 ) -> None:
-    """/health names the Schematron validator and answers 503 when it is required and missing."""
-    monkeypatch.setattr(health, "rust_available", lambda: available)
+    """/health is healthy only with the full engine, and answers 503 when it is required and missing."""
+    monkeypatch.setattr(health, "saxon_ready", lambda: saxon)
+    monkeypatch.setattr(health, "rust_available", lambda: rust)
     monkeypatch.setenv("REQUIRE_NATIVE_VALIDATOR", required)
     response = TestClient(api_module.app).get("/health")
     assert response.status_code == status_code
@@ -96,3 +102,16 @@ def test_tc_val_strict_008_health_reports_the_validator(
     assert body["schematron_available"] is available
     assert body["status"] == status
     assert body["tac2iwxxm_available"] is True
+
+
+def test_tc_val_strict_008_health_compiles_the_rules_before_the_first_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """/health reports the real engine: Saxon installed and the 2025-2 rules compiled."""
+    from iwxxm_validate import schematron_saxon
+
+    monkeypatch.setenv("REQUIRE_NATIVE_VALIDATOR", "1")
+    response = TestClient(api_module.app).get("/health")
+    assert response.status_code == 200
+    assert response.json()["schematron_available"] is True
+    assert schematron_saxon._compile_rules.cache_info().currsize >= 1

@@ -3,12 +3,13 @@
 Each broken file is an official WMO example with one planted fault, and the
 test requires the exact error. Valid official examples must pass.
 
-Spec: docs/test-plan.csv TC-VAL-STRICT-001..006.
+Spec: docs/test-plan.csv TC-VAL-STRICT-001..006, TC-VAL-SAXON-005, TC-VAL-SAXON-006.
 [Corpus: product §F2] [Corpus: product §F13] [Corpus: tests]
 """
 
 from __future__ import annotations
 
+import importlib
 import re
 from pathlib import Path
 
@@ -99,28 +100,104 @@ SCHEMATRON_FAULTS = {
 }
 
 
+# Faults that only a full XSLT2 engine finds. The Rust fallback does not evaluate these rules.
+SAXON_ONLY_FAULTS = {
+    "non-operational-no-reason": (
+        r'permissibleUsage="OPERATIONAL"',
+        'permissibleUsage="NON-OPERATIONAL"',
+        "Common.BasicReport-1",
+    ),
+    "code-list-member": (
+        r"CloudAmountReportedAtAerodrome/SCT",
+        "CloudAmountReportedAtAerodrome/BOGUS",
+        "Common.CloudLayer.amount",
+    ),
+}
+UNEVALUATED = "SCHEMATRON_XPATH_UNSUPPORTED"
+
+
 def _require_rust() -> None:
     if not rust_available():
         pytest.skip("iwxxm_validate._rust not built (make build-iwxxm-validate-native)")
 
 
+@pytest.fixture(params=["saxon", "rust"])
+def engine(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> str:
+    """Run a case on Saxon and on the Rust fallback (Saxon switched off)."""
+    if request.param == "rust":
+        _require_rust()
+        monkeypatch.setattr(importlib.import_module("iwxxm_validate.validate_iwxxm"), "saxon_available", lambda: False)
+    return str(request.param)
+
+
 @pytest.mark.parametrize("fault", sorted(SCHEMATRON_FAULTS))
-def test_tc_val_strict_003_schematron_rejects_known_bad(metar_xml: str, fault: str) -> None:
-    """TC-VAL-STRICT-003: one planted rule fault names the exact Schematron rule."""
-    _require_rust()
+def test_tc_val_strict_003_schematron_rejects_known_bad(metar_xml: str, fault: str, engine: str) -> None:
+    """TC-VAL-STRICT-003: one planted rule fault names the exact Schematron rule, on either engine."""
     pattern, replacement, rule = SCHEMATRON_FAULTS[fault]
     report = validate_iwxxm(_swap(metar_xml, pattern, replacement), iwxxm_version="2025-2", levels=("schematron",))
     errors = [issue for issue in report.issues if issue.severity == "error"]
     assert report.ok is False
     assert len(errors) == 1
+    assert errors[0].code == rule
     assert errors[0].message.startswith(rule)
     assert errors[0].layer == "schematron"
+    assert (errors[0].location or "").startswith("/METAR[1]") is (engine == "saxon")
 
 
-def test_tc_val_strict_004_good_file_runs_both_checks(metar_xml: str) -> None:
-    """TC-VAL-STRICT-004: a valid file passes with no "skipped" code from either check."""
+@pytest.mark.parametrize("fault", sorted(SAXON_ONLY_FAULTS))
+def test_tc_val_saxon_005_saxon_rejects_what_rust_cannot_check(metar_xml: str, fault: str) -> None:
+    """TC-VAL-SAXON-005: a missing usage reason and a bad code-list link are rejected with the rule named."""
+    pattern, replacement, rule = SAXON_ONLY_FAULTS[fault]
+    report = validate_iwxxm(_swap(metar_xml, pattern, replacement), iwxxm_version="2025-2")
+    errors = [issue for issue in report.issues if issue.severity == "error"]
+    assert report.ok is False
+    assert [(issue.code, issue.layer) for issue in errors] == [(rule, "schematron")]
+    assert UNEVALUATED not in {issue.code for issue in report.issues}
+
+
+@pytest.mark.parametrize("fault", sorted(SAXON_ONLY_FAULTS))
+def test_tc_val_saxon_005_rust_fallback_says_what_it_did_not_check(
+    metar_xml: str,
+    fault: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """TC-VAL-SAXON-005: with no Saxon the same fault passes, and the report names unevaluated rules."""
     _require_rust()
+    monkeypatch.setattr(importlib.import_module("iwxxm_validate.validate_iwxxm"), "saxon_available", lambda: False)
+    pattern, replacement, _rule = SAXON_ONLY_FAULTS[fault]
+    report = validate_iwxxm(_swap(metar_xml, pattern, replacement), iwxxm_version="2025-2")
+    assert report.ok is True
+    assert UNEVALUATED in {issue.code for issue in report.issues}
+
+
+@pytest.mark.parametrize(
+    ("version", "path"),
+    [case for case in _official_examples() if case[0] != "3.0.0"],
+    ids=lambda value: getattr(value, "name", value),
+)
+def test_tc_val_saxon_006_official_examples_pass_with_every_rule_evaluated(version: str, path: Path) -> None:
+    """TC-VAL-SAXON-006: every official 2023-1 and 2025-2 example passes with no issue at all."""
+    report = validate_iwxxm(path.read_text(encoding="utf-8"), iwxxm_version=version)
+    assert report.ok is True
+    assert report.issues == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    [case[1] for case in _official_examples() if case[0] == "3.0.0"],
+    ids=lambda value: value.name,
+)
+def test_tc_val_saxon_006_official_3_0_examples_pass_schematron(path: Path) -> None:
+    """TC-VAL-SAXON-006: IWXXM 3.0.0 examples pass every rule, read against the 2021-2 code lists (D-035)."""
+    from iwxxm_validate.schematron_saxon import validate_schematron_saxon
+
+    assert validate_schematron_saxon(path.read_text(encoding="utf-8"), "3.0.0") == []
+
+
+def test_tc_val_strict_004_good_file_runs_both_checks(metar_xml: str, engine: str) -> None:
+    """TC-VAL-STRICT-004: a valid file passes with no "skipped" code from either check, on either engine."""
     report = validate_iwxxm(metar_xml, iwxxm_version="2025-2")
+    assert (UNEVALUATED in {issue.code for issue in report.issues}) is (engine == "rust")
     assert report.ok is True
     assert {issue.code for issue in report.issues} & SKIP_CODES == set()
     assert [issue for issue in report.issues if issue.severity == "error"] == []
@@ -130,10 +207,12 @@ def test_tc_val_strict_005_xsd_stays_strict_without_rust(
     metar_xml: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """TC-VAL-STRICT-005: with no Rust validator XSD still rejects; Schematron reports its skip."""
+    """TC-VAL-STRICT-005: with no Saxon and no Rust XSD still rejects; Schematron reports its skip."""
     import importlib
 
     module = importlib.import_module("iwxxm_validate.validate_iwxxm")
+    monkeypatch.setattr(module, "saxon_available", lambda: False)
+    monkeypatch.setattr("iwxxm_validate.schematron.saxon_available", lambda: False)
     monkeypatch.setattr(module, "rust_available", lambda: False)
     pattern, replacement, message = XSD_FAULTS["wrong-type"]
     bad = module.validate_iwxxm(_swap(metar_xml, pattern, replacement), iwxxm_version="2025-2")
@@ -229,6 +308,23 @@ def test_tc_val_strict_006_include_form_when_iwxxm_has_no_namespace(tmp_path: Pa
     assert 'schemaLocation="iwxxm-us.xsd"' in text
 
 
+def test_tc_val_strict_005_missing_schematron_file_is_an_error_on_saxon(
+    metar_xml: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """TC-VAL-STRICT-005: Saxon reports a missing Schematron file as an error, not a pass."""
+    from iwxxm_validate import schematron_saxon
+
+    def missing(_version: str) -> Path:
+        raise FileNotFoundError("no sch")
+
+    schematron_saxon.clear_saxon_cache()
+    monkeypatch.setattr(schematron_saxon, "schematron_path", missing)
+    issues = schematron_saxon.validate_schematron_saxon(metar_xml, "2025-2")
+    schematron_saxon.clear_saxon_cache()
+    assert [(issue.severity, issue.code) for issue in issues] == [("error", "SCHEMATRON_NOT_FOUND")]
+
+
 def test_tc_val_strict_005_missing_schematron_file_is_an_error(
     metar_xml: str,
     monkeypatch: pytest.MonkeyPatch,
@@ -237,6 +333,7 @@ def test_tc_val_strict_005_missing_schematron_file_is_an_error(
     import importlib
 
     module = importlib.import_module("iwxxm_validate.validate_iwxxm")
+    monkeypatch.setattr(module, "saxon_available", lambda: False)
     monkeypatch.setattr(module, "rust_available", lambda: True)
     monkeypatch.setattr(module, "rust_module", lambda: object())
 

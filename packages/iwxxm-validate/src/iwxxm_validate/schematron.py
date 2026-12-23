@@ -1,4 +1,4 @@
-"""Schematron validation (lxml; xslt2 → SCHEMATRON_SKIPPED per D-S008-T21-sch)."""
+"""Schematron validation (xslt2 rules on Saxon; lxml for xslt1; no Saxon → SCHEMATRON_SKIPPED)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from lxml import isoschematron as _lxml_isoschematron
 
 from iwxxm_validate.models import Issue
 from iwxxm_validate.paths import codelists_dir, schematron_path
+from iwxxm_validate.schematron_saxon import saxon_available, validate_schematron_saxon
 
 etree: Any = _lxml_etree
 isoschematron: Any = _lxml_isoschematron
@@ -103,7 +104,8 @@ def validate_schematron(xml_content: str, iwxxm_version: str) -> list[Issue]:
     """
     Validate IWXXM XML against vendored Schematron rules.
 
-    XSLT2 schemas yield a non-blocking ``SCHEMATRON_SKIPPED`` warning.
+    XSLT2 schemas run on SaxonC-HE. Without ``saxonche`` they yield a
+    non-blocking ``SCHEMATRON_SKIPPED`` warning.
     Optional Docker/Saxon backend is selected when
     ``IWXXM_VALIDATE_SCHEMATRON_DOCKER=1`` (soft gate; not required for unit CI).
 
@@ -170,6 +172,8 @@ def validate_schematron(xml_content: str, iwxxm_version: str) -> list[Issue]:
             )
         ]
 
+    if schematron is None and saxon_available():
+        return validate_schematron_saxon(xml_content, iwxxm_version)
     if schematron is None:
         return [
             Issue(

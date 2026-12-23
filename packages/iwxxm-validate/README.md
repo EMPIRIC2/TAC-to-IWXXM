@@ -13,15 +13,17 @@ materialization only). This package does **not** parse TAC text.
 pip install iwxxm-validate
 ```
 
-Requires Python ≥ 3.12. The default wheel is pure Python (lxml). An optional Rust
-extension speeds up validation when built from source (see below).
+Requires Python ≥ 3.12. XSD runs on lxml. Schematron runs on SaxonC-HE
+(`saxonche`, installed with the package), which evaluates every official rule.
+An optional Rust extension (see below) is the Schematron fallback when
+`saxonche` is not installed.
 
 ## Start here
 
 | I want to…                                                            | Import                                                             |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Validate IWXXM XML (XSD + Schematron)                                 | `from iwxxm_validate import validate`                              |
-| Prefer the Rust engine when it is built                               | `from iwxxm_validate import validate_iwxxm, rust_available`        |
+| Validate with Saxon Schematron, Rust as the fallback                  | `from iwxxm_validate import validate_iwxxm, rust_available`        |
 | Compare two IWXXM documents for Quality Metrics and ignore formatting | `from iwxxm_validate import to_canonical_xml, canonical_xml_equal` |
 | Run validation tuned for Quality Metrics                              | `from iwxxm_validate import validate_for_quality_metrics`          |
 

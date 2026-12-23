@@ -135,6 +135,7 @@ def test_validate_iwxxm_guard_paths(monkeypatch: pytest.MonkeyPatch) -> None:
     missing_ca = validate_iwxxm("<r/>", iwxxm_version="3.0.0", profile="ca_eccc")
     assert missing_ca.issues[0].code == "CA_SCHEMA_NOT_FOUND"
 
+    monkeypatch.setattr(vi, "saxon_available", lambda: False)
     monkeypatch.setattr(vi, "rust_available", lambda: False)
     monkeypatch.setattr(vi, "validate_xsd", lambda *_a, **_k: [])
     monkeypatch.setattr(vi, "validate_schematron", lambda _xml, _version: [])

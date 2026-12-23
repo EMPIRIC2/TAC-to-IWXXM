@@ -348,6 +348,7 @@ def test_schematron_validate_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_schematron_docker_env_still_skips_xslt2(monkeypatch: pytest.MonkeyPatch) -> None:
     clear_schematron_cache()
     monkeypatch.setenv("IWXXM_VALIDATE_SCHEMATRON_DOCKER", "1")
+    monkeypatch.setattr("iwxxm_validate.schematron.saxon_available", lambda: False)
     issues = validate_schematron("<root/>", "2023-1")
     assert any(i.code == "SCHEMATRON_SKIPPED" for i in issues)
 

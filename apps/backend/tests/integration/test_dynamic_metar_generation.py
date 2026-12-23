@@ -21,6 +21,9 @@ def _load_reports() -> dict[str, dict]:
 
 
 REPORTS = _load_reports()
+# WMO added RASN to its recent weather list after IWXXM 2023-1, so that release has no
+# valid value for RERASN. Schematron rejects it there; 2025-2, the default, accepts it.
+NOT_IN_CODE_LIST = {"2023-1": "RERASN"}
 
 
 def test_sample_covers_regions_and_phenomena():
@@ -38,6 +41,7 @@ def test_reports_convert_to_valid_iwxxm(version):
     for tac, case in REPORTS.items():
         xml, result = convert_metar_tac_with_metadata(tac, iwxxm_version=version)
         station = f"<aixm:locationIndicatorICAO>{case['station_id']}</aixm:locationIndicatorICAO>"
-        if not result.is_valid or station not in xml or f"http://icao.int/iwxxm/{version}" not in xml:
+        expected_valid = NOT_IN_CODE_LIST.get(version, "-") not in tac.split()
+        if result.is_valid is not expected_valid or station not in xml or f"http://icao.int/iwxxm/{version}" not in xml:
             problems.append(tac)
     assert problems == []

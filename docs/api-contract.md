@@ -83,6 +83,11 @@ GET /health
 }
 ```
 
+`schematron_available` is true when a Schematron check can run, on Saxon (every
+rule) or on the Rust fallback (some rules reported as not evaluated). `status` is
+`healthy` only with Saxon. With `REQUIRE_NATIVE_VALIDATOR=1` a missing Saxon
+engine answers 503. [Corpus: env]
+
 **Breaking (general TAC conversion cutover)**: `gifts_available` removed; clients must use `tac2iwxxm_available`.
 
 ### API keys (NFR-007)

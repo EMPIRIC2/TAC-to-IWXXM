@@ -133,6 +133,14 @@ def test_validate_ca_exchange_packaging_failure_codes() -> None:
     assert "CA_EXCHANGE_GML_ID" in codes
 
 
+def test_validate_ca_exchange_packaging_missing_attributes() -> None:
+    """A root with no reportStatus and no permissibleUsage gets both exchange errors."""
+    bare = "<?xml version='1.0'?><doc xmlns='http://example.test'/>"
+    messages = {i.code: i.message for i in validate_ca_exchange_packaging(bare)}
+    assert messages["CA_EXCHANGE_REPORT_STATUS"] == "Missing reportStatus attribute on document root"
+    assert messages["CA_EXCHANGE_PERMISSIBLE_USAGE"].startswith("Missing permissibleUsage")
+
+
 def test_validate_ca_exchange_packaging_syntax_error() -> None:
     issues = validate_ca_exchange_packaging("<broken")
     assert issues[0].code == "XML_SYNTAX_ERROR"
