@@ -210,7 +210,7 @@ id: fixture_metar
 layout: token_stream
 rules:
   - id: vis
-    pattern: ["\\d+", "\\d+/\\d+SM"]
+    pattern: ["\\\\d+", "\\\\d+/\\\\d+SM"]
     explain: "Visibility {0} {1}"
 """,
     )
