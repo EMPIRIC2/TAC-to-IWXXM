@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "AIRPORT_ICAO": {
@@ -1045,6 +1045,20 @@
       "status": "paywall",
       "note": "App 2 Table A2-3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 Table A2-3"
+    },
+    "TAC_GROUP_NOT_CONVERTED": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "text with no value in the IWXXM is found after conversion and quoted",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - text with no value in the IWXXM is found after conversion and quoted"
+    },
+    "TAC_TEXT_LEFT_OUT": {
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "status": "ok",
+      "note": "text with no IWXXM element is left out and quoted",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - text with no IWXXM element is left out and quoted"
     },
     "TAF_CHANGE_INDICATOR_MISSING": {
       "source_id": "icao-annex-3",

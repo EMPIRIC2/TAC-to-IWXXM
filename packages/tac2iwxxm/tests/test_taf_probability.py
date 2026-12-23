@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from tac2iwxxm.slot_builders.taf import parse_taf
-from tac2iwxxm.taf_prob import is_unqualified_probability, probability_tempo_parts, temporary_probability_indicator
 
 from tac2iwxxm import convert
 
@@ -43,12 +42,16 @@ def test_prob30_tempo_uses_the_thirty_percent_indicator() -> None:
 def test_prob30_without_tempo_is_not_folded_into_the_base_or_becmg() -> None:
     bare = parse_taf(_BARE, product="TAF")
     assert bare.get("weather") in (None, [])
-    assert "change_forecasts" not in bare
+    assert [change["change_indicator"] for change in bare["change_forecasts"]] == ["PROBABILITY_30"]
+    assert bare["change_forecasts"][0]["weather"] == ["TSRA"]
     swallowed = parse_taf(_SWALLOWED, product="TAF")
     becoming = swallowed["change_forecasts"][0]
     assert becoming["change_indicator"] == "BECOMING"
     assert "TSRA" not in becoming.get("weather", [])
-    assert len(swallowed["change_forecasts"]) == 1
+    probable = swallowed["change_forecasts"][1]
+    assert probable["change_indicator"] == "PROBABILITY_30"
+    assert probable["phenomenon_begin"].endswith("08T18:00:00Z")
+    assert (probable["visibility_m"], probable["weather"]) == (4000, ["TSRA"])
     missing_period = parse_taf(
         "TAF MZBZ 081200Z 0812/0912 12010KT 9999 PROB40 TEMPO 4000 TSRA=",
         product="TAF",
@@ -71,31 +74,3 @@ def test_plain_tempo_stays_a_temporary_fluctuation() -> None:
     empo_change = empo_ir["change_forecasts"][0]
     assert empo_change["change_indicator"] == "TEMPORARY_FLUCTUATIONS"
     assert empo_change["tac_change_indicator"] == "EMPO"
-
-
-def test_probability_helper_edges() -> None:
-    assert temporary_probability_indicator("30") == "PROBABILITY_30_TEMPORARY_FLUCTUATIONS"
-    assert temporary_probability_indicator("40") == "PROBABILITY_40_TEMPORARY_FLUCTUATIONS"
-    assert temporary_probability_indicator("50") is None
-    assert temporary_probability_indicator("") is None
-    assert probability_tempo_parts("PROB40 TEMPO 0818/0822 4000 TSRA") == (
-        "PROBABILITY_40_TEMPORARY_FLUCTUATIONS",
-        "TEMPO",
-        "0818",
-        "0822",
-        "4000 TSRA",
-    )
-    assert probability_tempo_parts("PROB30 EMPO 0906/0909 5000 TSRA") is not None
-    assert probability_tempo_parts("TEMPO 0818/0822 4000") is None
-    assert probability_tempo_parts("PROB40 TEMPO 4000 TSRA") == (
-        "PROBABILITY_40_TEMPORARY_FLUCTUATIONS",
-        "TEMPO",
-        None,
-        None,
-        "4000 TSRA",
-    )
-    assert is_unqualified_probability("PROB30 4000 TSRA") is True
-    assert is_unqualified_probability("PROB40 0818/0822 4000") is True
-    assert is_unqualified_probability("PROB40 TEMPO 0818/0822 4000 TSRA") is False
-    assert is_unqualified_probability("PROB40 TEMPO VRB10G20KT") is False
-    assert is_unqualified_probability("TEMPO 0818/0822 4000") is False

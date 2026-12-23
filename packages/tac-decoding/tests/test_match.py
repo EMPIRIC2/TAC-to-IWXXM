@@ -195,3 +195,30 @@ def test_rule_schema_fails(
     _overlay(monkeypatch, tmp_path, text)
     with pytest.raises(PackSchemaError, match=match):
         load_packs()
+
+
+def test_explanations_can_be_left_out(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Without explanations the match is the same: only the explanation text is empty.
+
+    ``1 KJFK`` and the last ``1`` match only the first word of the two-word rule.
+    """
+    _overlay(
+        monkeypatch,
+        tmp_path,
+        """
+id: fixture_metar
+layout: token_stream
+rules:
+  - id: vis
+    pattern: ["\\\\d+", "\\\\d+/\\\\d+SM"]
+    explain: "Visibility {0} {1}"
+""",
+    )
+    pack = {item.id: item for item in load_packs()}["fixture_metar"]
+    tac = "1 1/2SM 1 KJFK 1"
+    full = match_tac(tac, pack)
+    bare = match_tac(tac, pack, explanations=False)
+    assert [(span.code, span.explanation) for span in full.spans] == [("1 1/2SM", "Visibility 1 1/2SM")]
+    assert [(span.code, span.explanation) for span in bare.spans] == [("1 1/2SM", "")]
+    assert [span.code for span in bare.residuals] == ["1", "KJFK", "1"]
+    assert (bare.residuals, bare.steps) == (full.residuals, full.steps)

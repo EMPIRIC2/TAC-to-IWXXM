@@ -64,14 +64,14 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
       <gml:endPosition>{end}</gml:endPosition>
     </gml:TimePeriod>
   </iwxxm:validPeriod>
-  <iwxxm:cancelledReportSequenceNumber>{int(ir["cancelled_sequence"])}</iwxxm:cancelledReportSequenceNumber>
+  <iwxxm:cancelledReportSequenceNumber>{_sequence_number(ir, "cancelled_sequence")}</iwxxm:cancelledReportSequenceNumber>
   <iwxxm:cancelledReportValidPeriod>
     <gml:TimePeriod gml:id="t.cancelled">
       <gml:beginPosition>{c_begin}</gml:beginPosition>
       <gml:endPosition>{c_end}</gml:endPosition>
     </gml:TimePeriod>
   </iwxxm:cancelledReportValidPeriod>
-</iwxxm:{root}>
+{_sigmet_moved_to_fir_xml(ir)}</iwxxm:{root}>
 """
         )
 
@@ -86,7 +86,8 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     use_locations = len(locations) >= 1
     is_tc = root == "TropicalCycloneSIGMET"
     eggx = _is_wmo_sigmet_va_eggx(ir)
-    need_metce = is_tc or (use_locations and isinstance(ir.get("volcano"), dict))
+    volcano_xml = _sigmet_volcano_xml(ir) if root == "VolcanicAshSIGMET" else ""
+    need_metce = is_tc or bool(volcano_xml)
     extra_xmlns = '\n    xmlns:metce="http://def.wmo.int/metce/2013"' if need_metce else ""
     motion = _sigmet_motion_xml(ir)
     head = _sigmet_header_units(ir, ns=ns, gml_id=gml_id, issue=issue, extra_xmlns=extra_xmlns).format(cancel_attr="")
@@ -106,7 +107,6 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             )
             for i, loc in enumerate(locations)
         )
-        volcano_xml = _sigmet_volcano_xml(ir)
         return (
             head
             + f"""  <iwxxm:validPeriod>
@@ -121,21 +121,25 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         )
 
     geometry = _sigmet_geometry_xml(ir, fir=fir)
-    # Gen/VA single-location keep FORECAST (golden bar); TC uses OBSERVATION when OBS present.
-    time_indicator = str(ir.get("time_indicator", "OBSERVATION")) if is_tc else "FORECAST"
+    time_indicator = str(ir.get("time_indicator", "OBSERVATION" if is_tc else "FORECAST"))
     tc_pos = _sigmet_tc_position_xml(ir, gid=f"tc.pos.{fir.lower()}") if is_tc else ""
-    tc_fcst = _sigmet_tc_forecast_xml(ir, fir=fir, end=end) if is_tc else ""
+    fcst = (
+        _sigmet_tc_forecast_xml(ir, fir=fir, begin=begin)
+        if is_tc
+        else _sigmet_forecast_position_xml(ir, fir=fir, begin=begin)
+    )
     tc_name_xml = _sigmet_tropical_cyclone_xml(ir) if is_tc else ""
     # Vendor A6-2-TC omits intensityChange when NO_CHANGE (#835).
     intensity_attr = "" if is_tc and intensity == "NO_CHANGE" else f' intensityChange="{escape(intensity)}"'
+    hazard_hhmm = ir.get("hazard_hhmm")
     phenom_time = (
         f"""
           <iwxxm:phenomenonTime>
             <gml:TimeInstant gml:id="t.obs.{fir.lower()}">
-              <gml:timePosition>{issue}</gml:timePosition>
+              <gml:timePosition>{_near_validity_start(begin, str(hazard_hhmm)) if hazard_hhmm else issue}</gml:timePosition>
             </gml:TimeInstant>
           </iwxxm:phenomenonTime>"""
-        if is_tc
+        if is_tc or hazard_hhmm
         else """
           <iwxxm:phenomenonTime nilReason="http://codes.wmo.int/common/nil/missing"/>"""
     )
@@ -157,8 +161,8 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             </iwxxm:SIGMETEvolvingCondition>
           </iwxxm:member>
         </iwxxm:SIGMETEvolvingConditionCollection>
-      </iwxxm:analysis>{tc_fcst}
+      </iwxxm:analysis>{fcst}
     </iwxxm:analysisAndForecastPositionAnalysis>
-  </iwxxm:analysisCollection>{tc_name_xml}</iwxxm:{root}>
+  </iwxxm:analysisCollection>{tc_name_xml}{volcano_xml}</iwxxm:{root}>
 """
     )

@@ -25,209 +25,238 @@ def _modifier_flags(joined: str) -> dict[str, bool]:
     }
 
 
-def _parse_clouds(text: str) -> list[dict[str, Any]]:
+def _parse_clouds(reader: TacReader) -> list[dict[str, Any]]:
     """
-    Internal helper ``_parse_clouds``.
+    Read the cloud layers. The schema holds four, so any more stay unread.
 
     Parameters
     ----------
-    text : str
-        Argument ``text``.
+    reader : TacReader
+        Text of one forecast.
 
     Returns
     -------
     list[dict[str, Any]]
-        Return value.
+        Cloud layers.
     """
     layers: list[dict[str, Any]] = []
-    for c in _CLOUD.finditer(text):
-        layer: dict[str, Any] = {"amount": c.group("amt")}
-        base = c.group("base")
+    while len(layers) < _MAX_CLOUD_LAYERS and (found := reader.take(_CLOUD)) is not None:
+        layer: dict[str, Any] = {"amount": found.group("amt")}
+        base = found.group("base")
         if base == "///":
             layer["base_not_observable"] = True
         else:
             layer["base_ft"] = int(base) * 100
-        if c.group("ctype"):
-            layer["cloud_type"] = c.group("ctype")
+        if found.group("ctype"):
+            layer["cloud_type"] = found.group("ctype")
         layers.append(layer)
     return layers
 
 
-def _parse_wind(text: str, target: dict[str, Any]) -> None:
+def _parse_wind(reader: TacReader, target: dict[str, Any]) -> None:
     """
-    Internal helper ``_parse_wind``.
+    Read the surface wind.
 
     Parameters
     ----------
-    text : str
-        Argument ``text``.
-
+    reader : TacReader
+        Text of one forecast.
     target : dict[str, Any]
-        Argument ``target``.
+        Forecast that receives the wind.
     """
-    wind = _WIND.search(text)
+    wind = reader.take(_WIND)
     if wind is None:
         return
     target["wind_variable"] = wind.group("dir") == "VRB"
     if not target["wind_variable"]:
         target["wind_dir_deg"] = int(wind.group("dir"))
-    spd = int(wind.group("spd"))
-    if wind.group("uom") == "MPS":
-        target["wind_speed_mps"] = float(spd)
-        if wind.group("gust"):
-            target["wind_gust_mps"] = float(int(wind.group("gust")))
-    else:
-        target["wind_speed_kt"] = spd
-        if wind.group("gust"):
-            target["wind_gust_kt"] = int(wind.group("gust"))
+    unit, number = ("mps", float) if wind.group("uom") == "MPS" else ("kt", int)
+    target[f"wind_speed_{unit}"] = number(wind.group("spd"))
+    target["wind_speed_above"] = wind.group("above") is not None
+    if wind.group("gust"):
+        target[f"wind_gust_{unit}"] = number(wind.group("gust"))
+        target["wind_gust_above"] = wind.group("gust_above") is not None
 
 
-def _parse_wx(text: str) -> list[str]:
+def _parse_wx(reader: TacReader) -> list[str]:
     """
-    Internal helper ``_parse_wx``.
+    Read the weather codes. The schema holds three, so any more stay unread.
 
     Parameters
     ----------
-    text : str
-        Argument ``text``.
+    reader : TacReader
+        Text of one forecast.
 
     Returns
     -------
     list[str]
-        Return value.
+        Codes of the WMO list, or ``NSW`` alone.
     """
-    return [m.group("wx") for m in _WX_TOKEN.finditer(text)]
+    found = [match for match in _WX_TOKEN.finditer(reader.text) if match.group("wx") in PRESENT_WEATHER_CODES]
+    if not found:
+        return ["NSW"] if reader.take(_NSW) is not None else []
+    for match in found[:_MAX_WEATHER_CODES]:
+        reader.mark(*match.span())
+    return [match.group("wx") for match in found[:_MAX_WEATHER_CODES]]
 
 
-def _ca_forecast_weather_hrefs(wx_tokens: list[str]) -> list[str]:
+def _parse_visibility(reader: TacReader) -> dict[str, Any]:
     """
-    Internal helper ``_ca_forecast_weather_hrefs``.
+    Read the prevailing visibility in statute miles, kilometres or metres.
 
     Parameters
     ----------
-    wx_tokens : list[str]
-        Argument ``wx_tokens``.
-
-    Returns
-    -------
-    list[str]
-        Return value.
-    """
-    from tac2iwxxm.code_list_policy import resolve_national_href
-
-    hrefs: list[str] = []
-    for token in wx_tokens:
-        if token.upper() != "IC":
-            continue
-        href = resolve_national_href(area="forecast_weather", token="IC")
-        hrefs.append(href or f"{_CODE_CA_PRESENT_FORECAST_WEATHER}/IC")
-    return hrefs
-
-
-def _parse_nclws(text: str) -> dict[str, Any] | None:
-    """
-    Internal helper ``_parse_nclws``.
-
-    Parameters
-    ----------
-    text : str
-        Argument ``text``.
-
-    Returns
-    -------
-    dict[str, Any] | None
-        Return value.
-    """
-    match = _NCLWS.search(text)
-    if match is None:
-        return None
-    return {
-        "layer_top_ft": int(match.group("height")) * 100,
-        "wind_dir_deg": int(match.group("dir")),
-        "wind_speed_kt": int(match.group("spd")),
-    }
-
-
-def _parse_forecast_body(text: str, *, cavok_ok: bool = True) -> dict[str, Any]:
-    """
-    Internal helper ``_parse_forecast_body``.
-
-    Parameters
-    ----------
-    text : str
-        Argument ``text``.
-
-    cavok_ok : bool, optional
-        Argument ``cavok_ok``.
+    reader : TacReader
+        Text of one forecast.
 
     Returns
     -------
     dict[str, Any]
-        Return value.
+        Visibility fields, or an empty mapping.
     """
-    out: dict[str, Any] = {}
-    # Parse wind before CAVOK short-circuit — TAF.TAF-7 still requires surfaceWind
-    # on non-empty baseForecast even when cloudAndVisibilityOK is true.
-    _parse_wind(text, out)
-    if cavok_ok and _CAVOK.search(text):
-        out["cavok"] = True
-        return out
-    vis_sm = _VIS_SM.search(text)
+    vis_sm = reader.take(_VIS_SM)
     if vis_sm is not None:
         sm = parse_statute_mile_fraction(vis_sm.group("vis"))
         whole = int(sm)
-        out["visibility_sm"] = whole if sm == whole else sm
+        out: dict[str, Any] = {"visibility_sm": whole if sm == whole else sm}
         if vis_sm.group("mod") == "P":
-            out["visibility_above"] = True
-        else:
-            metres, above = prevailing_from_statute_miles(sm)
-            out["visibility_above"] = above
-            if above or sm != whole:
-                out["visibility_m"] = metres
-    else:
-        vis_km = _VIS_KM.search(text)
-        if vis_km is not None:
-            km = int(vis_km.group("vis"))
-            out["visibility_km"] = km
-            out["visibility_m"] = km * 1000
-            out["visibility_above"] = km >= 10
-            out["visibility_display_uom"] = "[km_i]"
-            out["visibility_display_value"] = km
-        else:
-            vis = _VIS_M.search(text)
-            if vis is not None:
-                metres, above = prevailing_from_metre_group(int(vis.group("vis")))
-                out["visibility_m"] = metres
-                out["visibility_above"] = above
-    # Cloud / sky state: NSC/NCD exclusive (METAR parity); else VV; else SKC/CLR;
-    # else layered FEW/SCT/BKN/OVC. TAF-8 requires iwxxm:cloud whenever CAVOK false.
-    if _NSC.search(text):
-        out["nsc"] = True
-    elif _NCD.search(text):
-        out["ncd"] = True
-    else:
-        vv = _VV.search(text)
-        if vv is not None:
-            token = vv.group("vv")
-            if token == "///":
-                out["vertical_visibility_not_observable"] = True
-            else:
-                out["vertical_visibility_ft"] = int(token) * 100
-        elif _SKC_CLR.search(text):
-            # CLR maps to CloudAmountReportedAtAerodrome/SKC (no CLR concept URI).
-            out["clouds"] = [{"amount": "SKC", "base_inapplicable": True}]
-            out["cloud_amount"] = "SKC"
-        else:
-            clouds = _parse_clouds(text)
-            if clouds:
-                out["clouds"] = clouds
-                out["cloud_amount"] = clouds[0]["amount"]
-                if "base_ft" in clouds[0]:
-                    out["cloud_base_ft"] = clouds[0]["base_ft"]
-    wx = _parse_wx(text)
-    if wx:
-        out["weather"] = wx
+            return {**out, "visibility_above": True}
+        metres, above = prevailing_from_statute_miles(sm)
+        out["visibility_above"] = above
+        if above or sm != whole:
+            out["visibility_m"] = metres
+        return out
+    vis_km = reader.take(_VIS_KM)
+    if vis_km is not None:
+        km = int(vis_km.group("vis"))
+        return {
+            "visibility_km": km,
+            "visibility_m": km * 1000,
+            "visibility_above": km >= 10,
+        }
+    vis = reader.take(_VIS_M)
+    if vis is None:
+        return {}
+    metres, above = prevailing_from_metre_group(int(vis.group("vis")))
+    return {"visibility_m": metres, "visibility_above": above}
+
+
+def _parse_sky(reader: TacReader) -> dict[str, Any]:
+    """
+    Read the one sky state that the schema can hold: ``NSC``, ``NCD``, ``VV``, clear sky or layers.
+
+    Parameters
+    ----------
+    reader : TacReader
+        Text of one forecast.
+
+    Returns
+    -------
+    dict[str, Any]
+        Cloud fields, or an empty mapping.
+    """
+    if reader.take(_NSC) is not None:
+        return {"nsc": True}
+    if reader.take(_NCD) is not None:
+        return {"ncd": True}
+    vv = reader.take(_VV)
+    if vv is not None:
+        token = vv.group("vv")
+        if token == "///":
+            return {"vertical_visibility_not_observable": True}
+        return {"vertical_visibility_ft": int(token) * 100}
+    if reader.take(_SKC_CLR) is not None:
+        # CLR maps to CloudAmountReportedAtAerodrome/SKC (no CLR concept URI).
+        return {"clouds": [{"amount": "SKC", "base_inapplicable": True}], "cloud_amount": "SKC"}
+    clouds = _parse_clouds(reader)
+    if not clouds:
+        return {}
+    out: dict[str, Any] = {"clouds": clouds, "cloud_amount": clouds[0]["amount"]}
+    if "base_ft" in clouds[0]:
+        out["cloud_base_ft"] = clouds[0]["base_ft"]
     return out
+
+
+def _parse_forecast_body(reader: TacReader) -> dict[str, Any]:
+    """
+    Read the conditions of a base forecast or of a change group.
+
+    Parameters
+    ----------
+    reader : TacReader
+        Text of one forecast. What stays unread has no place in the IWXXM.
+
+    Returns
+    -------
+    dict[str, Any]
+        Forecast fields.
+    """
+    out: dict[str, Any] = {}
+    # TAF-7 asks for surfaceWind in the base forecast even when CAVOK is true.
+    _parse_wind(reader, out)
+    if reader.take(_CAVOK) is not None:
+        out["cavok"] = True
+        return out
+    out.update(_parse_visibility(reader))
+    out.update(_parse_sky(reader))
+    weather = _parse_wx(reader)
+    if weather:
+        out["weather"] = weather
+    return out
+
+
+def _parse_temperatures(ir: dict[str, Any], reader: TacReader) -> list[dict[str, Any]]:
+    """
+    Read the ``TX`` and ``TN`` groups, which the schema holds as at most two pairs.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed TAF header.
+    reader : TacReader
+        Text of the whole forecast, because the groups can follow the last change group.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        Pairs of maximum and minimum. A maximum with no minimum stays unread.
+    """
+    highs = list(_TX.finditer(reader.text))
+    lows = list(_TN.finditer(reader.text))
+    pairs: list[dict[str, Any]] = []
+    if highs and lows:
+        # The WMO guidance repeats the single value when the numbers of groups differ.
+        count = min(max(len(highs), len(lows)), _MAX_TEMPERATURE_PAIRS)
+        chosen = [(highs[min(n, len(highs) - 1)], lows[min(n, len(lows) - 1)]) for n in range(count)]
+        for high, low in chosen:
+            pairs.append(
+                {
+                    "max_c": int(high.group("value").replace("M", "-")),
+                    "max_time": _taf_day_hour_stamp(ir, high.group("ddhh")),
+                    "min_c": int(low.group("value").replace("M", "-")),
+                    "min_time": _taf_day_hour_stamp(ir, low.group("ddhh")),
+                }
+            )
+            reader.mark(*high.span())
+            reader.mark(*low.span())
+    return pairs
+
+
+def _note_unread(ir: dict[str, Any], text: str | TacReader) -> None:
+    """
+    Keep text that is not in the IWXXM, for the warning that quotes it.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed TAF that receives ``unread_lines``.
+    text : str | TacReader
+        Text of which nothing was read, or a reader that knows what was read.
+    """
+    reader = TacReader(text) if isinstance(text, str) else text
+    lines = [{"label": "", "text": run} for run in reader.unread() if run]
+    if lines:
+        ir.setdefault("unread_lines", []).extend(lines)
 
 
 def _taf_day_hour_stamp(ir: dict[str, Any], ddhh: str, *, minute: int = 0) -> str:
@@ -253,7 +282,10 @@ def _taf_day_hour_stamp(ir: dict[str, Any], ddhh: str, *, minute: int = 0) -> st
     legacy = "2012-08" if ir.get("station") == "YUDO" else "2023-06"
     day = int(ddhh[0:2])
     hour = int(ddhh[2:4])
-    return iso_stamp(ir, day, hour, minute, legacy=legacy)
+    # In a TAF that runs into the next month, a smaller day is in that month.
+    start = int(ir["valid_from_day"])
+    after_day = start if day < start and int(ir["valid_to_day"]) < start else None
+    return iso_stamp(ir, day, hour, minute, legacy=legacy, after_day=after_day)
 
 
 def _taf_valid_end_stamp(ir: dict[str, Any]) -> str:
@@ -303,138 +335,3 @@ def _taf_valid_begin_stamp(ir: dict[str, Any]) -> str:
         0,
         legacy=legacy,
     )
-
-
-def _forecast_body_empty(body: str) -> bool:
-    """
-    Return whether a change-group forecast body has no condition tokens.
-
-    Parameters
-    ----------
-    body : str
-        Forecast body after the change indicator / period.
-
-    Returns
-    -------
-    bool
-        True when the body is blank after strip.
-    """
-    return not (body or "").strip()
-
-
-def _parse_change_groups(ir: dict[str, Any], body: str) -> list[dict[str, Any]]:
-    """
-    Internal helper ``_parse_change_groups``.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Argument ``ir``.
-
-    body : str
-        Argument ``body``.
-
-    Returns
-    -------
-    list[dict[str, Any]]
-        Return value.
-    """
-    changes: list[dict[str, Any]] = []
-    for raw in _CHANGE_GROUP.findall(body):
-        chunk = raw.strip()
-        becmg = _BECMG.match(chunk)
-        if becmg is not None:
-            begin = becmg.group("from")
-            end = becmg.group("to")
-            forecast_body = (becmg.group("body") or "").strip()
-            change = {
-                "change_indicator": "BECOMING",
-                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
-                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
-            }
-            if begin is None or end is None:
-                change["period_missing"] = True
-            if _forecast_body_empty(forecast_body):
-                change["conditions_missing"] = True
-            change.update(_parse_forecast_body(forecast_body))
-            changes.append(change)
-            continue
-        probable = probability_tempo_parts(chunk)
-        if probable is not None:
-            indicator, kind, begin, end, forecast_body = probable
-            change = {
-                "change_indicator": indicator,
-                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
-                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
-            }
-            if begin is None or end is None:
-                change["period_missing"] = True
-            if _forecast_body_empty(forecast_body):
-                change["conditions_missing"] = True
-            if kind == "EMPO":
-                change["tac_change_indicator"] = "EMPO"
-            change.update(_parse_forecast_body(forecast_body))
-            changes.append(change)
-            continue
-        if is_unqualified_probability(chunk):
-            continue
-        tempo = _TEMPO.match(chunk)
-        if tempo is not None:
-            begin = tempo.group("from")
-            end = tempo.group("to")
-            forecast_body = (tempo.group("body") or "").strip()
-            change: dict[str, Any] = {
-                "change_indicator": "TEMPORARY_FLUCTUATIONS",
-                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
-                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
-            }
-            if begin is None or end is None:
-                change["period_missing"] = True
-            if _forecast_body_empty(forecast_body):
-                change["conditions_missing"] = True
-            if chunk.upper().startswith("EMPO"):
-                change["tac_change_indicator"] = "EMPO"
-            change.update(_parse_forecast_body(forecast_body))
-            changes.append(change)
-            continue
-        inter = _INTER.match(chunk)
-        if inter is not None:
-            # BoM INTER (<30 min). IWXXM has no INTER enum — emit TEMPORARY_FLUCTUATIONS
-            # and retain TAC token for remarks/diagnostics (D-EV087-inter-emit).
-            begin = inter.group("from")
-            end = inter.group("to")
-            forecast_body = (inter.group("body") or "").strip()
-            change = {
-                "change_indicator": "TEMPORARY_FLUCTUATIONS",
-                "tac_change_indicator": "INTER",
-                "phenomenon_begin": (_taf_day_hour_stamp(ir, begin) if begin else _taf_valid_begin_stamp(ir)),
-                "phenomenon_end": (_taf_day_hour_stamp(ir, end) if end else _taf_valid_end_stamp(ir)),
-            }
-            if begin is None or end is None:
-                change["period_missing"] = True
-            if _forecast_body_empty(forecast_body):
-                change["conditions_missing"] = True
-            change.update(_parse_forecast_body(forecast_body))
-            changes.append(change)
-            continue
-        fm = _FM.match(chunk)
-        if fm is not None:
-            stamp = fm.group("stamp")
-            forecast_body = (fm.group("body") or "").strip()
-            legacy = "2012-08" if ir.get("station") == "YUDO" else "2023-06"
-            change = {
-                "change_indicator": "FROM",
-                "phenomenon_begin": iso_stamp(
-                    ir,
-                    int(stamp[0:2]),
-                    int(stamp[2:4]),
-                    int(stamp[4:6]),
-                    legacy=legacy,
-                ),
-                "phenomenon_end": _taf_valid_end_stamp(ir),
-            }
-            if _forecast_body_empty(forecast_body):
-                change["conditions_missing"] = True
-            change.update(_parse_forecast_body(forecast_body))
-            changes.append(change)
-    return changes

@@ -69,6 +69,10 @@
             <iwxxm:SIGMETEvolvingCondition gml:id="cond.yudd" intensityChange="NO_CHANGE">
               <iwxxm:geometry>
                 <aixm:AirspaceVolume gml:id="vol.yudd">
+                  <aixm:upperLimit uom="FL">240</aixm:upperLimit>
+                  <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+                  <aixm:lowerLimit uom="FL">180</aixm:lowerLimit>
+                  <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>
                   <aixm:horizontalProjection>
                     <aixm:Surface gml:id="sfc.yudd" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
                       <gml:patches>

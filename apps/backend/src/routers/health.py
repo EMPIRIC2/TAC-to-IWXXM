@@ -9,6 +9,7 @@ import os
 
 from fastapi import APIRouter, Response
 from iwxxm_validate import rust_available
+from iwxxm_validate.schematron_saxon import saxon_ready
 
 from src.schemas.conversion import HealthResponse
 
@@ -21,15 +22,18 @@ router = APIRouter(tags=["Health"])
     "/health",
     response_model=HealthResponse,
     summary="API health",
-    responses={503: {"model": HealthResponse, "description": "Rust Schematron validator is required and missing"}},
+    responses={503: {"model": HealthResponse, "description": "Full Schematron engine is required and missing"}},
 )
 def health(response: Response) -> HealthResponse:
     """
     Check API health, conversion availability and the Schematron validator.
 
-    With ``REQUIRE_NATIVE_VALIDATOR=1`` (set in the API image) a missing Rust
-    validator answers 503, so a build that would skip Schematron never
-    becomes ready.
+    ``schematron_available`` is true when a Schematron check can run: on Saxon
+    (every rule) or on the Rust fallback (some rules reported as not evaluated).
+    Without Saxon the status is ``degraded``. With ``REQUIRE_NATIVE_VALIDATOR=1``
+    (set in the API image) a missing Saxon engine answers 503, so a build that
+    would check only part of the rules never becomes ready. The first call
+    compiles the IWXXM 2025-2 rules, so the first validation request does not.
 
     Parameters
     ----------
@@ -49,8 +53,9 @@ def health(response: Response) -> HealthResponse:
     except Exception:
         tac2iwxxm_available = False
         status = "degraded"
-    schematron_available = rust_available()
-    if not schematron_available:
+    full_engine = saxon_ready()
+    schematron_available = full_engine or rust_available()
+    if not full_engine:
         status = "degraded"
         if os.environ.get("REQUIRE_NATIVE_VALIDATOR", "").strip() == "1":
             response.status_code = 503

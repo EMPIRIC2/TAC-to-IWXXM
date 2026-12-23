@@ -417,8 +417,9 @@ def convert(
     )
     if product_u == "VONA":
         append_vona_duration_issue(tac=tac, ir=cast(dict[str, Any], ir), issues=issues)
-    if product_u in {"VAA", "TCA"}:
-        append_advisory_line_issues(tac=tac, product_u=product_u, ir=cast(dict[str, Any], ir), issues=issues)
+    append_unread_text_issues(
+        tac=tac, product_u=product_u, profile_l=profile_l, ir=cast(dict[str, Any], ir), issues=issues
+    )
     if profile_l in {EMIT_CA_ECCC, EMIT_IWXXM_US}:
         raw_remarks: object = ir.get("remark_issues")
         if isinstance(raw_remarks, list):
@@ -441,7 +442,8 @@ def convert(
             translation_centre_designator, translation_centre_name = default_ca_translation_centre()
         emit_translation_centre = True
 
-    if emit_translation_centre:
+    # A VONA is a feature collection: the schema gives it no translation attributes.
+    if emit_translation_centre and product_u != "VONA":
         # METAR/SPECI: translationTime attrs match observationTime (TAC stamp), not wall clock.
         translation_stamp = issued_text
         if product_u in {"METAR", "SPECI"}:
@@ -456,6 +458,7 @@ def convert(
 
     xml = _apply_permissible_usage(xml, tac)
     xml = refuse_nnnn_on_iwxxm(uuid_gml_ids(xml, tac.strip()))
+    append_lost_group_issues(tac=tac, product_u=product_u, xml=xml, issues=issues)
 
     # Soft-preview: surface incomplete time/vis/cloud tokens (Caribbean NMHS notes).
     if preview and product_u in {"METAR", "SPECI"} and isinstance(ir, dict):

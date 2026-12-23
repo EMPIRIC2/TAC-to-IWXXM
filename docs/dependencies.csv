@@ -6,3 +6,4 @@ DEP-004,2026-11-24,open,Mass-ingest size/type cap numbers from spike #1707,ops,h
 DEP-005,2026-11-24,open,Privacy standards list from spike #1708,ops,https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1708,[Corpus: fr],TP13,M4/M8
 DEP-006,2026-11-24,open,DOKS staging capacity for 1000–5000 VU load tests,ops,https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1721,[Corpus: nfr],TP10,M8
 DEP-007,2026-11-24,accepted,Epic #1688 child issues for M1 drops,maintainer,https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1688,[Corpus: fr],TP1,M1
+DEP-008,2026-12-22,accepted,"SaxonC-HE (saxonche 13.1.1, MPL-2.0) and SchXslt 1.10.1 (MIT, vendored XSLT) run IWXXM Schematron",maintainer,packages/iwxxm-validate/src/iwxxm_validate/schematron_saxon.py,"[Corpus: tech-spec] [Corpus: deps]","Adds about 109 MB to the API and worker images; no network at run time",

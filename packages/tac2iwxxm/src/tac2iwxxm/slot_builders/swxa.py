@@ -3,218 +3,275 @@
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from typing import Any
 
-from tac2iwxxm.time_anchor import short_dtg_to_iso
+from tac2iwxxm.slot_builders.labelled_lines import LabelledLines, nearest_time, read_time
+from tac2iwxxm.unread_text import TacReader
 
-_FIELD_LINE = re.compile(r"^(?P<key>[A-Z0-9 /+]+?):\s*(?P<val>.*)$")
-_DTG_SHORT = re.compile(r"(?P<yyyy>\d{4})(?P<mm>\d{2})(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z")
-_DAY_HHMM = re.compile(r"(?P<dd>\d{2})/(?P<hh>\d{2})(?P<mi>\d{2})Z")
-_EFFECT_MAP = {
-    "HF COM": "HF_COM",
-    "HF_COM": "HF_COM",
-    "SATCOM": "SATCOM",
-    "GNSS": "GNSS",
-    "RADIATION": "RADIATION",
-}
-_INTENSITY = frozenset({"SEV", "MOD"})
-_LOCATION = frozenset({"HNH", "MNH", "EQN", "EQS", "MSH", "HSH", "DAYSIDE", "NIGHTSIDE"})
+_TITLE = "SWX ADVISORY"
+_HOURS = (6, 12, 18, 24)
+_LABELS = frozenset(
+    {"STATUS", "DTG", "SWXC", "SWX EFFECT", "ADVISORY NR", "NR RPLC", "OBS SWX", "FCST SWX", "RMK", "NXT ADVISORY"}
+    | {f"FCST SWX +{hours} HR" for hours in _HOURS}
+)
+# Forecast labels vary: "+6 HR", "+6HR", "+06 HR", no colon.
+_FCST_LABEL = re.compile(r"(?mi)^[ \t]*FCST[ \t]+SWX[ \t]*\+[ \t]*0?(6|12|18|24)[ \t]*HRS?\b[ \t]*:?")
+_DAY_HHMM = re.compile(r"\b(\d{2})\s*/\s*(\d{4})\s*Z?(?!\w)")
+_NO_SWX = re.compile(r"\bNO\s+SWX\s+EXP\b")
+_NOT_AVAILABLE = re.compile(r"\bNOT\s+(?:AVBL|AVAILABLE)\b")
+_EFFECT = re.compile(r"\b(?P<effect>HF[ _]COM|SATCOM|GNSS|RADIATION)(?:\s+(?P<intensity>MOD|SEV))?\b")
+_INTENSITY = re.compile(r"\b(?:SEV|MOD)\b")
 # Old advisories write DAYLIGHT SIDE; the 2025 template writes DAYSIDE. The IR keeps DAYSIDE
 # and the emitter picks the code-list entry of the IWXXM release.
-_DAYLIGHT_SIDE = re.compile(r"\bDAYLIGHT[ _]SIDE\b")
-_VERTEX = re.compile(r"\b(?P<ns>[NS])(?P<lat>\d{2})(?P<latm>\d{2})?\s+(?P<ew>[EW])(?P<lon>\d{3})(?P<lonm>\d{2})?\b")
-_ABOVE_FL = re.compile(r"\bABV\s+FL(?P<fl>\d{3})\b")
-_PHENOMENON_INTENSITY = re.compile(r"^(?P<effect>.+?)\s+(?P<intensity>MOD|SEV)$")
+_LOCATION = re.compile(r"\b(?:HNH|MNH|EQN|EQS|MSH|HSH|DAYSIDE|NIGHTSIDE|(?P<old>DAYLIGHT[ _]SIDE))\b")
+_LON = r"(?:1[0-7]\d[0-5]\d|0\d\d[0-5]\d|180(?:00)?|1[0-7]\d|0\d\d)"
+_LAT = r"(?:[0-8]\d[0-5]\d|90(?:00)?|[0-8]\d)"
+_VERTEX = re.compile(rf"\b([NS])({_LAT})\s+([EW])({_LON})\b")
+_LONGITUDES = re.compile(rf"\b([EW])({_LON})\s*-\s*([EW])({_LON})\b")
+_LEVELS = re.compile(r"\b(?:ABV\s+FL(?P<above>\d{3})|FL(?P<lower>\d{3})\s*[-/]\s*(?:FL)?(?P<upper>\d{3}))\b")
+_NEXT_TIME = re.compile(r"\b(?:WILL|BE|ISSUED|BY)\b")
+_NO_NEXT = re.compile(r"\bNO\s+FURTHER(?:\s+ADVISOR(?:IES|Y))?\b")
+_JOINING = re.compile(r"AND")
+_MAX_REPLACED = 4
 
 
-def _fields(text: str) -> dict[str, str]:
+def _degrees(letter: str, digits: str, whole: int) -> float:
     """
-    Internal helper ``_fields``.
+    Read one coordinate in degrees, or in degrees and minutes.
 
     Parameters
     ----------
-    text : str
-        Argument ``text``.
+    letter : str
+        ``N``, ``S``, ``E`` or ``W``.
+    digits : str
+        Digits after the letter.
+    whole : int
+        Number of digits for whole degrees.
 
     Returns
     -------
-    dict[str, str]
-        Return value.
+    float
+        Degrees, south and west negative.
+
+    Examples
+    --------
+    >>> _degrees("S", "3030", 2), _degrees("E", "015", 3)
+    (-30.5, 15.0)
     """
-    out: dict[str, str] = {}
-    current_key: str | None = None
-    for raw in text.splitlines():
-        line = raw.rstrip()
-        if not line.strip():
-            continue
-        match = _FIELD_LINE.match(line.strip())
-        if match and re.fullmatch(r"[A-Z0-9 /+]+", match.group("key").strip()):
-            current_key = re.sub(r"\s+", " ", match.group("key").strip().upper())
-            out[current_key] = match.group("val").strip()
-            continue
-        if current_key is not None:
-            cont = line.strip()
-            if cont:  # pragma: no branch — blank lines already skipped above
-                prev = out.get(current_key, "")
-                out[current_key] = f"{prev} {cont}".strip() if prev else cont
-    return out
+    value = int(digits[:whole]) + int(digits[whole:] or 0) / 60
+    return -value if letter in "SW" else value
 
 
-def _parse_dtg(token: str) -> str | None:
+def _read_polygon(reader: TacReader) -> list[tuple[float, float]]:
     """
-    Internal helper ``_parse_dtg``.
+    Take the points of a region given by coordinates.
 
     Parameters
     ----------
-    token : str
-        Argument ``token``.
-
-    Returns
-    -------
-    str | None
-        Return value.
-    """
-    token = token.strip().replace(" ", "")
-    m = _DTG_SHORT.search(token)
-    if m:
-        return f"{m.group('yyyy')}-{m.group('mm')}-{m.group('dd')}T{m.group('hh')}:{m.group('mi')}:00Z"
-    # DD/HHMMZ without a year: bulletin anchor or current UTC date (conversion time).
-    return short_dtg_to_iso(token)
-
-
-def _day_hhmm_to_iso(token: str, *, issue_iso: str) -> str | None:
-    """
-    Internal helper ``_day_hhmm_to_iso``.
-
-    Parameters
-    ----------
-    token : str
-        Argument ``token``.
-
-    issue_iso : str
-        Argument ``issue_iso``.
-
-    Returns
-    -------
-    str | None
-        Return value.
-    """
-    m = _DAY_HHMM.search(token.replace(" ", ""))
-    if m is None:
-        return None
-    return f"{issue_iso[0:4]}-{issue_iso[5:7]}-{m.group('dd')}T{m.group('hh')}:{m.group('mi')}:00Z"
-
-
-def _polygon(body: str) -> list[tuple[float, float]]:
-    """
-    Return the latitude and longitude points written in one analysis line.
-
-    Parameters
-    ----------
-    body : str
-        Analysis text, for example ``MOD N80 W180-N70 W075-N80 W180 ABV FL400``.
+    reader : TacReader
+        Text of one intensity. Fewer than three points stay unread.
 
     Returns
     -------
     list[tuple[float, float]]
-        ``(latitude, longitude)`` in degrees, south and west negative.
+        Closed ring of ``(latitude, longitude)``, empty when there is none.
 
     Examples
     --------
-    >>> _polygon("MOD N80 W180-N7030 E015-N80 W180")
-    [(80.0, -180.0), (70.5, 15.0), (80.0, -180.0)]
+    >>> _read_polygon(TacReader("N80 W180-N7030 E015-S10 E020"))
+    [(80.0, -180.0), (70.5, 15.0), (-10.0, 20.0), (80.0, -180.0)]
     """
-    points: list[tuple[float, float]] = []
-    for match in _VERTEX.finditer(body):
-        lat = int(match.group("lat")) + int(match.group("latm") or 0) / 60
-        lon = int(match.group("lon")) + int(match.group("lonm") or 0) / 60
-        points.append((-lat if match.group("ns") == "S" else lat, -lon if match.group("ew") == "W" else lon))
-    return points
+    found = list(_VERTEX.finditer(reader.text))
+    points = [(_degrees(m[1], m[2], 2), _degrees(m[3], m[4], 3)) for m in found]
+    if len(set(points)) < 3:
+        return []
+    for match in found:
+        reader.mark(*match.span())
+    return points if points[0] == points[-1] else [*points, points[0]]
 
 
-def _parse_intensity_regions(body: str) -> list[dict[str, Any]]:
+def _read_region(text: str) -> tuple[dict[str, Any] | None, TacReader]:
     """
-    Parse the intensity and region part of one analysis line.
+    Read the regions and levels of one intensity.
+
+    Parameters
+    ----------
+    text : str
+        Text from one intensity word up to the next.
+
+    Returns
+    -------
+    tuple[dict[str, Any] | None, TacReader]
+        The region, or ``None`` when the text has none, and the text not read.
+    """
+    reader = TacReader(text)
+    locations = ["DAYSIDE" if match["old"] else match[0] for match in reader.take_all(_LOCATION)]
+    polygon = _read_polygon(reader)
+    if not locations and not polygon:
+        return None, TacReader(text)
+    region: dict[str, Any] = {"locations": locations, "polygon": polygon, "longitudes": None}
+    # Longitudes limit a latitude band; a side of the Earth is a circle and has no such limit.
+    if set(locations) - {"DAYSIDE", "NIGHTSIDE"} and (match := reader.take(_LONGITUDES)):
+        west, east = _degrees(match[1], match[2], 3), _degrees(match[3], match[4], 3)
+        # W180-E180 is the whole band.
+        region["longitudes"] = None if abs(west) == abs(east) == 180 else (west, east)
+    levels = reader.take(_LEVELS)
+    region["lower_fl"] = int(levels["above"] or levels["lower"]) if levels else None
+    region["upper_fl"] = int(levels["upper"]) if levels and levels["upper"] else None
+    return region, reader
+
+
+def _parse_intensity_regions(body: str, *, intensities: tuple[str, ...] = ()) -> tuple[list[dict[str, Any]], list[str]]:
+    """
+    Parse the intensities and regions of one analysis line.
 
     Parameters
     ----------
     body : str
         Analysis text after the day and time group.
+    intensities : tuple[str, ...], optional
+        Intensities of the effect line, for regions that have none of their own.
 
     Returns
     -------
-    list[dict[str, Any]]
-        One group for each intensity. ``locations`` holds SpaceWxLocation
-        codes, ``polygon`` holds points when the line gives coordinates, and
-        ``lower_fl`` holds the level of ``ABV FLnnn``.
+    tuple[list[dict[str, Any]], list[str]]
+        One group for each intensity, and the text left out. ``locations`` holds
+        SpaceWxLocation codes, ``longitudes`` limits them, ``polygon`` holds points
+        and ``lower_fl`` / ``upper_fl`` the levels.
+
+    Examples
+    --------
+    >>> groups, unread = _parse_intensity_regions("SEV HNH E120-W060 ABV FL340 NEAR POLE")
+    >>> groups[0]["intensity"], groups[0]["locations"], groups[0]["longitudes"], groups[0]["lower_fl"], unread
+    ('SEV', ['HNH'], (120.0, -60.0), 340, ['NEAR POLE'])
     """
-    upper_body = _DAYLIGHT_SIDE.sub("DAYSIDE", body.upper())
-    above = _ABOVE_FL.search(upper_body)
-    lower_fl = int(above.group("fl")) if above else None
-    polygon = _polygon(upper_body)
+    starts = [0, *(match.start() for match in _INTENSITY.finditer(body)), len(body)]
     groups: list[dict[str, Any]] = []
-    current_intensity: str | None = None
-    current_locs: list[str] = []
-
-    def close_group() -> None:
-        """
-        Store the open group when it has a region.
-        """
-        if current_intensity is not None and (current_locs or polygon):
-            groups.append(
-                {
-                    "intensity": current_intensity,
-                    "locations": list(current_locs),
-                    "polygon": [] if current_locs else polygon,
-                    "lower_fl": lower_fl,
-                }
-            )
-
-    for upper in upper_body.split():
-        if upper in _INTENSITY:
-            close_group()
-            current_intensity = upper
-            current_locs = []
+    unread: list[str] = []
+    for start, end in pairwise(starts):
+        text = body[start:end]
+        region, reader = _read_region(text)
+        own = reader.take(_INTENSITY) if region else None
+        given = (own[0],) if own else intensities
+        if region is None or not given:
+            unread.extend(TacReader(text).unread(_JOINING))
             continue
-        # Location codes only; coordinates and levels are read from the whole line.
-        if upper in _LOCATION:
-            if current_intensity is None:
-                current_intensity = "MOD"
-            current_locs.append(upper)
-    if current_intensity is None and polygon:
-        current_intensity = "MOD"
-    close_group()
-    return groups
+        groups.extend({"intensity": intensity, **region} for intensity in given)
+        unread.extend(reader.unread(_JOINING))
+    # One level at the end of the line holds for every region of the line.
+    if groups and all(group["lower_fl"] is None for group in groups[:-1]):
+        for group in groups:
+            group["lower_fl"], group["upper_fl"] = groups[-1]["lower_fl"], groups[-1]["upper_fl"]
+    return groups, unread
 
 
-def _parse_obs_or_fcst(raw: str, *, issue_iso: str) -> dict[str, Any] | None:
+def _read_analysis(
+    report: LabelledLines, label: str, *, issue_iso: str, intensities: tuple[str, ...]
+) -> dict[str, Any] | None:
     """
-    Internal helper ``_parse_obs_or_fcst``.
+    Read an observation or forecast line.
 
     Parameters
     ----------
-    raw : str
-        Argument ``raw``.
-
+    report : LabelledLines
+        Advisory; text that is not read is recorded there.
+    label : str
+        Label of the line.
     issue_iso : str
-        Argument ``issue_iso``.
+        Issue time.
+    intensities : tuple[str, ...]
+        Intensities of the effect line.
 
     Returns
     -------
     dict[str, Any] | None
-        Return value.
+        ``time``, ``no_swx_exp`` and ``groups``, or ``None`` when there is no such line.
     """
-    text = raw.strip()
-    if not text:
+    if not report.value(label):
         return None
-    if re.search(r"\bNO\s+SWX\s+EXP\b", text, re.IGNORECASE):
-        time_iso = _day_hhmm_to_iso(text, issue_iso=issue_iso)
-        return {"time": time_iso, "no_swx_exp": True, "groups": []}
-    time_iso = _day_hhmm_to_iso(text, issue_iso=issue_iso)
-    # Drop leading dd/hhmmZ token before intensity/region grammar.
-    body = _DAY_HHMM.sub("", text, count=1).strip()
-    groups = _parse_intensity_regions(body)
-    return {"time": time_iso, "no_swx_exp": False, "groups": groups}
+    reader = TacReader(report.value(label).upper())
+    match = _DAY_HHMM.search(reader.text)
+    time = nearest_time(match[1], match[2], issue_iso) if match else None
+    if match and time:
+        reader.mark(*match.span())
+    none_expected = reader.take(_NO_SWX) is not None
+    reader.take(_NOT_AVAILABLE)
+    groups: list[dict[str, Any]] = []
+    unread = reader.unread()
+    if not none_expected:
+        found = [_parse_intensity_regions(text, intensities=intensities) for text in unread]
+        groups = [group for part, _ in found for group in part]
+        unread = [text for _, part in found for text in part]
+    for text in unread:
+        report.leave_out(label, text)
+    return {"time": time, "no_swx_exp": none_expected, "groups": groups}
+
+
+def _read_effects(report: LabelledLines) -> list[tuple[str, str | None]]:
+    """
+    Read the effect line.
+
+    Templates before 2025 put the intensity here: ``HF COM MOD AND GNSS MOD``.
+
+    Parameters
+    ----------
+    report : LabelledLines
+        Advisory; text that is not read is recorded there.
+
+    Returns
+    -------
+    list[tuple[str, str | None]]
+        Effect code and intensity.
+    """
+    reader = TacReader(report.value("SWX EFFECT").upper())
+    effects = [(match["effect"].replace(" ", "_"), match["intensity"]) for match in reader.take_all(_EFFECT)]
+    for text in reader.unread(_JOINING):
+        report.leave_out("SWX EFFECT", text)
+    return effects
+
+
+def _read_next_advisory(report: LabelledLines) -> tuple[str | None, bool]:
+    """
+    Read the time of the next advisory.
+
+    Parameters
+    ----------
+    report : LabelledLines
+        Advisory; text that is not read is recorded there.
+
+    Returns
+    -------
+    tuple[str | None, bool]
+        ISO time, and whether there is no next advisory.
+    """
+    reader = TacReader(report.value("NXT ADVISORY").upper())
+    none_follows = reader.take(_NO_NEXT) is not None
+    time = None if none_follows else read_time(reader)
+    for text in reader.unread(_NEXT_TIME if time else None):
+        report.leave_out("NXT ADVISORY", text)
+    return time, none_follows
+
+
+def _read_replaced(report: LabelledLines) -> list[str]:
+    """
+    Read the numbers of the replaced advisories.
+
+    Parameters
+    ----------
+    report : LabelledLines
+        Advisory. IWXXM has room for four numbers; more are recorded there.
+
+    Returns
+    -------
+    list[str]
+        Advisory numbers.
+    """
+    numbers = report.value("NR RPLC").split()
+    if numbers == ["NIL"]:
+        return []
+    report.leave_out("NR RPLC", " ".join(numbers[_MAX_REPLACED:]))
+    return numbers[:_MAX_REPLACED]
 
 
 def parse_swxa(tac: str, *, product: str = "SWXA") -> dict[str, Any]:
@@ -244,59 +301,52 @@ def parse_swxa(tac: str, *, product: str = "SWXA") -> dict[str, Any]:
     if not re.search(r"\bSWX\s+ADVISORY\b", tac, re.IGNORECASE):
         raise ValueError("SWXA TAC missing SWX ADVISORY header")
 
-    fields = _fields(tac)
-    issue = _parse_dtg(fields.get("DTG", ""))
+    text = _FCST_LABEL.sub(lambda match: f"FCST SWX +{match[1]} HR: ", tac)
+    report = LabelledLines(text, _TITLE, _LABELS, frozenset({"RMK"}))
+    issue = report.time("DTG")
     if not issue:
         raise ValueError("SWXA missing/invalid DTG")
-    swxc = fields.get("SWXC", "").strip()
+    swxc = report.value("SWXC")
     if not swxc:
         raise ValueError("SWXA missing SWXC")
+    effects = _read_effects(report)
+    if not effects:
+        raise ValueError("SWXA missing/invalid SWX EFFECT")
 
-    effect_raw = fields.get("SWX EFFECT", "").strip().upper()
-    effect = _EFFECT_MAP.get(effect_raw, effect_raw.replace(" ", "_") if effect_raw else "")
-    # Templates before 2025 put the intensity in the effect line: HF COM MOD AND GNSS MOD.
-    phenomena = [
-        f"{_EFFECT_MAP.get(m.group('effect'), m.group('effect').replace(' ', '_'))}_{m.group('intensity')}"
-        for m in (_PHENOMENON_INTENSITY.match(part.strip()) for part in effect_raw.split(" AND "))
-        if m is not None
-    ]
-    advisory_number = fields.get("ADVISORY NR", "").strip()
-    replaced = fields.get("NR RPLC", "").strip()
-    replaced_list = [p for p in re.split(r"\s+", replaced) if p] if replaced else []
-
-    observation = _parse_obs_or_fcst(fields.get("OBS SWX", ""), issue_iso=issue)
+    codes = list(dict.fromkeys(effect for effect, _ in effects))
+    intensities = tuple(dict.fromkeys(intensity for _, intensity in effects if intensity))
+    observation = _read_analysis(report, "OBS SWX", issue_iso=issue, intensities=intensities)
     forecasts: list[dict[str, Any]] = []
-    for hours in (0, 6, 12, 18, 24):
-        key = f"FCST SWX +{hours} HR" if hours else "FCST SWX"
-        parsed = _parse_obs_or_fcst(fields.get(key, ""), issue_iso=issue)
+    for hours in (0, *_HOURS):
+        label = f"FCST SWX +{hours} HR" if hours else "FCST SWX"
+        if not hours and observation is not None:
+            # IWXXM has room for five analyses: an observation or a forecast for now, then four forecasts.
+            report.leave_out(label, report.value(label))
+            continue
+        parsed = _read_analysis(report, label, issue_iso=issue, intensities=intensities)
         if parsed is not None:
-            parsed["horizon_hours"] = hours
-            forecasts.append(parsed)
+            forecasts.append({**parsed, "horizon_hours": hours})
 
-    rmk = fields.get("RMK", "").strip()
-    remarks_nil = rmk.upper() == "NIL"
-    nxt = fields.get("NXT ADVISORY", "").strip()
-    next_nil = "NO FURTHER" in nxt.upper()
-    next_time: str | None = None
-    if not next_nil and nxt:
-        # WILL BE ISSUED BY yyyymmdd/hhmmZ
-        next_time = _parse_dtg(nxt)
-
+    remarks = report.value("RMK")
+    remarks_nil = remarks.upper() == "NIL"
+    next_time, next_nil = _read_next_advisory(report)
     return {
         "product": "SWXA",
         "iwxxm_root": "SpaceWeatherAdvisory",
         "issue_time": issue,
         "swxc": swxc,
-        "effect": effect,
-        "phenomena": phenomena,
-        "advisory_number": advisory_number,
-        "replaced_advisory_numbers": replaced_list,
+        "effect": codes[0],
+        "effects": codes,
+        "phenomena": [f"{effect}_{intensity}" for effect, intensity in effects if intensity],
+        "advisory_number": report.value("ADVISORY NR"),
+        "replaced_advisory_numbers": _read_replaced(report),
         "observation": observation,
         "forecasts": forecasts,
-        "remarks": None if remarks_nil else rmk,
+        "remarks": None if remarks_nil else remarks,
         "remarks_nil": remarks_nil,
         "next_advisory_time": next_time,
         "next_advisory_nil": next_nil,
+        "unread_lines": report.unread,
     }
 
 

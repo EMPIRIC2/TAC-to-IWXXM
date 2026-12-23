@@ -9,6 +9,14 @@
 | Schematron | **lxml** `schematron.py`                               | `queryBinding="xslt2"` unsupported                                                                                                                                                                                                                                                                                   | `SCHEMATRON_SKIPPED`                         |
 | Schematron | **native** `validate_iwxxm`                            | Evaluates Schematron after **dsdl→dml** NS remap + XPath2 `if()` / comparison / `number(text())` rewrites + Observation-2 / Report-9 stand-ins + `document()` codelist stand-in (with `xlink:href`→`href` mirror). Residual XPath2 (extension-size, nilReason `document()`, …) → soft `SCHEMATRON_XPATH_UNSUPPORTED` | does **not** emit `SCHEMATRON_SKIPPED`       |
 
+## Update 2026-12: Saxon is the Schematron engine
+
+`validate_iwxxm` and `validate` now run Schematron on SaxonC-HE (`saxonche`) with
+SchXslt. Every rule is evaluated, with no rewrites or stand-ins. The native
+(Rust) row above is the fallback when `saxonche` is not installed, and it still
+runs the `ca_eccc` profile. XSD runs on lxml with local schema copies.
+[Corpus: product §F2] [Corpus: tech-spec]
+
 ## Disposition (hard this cycle)
 
 - **#980 / #979**: Enable/fix via **native** path (`D-S064-sch-hard=1`, `D-S064-xsd-hard=1`).

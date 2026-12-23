@@ -60,7 +60,7 @@ def _strip_siga0_heading(text: str) -> str:
         Return value.
     """
     lines = [ln for ln in text.splitlines() if not _SIGA0_LINE.match(ln.strip())]
-    return "\n".join(lines)
+    return _AWIPS_ID.sub("", "\n".join(lines))
 
 
 def _parse_convective_sigmet(
@@ -131,22 +131,12 @@ def _parse_convective_sigmet(
             "tag": tag,
         },
     }
-    area_mov = _AREA_TS_MOV.search(body)
+    reader = TacReader(match.group("body"))
+    area_mov = reader.take(_AREA_TS_MOV)
     if area_mov is not None:
         ir["motion_dir_deg"] = int(area_mov.group("dir"))
         ir["motion_speed_kt"] = int(area_mov.group("spd"))
-    top = _TOP_FL.search(body)
-    if top is not None:
-        ir["top_fl"] = int(top.group("fl"))
-        if "ABV" in top.group(0).upper():
-            ir["top_qualifier"] = "ABV"
-        elif "BLW" in top.group(0).upper():
-            ir["top_qualifier"] = "BLW"
-    elif re.search(r"\bTOPS\s+TO\s+FL(?P<fl>\d{2,3})\b", body, re.I):
-        fl_m = re.search(r"\bTOPS\s+TO\s+FL(?P<fl>\d{2,3})\b", body, re.I)
-        if fl_m is not None:  # pragma: no branch — same regex as elif guard
-            ir["top_fl"] = int(fl_m.group("fl"))
-            ir["top_qualifier"] = "TO"
+    _apply_levels(ir, reader)
     # Isolate the FROM chain before AREA / DVLPG / LINE / DMSHG hazard lead-ins (NWS WST).
     geom_src = re.split(
         r"\b(?:DVLPG|AREA|DMSHG\s+LINE|LINE)\b",
@@ -157,6 +147,10 @@ def _parse_convective_sigmet(
     vor_geometry = parse_vor_reference_geometry(f"FROM {geom_src}")
     if vor_geometry is not None:
         ir["geometry"] = vor_geometry
+        reader.mark(0, len(geom_src))
+    # Only the US profile has an element for the states.
+    ir["us_only_text"] = [states]
+    _collect_unread(ir, header=[tag, *reader.unread()])
     return ir
 
 
@@ -246,7 +240,9 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
     if match is None:
         raise ValueError("unable to parse SIGMET header")
 
-    body = without_cancellation_remark(match.group("body"))
+    report, second_report = _split_report(match.group("body"))
+    body = without_cancellation_remark(report)
+    header_unread = [report[len(body) :].strip()]
     from_d, from_h, from_m = _parse_valid(match.group("from"))
     to_d, to_h, to_m = _parse_valid(match.group("to"))
     _require_ordered_valid_period(from_d, from_h, from_m, to_d, to_h, to_m, product="SIGMET")
@@ -289,9 +285,11 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
     extras = [p for p in (fir_extra or "").upper().split() if len(p) == 4]
     if extras:
         ir["additional_firs"] = extras
+        header_unread.append(" ".join(extras))
     if ahl_tt is not None:
         ir["ahl_tt"] = ahl_tt
-    _enrich_sigmet_body(ir, body)
+    _enrich_hazard_body(ir, body)
+    _collect_unread(ir, header=[*header_unread, second_report])
     if not ir.get("cancel") and not ir.get("phenomenon"):
         # AirWx tokens such as MOD TURB belong on AIRMET; SigWx uses SEV TURB.
         if re.search(r"\bMOD\s+TURB\b", body, flags=re.IGNORECASE):
@@ -353,6 +351,7 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
     conus = _try_parse_conus_airmet(text)
     if conus is not None:
         body = conus.pop("body")
+        header_unread = conus.pop("left_out")
         ir: dict[str, Any] = {
             "ir_version": 1,
             "product": "AIRMET",
@@ -364,7 +363,8 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
         if match is None:
             raise ValueError("unable to parse AIRMET header")
 
-        body = match.group("body")
+        body, second_report = _split_report(match.group("body"))
+        header_unread = [second_report]
         from_d, from_h, from_m = _parse_valid(match.group("from"))
         to_d, to_h, to_m = _parse_valid(match.group("to"))
         _require_ordered_valid_period(from_d, from_h, from_m, to_d, to_h, to_m, product="AIRMET")
@@ -382,7 +382,7 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
             "valid_to_day": to_d,
             "valid_to_hour": to_h,
             "valid_to_minute": to_m,
-            "fir_name": "SHANLON FIR" if "SHANLON" in body.upper() else match.group("fir").upper(),
+            "fir_name": flight_information_region_name(body, match.group("fir"), watch_office=match.group("mwo")),
             "raw": text,
         }
         if phenomenon is not None:
@@ -408,6 +408,7 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
     chart = _GFA_CHART.search(hazard_body)
     if chart is not None:
         ir["gfa_chart_id"] = chart.group(1).upper()
+    hazard_body, ir["ca_only_text"] = _without_ca_gfa_text(hazard_body, structured=gfa_code is not None)
     area_segments = _split_airmet_areas(hazard_body)
     default_phenomenon = ir.get("phenomenon")
     default_phenomenon_s = str(default_phenomenon) if default_phenomenon is not None else None
@@ -417,8 +418,10 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
         _apply_airmet_area_to_ir(ir, areas[0])
     else:
         _enrich_hazard_body(ir, hazard_body)
+    us_only_text: list[str] = ir.setdefault("us_only_text", [])
     if frzlvl_body is not None:
         ir["frzlvl_section"] = _parse_frzlvl_section(frzlvl_body)
+        us_only_text.append(frzlvl_body)
     if outlook_body is not None:
         if default_phenomenon_s is None:
             raise ValueError("AIRMET body missing phenomenon")
@@ -432,7 +435,9 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
         else:
             outlook["valid_to_day"] = ir["valid_to_day"]
         ir["outlook"] = outlook
+        us_only_text.append(outlook_body)
     if not ir.get("cancel") and not ir.get("phenomenon") and not ir.get("ca_gfa_phenomenon"):
         raise ValueError("AIRMET body missing phenomenon")
     _attach_us_airmet_hazard(ir)
+    _collect_unread(ir, header=header_unread)
     return ir

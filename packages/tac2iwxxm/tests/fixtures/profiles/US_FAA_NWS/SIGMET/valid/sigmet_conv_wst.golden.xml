@@ -74,6 +74,9 @@
         <iwxxm:SIGMETEvolvingCondition gml:id="cond.mkcc">
               <iwxxm:geometry>
                 <aixm:AirspaceVolume gml:id="vol.mkcc">
+                  <aixm:upperLimit uom="FL">450</aixm:upperLimit>
+                  <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+                  <aixm:maximumLimit xsi:nil="true" nilReason="unknown"/>
                   <aixm:horizontalProjection>
                     <aixm:Surface gml:id="sfc.mkcc" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
                       <gml:patches>

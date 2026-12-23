@@ -334,6 +334,14 @@ with aliases during one CalVer window. DX tests: ``…``.
  via PyO3. Python SDK. pinned schemas **bundled** in the wheel. PyPI `iwxxm-validate` `0.1.0`.
  Parity suite vs historical lxml isoschematron. Optional **XSD-derived** typed models
  (codegen. validation performance). UML modelling is provenance only. TAC has no official model.
+- **delta (Schematron engine)**: Schematron runs on SaxonC-HE (`saxonche`) with the SchXslt
+ compiler, vendored under `iwxxm_validate/data/schxslt`. Saxon evaluates every official rule.
+ Code lists that the rules read with `document()` come from local files only; IWXXM 3.0.0
+ reads the 2021-2 lists (D-035). XSD stays on lxml. The Rust core is the Schematron fallback
+ when `saxonche` is not installed and still runs the `ca_eccc` profile; it reports each rule
+ it cannot evaluate as `SCHEMATRON_XPATH_UNSUPPORTED`. When Saxon stops on a rule it cannot
+ evaluate (two values where a rule reads one), the file is rejected and Rust names the rules
+ that failed. Saxon objects are kept for the life of the process. [Corpus: tech-spec]
 - **delta (official Schematron + matching XSD)**: Shared quality-bar regression uses official
  Schematron and matching XSD for pins `3.0`, `2021-2`, `2023-1`, `2025-2` (FR-032 / NFR-017).
  Acquisition is fetch-at-build/runtime with hash verify (FR-077 / NFR-016); vendored trees are

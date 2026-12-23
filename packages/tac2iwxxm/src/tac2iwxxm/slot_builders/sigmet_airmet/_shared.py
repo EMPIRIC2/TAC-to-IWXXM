@@ -5,16 +5,18 @@ from __future__ import annotations
 # Imports/constants consumed by exec'd part bodies.
 import math
 import re
+from functools import cache
 from typing import Any, cast
 
 from tac2iwxxm.geometry.reference_point import parse_vor_reference_geometry
 from tac2iwxxm.slot_builders.sigmet_body import (
-    compound_movement_degrees,
+    direction_midpoint,
     flight_information_region_name,
     unwrap_wrapped_coordinates,
     use_volcanic_ash_locations,
     without_cancellation_remark,
 )
+from tac2iwxxm.unread_text import TacReader
 
 _SIGMET = re.compile(
     r"^(?:(?P<fir>[A-Z]{4})(?:\s+(?P<fir_extra>(?:[A-Z]{4}\s+)+))?\s*)?"
@@ -45,9 +47,10 @@ _CNL_INCOMPLETE = re.compile(
     re.IGNORECASE,
 )
 
-_SIGA0_LINE = re.compile(r"^SIGA0[A-Z0-9]*\s*$", re.IGNORECASE)
+# US product identifier in front of the report, on its own line or not.
+_AWIPS_ID = re.compile(r"^\s*WST[A-Z0-9]{3}\s+(?=[A-Z]{4}\s+SIGMET\b)", re.IGNORECASE)
 
-_CNL_FIR_MOVED = re.compile(r"\b(?:AND|MOV)\s+TO\s+FIR\b", re.IGNORECASE)
+_SIGA0_LINE = re.compile(r"^SIGA0[A-Z0-9]*\s*$", re.IGNORECASE)
 
 _AHL_PREFIX = re.compile(
     r"^(?P<tt>[A-Z]{2})(?P<aa>[A-Z]{2})(?P<ii>(?=[A-Z0-9]*\d)[A-Z0-9]{2})\s+"
@@ -55,50 +58,11 @@ _AHL_PREFIX = re.compile(
     r"(?:\s+(?P<bbb>[A-Z]{1,3}))?\s*\n",
 )
 
-_TC_NAME = re.compile(r"\bTC\s+(?P<name>[A-Z][A-Z0-9-]*)\b", re.IGNORECASE)
-
-_TC_CIRCLE = re.compile(
-    r"\bWI\s+(?P<nm>\d+)\s*NM\s+OF\s+TC\s+CENTRE\b",
-    re.IGNORECASE,
-)
-
-_TC_FCST_PSN = re.compile(
-    r"\bFCST\s+AT\s+(?P<hhmm>\d{4})Z\s+TC\s+CENTRE\s+PSN\s+"
-    r"(?P<lat_hemi>[NS])(?P<lat_deg>\d{2})(?P<lat_min>\d{2})(?:\d{2})?\s+"
-    r"(?P<lon_hemi>[EW])(?P<lon_deg>\d{3})(?P<lon_min>\d{2})(?:\d{2})?\b",
-    re.IGNORECASE,
-)
-
-_TC_OBS_PSN = re.compile(
-    r"\bTC\s+[A-Z][A-Z0-9-]*\s+PSN\s+"
-    r"(?P<lat_hemi>[NS])(?P<lat_deg>\d{2})(?P<lat_min>\d{2})(?:\d{2})?\s+"
-    r"(?P<lon_hemi>[EW])(?P<lon_deg>\d{3})(?P<lon_min>\d{2})(?:\d{2})?\b",
-    re.IGNORECASE,
-)
-
 # Trailing period after KT/KMH is common on US oceanic (KKCI) bulletins.
-_MOV = re.compile(
-    r"\bMOV\s+(?P<dir>NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)"
-    r"(?:\s+(?P<spd>\d+)\s*(?P<unit>KT|KM/?H|MPS)\.?)?(?=\s|\.|\Z|=)",
-    re.IGNORECASE,
-)
-
 # Area cues that must produce geometry (or quarantine). OF-LINE / FIR-wide are separate.
 _INCOMPLETE_AREA_CUE = re.compile(r"\b(?:WI|FROM|PSN)\b", re.IGNORECASE)
 
 _LINE_SIDE_OFFSET_DEG = 0.05
-
-_LINE_SIDE = re.compile(
-    r"\b(?P<side>NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)\s+OF\s+LINE\b",
-    re.IGNORECASE,
-)
-
-_LINE_WIDTH = re.compile(r"\b(?P<width>\d+)\s*(?P<unit>NM|KM)\s+WID\s+LINE\b", re.IGNORECASE)
-
-_LINE_SPAN = re.compile(
-    r"\bLINE\b(?P<body>.*?)(?=\bSFC/|\bFL\d|\bTOP\b|\bMOV\b|\bSTNR\b|\bNC\b|\bWKN\b|\bINTSF\b|=|$)",
-    re.IGNORECASE | re.DOTALL,
-)
 
 _AREA_TS_MOV = re.compile(
     r"\bAREA\s+TS\s+MOV\s+FROM\s+(?P<dir>\d{3})(?P<spd>\d{2,3})KT\b",
@@ -135,8 +99,6 @@ _NWS_HAZARD_IFR = "http://nws.weather.gov/codes/NWSI10-811/HazardTypes/IFR"
 
 _NWS_SIGMET_AREA_TS = "https://codes.nws.noaa.gov/NWSI-10-811/SIGMETWeatherPhenomena/AreaTS"
 
-_TOP_FL = re.compile(r"\bTOP\s+(?:ABV\s+|BLW\s+)?FL(?P<fl>\d{2,3})\b", re.IGNORECASE)
-
 _SE_BOX = re.compile(
     r"\bS OF N(?P<lat>\d{1,2})\s+AND E OF W(?P<lon>\d{1,3})\b",
     re.IGNORECASE,
@@ -144,46 +106,7 @@ _SE_BOX = re.compile(
 
 _N_OF_S = re.compile(r"\bN OF S(?P<lat>\d{1,2})\b", re.IGNORECASE)
 
-_POINT = re.compile(
-    r"\b(?P<lat_hemi>[NS])(?P<lat_deg>\d{2})(?P<lat_min>\d{2})(?:\d{2})?\s+"
-    r"(?P<lon_hemi>[EW])(?P<lon_deg>\d{3})(?P<lon_min>\d{2})(?:\d{2})?\b",
-    re.IGNORECASE,
-)
-
-_FL_BAND = re.compile(r"\bFL(?P<lo>\d{2,3})/(?P<hi>\d{2,3})\b", re.IGNORECASE)
-
-_FT_FL_LAYER = re.compile(
-    r"\b(?P<ft>\d{3,4})(?P<unit>FT|M)/FL(?P<fl>\d{2,3})\b",
-    re.IGNORECASE,
-)
-
-_SINGLE_FL = re.compile(r"\bFL(?P<fl>\d{2,3})\b", re.IGNORECASE)
-
-_SFC_FL = re.compile(r"\bSFC/FL(?P<fl>\d{2,3})\b", re.IGNORECASE)
-
-_WI_BLOCK = re.compile(
-    r"\bWI\b(?P<body>.*?)(?=\bSFC/|\bTOP\b|\bMOV\b|\bSTNR\b|\bNC\b|\bWKN\b|\bINTSF\b|=|$)",
-    re.IGNORECASE | re.DOTALL,
-)
-
 _NO_VA_EXP = re.compile(r"\bNO\s+VA\s+EXP\b", re.IGNORECASE)
-
-_VA_ERUPTION = re.compile(
-    r"\bVA\s+ERUPTION\s+(?P<name>MT\s+\w+)\s+PSN\s+"
-    r"(?P<lat_hemi>[NS])(?P<lat_deg>\d{2})(?P<lat_min>\d{2})(?:\d{2})?\s+"
-    r"(?P<lon_hemi>[EW])(?P<lon_deg>\d{3})(?P<lon_min>\d{2})(?:\d{2})?\b",
-    re.IGNORECASE,
-)
-
-_VA_LOCATION = re.compile(
-    r"(?:VA\s+CLD\s+)?"
-    r"OBS\s+AT\s+(?P<obs_hhmm>\d{4})Z\s+WI\s+(?P<obs_wi>.*?)"
-    r"(?:(?P<sfc_fl>SFC/FL\d{2,3})|(?P<fl_band>FL(?P<lo>\d{2,3})/(?P<hi>\d{2,3})))?"
-    r"\s*(?P<intensity>NC|WKN|INTSF)?"
-    r"(?:\s+FCST\s+AT\s+(?P<fcst_hhmm>\d{4})Z\s+WI\s+(?P<fcst_wi>.*?))?"
-    r"(?=\s+AND\b|\s*=\s*$|$)",
-    re.IGNORECASE | re.DOTALL,
-)
 
 _SIG_PHENOMENA = (
     ("OBSC TSGR", "OBSC_TSGR"),
@@ -226,6 +149,15 @@ _AIR_PHENOMENA = (
     ("SFC WIND", "SFC_WIND"),
     ("IFR", "SFC_VIS"),
     ("MTW", "MTW"),
+    ("SFC VIS", "SFC_VIS"),
+    ("BKN CLD", "BKN_CLD"),
+    ("OVC CLD", "OVC_CLD"),
+    ("ISOL CB", "ISOL_CB"),
+    ("OCNL CB", "OCNL_CB"),
+    ("FRQ CB", "FRQ_CB"),
+    ("ISOL TCU", "ISOL_TCU"),
+    ("OCNL TCU", "OCNL_TCU"),
+    ("FRQ TCU", "FRQ_TCU"),
     ("TS", "TS"),
 )
 
@@ -305,8 +237,119 @@ _FRZLVL_ALG = re.compile(
     re.IGNORECASE,
 )
 
-_FRZLVL_BAND = re.compile(r"\bBTN\s+FRZLVL\s+AND\s+FL(?P<fl>\d{2,3})\b", re.IGNORECASE)
+_FRZLVL_BAND = re.compile(r"\bBTN\s+FRZLVL\s+(?P<rest>AND\s+FL\s?(?P<fl>\d{2,3}))\b", re.IGNORECASE)
 
 _INLINE_FRZLVL = re.compile(r"\bFRZLVL\s+(?P<lo>\d{3})-(?P<hi>\d{3})\b", re.IGNORECASE)
 
 _CONUS_AIR_LEAD = re.compile(r"^AIRMET\s+[A-Z]+\.\.\.", re.IGNORECASE)
+
+# --- groups of a hazard body, read in turn from a TacReader ---
+
+_SIDE = "NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W"
+
+_POINT_TEXT = (
+    r"(?P<lat_hemi>[NS])(?P<lat_deg>\d{2})(?:(?P<lat_min>\d{2})(?P<lat_sec>\d{2})?)?\s*"
+    r"(?P<lon_hemi>[EW])(?P<lon_deg>\d{3})(?:(?P<lon_min>\d{2})(?P<lon_sec>\d{2})?)?\b"
+)
+
+_ANY_POINT = re.sub(r"\?P<\w+>", "?:", _POINT_TEXT)
+
+_POINT = re.compile(rf"\b{_POINT_TEXT}", re.IGNORECASE)
+
+# Read as one ring without ``WI``: three or more points joined by hyphens.
+_BARE_RING = re.compile(rf"(?P<body>\b{_ANY_POINT}(?:\s*-\s*{_ANY_POINT}){{2,}})", re.IGNORECASE)
+
+_WI_BLOCK = re.compile(r"\bWI\b(?P<body>[^\x00=]*)", re.IGNORECASE)
+
+_WI_RADIUS = re.compile(
+    rf"\bWI\s+(?P<radius>\d+)\s*(?P<unit>NM|KM)\s+OF\s+(?:(?:THE\s+)?TC\s+CENT(?:RE|ER)\b|{_POINT_TEXT})",
+    re.IGNORECASE,
+)
+
+_LINE_CLAUSE = re.compile(
+    rf"(?:\b(?P<side>{_SIDE})\s+OF\s+|\bWI\s+(?P<each_side>\d+)\s*(?P<each_unit>NM|KM)\s+OF\s+"
+    r"|\b(?P<width>\d+)\s*(?P<unit>NM|KM)\s+WID\s+)?\bLINE\b"
+    rf"(?P<body>(?:(?:\s+BTN)?\s+{_ANY_POINT}(?:\s*-\s*{_ANY_POINT})*)?)",
+    re.IGNORECASE,
+)
+
+_BOX_SIDE = re.compile(
+    r"\b(?P<side>[NSEW])\s+OF\s+(?P<hemi>[NSEW])(?P<deg>\d{2,3}?)(?P<min>\d{2})?\b(?!\s+[EW]\d)",
+    re.IGNORECASE,
+)
+
+_TC_NAME = re.compile(r"\bTC\s+(?!(?:PSN|CENT(?:RE|ER)|CB|OBS|FCST)\b)(?P<name>[A-Z][A-Z0-9-]*)\b", re.IGNORECASE)
+
+# A cyclone with no name: ``OF TC CENTRE N1725 E13700``.
+_TC_CENTRE_ONLY = re.compile(r"\bOF\s+(?=TC\s+CENT(?:RE|ER)\s+[NS]\d)", re.IGNORECASE)
+
+_TC_PSN = re.compile(rf"(?:\bTC\s+CENT(?:RE|ER)\s+)?(?:\bPSN\s+)?\b{_POINT_TEXT}", re.IGNORECASE)
+
+_VA_ERUPTION = re.compile(rf"\bVA\s+ERUPTION\s+(?P<name>[^\x00=]+?)\s+PSN\s+{_POINT_TEXT}", re.IGNORECASE)
+
+_VA_AREA_BOUNDARY = re.compile(r"\s+AND\s+(?=(?:VA\s+CLD\s+)?OBS\b)", re.IGNORECASE)
+
+_CNL_FIR_MOVED = re.compile(
+    r"\b(?:VA\s+CLD\s+)?(?:AND|MOV)\s+TO\s+(?:FIR(?:\s+(?P<fir>[A-Z]{4}))?|(?P<fir_first>[A-Z]{4})\s+FIR)\b",
+    re.IGNORECASE,
+)
+
+# Trailing period after KT/KMH is common on US oceanic (KKCI) bulletins.
+_MOV = re.compile(
+    rf"\bMOV\s+(?P<dir>{_SIDE})(?:\s*-\s*(?P<dir2>{_SIDE}))?\b"
+    r"(?:\s+(?P<spd>\d+)\s*(?P<unit>KT|KM/?H|MPS)\b)?",
+    re.IGNORECASE,
+)
+
+_HAZARD_TIME = re.compile(
+    r"\b(?P<kind>OBS|FCST)\s+(?:AT\s+)?(?P<day>\d{2})?(?P<hhmm>(?:[01]\d|2[0-3])[0-5]\d)Z(?!\w)",
+    re.IGNORECASE,
+)
+
+_LEVEL_BAND = re.compile(
+    r"(?<![\w/])(?:(?P<surface>SFC|GND)|FL\s?(?P<lo_fl>\d{2,3})|(?P<lo>\d{3,5})(?P<lo_unit>FT|M)?)"
+    r"/(?:(?P<hi_fl_mark>FL)?\s?(?P<hi_fl>\d{2,3})|(?P<hi>\d{3,5})(?P<hi_unit>FT|M))\b(?!/)",
+    re.IGNORECASE,
+)
+
+_LEVEL_BETWEEN = re.compile(r"\bBTN\s+FL\s?(?P<lo>\d{2,3})\s+AND\s+FL\s?(?P<hi>\d{2,3})\b", re.IGNORECASE)
+
+_LEVEL_TOP = re.compile(
+    r"\b(?:TOPS?\b(?:\s+(?P<top_side>ABV|BLW|TO)\b)?|(?P<side>ABV|BLW))\s*"
+    r"(?:FL\s?(?P<fl>\d{2,3})|(?P<height>\d{3,5})(?P<unit>FT|M))\b(?!/)",
+    re.IGNORECASE,
+)
+
+_LEVEL_SINGLE = re.compile(
+    r"(?<![\w/])(?:FL\s?(?P<fl>\d{2,3})|(?P<height>\d{4,5})(?P<unit>FT|M))\b(?!/)", re.IGNORECASE
+)
+
+_CAUSE = "BR|DS|DU|DZ|FC|FG|FU|GR|GS|HZ|PL|PO|RA|SA|SG|SN|SQ|SS|VA"
+
+_SURFACE_VISIBILITY = re.compile(
+    rf"\bSFC\s+VIS\s+(?P<vis>\d{{3,4}})M\b(?P<cause>(?:\s*\(?\b(?:{_CAUSE})\b\)?)*)",
+    re.IGNORECASE,
+)
+
+_CLOUD_LAYER = re.compile(
+    r"\b(?:BKN|OVC)\s+CLD\s+(?:(?P<surface>SFC)|(?P<base>\d{2,5}))/(?P<above>ABV\s*)?(?P<top>\d{3,5})(?P<unit>FT|M)\b",
+    re.IGNORECASE,
+)
+
+_SURFACE_WIND = re.compile(r"\bSFC\s+WIND\s+(?P<dir>\d{3})/(?P<spd>\d{2,3})(?P<unit>KT|MPS)\b", re.IGNORECASE)
+
+# A report ends at ``=``. When that is missing, the next heading ends it.
+_REPORT_END = re.compile(
+    r"=|\b[A-Z]{4}\d{2}\s+[A-Z]{4}\s+\d{6}\b|\b(?:[A-Z]{4}\s+)+(?:SIGMET|AIRMET)\s+(?:[A-Z]+\s+)?\w+\s+VALID\b",
+    re.IGNORECASE,
+)
+
+_REGION = re.compile(r"^\s*(?:[A-Z]{4}\s+)?(?:[A-Z]{2,}\s+){1,4}?FIR(?:/UIR)?\b", re.IGNORECASE)
+
+# Words that carry no value of their own once the groups around them are read.
+_JOINING = re.compile(r"AND|WI|OF|AT|OBS|FCST|VA|CLD|ASH|TOP|LINE", re.IGNORECASE)
+
+_JOINING_TC = re.compile(rf"{_JOINING.pattern}|CB|TC|CENT(?:RE|ER)|PSN", re.IGNORECASE)
+
+# What one area of a report needs from the whole report.
+_AREA_CONTEXT = ("phenomenon", "product", "valid_from_hour", "valid_from_minute", "volcano")

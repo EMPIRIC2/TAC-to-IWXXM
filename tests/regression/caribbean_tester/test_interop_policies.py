@@ -29,7 +29,7 @@ def test_soft_preview_never_shows_valid_with_publishable_status() -> None:
     soft = convert(bad, product="METAR", preview=True, bulletin_date="2026-10-23")
     assert soft.xml is not None
     assert soft.ok is False
-    assert any("missing wind" in issue.message for issue in soft.issues)
+    assert any(issue.code == "MISSING_WIND" for issue in soft.issues)
 
 
 def test_soft_preview_notes_missing_visibility_and_cloud_solidus() -> None:

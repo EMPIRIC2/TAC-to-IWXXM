@@ -106,6 +106,8 @@ export interface WorkReport {
   outputName: string;
   outcome: ReportOutcome;
   xml: string | null;
+  /** False when part of the TAC is not in the IWXXM. Absent on older saved reports. */
+  complete?: boolean;
   notes: WorkNote[];
   groups: DecodedGroup[];
   stop: StopPoint | null;

@@ -87,10 +87,32 @@ def test_missing_visibility_without_km_emits_missing_flag() -> None:
     ],
     ids=["miles", "five_digit", "long_km", "4digit_km"],
 )
-def test_convert_rejects_invalid_visibility_tokens(tac: str) -> None:
+def test_convert_quotes_invalid_visibility_tokens(tac: str) -> None:
     result = convert(tac, product="METAR")
-    codes = {i.code for i in result.issues}
-    assert "TRANSLATION_FAILED" in codes
+    left_out = [issue.message for issue in result.issues if issue.code == "TAC_TEXT_LEFT_OUT"]
+    assert len(left_out) == 1
+    assert f'"{tac.split()[4]}"' in left_out[0]
     assert result.xml is not None
-    assert "translationFailedTAC=" in result.xml
+    assert "translationFailedTAC=" not in result.xml
     assert "prevailingVisibility" not in result.xml
+
+
+@pytest.mark.parametrize(
+    ("group", "metres", "above"),
+    [("30KM", 30000, True), ("10KM", 10000, True), ("8KM", 8000, False)],
+)
+def test_taf_kilometre_visibility_is_written_in_metres(group: str, metres: int, above: bool) -> None:
+    """TC-VAL-STRICT-025: a TAF in kilometres gives metres too, in the main part and in a change group.
+
+    It gave ``uom="[km_i]"``, which is no unit; full Schematron rejects it
+    (``TAF.MeteorologicalAerodromeForecast-2``).
+    """
+    result = convert(
+        f"TAF NZAA 192313Z 2000/2012 01015KT {group} SCT020 TEMPO 2002/2006 {group} -SHRA=",
+        product="taf",
+    )
+    assert result.xml is not None
+    assert result.xml.count(f'<iwxxm:prevailingVisibility uom="m">{metres}</iwxxm:prevailingVisibility>') == 2
+    assert "km_i" not in result.xml
+    operators = result.xml.count("<iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>")
+    assert operators == (2 if above else 0)

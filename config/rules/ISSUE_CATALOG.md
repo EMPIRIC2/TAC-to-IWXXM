@@ -1,7 +1,7 @@
 # TAC lint and IWXXM validation issue catalog
 
 > **Source**: generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json  
-> **Generated**: 2026-12-21 via `make catalog-regen`  
+> **Generated**: 2026-12-22 via `make catalog-regen`  
 > **ADR**: F15 EV-011 F20 EV-015 F23 EV-019 EV-040
 
 Public `code` values are stable. Default severities may tighten in minor releases.
@@ -160,6 +160,8 @@ IWXXM validation / convert-output codes (for example `OUTPUT_VALIDATION_WARNING`
 | `SWXA_FCST_NO_SWX_EXP` | `info` | This SWXA forecast is NO SWX EXP (no space weather expected). Conversion can continue. | swxa | forecast, no_swx_exp, swxa | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 Table A2-3 |
 | `SWXA_NO_FURTHER_ADVISORIES` | `info` | This SWXA next advisory is NO FURTHER ADVISORIES. Conversion can continue. | swxa | next_advisory, swxa | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 Table A2-3 |
 | `SWXA_RMK_NIL` | `info` | This SWXA has RMK NIL (remarks not applicable). Conversion can continue. | swxa | remarks, nil, swxa | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 Table A2-3 |
+| `TAC_GROUP_NOT_CONVERTED` | `warning` | A part of the report has no value in the IWXXM, and the converter did not read it or did not write it. The message quotes the text and gives its place. Conversion can continue. Check the spelling of that part (for example NOSIG, not NOISG). If the spelling is correct, report the text as a converter fault. | — | convert, residual | wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - text with no value in the IWXXM is found after conversion and quoted |
+| `TAC_TEXT_LEFT_OUT` | `warning` | Some text of the report is not in the IWXXM: it could not be read, or IWXXM has no element for it. The message quotes the text and gives its place. Conversion can continue. Check that the rest of the report is enough to use without this text, or write the text as the ICAO template does (for example MOV E 10KT, not MOV E 10-15KT). | — | convert, residual | wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - text with no IWXXM element is left out and quoted |
 | `TAF_CHANGE_INDICATOR_MISSING` | `error` | Converted TAF IWXXM is missing change-indicator structure for TEMPO, BECMG, or FM that is present in TAC. Change-group weather must not be folded into the prevailing base forecast. | taf | convert, taf, change, cmo-testlog | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - TEMPO/BECMG/FM must map to IWXXM change indicators |
 | `TCA_CB_NIL` | `info` | This TCA has CB NIL (no CB). Conversion can continue. | tca | cb, nil, tca | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2 |
 | `TCA_CYCLONE_UNNAMED` | `info` | This TCA uses TC UNNAMED. That exceptional name is allowed. Conversion can continue. | tca | tropical_cyclone, unnamed, tca | icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2 |

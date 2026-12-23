@@ -69,6 +69,7 @@ export const WORK_COPY = {
   lastTried: 'Last tried',
   convertedTitle: 'Converted. IWXXM is not validated yet',
   passedTitle: 'Passed — IWXXM ready to send',
+  notCompleteTitle: 'Not complete — part of the report is not in the IWXXM',
   partlySub: 'No errors in the rules that ran',
   invalidTitle: 'Not valid. IWXXM failed validation',
   reviewInResults: 'Review in Results',
@@ -284,13 +285,22 @@ export function convertedSub(notes: number, stepsDone: number): string {
 
 /**
  * Title of the strip for a report that failed no check. It says "Passed"
- * only when XSD and Schematron both ran in full.
+ * only when XSD and Schematron both ran in full and no part of the TAC is lost.
+ * A lost part comes first: XSD and Schematron cannot see it.
  * @param skipped - Names of the checks the server did not run
  * @param unchecked - Schematron rules the server could not evaluate
+ * @param complete - Each part of the TAC is in the IWXXM
  * @example
  * // validTitle(['Schematron'], 0);
  */
-export function validTitle(skipped: readonly string[], unchecked: number): string {
+export function validTitle(
+  skipped: readonly string[],
+  unchecked: number,
+  complete = true,
+): string {
+  if (!complete) {
+    return WORK_COPY.notCompleteTitle;
+  }
   if (skipped.length > 0) {
     return `Not fully checked — ${skipped.join(' and ')} did not run`;
   }

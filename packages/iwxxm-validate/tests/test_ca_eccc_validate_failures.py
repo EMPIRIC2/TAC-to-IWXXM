@@ -133,6 +133,14 @@ def test_validate_ca_exchange_packaging_failure_codes() -> None:
     assert "CA_EXCHANGE_GML_ID" in codes
 
 
+def test_validate_ca_exchange_packaging_missing_attributes() -> None:
+    """A root with no reportStatus and no permissibleUsage gets both exchange errors."""
+    bare = "<?xml version='1.0'?><doc xmlns='http://example.test'/>"
+    messages = {i.code: i.message for i in validate_ca_exchange_packaging(bare)}
+    assert messages["CA_EXCHANGE_REPORT_STATUS"] == "Missing reportStatus attribute on document root"
+    assert messages["CA_EXCHANGE_PERMISSIBLE_USAGE"].startswith("Missing permissibleUsage")
+
+
 def test_validate_ca_exchange_packaging_syntax_error() -> None:
     issues = validate_ca_exchange_packaging("<broken")
     assert issues[0].code == "XML_SYNTAX_ERROR"
@@ -373,3 +381,19 @@ def test_validate_ca_eccc_layered_rust_schematron_failure(
     )
     assert report.ok is False
     assert any(i.code == "SCH_FAIL" for i in report.issues)
+
+
+def test_validate_ca_eccc_without_rust_skips_schematron(monkeypatch: pytest.MonkeyPatch) -> None:
+    """TC-VAL-SAXON-007: without Rust, a Canadian report says that Schematron was skipped.
+
+    The WMO rules reject national forms on Saxon, so this profile must not move to it.
+    """
+    saxon = MagicMock()
+    monkeypatch.setattr("iwxxm_validate.schematron.validate_schematron_saxon", saxon)
+    monkeypatch.setattr("iwxxm_validate.ca_eccc_validate.resolve_ca_eccc_bundle", lambda **_: _bundle())
+    monkeypatch.setattr("iwxxm_validate.ca_eccc_validate.ca_eccc_catalog_roots", lambda _v: [])
+    monkeypatch.setattr("iwxxm_validate.ca_eccc_validate.rust_available", lambda: False)
+    xml = "<?xml version='1.0'?><iwxxm:METAR xmlns:iwxxm='http://icao.int/iwxxm/3.0'/>"
+    report = validate_ca_eccc_layered(xml, iwxxm_version="3.0.0", levels=("schematron",))
+    assert "SCHEMATRON_SKIPPED" in {issue.code for issue in report.issues}
+    saxon.assert_not_called()

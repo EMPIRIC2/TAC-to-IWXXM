@@ -355,8 +355,10 @@ def validate_ca_eccc_layered(
                 stage_id=STAGE_WMO_SCH,
             )
         else:
+            # Canadian reports use national forms that the WMO rules reject on Saxon, so
+            # this profile stays on Rust, and says so when Rust is not installed.
             sch_issues = _remap_issues(
-                validate_schematron(xml_content, iwxxm_version),
+                validate_schematron(xml_content, iwxxm_version, saxon=False),
                 STAGE_WMO_SCH,
             )
         append_stage(STAGE_WMO_SCH, sch_issues)

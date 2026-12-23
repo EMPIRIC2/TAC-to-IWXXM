@@ -6,7 +6,7 @@ import re
 
 # A slash is not a word character, so ``\\b`` matches ``2SM`` inside ``1 1/2SM``.
 _MILES = r"\d{1,2}(?:\s+\d/\d)?|\d/\d"
-METAR_STATUTE_MILE_GROUP = re.compile(rf"(?<![A-Z0-9/])(?P<vis>{_MILES})SM(?![A-Z0-9/])")
+METAR_STATUTE_MILE_GROUP = re.compile(rf"(?<![A-Z0-9/])(?P<mod>[PM])?(?P<vis>{_MILES})SM(?![A-Z0-9/])")
 TAF_STATUTE_MILE_GROUP = re.compile(rf"(?<![A-Z0-9/])(?P<mod>P)?(?P<vis>{_MILES})SM(?![A-Z0-9/])")
 
 _STATUTE_MILE_METRES = 1609.344
