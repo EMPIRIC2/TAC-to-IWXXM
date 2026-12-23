@@ -93,6 +93,54 @@ _RUST_LEVELS = frozenset({"wellformed", "schematron"})
 _LXML_LEVELS = frozenset({"xsd", "schematron"})
 
 
+def _saxon_schematron(
+    xml_content: str,
+    *,
+    iwxxm_version: str,
+    profile: str,
+    selected: tuple[str, ...],
+) -> list[Issue]:
+    """
+    Run Schematron on Saxon, which evaluates every rule.
+
+    Rust is the fallback engine: it leaves some rules unevaluated and reports each as
+    ``SCHEMATRON_XPATH_UNSUPPORTED``. Here it only names the failed rules when Saxon
+    stops at one it cannot evaluate, for example two values where a rule reads one, in
+    a file that also fails XSD. The file stays rejected.
+
+    Parameters
+    ----------
+    xml_content : str
+        IWXXM XML.
+    iwxxm_version : str
+        Release line.
+    profile : str
+        Profile id.
+    selected : tuple[str, ...]
+        Selected levels.
+
+    Returns
+    -------
+    list[Issue]
+        Well-formedness findings when selected, then Schematron findings.
+    """
+    issues = run_wellformed_lxml(xml_content) if "wellformed" in selected else []
+    if any(issue.code == "XML_SYNTAX_ERROR" for issue in issues):
+        return issues
+    found = validate_schematron_saxon(xml_content, iwxxm_version)
+    issues.extend(found)
+    if rust_available() and any(issue.code == "SCHEMATRON_VALIDATE_ERROR" for issue in found):
+        raw_rules: list[dict[str, Any]] = cast("Any", rust_module()).validate_document(
+            xml_content,
+            xsd_path="",
+            sch_path=str(schematron_path(iwxxm_version)),
+            catalog_roots=catalog_roots(iwxxm_version, profile=profile),
+            levels=["schematron"],
+        )
+        issues.extend(issue for issue in issues_from_rust(raw_rules) if issue.severity == "error")
+    return issues
+
+
 def _validate_core_levels(
     xml_content: str,
     *,
@@ -149,25 +197,7 @@ def _validate_core_levels(
     if malformed or not rust_levels:
         pass
     elif "schematron" in selected and saxon_available():
-        # Saxon evaluates every rule. Rust is the fallback: it leaves some rules
-        # unevaluated and reports each as SCHEMATRON_XPATH_UNSUPPORTED.
-        if "wellformed" in selected:
-            issues.extend(run_wellformed_lxml(xml_content))
-        if not any(issue.code == "XML_SYNTAX_ERROR" for issue in issues):
-            saxon_issues = validate_schematron_saxon(xml_content, iwxxm_version)
-            issues.extend(saxon_issues)
-            if rust_available() and any(issue.code == "SCHEMATRON_VALIDATE_ERROR" for issue in saxon_issues):
-                # Saxon stops at the first rule it cannot evaluate (for example two values
-                # where a rule reads one, in a file that also fails XSD). The file stays
-                # rejected; Rust adds the names of the rules that failed.
-                raw_rules: list[dict[str, Any]] = cast("Any", rust_module()).validate_document(
-                    xml_content,
-                    xsd_path="",
-                    sch_path=str(schematron_path(iwxxm_version)),
-                    catalog_roots=catalog_roots(iwxxm_version, profile=profile),
-                    levels=["schematron"],
-                )
-                issues.extend(issue for issue in issues_from_rust(raw_rules) if issue.severity == "error")
+        issues.extend(_saxon_schematron(xml_content, iwxxm_version=iwxxm_version, profile=profile, selected=selected))
     elif rust_available():
         rust = rust_module()
         assert rust is not None
