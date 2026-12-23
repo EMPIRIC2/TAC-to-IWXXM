@@ -313,6 +313,7 @@ def _parse_pack_ir(
         tac,
         pack,
         context=MatchContext(iwxxm_version=iwxxm_version, profile=profile),
+        explanations=False,
     )
     return map_spans_to_convert_ir(matched, tac=tac, product=product)
 
