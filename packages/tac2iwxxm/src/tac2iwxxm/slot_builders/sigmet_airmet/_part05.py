@@ -25,6 +25,7 @@ def _detect_phenomenon(body: str, table: tuple[tuple[str, str], ...]) -> str | N
     return min(found, key=lambda item: item[0])[1] if found else None
 
 
+@cache
 def _phenomenon_pattern(needle: str) -> re.Pattern[str]:
     """
     Pattern of a phenomenon as whole words, so ``VA`` is not found in ``RIVADAVIA``.

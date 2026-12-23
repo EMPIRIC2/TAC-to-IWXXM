@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from typing import cast
 
@@ -279,7 +278,7 @@ def _decode_single_report(tac: str, *, product: str) -> DecodeResult:
         ):
             next_tok = tokens[idx + 1][2]
             next_u = next_tok.upper().rstrip(":")
-            if re.search(r"(?<!\.)\.$", next_u):
+            if next_u.endswith(".") and not next_u.endswith(".."):
                 next_u = next_u[:-1]
             if _IN_WIND_ELLIPSIS.match(next_u):
                 seen["hail_size"] = 1

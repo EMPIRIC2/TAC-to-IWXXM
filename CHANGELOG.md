@@ -209,6 +209,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   gate is unchanged. The workbench re-dates advisory demo bodies on load
   (`redateAdvisoryExample`) so the official samples no longer show 2004 / 2020 /
   2024 dates in the preview. [Corpus: product §F26/F27/F28/F32] [Corpus: domain]
+- A TAF visibility in kilometres (`30KM`) is written in metres, as in a METAR. It had a
+  unit that does not exist, which full Schematron rejects (TC-VAL-STRICT-025).
+  [Corpus: product §F20]
+- Conversion takes less time again. It no longer writes an explanation of each group only
+  to throw it away, and the rule matcher, the hazard patterns and the check for lost
+  groups no longer repeat work. [Corpus: product §F6]
 - Conversion is as fast as before the UUID element ids again: about half the time per
   report. The `NNNN` guard ran two slow patterns over every document, and the id pass
   read it three times. Output is unchanged (TC-EV047-006). [Corpus: product §F6]

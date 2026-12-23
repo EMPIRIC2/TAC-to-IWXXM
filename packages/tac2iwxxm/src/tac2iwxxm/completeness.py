@@ -18,6 +18,8 @@ from collections import Counter
 from tac2iwxxm.completeness_facts import (
     COMPASS,
     GROUP_RULES,
+    HAS_DIGIT_OR_SOLIDUS,
+    LETTER_RULES,
     PART_OF_WORD,
     TEMPORARY,
     WORD_OF_TAC,
@@ -154,7 +156,7 @@ def _kept(facts: Facts, word: str) -> bool:
     """
     if word in _JOINING or not any(map(str.isalnum, word)) or facts.has_text(word, *_BECOMES.get(word, ())):
         return True
-    for pattern, rule in GROUP_RULES:
+    for pattern, rule in GROUP_RULES if HAS_DIGIT_OR_SOLIDUS.search(word) else LETTER_RULES:
         match = pattern.fullmatch(word)
         if match is not None:
             return rule(facts, match)
@@ -223,11 +225,14 @@ def lost_words(tac: str, product: str, xml: str) -> list[re.Match[str]]:
     for phrase, becomes in _PHRASES:
         skip.extend(found.span() for found in phrase.finditer(text) if any(facts.words[word] for word in becomes))
     skip.extend(_reference_points(facts, text))
+    skipped = bytearray(len(text))
+    for start, end in skip:
+        skipped[start:end] = b"\x01" * (end - start)
     once = _ONCE | _HAZARD if product in {"SIGMET", "AIRMET"} else _ONCE
     seen: Counter[str] = Counter()
     lost: list[re.Match[str]] = []
     for found in WORD_OF_TAC.finditer(text):
-        if any(start <= found.start() < end for start, end in skip):
+        if skipped[found.start()]:
             continue
         seen[found.group()] += 1
         facts.need = 1 if found.group() in once else seen[found.group()]

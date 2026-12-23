@@ -476,3 +476,8 @@ _GROUPS: tuple[tuple[str, _Rule], ...] = (
     (r"[A-Z]?/{2,}(?:KT|MPS|SM|HPA)?|RE//", lambda _facts, _match: True),
 )
 GROUP_RULES = tuple((re.compile(pattern), rule) for pattern, rule in _GROUPS)
+# Every other group has a digit or a solidus, so a word without one is tried against these only.
+LETTER_RULES = tuple(
+    (pattern, rule) for pattern, rule in GROUP_RULES if pattern.fullmatch("SM") or pattern.fullmatch("RESHRA")
+)
+HAS_DIGIT_OR_SOLIDUS = re.compile(r"[\d/]")
