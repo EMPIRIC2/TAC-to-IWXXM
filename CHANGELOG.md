@@ -86,7 +86,8 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   could not check are rejected with the rule named (for example a non-operational
   report with no reason, or a link that is not in its WMO code list). Code lists
   are read from local files only; IWXXM 3.0.0 uses the 2021-2 lists (D-035). The
-  Rust engine stays as the fallback and still runs the Canadian profile.
+  Rust engine stays as the fallback and still runs the Canadian profile, which reports
+  a skipped check when Rust is not installed (TC-VAL-SAXON-007).
   `GET /health` is `healthy` only with Saxon, and the API and worker images fail
   to build when Saxon cannot compile the rules (TC-VAL-SAXON-001 to
   TC-VAL-SAXON-006, TC-VAL-STRICT-008). The images grow by about 109 MB.

@@ -100,7 +100,7 @@ def _compile_schematron(iwxxm_version: str) -> Any | None:
     return isoschematron.Schematron(sch_doc, store_report=True, store_schematron=True)
 
 
-def validate_schematron(xml_content: str, iwxxm_version: str) -> list[Issue]:
+def validate_schematron(xml_content: str, iwxxm_version: str, *, saxon: bool = True) -> list[Issue]:
     """
     Validate IWXXM XML against vendored Schematron rules.
 
@@ -116,6 +116,9 @@ def validate_schematron(xml_content: str, iwxxm_version: str) -> list[Issue]:
         XML text.
     iwxxm_version : str
         IWXXM release line.
+    saxon : bool, optional
+        Run XSLT2 schemas on Saxon when it is installed. ``False`` skips them with the
+        ``SCHEMATRON_SKIPPED`` warning.
 
     Returns
     -------
@@ -172,7 +175,7 @@ def validate_schematron(xml_content: str, iwxxm_version: str) -> list[Issue]:
             )
         ]
 
-    if schematron is None and saxon_available():
+    if schematron is None and saxon and saxon_available():
         return validate_schematron_saxon(xml_content, iwxxm_version)
     if schematron is None:
         return [
