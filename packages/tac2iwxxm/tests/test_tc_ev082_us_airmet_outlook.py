@@ -30,7 +30,7 @@ def us_manifest() -> dict:
 
 
 def test_tc_ev082_001_airmet_ice_outlook(us_manifest: dict) -> None:
-    """M15 - ``OTLK VALID`` outlook emits forecast analysis + ``validTimeSubPeriod``."""
+    """M15 - ``OTLK VALID`` outlook is a member of the one analysis, with its ``validTimeSubPeriod``."""
     case = next(c for c in us_manifest["cases"] if c["id"] == "airmet_ice_outlook")
     tac = (FIXTURES / case["tac"]).read_text(encoding="utf-8")
     ir = parse_airmet(tac)
@@ -40,7 +40,8 @@ def test_tc_ev082_001_airmet_ice_outlook(us_manifest: dict) -> None:
     result = convert(tac, product="AIRMET", profile=PROFILE, iwxxm_version=IWXXM_VERSION)
     assert result.ok
     assert result.xml
-    assert 'timeIndicator="FORECAST"' in result.xml
+    assert result.xml.count("<iwxxm:analysis>") == 1
+    assert result.xml.count("<iwxxm:AIRMETEvolvingCondition ") == 2
     assert "validTimeSubPeriod" in result.xml
     assert "AIRMETEvolvingConditionExtension" in result.xml
     expected = canonicalize_xml((FIXTURES / case["golden"]).read_text(encoding="utf-8"))

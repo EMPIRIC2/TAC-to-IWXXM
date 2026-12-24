@@ -11,6 +11,14 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `complete`. When it is false, Convert and Results say "Not complete" and not "Passed",
   because XSD and Schematron cannot see a value that is absent (TC-VAL-STRICT-024).
   [Corpus: product §F6] [Corpus: product §F7] [Corpus: api] [Corpus: ui-style]
+- US and Canadian reports keep more of the TAC. A US convective SIGMET has the National
+  Weather Service code of its own hazard, for example `LineSvrTS`; before, each one said
+  `AreaTS`. A US AIRMET has the range of the freezing level and the line through the places
+  after `ALG`, its freezing levels obey the schema, and the outlook is a second condition of
+  the one analysis that IWXXM allows. The Canadian profile writes the chart after `RMK` and
+  the time of an ash cloud that is not available as `humanReadableText`. `R27/////`, a space
+  weather intensity that a region repeats and an outlook period without `Z` no longer give a
+  false warning (TC-VAL-STRICT-026). [Corpus: product §F6] [Corpus: domain]
 - UI redesign phase 2: Convert, Results and History rebuilt to the design canvas.
   Convert shows one result panel (Notes, Decoded, IWXXM, Validation, Files), the
   step while converting with Cancel, where a failed report stopped and how to fix

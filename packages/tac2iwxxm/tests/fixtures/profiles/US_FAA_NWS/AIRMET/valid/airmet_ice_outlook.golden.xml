@@ -5,18 +5,18 @@
     xmlns:gml="http://www.opengis.net/gml/3.2"
     xmlns:aixm="http://www.aixm.aero/schema/5.1.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    gml:id="airmet.us.yudd"
+    gml:id="uuid.27408212-8166-4ed9-8a98-f82944d1680d"
     reportStatus="NORMAL"
     permissibleUsage="OPERATIONAL">
   <iwxxm:issueTime>
-    <gml:TimeInstant gml:id="t.issue">
+    <gml:TimeInstant gml:id="uuid.cd5aeff0-d9ca-42e3-a503-dd1d58e621b0">
       <gml:timePosition>2014-05-09T14:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:issueTime>
   <iwxxm:issuingAirTrafficServicesUnit>
-    <aixm:Unit gml:id="unit.atsu.yudd">
+    <aixm:Unit gml:id="uuid.31a07693-ddd1-4a5c-8cd6-d9f96c30a313">
       <aixm:timeSlice>
-        <aixm:UnitTimeSlice gml:id="unit.atsu.ts.yudd">
+        <aixm:UnitTimeSlice gml:id="uuid.ab6a258f-b577-4da4-95fc-e2e1180f71ac">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:name>YUDD FIC</aixm:name>
@@ -27,9 +27,9 @@
     </aixm:Unit>
   </iwxxm:issuingAirTrafficServicesUnit>
   <iwxxm:originatingMeteorologicalWatchOffice>
-    <aixm:Unit gml:id="unit.mwo.yuso">
+    <aixm:Unit gml:id="uuid.604f5c0c-63b6-4850-b501-0c71ae7bc520">
       <aixm:timeSlice>
-        <aixm:UnitTimeSlice gml:id="unit.mwo.ts.yuso">
+        <aixm:UnitTimeSlice gml:id="uuid.d62e7b4a-2c92-46ba-be44-38e2a605653a">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:name>YUSO MWO</aixm:name>
@@ -40,9 +40,9 @@
     </aixm:Unit>
   </iwxxm:originatingMeteorologicalWatchOffice>
   <iwxxm:issuingAirTrafficServicesRegion>
-    <aixm:Airspace gml:id="as.yudd">
+    <aixm:Airspace gml:id="uuid.91d82eb8-7eb0-48d8-8a8a-1fdd2f019678">
       <aixm:timeSlice>
-        <aixm:AirspaceTimeSlice gml:id="as.ts.yudd">
+        <aixm:AirspaceTimeSlice gml:id="uuid.8aed691d-24e9-4d0d-a013-cbb3796e10bd">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:type>FIR</aixm:type>
@@ -54,44 +54,39 @@
   </iwxxm:issuingAirTrafficServicesRegion>
   <iwxxm:sequenceNumber>5</iwxxm:sequenceNumber>
   <iwxxm:validPeriod>
-    <gml:TimePeriod gml:id="t.valid">
+    <gml:TimePeriod gml:id="uuid.268dfc1f-db1f-40fb-9099-917a578a4fc3">
       <gml:beginPosition>2014-05-09T14:00:00Z</gml:beginPosition>
       <gml:endPosition>2014-05-09T21:00:00Z</gml:endPosition>
     </gml:TimePeriod>
   </iwxxm:validPeriod>
   <iwxxm:phenomenon xlink:href="http://codes.wmo.int/49-2/AirWxPhenomena/MOD_ICE"/>
   <iwxxm:analysis>
-    <iwxxm:AIRMETEvolvingConditionCollection gml:id="evolving.yudd.obs" timeIndicator="OBSERVATION">
+    <iwxxm:AIRMETEvolvingConditionCollection gml:id="uuid.08aac57e-bf93-467a-9558-ad3b57b04f81" timeIndicator="OBSERVATION">
       <iwxxm:phenomenonTime nilReason="http://codes.wmo.int/common/nil/missing"/>
       <iwxxm:member>
-        <iwxxm:AIRMETEvolvingCondition gml:id="cond.yudd.obs.1" intensityChange="NO_CHANGE">
+        <iwxxm:AIRMETEvolvingCondition gml:id="uuid.cdfab5eb-25a5-457a-924e-8160d8122e55" intensityChange="NO_CHANGE">
               <iwxxm:geometry>
-                <aixm:AirspaceVolume gml:id="vol.cond.yudd.obs.1">
-              <aixm:lowerLimit>GND</aixm:lowerLimit>
-              <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>
+                <aixm:AirspaceVolume gml:id="uuid.8da054fa-0bb6-45aa-bf6e-ce5e09936336">
               <aixm:upperLimit uom="FL">200</aixm:upperLimit>
               <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+              <aixm:lowerLimit>GND</aixm:lowerLimit>
+              <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>
                 </aixm:AirspaceVolume>
               </iwxxm:geometry>
               <iwxxm:directionOfMotion uom="deg" xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/inapplicable"/>
               <iwxxm:speedOfMotion uom="[kn_i]">0</iwxxm:speedOfMotion>
         </iwxxm:AIRMETEvolvingCondition>
       </iwxxm:member>
-    </iwxxm:AIRMETEvolvingConditionCollection>
-  </iwxxm:analysis>
-  <iwxxm:analysis>
-    <iwxxm:AIRMETEvolvingConditionCollection gml:id="evolving.yudd.outlook" timeIndicator="FORECAST">
-      <iwxxm:phenomenonTime nilReason="http://codes.wmo.int/common/nil/missing"/>
       <iwxxm:member>
-        <iwxxm:AIRMETEvolvingCondition gml:id="cond.yudd.outlook.1" intensityChange="NO_CHANGE">
+        <iwxxm:AIRMETEvolvingCondition gml:id="uuid.8c4e3c57-82cd-456c-94bf-89eb3781a387" intensityChange="NO_CHANGE">
               <iwxxm:geometry>
-                <aixm:AirspaceVolume gml:id="vol.cond.yudd.outlook.1">
-              <aixm:lowerLimit>GND</aixm:lowerLimit>
-              <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>
+                <aixm:AirspaceVolume gml:id="uuid.cc91bb57-96be-4a5e-8565-61d8c4fc62db">
               <aixm:upperLimit uom="FL">200</aixm:upperLimit>
               <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+              <aixm:lowerLimit>GND</aixm:lowerLimit>
+              <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>
                   <aixm:horizontalProjection>
-                    <aixm:Surface gml:id="sfc.cond.yudd.outlook.1" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                    <aixm:Surface gml:id="uuid.35eb1a32-4789-4bcf-a550-6a7305f22b34" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
                       <gml:patches>
                         <gml:PolygonPatch>
                           <gml:exterior>
@@ -108,7 +103,7 @@
                       <iwxxm:extension>
                 <iwxxm-us:AIRMETEvolvingConditionExtension>
                   <iwxxm-us:validTimeSubPeriod>
-                    <gml:TimePeriod gml:id="t.subperiod.outlook">
+                    <gml:TimePeriod gml:id="uuid.f71c30ab-1414-401a-9061-4bec91d637ca">
                       <gml:beginPosition>2014-05-09T21:00:00Z</gml:beginPosition>
                       <gml:endPosition>2014-05-10T03:00:00Z</gml:endPosition>
                     </gml:TimePeriod>

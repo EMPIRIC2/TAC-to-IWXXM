@@ -5,18 +5,18 @@
     xmlns:gml="http://www.opengis.net/gml/3.2"
     xmlns:aixm="http://www.aixm.aero/schema/5.1.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    gml:id="airmet.us.chiz"
+    gml:id="uuid.c83d87d7-68e1-4fac-917c-64c78729942b"
     reportStatus="NORMAL"
     permissibleUsage="OPERATIONAL">
   <iwxxm:issueTime>
-    <gml:TimeInstant gml:id="t.issue">
+    <gml:TimeInstant gml:id="uuid.506309f5-8f9b-4c41-a271-cbbb0b965f8a">
       <gml:timePosition>2014-05-09T14:45:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:issueTime>
   <iwxxm:issuingAirTrafficServicesUnit>
-    <aixm:Unit gml:id="unit.atsu.chiz">
+    <aixm:Unit gml:id="uuid.4718f095-a5bb-43e3-ae79-7bda325e9755">
       <aixm:timeSlice>
-        <aixm:UnitTimeSlice gml:id="unit.atsu.ts.chiz">
+        <aixm:UnitTimeSlice gml:id="uuid.c126c9ef-1980-4675-b5e4-0fc3832121a3">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:name>CHIZ FIC</aixm:name>
@@ -27,9 +27,9 @@
     </aixm:Unit>
   </iwxxm:issuingAirTrafficServicesUnit>
   <iwxxm:originatingMeteorologicalWatchOffice>
-    <aixm:Unit gml:id="unit.mwo.kkci">
+    <aixm:Unit gml:id="uuid.0c594999-74d7-4739-b7db-7a7bf811dc7c">
       <aixm:timeSlice>
-        <aixm:UnitTimeSlice gml:id="unit.mwo.ts.kkci">
+        <aixm:UnitTimeSlice gml:id="uuid.3dc4899f-e769-4149-bc1d-502fdb6685dd">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:name>KKCI MWO</aixm:name>
@@ -40,9 +40,9 @@
     </aixm:Unit>
   </iwxxm:originatingMeteorologicalWatchOffice>
   <iwxxm:issuingAirTrafficServicesRegion>
-    <aixm:Airspace gml:id="as.chiz">
+    <aixm:Airspace gml:id="uuid.faba8959-3914-47d5-85d4-0edada38a255">
       <aixm:timeSlice>
-        <aixm:AirspaceTimeSlice gml:id="as.ts.chiz">
+        <aixm:AirspaceTimeSlice gml:id="uuid.66189f3c-644b-471d-81bd-39119991c451">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:type>FIR</aixm:type>
@@ -54,25 +54,25 @@
   </iwxxm:issuingAirTrafficServicesRegion>
   <iwxxm:sequenceNumber>4</iwxxm:sequenceNumber>
   <iwxxm:validPeriod>
-    <gml:TimePeriod gml:id="t.valid">
+    <gml:TimePeriod gml:id="uuid.11922829-241b-4710-989a-bc486772262d">
       <gml:beginPosition>2014-05-09T14:45:00Z</gml:beginPosition>
       <gml:endPosition>2014-05-09T21:00:00Z</gml:endPosition>
     </gml:TimePeriod>
   </iwxxm:validPeriod>
   <iwxxm:phenomenon xlink:href="http://codes.wmo.int/49-2/AirWxPhenomena/MOD_ICE"/>
   <iwxxm:analysis>
-    <iwxxm:AIRMETEvolvingConditionCollection gml:id="evolving.chiz" timeIndicator="OBSERVATION">
+    <iwxxm:AIRMETEvolvingConditionCollection gml:id="uuid.e6580730-7be9-4a8f-8f99-c442608ff7e6" timeIndicator="OBSERVATION">
       <iwxxm:phenomenonTime nilReason="http://codes.wmo.int/common/nil/missing"/>
       <iwxxm:member>
-        <iwxxm:AIRMETEvolvingCondition gml:id="cond.chiz" intensityChange="NO_CHANGE">
+        <iwxxm:AIRMETEvolvingCondition gml:id="uuid.6b3f3bac-115d-42b7-8e01-9fce3c30e6bf" intensityChange="NO_CHANGE">
               <iwxxm:geometry>
-                <aixm:AirspaceVolume gml:id="vol.chiz">
-              <aixm:lowerLimit uom="FL">60</aixm:lowerLimit>
-              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>
+                <aixm:AirspaceVolume gml:id="uuid.42f2c29d-3551-413e-ac30-e10a6aa60445">
               <aixm:upperLimit uom="FL">200</aixm:upperLimit>
               <aixm:upperLimitReference>STD</aixm:upperLimitReference>
+              <aixm:lowerLimit uom="FL">60</aixm:lowerLimit>
+              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>
                   <aixm:horizontalProjection>
-                    <aixm:Surface gml:id="sfc.chiz" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                    <aixm:Surface gml:id="uuid.f90e3e23-e3c6-426d-944c-5ba4c75e55e7" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
                       <gml:patches>
                         <gml:PolygonPatch>
                           <gml:exterior>
@@ -89,21 +89,11 @@
                       <iwxxm:extension>
                 <iwxxm-us:AIRMETEvolvingConditionExtension>
                   <iwxxm-us:freezingLevel>
-                    <iwxxm-us:flightLevel>
-                    <aixm:AirspaceLayer gml:id="fl.obs.lo">
-                      <aixm:upperLimit uom="FL">60</aixm:upperLimit>
-                      <aixm:upperLimitReference>STD</aixm:upperLimitReference>
-                    </aixm:AirspaceLayer>
-                    </iwxxm-us:flightLevel>
+                    <iwxxm-us:flightLevel gml:id="uuid.0d30cf00-5f3b-4a8e-b3e7-82fb8986920e"><aixm:upperLimit uom="FL">60</aixm:upperLimit><aixm:upperLimitReference>STD</aixm:upperLimitReference></iwxxm-us:flightLevel>
                     <iwxxm-us:multipleLevels>true</iwxxm-us:multipleLevels>
                   </iwxxm-us:freezingLevel>
                   <iwxxm-us:freezingLevel>
-                    <iwxxm-us:flightLevel>
-                    <aixm:AirspaceLayer gml:id="fl.obs.hi">
-                      <aixm:upperLimit uom="FL">100</aixm:upperLimit>
-                      <aixm:upperLimitReference>STD</aixm:upperLimitReference>
-                    </aixm:AirspaceLayer>
-                    </iwxxm-us:flightLevel>
+                    <iwxxm-us:flightLevel gml:id="uuid.a20d400c-363e-446a-b629-43543fcb3f20"><aixm:upperLimit uom="FL">100</aixm:upperLimit><aixm:upperLimitReference>STD</aixm:upperLimitReference></iwxxm-us:flightLevel>
                     <iwxxm-us:multipleLevels>true</iwxxm-us:multipleLevels>
                   </iwxxm-us:freezingLevel>
                 </iwxxm-us:AIRMETEvolvingConditionExtension>

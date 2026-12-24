@@ -93,6 +93,40 @@ def _inject_airmet_gfa_extension(xml: str, extension: str) -> str:
     return xml.replace(needle, f"{extension}        {needle}", 1)
 
 
+def _with_human_readable_text(xml: str, root: str, text: str) -> str:
+    """
+    Add text for which IWXXM has no element, in the way that Canada publishes it.
+
+    Parameters
+    ----------
+    xml : str
+        IWXXM document.
+
+    root : str
+        Name of the report element.
+
+    text : str
+        Text from the TAC, or ``""``.
+
+    Returns
+    -------
+    str
+        XML with ``humanReadableText`` at the end of the report.
+    """
+    if not text:
+        return xml
+    if "xmlns:iwxxm-ca=" not in xml:
+        xml = xml.replace("xmlns:iwxxm=", f'xmlns:iwxxm-ca="{CA_NS}"\n    xmlns:iwxxm=', 1)
+    return xml.replace(
+        f"</iwxxm:{root}>",
+        f"""  <iwxxm:extension>
+    <iwxxm-ca:humanReadableText>{escape(text)}</iwxxm-ca:humanReadableText>
+  </iwxxm:extension>
+</iwxxm:{root}>""",
+        1,
+    )
+
+
 def _ca_airmet_gml_id(ir: dict[str, Any]) -> str:
     """
     Internal helper ``_ca_airmet_gml_id``.
@@ -244,7 +278,16 @@ def emit_vaa_ca_eccc(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         IWXXM 3.0.0 volcanic ash advisory XML.
     """
     _require_ca_pin(iwxxm_version)
-    return emit_vaa_annex3(ir, iwxxm_version=iwxxm_version)
+    xml = emit_vaa_annex3(ir, iwxxm_version=iwxxm_version)
+    # IWXXM 3.0.0 has no observation status for NOT AVBL or NOT PROVIDED, so the observation is a nil
+    # and its time has no element.
+    time = str(ir.get("observation_time") or "")
+    if not time or '<iwxxm:observation nilReason="' not in xml:
+        return xml
+    kind = "EST" if ir.get("observation_estimated") else "OBS"
+    return _with_human_readable_text(
+        xml, "VolcanicAshAdvisory", f"{kind} VA DTG: {time[8:10]}/{time[11:13]}{time[14:16]}Z"
+    )
 
 
 def emit_airmet_ca_eccc(ir: dict[str, Any], *, iwxxm_version: str) -> str:
@@ -279,7 +322,8 @@ def emit_airmet_ca_eccc(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     )
     xml = _inject_ca_airmet_namespace(xml, iwxxm_version=iwxxm_version)
     xml = _inject_ca_airmet_gml_id(xml, gml_id=_ca_airmet_gml_id(ir))
-    return _inject_airmet_gfa_extension(xml, _gfa_structured_extension(ir))
+    xml = _inject_airmet_gfa_extension(xml, _gfa_structured_extension(ir))
+    return _with_human_readable_text(xml, "AIRMET", str(ir.get("gfa_chart_id") or ""))
 
 
 def emit_taf_ca_eccc(ir: dict[str, Any], *, iwxxm_version: str) -> str:

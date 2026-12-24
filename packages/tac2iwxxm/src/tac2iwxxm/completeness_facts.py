@@ -17,9 +17,9 @@ _STAMP = re.compile(r"\d{4}-\d{2}-(\d{2})T(\d{2}):(\d{2}):\d{2}Z?")
 _NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])")
 PART_OF_WORD = re.compile(r"[A-Z0-9]+")
 # A whole number of miles belongs to the fraction after it, "MOV W-NW" is one direction and
-# "2100-0300Z" is one period.
+# "2100-0300Z" is one period, also with no Z after VALID.
 WORD_OF_TAC = re.compile(
-    r"\d{4}-\d{4}Z\b|\d{1,2}\s\d/\d{1,2}SM\b|(?<=\bMOV\s)[NSEW]{1,3}-[NSEW]{1,3}\b|[^\s=.,;:()\-]+"
+    r"\d{4}-\d{4}Z\b|(?<=\bVALID\s)\d{4}-\d{4}\b|\d{1,2}\s\d/\d{1,2}SM\b|(?<=\bMOV\s)[NSEW]{1,3}-[NSEW]{1,3}\b|[^\s=.,;:()\-]+"
 )
 
 
@@ -444,7 +444,7 @@ _GROUPS: tuple[tuple[str, _Rule], ...] = (
     (r"(\d{2})(\d{2})Z", lambda facts, m: facts.has_time(m[1], m[2])),
     (r"(\d{4})(\d{2})/(\d{4})(\d{2})", lambda facts, m: facts.has_time(m[1], m[2]) and facts.has_time(m[3], m[4])),
     (r"(\d{4})/(\d{4})", _period),
-    (r"(\d{2})(\d{2})-(\d{2})(\d{2})Z", lambda facts, m: facts.has_time(m[1], m[2]) and facts.has_time(m[3], m[4])),
+    (r"(\d{2})(\d{2})-(\d{2})(\d{2})Z?", lambda facts, m: facts.has_time(m[1], m[2]) and facts.has_time(m[3], m[4])),
     (r"FM(\d{4})(\d{2})", lambda facts, m: facts.has_time(m[1], m[2])),
     (r"(?:FM|TL|AT)(\d{2})(\d{2})", lambda facts, m: facts.has_time(m[1], m[2])),
     (
@@ -458,6 +458,8 @@ _GROUPS: tuple[tuple[str, _Rule], ...] = (
     (r"(\d{4})(?:NDV)?", _numbers),
     (r"[PM]?(?:(\d{1,2})(?:\s|(?=SM)))?(?:(\d{1,2})/(\d{1,2}))?SM", _visibility_miles),
     (r"R(\d{2}[LCR]?)/[PM]?(\d{4})(?:V[PM]?(\d{4}))?(FT)?/?([UDN])?", _runway_range),
+    # Solidi in place of the runway visual range are a nil value for that runway.
+    (r"R(\d{2}[LCR]?)/////", lambda facts, m: facts.has_text(m[1]) and facts.words["NOTOBSERVABLE"] > 0),
     (r"R(?:WY)?(\d{2}[LCR]?)", lambda facts, m: facts.has_text(m[1])),
     (r"RE([A-Z]{2,})", lambda facts, m: facts.has_text(m[1])),
     (r"(?:(FEW|SCT|BKN|OVC)|VV|///)(?:(\d{3})|///)(?:///|(CB|TCU))?", _cloud),

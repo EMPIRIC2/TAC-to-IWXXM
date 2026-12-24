@@ -45,10 +45,10 @@ AREA EMBD TS MOV FROM 16010KT. TOPS TO FL410.
 
 
 def test_tc_1267_live_convective_sigmet_converts_and_validates() -> None:
-    for tac in (_LIVE_75C, _LIVE_76C, _LIVE_04E):
+    for tac, hazard in ((_LIVE_75C, "AreaTS"), (_LIVE_76C, "AreaTS"), (_LIVE_04E, "AreaEmbeddedTS")):
         result = convert(tac, product="SIGMET", profile="US_FAA_NWS", iwxxm_version="2025-2")
         assert result.ok, result.issues
-        assert "AreaTS" in result.xml
+        assert f'/SIGMETWeatherPhenomena/{hazard}"' in result.xml
         report = validate(result.xml, iwxxm_version="2025-2", profile=result.profile, levels=["xsd"])
         blocking = [issue for issue in report.issues if issue.severity == "error"]
         assert not blocking, [(issue.code, issue.message) for issue in blocking]

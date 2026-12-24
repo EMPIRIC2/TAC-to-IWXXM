@@ -70,3 +70,34 @@ def test_tc_ev070_005_convert_validate_full_ca_stack(case_id: str, golden_manife
         (stage.stage, [(i.code, i.message) for i in stage.issues]) for stage in report.stages if not stage.ok
     ]
     assert report.ok is True, f"{case_id}: {[(i.code, i.message) for i in report.issues]}"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("<iwxxm-ca:humanReadableText>GFACN32</iwxxm-ca:humanReadableText>", None),
+        ("<iwxxm-ca:humanReadableText><b/>GFACN32</iwxxm-ca:humanReadableText>", "child elements"),
+        ("<iwxxm-ca:humanText>GFACN32</iwxxm-ca:humanText>", "not declared"),
+    ],
+)
+def test_tc_val_strict_026_remark_text_uses_the_common_schema(text: str, message: str | None) -> None:
+    """The remark is declared in common-ca.xsd, which the AIRMET schema does not include."""
+    if not rust_available():
+        pytest.skip("iwxxm_validate._rust not built (make build-iwxxm-validate-native)")
+    golden = (CA_FIXTURES / "AIRMET/valid/airmet_gfa_sfc_vis.golden.xml").read_text(encoding="utf-8")
+    remark = "<iwxxm-ca:humanReadableText>GFACN32</iwxxm-ca:humanReadableText>"
+    assert remark in golden
+    report = validate_iwxxm(
+        golden.replace(remark, text),
+        iwxxm_version=CA_ECCC_IWXXM_VERSION,
+        profile="ca_eccc",
+        product="AIRMET",
+        levels=("xsd", "schematron"),
+    )
+    errors = [(issue.layer, issue.message) for issue in report.issues if issue.severity == "error"]
+    if message is None:
+        assert errors == []
+    else:
+        assert [layer for layer, _ in errors] == ["ca_xsd"]
+        assert message in errors[0][1]
