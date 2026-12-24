@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from iwxxm_validate import validate_iwxxm
+from iwxxm_validate import rust_available, validate_iwxxm
 from tac2iwxxm.completeness import lost_words
 
 from tac2iwxxm import ConvertResult, convert
@@ -154,7 +154,8 @@ def _ash(kind: str, cloud: str) -> str:
 @pytest.mark.parametrize("kind", ["OBS", "EST"])
 def test_canada_keeps_the_ash_time_when_there_is_no_observation(kind: str) -> None:
     tac = _ash(kind, "NOT AVBL")
-    result, xml = _convert(tac, "VAA", CANADA)
+    result = convert(tac, product="VAA", **CANADA)
+    xml = str(result.xml)
     assert f"<iwxxm-ca:humanReadableText>{kind} VA DTG: 11/1720Z</iwxxm-ca:humanReadableText>" in xml
     assert "11/1720Z" not in _lost(result, tac)
     # Text for people is not in the international report, so the warning stays there.
@@ -168,7 +169,8 @@ def test_canada_writes_no_text_when_the_observation_has_its_time() -> None:
 @pytest.mark.parametrize(("name", "chart"), [("airmet_gfa", "GFACN31"), ("airmet_gfa_sfc_vis", "GFACN32")])
 def test_canada_writes_the_chart_of_an_airmet(name: str, chart: str) -> None:
     tac = (FIXTURES / f"profiles/CA_ECCC/AIRMET/valid/{name}.tac").read_text(encoding="utf-8")
-    result, xml = _convert(tac, "AIRMET", CANADA)
+    result = convert(tac, product="AIRMET", **CANADA)
+    xml = str(result.xml)
     assert f"<iwxxm-ca:humanReadableText>{chart}</iwxxm-ca:humanReadableText>" in xml
     assert _lost(result, tac) == []
 
@@ -253,5 +255,15 @@ def test_outlook_period_that_is_not_in_the_document_is_named() -> None:
 
 def test_canada_writes_no_text_for_an_airmet_without_a_chart() -> None:
     tac = (FIXTURES / "profiles/CA_ECCC/AIRMET/valid/airmet_gfa.tac").read_text(encoding="utf-8")
-    _, xml = _convert(tac.replace(" RMK GFACN31", ""), "AIRMET", CANADA)
-    assert "humanReadableText" not in xml
+    assert "humanReadableText" not in str(convert(tac.replace(" RMK GFACN31", ""), product="AIRMET", **CANADA).xml)
+
+
+@pytest.mark.parametrize("name", ["airmet_gfa", "airmet_gfa_sfc_vis", "OBS", "EST"])
+def test_canadian_text_is_valid(name: str) -> None:
+    if not rust_available():
+        pytest.skip("Canadian extensions need iwxxm_validate._rust (make build-iwxxm-validate-native)")
+    if name in {"OBS", "EST"}:
+        _convert(_ash(name, "NOT AVBL"), "VAA", CANADA)
+    else:
+        tac = (FIXTURES / f"profiles/CA_ECCC/AIRMET/valid/{name}.tac").read_text(encoding="utf-8")
+        _convert(tac, "AIRMET", CANADA)
