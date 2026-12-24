@@ -30,6 +30,12 @@ from tac2iwxxm.completeness_facts import (
 from tac2iwxxm.geometry.reference_point import UnknownVOR, parse_vor_reference_geometry
 from tac2iwxxm.models import ConvertIssue
 
+_CONVECTIVE = tuple(
+    f"{shape}{severe}{embedded}TS"
+    for shape in ("AREA", "LINE", "ISOLATED")
+    for severe in ("", "SVR")
+    for embedded in ("", "EMBEDDED")
+)
 # What a word of the TAC becomes in the document. A word that is not here must be there as it is.
 _BECOMES = {
     "ABV": ("ABOVE", "UNKNOWN"),
@@ -58,6 +64,11 @@ _BECOMES = {
     "NSW": ("NOTHINGOFOPERATIONALSIGNIFICANCE",),
     "OBS": ("OBSERVATION",),
     "OTLK": ("AIRMETEVOLVINGCONDITIONEXTENSION",),
+    # Thunderstorms of a United States convective SIGMET, in one code such as LineSvrEmbeddedTS.
+    "TS": _CONVECTIVE,
+    "EMBD": tuple(code for code in _CONVECTIVE if "EMBEDDED" in code),
+    "SEV": tuple(code for code in _CONVECTIVE if "SVR" in code),
+    "ISOL": tuple(code for code in _CONVECTIVE if "ISOLATED" in code),
     "STNR": ("INAPPLICABLE", "STATIONARY"),
     "TEMPO": (TEMPORARY, f"PROBABILITY_30_{TEMPORARY}", f"PROBABILITY_40_{TEMPORARY}"),
     "UNKNOWN": ("UNKNOWN", "MISSING"),
@@ -87,6 +98,7 @@ _FRAME = re.compile(
     | ^[ \t]*[A-Z][A-Z ]*(?:\+[ ]?\d+[ ]*HR)?[ \t]*:(?:\s*NIL\b)?
     | ^[ \t]*FCST\s+(?:PSN|MAX\s+WIND|VA\s+CLD|SWX)\s+\+\s*\d+\s*HR\s*:
     | \bNNNN\b | \bFL(?=\s+\d{3}\b)
+    | \bRMK(?=\s+GFACN\d) | \bMULT(?=\s+FRZLVL\b) | \bBOUNDED\s+BY\b
     | \bNO\s+VA\s+CLD\s+PRODUCED\b
     | \bVA\s+(?:ERUPTION|CLD|ASH)\b | \bERUPTION\s+(?:AT|MT)\b | \bASH(?=\s+(?:OBS|SFC|FL)) | \bCB(?=\s+(?:OBS|FCST|TOP)\b)
     | \bFCST(?=\s+(?:AT\s+)?\d{4}Z) | \bNC(?=[\s\S]*\bTC\s+CENT) | \b(?:OF\s+)?TC\s+CENT(?:RE|ER)\b
@@ -121,11 +133,12 @@ _JOINING = frozenset(
             "WA",
             "UPDT",
             "FOR",
+            "BTN",
         ),
     }
 )
 # One element can stand for each time that a report says these words.
-_ONCE = frozenset({"FCST", "OBS", "NC", "VA", "TC", "CB"})
+_ONCE = frozenset({"FCST", "OBS", "NC", "VA", "TC", "CB", "FRZLVL"})
 # A SIGMET or an AIRMET has one hazard element, also when a later part names the hazard again.
 _HAZARD = frozenset(
     {"SEV", "MOD", "TURB", "ICE", "MTW", "TS", "TSGR", "GR", "EMBD", "FRQ", "OBSC", "SQL", "ISOL", "OCNL", "TCU"}
@@ -133,7 +146,12 @@ _HAZARD = frozenset(
 # WMO publishes example A7-1 with a position that is not in decimal degrees and with no height
 # source. The converter writes it as published, so it is not a measure of the converter.
 _WMO_VONA_EXAMPLE = "a9d53294-7fcf-4a73-9dd2-63df64041800"
-_POINTS = re.compile(r"\bFROM\s+(?:(?:\d{1,3}[NSEW]{1,3}\s+)?[A-Z]{3}(?:\s*-\s*|\s+TO\s+|(?=[\s=.]|$)))+")
+_POINTS = re.compile(
+    r"\b(?:FROM|ALG|BOUNDED\s+BY)\s+((?:(?:\d{1,3}[NSEW]{1,3}\s+)?[A-Z]{3}(?:\s*-\s*|\s+TO\s+|(?=[\s=.]|$)))+)"
+)
+# Space weather templates before 2025 give the intensity with the effect, and each region can give it again.
+_EFFECT_LINE = re.compile(r"(?m)^[ \t]*SWX EFFECT\s*:[^\n]*")
+_INTENSITY = re.compile(r"\b(?:MOD|SEV)\b")
 _QUOTED = re.compile(r'"([^"]+)"')
 _REMARKS = re.compile(r"\bRMKS?\b")
 
@@ -169,7 +187,7 @@ def _kept(facts: Facts, word: str) -> bool:
 
 def _reference_points(facts: Facts, text: str) -> list[tuple[int, int]]:
     """
-    Find an area that is given from navigation aids, such as ``FROM 30SW GCK-20N FTI``.
+    Find each area or line that is given from navigation aids, such as ``FROM 30SW GCK-20N FTI``.
 
     Parameters
     ----------
@@ -181,19 +199,41 @@ def _reference_points(facts: Facts, text: str) -> list[tuple[int, int]]:
     Returns
     -------
     list[tuple[int, int]]
-        Place of the area when the document holds each of its points.
+        Place of each one that has all its points in the document.
     """
-    chain = _POINTS.search(text)
-    if chain is None:
+    found: list[tuple[int, int]] = []
+    for chain in _POINTS.finditer(text):
+        try:
+            geometry = parse_vor_reference_geometry(f"FROM {chain[1]}")
+        except (UnknownVOR, ValueError):
+            geometry = None
+        if geometry is None:
+            continue
+        places = str(geometry.get("pos_list") or f"{geometry.get('lat')} {geometry.get('lon')}").split()
+        if all(holds_angle(facts, float(place)) for place in places):
+            found.append(chain.span())
+    return found
+
+
+def _repeated_intensities(text: str) -> list[tuple[int, int]]:
+    """
+    Find an intensity in the effect line that a region of the advisory gives again.
+
+    Parameters
+    ----------
+    text : str
+        Space weather advisory in capitals.
+
+    Returns
+    -------
+    list[tuple[int, int]]
+        Place of each one. IWXXM has the intensity of a region only.
+    """
+    line = _EFFECT_LINE.search(text)
+    if line is None:
         return []
-    try:
-        geometry = parse_vor_reference_geometry(text)
-    except (UnknownVOR, ValueError):
-        return []
-    if geometry is None:
-        return []
-    places = str(geometry.get("pos_list") or f"{geometry.get('lat')} {geometry.get('lon')}").split()
-    return [chain.span()] if all(holds_angle(facts, float(place)) for place in places) else []
+    regions = set(_INTENSITY.findall(text[line.end() :].split("\nRMK")[0]))
+    return [word.span() for word in _INTENSITY.finditer(text, *line.span()) if word.group() in regions]
 
 
 def lost_words(tac: str, product: str, xml: str) -> list[re.Match[str]]:
@@ -225,6 +265,8 @@ def lost_words(tac: str, product: str, xml: str) -> list[re.Match[str]]:
     for phrase, becomes in _PHRASES:
         skip.extend(found.span() for found in phrase.finditer(text) if any(facts.words[word] for word in becomes))
     skip.extend(_reference_points(facts, text))
+    if product == "SWXA":
+        skip.extend(_repeated_intensities(text))
     skipped = bytearray(len(text))
     for start, end in skip:
         skipped[start:end] = b"\x01" * (end - start)

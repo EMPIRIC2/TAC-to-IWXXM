@@ -66,7 +66,6 @@ def _airmet_evolving_member_xml(
     *,
     fir: str,
     member_suffix: str,
-    inner_extension: str = "",
 ) -> str:
     """
     Internal helper ``_airmet_evolving_member_xml``.
@@ -82,9 +81,6 @@ def _airmet_evolving_member_xml(
     member_suffix : str
         Argument ``member_suffix``.
 
-    inner_extension : str, optional
-        Argument ``inner_extension``.
-
     Returns
     -------
     str
@@ -99,7 +95,7 @@ def _airmet_evolving_member_xml(
     )
     motion = _sigmet_motion_xml(area_ir)
     return f"""      <iwxxm:member>
-        <iwxxm:AIRMETEvolvingCondition gml:id="cond.{fir.lower()}.{member_suffix}" intensityChange="{escape(intensity)}">{geometry}{motion}{_airmet_surface_xml(area_ir)}{inner_extension}
+        <iwxxm:AIRMETEvolvingCondition gml:id="cond.{fir.lower()}.{member_suffix}" intensityChange="{escape(intensity)}">{geometry}{motion}{_airmet_surface_xml(area_ir)}
         </iwxxm:AIRMETEvolvingCondition>
       </iwxxm:member>"""
 
@@ -111,7 +107,7 @@ def _airmet_analysis_collection_xml(
     collection_suffix: str,
     time_indicator: str,
     areas: list[dict[str, Any]],
-    member_extension_for: dict[str, str] | None = None,
+    outlook: dict[str, Any] | None = None,
 ) -> str:
     """
     Internal helper ``_airmet_analysis_collection_xml``.
@@ -133,24 +129,18 @@ def _airmet_analysis_collection_xml(
     areas : list[dict[str, Any]]
         Argument ``areas``.
 
-    member_extension_for : dict[str, str] | None, optional
-        Argument ``member_extension_for``.
+    outlook : dict[str, Any] | None, optional
+        Outlook area. IWXXM has room for one analysis, so it is one more member of it.
 
     Returns
     -------
     str
         Return value.
     """
-    member_extension_for = member_extension_for or {}
-    members = "\n".join(
-        _airmet_evolving_member_xml(
-            area,
-            fir=fir,
-            member_suffix=f"{collection_suffix}.{index}",
-            inner_extension=member_extension_for.get(str(index), ""),
-        )
-        for index, area in enumerate(areas, start=1)
-    )
+    named = [(f"{collection_suffix}.{index}", area) for index, area in enumerate(areas, start=1)]
+    if outlook is not None:
+        named.append(("outlook.1", outlook))
+    members = "\n".join(_airmet_evolving_member_xml(area, fir=fir, member_suffix=suffix) for suffix, area in named)
     return f"""  <iwxxm:analysis>
     <iwxxm:AIRMETEvolvingConditionCollection gml:id="evolving.{fir.lower()}.{collection_suffix}" timeIndicator="{escape(time_indicator)}">
       <iwxxm:phenomenonTime nilReason="http://codes.wmo.int/common/nil/missing"/>
@@ -182,7 +172,7 @@ def emit_airmet_annex3(
         Phenomenon codelist href.
 
     with_outlook : bool, optional
-        True to write the outlook as a second analysis, which only the US profile does.
+        True to write the outlook, which only the US profile does.
 
     Returns
     -------
@@ -325,7 +315,6 @@ def emit_airmet_annex3(
     </iwxxm:AIRMETEvolvingConditionCollection>
   </iwxxm:analysis>
 """
-        outlook_analysis = ""
     else:
         obs_analysis = _airmet_analysis_collection_xml(
             ir,
@@ -333,20 +322,12 @@ def emit_airmet_annex3(
             collection_suffix="obs",
             time_indicator=time_indicator,
             areas=obs_areas,
+            outlook=outlook_ir,
         )
-        outlook_analysis = ""
-        if has_outlook:
-            outlook_analysis = _airmet_analysis_collection_xml(
-                ir,
-                fir=fir,
-                collection_suffix="outlook",
-                time_indicator="FORECAST",
-                areas=[outlook_ir],
-            )
 
     return (
         units.format(cancel_attr="")
         + f"""  <iwxxm:phenomenon xlink:href="{escape(phenom)}"/>
-{obs_analysis}{outlook_analysis}</iwxxm:AIRMET>
+{obs_analysis}</iwxxm:AIRMET>
 """
     )

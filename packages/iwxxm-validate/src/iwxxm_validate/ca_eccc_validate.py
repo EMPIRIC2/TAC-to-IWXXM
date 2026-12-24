@@ -212,11 +212,16 @@ def _validate_ca_xsd_layer(
             return []
         issues: list[Issue] = []
         for block in blocks:
+            block_xsd = product_xsd
             probe = _ca_xsd_probe_document(block, product=product)
+            if _document_root_name(block)[0] == "humanReadableText":
+                # Remarks of any product; the product XSDs do not include the common one.
+                block_xsd = product_xsd.with_name("common-ca.xsd")
+                probe = block
             issues.extend(
                 _validate_ca_xsd_document(
                     probe,
-                    product_xsd=product_xsd,
+                    product_xsd=block_xsd,
                     core_sch=core_sch,
                     catalog_roots=catalog_roots,
                 )

@@ -367,10 +367,10 @@ def test_tc_val_strict_019_national_text_is_named_by_the_other_profiles() -> Non
 
     states = (FIXTURES / "profiles/US_FAA_NWS/SIGMET/valid/sigmet_conv_wst.tac").read_text(encoding="utf-8")
     result, _ = _run(states)
-    assert left_out(result, states) == ["11C", "NE SD"]
+    assert left_out(result, states) == ["11C", "NE SD", "AREA TS"]
     assert not validation_errors(str(result.xml))
     national, _ = _run(states, "iwxxm_us")
-    assert left_out(national, states) == ["11C"]
+    assert left_out(national, states) == []
 
 
 @pytest.mark.parametrize(

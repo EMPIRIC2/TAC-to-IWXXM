@@ -195,158 +195,6 @@ def _airmet_subperiod_extension(parent_ir: dict[str, Any], outlook: dict[str, An
 """
 
 
-def _flight_level_layer_xml(alt: str, gml_id: str) -> str:
-    """
-    Internal helper ``_flight_level_layer_xml``.
-
-    Parameters
-    ----------
-    alt : str
-        Argument ``alt``.
-
-    gml_id : str
-        Argument ``gml_id``.
-
-    Returns
-    -------
-    str
-        Return value.
-    """
-    if alt.upper() == "SFC":
-        return f"""                    <aixm:AirspaceLayer gml:id="{gml_id}">
-                      <aixm:lowerLimit>GND</aixm:lowerLimit>
-                      <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>
-                    </aixm:AirspaceLayer>"""
-    fl = int(alt)
-    return f"""                    <aixm:AirspaceLayer gml:id="{gml_id}">
-                      <aixm:upperLimit uom="FL">{fl}</aixm:upperLimit>
-                      <aixm:upperLimitReference>STD</aixm:upperLimitReference>
-                    </aixm:AirspaceLayer>"""
-
-
-def _inline_freezing_levels_xml(lo: int, hi: int, *, prefix: str) -> str:
-    """
-    Internal helper ``_inline_freezing_levels_xml``.
-
-    Parameters
-    ----------
-    lo : int
-        Argument ``lo``.
-
-    hi : int
-        Argument ``hi``.
-
-    prefix : str
-        Argument ``prefix``.
-
-    Returns
-    -------
-    str
-        Return value.
-    """
-    return f"""
-                  <iwxxm-us:freezingLevel>
-                    <iwxxm-us:flightLevel>
-{_flight_level_layer_xml(str(lo), f"fl.{prefix}.lo")}
-                    </iwxxm-us:flightLevel>
-                    <iwxxm-us:multipleLevels>true</iwxxm-us:multipleLevels>
-                  </iwxxm-us:freezingLevel>
-                  <iwxxm-us:freezingLevel>
-                    <iwxxm-us:flightLevel>
-{_flight_level_layer_xml(str(hi), f"fl.{prefix}.hi")}
-                    </iwxxm-us:flightLevel>
-                    <iwxxm-us:multipleLevels>true</iwxxm-us:multipleLevels>
-                  </iwxxm-us:freezingLevel>"""
-
-
-def _freezing_level_isopleth_xml(isopleth: dict[str, Any], idx: int, *, multiple: bool) -> str:
-    """
-    Internal helper ``_freezing_level_isopleth_xml``.
-
-    Parameters
-    ----------
-    isopleth : dict[str, Any]
-        Argument ``isopleth``.
-
-    idx : int
-        Argument ``idx``.
-
-    multiple : bool
-        Argument ``multiple``.
-
-    Returns
-    -------
-    str
-        Return value.
-    """
-    alt = str(isopleth["alt"])
-    return f"""          <iwxxm-us:isopleth>
-            <iwxxm-us:FreezingLevel>
-              <iwxxm-us:flightLevel>
-{_flight_level_layer_xml(alt, f"fl.isopleth.{idx}")}
-              </iwxxm-us:flightLevel>
-              <iwxxm-us:multipleLevels>{str(multiple).lower()}</iwxxm-us:multipleLevels>
-            </iwxxm-us:FreezingLevel>
-          </iwxxm-us:isopleth>"""
-
-
-def _airmet_freezing_level_forecast_extension(ir: dict[str, Any]) -> str:
-    """
-    Internal helper ``_airmet_freezing_level_forecast_extension``.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Argument ``ir``.
-
-    Returns
-    -------
-    str
-        Return value.
-    """
-    section_raw = ir.get("frzlvl_section")
-    if not isinstance(section_raw, dict):
-        return ""
-    section = cast(dict[str, Any], section_raw)
-    isopleths = section.get("isopleths")
-    if not isinstance(isopleths, list) or not isopleths:
-        return ""
-    from tac2iwxxm.time_anchor import iso_stamp
-
-    begin = iso_stamp(
-        ir,
-        int(ir["valid_from_day"]),
-        int(ir["valid_from_hour"]),
-        int(ir["valid_from_minute"]),
-        legacy="2014-05",
-    )
-    end = iso_stamp(
-        ir,
-        int(ir["valid_to_day"]),
-        int(ir["valid_to_hour"]),
-        int(ir["valid_to_minute"]),
-        legacy="2014-05",
-    )
-    multiple = bool(section.get("multiple_levels"))
-    typed_isopleths: list[dict[str, Any]] = []
-    typed_isopleths.extend(cast(dict[str, Any], obj) for obj in cast(list[object], isopleths) if isinstance(obj, dict))
-    members = "\n".join(
-        _freezing_level_isopleth_xml(item, idx, multiple=multiple) for idx, item in enumerate(typed_isopleths, start=1)
-    )
-    return f"""  <iwxxm:extension>
-    <iwxxm-us:FreezingLevelForecast>
-      <iwxxm-us:validTimeSubPeriod>
-        <gml:TimePeriod gml:id="t.frzlvl">
-          <gml:beginPosition>{begin}</gml:beginPosition>
-          <gml:endPosition>{end}</gml:endPosition>
-        </gml:TimePeriod>
-      </iwxxm-us:validTimeSubPeriod>
-{members}
-    </iwxxm-us:FreezingLevelForecast>
-  </iwxxm:extension>
-"""
-
-
 def _inject_first_evolving_extension(xml: str, inner: str) -> str:
     """
     Internal helper ``_inject_first_evolving_extension``.
@@ -428,12 +276,14 @@ def _sigmet_weather_hazards_extension(ir: dict[str, Any]) -> str:
         Return value.
     """
     hazard_raw = ir.get("us_sigmet_hazard")
-    if not isinstance(hazard_raw, dict):
+    if not isinstance(hazard_raw, dict) or not hazard_raw:
         return ""
     hazard = cast(dict[str, Any], hazard_raw)
-    href = hazard.get("href")
-    if not isinstance(href, str) or not href.strip():
-        return ""
+    # The tag stays when the hazard is not one of the code list.
+    phenomenon = ""
+    if hazard.get("href"):
+        phenomenon = f"""
+                  <iwxxm-us:weatherPhenomenon xlink:href="{escape(str(hazard["href"]))}"/>"""
     attrs: list[str] = []
     tag = hazard.get("tag")
     if isinstance(tag, str) and tag.strip():
@@ -442,8 +292,7 @@ def _sigmet_weather_hazards_extension(ir: dict[str, Any]) -> str:
         attrs.append('isSevere="true"')
     attr_txt = f" {' '.join(attrs)}" if attrs else ""
     return f"""              <iwxxm:extension>
-                <iwxxm-us:SIGMETWeatherHazards{attr_txt}>
-                  <iwxxm-us:weatherPhenomenon xlink:href="{escape(href)}"/>
+                <iwxxm-us:SIGMETWeatherHazards{attr_txt}>{phenomenon}
                 </iwxxm-us:SIGMETWeatherHazards>
               </iwxxm:extension>
 """

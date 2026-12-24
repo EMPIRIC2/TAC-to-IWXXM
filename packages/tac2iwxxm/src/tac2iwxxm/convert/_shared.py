@@ -318,7 +318,8 @@ def append_unread_text_issues(
     other_profile = [
         text
         for profile, key in ((EMIT_IWXXM_US, "us_only_text"), (EMIT_CA_ECCC, "ca_only_text"))
-        if profile_l != profile
+        # The convective SIGMET profile uses the writer of the US profile.
+        if profile_l != profile and not (profile == EMIT_IWXXM_US and profile_l == EMIT_US_NWS_CONVECTIVE_SIGMET)
         for text in cast(list[str], ir.get(key) or [])
     ]
     lines = [

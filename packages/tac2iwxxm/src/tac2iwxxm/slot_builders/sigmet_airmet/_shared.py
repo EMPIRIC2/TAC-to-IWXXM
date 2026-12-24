@@ -8,7 +8,7 @@ import re
 from functools import cache
 from typing import Any, cast
 
-from tac2iwxxm.geometry.reference_point import parse_vor_reference_geometry
+from tac2iwxxm.geometry.reference_point import UnknownVOR, parse_vor_reference_geometry
 from tac2iwxxm.slot_builders.sigmet_body import (
     direction_midpoint,
     flight_information_region_name,
@@ -64,10 +64,16 @@ _INCOMPLETE_AREA_CUE = re.compile(r"\b(?:WI|FROM|PSN)\b", re.IGNORECASE)
 
 _LINE_SIDE_OFFSET_DEG = 0.05
 
-_AREA_TS_MOV = re.compile(
-    r"\bAREA\s+TS\s+MOV\s+FROM\s+(?P<dir>\d{3})(?P<spd>\d{2,3})KT\b",
+# Hazard of a United States convective SIGMET, such as ``AREA TS`` or ``LINE SEV EMBD TS``.
+_CONVECTIVE_HAZARD = re.compile(
+    r"\b(?P<shape>AREA|LINE|ISOL)\s+(?P<kind>(?:(?:SEV|EMBD)\s+){0,2})TS\b",
     re.IGNORECASE,
 )
+
+_CONVECTIVE_MOTION = re.compile(r"\bMOV\s+FROM\s+(?P<dir>\d{3})(?P<spd>\d{2,3})KT\b", re.IGNORECASE)
+
+# Words that end the area of a convective SIGMET.
+_CONVECTIVE_AREA_END = re.compile(r"\b(?:DVLPG|INTSF|DMSHG|AREA|LINE|ISOL)\b", re.IGNORECASE)
 
 _CONVECTIVE_SIGMET = re.compile(
     r"^(?:SIG(?!MET)[A-Z0-9]*\s+)?"
@@ -97,7 +103,7 @@ _US_DOMESTIC_WS_BLW = re.compile(r"\bBLW\s+(?:FL)?(?P<fl>\d{2,3})\b", re.IGNOREC
 
 _NWS_HAZARD_IFR = "http://nws.weather.gov/codes/NWSI10-811/HazardTypes/IFR"
 
-_NWS_SIGMET_AREA_TS = "https://codes.nws.noaa.gov/NWSI-10-811/SIGMETWeatherPhenomena/AreaTS"
+_NWS_SIGMET_HAZARD = "https://codes.nws.noaa.gov/NWSI-10-811/SIGMETWeatherPhenomena/{code}"
 
 _SE_BOX = re.compile(
     r"\bS OF N(?P<lat>\d{1,2})\s+AND E OF W(?P<lon>\d{1,3})\b",
@@ -229,13 +235,14 @@ _FRZLVL_RANGING = re.compile(
     re.IGNORECASE,
 )
 
-_MULT_FRZLVL = re.compile(r"MULT FRZLVL (?P<lo>\d{3})-(?P<hi>\d{3})", re.IGNORECASE)
+# Points up to the next freezing level or the end of the text.
+_FRZLVL_BOUNDARY = r"(?P<boundary>[A-Z0-9][A-Z0-9\s\-]*?)(?=\s+(?:\d{3}|SFC)\s+ALG|\s+MULT\s+FRZLVL|\s*\.|\s*=|$)"
 
-_FRZLVL_ALG = re.compile(
-    r"(?P<alt>SFC|\d{3})\s+ALG\s+(?P<boundary>[A-Z0-9][A-Z0-9\s\-]*?)"
-    r"(?=\s+(?:\d{3}|SFC)\s+ALG|\s*\.|\s*=|$)",
-    re.IGNORECASE,
+_MULT_FRZLVL = re.compile(
+    rf"MULT FRZLVL (?P<lo>\d{{3}})-(?P<hi>\d{{3}})(?:\s+BOUNDED\s+BY\s+{_FRZLVL_BOUNDARY})?", re.IGNORECASE
 )
+
+_FRZLVL_ALG = re.compile(rf"(?P<alt>SFC|\d{{3}})\s+ALG\s+{_FRZLVL_BOUNDARY}", re.IGNORECASE)
 
 _FRZLVL_BAND = re.compile(r"\bBTN\s+FRZLVL\s+(?P<rest>AND\s+FL\s?(?P<fl>\d{2,3}))\b", re.IGNORECASE)
 

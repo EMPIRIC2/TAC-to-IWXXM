@@ -5,18 +5,23 @@
     xmlns:gml="http://www.opengis.net/gml/3.2"
     xmlns:aixm="http://www.aixm.aero/schema/5.1.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    gml:id="airmet.ca.gfa.czul"
+    gml:id="uuid.594a0ee7-3a81-41a9-9617-57e6dd8eaf75"
     reportStatus="NORMAL"
-    permissibleUsage="OPERATIONAL">
+    permissibleUsage="OPERATIONAL"
+    translationCentreDesignator="CWAO"
+    translationCentreName="Environment and Climate Change Canada"
+    translatedBulletinID=""
+    translatedBulletinReceptionTime="2026-12-24T00:43:22Z"
+    translationTime="2026-12-24T00:43:22Z">
   <iwxxm:issueTime>
-    <gml:TimeInstant gml:id="t.issue">
+    <gml:TimeInstant gml:id="uuid.870baef1-0ad1-4a14-afc0-d38437d0394d">
       <gml:timePosition>2014-05-22T14:00:00Z</gml:timePosition>
     </gml:TimeInstant>
   </iwxxm:issueTime>
   <iwxxm:issuingAirTrafficServicesUnit>
-    <aixm:Unit gml:id="unit.atsu.czul">
+    <aixm:Unit gml:id="uuid.d52e4ae8-f422-4ecc-947f-d2d4b052575b">
       <aixm:timeSlice>
-        <aixm:UnitTimeSlice gml:id="unit.atsu.ts.czul">
+        <aixm:UnitTimeSlice gml:id="uuid.c79f5a85-80a7-46f6-8f7f-372f12cb884f">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:name>CZUL FIC</aixm:name>
@@ -27,9 +32,9 @@
     </aixm:Unit>
   </iwxxm:issuingAirTrafficServicesUnit>
   <iwxxm:originatingMeteorologicalWatchOffice>
-    <aixm:Unit gml:id="unit.mwo.cweg">
+    <aixm:Unit gml:id="uuid.52cc6319-5165-463c-8901-012fe543825d">
       <aixm:timeSlice>
-        <aixm:UnitTimeSlice gml:id="unit.mwo.ts.cweg">
+        <aixm:UnitTimeSlice gml:id="uuid.d771ea6d-7fa8-4a70-8d30-075a7444b4bc">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:name>CWEG MWO</aixm:name>
@@ -40,9 +45,9 @@
     </aixm:Unit>
   </iwxxm:originatingMeteorologicalWatchOffice>
   <iwxxm:issuingAirTrafficServicesRegion>
-    <aixm:Airspace gml:id="as.czul">
+    <aixm:Airspace gml:id="uuid.db421e3e-236f-419b-986d-eff139bcae3a">
       <aixm:timeSlice>
-        <aixm:AirspaceTimeSlice gml:id="as.ts.czul">
+        <aixm:AirspaceTimeSlice gml:id="uuid.81f1a626-88d8-4d50-b13b-79f6eec749a2">
           <gml:validTime/>
           <aixm:interpretation>SNAPSHOT</aixm:interpretation>
           <aixm:type>FIR</aixm:type>
@@ -54,24 +59,24 @@
   </iwxxm:issuingAirTrafficServicesRegion>
   <iwxxm:sequenceNumber>1</iwxxm:sequenceNumber>
   <iwxxm:validPeriod>
-    <gml:TimePeriod gml:id="t.valid">
+    <gml:TimePeriod gml:id="uuid.6bc31d8d-5062-43bc-a896-c476b68cb462">
       <gml:beginPosition>2014-05-22T14:00:00Z</gml:beginPosition>
       <gml:endPosition>2014-05-22T18:00:00Z</gml:endPosition>
     </gml:TimePeriod>
   </iwxxm:validPeriod>
   <iwxxm:phenomenon xlink:href="https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/airmet_weather_phenomena/FRQ_TCU_ISOL_TS"/>
   <iwxxm:analysis>
-    <iwxxm:AIRMETEvolvingConditionCollection gml:id="evolving.czul" timeIndicator="OBSERVATION">
+    <iwxxm:AIRMETEvolvingConditionCollection gml:id="uuid.708cd5bb-51a0-4f33-8c6c-c1e0d250718a" timeIndicator="OBSERVATION">
       <iwxxm:phenomenonTime nilReason="http://codes.wmo.int/common/nil/missing"/>
       <iwxxm:member>
-        <iwxxm:AIRMETEvolvingCondition gml:id="cond.czul" intensityChange="NO_CHANGE">
+        <iwxxm:AIRMETEvolvingCondition gml:id="uuid.4bf07768-4d09-4b60-a811-252e7c95fb21" intensityChange="NO_CHANGE">
               <iwxxm:geometry>
-                <aixm:AirspaceVolume gml:id="vol.czul">
+                <aixm:AirspaceVolume gml:id="uuid.d28166aa-e132-4bb8-8cbb-1e7a65abf81f">
               <aixm:upperLimit uom="FL">300</aixm:upperLimit>
               <aixm:upperLimitReference>STD</aixm:upperLimitReference>
               <aixm:maximumLimit xsi:nil="true" nilReason="unknown"/>
                   <aixm:horizontalProjection>
-                    <aixm:Surface gml:id="sfc.czul" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+                    <aixm:Surface gml:id="uuid.0b6d0d3e-456e-45a9-9c33-34dc5e1cb139" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
                       <gml:patches>
                         <gml:PolygonPatch>
                           <gml:exterior>
@@ -91,4 +96,7 @@
       </iwxxm:member>
     </iwxxm:AIRMETEvolvingConditionCollection>
   </iwxxm:analysis>
+  <iwxxm:extension>
+    <iwxxm-ca:humanReadableText>GFACN31</iwxxm-ca:humanReadableText>
+  </iwxxm:extension>
 </iwxxm:AIRMET>
