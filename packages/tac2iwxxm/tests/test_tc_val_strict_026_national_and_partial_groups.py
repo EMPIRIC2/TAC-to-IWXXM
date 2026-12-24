@@ -36,7 +36,7 @@ def _convert(tac: str, product: str, options: dict[str, str]) -> tuple[ConvertRe
     """Convert, and make sure that the document obeys the schema and the rules of the profile."""
     result = convert(tac, product=product, **options)
     xml = str(result.xml)
-    report = validate_iwxxm(xml, iwxxm_version=options["iwxxm_version"], profile=options["profile"])
+    report = validate_iwxxm(xml, iwxxm_version=options["iwxxm_version"], profile=options["profile"], product=product)
     assert [issue.message for issue in report.issues if issue.severity == "error"] == []
     return result, xml
 
