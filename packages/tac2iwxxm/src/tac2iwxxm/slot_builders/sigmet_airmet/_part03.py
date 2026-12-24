@@ -63,6 +63,25 @@ def _strip_siga0_heading(text: str) -> str:
     return _AWIPS_ID.sub("", "\n".join(lines))
 
 
+def _convective_hazard_code(hazard: re.Match[str]) -> str:
+    """
+    Name of a convective hazard in the code list of the National Weather Service.
+
+    Parameters
+    ----------
+    hazard : re.Match[str]
+        Match of ``_CONVECTIVE_HAZARD``.
+
+    Returns
+    -------
+    str
+        Code such as ``AreaTS`` or ``LineSvrEmbeddedTS``.
+    """
+    shape = {"AREA": "Area", "LINE": "Line", "ISOL": "Isolated"}[hazard.group("shape").upper()]
+    kind = hazard.group("kind").upper()
+    return f"{shape}{'Svr' if 'SEV' in kind else ''}{'Embedded' if 'EMBD' in kind else ''}TS"
+
+
 def _parse_convective_sigmet(
     text: str,
     *,
@@ -126,31 +145,27 @@ def _parse_convective_sigmet(
         "affected_states": states,
         "fir_name": f"{unit} FIC",
         "raw": text,
-        "us_sigmet_hazard": {
-            "href": _NWS_SIGMET_AREA_TS,
-            "tag": tag,
-        },
+        "us_sigmet_hazard": {"tag": tag},
     }
     reader = TacReader(match.group("body"))
-    area_mov = reader.take(_AREA_TS_MOV)
-    if area_mov is not None:
-        ir["motion_dir_deg"] = int(area_mov.group("dir"))
-        ir["motion_speed_kt"] = int(area_mov.group("spd"))
+    hazard = reader.take(_CONVECTIVE_HAZARD)
+    if hazard is not None:
+        ir["us_sigmet_hazard"]["href"] = _NWS_SIGMET_HAZARD.format(code=_convective_hazard_code(hazard))
+    motion = reader.take(_CONVECTIVE_MOTION)
+    if motion is not None:
+        ir["motion_dir_deg"] = int(motion.group("dir"))
+        ir["motion_speed_kt"] = int(motion.group("spd"))
     _apply_levels(ir, reader)
-    # Isolate the FROM chain before AREA / DVLPG / LINE / DMSHG hazard lead-ins (NWS WST).
-    geom_src = re.split(
-        r"\b(?:DVLPG|AREA|DMSHG\s+LINE|LINE)\b",
-        body,
-        maxsplit=1,
-        flags=re.IGNORECASE,
-    )[0]
+    geom_src = _CONVECTIVE_AREA_END.split(body, maxsplit=1)[0]
     vor_geometry = parse_vor_reference_geometry(f"FROM {geom_src}")
     if vor_geometry is not None:
         ir["geometry"] = vor_geometry
         reader.mark(0, len(geom_src))
-    # Only the US profile has an element for the states.
-    ir["us_only_text"] = [states]
-    _collect_unread(ir, header=[tag, *reader.unread()])
+    # Only the US profile has an element for the tag, the states and this list of hazards.
+    ir["us_only_text"] = [tag, states]
+    if hazard is not None:
+        ir["us_only_text"].append(hazard.group())
+    _collect_unread(ir, header=reader.unread())
     return ir
 
 
@@ -421,6 +436,7 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
     us_only_text: list[str] = ir.setdefault("us_only_text", [])
     if frzlvl_body is not None:
         ir["frzlvl_section"] = _parse_frzlvl_section(frzlvl_body)
+        header_unread = [*header_unread, *ir["frzlvl_section"].pop("unread")]
         us_only_text.append(frzlvl_body)
     if outlook_body is not None:
         if default_phenomenon_s is None:

@@ -139,21 +139,51 @@ def _phenomenon_from_conus_for_text(for_text: str) -> str:
     return _detect_phenomenon(for_text, _AIR_PHENOMENA) or "TS"
 
 
-def _parse_frzlvl_section(text: str) -> dict[str, Any]:
+def _frzlvl_boundary(text: str, *, closed: bool) -> dict[str, Any]:
     """
-    Internal helper ``_parse_frzlvl_section``.
+    Read the points of a freezing level.
 
     Parameters
     ----------
     text : str
-        Argument ``text``.
+        Points from navigation aids, such as ``GLD-SLN-30W BDF``.
+    closed : bool
+        True for ``BOUNDED BY``. Points after ``ALG`` make a line, which can end where it starts.
 
     Returns
     -------
     dict[str, Any]
-        Return value.
+        ``pos_list`` and ``closed``, or nothing when a point is not known or there is only one.
     """
-    section: dict[str, Any] = {"isopleths": []}
+    try:
+        geometry = parse_vor_reference_geometry(f"FROM {text}")
+    except (UnknownVOR, ValueError):
+        return {}
+    if geometry is None or geometry["kind"] != "polygon":
+        return {}
+    points = geometry["reference_points"]
+    if closed or points[0] == points[-1]:
+        return {"pos_list": geometry["pos_list"], "closed": True}
+    # The parser adds the first point again to close the ring.
+    return {"pos_list": " ".join(geometry["pos_list"].split()[:-2]), "closed": False}
+
+
+def _parse_frzlvl_section(text: str) -> dict[str, Any]:
+    """
+    Read the part of an AIRMET that starts with ``FRZLVL...``.
+
+    Parameters
+    ----------
+    text : str
+        Text of the part.
+
+    Returns
+    -------
+    dict[str, Any]
+        Range of the freezing level, ``isopleths``, and the ``unread`` points.
+    """
+    isopleths: list[dict[str, Any]] = []
+    section: dict[str, Any] = {"isopleths": isopleths, "multiple_levels": False, "unread": []}
     ranging = _FRZLVL_RANGING.search(text)
     if ranging is not None:
         section["ranging_from"] = ranging.group("from").upper()
@@ -163,15 +193,17 @@ def _parse_frzlvl_section(text: str) -> dict[str, Any]:
         section["multiple_levels"] = True
         section["multi_lo"] = int(multi.group("lo"))
         section["multi_hi"] = int(multi.group("hi"))
-    else:
-        section["multiple_levels"] = False
+        section["multi_boundary"] = {}
+        if multi.group("boundary"):
+            section["multi_boundary"] = _frzlvl_boundary(multi.group("boundary"), closed=True)
+            if not section["multi_boundary"]:
+                section["unread"].append(multi.group("boundary"))
     for match in _FRZLVL_ALG.finditer(text):
-        section["isopleths"].append(
-            {
-                "alt": match.group("alt").upper(),
-                "boundary": match.group("boundary").strip(),
-            }
-        )
+        boundary = match.group("boundary").strip()
+        places = _frzlvl_boundary(boundary, closed=False)
+        if not places:
+            section["unread"].append(boundary)
+        isopleths.append({"alt": match.group("alt").upper(), "boundary": boundary, **places})
     return section
 
 
