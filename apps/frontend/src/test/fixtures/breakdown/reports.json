@@ -1,0 +1,1285 @@
+{
+  "metar": {
+    "product": "METAR",
+    "tac": "METAR TTPP 241200Z 10012KT 9999 -SHRA FEW018 SCT040 29/24 Q1013 NOSIG=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:METAR xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.432d8222-6e9b-46a4-9235-5232a93bc436\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\"\n    automatedStation=\"false\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"uuid.88d32dc0-ea38-4f51-a301-5215521ba0d4\">\n      <gml:timePosition>2026-12-24T12:00:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"uuid.38d40ea5-86dc-4751-af86-b64eb3dce796\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"uuid.3051dca0-62f4-440d-b983-b906f30c57fd\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:designator>TTPP</aixm:designator>\n          <aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>\n        </aixm:AirportHeliportTimeSlice>\n      </aixm:timeSlice>\n    </aixm:AirportHeliport>\n  </iwxxm:aerodrome>\n  <iwxxm:observationTime>\n    <gml:TimeInstant gml:id=\"uuid.412025f6-7e55-4c17-a918-7e83ca80ef6f\">\n      <gml:timePosition>2026-12-24T12:00:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:observationTime>\n  <iwxxm:observation>\n    <iwxxm:MeteorologicalAerodromeObservation gml:id=\"uuid.3dc8c523-ba01-4f26-8843-da15da22dbae\" cloudAndVisibilityOK=\"false\">\n      <iwxxm:airTemperature uom=\"Cel\">29.0</iwxxm:airTemperature>\n      <iwxxm:dewpointTemperature uom=\"Cel\">24.0</iwxxm:dewpointTemperature>\n      <iwxxm:qnh uom=\"hPa\">1013</iwxxm:qnh>\n      <iwxxm:surfaceWind>\n        <iwxxm:AerodromeSurfaceWind variableWindDirection=\"false\">\n          <iwxxm:meanWindDirection uom=\"deg\">100</iwxxm:meanWindDirection>\n          <iwxxm:meanWindSpeed uom=\"[kn_i]\">12</iwxxm:meanWindSpeed>\n        </iwxxm:AerodromeSurfaceWind>\n      </iwxxm:surfaceWind>\n      <iwxxm:visibility>\n        <iwxxm:AerodromeHorizontalVisibility>\n          <iwxxm:prevailingVisibility uom=\"m\">10000</iwxxm:prevailingVisibility>\n          <iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>\n        </iwxxm:AerodromeHorizontalVisibility>\n      </iwxxm:visibility>\n      <iwxxm:presentWeather xlink:href=\"http://codes.wmo.int/306/4678/-SHRA\"/>\n      <iwxxm:cloud>\n        <iwxxm:AerodromeCloud>\n          <iwxxm:layer>\n            <iwxxm:CloudLayer>\n              <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>\n              <iwxxm:base uom=\"[ft_i]\">1800</iwxxm:base>\n            </iwxxm:CloudLayer>\n          </iwxxm:layer>\n          <iwxxm:layer>\n            <iwxxm:CloudLayer>\n              <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/SCT\"/>\n              <iwxxm:base uom=\"[ft_i]\">4000</iwxxm:base>\n            </iwxxm:CloudLayer>\n          </iwxxm:layer>\n        </iwxxm:AerodromeCloud>\n      </iwxxm:cloud>\n    </iwxxm:MeteorologicalAerodromeObservation>\n  </iwxxm:observation>\n  <iwxxm:trendForecast nilReason=\"http://codes.wmo.int/common/nil/noSignificantChange\"/>\n</iwxxm:METAR>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 0,
+          "end": 5,
+          "code": "METAR",
+          "explanation": "Report type (routine meteorological aerodrome report)",
+          "iwxxm_element": "METAR"
+        },
+        {
+          "start": 6,
+          "end": 10,
+          "code": "TTPP",
+          "explanation": "Station TTPP",
+          "iwxxm_element": "designator"
+        },
+        {
+          "start": 11,
+          "end": 18,
+          "code": "241200Z",
+          "explanation": "Observation time on day 24 at 12:00 UTC",
+          "iwxxm_element": "observationTime"
+        },
+        {
+          "start": 19,
+          "end": 26,
+          "code": "10012KT",
+          "explanation": "Surface wind from 100° at 12 kt",
+          "iwxxm_element": "surfaceWind"
+        },
+        {
+          "start": 27,
+          "end": 31,
+          "code": "9999",
+          "explanation": "Prevailing visibility 9999 m",
+          "iwxxm_element": "prevailingVisibility"
+        },
+        {
+          "start": 32,
+          "end": 37,
+          "code": "-SHRA",
+          "explanation": "Weather: Light showers of rain",
+          "iwxxm_element": "presentWeather"
+        },
+        {
+          "start": 38,
+          "end": 44,
+          "code": "FEW018",
+          "explanation": "Few clouds at 1,800 ft",
+          "iwxxm_element": "CloudLayer"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "code": "SCT040",
+          "explanation": "Scattered clouds at 4,000 ft",
+          "iwxxm_element": "CloudLayer"
+        },
+        {
+          "start": 52,
+          "end": 57,
+          "code": "29/24",
+          "explanation": "Temperature 29 °C, dewpoint 24 °C",
+          "iwxxm_element": "airTemperature"
+        },
+        {
+          "start": 58,
+          "end": 63,
+          "code": "Q1013",
+          "explanation": "QNH 1013 hPa, the altimeter setting reduced to mean sea level",
+          "iwxxm_element": "qnh"
+        },
+        {
+          "start": 64,
+          "end": 69,
+          "code": "NOSIG",
+          "explanation": "No significant change expected",
+          "iwxxm_element": "trendForecast"
+        },
+        {
+          "start": 69,
+          "end": 70,
+          "code": "=",
+          "explanation": "Report terminator"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "speci": {
+    "product": "SPECI",
+    "tac": "SPECI TTPP 241217Z 10018G30KT 4000 +SHRA BKN012 FEW020CB 26/24 Q1013=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:SPECI xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.c1dff500-b522-4303-8f60-43faf0a69213\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\"\n    automatedStation=\"false\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"uuid.f7768725-2a9c-43dd-9718-0aa591ed57b2\">\n      <gml:timePosition>2026-12-24T12:17:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"uuid.d94e5c80-19d7-4872-bc00-cc8bde936ba8\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"uuid.c6521cc2-d14f-45ad-8a46-f92ee06de9ae\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:designator>TTPP</aixm:designator>\n          <aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>\n        </aixm:AirportHeliportTimeSlice>\n      </aixm:timeSlice>\n    </aixm:AirportHeliport>\n  </iwxxm:aerodrome>\n  <iwxxm:observationTime>\n    <gml:TimeInstant gml:id=\"uuid.39f84528-508a-4543-88a2-0a76089b95f6\">\n      <gml:timePosition>2026-12-24T12:17:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:observationTime>\n  <iwxxm:observation>\n    <iwxxm:MeteorologicalAerodromeObservation gml:id=\"uuid.2f04e62b-a662-4ec8-86ea-cd327470ded9\" cloudAndVisibilityOK=\"false\">\n      <iwxxm:airTemperature uom=\"Cel\">26.0</iwxxm:airTemperature>\n      <iwxxm:dewpointTemperature uom=\"Cel\">24.0</iwxxm:dewpointTemperature>\n      <iwxxm:qnh uom=\"hPa\">1013</iwxxm:qnh>\n      <iwxxm:surfaceWind>\n        <iwxxm:AerodromeSurfaceWind variableWindDirection=\"false\">\n          <iwxxm:meanWindDirection uom=\"deg\">100</iwxxm:meanWindDirection>\n          <iwxxm:meanWindSpeed uom=\"[kn_i]\">18</iwxxm:meanWindSpeed>\n          <iwxxm:windGustSpeed uom=\"[kn_i]\">30</iwxxm:windGustSpeed>\n        </iwxxm:AerodromeSurfaceWind>\n      </iwxxm:surfaceWind>\n      <iwxxm:visibility>\n        <iwxxm:AerodromeHorizontalVisibility>\n          <iwxxm:prevailingVisibility uom=\"m\">4000</iwxxm:prevailingVisibility>\n        </iwxxm:AerodromeHorizontalVisibility>\n      </iwxxm:visibility>\n      <iwxxm:presentWeather xlink:href=\"http://codes.wmo.int/306/4678/+SHRA\"/>\n      <iwxxm:cloud>\n        <iwxxm:AerodromeCloud>\n          <iwxxm:layer>\n            <iwxxm:CloudLayer>\n              <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/BKN\"/>\n              <iwxxm:base uom=\"[ft_i]\">1200</iwxxm:base>\n            </iwxxm:CloudLayer>\n          </iwxxm:layer>\n          <iwxxm:layer>\n            <iwxxm:CloudLayer>\n              <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>\n              <iwxxm:base uom=\"[ft_i]\">2000</iwxxm:base>\n              <iwxxm:cloudType xlink:href=\"http://codes.wmo.int/49-2/SigConvectiveCloudType/CB\"/>\n            </iwxxm:CloudLayer>\n          </iwxxm:layer>\n        </iwxxm:AerodromeCloud>\n      </iwxxm:cloud>\n    </iwxxm:MeteorologicalAerodromeObservation>\n  </iwxxm:observation>\n</iwxxm:SPECI>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 0,
+          "end": 5,
+          "code": "SPECI",
+          "explanation": "Report type (special meteorological aerodrome report)",
+          "iwxxm_element": "SPECI"
+        },
+        {
+          "start": 6,
+          "end": 10,
+          "code": "TTPP",
+          "explanation": "Station TTPP",
+          "iwxxm_element": "designator"
+        },
+        {
+          "start": 11,
+          "end": 18,
+          "code": "241217Z",
+          "explanation": "Observation time on day 24 at 12:17 UTC",
+          "iwxxm_element": "observationTime"
+        },
+        {
+          "start": 19,
+          "end": 29,
+          "code": "10018G30KT",
+          "explanation": "Surface wind from 100° at 18 kt, gusting 30 kt",
+          "iwxxm_element": "surfaceWind"
+        },
+        {
+          "start": 30,
+          "end": 34,
+          "code": "4000",
+          "explanation": "Prevailing visibility 4000 m",
+          "iwxxm_element": "prevailingVisibility"
+        },
+        {
+          "start": 35,
+          "end": 40,
+          "code": "+SHRA",
+          "explanation": "Weather: Heavy showers of rain",
+          "iwxxm_element": "presentWeather"
+        },
+        {
+          "start": 41,
+          "end": 47,
+          "code": "BKN012",
+          "explanation": "Broken clouds at 1,200 ft",
+          "iwxxm_element": "CloudLayer"
+        },
+        {
+          "start": 48,
+          "end": 56,
+          "code": "FEW020CB",
+          "explanation": "Few clouds at 2,000 ft (cumulonimbus)",
+          "iwxxm_element": "CloudLayer"
+        },
+        {
+          "start": 57,
+          "end": 62,
+          "code": "26/24",
+          "explanation": "Temperature 26 °C, dewpoint 24 °C",
+          "iwxxm_element": "airTemperature"
+        },
+        {
+          "start": 63,
+          "end": 68,
+          "code": "Q1013",
+          "explanation": "QNH 1013 hPa, the altimeter setting reduced to mean sea level",
+          "iwxxm_element": "qnh"
+        },
+        {
+          "start": 68,
+          "end": 69,
+          "code": "=",
+          "explanation": "Report terminator"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "taf": {
+    "product": "TAF",
+    "tac": "TAF TTPP 241130Z 2412/2512 09012KT 9999 FEW018 SCT040 TEMPO 2414/2418 4000 SHRA BKN014 BECMG 2422/2424 07006KT=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:TAF xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.4522424b-cb62-48f8-b06e-26e2baf3dcee\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"uuid.595251ee-a3b4-46c0-b2cc-2064ee9f47c2\">\n      <gml:timePosition>2026-12-24T11:30:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"uuid.b2fc88a7-8659-4661-9721-8196085f53d3\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"uuid.554e7410-7142-4532-8b45-a840efe332c6\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:designator>TTPP</aixm:designator>\n          <aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>\n        </aixm:AirportHeliportTimeSlice>\n      </aixm:timeSlice>\n    </aixm:AirportHeliport>\n  </iwxxm:aerodrome>\n  <iwxxm:validPeriod>\n    <gml:TimePeriod gml:id=\"uuid.09b05d88-c1a1-41e2-84b6-648c03857591\">\n      <gml:beginPosition>2026-12-24T12:00:00Z</gml:beginPosition>\n      <gml:endPosition>2026-12-25T12:00:00Z</gml:endPosition>\n    </gml:TimePeriod>\n  </iwxxm:validPeriod>\n  <iwxxm:baseForecast>\n    <iwxxm:MeteorologicalAerodromeForecast gml:id=\"uuid.0fa7d337-7fff-489a-bd9a-925b68c86eb6\" cloudAndVisibilityOK=\"false\">\n      <iwxxm:phenomenonTime xlink:href=\"#uuid.09b05d88-c1a1-41e2-84b6-648c03857591\"/>\n      <iwxxm:prevailingVisibility uom=\"m\">10000</iwxxm:prevailingVisibility>\n      <iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>\n      <iwxxm:surfaceWind>\n        <iwxxm:AerodromeSurfaceWindForecast variableWindDirection=\"false\">\n          <iwxxm:meanWindDirection uom=\"deg\">90</iwxxm:meanWindDirection>\n          <iwxxm:meanWindSpeed uom=\"[kn_i]\">12</iwxxm:meanWindSpeed>\n        </iwxxm:AerodromeSurfaceWindForecast>\n      </iwxxm:surfaceWind>\n      <iwxxm:cloud>\n        <iwxxm:AerodromeCloudForecast gml:id=\"uuid.9f9abfd9-5424-4f68-b0a9-51d5ef52f37c\">\n          <iwxxm:layer>\n            <iwxxm:CloudLayer>\n              <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>\n              <iwxxm:base uom=\"[ft_i]\">1800</iwxxm:base>\n            </iwxxm:CloudLayer>\n          </iwxxm:layer>\n          <iwxxm:layer>\n            <iwxxm:CloudLayer>\n              <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/SCT\"/>\n              <iwxxm:base uom=\"[ft_i]\">4000</iwxxm:base>\n            </iwxxm:CloudLayer>\n          </iwxxm:layer>\n        </iwxxm:AerodromeCloudForecast>\n      </iwxxm:cloud>\n    </iwxxm:MeteorologicalAerodromeForecast>\n  </iwxxm:baseForecast>\n  <iwxxm:changeForecast>\n    <iwxxm:MeteorologicalAerodromeForecast gml:id=\"uuid.d21babe4-5c9b-48d7-be2c-63e9822f2687\" changeIndicator=\"TEMPORARY_FLUCTUATIONS\" cloudAndVisibilityOK=\"false\">\n      <iwxxm:phenomenonTime>\n        <gml:TimePeriod gml:id=\"uuid.ee1dffea-b25b-4258-aeab-090563f0d1c4\">\n          <gml:beginPosition>2026-12-24T14:00:00Z</gml:beginPosition>\n          <gml:endPosition>2026-12-24T18:00:00Z</gml:endPosition>\n        </gml:TimePeriod>\n      </iwxxm:phenomenonTime>\n      <iwxxm:prevailingVisibility uom=\"m\">4000</iwxxm:prevailingVisibility>\n      <iwxxm:weather xlink:href=\"http://codes.wmo.int/306/4678/SHRA\"/>\n      <iwxxm:cloud>\n        <iwxxm:AerodromeCloudForecast gml:id=\"uuid.11cea8c2-8b54-4ee3-a2a4-649241df3c40\">\n          <iwxxm:layer>\n            <iwxxm:CloudLayer>\n              <iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/BKN\"/>\n              <iwxxm:base uom=\"[ft_i]\">1400</iwxxm:base>\n            </iwxxm:CloudLayer>\n          </iwxxm:layer>\n        </iwxxm:AerodromeCloudForecast>\n      </iwxxm:cloud>\n    </iwxxm:MeteorologicalAerodromeForecast>\n  </iwxxm:changeForecast>\n  <iwxxm:changeForecast>\n    <iwxxm:MeteorologicalAerodromeForecast gml:id=\"uuid.7dcb7409-085d-4ecd-a4ce-9065f8c281ce\" changeIndicator=\"BECOMING\" cloudAndVisibilityOK=\"false\">\n      <iwxxm:phenomenonTime>\n        <gml:TimePeriod gml:id=\"uuid.74d6f9e7-0ca2-4e91-b014-0f6130638ebc\">\n          <gml:beginPosition>2026-12-24T22:00:00Z</gml:beginPosition>\n          <gml:endPosition>2026-12-24T24:00:00Z</gml:endPosition>\n        </gml:TimePeriod>\n      </iwxxm:phenomenonTime>\n      <iwxxm:surfaceWind>\n        <iwxxm:AerodromeSurfaceWindForecast variableWindDirection=\"false\">\n          <iwxxm:meanWindDirection uom=\"deg\">70</iwxxm:meanWindDirection>\n          <iwxxm:meanWindSpeed uom=\"[kn_i]\">6</iwxxm:meanWindSpeed>\n        </iwxxm:AerodromeSurfaceWindForecast>\n      </iwxxm:surfaceWind>\n    </iwxxm:MeteorologicalAerodromeForecast>\n  </iwxxm:changeForecast>\n</iwxxm:TAF>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 0,
+          "end": 3,
+          "code": "TAF",
+          "explanation": "Report type (terminal aerodrome forecast)",
+          "iwxxm_element": "TAF"
+        },
+        {
+          "start": 4,
+          "end": 8,
+          "code": "TTPP",
+          "explanation": "Station TTPP",
+          "iwxxm_element": "designator"
+        },
+        {
+          "start": 9,
+          "end": 16,
+          "code": "241130Z",
+          "explanation": "Issue time on day 24 at 11:30 UTC",
+          "iwxxm_element": "issueTime"
+        },
+        {
+          "start": 17,
+          "end": 26,
+          "code": "2412/2512",
+          "explanation": "Valid from day 24 of the current month at 12:00 UTC to day 25 of the current month at 12:00 UTC",
+          "iwxxm_element": "validPeriod"
+        },
+        {
+          "start": 27,
+          "end": 34,
+          "code": "09012KT",
+          "explanation": "Forecast wind from 90° at 12 kt",
+          "iwxxm_element": "surfaceWind"
+        },
+        {
+          "start": 35,
+          "end": 39,
+          "code": "9999",
+          "explanation": "Forecast visibility 9999 m",
+          "iwxxm_element": "prevailingVisibility"
+        },
+        {
+          "start": 40,
+          "end": 46,
+          "code": "FEW018",
+          "explanation": "Forecast few clouds at 1,800 ft",
+          "iwxxm_element": "CloudLayer"
+        },
+        {
+          "start": 47,
+          "end": 53,
+          "code": "SCT040",
+          "explanation": "Forecast scattered clouds at 4,000 ft",
+          "iwxxm_element": "CloudLayer"
+        },
+        {
+          "start": 54,
+          "end": 59,
+          "code": "TEMPO",
+          "explanation": "Temporary fluctuations expected during the following period",
+          "iwxxm_element": "changeForecast"
+        },
+        {
+          "start": 60,
+          "end": 69,
+          "code": "2414/2418",
+          "explanation": "Valid on day 24 of the current month from 14:00 UTC to 18:00 UTC",
+          "iwxxm_element": "validPeriod"
+        },
+        {
+          "start": 70,
+          "end": 74,
+          "code": "4000",
+          "explanation": "Forecast visibility 4000 m",
+          "iwxxm_element": "prevailingVisibility"
+        },
+        {
+          "start": 75,
+          "end": 79,
+          "code": "SHRA",
+          "explanation": "Forecast weather: Showers of rain"
+        },
+        {
+          "start": 80,
+          "end": 86,
+          "code": "BKN014",
+          "explanation": "Forecast broken clouds at 1,400 ft",
+          "iwxxm_element": "CloudLayer"
+        },
+        {
+          "start": 87,
+          "end": 92,
+          "code": "BECMG",
+          "explanation": "Becoming, a gradual change during the following period",
+          "iwxxm_element": "changeForecast"
+        },
+        {
+          "start": 93,
+          "end": 102,
+          "code": "2422/2424",
+          "explanation": "Valid on day 24 of the current month from 22:00 UTC to 24:00 UTC",
+          "iwxxm_element": "validPeriod"
+        },
+        {
+          "start": 103,
+          "end": 110,
+          "code": "07006KT",
+          "explanation": "Forecast wind from 70° at 6 kt",
+          "iwxxm_element": "surfaceWind"
+        },
+        {
+          "start": 110,
+          "end": 111,
+          "code": "=",
+          "explanation": "Report terminator"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "sigmet": {
+    "product": "SIGMET",
+    "tac": "TTZP SIGMET 2 VALID 241200/241600 TTPP- TTZP PIARCO FIR EMBD TS OBS AT 1150Z WI N1200 W06000 - N1400 W05800 - N1200 W05600 - N1000 W05800 - N1200 W06000 TOP FL450 MOV W 10KT NC=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:SIGMET xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.8c88b148-8ee9-48cf-b08c-e08200c9a981\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"uuid.066b15d0-d022-4492-882c-2f37678c232c\">\n      <gml:timePosition>2026-12-24T12:00:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:issuingAirTrafficServicesUnit>\n    <aixm:Unit gml:id=\"uuid.790bffce-045f-4ac6-a71c-4b1c188ed8c2\">\n      <aixm:timeSlice>\n        <aixm:UnitTimeSlice gml:id=\"uuid.5da13e11-bf2b-47de-8ab4-cd838920ac61\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:name>TTZP FIC</aixm:name>\n          <aixm:type>FIC</aixm:type>\n          <aixm:designator>TTZP</aixm:designator>\n        </aixm:UnitTimeSlice>\n      </aixm:timeSlice>\n    </aixm:Unit>\n  </iwxxm:issuingAirTrafficServicesUnit>\n  <iwxxm:originatingMeteorologicalWatchOffice>\n    <aixm:Unit gml:id=\"uuid.255cd59c-6f6c-4b86-acd6-2dce1edcc616\">\n      <aixm:timeSlice>\n        <aixm:UnitTimeSlice gml:id=\"uuid.c4aec6a7-9ab9-4f52-bc16-f28b4e22cf66\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:name>TTPP MWO</aixm:name>\n          <aixm:type>MWO</aixm:type>\n          <aixm:designator>TTPP</aixm:designator>\n        </aixm:UnitTimeSlice>\n      </aixm:timeSlice>\n    </aixm:Unit>\n  </iwxxm:originatingMeteorologicalWatchOffice>\n  <iwxxm:issuingAirTrafficServicesRegion>\n    <aixm:Airspace gml:id=\"uuid.76b45e89-35ad-42f7-9995-63671299732b\">\n      <aixm:timeSlice>\n        <aixm:AirspaceTimeSlice gml:id=\"uuid.5474b932-d1c4-4da8-a765-fb1f142e3c6c\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:type>OTHER:FIR_UIR</aixm:type>\n          <aixm:designator>TTZP</aixm:designator>\n          <aixm:name>PIARCO FIR</aixm:name>\n        </aixm:AirspaceTimeSlice>\n      </aixm:timeSlice>\n    </aixm:Airspace>\n  </iwxxm:issuingAirTrafficServicesRegion>\n  <iwxxm:sequenceNumber>2</iwxxm:sequenceNumber>\n  <iwxxm:validPeriod>\n    <gml:TimePeriod gml:id=\"uuid.9c87cf8c-bf12-4db3-a1fe-6914a9c7a6f1\">\n      <gml:beginPosition>2026-12-24T12:00:00Z</gml:beginPosition>\n      <gml:endPosition>2026-12-24T16:00:00Z</gml:endPosition>\n    </gml:TimePeriod>\n  </iwxxm:validPeriod>\n  <iwxxm:phenomenon xlink:href=\"http://codes.wmo.int/49-2/SigWxPhenomena/EMBD_TS\"/>\n  <iwxxm:analysisCollection>\n    <iwxxm:analysisAndForecastPositionAnalysis gml:id=\"uuid.40587bb7-c5fd-4c22-b19a-74b4ecfa78f4\">\n      <iwxxm:analysis>\n        <iwxxm:SIGMETEvolvingConditionCollection gml:id=\"uuid.04e3349e-b2ab-453d-9866-886f74acc4ea\" timeIndicator=\"OBSERVATION\">\n          <iwxxm:phenomenonTime>\n            <gml:TimeInstant gml:id=\"uuid.7d3cf829-113a-451e-9148-778bf2bb1e2a\">\n              <gml:timePosition>2026-12-24T11:50:00Z</gml:timePosition>\n            </gml:TimeInstant>\n          </iwxxm:phenomenonTime>\n          <iwxxm:member>\n            <iwxxm:SIGMETEvolvingCondition gml:id=\"uuid.abce17df-c28c-412c-948e-8726a0805606\" intensityChange=\"NO_CHANGE\">\n              <iwxxm:geometry>\n                <aixm:AirspaceVolume gml:id=\"uuid.efef30e4-9500-4c90-82e9-d4dc1779707a\">\n              <aixm:upperLimit uom=\"FL\">450</aixm:upperLimit>\n              <aixm:upperLimitReference>STD</aixm:upperLimitReference>\n                  <aixm:horizontalProjection>\n                    <aixm:Surface gml:id=\"uuid.c0859d95-fd36-4b9c-b9aa-1faeaf31a276\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                      <gml:patches>\n                        <gml:PolygonPatch>\n                          <gml:exterior>\n                            <gml:LinearRing>\n                              <gml:posList>12.0000 -60.0000 14.0000 -58.0000 12.0000 -56.0000 10.0000 -58.0000 12.0000 -60.0000</gml:posList>\n                            </gml:LinearRing>\n                          </gml:exterior>\n                        </gml:PolygonPatch>\n                      </gml:patches>\n                    </aixm:Surface>\n                  </aixm:horizontalProjection>\n                </aixm:AirspaceVolume>\n              </iwxxm:geometry>\n              <iwxxm:directionOfMotion uom=\"deg\">270</iwxxm:directionOfMotion>\n              <iwxxm:speedOfMotion uom=\"[kn_i]\">10</iwxxm:speedOfMotion>\n            </iwxxm:SIGMETEvolvingCondition>\n          </iwxxm:member>\n        </iwxxm:SIGMETEvolvingConditionCollection>\n      </iwxxm:analysis>\n    </iwxxm:analysisAndForecastPositionAnalysis>\n  </iwxxm:analysisCollection></iwxxm:SIGMET>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 0,
+          "end": 4,
+          "code": "TTZP",
+          "explanation": "Originating FIR / location indicator (TTZP)"
+        },
+        {
+          "start": 5,
+          "end": 11,
+          "code": "SIGMET",
+          "explanation": "Report type (SIGMET)",
+          "iwxxm_element": "SIGMET"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "code": "2",
+          "explanation": "Sequence number (2)",
+          "iwxxm_element": "sequenceNumber"
+        },
+        {
+          "start": 14,
+          "end": 19,
+          "code": "VALID",
+          "explanation": "Validity period marker",
+          "iwxxm_element": "validPeriod"
+        },
+        {
+          "start": 20,
+          "end": 33,
+          "code": "241200/241600",
+          "explanation": "Valid on day 24 of the current month from 12:00 UTC to 16:00 UTC",
+          "iwxxm_element": "validPeriod"
+        },
+        {
+          "start": 34,
+          "end": 39,
+          "code": "TTPP-",
+          "explanation": "Originating watch office (TTPP)",
+          "iwxxm_element": "originatingMeteorologicalWatchOffice"
+        },
+        {
+          "start": 40,
+          "end": 44,
+          "code": "TTZP",
+          "explanation": "Affected FIR / ATS region (TTZP)",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "code": "PIARCO",
+          "explanation": "FIR name (PIARCO)",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 52,
+          "end": 55,
+          "code": "FIR",
+          "explanation": "Flight information region",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 56,
+          "end": 60,
+          "code": "EMBD",
+          "explanation": "Embedded",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 61,
+          "end": 63,
+          "code": "TS",
+          "explanation": "Thunderstorm",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 64,
+          "end": 67,
+          "code": "OBS",
+          "explanation": "Observed"
+        },
+        {
+          "start": 68,
+          "end": 70,
+          "code": "AT",
+          "explanation": "At (observation / forecast time)",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 71,
+          "end": 76,
+          "code": "1150Z",
+          "explanation": "Time 11:50 UTC",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 77,
+          "end": 79,
+          "code": "WI",
+          "explanation": "Within (area polygon)",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 80,
+          "end": 85,
+          "code": "N1200",
+          "explanation": "Latitude 12°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 86,
+          "end": 92,
+          "code": "W06000",
+          "explanation": "Longitude 60°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 93,
+          "end": 94,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 95,
+          "end": 100,
+          "code": "N1400",
+          "explanation": "Latitude 14°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 101,
+          "end": 107,
+          "code": "W05800",
+          "explanation": "Longitude 58°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 108,
+          "end": 109,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 110,
+          "end": 115,
+          "code": "N1200",
+          "explanation": "Latitude 12°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 116,
+          "end": 122,
+          "code": "W05600",
+          "explanation": "Longitude 56°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 123,
+          "end": 124,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 125,
+          "end": 130,
+          "code": "N1000",
+          "explanation": "Latitude 10°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 131,
+          "end": 137,
+          "code": "W05800",
+          "explanation": "Longitude 58°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 138,
+          "end": 139,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 140,
+          "end": 145,
+          "code": "N1200",
+          "explanation": "Latitude 12°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 146,
+          "end": 152,
+          "code": "W06000",
+          "explanation": "Longitude 60°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 153,
+          "end": 156,
+          "code": "TOP",
+          "explanation": "Top",
+          "iwxxm_element": "analysisCollection"
+        },
+        {
+          "start": 157,
+          "end": 162,
+          "code": "FL450",
+          "explanation": "Flight level 450",
+          "iwxxm_element": "upperLimit"
+        },
+        {
+          "start": 163,
+          "end": 166,
+          "code": "MOV",
+          "explanation": "Moving",
+          "iwxxm_element": "directionOfMotion"
+        },
+        {
+          "start": 167,
+          "end": 168,
+          "code": "W",
+          "explanation": "Movement direction (West)",
+          "iwxxm_element": "directionOfMotion"
+        },
+        {
+          "start": 169,
+          "end": 173,
+          "code": "10KT",
+          "explanation": "Speed 10 kt",
+          "iwxxm_element": "speedOfMotion"
+        },
+        {
+          "start": 174,
+          "end": 176,
+          "code": "NC",
+          "explanation": "No change",
+          "iwxxm_element": "SIGMETEvolvingCondition"
+        },
+        {
+          "start": 176,
+          "end": 177,
+          "code": "=",
+          "explanation": "Report terminator"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "airmet": {
+    "product": "AIRMET",
+    "tac": "TTZP AIRMET 1 VALID 241200/241600 TTPP- TTZP PIARCO FIR MOD TURB OBS AT 1150Z WI N1200 W06000 - N1400 W05800 - N1200 W05600 - N1000 W05800 - N1200 W06000 FL090/150 MOV W 10KT NC=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:AIRMET xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.0147484d-db90-4d47-860b-5a3a923e27c4\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"uuid.824ec989-8b4e-4eaa-990c-d7689c567267\">\n      <gml:timePosition>2026-12-24T12:00:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:issuingAirTrafficServicesUnit>\n    <aixm:Unit gml:id=\"uuid.55b768b0-461f-4fa4-8160-e11a61326fea\">\n      <aixm:timeSlice>\n        <aixm:UnitTimeSlice gml:id=\"uuid.509004e6-1140-4752-8294-fc26c512f619\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:name>TTZP FIC</aixm:name>\n          <aixm:type>FIC</aixm:type>\n          <aixm:designator>TTZP</aixm:designator>\n        </aixm:UnitTimeSlice>\n      </aixm:timeSlice>\n    </aixm:Unit>\n  </iwxxm:issuingAirTrafficServicesUnit>\n  <iwxxm:originatingMeteorologicalWatchOffice>\n    <aixm:Unit gml:id=\"uuid.155ca20f-339c-4da7-8ff9-441c1ed696a7\">\n      <aixm:timeSlice>\n        <aixm:UnitTimeSlice gml:id=\"uuid.58f5abc1-2ed2-4e96-97d6-936449a5d066\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:name>TTPP MWO</aixm:name>\n          <aixm:type>MWO</aixm:type>\n          <aixm:designator>TTPP</aixm:designator>\n        </aixm:UnitTimeSlice>\n      </aixm:timeSlice>\n    </aixm:Unit>\n  </iwxxm:originatingMeteorologicalWatchOffice>\n  <iwxxm:issuingAirTrafficServicesRegion>\n    <aixm:Airspace gml:id=\"uuid.ef4cd507-76c7-4dfb-9884-0f98c441d51a\">\n      <aixm:timeSlice>\n        <aixm:AirspaceTimeSlice gml:id=\"uuid.94105a6c-372f-4619-beae-1cee2bb4fb60\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n          <aixm:type>FIR</aixm:type>\n          <aixm:designator>TTZP</aixm:designator>\n          <aixm:name>PIARCO FIR</aixm:name>\n        </aixm:AirspaceTimeSlice>\n      </aixm:timeSlice>\n    </aixm:Airspace>\n  </iwxxm:issuingAirTrafficServicesRegion>\n  <iwxxm:sequenceNumber>1</iwxxm:sequenceNumber>\n  <iwxxm:validPeriod>\n    <gml:TimePeriod gml:id=\"uuid.6e27bbdb-eed2-4586-a7e6-3c40c98ffd76\">\n      <gml:beginPosition>2026-12-24T12:00:00Z</gml:beginPosition>\n      <gml:endPosition>2026-12-24T16:00:00Z</gml:endPosition>\n    </gml:TimePeriod>\n  </iwxxm:validPeriod>\n  <iwxxm:phenomenon xlink:href=\"http://codes.wmo.int/49-2/AirWxPhenomena/MOD_TURB\"/>\n  <iwxxm:analysis>\n    <iwxxm:AIRMETEvolvingConditionCollection gml:id=\"uuid.77f9b520-e55f-418c-92df-020108bd0aee\" timeIndicator=\"OBSERVATION\">\n      <iwxxm:phenomenonTime>\n        <gml:TimeInstant gml:id=\"uuid.004ef187-54a8-47e5-8e06-a59550e9c865\">\n          <gml:timePosition>2026-12-24T11:50:00Z</gml:timePosition>\n        </gml:TimeInstant>\n      </iwxxm:phenomenonTime>\n      <iwxxm:member>\n        <iwxxm:AIRMETEvolvingCondition gml:id=\"uuid.c5b65388-99e2-4d2b-9450-56ddfccf82d6\" intensityChange=\"NO_CHANGE\">\n              <iwxxm:geometry>\n                <aixm:AirspaceVolume gml:id=\"uuid.fb7b4d9b-7b48-4587-86ff-abe1f005e675\">\n              <aixm:upperLimit uom=\"FL\">150</aixm:upperLimit>\n              <aixm:upperLimitReference>STD</aixm:upperLimitReference>\n              <aixm:lowerLimit uom=\"FL\">90</aixm:lowerLimit>\n              <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>\n                  <aixm:horizontalProjection>\n                    <aixm:Surface gml:id=\"uuid.f2ad3fb4-cf42-49f2-bd76-1a06c8759e57\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                      <gml:patches>\n                        <gml:PolygonPatch>\n                          <gml:exterior>\n                            <gml:LinearRing>\n                              <gml:posList>12.0000 -60.0000 14.0000 -58.0000 12.0000 -56.0000 10.0000 -58.0000 12.0000 -60.0000</gml:posList>\n                            </gml:LinearRing>\n                          </gml:exterior>\n                        </gml:PolygonPatch>\n                      </gml:patches>\n                    </aixm:Surface>\n                  </aixm:horizontalProjection>\n                </aixm:AirspaceVolume>\n              </iwxxm:geometry>\n              <iwxxm:directionOfMotion uom=\"deg\">270</iwxxm:directionOfMotion>\n              <iwxxm:speedOfMotion uom=\"[kn_i]\">10</iwxxm:speedOfMotion>\n        </iwxxm:AIRMETEvolvingCondition>\n      </iwxxm:member>\n    </iwxxm:AIRMETEvolvingConditionCollection>\n  </iwxxm:analysis>\n</iwxxm:AIRMET>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 0,
+          "end": 4,
+          "code": "TTZP",
+          "explanation": "Originating FIR / location indicator (TTZP)"
+        },
+        {
+          "start": 5,
+          "end": 11,
+          "code": "AIRMET",
+          "explanation": "Report type (AIRMET)",
+          "iwxxm_element": "AIRMET"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "code": "1",
+          "explanation": "Sequence number (1)",
+          "iwxxm_element": "sequenceNumber"
+        },
+        {
+          "start": 14,
+          "end": 19,
+          "code": "VALID",
+          "explanation": "Validity period marker",
+          "iwxxm_element": "validPeriod"
+        },
+        {
+          "start": 20,
+          "end": 33,
+          "code": "241200/241600",
+          "explanation": "Valid on day 24 of the current month from 12:00 UTC to 16:00 UTC",
+          "iwxxm_element": "validPeriod"
+        },
+        {
+          "start": 34,
+          "end": 39,
+          "code": "TTPP-",
+          "explanation": "Originating watch office (TTPP)",
+          "iwxxm_element": "originatingMeteorologicalWatchOffice"
+        },
+        {
+          "start": 40,
+          "end": 44,
+          "code": "TTZP",
+          "explanation": "Affected FIR / ATS region (TTZP)",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "code": "PIARCO",
+          "explanation": "FIR name (PIARCO)",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 52,
+          "end": 55,
+          "code": "FIR",
+          "explanation": "Flight information region",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 56,
+          "end": 59,
+          "code": "MOD",
+          "explanation": "Moderate",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 60,
+          "end": 64,
+          "code": "TURB",
+          "explanation": "Turbulence",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 65,
+          "end": 68,
+          "code": "OBS",
+          "explanation": "Observed",
+          "iwxxm_element": "AIRMETEvolvingConditionCollection"
+        },
+        {
+          "start": 69,
+          "end": 71,
+          "code": "AT",
+          "explanation": "At (observation / forecast time)",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 72,
+          "end": 77,
+          "code": "1150Z",
+          "explanation": "Time 11:50 UTC",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 78,
+          "end": 80,
+          "code": "WI",
+          "explanation": "Within (area polygon)",
+          "iwxxm_element": "analysis"
+        },
+        {
+          "start": 81,
+          "end": 86,
+          "code": "N1200",
+          "explanation": "Latitude 12°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 87,
+          "end": 93,
+          "code": "W06000",
+          "explanation": "Longitude 60°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 94,
+          "end": 95,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 96,
+          "end": 101,
+          "code": "N1400",
+          "explanation": "Latitude 14°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 102,
+          "end": 108,
+          "code": "W05800",
+          "explanation": "Longitude 58°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 109,
+          "end": 110,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 111,
+          "end": 116,
+          "code": "N1200",
+          "explanation": "Latitude 12°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 117,
+          "end": 123,
+          "code": "W05600",
+          "explanation": "Longitude 56°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 124,
+          "end": 125,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 126,
+          "end": 131,
+          "code": "N1000",
+          "explanation": "Latitude 10°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 132,
+          "end": 138,
+          "code": "W05800",
+          "explanation": "Longitude 58°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 139,
+          "end": 140,
+          "code": "-",
+          "explanation": "Polygon vertex separator",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 141,
+          "end": 146,
+          "code": "N1200",
+          "explanation": "Latitude 12°00' N",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 147,
+          "end": 153,
+          "code": "W06000",
+          "explanation": "Longitude 60°00' W",
+          "iwxxm_element": "posList"
+        },
+        {
+          "start": 154,
+          "end": 163,
+          "code": "FL090/150",
+          "explanation": "Flight levels 90 to 150",
+          "iwxxm_element": "lowerLimit"
+        },
+        {
+          "start": 164,
+          "end": 167,
+          "code": "MOV",
+          "explanation": "Moving"
+        },
+        {
+          "start": 168,
+          "end": 169,
+          "code": "W",
+          "explanation": "Movement direction (West)",
+          "iwxxm_element": "directionOfMotion"
+        },
+        {
+          "start": 170,
+          "end": 174,
+          "code": "10KT",
+          "explanation": "Speed 10 kt",
+          "iwxxm_element": "speedOfMotion"
+        },
+        {
+          "start": 175,
+          "end": 177,
+          "code": "NC",
+          "explanation": "No change",
+          "iwxxm_element": "AIRMETEvolvingCondition"
+        },
+        {
+          "start": 177,
+          "end": 178,
+          "code": "=",
+          "explanation": "Report terminator"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "vaa": {
+    "product": "VAA",
+    "tac": "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\nVOLCANO: KARYMSKY 1000-13\nPSN: N5403 E15927\nAREA: RUSSIA\nSOURCE ELEV: 1536M AMSL\nADVISORY NR: 2024/4\nINFO SOURCE: HIMAWARI-8\nERUPTION DETAILS: ERUPTION AT 20240923/0000Z FL300 REPORTED\nOBS VA DTG: 23/0100Z\nOBS VA CLD: FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV SE 20KT\nFCST VA CLD +6 HR: 23/0700Z FL250/350 N5130 E16030 - N5130 E16230 - N5330 E16230 - N5330 E16030\nFCST VA CLD +12 HR: 23/1300Z SFC/FL270 N4830 E16130 - N4830 E16600 - N5300 E16600 - N5300 E16130\nFCST VA CLD +18 HR: 23/1900Z NO VA EXP\nRMK: NIL\nNXT ADVISORY: 20240923/0730Z=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:VolcanicAshAdvisory xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:metce=\"http://def.wmo.int/metce/2013\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.b641a9dc-79a2-4b01-bf42-db0782d754cb\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\">\n    <iwxxm:issueTime>\n        <gml:TimeInstant gml:id=\"uuid.d045391c-287a-4ae5-a86e-47a02f10dd00\">\n            <gml:timePosition>2024-09-23T01:30:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:issueTime>\n    <iwxxm:issuingVolcanicAshAdvisoryCentre>\n        <aixm:Unit gml:id=\"uuid.1b3188d4-bf51-4d4c-882d-e1f9ec6f6fee\">\n            <aixm:timeSlice>\n                <aixm:UnitTimeSlice gml:id=\"uuid.80125b1d-eeb8-45a4-b16d-5ea97afb68b5\">\n                    <gml:validTime/>\n                    <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n                    <aixm:name>TOKYO</aixm:name>\n                    <aixm:type>OTHER:VAAC</aixm:type>\n                </aixm:UnitTimeSlice>\n            </aixm:timeSlice>\n        </aixm:Unit>\n    </iwxxm:issuingVolcanicAshAdvisoryCentre>\n    <iwxxm:volcano>\n        <metce:EruptingVolcano gml:id=\"uuid.bc82dcbb-afa3-48a9-b060-b54dfcb80f87\">\n            <metce:name>KARYMSKY 1000-13</metce:name>\n            <metce:position>\n                <gml:Point gml:id=\"uuid.99af04a1-6477-4959-889c-46876227fcd2\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                    <gml:pos>54.05 159.45</gml:pos>\n                </gml:Point>\n            </metce:position>\n            <metce:eruptionDate>2024-09-23T00:00:00Z</metce:eruptionDate>\n        </metce:EruptingVolcano>\n    </iwxxm:volcano>\n    <iwxxm:stateOrRegion>RUSSIA</iwxxm:stateOrRegion>\n    <iwxxm:sourceElevationAMSL uom=\"m\">1536</iwxxm:sourceElevationAMSL>\n    <iwxxm:advisoryNumber>2024/4</iwxxm:advisoryNumber>\n    <iwxxm:informationSource>HIMAWARI-8</iwxxm:informationSource>\n    <iwxxm:eruptionDetails>FL300 REPORTED</iwxxm:eruptionDetails>\n    <iwxxm:observation>\n        <iwxxm:VolcanicAshObservedOrEstimatedConditions gml:id=\"uuid.8493dabe-963a-457c-aec2-77277df4dcfa\" status=\"PROVIDED\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.42bf1856-dee0-43b5-89db-b6c2cc12813c\">\n                    <gml:timePosition>2024-09-23T01:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:ashCloud>\n                <iwxxm:VolcanicAshCloudObservedOrEstimated gml:id=\"uuid.8f96dc21-6992-4dd8-b3ce-d2ce798e4f70\">\n                    <iwxxm:ashCloudExtent>\n                        <aixm:AirspaceVolume gml:id=\"uuid.102b7e70-7821-4235-a58d-ee86cf549949\">\n                            <aixm:upperLimit uom=\"FL\">300</aixm:upperLimit>\n                            <aixm:upperLimitReference>STD</aixm:upperLimitReference>\n                            <aixm:lowerLimit uom=\"FL\">250</aixm:lowerLimit>\n                            <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>\n                            <aixm:horizontalProjection>\n                                <aixm:Surface gml:id=\"uuid.ba40a872-db4c-43fc-8738-8ce9362db2b1\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                    <gml:patches>\n                                        <gml:PolygonPatch>\n                                            <gml:exterior>\n                                                <gml:LinearRing>\n                                                    <gml:posList>54.00 159.50 54.00 161.00 53.00 159.75 54.00 159.50</gml:posList>\n                                                </gml:LinearRing>\n                                            </gml:exterior>\n                                        </gml:PolygonPatch>\n                                    </gml:patches>\n                                </aixm:Surface>\n                            </aixm:horizontalProjection>\n                        </aixm:AirspaceVolume>\n                    </iwxxm:ashCloudExtent>\n                    <iwxxm:directionOfMotion uom=\"deg\">135</iwxxm:directionOfMotion>\n                    <iwxxm:speedOfMotion uom=\"[kn_i]\">20</iwxxm:speedOfMotion>\n                </iwxxm:VolcanicAshCloudObservedOrEstimated>\n            </iwxxm:ashCloud>\n        </iwxxm:VolcanicAshObservedOrEstimatedConditions>\n    </iwxxm:observation>\n    <iwxxm:forecast>\n        <iwxxm:VolcanicAshForecastConditions gml:id=\"uuid.01be2f2a-b732-4454-a815-f9ae348c7641\" status=\"PROVIDED\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.551397d5-a4eb-439d-9854-9c460f4e56db\">\n                    <gml:timePosition>2024-09-23T07:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:ashCloud>\n                <iwxxm:VolcanicAshCloudForecast gml:id=\"uuid.c32c1230-8d6f-4521-a856-1b6609dcb4f4\">\n                    <iwxxm:ashCloudExtent>\n                        <aixm:AirspaceVolume gml:id=\"uuid.1538576c-dc49-4261-aec0-4c405d3d1621\">\n                            <aixm:upperLimit uom=\"FL\">350</aixm:upperLimit>\n                            <aixm:upperLimitReference>STD</aixm:upperLimitReference>\n                            <aixm:lowerLimit uom=\"FL\">250</aixm:lowerLimit>\n                            <aixm:lowerLimitReference>STD</aixm:lowerLimitReference>\n                            <aixm:horizontalProjection>\n                                <aixm:Surface gml:id=\"uuid.7ec68283-e884-4db6-8225-79773fd925bb\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                    <gml:patches>\n                                        <gml:PolygonPatch>\n                                            <gml:exterior>\n                                                <gml:LinearRing>\n                                                    <gml:posList>51.50 160.50 51.50 162.50 53.50 162.50 53.50 160.50 51.50 160.50</gml:posList>\n                                                </gml:LinearRing>\n                                            </gml:exterior>\n                                        </gml:PolygonPatch>\n                                    </gml:patches>\n                                </aixm:Surface>\n                            </aixm:horizontalProjection>\n                        </aixm:AirspaceVolume>\n                    </iwxxm:ashCloudExtent>\n                </iwxxm:VolcanicAshCloudForecast>\n            </iwxxm:ashCloud>\n        </iwxxm:VolcanicAshForecastConditions>\n    </iwxxm:forecast>\n    <iwxxm:forecast>\n        <iwxxm:VolcanicAshForecastConditions gml:id=\"uuid.b35b90f1-cac6-42c5-9f23-0e0af2286383\" status=\"PROVIDED\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.1e5ea8bc-9d48-443f-9b68-1cb3ce23d6ea\">\n                    <gml:timePosition>2024-09-23T13:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:ashCloud>\n                <iwxxm:VolcanicAshCloudForecast gml:id=\"uuid.35d359ae-4025-4f45-9482-397641e0fdb7\">\n                    <iwxxm:ashCloudExtent>\n                        <aixm:AirspaceVolume gml:id=\"uuid.cc895de2-e0e1-468c-bde9-1e02211a5157\">\n                            <aixm:upperLimit uom=\"FL\">270</aixm:upperLimit>\n                            <aixm:upperLimitReference>STD</aixm:upperLimitReference>\n                            <aixm:lowerLimit>GND</aixm:lowerLimit>\n                            <aixm:lowerLimitReference>SFC</aixm:lowerLimitReference>\n                            <aixm:horizontalProjection>\n                                <aixm:Surface gml:id=\"uuid.c2bd7387-6f92-4081-b320-6684526d2216\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                    <gml:patches>\n                                        <gml:PolygonPatch>\n                                            <gml:exterior>\n                                                <gml:LinearRing>\n                                                    <gml:posList>48.50 161.50 48.50 166.00 53.00 166.00 53.00 161.50 48.50 161.50</gml:posList>\n                                                </gml:LinearRing>\n                                            </gml:exterior>\n                                        </gml:PolygonPatch>\n                                    </gml:patches>\n                                </aixm:Surface>\n                            </aixm:horizontalProjection>\n                        </aixm:AirspaceVolume>\n                    </iwxxm:ashCloudExtent>\n                </iwxxm:VolcanicAshCloudForecast>\n            </iwxxm:ashCloud>\n        </iwxxm:VolcanicAshForecastConditions>\n    </iwxxm:forecast>\n    <iwxxm:forecast>\n        <iwxxm:VolcanicAshForecastConditions gml:id=\"uuid.2103ba47-82ad-4efd-b018-cbf0c014b632\" status=\"NO_VOLCANIC_ASH_EXPECTED\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.f1dd60fc-bf59-434b-ac26-dd00b6bed3e1\">\n                    <gml:timePosition>2024-09-23T19:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n        </iwxxm:VolcanicAshForecastConditions>\n    </iwxxm:forecast>\n    <iwxxm:remarks nilReason=\"http://codes.wmo.int/common/nil/inapplicable\"/>\n    <iwxxm:nextAdvisoryTime>\n        <gml:TimeInstant gml:id=\"uuid.3b9718eb-4dc2-40f2-b1c9-42e1c6af6bab\">\n            <gml:timePosition>2024-09-23T07:30:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:nextAdvisoryTime>\n</iwxxm:VolcanicAshAdvisory>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 17,
+          "end": 31,
+          "code": "DTG",
+          "explanation": "Date-time group: 01:30 UTC on 23 September 2024",
+          "iwxxm_element": "issueTime"
+        },
+        {
+          "start": 38,
+          "end": 43,
+          "code": "VAAC",
+          "explanation": "Volcanic ash advisory centre: TOKYO",
+          "iwxxm_element": "issuingVolcanicAshAdvisoryCentre"
+        },
+        {
+          "start": 53,
+          "end": 69,
+          "code": "VOLCANO",
+          "explanation": "Volcano: KARYMSKY 1000-13",
+          "iwxxm_element": "volcano"
+        },
+        {
+          "start": 75,
+          "end": 87,
+          "code": "PSN",
+          "explanation": "Position: 54 degrees 03 minutes north 159 degrees 27 minutes east"
+        },
+        {
+          "start": 94,
+          "end": 100,
+          "code": "AREA",
+          "explanation": "Area: RUSSIA",
+          "iwxxm_element": "stateOrRegion"
+        },
+        {
+          "start": 114,
+          "end": 124,
+          "code": "SOURCE ELEV",
+          "explanation": "Source elevation: 1536 metres above mean sea level",
+          "iwxxm_element": "sourceElevationAMSL"
+        },
+        {
+          "start": 138,
+          "end": 144,
+          "code": "ADVISORY NR",
+          "explanation": "Advisory number: 2024/4",
+          "iwxxm_element": "advisoryNumber"
+        },
+        {
+          "start": 158,
+          "end": 168,
+          "code": "INFO SOURCE",
+          "explanation": "Information source: HIMAWARI-8",
+          "iwxxm_element": "informationSource"
+        },
+        {
+          "start": 187,
+          "end": 228,
+          "code": "ERUPTION DETAILS",
+          "explanation": "Eruption details: ERUPTION AT 00:00 UTC on 23 September 2024 flight level 300 REPORTED",
+          "iwxxm_element": "eruptionDetails"
+        },
+        {
+          "start": 241,
+          "end": 249,
+          "code": "OBS VA DTG",
+          "explanation": "Observed volcanic ash date-time: 01:00 UTC on the 23rd",
+          "iwxxm_element": "VolcanicAshObservedOrEstimatedConditions"
+        },
+        {
+          "start": 262,
+          "end": 326,
+          "code": "OBS VA CLD",
+          "explanation": "Observed volcanic ash cloud: flight level 250 to 300 54 degrees 00 minutes north 159 degrees 30 minutes east - 54 degrees 00 minutes north 161 degrees 00 minutes east - 53 degrees 00 minutes north 159 degrees 45 minutes east MOV southeast at 20 knots",
+          "iwxxm_element": "VolcanicAshCloudObservedOrEstimated"
+        },
+        {
+          "start": 346,
+          "end": 422,
+          "code": "FCST VA CLD +6 HR",
+          "explanation": "Forecast volcanic ash cloud at +6 hours: 07:00 UTC on the 23rd flight level 250 to 350 51 degrees 30 minutes north 160 degrees 30 minutes east - 51 degrees 30 minutes north 162 degrees 30 minutes east - 53 degrees 30 minutes north 162 degrees 30 minutes east - 53 degrees 30 minutes north 160 degrees 30 minutes east",
+          "iwxxm_element": "VolcanicAshForecastConditions"
+        },
+        {
+          "start": 443,
+          "end": 519,
+          "code": "FCST VA CLD +12 HR",
+          "explanation": "Forecast volcanic ash cloud at +12 hours: 13:00 UTC on the 23rd surface to flight level 270 48 degrees 30 minutes north 161 degrees 30 minutes east - 48 degrees 30 minutes north 166 degrees 00 minutes east - 53 degrees 00 minutes north 166 degrees 00 minutes east - 53 degrees 00 minutes north 161 degrees 30 minutes east",
+          "iwxxm_element": "VolcanicAshForecastConditions"
+        },
+        {
+          "start": 540,
+          "end": 558,
+          "code": "FCST VA CLD +18 HR",
+          "explanation": "Forecast volcanic ash cloud at +18 hours: 19:00 UTC on the 23rd no volcanic ash expected",
+          "iwxxm_element": "VolcanicAshForecastConditions"
+        },
+        {
+          "start": 564,
+          "end": 567,
+          "code": "RMK",
+          "explanation": "Remarks: none",
+          "iwxxm_element": "remarks"
+        },
+        {
+          "start": 582,
+          "end": 597,
+          "code": "NXT ADVISORY",
+          "explanation": "Next advisory time: 07:30 UTC on 23 September 2024=",
+          "iwxxm_element": "nextAdvisoryTime"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "tca": {
+    "product": "TCA",
+    "tac": "TC ADVISORY\nDTG: 20040925/1900Z\nTCAC: YUFO\nTC: GLORIA\nADVISORY NR: 2004/13\nOBS PSN: 25/1800Z N2706 W07306\nCB: WI 250NM OF TC CENTRE TOP FL500\nMOV: NW 20KMH\nINTST CHANGE: INTSF\nC: 965HPA\nMAX WIND: 22MPS\nFCST PSN +6 HR: 25/2200Z N2748 W07350\nFCST MAX WIND +6 HR: 22MPS\nRMK: NIL\nNXT MSG: 20040925/2000Z=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:TropicalCycloneAdvisory xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:metce=\"http://def.wmo.int/metce/2013\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.5c5b1265-dc72-4de6-af59-62a730e934c6\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\">\n    <iwxxm:issueTime>\n        <gml:TimeInstant gml:id=\"uuid.18490208-8b4c-46ba-a1e9-03af144429ab\">\n            <gml:timePosition>2004-09-25T19:00:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:issueTime>\n    <iwxxm:issuingTropicalCycloneAdvisoryCentre>\n        <aixm:Unit gml:id=\"uuid.e4a8019e-a7e6-4006-b0e2-36086b5e1237\">\n            <aixm:timeSlice>\n                <aixm:UnitTimeSlice gml:id=\"uuid.5faacc5e-fbe7-4be6-81b2-2aea97eb8c1f\">\n                    <gml:validTime/>\n                    <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n                    <aixm:type>OTHER:TCAC</aixm:type>\n                    <aixm:designator>YUFO</aixm:designator>\n                </aixm:UnitTimeSlice>\n            </aixm:timeSlice>\n        </aixm:Unit>\n    </iwxxm:issuingTropicalCycloneAdvisoryCentre>\n    <iwxxm:tropicalCycloneName>\n        <metce:TropicalCyclone gml:id=\"uuid.a45d8f37-9a11-413c-8a17-459673d6aaa4\">\n            <metce:name>GLORIA</metce:name>\n        </metce:TropicalCyclone>\n    </iwxxm:tropicalCycloneName>\n    <iwxxm:advisoryNumber>2004/13</iwxxm:advisoryNumber>\n    <iwxxm:observation>\n        <iwxxm:TropicalCycloneObservedConditions gml:id=\"uuid.84cab4c8-71a0-4d0d-a083-c15636b3f871\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.a2dcf702-a635-4832-861e-c70035cd5d58\">\n                    <gml:timePosition>2004-09-25T18:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:tropicalCyclonePosition>\n                <gml:Point gml:id=\"uuid.efb63985-5189-4dde-b5b7-05bfc8cb42f9\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                    <gml:pos>27.1 -73.1</gml:pos>\n                </gml:Point>\n            </iwxxm:tropicalCyclonePosition>\n            <iwxxm:cumulonimbusCloudLocation>\n                <aixm:AirspaceVolume gml:id=\"uuid.3e2948e5-c1fe-4571-ad18-f449438d46ff\">\n                    \n                    <aixm:upperLimit uom=\"FL\">500</aixm:upperLimit>\n                    <aixm:upperLimitReference>STD</aixm:upperLimitReference>\n                    <aixm:horizontalProjection>\n                        <aixm:Surface gml:id=\"uuid.d49f7394-f474-4152-a9e7-f8811560fd12\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                            <gml:patches>\n                                <gml:PolygonPatch>\n                                    <gml:exterior>\n                                        <gml:Ring>\n                                            <gml:curveMember>\n                                                <gml:Curve gml:id=\"uuid.db39d3f9-e2d1-42c7-b8c9-d9c55fb1708a\">\n                                                    <gml:segments>\n                                                        <gml:CircleByCenterPoint numArc=\"1\">\n                                                            <gml:pos>27.1 -73.1</gml:pos>\n                                                            <gml:radius uom=\"[nmi_i]\">250</gml:radius>\n                                                        </gml:CircleByCenterPoint>\n                                                    </gml:segments>\n                                                </gml:Curve>\n                                            </gml:curveMember>\n                                        </gml:Ring>\n                                    </gml:exterior>\n                                </gml:PolygonPatch>\n                            </gml:patches>\n                        </aixm:Surface>\n                    </aixm:horizontalProjection>\n                </aixm:AirspaceVolume>\n            </iwxxm:cumulonimbusCloudLocation>\n            <iwxxm:movement>MOVING</iwxxm:movement>\n            <iwxxm:movementDirection uom=\"deg\">315</iwxxm:movementDirection>\n            <iwxxm:movementSpeed uom=\"km/h\">20</iwxxm:movementSpeed>\n            <iwxxm:intensityChange>INTENSIFY</iwxxm:intensityChange>\n            <iwxxm:centralPressure uom=\"hPa\">965</iwxxm:centralPressure>\n            <iwxxm:maximumSurfaceWindSpeed uom=\"m/s\">22</iwxxm:maximumSurfaceWindSpeed>\n        </iwxxm:TropicalCycloneObservedConditions>\n    </iwxxm:observation>\n    <iwxxm:forecast>\n        <iwxxm:TropicalCycloneForecastConditions gml:id=\"uuid.f820cf32-6fcb-4039-abe3-c44b75ddcb61\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.2b33d2c8-a563-4a4a-9bc1-d32bdcb64d79\">\n                    <gml:timePosition>2004-09-25T22:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:tropicalCyclonePosition>\n                <gml:Point gml:id=\"uuid.98d41805-ff1d-4350-9984-be3927ccc3da\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                    <gml:pos>27.8 -73.83333</gml:pos>\n                </gml:Point>\n            </iwxxm:tropicalCyclonePosition>\n            <iwxxm:maximumSurfaceWindSpeed uom=\"m/s\">22</iwxxm:maximumSurfaceWindSpeed>\n        </iwxxm:TropicalCycloneForecastConditions>\n    </iwxxm:forecast>\n    <iwxxm:remarks nilReason=\"http://codes.wmo.int/common/nil/inapplicable\"/>\n    <iwxxm:nextAdvisoryTime>\n        <gml:TimeInstant gml:id=\"uuid.af50a26f-88f7-4768-96f0-790d6a0458d3\">\n            <gml:timePosition>2004-09-25T20:00:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:nextAdvisoryTime>\n</iwxxm:TropicalCycloneAdvisory>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 17,
+          "end": 31,
+          "code": "DTG",
+          "explanation": "Date-time group: 19:00 UTC on 25 September 2004",
+          "iwxxm_element": "issueTime"
+        },
+        {
+          "start": 38,
+          "end": 42,
+          "code": "TCAC",
+          "explanation": "Tropical cyclone advisory centre: YUFO",
+          "iwxxm_element": "issuingTropicalCycloneAdvisoryCentre"
+        },
+        {
+          "start": 47,
+          "end": 53,
+          "code": "TC",
+          "explanation": "Tropical cyclone name: GLORIA",
+          "iwxxm_element": "tropicalCycloneName"
+        },
+        {
+          "start": 67,
+          "end": 74,
+          "code": "ADVISORY NR",
+          "explanation": "Advisory number: 2004/13",
+          "iwxxm_element": "advisoryNumber"
+        },
+        {
+          "start": 84,
+          "end": 105,
+          "code": "OBS PSN",
+          "explanation": "Observed position: 18:00 UTC on the 25th 27 degrees 06 minutes north 73 degrees 06 minutes west",
+          "iwxxm_element": "TropicalCycloneObservedConditions"
+        },
+        {
+          "start": 110,
+          "end": 141,
+          "code": "CB",
+          "explanation": "Cumulonimbus extent: within 250 nautical miles of the tropical cyclone centre, top flight level 500",
+          "iwxxm_element": "cumulonimbusCloudLocation"
+        },
+        {
+          "start": 147,
+          "end": 155,
+          "code": "MOV",
+          "explanation": "Movement: northwest at 20 kilometres per hour",
+          "iwxxm_element": "movement"
+        },
+        {
+          "start": 170,
+          "end": 175,
+          "code": "INTST CHANGE",
+          "explanation": "Intensity change: intensifying",
+          "iwxxm_element": "intensityChange"
+        },
+        {
+          "start": 179,
+          "end": 185,
+          "code": "C",
+          "explanation": "Central pressure: 965 hectopascals",
+          "iwxxm_element": "centralPressure"
+        },
+        {
+          "start": 196,
+          "end": 201,
+          "code": "MAX WIND",
+          "explanation": "Maximum wind: 22 metres per second",
+          "iwxxm_element": "maximumSurfaceWindSpeed"
+        },
+        {
+          "start": 218,
+          "end": 239,
+          "code": "FCST PSN +6 HR",
+          "explanation": "Forecast position at +6 hours: 22:00 UTC on the 25th 27 degrees 48 minutes north 73 degrees 50 minutes west",
+          "iwxxm_element": "TropicalCycloneForecastConditions"
+        },
+        {
+          "start": 261,
+          "end": 266,
+          "code": "FCST MAX WIND +6 HR",
+          "explanation": "Forecast maximum wind at +6 hours: 22 metres per second",
+          "iwxxm_element": "maximumSurfaceWindSpeed"
+        },
+        {
+          "start": 272,
+          "end": 275,
+          "code": "RMK",
+          "explanation": "Remarks: none",
+          "iwxxm_element": "remarks"
+        },
+        {
+          "start": 285,
+          "end": 300,
+          "code": "NXT MSG",
+          "explanation": "Next message time: 20:00 UTC on 25 September 2004=",
+          "iwxxm_element": "nextAdvisoryTime"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "swxa": {
+    "product": "SWXA",
+    "tac": "SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\nSWX EFFECT: HF COM\nADVISORY NR: 2020/2\nNR RPLC: 2020/1\nOBS SWX: 08/0100Z SEV MNH MSH W18000 - E18000 DAYSIDE\nFCST SWX +6 HR: 08/0700Z SEV MNH\nFCST SWX +12 HR: 08/1300Z SEV MNH\nFCST SWX +18 HR: 08/1900Z NO SWX EXP\nFCST SWX +24 HR: 09/0100Z NO SWX EXP\nRMK: NIL\nNXT ADVISORY: 20201108/0700Z=",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:SpaceWeatherAdvisory xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.015f6c11-c369-4820-8919-d54d2f174a87\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\">\n    <iwxxm:issueTime>\n        <gml:TimeInstant gml:id=\"uuid.e9743735-d88f-46bd-a1a7-ebeed0d79c84\">\n            <gml:timePosition>2020-11-08T01:00:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:issueTime>\n    <iwxxm:issuingSpaceWeatherCentre>\n        <aixm:Unit gml:id=\"uuid.d6a79f2b-74c2-43ff-a37e-c052cea2ad53\">\n            <aixm:timeSlice>\n                <aixm:UnitTimeSlice gml:id=\"uuid.7df4f86a-a481-424a-ad68-2dc1edcde098\">\n                    <gml:validTime/>\n                    <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n                    <aixm:name>DONLON</aixm:name>\n                    <aixm:type>OTHER:SWXC</aixm:type>\n                </aixm:UnitTimeSlice>\n            </aixm:timeSlice>\n        </aixm:Unit>\n    </iwxxm:issuingSpaceWeatherCentre>\n    <iwxxm:advisoryNumber>2020/2</iwxxm:advisoryNumber>\n    <iwxxm:replacedAdvisoryNumber>2020/1</iwxxm:replacedAdvisoryNumber>\n    <iwxxm:effect>HF_COM</iwxxm:effect>\n    <iwxxm:analysis>\n        <iwxxm:SpaceWeatherAnalysis gml:id=\"uuid.95b2fa96-da2d-4d22-a92d-34e36294c572\" timeIndicator=\"OBSERVATION\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.dd55d0fd-6f7e-4bda-bcbc-a9fda67b5513\">\n                    <gml:timePosition>2020-11-08T01:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:intensityAndRegion>\n                <iwxxm:SpaceWeatherIntensityAndRegion gml:id=\"uuid.600ec63b-6ed1-4e2c-b6f8-b1fdb5f1ec49\">\n                    <iwxxm:intensity>SEV</iwxxm:intensity>\n                    <iwxxm:region>\n                        <iwxxm:SpaceWeatherRegion gml:id=\"uuid.0d62bfe3-ab38-4415-aab4-266d7a6d204f\">\n                            <iwxxm:location>\n                                <aixm:AirspaceVolume gml:id=\"uuid.28f44433-9969-4fdd-be07-48ace6a977d5\">\n                                    <aixm:horizontalProjection>\n                                        <aixm:Surface gml:id=\"uuid.99b446ce-71cd-4972-9d42-1bd5b1f71878\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                            <gml:patches>\n                                                <gml:PolygonPatch>\n                                                    <gml:exterior>\n                                                        <gml:LinearRing>\n                                                            <gml:posList>\n                                                                30 180\n                                                                60 180\n                                                                60 -180\n                                                                30 -180\n                                                                30 180\n                                                            </gml:posList>\n                                                        </gml:LinearRing>\n                                                    </gml:exterior>\n                                                </gml:PolygonPatch>\n                                            </gml:patches>\n                                        </aixm:Surface>\n                                    </aixm:horizontalProjection>\n                                </aixm:AirspaceVolume>\n                            </iwxxm:location>\n                            <iwxxm:locationIndicator xlink:href=\"http://codes.wmo.int/49-2/SpaceWxLocation/MNH\"/>\n                        </iwxxm:SpaceWeatherRegion>\n                    </iwxxm:region>\n                    <iwxxm:region>\n                        <iwxxm:SpaceWeatherRegion gml:id=\"uuid.640be3e5-e329-4174-b597-0b5b6716a837\">\n                            <iwxxm:location>\n                                <aixm:AirspaceVolume gml:id=\"uuid.b24fd497-5af8-489c-9c4d-ee6489464c98\">\n                                    <aixm:horizontalProjection>\n                                        <aixm:Surface gml:id=\"uuid.de803a76-8c1a-4cf1-957f-99985a42cd39\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                            <gml:patches>\n                                                <gml:PolygonPatch>\n                                                    <gml:exterior>\n                                                        <gml:LinearRing>\n                                                            <gml:posList>\n                                                                -60 180\n                                                                -30 180\n                                                                -30 -180\n                                                                -60 -180\n                                                                -60 180\n                                                            </gml:posList>\n                                                        </gml:LinearRing>\n                                                    </gml:exterior>\n                                                </gml:PolygonPatch>\n                                            </gml:patches>\n                                        </aixm:Surface>\n                                    </aixm:horizontalProjection>\n                                </aixm:AirspaceVolume>\n                            </iwxxm:location>\n                            <iwxxm:locationIndicator xlink:href=\"http://codes.wmo.int/49-2/SpaceWxLocation/MSH\"/>\n                        </iwxxm:SpaceWeatherRegion>\n                    </iwxxm:region>\n                    <iwxxm:region>\n                        <iwxxm:SpaceWeatherRegion gml:id=\"uuid.a82804ab-1e54-49c5-b9b2-925009ec0d53\">\n                            <iwxxm:location>\n                                <aixm:AirspaceVolume gml:id=\"uuid.cf5db40b-bd17-419e-8d1b-847e4f5f2ea3\">\n                                    <aixm:horizontalProjection>\n                                        <aixm:Surface gml:id=\"uuid.f873a1aa-f6ed-47e6-b911-3cb988c971e5\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                            <gml:patches>\n                                                <gml:PolygonPatch>\n                                                    <gml:exterior>\n                                                        <gml:Ring>\n                                                            <gml:curveMember>\n                                                                <gml:Curve gml:id=\"uuid.e88ee4d6-dad8-469f-9c97-22fa00462eca\">\n                                                                    <gml:segments>\n                                                                        <gml:CircleByCenterPoint numArc=\"1\">\n                                                                            <gml:pos>-16.71 70.94</gml:pos>\n                                                                            <gml:radius uom=\"km\">10100</gml:radius>\n                                                                        </gml:CircleByCenterPoint>\n                                                                    </gml:segments>\n                                                                </gml:Curve>\n                                                            </gml:curveMember>\n                                                        </gml:Ring>\n                                                    </gml:exterior>\n                                                </gml:PolygonPatch>\n                                            </gml:patches>\n                                        </aixm:Surface>\n                                    </aixm:horizontalProjection>\n                                </aixm:AirspaceVolume>\n                            </iwxxm:location>\n                            <iwxxm:locationIndicator xlink:href=\"http://codes.wmo.int/49-2/SpaceWxLocation/DAYSIDE\"/>\n                        </iwxxm:SpaceWeatherRegion>\n                    </iwxxm:region>\n                </iwxxm:SpaceWeatherIntensityAndRegion>\n            </iwxxm:intensityAndRegion>\n        </iwxxm:SpaceWeatherAnalysis>\n    </iwxxm:analysis>\n    <iwxxm:analysis>\n        <iwxxm:SpaceWeatherAnalysis gml:id=\"uuid.833a6bd1-89fd-420a-9b73-c11415f019c9\" timeIndicator=\"FORECAST\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.0bacc322-e978-48f0-b19c-d6ba7d42fbaf\">\n                    <gml:timePosition>2020-11-08T07:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:intensityAndRegion>\n                <iwxxm:SpaceWeatherIntensityAndRegion gml:id=\"uuid.81a4a172-bb13-4d28-957c-4a20b52dd6b0\">\n                    <iwxxm:intensity>SEV</iwxxm:intensity>\n                    <iwxxm:region>\n                        <iwxxm:SpaceWeatherRegion gml:id=\"uuid.0e458682-f241-4fdf-a5fb-8e742aa21cbe\">\n                            <iwxxm:location>\n                                <aixm:AirspaceVolume gml:id=\"uuid.1b9793fe-0502-4b07-94db-773d6da75146\">\n                                    <aixm:horizontalProjection>\n                                        <aixm:Surface gml:id=\"uuid.49ec0e51-7380-4f96-964e-4723379a0403\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                            <gml:patches>\n                                                <gml:PolygonPatch>\n                                                    <gml:exterior>\n                                                        <gml:LinearRing>\n                                                            <gml:posList>\n                                                                30 180\n                                                                60 180\n                                                                60 -180\n                                                                30 -180\n                                                                30 180\n                                                            </gml:posList>\n                                                        </gml:LinearRing>\n                                                    </gml:exterior>\n                                                </gml:PolygonPatch>\n                                            </gml:patches>\n                                        </aixm:Surface>\n                                    </aixm:horizontalProjection>\n                                </aixm:AirspaceVolume>\n                            </iwxxm:location>\n                            <iwxxm:locationIndicator xlink:href=\"http://codes.wmo.int/49-2/SpaceWxLocation/MNH\"/>\n                        </iwxxm:SpaceWeatherRegion>\n                    </iwxxm:region>\n                </iwxxm:SpaceWeatherIntensityAndRegion>\n            </iwxxm:intensityAndRegion>\n        </iwxxm:SpaceWeatherAnalysis>\n    </iwxxm:analysis>\n    <iwxxm:analysis>\n        <iwxxm:SpaceWeatherAnalysis gml:id=\"uuid.c907c482-4dfe-45b9-9459-2553538a2e83\" timeIndicator=\"FORECAST\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.632d643d-a7b8-4170-a789-630d93f54ef8\">\n                    <gml:timePosition>2020-11-08T13:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:intensityAndRegion>\n                <iwxxm:SpaceWeatherIntensityAndRegion gml:id=\"uuid.cda3ce83-2487-4345-8c5e-ad7418464f3e\">\n                    <iwxxm:intensity>SEV</iwxxm:intensity>\n                    <iwxxm:region>\n                        <iwxxm:SpaceWeatherRegion gml:id=\"uuid.f1301a37-a226-4011-9780-f7079717b4c6\">\n                            <iwxxm:location>\n                                <aixm:AirspaceVolume gml:id=\"uuid.fa534601-7f94-45e0-a8f2-5e5e83f9e366\">\n                                    <aixm:horizontalProjection>\n                                        <aixm:Surface gml:id=\"uuid.7efc99e1-8136-4a24-bd2c-806aa74e28b1\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">\n                                            <gml:patches>\n                                                <gml:PolygonPatch>\n                                                    <gml:exterior>\n                                                        <gml:LinearRing>\n                                                            <gml:posList>\n                                                                30 180\n                                                                60 180\n                                                                60 -180\n                                                                30 -180\n                                                                30 180\n                                                            </gml:posList>\n                                                        </gml:LinearRing>\n                                                    </gml:exterior>\n                                                </gml:PolygonPatch>\n                                            </gml:patches>\n                                        </aixm:Surface>\n                                    </aixm:horizontalProjection>\n                                </aixm:AirspaceVolume>\n                            </iwxxm:location>\n                            <iwxxm:locationIndicator xlink:href=\"http://codes.wmo.int/49-2/SpaceWxLocation/MNH\"/>\n                        </iwxxm:SpaceWeatherRegion>\n                    </iwxxm:region>\n                </iwxxm:SpaceWeatherIntensityAndRegion>\n            </iwxxm:intensityAndRegion>\n        </iwxxm:SpaceWeatherAnalysis>\n    </iwxxm:analysis>\n    <iwxxm:analysis>\n        <iwxxm:SpaceWeatherAnalysis gml:id=\"uuid.36348704-3756-45e3-9cff-5b6365c0045d\" timeIndicator=\"FORECAST\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.05d63c52-1b8d-4e15-ae6f-0dd7b4acd6df\">\n                    <gml:timePosition>2020-11-08T19:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:intensityAndRegion nilReason=\"http://codes.wmo.int/common/nil/nothingOfOperationalSignificance\"/>\n        </iwxxm:SpaceWeatherAnalysis>\n    </iwxxm:analysis>\n    <iwxxm:analysis>\n        <iwxxm:SpaceWeatherAnalysis gml:id=\"uuid.bf16907d-f702-476f-a7ac-eec39860fab7\" timeIndicator=\"FORECAST\">\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.213c0060-7133-44cd-9087-66c50bb6fdc1\">\n                    <gml:timePosition>2020-11-09T01:00:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:intensityAndRegion nilReason=\"http://codes.wmo.int/common/nil/nothingOfOperationalSignificance\"/>\n        </iwxxm:SpaceWeatherAnalysis>\n    </iwxxm:analysis>\n    <iwxxm:remarks nilReason=\"http://codes.wmo.int/common/nil/inapplicable\"/>\n    <iwxxm:nextAdvisoryTime>\n        <gml:TimeInstant gml:id=\"uuid.d2b16a25-c2bd-4b56-969d-6023731660df\">\n            <gml:timePosition>2020-11-08T07:00:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:nextAdvisoryTime>\n</iwxxm:SpaceWeatherAdvisory>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 18,
+          "end": 32,
+          "code": "DTG",
+          "explanation": "Date-time group: 01:00 UTC on 8 November 2020",
+          "iwxxm_element": "issueTime"
+        },
+        {
+          "start": 39,
+          "end": 45,
+          "code": "SWXC",
+          "explanation": "Space weather centre: DONLON",
+          "iwxxm_element": "issuingSpaceWeatherCentre"
+        },
+        {
+          "start": 58,
+          "end": 64,
+          "code": "SWX EFFECT",
+          "explanation": "Space weather effect: HF COM",
+          "iwxxm_element": "effect"
+        },
+        {
+          "start": 78,
+          "end": 84,
+          "code": "ADVISORY NR",
+          "explanation": "Advisory number: 2020/2",
+          "iwxxm_element": "advisoryNumber"
+        },
+        {
+          "start": 94,
+          "end": 100,
+          "code": "NR RPLC",
+          "explanation": "Replaced advisory number(s): 2020/1"
+        },
+        {
+          "start": 110,
+          "end": 154,
+          "code": "OBS SWX",
+          "explanation": "Observed space weather: 01:00 UTC on the 8th SEV MNH MSH 180 degrees 00 minutes west - 180 degrees 00 minutes east DAYSIDE",
+          "iwxxm_element": "SpaceWeatherAnalysis"
+        },
+        {
+          "start": 171,
+          "end": 187,
+          "code": "FCST SWX +6 HR",
+          "explanation": "Forecast space weather at +6 hours: 07:00 UTC on the 8th SEV MNH",
+          "iwxxm_element": "SpaceWeatherAnalysis"
+        },
+        {
+          "start": 205,
+          "end": 221,
+          "code": "FCST SWX +12 HR",
+          "explanation": "Forecast space weather at +12 hours: 13:00 UTC on the 8th SEV MNH",
+          "iwxxm_element": "SpaceWeatherAnalysis"
+        },
+        {
+          "start": 239,
+          "end": 258,
+          "code": "FCST SWX +18 HR",
+          "explanation": "Forecast space weather at +18 hours: 19:00 UTC on the 8th NO SWX EXP",
+          "iwxxm_element": "SpaceWeatherAnalysis"
+        },
+        {
+          "start": 276,
+          "end": 295,
+          "code": "FCST SWX +24 HR",
+          "explanation": "Forecast space weather at +24 hours: 01:00 UTC on the 9th NO SWX EXP",
+          "iwxxm_element": "SpaceWeatherAnalysis"
+        },
+        {
+          "start": 301,
+          "end": 304,
+          "code": "RMK",
+          "explanation": "Remarks: none",
+          "iwxxm_element": "remarks"
+        },
+        {
+          "start": 319,
+          "end": 334,
+          "code": "NXT ADVISORY",
+          "explanation": "Next advisory time: 07:00 UTC on 8 November 2020=",
+          "iwxxm_element": "nextAdvisoryTime"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  },
+  "vona": {
+    "product": "VONA",
+    "tac": "VONA\nDTG:\t\t\t20240216/0130Z\nVOLCANO:\t\tKARYMSKY 300130\nPSN:\t\t\tN5403 E15927\nAREA:\t\t\tRUSSIA\nSOURCE ELEV:\t\t1536M AMSL\nNOTICE NR:\t\t2021/4\nCURRENT COLOUR CODE:\tYELLOW\nPREVIOUS COLOUR CODE:\tORANGE\nSVO:\t\t\tKVERT\nACT STS:\t\tDECREASED ACT\nONSET:\t\t\tNIL\nDUR:\t\t\tNIL\nVA CLD HGT:\t\t15KM AMSL\nHGT SOURCE:\t\tGRD OBSERVER\nMOV:\t\t\tSW\nCTC:\t\t\tDUTY VOLCANOLOGIEST, TEL +123-456-789 EMAIL, DUTY.VOLCANOLOGIEST[AT]VOLCANO.COM,\n\t\t\tWWW.VOLCANO.COM\nRMK:\t\t\tSATELLITE, SEISMIC AND INFRASOUND DATA SHOW NO EVIDENCE OF FURTHER ERUPTIVE\n\t\t\tACT. FUTURE EXPLOSIONS AT KARYMSKY ARE LIKELY. THEY OCCUR WO WRNG AND TYPICALLY\n\t\t\tPRODUCE SMALL VA CLD THAT DISSIPATE QUICKLY; HOWEVER, LARGER ASH ARE POSS.\nNXT NOTICE:\t\tWILL BE ISSUED BY 20240223/0130Z",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:VolcanoObservatoryNoticeForAviation xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"\n    xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n    xmlns:gml=\"http://www.opengis.net/gml/3.2\"\n    xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n    gml:id=\"uuid.a8f1b645-f953-48e8-b286-d29384592b33\"\n    reportStatus=\"NORMAL\"\n    permissibleUsage=\"OPERATIONAL\">\n    <gml:identifier codeSpace=\"http://vona/centre/kvert\">a9d53294-7fcf-4a73-9dd2-63df64041800</gml:identifier>\n    <iwxxm:boundingPeriod>\n        <gml:TimePeriod gml:id=\"uuid.d384e994-f552-4382-8405-f1d041d1f0f0\">\n            <gml:beginPosition>2024-02-16T01:30:00Z</gml:beginPosition>\n            <gml:endPosition>2024-02-16T01:30:00Z</gml:endPosition>\n        </gml:TimePeriod>\n    </iwxxm:boundingPeriod>\n    <iwxxm:boundingVolume>\n        <iwxxm:ElevatedEnvelope>\n            <gml:lowerCorner srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">54.03 159.27</gml:lowerCorner>\n            <gml:upperCorner srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/crs/EPSG/0/4326\">54.03 159.27</gml:upperCorner>\n            <iwxxm:upperElevation uom=\"M\">15000</iwxxm:upperElevation>\n            <iwxxm:upperVerticalReference>MSL</iwxxm:upperVerticalReference>\n            <iwxxm:lowerElevation uom=\"M\">1536</iwxxm:lowerElevation>\n            <iwxxm:lowerVerticalReference>MSL</iwxxm:lowerVerticalReference>\n        </iwxxm:ElevatedEnvelope>\n    </iwxxm:boundingVolume>\n    <iwxxm:phenomenaList xlink:href=\"http://codes.wmo.int/iwxxm/MeteorologicalFeature/VOLCANO\"/>\n    <iwxxm:phenomenaList xlink:href=\"http://codes.wmo.int/iwxxm/MeteorologicalFeature/VOLCANIC_ASH\"/>\n    <iwxxm:issueTime>\n        <gml:TimeInstant gml:id=\"uuid.799d621e-df10-4d23-934f-0460f3dc533b\">\n            <gml:timePosition>2024-02-16T01:30:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:issueTime>\n    <iwxxm:originatingCentre>\n         <aixm:Unit gml:id=\"uuid.9e81c916-4275-47f2-a8ba-ebc63ad31c06\">\n            <aixm:timeSlice>\n                <aixm:UnitTimeSlice gml:id=\"uuid.514a7239-6be0-4dbd-8646-15ffb88a83ef\">\n                    <gml:validTime/>\n                    <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n                    <aixm:name>KVERT</aixm:name>\n                    <aixm:type>OTHER:SVO</aixm:type>\n                    <aixm:compliantICAO>YES</aixm:compliantICAO>\n                    <aixm:designator>UHPP</aixm:designator>\n                </aixm:UnitTimeSlice>\n            </aixm:timeSlice>\n        </aixm:Unit>\n    </iwxxm:originatingCentre>\n    <iwxxm:phenomenonCategory>volcanicObservations</iwxxm:phenomenonCategory>\n    <iwxxm:phenomenonTime>\n        <gml:TimeInstant gml:id=\"uuid.d2c55731-4686-41bc-879a-eb2eedc8672c\">\n            <gml:timePosition>2024-02-16T01:30:00Z</gml:timePosition>\n        </gml:TimeInstant>\n    </iwxxm:phenomenonTime>\n    <iwxxm:feature>\n        <iwxxm:MeteorologicalFeature gml:id=\"uuid.20dda8d6-2bce-44ea-844e-799bfd9c422c\">\n            <gml:identifier codeSpace=\"http://vona/volcano\">88fb9884-e14e-4c2b-848f-88a34f3d8d07</gml:identifier>\n            <iwxxm:phenomenonCategory>volcanicObservations</iwxxm:phenomenonCategory>\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.e16388cb-6f71-4e5f-ba4d-1cffc57e1faa\">\n                    <gml:timePosition>2024-02-16T01:30:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:phenomenon xlink:href=\"http://codes.wmo.int/iwxxm/MeteorologicalFeature/VOLCANO\"/>\n            <iwxxm:phenomenonGeometry>\n                <gml:Point gml:id=\"uuid.c4c8b5f6-3027-484b-85e8-30c1d425606e\" srsDimension=\"2\" axisLabels=\"Lat Long\" srsName=\"http://www.opengis.net/def/ers/EPSG/0/4326\">\n                    <gml:pos>54.03 159.27</gml:pos>\n                </gml:Point>\n            </iwxxm:phenomenonGeometry>\n            <iwxxm:phenomenonProperty>\n                <iwxxm:Volcano gml:id=\"uuid.814924cb-be00-48da-9b49-476fd3dbf0d3\">\n                    <iwxxm:name>KARYMSKY</iwxxm:name>\n                    <iwxxm:IAVCEINumber>300130</iwxxm:IAVCEINumber>\n                    <iwxxm:sourceElevation>\n                        <iwxxm:ElevatedLevel gml:id=\"uuid.eb6489d5-7c57-4637-9ba6-e045112f638a\" srsDimension=\"2\" srsName=\"http://www.opengis.net/def/ers/EPSG/0/4326\">\n                            <iwxxm:elevation uom=\"M\">1536</iwxxm:elevation>\n                            <iwxxm:verticalReference>MSL</iwxxm:verticalReference>\n                        </iwxxm:ElevatedLevel>\n                    </iwxxm:sourceElevation>\n                    <iwxxm:activityStatus>DECREASED_ACTIVITY</iwxxm:activityStatus>\n                </iwxxm:Volcano>\n            </iwxxm:phenomenonProperty>\n        </iwxxm:MeteorologicalFeature>\n    </iwxxm:feature>\n    <iwxxm:feature>\n        <iwxxm:MeteorologicalFeature gml:id=\"uuid.5acc0369-229a-40a1-9e34-856452975d27\">\n            <gml:identifier codeSpace=\"http://vona/volcanic_ash_cloud\">b99ba0e8-ddd0-4985-b0f8-914ad90d390b</gml:identifier>\n            <iwxxm:phenomenonCategory>volcanicObservations</iwxxm:phenomenonCategory>\n            <iwxxm:phenomenonTime>\n                <gml:TimeInstant gml:id=\"uuid.1cb133d5-078d-48ed-97bc-5d66cd9d30cb\">\n                    <gml:timePosition>2024-02-16T01:30:00Z</gml:timePosition>\n                </gml:TimeInstant>\n            </iwxxm:phenomenonTime>\n            <iwxxm:phenomenon xlink:href=\"http://codes.wmo.int/iwxxm/MeteorologicalFeature/VOLCANIC_ASH\"/>\n            <iwxxm:phenomenonGeometry>\n                <iwxxm:ElevatedLevel gml:id=\"uuid.cffa57f0-3b77-41a2-bbfc-4d4b17a21ecf\" srsDimension=\"2\" srsName=\"http://www.opengis.net/def/ers/EPSG/0/4326\">\n                    <iwxxm:elevation uom=\"M\">15000</iwxxm:elevation>\n                    <iwxxm:verticalReference>MSL</iwxxm:verticalReference>\n                </iwxxm:ElevatedLevel>\n            </iwxxm:phenomenonGeometry>\n            <iwxxm:phenomenonProperty nilReason=\"http://codes.wmo.int/iwxxm/nil/inapplicable\"></iwxxm:phenomenonProperty>\n        </iwxxm:MeteorologicalFeature>\n    </iwxxm:feature>\n    <iwxxm:stateOrRegion>RUSSIA</iwxxm:stateOrRegion>\n    <iwxxm:noticeNumber>2021/4</iwxxm:noticeNumber>\n    <iwxxm:currentColourCode xlink:href=\"http://codes.wmo.int/iwxxm/AviationColourCode/YELLOW\"/>\n    <iwxxm:previousColourCode xlink:href=\"http://codes.wmo.int/iwxxm/AviationColourCode/ORANGE\"/>\n    <iwxxm:contacts>DUTY VOLCANOLOGIEST, TEL +123-456-789 EMAIL, DUTY.VOLCANOLOGIEST[AT]VOLCANO.COM, WWW.VOLCANO.COM</iwxxm:contacts>\n    <iwxxm:remarks>SATELLITE, SEISMIC AND INFRASOUND DATA SHOW NO EVIDENCE OF FURTHER ERUPTIVE ACT. FUTURE EXPLOSIONS AT KARYMSKY ARE LIKELY. THEY OCCUR WO WRNG AND TYPICALLY PRODUCE SMALL VA CLD THAT DISSIPATE QUICKLY; HOWEVER, LARGER ASH ARE POSS.</iwxxm:remarks>\n    <iwxxm:nextNotice>WILL BE ISSUED BY 20240223/0130Z</iwxxm:nextNotice>\n</iwxxm:VolcanoObservatoryNoticeForAviation>\n",
+    "decode": {
+      "segments": [
+        {
+          "start": 12,
+          "end": 26,
+          "code": "DTG",
+          "explanation": "Date-time group: 01:30 UTC on 16 February 2024",
+          "iwxxm_element": "issueTime"
+        },
+        {
+          "start": 37,
+          "end": 52,
+          "code": "VOLCANO",
+          "explanation": "Volcano: KARYMSKY 300130",
+          "iwxxm_element": "Volcano"
+        },
+        {
+          "start": 60,
+          "end": 72,
+          "code": "PSN",
+          "explanation": "Position: 54 degrees 03 minutes north 159 degrees 27 minutes east"
+        },
+        {
+          "start": 81,
+          "end": 87,
+          "code": "AREA",
+          "explanation": "Area / state or region: RUSSIA",
+          "iwxxm_element": "stateOrRegion"
+        },
+        {
+          "start": 102,
+          "end": 112,
+          "code": "SOURCE ELEV",
+          "explanation": "Source elevation: 1536 metres above mean sea level",
+          "iwxxm_element": "sourceElevation"
+        },
+        {
+          "start": 125,
+          "end": 131,
+          "code": "NOTICE NR",
+          "explanation": "Notice number: 2021/4",
+          "iwxxm_element": "noticeNumber"
+        },
+        {
+          "start": 153,
+          "end": 159,
+          "code": "CURRENT COLOUR CODE",
+          "explanation": "Current aviation colour code: YELLOW",
+          "iwxxm_element": "currentColourCode"
+        },
+        {
+          "start": 182,
+          "end": 188,
+          "code": "PREVIOUS COLOUR CODE",
+          "explanation": "Previous aviation colour code: ORANGE",
+          "iwxxm_element": "previousColourCode"
+        },
+        {
+          "start": 196,
+          "end": 201,
+          "code": "SVO",
+          "explanation": "State volcano observatory: KVERT",
+          "iwxxm_element": "originatingCentre"
+        },
+        {
+          "start": 212,
+          "end": 225,
+          "code": "ACT STS",
+          "explanation": "Activity status: DECREASED ACT",
+          "iwxxm_element": "activityStatus"
+        },
+        {
+          "start": 235,
+          "end": 238,
+          "code": "ONSET",
+          "explanation": "Onset time: none",
+          "iwxxm_element": "Volcano"
+        },
+        {
+          "start": 246,
+          "end": 249,
+          "code": "DUR",
+          "explanation": "Duration: none",
+          "iwxxm_element": "Volcano"
+        },
+        {
+          "start": 263,
+          "end": 272,
+          "code": "VA CLD HGT",
+          "explanation": "Volcanic ash cloud height: 15 kilometres above mean sea level",
+          "iwxxm_element": "phenomenonProperty"
+        },
+        {
+          "start": 286,
+          "end": 298,
+          "code": "HGT SOURCE",
+          "explanation": "Height information source: GRD OBSERVER",
+          "iwxxm_element": "phenomenonProperty"
+        },
+        {
+          "start": 306,
+          "end": 308,
+          "code": "MOV",
+          "explanation": "Ash cloud movement: SW",
+          "iwxxm_element": "phenomenonProperty"
+        },
+        {
+          "start": 316,
+          "end": 415,
+          "code": "CTC",
+          "explanation": "Contacts: DUTY VOLCANOLOGIEST, TEL +123-456-789 EMAIL, DUTY.VOLCANOLOGIEST[AT]VOLCANO.COM, WWW.VOLCANO.COM",
+          "iwxxm_element": "contacts"
+        },
+        {
+          "start": 423,
+          "end": 659,
+          "code": "RMK",
+          "explanation": "Remarks: SATELLITE, SEISMIC AND INFRASOUND DATA SHOW NO EVIDENCE OF FURTHER ERUPTIVE ACT. FUTURE EXPLOSIONS AT KARYMSKY ARE LIKELY. THEY OCCUR WO WRNG AND TYPICALLY PRODUCE SMALL VA CLD THAT DISSIPATE QUICKLY; HOWEVER, LARGER ASH ARE POSS.",
+          "iwxxm_element": "remarks"
+        },
+        {
+          "start": 673,
+          "end": 705,
+          "code": "NXT NOTICE",
+          "explanation": "Next notice: WILL BE ISSUED BY 01:30 UTC on 23 February 2024",
+          "iwxxm_element": "nextNotice"
+        }
+      ],
+      "residuals": [],
+      "summary": ""
+    }
+  }
+}

@@ -3,6 +3,7 @@
 @import './theme.css';
 @import './shell.css';
 @import './workpages.css';
+@import './breakdown.css';
 @import './settings-pages.css';
 
 .leaflet-div-icon.live-map-region {

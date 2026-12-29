@@ -124,6 +124,7 @@ describe('renderAllRoutePages', () => {
     expect(pages.map((page) => page.file)).toEqual([
       'index.html',
       'results/index.html',
+      'breakdown/index.html',
       'history/index.html',
       'rule-catalogs/index.html',
       'code-names/index.html',

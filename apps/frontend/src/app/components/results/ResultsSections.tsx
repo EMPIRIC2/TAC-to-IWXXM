@@ -4,11 +4,12 @@
  */
 import { useState } from 'react';
 
-import type { WorkNote, WorkReport } from '@/models/workReport';
+import type { WorkReport } from '@/models/workReport';
 import { prettyPrintXml } from '@/utils/prettyXml';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { resultStage } from '../convert/convertResultModel';
-import { LEVEL_TAG, resultsStrip } from './resultsModel';
+import { ShellLink } from '../ShellLink';
+import { LEVEL_TAG, noteText, resultsStrip } from './resultsModel';
 
 /** Strip actions for the report's stage. */
 function StripActions(props: {
@@ -80,27 +81,26 @@ export function ResultsStatus(props: Parameters<typeof StripActions>[0]) {
 }
 
 /**
- * Notes of the report, each with Show group when it points at one.
+ * Notes of the report, each with a link to its rule.
  * @example
- * // <ResultsNotes notes={[]} groupOf={() => undefined} onShowGroup={() => {}} />
+ * // <ResultsNotes report={report} onOpenRule={() => {}} />
  */
 export function ResultsNotes({
-  notes,
-  groupOf,
-  onShowGroup,
+  report,
+  onOpenRule,
 }: {
-  notes: WorkNote[];
-  groupOf: (note: WorkNote) => number | undefined;
-  onShowGroup: (id: number) => void;
+  report: Pick<WorkReport, 'notes' | 'tac'>;
+  onOpenRule: (code: string) => void;
 }) {
+  const { notes, tac } = report;
   if (notes.length === 0) {
     return <p className="m-0">{WORK_COPY.noNotes}</p>;
   }
   return (
     <ul className="wp-list">
       {notes.map((note) => {
-        const target = groupOf(note);
         const [tone, word] = LEVEL_TAG[note.level];
+        const text = noteText(note, tac);
         return (
           <li
             key={`${note.code}-${note.message}`}
@@ -110,23 +110,23 @@ export function ResultsNotes({
             <span className={`wp-tag ${tone}`}>{word}</span>
             <span className="min-w-0" style={{ flex: '1 1 calc(220 * var(--px))' }}>
               {note.message}
-              <span
-                className="wp-mono wp-small block"
-                style={{ overflowWrap: 'anywhere' }}
-              >
-                {note.code}
-              </span>
+              {text ? (
+                <span
+                  className="wp-mono wp-small block"
+                  style={{ overflowWrap: 'anywhere' }}
+                >
+                  {text}
+                </span>
+              ) : null}
             </span>
-            {target !== undefined ? (
-              <button
-                type="button"
-                className="wp-btn wp-btn--ghost"
-                onClick={() => onShowGroup(target)}
-                data-testid="results-show-group"
-              >
-                {WORK_COPY.showGroup}
-              </button>
-            ) : null}
+            <ShellLink
+              view="catalog"
+              onNavigate={() => onOpenRule(note.code)}
+              className="wp-mono wp-nrow__code"
+              data-testid="results-note-code"
+            >
+              {note.code}
+            </ShellLink>
           </li>
         );
       })}

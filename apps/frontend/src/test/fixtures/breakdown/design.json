@@ -1,0 +1,1664 @@
+{
+  "metar": {
+    "groups": [
+      {
+        "tac": "METAR",
+        "words": "Routine airport weather report",
+        "level": 0,
+        "note": "",
+        "parts": [["METAR", "Routine airport weather report", "<iwxxm:METAR"]]
+      },
+      {
+        "tac": "TTPP",
+        "words": "Station TTPP",
+        "level": 0,
+        "note": "One four-letter code becomes a full airport record.",
+        "parts": [
+          [
+            "TTPP",
+            "ICAO location indicator",
+            "<aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>"
+          ],
+          [
+            "",
+            "Same code, used as the airport designator",
+            "<aixm:designator>TTPP</aixm:designator>"
+          ]
+        ]
+      },
+      {
+        "tac": "241200Z",
+        "words": "Observed on the 24th, 12:00 UTC",
+        "level": 0,
+        "note": "TAC gives only the day. The converter adds the month and year.",
+        "parts": [
+          ["24", "Day of month", "2026-12-24"],
+          ["1200", "Time", "12:00:00"],
+          ["Z", "UTC", "Z"]
+        ]
+      },
+      {
+        "tac": "10012KT",
+        "words": "Wind from 100° at 12 kt",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "100",
+            "From 100°",
+            "<iwxxm:meanWindDirection uom=\"deg\">100</iwxxm:meanWindDirection>"
+          ],
+          [
+            "12",
+            "Mean speed 12 kt",
+            "<iwxxm:meanWindSpeed uom=\"[kn_i]\">12</iwxxm:meanWindSpeed>"
+          ],
+          ["KT", "Unit: knots", "uom=\"[kn_i]\""]
+        ]
+      },
+      {
+        "tac": "9999",
+        "words": "Visibility 10 km or more",
+        "level": 0,
+        "note": "9999 is a code, not a distance. IWXXM writes 10000 with ABOVE.",
+        "parts": [
+          [
+            "9999",
+            "10 km or more",
+            "<iwxxm:prevailingVisibility uom=\"m\">10000</iwxxm:prevailingVisibility>"
+          ],
+          [
+            "",
+            "“Or more” gets its own element",
+            "<iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>"
+          ]
+        ]
+      },
+      {
+        "tac": "-SHRA",
+        "words": "Light rain showers",
+        "level": 0,
+        "note": "IWXXM links to the WMO code list instead of repeating the text.",
+        "parts": [
+          [
+            "-",
+            "Light",
+            "<iwxxm:presentWeather xlink:href=\"http://codes.wmo.int/306/4678/-SHRA\"/>"
+          ],
+          ["SH", "Showers", "in the same code"],
+          ["RA", "Rain", "in the same code"]
+        ]
+      },
+      {
+        "tac": "FEW018",
+        "words": "Few clouds at 1,800 ft",
+        "level": 0,
+        "note": "TAC counts in hundreds of feet. IWXXM writes the full number.",
+        "parts": [
+          [
+            "FEW",
+            "Few clouds",
+            "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>"
+          ],
+          ["018", "Base 1,800 ft", "<iwxxm:base uom=\"[ft_i]\">1800</iwxxm:base>"]
+        ]
+      },
+      {
+        "tac": "SCT040",
+        "words": "Scattered clouds at 4,000 ft",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "SCT",
+            "Scattered clouds",
+            "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/SCT\"/>"
+          ],
+          ["040", "Base 4,000 ft", "<iwxxm:base uom=\"[ft_i]\">4000</iwxxm:base>"]
+        ]
+      },
+      {
+        "tac": "29/24",
+        "words": "Air 29 °C, dew point 24 °C",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "29",
+            "Air 29 °C",
+            "<iwxxm:airTemperature uom=\"Cel\">29.0</iwxxm:airTemperature>"
+          ],
+          [
+            "24",
+            "Dew point 24 °C",
+            "<iwxxm:dewpointTemperature uom=\"Cel\">24.0</iwxxm:dewpointTemperature>"
+          ]
+        ]
+      },
+      {
+        "tac": "Q1013",
+        "words": "QNH 1013 hPa",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["Q", "Pressure at sea level (QNH), hPa", "<iwxxm:qnh uom=\"hPa\">"],
+          ["1013", "1013", "<iwxxm:qnh uom=\"hPa\">1013</iwxxm:qnh>"]
+        ]
+      },
+      {
+        "tac": "NOSIG",
+        "words": "No significant change expected",
+        "level": 0,
+        "note": "Written as an empty element with a reason.",
+        "parts": [
+          [
+            "NOSIG",
+            "No significant change in the next 2 hours",
+            "<iwxxm:trendForecast nilReason=\"http://codes.wmo.int/common/nil/noSignificantChange\"/>"
+          ]
+        ]
+      },
+      {
+        "tac": "=",
+        "words": "End of report",
+        "level": 0,
+        "note": "Punctuation. Nothing is written to IWXXM.",
+        "parts": [["=", "Marks the end of the report", ""]]
+      }
+    ],
+    "extras": [
+      {
+        "tac": "File header",
+        "words": "How every IWXXM file starts",
+        "level": 0,
+        "note": "xmlns gives each set of tags a short prefix. The addresses are names, not pages to open.",
+        "parts": [
+          [
+            "XML",
+            "An XML file, saved as UTF-8 text",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+          ],
+          [
+            "iwxxm:",
+            "Weather report tags from ICAO and WMO",
+            "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\""
+          ],
+          [
+            "xlink:",
+            "Links, such as to code lists",
+            "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+          ],
+          [
+            "gml:",
+            "Times, positions and shapes",
+            "xmlns:gml=\"http://www.opengis.net/gml/3.2\""
+          ],
+          [
+            "aixm:",
+            "Airports, airspace and units",
+            "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\""
+          ],
+          [
+            "xsi:",
+            "XML helper tags, unused here",
+            "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+          ],
+          [
+            "gml:id",
+            "Report id. Same TAC, same id",
+            "gml:id=\"uuid.432d8222-6e9b-46a4-9235-5232a93bc436\""
+          ]
+        ]
+      },
+      {
+        "tac": "Report status",
+        "words": "Normal, for real use",
+        "level": 0,
+        "note": "COR or AUTO in the TAC changes these.",
+        "parts": [
+          ["reportStatus", "Not a correction or amendment", "reportStatus=\"NORMAL\""],
+          [
+            "permissibleUsage",
+            "For real use, not an exercise",
+            "permissibleUsage=\"OPERATIONAL\""
+          ],
+          ["automatedStation", "Not marked AUTO", "automatedStation=\"false\""]
+        ]
+      },
+      {
+        "tac": "Grouping tags",
+        "words": "Hold related values together",
+        "level": 0,
+        "note": "They add no weather values of their own.",
+        "parts": [
+          ["observation", "Everything observed", "<iwxxm:observation>"],
+          [
+            "MeteorologicalAerodromeObservation",
+            "Airport observation, not CAVOK",
+            "<iwxxm:MeteorologicalAerodromeObservation cloudAndVisibilityOK=\"false\">"
+          ],
+          ["cloud", "All the cloud layers", "<iwxxm:cloud>"],
+          ["AerodromeCloud", "Cloud at the airport", "<iwxxm:AerodromeCloud>"],
+          ["layer", "One cloud layer", "<iwxxm:layer>"]
+        ]
+      }
+    ]
+  },
+  "speci": {
+    "groups": [
+      {
+        "tac": "SPECI",
+        "words": "Special airport weather report",
+        "level": 0,
+        "note": "",
+        "parts": [["SPECI", "Special airport weather report", "<iwxxm:SPECI"]]
+      },
+      {
+        "tac": "TTPP",
+        "words": "Station TTPP",
+        "level": 0,
+        "note": "One four-letter code becomes a full airport record.",
+        "parts": [
+          [
+            "TTPP",
+            "ICAO location indicator",
+            "<aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>"
+          ],
+          [
+            "",
+            "Same code, used as the airport designator",
+            "<aixm:designator>TTPP</aixm:designator>"
+          ]
+        ]
+      },
+      {
+        "tac": "241217Z",
+        "words": "Observed on the 24th, 12:17 UTC",
+        "level": 0,
+        "note": "TAC gives only the day. The converter adds the month and year.",
+        "parts": [
+          ["24", "Day of month", "2026-12-24"],
+          ["1217", "Time", "12:17:00"],
+          ["Z", "UTC", "Z"]
+        ]
+      },
+      {
+        "tac": "10018G30KT",
+        "words": "Wind from 100° at 18 kt, gusts 30 kt",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "100",
+            "From 100°",
+            "<iwxxm:meanWindDirection uom=\"deg\">100</iwxxm:meanWindDirection>"
+          ],
+          [
+            "18",
+            "Mean speed 18 kt",
+            "<iwxxm:meanWindSpeed uom=\"[kn_i]\">18</iwxxm:meanWindSpeed>"
+          ],
+          [
+            "G30",
+            "Gusts 30 kt",
+            "<iwxxm:windGustSpeed uom=\"[kn_i]\">30</iwxxm:windGustSpeed>"
+          ],
+          ["KT", "Unit: knots", "uom=\"[kn_i]\""]
+        ]
+      },
+      {
+        "tac": "4000",
+        "words": "Visibility 4,000 m",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "4000",
+            "4,000 metres",
+            "<iwxxm:prevailingVisibility uom=\"m\">4000</iwxxm:prevailingVisibility>"
+          ]
+        ]
+      },
+      {
+        "tac": "+SHRA",
+        "words": "Heavy rain showers",
+        "level": 0,
+        "note": "IWXXM links to the WMO code list instead of repeating the text.",
+        "parts": [
+          [
+            "+",
+            "Heavy",
+            "<iwxxm:presentWeather xlink:href=\"http://codes.wmo.int/306/4678/+SHRA\"/>"
+          ],
+          ["SH", "Showers", "in the same code"],
+          ["RA", "Rain", "in the same code"]
+        ]
+      },
+      {
+        "tac": "BKN012",
+        "words": "Broken clouds at 1,200 ft",
+        "level": 0,
+        "note": "TAC counts in hundreds of feet. IWXXM writes the full number.",
+        "parts": [
+          [
+            "BKN",
+            "Broken clouds",
+            "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/BKN\"/>"
+          ],
+          ["012", "Base 1,200 ft", "<iwxxm:base uom=\"[ft_i]\">1200</iwxxm:base>"]
+        ]
+      },
+      {
+        "tac": "FEW020CB",
+        "words": "Few clouds at 2,000 ft, cumulonimbus",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "FEW",
+            "Few clouds",
+            "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>"
+          ],
+          ["020", "Base 2,000 ft", "<iwxxm:base uom=\"[ft_i]\">2000</iwxxm:base>"],
+          [
+            "CB",
+            "Cumulonimbus",
+            "<iwxxm:cloudType xlink:href=\"http://codes.wmo.int/49-2/SigConvectiveCloudType/CB\"/>"
+          ]
+        ]
+      },
+      {
+        "tac": "26/24",
+        "words": "Air 26 °C, dew point 24 °C",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "26",
+            "Air 26 °C",
+            "<iwxxm:airTemperature uom=\"Cel\">26.0</iwxxm:airTemperature>"
+          ],
+          [
+            "24",
+            "Dew point 24 °C",
+            "<iwxxm:dewpointTemperature uom=\"Cel\">24.0</iwxxm:dewpointTemperature>"
+          ]
+        ]
+      },
+      {
+        "tac": "Q1013",
+        "words": "QNH 1013 hPa",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["Q", "Pressure at sea level (QNH), hPa", "<iwxxm:qnh uom=\"hPa\">"],
+          ["1013", "1013", "<iwxxm:qnh uom=\"hPa\">1013</iwxxm:qnh>"]
+        ]
+      },
+      {
+        "tac": "=",
+        "words": "End of report",
+        "level": 0,
+        "note": "Punctuation. Nothing is written to IWXXM.",
+        "parts": [["=", "Marks the end of the report", ""]]
+      }
+    ],
+    "extras": [
+      {
+        "tac": "File header",
+        "words": "How every IWXXM file starts",
+        "level": 0,
+        "note": "xmlns gives each set of tags a short prefix. The addresses are names, not pages to open.",
+        "parts": [
+          [
+            "XML",
+            "An XML file, saved as UTF-8 text",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+          ],
+          [
+            "iwxxm:",
+            "Weather report tags from ICAO and WMO",
+            "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\""
+          ],
+          [
+            "xlink:",
+            "Links, such as to code lists",
+            "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+          ],
+          [
+            "gml:",
+            "Times, positions and shapes",
+            "xmlns:gml=\"http://www.opengis.net/gml/3.2\""
+          ],
+          [
+            "aixm:",
+            "Airports, airspace and units",
+            "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\""
+          ],
+          [
+            "xsi:",
+            "XML helper tags, unused here",
+            "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+          ],
+          [
+            "gml:id",
+            "Report id. Same TAC, same id",
+            "gml:id=\"uuid.c1dff500-b522-4303-8f60-43faf0a69213\""
+          ]
+        ]
+      },
+      {
+        "tac": "Report status",
+        "words": "Normal, for real use",
+        "level": 0,
+        "note": "COR or AUTO in the TAC changes these.",
+        "parts": [
+          ["reportStatus", "Not a correction or amendment", "reportStatus=\"NORMAL\""],
+          [
+            "permissibleUsage",
+            "For real use, not an exercise",
+            "permissibleUsage=\"OPERATIONAL\""
+          ],
+          ["automatedStation", "Not marked AUTO", "automatedStation=\"false\""]
+        ]
+      },
+      {
+        "tac": "Grouping tags",
+        "words": "Hold related values together",
+        "level": 0,
+        "note": "They add no weather values of their own.",
+        "parts": [
+          ["observation", "Everything observed", "<iwxxm:observation>"],
+          [
+            "MeteorologicalAerodromeObservation",
+            "Airport observation, not CAVOK",
+            "<iwxxm:MeteorologicalAerodromeObservation cloudAndVisibilityOK=\"false\">"
+          ],
+          ["cloud", "All the cloud layers", "<iwxxm:cloud>"],
+          ["AerodromeCloud", "Cloud at the airport", "<iwxxm:AerodromeCloud>"],
+          ["layer", "One cloud layer", "<iwxxm:layer>"]
+        ]
+      }
+    ]
+  },
+  "taf": {
+    "groups": [
+      {
+        "tac": "TAF",
+        "words": "Airport forecast",
+        "level": 0,
+        "note": "",
+        "parts": [["TAF", "Airport forecast", "<iwxxm:TAF"]]
+      },
+      {
+        "tac": "TTPP",
+        "words": "Station TTPP",
+        "level": 0,
+        "note": "One four-letter code becomes a full airport record.",
+        "parts": [
+          [
+            "TTPP",
+            "ICAO location indicator",
+            "<aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>"
+          ],
+          [
+            "",
+            "Same code, used as the airport designator",
+            "<aixm:designator>TTPP</aixm:designator>"
+          ]
+        ]
+      },
+      {
+        "tac": "241130Z",
+        "words": "Issued on the 24th, 11:30 UTC",
+        "level": 0,
+        "note": "TAC gives only the day. The converter adds the month and year.",
+        "parts": [
+          ["24", "Day of month", "2026-12-24"],
+          ["1130", "Time", "11:30:00"],
+          ["Z", "UTC", "Z"]
+        ]
+      },
+      {
+        "tac": "2412/2512",
+        "words": "Valid 24th 12:00 to 25th 12:00 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "2412",
+            "From the 24th, 12:00",
+            "<gml:beginPosition>2026-12-24T12:00:00Z</gml:beginPosition>"
+          ],
+          [
+            "2512",
+            "To the 25th, 12:00",
+            "<gml:endPosition>2026-12-25T12:00:00Z</gml:endPosition>"
+          ]
+        ]
+      },
+      {
+        "tac": "09012KT",
+        "words": "Wind from 90° at 12 kt",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "090",
+            "From 90°",
+            "<iwxxm:meanWindDirection uom=\"deg\">90</iwxxm:meanWindDirection>"
+          ],
+          [
+            "12",
+            "Mean speed 12 kt",
+            "<iwxxm:meanWindSpeed uom=\"[kn_i]\">12</iwxxm:meanWindSpeed>"
+          ],
+          ["KT", "Unit: knots", "uom=\"[kn_i]\""]
+        ]
+      },
+      {
+        "tac": "9999",
+        "words": "Visibility 10 km or more",
+        "level": 0,
+        "note": "9999 is a code, not a distance. IWXXM writes 10000 with ABOVE.",
+        "parts": [
+          [
+            "9999",
+            "10 km or more",
+            "<iwxxm:prevailingVisibility uom=\"m\">10000</iwxxm:prevailingVisibility>"
+          ],
+          [
+            "",
+            "“Or more” gets its own element",
+            "<iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>"
+          ]
+        ]
+      },
+      {
+        "tac": "FEW018",
+        "words": "Few clouds at 1,800 ft",
+        "level": 0,
+        "note": "TAC counts in hundreds of feet. IWXXM writes the full number.",
+        "parts": [
+          [
+            "FEW",
+            "Few clouds",
+            "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>"
+          ],
+          ["018", "Base 1,800 ft", "<iwxxm:base uom=\"[ft_i]\">1800</iwxxm:base>"]
+        ]
+      },
+      {
+        "tac": "SCT040",
+        "words": "Scattered clouds at 4,000 ft",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "SCT",
+            "Scattered clouds",
+            "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/SCT\"/>"
+          ],
+          ["040", "Base 4,000 ft", "<iwxxm:base uom=\"[ft_i]\">4000</iwxxm:base>"]
+        ]
+      },
+      {
+        "tac": "TEMPO",
+        "words": "Temporary change",
+        "level": 0,
+        "note": "Each change group becomes its own changeForecast block.",
+        "parts": [
+          [
+            "TEMPO",
+            "For less than half the period",
+            "changeIndicator=\"TEMPORARY_FLUCTUATIONS\""
+          ]
+        ]
+      },
+      {
+        "tac": "2414/2418",
+        "words": "24th, 14:00 to 18:00 UTC",
+        "level": 1,
+        "note": "",
+        "parts": [
+          [
+            "2414",
+            "From 14:00",
+            "<gml:beginPosition>2026-12-24T14:00:00Z</gml:beginPosition>"
+          ],
+          [
+            "2418",
+            "To 18:00",
+            "<gml:endPosition>2026-12-24T18:00:00Z</gml:endPosition>"
+          ]
+        ]
+      },
+      {
+        "tac": "4000",
+        "words": "Visibility 4,000 m",
+        "level": 1,
+        "note": "",
+        "parts": [
+          [
+            "4000",
+            "4,000 metres",
+            "<iwxxm:prevailingVisibility uom=\"m\">4000</iwxxm:prevailingVisibility>"
+          ]
+        ]
+      },
+      {
+        "tac": "SHRA",
+        "words": "Moderate rain showers",
+        "level": 1,
+        "note": "",
+        "parts": [
+          [
+            "SH",
+            "Showers",
+            "<iwxxm:weather xlink:href=\"http://codes.wmo.int/306/4678/SHRA\"/>"
+          ],
+          ["RA", "Rain", "in the same code"]
+        ]
+      },
+      {
+        "tac": "BKN014",
+        "words": "Broken clouds at 1,400 ft",
+        "level": 1,
+        "note": "",
+        "parts": [
+          [
+            "BKN",
+            "Broken clouds",
+            "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/BKN\"/>"
+          ],
+          ["014", "Base 1,400 ft", "<iwxxm:base uom=\"[ft_i]\">1400</iwxxm:base>"]
+        ]
+      },
+      {
+        "tac": "BECMG",
+        "words": "Lasting change",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "BECMG",
+            "Conditions change, then stay changed",
+            "changeIndicator=\"BECOMING\""
+          ]
+        ]
+      },
+      {
+        "tac": "2422/2424",
+        "words": "24th, 22:00 to 24:00 UTC",
+        "level": 1,
+        "note": "",
+        "parts": [
+          [
+            "2422",
+            "From 22:00",
+            "<gml:beginPosition>2026-12-24T22:00:00Z</gml:beginPosition>"
+          ],
+          [
+            "2424",
+            "To 24:00, end of day",
+            "<gml:endPosition>2026-12-24T24:00:00Z</gml:endPosition>"
+          ]
+        ]
+      },
+      {
+        "tac": "07006KT",
+        "words": "Wind from 70° at 6 kt",
+        "level": 1,
+        "note": "",
+        "parts": [
+          [
+            "070",
+            "From 70°",
+            "<iwxxm:meanWindDirection uom=\"deg\">70</iwxxm:meanWindDirection>"
+          ],
+          [
+            "06",
+            "Mean speed 6 kt",
+            "<iwxxm:meanWindSpeed uom=\"[kn_i]\">6</iwxxm:meanWindSpeed>"
+          ],
+          ["KT", "Unit: knots", "uom=\"[kn_i]\""]
+        ]
+      },
+      {
+        "tac": "=",
+        "words": "End of report",
+        "level": 0,
+        "note": "Punctuation. Nothing is written to IWXXM.",
+        "parts": [["=", "Marks the end of the report", ""]]
+      }
+    ],
+    "extras": [
+      {
+        "tac": "File header",
+        "words": "How every IWXXM file starts",
+        "level": 0,
+        "note": "xmlns gives each set of tags a short prefix. The addresses are names, not pages to open.",
+        "parts": [
+          [
+            "XML",
+            "An XML file, saved as UTF-8 text",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+          ],
+          [
+            "iwxxm:",
+            "Weather report tags from ICAO and WMO",
+            "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\""
+          ],
+          [
+            "xlink:",
+            "Links, such as to code lists",
+            "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+          ],
+          [
+            "gml:",
+            "Times, positions and shapes",
+            "xmlns:gml=\"http://www.opengis.net/gml/3.2\""
+          ],
+          [
+            "aixm:",
+            "Airports, airspace and units",
+            "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\""
+          ],
+          [
+            "xsi:",
+            "XML helper tags, unused here",
+            "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+          ],
+          [
+            "gml:id",
+            "Report id. Same TAC, same id",
+            "gml:id=\"uuid.4522424b-cb62-48f8-b06e-26e2baf3dcee\""
+          ]
+        ]
+      },
+      {
+        "tac": "Report status",
+        "words": "Normal, for real use",
+        "level": 0,
+        "note": "COR or AMD in the TAC changes these.",
+        "parts": [
+          ["reportStatus", "Not a correction or amendment", "reportStatus=\"NORMAL\""],
+          [
+            "permissibleUsage",
+            "For real use, not an exercise",
+            "permissibleUsage=\"OPERATIONAL\""
+          ]
+        ]
+      },
+      {
+        "tac": "Grouping tags",
+        "words": "Hold related values together",
+        "level": 0,
+        "note": "They add no weather values of their own.",
+        "parts": [
+          ["baseForecast", "The main forecast", "<iwxxm:baseForecast>"],
+          [
+            "MeteorologicalAerodromeForecast",
+            "Airport forecast, not CAVOK",
+            "<iwxxm:MeteorologicalAerodromeForecast cloudAndVisibilityOK=\"false\">"
+          ],
+          [
+            "phenomenonTime",
+            "Link: same period as the whole TAF",
+            "<iwxxm:phenomenonTime xlink:href=\"#validPeriod\"/>"
+          ],
+          ["cloud", "All the cloud layers", "<iwxxm:cloud>"],
+          [
+            "AerodromeCloudForecast",
+            "Forecast cloud at the airport",
+            "<iwxxm:AerodromeCloudForecast>"
+          ],
+          ["layer", "One cloud layer", "<iwxxm:layer>"],
+          ["changeForecast", "One change group", "<iwxxm:changeForecast>"]
+        ]
+      }
+    ]
+  },
+  "sigmet": {
+    "groups": [
+      {
+        "tac": "TTZP SIGMET 2",
+        "words": "SIGMET number 2 for TTZP",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "TTZP",
+            "Air traffic services unit",
+            "<aixm:designator>TTZP</aixm:designator>"
+          ],
+          ["SIGMET", "Report type", "<iwxxm:SIGMET"],
+          ["2", "Sequence number", "<iwxxm:sequenceNumber>2</iwxxm:sequenceNumber>"]
+        ]
+      },
+      {
+        "tac": "VALID 241200/241600",
+        "words": "Valid on the 24th, 12:00 to 16:00 UTC",
+        "level": 0,
+        "note": "No separate issue time in this TAC, so IWXXM uses the start of validity.",
+        "parts": [
+          [
+            "241200",
+            "From the 24th, 12:00",
+            "<gml:beginPosition>2026-12-24T12:00:00Z</gml:beginPosition>"
+          ],
+          [
+            "241600",
+            "To the 24th, 16:00",
+            "<gml:endPosition>2026-12-24T16:00:00Z</gml:endPosition>"
+          ]
+        ]
+      },
+      {
+        "tac": "TTPP-",
+        "words": "Watch office TTPP",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "TTPP",
+            "Meteorological watch office",
+            "<aixm:designator>TTPP</aixm:designator>"
+          ],
+          ["-", "Ends the heading", ""]
+        ]
+      },
+      {
+        "tac": "TTZP PIARCO FIR",
+        "words": "Piarco flight information region",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["TTZP", "Region code", "<aixm:designator>TTZP</aixm:designator>"],
+          ["PIARCO FIR", "Region name", "<aixm:name>PIARCO FIR</aixm:name>"]
+        ]
+      },
+      {
+        "tac": "EMBD TS",
+        "words": "Embedded thunderstorms",
+        "level": 0,
+        "note": "Two words become one entry in the WMO code list.",
+        "parts": [
+          [
+            "EMBD",
+            "Embedded in cloud layers",
+            "<iwxxm:phenomenon xlink:href=\"http://codes.wmo.int/49-2/SigWxPhenomena/EMBD_TS\"/>"
+          ],
+          ["TS", "Thunderstorms", "in the same code"]
+        ]
+      },
+      {
+        "tac": "OBS AT 1150Z",
+        "words": "Observed at 11:50 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["OBS", "Observed, not forecast", "timeIndicator=\"OBSERVATION\""],
+          ["1150Z", "11:50 UTC", "2026-12-24T11:50:00Z"]
+        ]
+      },
+      {
+        "tac": "WI N1200 W06000 - N1400 W05800 - N1200 W05600 - N1000 W05800 - N1200 W06000",
+        "words": "Inside a four-sided area",
+        "level": 0,
+        "note": "Degrees and minutes become decimal degrees. South and west are negative.",
+        "parts": [
+          ["WI", "Within a closed area", "<gml:PolygonPatch>"],
+          ["N1200 W06000", "12°00′N 60°00′W", "12.0000 -60.0000"],
+          ["N1400 W05800", "14°00′N 58°00′W", "14.0000 -58.0000"],
+          ["N1200 W05600", "12°00′N 56°00′W", "12.0000 -56.0000"],
+          ["N1000 W05800", "10°00′N 58°00′W", "10.0000 -58.0000"]
+        ]
+      },
+      {
+        "tac": "TOP FL450",
+        "words": "Cloud tops at flight level 450",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["TOP", "Upper limit", "<aixm:upperLimit uom=\"FL\">"],
+          [
+            "FL450",
+            "Flight level 450",
+            "<aixm:upperLimit uom=\"FL\">450</aixm:upperLimit>"
+          ]
+        ]
+      },
+      {
+        "tac": "MOV W 10KT",
+        "words": "Moving west at 10 kt",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "W",
+            "Towards the west, 270°",
+            "<iwxxm:directionOfMotion uom=\"deg\">270</iwxxm:directionOfMotion>"
+          ],
+          [
+            "10KT",
+            "10 kt",
+            "<iwxxm:speedOfMotion uom=\"[kn_i]\">10</iwxxm:speedOfMotion>"
+          ]
+        ]
+      },
+      {
+        "tac": "NC",
+        "words": "No change in intensity",
+        "level": 0,
+        "note": "",
+        "parts": [["NC", "No change", "intensityChange=\"NO_CHANGE\""]]
+      },
+      {
+        "tac": "=",
+        "words": "End of report",
+        "level": 0,
+        "note": "Punctuation. Nothing is written to IWXXM.",
+        "parts": [["=", "Marks the end of the report", ""]]
+      }
+    ],
+    "extras": [
+      {
+        "tac": "File header",
+        "words": "How every IWXXM file starts",
+        "level": 0,
+        "note": "xmlns gives each set of tags a short prefix. The addresses are names, not pages to open.",
+        "parts": [
+          [
+            "XML",
+            "An XML file, saved as UTF-8 text",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+          ],
+          [
+            "iwxxm:",
+            "Weather report tags from ICAO and WMO",
+            "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\""
+          ],
+          [
+            "xlink:",
+            "Links, such as to code lists",
+            "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+          ],
+          [
+            "gml:",
+            "Times, positions and shapes",
+            "xmlns:gml=\"http://www.opengis.net/gml/3.2\""
+          ],
+          [
+            "aixm:",
+            "Airports, airspace and units",
+            "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\""
+          ],
+          [
+            "xsi:",
+            "XML helper tags, unused here",
+            "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+          ],
+          [
+            "gml:id",
+            "Report id. Same TAC, same id",
+            "gml:id=\"uuid.2ab2fa08-075d-4f6f-a67c-97d046d0ad6c\""
+          ]
+        ]
+      },
+      {
+        "tac": "Report status",
+        "words": "Normal, for real use",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["reportStatus", "Not a correction or amendment", "reportStatus=\"NORMAL\""],
+          [
+            "permissibleUsage",
+            "For real use, not an exercise",
+            "permissibleUsage=\"OPERATIONAL\""
+          ]
+        ]
+      },
+      {
+        "tac": "Grouping tags",
+        "words": "Hold related values together",
+        "level": 0,
+        "note": "They add no weather values of their own.",
+        "parts": [
+          [
+            "analysisCollection",
+            "Everything known about the hazard",
+            "<iwxxm:analysisCollection>"
+          ],
+          [
+            "analysisAndForecastPositionAnalysis",
+            "The hazard now, and later if given",
+            "<iwxxm:analysisAndForecastPositionAnalysis>"
+          ],
+          ["analysis", "The hazard as observed or forecast", "<iwxxm:analysis>"],
+          ["member", "One hazard area", "<iwxxm:member>"],
+          ["geometry", "Its shape and height", "<iwxxm:geometry>"],
+          ["AirspaceVolume", "A block of airspace", "<aixm:AirspaceVolume>"]
+        ]
+      }
+    ]
+  },
+  "vaa": {
+    "groups": [
+      {
+        "tac": "DTG: 20240923/0130Z",
+        "words": "Issued 23 September 2024, 01:30 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["20240923", "23 September 2024", "2024-09-23"],
+          ["0130Z", "01:30 UTC", "01:30:00"]
+        ]
+      },
+      {
+        "tac": "VAAC: TOKYO",
+        "words": "Tokyo Volcanic Ash Advisory Centre",
+        "level": 0,
+        "note": "",
+        "parts": [["TOKYO", "Issuing centre", "<aixm:name>TOKYO</aixm:name>"]]
+      },
+      {
+        "tac": "VOLCANO: KARYMSKY 1000-13",
+        "words": "Karymsky, volcano number 1000-13",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "KARYMSKY 1000-13",
+            "Name and number together",
+            "<metce:name>KARYMSKY 1000-13</metce:name>"
+          ]
+        ]
+      },
+      {
+        "tac": "PSN: N5403 E15927",
+        "words": "54°03′N 159°27′E",
+        "level": 0,
+        "note": "Degrees and minutes become decimal degrees.",
+        "parts": [
+          ["N5403", "54°03′ north", "54.05"],
+          ["E15927", "159°27′ east", "159.45"]
+        ]
+      },
+      {
+        "tac": "AREA: RUSSIA",
+        "words": "State or region: Russia",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "RUSSIA",
+            "State or region",
+            "<iwxxm:stateOrRegion>RUSSIA</iwxxm:stateOrRegion>"
+          ]
+        ]
+      },
+      {
+        "tac": "SOURCE ELEV: 1536M AMSL",
+        "words": "1,536 m above mean sea level",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "1536M",
+            "1,536 metres",
+            "<iwxxm:sourceElevationAMSL uom=\"m\">1536</iwxxm:sourceElevationAMSL>"
+          ],
+          ["AMSL", "Above mean sea level", "sourceElevationAMSL"]
+        ]
+      },
+      {
+        "tac": "ADVISORY NR: 2024/4",
+        "words": "Advisory 4 of 2024",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "2024/4",
+            "Advisory number",
+            "<iwxxm:advisoryNumber>2024/4</iwxxm:advisoryNumber>"
+          ]
+        ]
+      },
+      {
+        "tac": "INFO SOURCE: HIMAWARI-8",
+        "words": "Source: Himawari-8 satellite",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "HIMAWARI-8",
+            "Information source",
+            "<iwxxm:informationSource>HIMAWARI-8</iwxxm:informationSource>"
+          ]
+        ]
+      },
+      {
+        "tac": "ERUPTION DETAILS: ERUPTION AT 20240923/0000Z FL300 REPORTED",
+        "words": "Erupted 23 September 00:00 UTC, reported to FL300",
+        "level": 0,
+        "note": "One line splits in two: the time moves into the volcano record.",
+        "parts": [
+          [
+            "20240923/0000Z",
+            "Eruption time",
+            "<metce:eruptionDate>2024-09-23T00:00:00Z</metce:eruptionDate>"
+          ],
+          [
+            "FL300 REPORTED",
+            "Rest of the text, kept as written",
+            "<iwxxm:eruptionDetails>FL300 REPORTED</iwxxm:eruptionDetails>"
+          ]
+        ]
+      },
+      {
+        "tac": "OBS VA DTG: 23/0100Z",
+        "words": "Observed on the 23rd, 01:00 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "23/0100Z",
+            "Observation time",
+            "<gml:timePosition>2024-09-23T01:00:00Z</gml:timePosition>"
+          ]
+        ]
+      },
+      {
+        "tac": "OBS VA CLD: FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV SE 20KT",
+        "words": "Ash from FL250 to FL300, moving south-east at 20 kt",
+        "level": 0,
+        "note": "IWXXM repeats the first corner to close the area.",
+        "parts": [
+          [
+            "FL250",
+            "Bottom of the ash",
+            "<aixm:lowerLimit uom=\"FL\">250</aixm:lowerLimit>"
+          ],
+          [
+            "300",
+            "Top of the ash",
+            "<aixm:upperLimit uom=\"FL\">300</aixm:upperLimit>"
+          ],
+          [
+            "N5400 E15930 - …",
+            "Area with 3 corners",
+            "54.00 159.50 54.00 161.00 53.00 159.75"
+          ],
+          [
+            "MOV SE",
+            "Towards 135°",
+            "<iwxxm:directionOfMotion uom=\"deg\">135</iwxxm:directionOfMotion>"
+          ],
+          [
+            "20KT",
+            "20 kt",
+            "<iwxxm:speedOfMotion uom=\"[kn_i]\">20</iwxxm:speedOfMotion>"
+          ]
+        ]
+      },
+      {
+        "tac": "FCST VA CLD +6 HR: 23/0700Z FL250/350 N5130 E16030 - N5130 E16230 - N5330 E16230 - N5330 E16030",
+        "words": "23rd 07:00 UTC: ash from FL250 to FL350",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "23/0700Z",
+            "Forecast time",
+            "<gml:timePosition>2024-09-23T07:00:00Z</gml:timePosition>"
+          ],
+          [
+            "FL250/350",
+            "Bottom and top",
+            "<aixm:upperLimit uom=\"FL\">350</aixm:upperLimit>"
+          ],
+          [
+            "N5130 E16030 - …",
+            "Area with 4 corners",
+            "51.50 160.50 51.50 162.50 53.50 162.50 53.50 160.50"
+          ]
+        ]
+      },
+      {
+        "tac": "FCST VA CLD +12 HR: 23/1300Z SFC/FL270 N4830 E16130 - N4830 E16600 - N5300 E16600 - N5300 E16130",
+        "words": "23rd 13:00 UTC: ash from the surface to FL270",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "23/1300Z",
+            "Forecast time",
+            "<gml:timePosition>2024-09-23T13:00:00Z</gml:timePosition>"
+          ],
+          ["SFC", "From the surface", "<aixm:lowerLimit>GND</aixm:lowerLimit>"],
+          [
+            "FL270",
+            "Up to flight level 270",
+            "<aixm:upperLimit uom=\"FL\">270</aixm:upperLimit>"
+          ],
+          [
+            "N4830 E16130 - …",
+            "Area with 4 corners",
+            "48.50 161.50 48.50 166.00 53.00 166.00 53.00 161.50"
+          ]
+        ]
+      },
+      {
+        "tac": "FCST VA CLD +18 HR: 23/1900Z NO VA EXP",
+        "words": "23rd 19:00 UTC: no ash expected",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "23/1900Z",
+            "Forecast time",
+            "<gml:timePosition>2024-09-23T19:00:00Z</gml:timePosition>"
+          ],
+          [
+            "NO VA EXP",
+            "No volcanic ash expected",
+            "status=\"NO_VOLCANIC_ASH_EXPECTED\""
+          ]
+        ]
+      },
+      {
+        "tac": "RMK: NIL",
+        "words": "No remarks",
+        "level": 0,
+        "note": "Written as an empty element with a reason.",
+        "parts": [
+          [
+            "NIL",
+            "Nothing to add",
+            "<iwxxm:remarks nilReason=\"http://codes.wmo.int/common/nil/inapplicable\"/>"
+          ]
+        ]
+      },
+      {
+        "tac": "NXT ADVISORY: 20240923/0730Z",
+        "words": "Next advisory 23 September, 07:30 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "20240923/0730Z",
+            "Next issue time",
+            "<gml:timePosition>2024-09-23T07:30:00Z</gml:timePosition>"
+          ]
+        ]
+      }
+    ],
+    "extras": [
+      {
+        "tac": "File header",
+        "words": "How every IWXXM file starts",
+        "level": 0,
+        "note": "xmlns gives each set of tags a short prefix. The addresses are names, not pages to open.",
+        "parts": [
+          [
+            "XML",
+            "An XML file, saved as UTF-8 text",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+          ],
+          [
+            "VolcanicAshAdvisory",
+            "Report type: volcanic ash advisory",
+            "<iwxxm:VolcanicAshAdvisory"
+          ],
+          [
+            "iwxxm:",
+            "Weather report tags from ICAO and WMO",
+            "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\""
+          ],
+          [
+            "xlink:",
+            "Links, such as to code lists, unused here",
+            "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+          ],
+          [
+            "gml:",
+            "Times, positions and shapes",
+            "xmlns:gml=\"http://www.opengis.net/gml/3.2\""
+          ],
+          [
+            "aixm:",
+            "Airports, airspace and units",
+            "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\""
+          ],
+          [
+            "metce:",
+            "WMO names, such as volcanoes",
+            "xmlns:metce=\"http://def.wmo.int/metce/2013\""
+          ],
+          [
+            "xsi:",
+            "XML helper tags, unused here",
+            "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+          ],
+          [
+            "gml:id",
+            "Report id. Same TAC, same id",
+            "gml:id=\"uuid.9d8136de-2221-4dd2-9808-34c73962b97a\""
+          ]
+        ]
+      },
+      {
+        "tac": "Report status",
+        "words": "Normal, for real use",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["reportStatus", "Not a correction or amendment", "reportStatus=\"NORMAL\""],
+          [
+            "permissibleUsage",
+            "For real use, not an exercise",
+            "permissibleUsage=\"OPERATIONAL\""
+          ]
+        ]
+      },
+      {
+        "tac": "Grouping tags",
+        "words": "Hold related values together",
+        "level": 0,
+        "note": "They add no weather values of their own.",
+        "parts": [
+          ["observation", "The observed ash", "<iwxxm:observation>"],
+          [
+            "VolcanicAshObservedOrEstimatedConditions",
+            "Ash details are given",
+            "<iwxxm:VolcanicAshObservedOrEstimatedConditions status=\"PROVIDED\">"
+          ]
+        ]
+      }
+    ]
+  },
+  "tca": {
+    "groups": [
+      {
+        "tac": "DTG: 20040925/1900Z",
+        "words": "Issued 25 September 2004, 19:00 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["20040925", "25 September 2004", "2004-09-25"],
+          ["1900Z", "19:00 UTC", "19:00:00"]
+        ]
+      },
+      {
+        "tac": "TCAC: YUFO",
+        "words": "Issued by centre YUFO",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "YUFO",
+            "Tropical cyclone advisory centre",
+            "<aixm:designator>YUFO</aixm:designator>"
+          ]
+        ]
+      },
+      {
+        "tac": "TC: GLORIA",
+        "words": "Tropical cyclone Gloria",
+        "level": 0,
+        "note": "",
+        "parts": [["GLORIA", "Name", "<metce:name>GLORIA</metce:name>"]]
+      },
+      {
+        "tac": "ADVISORY NR: 2004/13",
+        "words": "Advisory 13 of 2004",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "2004/13",
+            "Advisory number",
+            "<iwxxm:advisoryNumber>2004/13</iwxxm:advisoryNumber>"
+          ]
+        ]
+      },
+      {
+        "tac": "OBS PSN: 25/1800Z N2706 W07306",
+        "words": "At 27°06′N 73°06′W on the 25th, 18:00 UTC",
+        "level": 0,
+        "note": "Degrees and minutes become decimal degrees. West is negative.",
+        "parts": [
+          [
+            "25/1800Z",
+            "Observation time",
+            "<gml:timePosition>2004-09-25T18:00:00Z</gml:timePosition>"
+          ],
+          ["N2706 W07306", "Centre position", "27.1 -73.1"]
+        ]
+      },
+      {
+        "tac": "CB: WI 250NM OF TC CENTRE TOP FL500",
+        "words": "Cumulonimbus within 250 NM, tops FL500",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "WI 250NM",
+            "Circle, 250 NM radius",
+            "<gml:radius uom=\"[nmi_i]\">250</gml:radius>"
+          ],
+          ["OF TC CENTRE", "Centred on the cyclone", "27.1 -73.1"],
+          [
+            "TOP FL500",
+            "Tops at flight level 500",
+            "<aixm:upperLimit uom=\"FL\">500</aixm:upperLimit>"
+          ]
+        ]
+      },
+      {
+        "tac": "MOV: NW 20KMH",
+        "words": "Moving north-west at 20 km/h",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["MOV", "Moving", "<iwxxm:movement>MOVING</iwxxm:movement>"],
+          [
+            "NW",
+            "Towards 315°",
+            "<iwxxm:movementDirection uom=\"deg\">315</iwxxm:movementDirection>"
+          ],
+          [
+            "20KMH",
+            "20 km/h",
+            "<iwxxm:movementSpeed uom=\"km/h\">20</iwxxm:movementSpeed>"
+          ]
+        ]
+      },
+      {
+        "tac": "INTST CHANGE: INTSF",
+        "words": "Getting stronger",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "INTSF",
+            "Intensifying",
+            "<iwxxm:intensityChange>INTENSIFY</iwxxm:intensityChange>"
+          ]
+        ]
+      },
+      {
+        "tac": "C: 965HPA",
+        "words": "Central pressure 965 hPa",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "965",
+            "965",
+            "<iwxxm:centralPressure uom=\"hPa\">965</iwxxm:centralPressure>"
+          ],
+          ["HPA", "Unit: hectopascals", "uom=\"hPa\""]
+        ]
+      },
+      {
+        "tac": "MAX WIND: 22MPS",
+        "words": "Maximum wind 22 m/s",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "22",
+            "22",
+            "<iwxxm:maximumSurfaceWindSpeed uom=\"m/s\">22</iwxxm:maximumSurfaceWindSpeed>"
+          ],
+          ["MPS", "Unit: metres per second", "uom=\"m/s\""]
+        ]
+      },
+      {
+        "tac": "FCST PSN +6 HR: 25/2200Z N2748 W07350",
+        "words": "27°48′N 73°50′W on the 25th, 22:00 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "25/2200Z",
+            "Forecast time",
+            "<gml:timePosition>2004-09-25T22:00:00Z</gml:timePosition>"
+          ],
+          ["N2748 W07350", "Forecast position", "27.8 -73.83333"]
+        ]
+      },
+      {
+        "tac": "FCST MAX WIND +6 HR: 22MPS",
+        "words": "Maximum wind 22 m/s",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "22MPS",
+            "22 metres per second",
+            "<iwxxm:maximumSurfaceWindSpeed uom=\"m/s\">22</iwxxm:maximumSurfaceWindSpeed>"
+          ]
+        ]
+      },
+      {
+        "tac": "RMK: NIL",
+        "words": "No remarks",
+        "level": 0,
+        "note": "Written as an empty element with a reason.",
+        "parts": [
+          [
+            "NIL",
+            "Nothing to add",
+            "<iwxxm:remarks nilReason=\"http://codes.wmo.int/common/nil/inapplicable\"/>"
+          ]
+        ]
+      },
+      {
+        "tac": "NXT MSG: 20040925/2000Z",
+        "words": "Next message 25 September, 20:00 UTC",
+        "level": 0,
+        "note": "",
+        "parts": [
+          [
+            "20040925/2000Z",
+            "Next issue time",
+            "<gml:timePosition>2004-09-25T20:00:00Z</gml:timePosition>"
+          ]
+        ]
+      }
+    ],
+    "extras": [
+      {
+        "tac": "File header",
+        "words": "How every IWXXM file starts",
+        "level": 0,
+        "note": "xmlns gives each set of tags a short prefix. The addresses are names, not pages to open.",
+        "parts": [
+          [
+            "XML",
+            "An XML file, saved as UTF-8 text",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+          ],
+          [
+            "TropicalCycloneAdvisory",
+            "Report type: tropical cyclone advisory",
+            "<iwxxm:TropicalCycloneAdvisory"
+          ],
+          [
+            "iwxxm:",
+            "Weather report tags from ICAO and WMO",
+            "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\""
+          ],
+          [
+            "xlink:",
+            "Links, such as to code lists, unused here",
+            "xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+          ],
+          [
+            "gml:",
+            "Times, positions and shapes",
+            "xmlns:gml=\"http://www.opengis.net/gml/3.2\""
+          ],
+          [
+            "aixm:",
+            "Airports, airspace and units",
+            "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\""
+          ],
+          [
+            "metce:",
+            "WMO names, such as volcanoes",
+            "xmlns:metce=\"http://def.wmo.int/metce/2013\""
+          ],
+          [
+            "xsi:",
+            "XML helper tags, unused here",
+            "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+          ],
+          [
+            "gml:id",
+            "Report id. Same TAC, same id",
+            "gml:id=\"uuid.48747cd1-b992-4817-9046-c84ddc7d193d\""
+          ]
+        ]
+      },
+      {
+        "tac": "Report status",
+        "words": "Normal, for real use",
+        "level": 0,
+        "note": "",
+        "parts": [
+          ["reportStatus", "Not a correction or amendment", "reportStatus=\"NORMAL\""],
+          [
+            "permissibleUsage",
+            "For real use, not an exercise",
+            "permissibleUsage=\"OPERATIONAL\""
+          ]
+        ]
+      },
+      {
+        "tac": "Grouping tags",
+        "words": "Hold related values together",
+        "level": 0,
+        "note": "They add no weather values of their own.",
+        "parts": [
+          ["observation", "The observed cyclone", "<iwxxm:observation>"],
+          [
+            "TropicalCycloneObservedConditions",
+            "Position, movement and strength",
+            "<iwxxm:TropicalCycloneObservedConditions>"
+          ],
+          ["forecast", "One forecast time", "<iwxxm:forecast>"],
+          [
+            "TropicalCycloneForecastConditions",
+            "Forecast position and strength",
+            "<iwxxm:TropicalCycloneForecastConditions>"
+          ]
+        ]
+      }
+    ]
+  }
+}

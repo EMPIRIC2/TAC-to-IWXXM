@@ -47,6 +47,7 @@ const PAGE_MARKER: Record<string, string> = {
   stations: 'health-page',
   preferences: 'preferences-page',
   results: 'results-page',
+  breakdown: 'breakdown-page',
   feed: 'feed-page',
   help: 'help-page',
   profile: 'profile-page',
