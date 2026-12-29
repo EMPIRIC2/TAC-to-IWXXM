@@ -8,6 +8,8 @@ and AIRMET, and still rejects SIGMET. [Corpus: tests] [Corpus: api]
 
 from __future__ import annotations
 
+import importlib
+from datetime import datetime, tzinfo
 from pathlib import Path
 
 import pytest
@@ -36,6 +38,22 @@ _NS = {
     "3.0.0": "http://icao.int/iwxxm/3.0",
 }
 _PINS = ("2023-1", "2025-2", "3.0.0")
+
+
+class _FrozenClock(datetime):
+    """A clock that stands still."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> _FrozenClock:
+        return cls(2024, 9, 23, 1, 30, tzinfo=tz)
+
+
+@pytest.fixture(autouse=True)
+def _one_moment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two conversions write the same translation time, also when a second passes between them."""
+    monkeypatch.setattr(importlib.import_module("tac2iwxxm.convert"), "datetime", _FrozenClock)
+    # The document of a failed translation imports datetime when it is written.
+    monkeypatch.setattr("datetime.datetime", _FrozenClock)
 
 
 def _tac(name: str) -> str:
