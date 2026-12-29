@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import importlib
 import json
-from datetime import UTC, datetime
+from datetime import datetime, tzinfo
 from pathlib import Path
 
 import pytest
@@ -34,6 +34,22 @@ _NS = {
     "2025-2": "http://icao.int/iwxxm/2025-2",
     "2023-1": "http://icao.int/iwxxm/2023-1",
 }
+
+
+class _FrozenClock(datetime):
+    """A clock that stands still."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> _FrozenClock:
+        return cls(2024, 9, 23, 1, 30, tzinfo=tz)
+
+
+@pytest.fixture(autouse=True)
+def _one_moment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two conversions write the same translation time, also when a second passes between them."""
+    monkeypatch.setattr(importlib.import_module("tac2iwxxm.convert"), "datetime", _FrozenClock)
+    # The document of a failed translation imports datetime when it is written.
+    monkeypatch.setattr("datetime.datetime", _FrozenClock)
 
 
 def _case(case_id: str) -> dict:
@@ -152,14 +168,7 @@ def test_ca_eccc_does_not_take_these_products(
     assert any(issue.code == "UNSUPPORTED_PROFILE" for issue in legacy.issues)
 
 
-def test_ca_eccc_converts_vaa_the_same_way(monkeypatch: pytest.MonkeyPatch) -> None:
-    frozen = datetime(2024, 9, 23, 1, 30, tzinfo=UTC)
-
-    def _now(_tz: object = None) -> datetime:
-        return frozen
-
-    convert_module = importlib.import_module("tac2iwxxm.convert")
-    monkeypatch.setattr(convert_module, "datetime", type("Clock", (), {"now": staticmethod(_now)}))
+def test_ca_eccc_converts_vaa_the_same_way() -> None:
     tac = _tac("vaa_a7_2")
     legacy = convert(tac, product="VAA", profile="ca_eccc", iwxxm_version="3.0.0")
     shadow = convert_shadow(tac, product="VAA", profile="ca_eccc", iwxxm_version="3.0.0")

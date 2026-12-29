@@ -36,6 +36,17 @@ _COMPOUND_MOVEMENT = re.compile(
     re.IGNORECASE,
 )
 _FIR_LABEL = re.compile(r"\b(?P<kind>FIR(?:/UIR)?)\b")
+_TEST_SENTENCE = (
+    r"THIS\s+IS\s+(?:A\s+TEST|AN\s+EXERCISE)\b(?:\s+(?:SIGMET|AIRMET|MESSAGE|REPORT)\b)?"
+    r"(?:[\s.,]*PLEASE\s+DISREGARD\b)?"
+)
+# ICAO puts TEST or EXER straight after the name of the region. TEST in another place, or in a
+# second report, is not a marker.
+_USAGE_MARKER = re.compile(
+    r"\A(?:(?!\b(?:SIGMET|AIRMET)\b)[^=])*\b(?:SIGMET|AIRMET)\b(?:(?!\b(?:FIR|UIR|CTA)\b)[^=])*\b(?:FIR|UIR|CTA)(?:/(?:FIR|UIR|CTA))?\s+"
+    rf"(?P<marker>(?:TEST|EXER(?:CISE)?)\b(?:[\s.,]+{_TEST_SENTENCE})?|{_TEST_SENTENCE})",
+    re.IGNORECASE,
+)
 _REMARK_TOKEN = re.compile(r"(?<![A-Z0-9])RMK(?![A-Z0-9])")
 _NAME_WORD_LIMIT = 4
 _HALF_CIRCLE = 180.0
@@ -173,6 +184,57 @@ def without_cancellation_remark(body: str) -> str:
     if remark is None:
         return body
     return body[: remark.start()].rstrip()
+
+
+def usage_marker(tac: str) -> str | None:
+    """
+    Return the test or exercise marker after the region name of a SIGMET or AIRMET.
+
+    Parameters
+    ----------
+    tac : str
+        Report text, with its header.
+
+    Returns
+    -------
+    str | None
+        Marker with single spaces, or None when the report has no marker there.
+
+    Examples
+    --------
+    >>> usage_marker("YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD SHANLON FIR TEST=")
+    'TEST'
+    >>> usage_marker("YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD SHANLON FIR SEV TURB VA TEST=") is None
+    True
+    """
+    match = _USAGE_MARKER.search(tac)
+    return " ".join(match.group("marker").split()) if match else None
+
+
+def without_usage_marker(text: str) -> tuple[str, bool]:
+    """
+    Take the test or exercise marker out of a SIGMET or AIRMET.
+
+    Parameters
+    ----------
+    text : str
+        Report text, with its header.
+
+    Returns
+    -------
+    tuple[str, bool]
+        Text without the marker, and True when the report ends at the marker.
+
+    Examples
+    --------
+    >>> without_usage_marker("YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD SHANLON FIR TEST")
+    ('YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD SHANLON FIR ', True)
+    """
+    match = _USAGE_MARKER.search(text)
+    if match is None:
+        return text, False
+    rest = text[match.end() :].lstrip(" .,")
+    return text[: match.start("marker")] + rest, not rest.partition("=")[0].strip()
 
 
 def flight_information_region_name(body: str, designator: str, watch_office: str = "") -> str:

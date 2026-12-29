@@ -75,6 +75,20 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
 """
         )
 
+    if ir.get("no_weather"):
+        head = _sigmet_header_units(ir, ns=ns, gml_id=gml_id, issue=issue).format(cancel_attr="")
+        return (
+            head
+            + f"""  <iwxxm:validPeriod>
+    <gml:TimePeriod gml:id="t.valid">
+      <gml:beginPosition>{begin}</gml:beginPosition>
+      <gml:endPosition>{end}</gml:endPosition>
+    </gml:TimePeriod>
+  </iwxxm:validPeriod>
+</iwxxm:{root}>
+"""
+        )
+
     phenom = _sigmet_phenomenon_href(str(ir["phenomenon"]))
     intensity = str(ir.get("intensity_change", "NO_CHANGE"))
     locations_raw = ir.get("locations")

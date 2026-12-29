@@ -280,6 +280,9 @@ def emit_airmet_annex3(
 """
         )
 
+    if ir.get("no_weather"):
+        return units.format(cancel_attr="") + "</iwxxm:AIRMET>\n"
+
     phenom = phenomenon_href or _AIR_PHENOM_HREF.format(code=ir["phenomenon"])
     time_indicator = str(ir.get("time_indicator", "OBSERVATION"))
     outlook_raw = ir.get("outlook") if with_outlook else None

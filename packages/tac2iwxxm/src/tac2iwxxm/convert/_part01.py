@@ -345,15 +345,18 @@ def _permissible_usage_attrs(tac: str) -> str:
     str
         ``permissibleUsage="OPERATIONAL"``, or the non-operational attributes.
     """
+    marker = usage_marker(tac)
     exercise = _EXERCISE_WORD.search(tac) is not None
     status_test = _STATUS_TEST.search(tac) is not None
     remark_test = _THIS_IS_A_TEST.search(tac) is not None
-    if not exercise and not status_test and not remark_test:
+    if marker is None and not exercise and not status_test and not remark_test:
         return 'permissibleUsage="OPERATIONAL"'
     reason = "EXERCISE" if exercise else "TEST"
     remark = _remark_text(tac)
     if remark:
         note = remark
+    elif marker is not None and " " in marker:
+        note = marker
     elif exercise:
         note = "Exercise bulletin"
     else:
@@ -372,7 +375,7 @@ def _apply_permissible_usage(xml: str, tac: str) -> str:
     Parameters
     ----------
     xml : str
-        Successful convert document.
+        Convert document, or the document of a failed translation.
 
     tac : str
         Original TAC text.

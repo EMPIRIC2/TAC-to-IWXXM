@@ -152,13 +152,16 @@ def convert(
         span_start, span_end = _content_bounds(tac)
         quarantine_xml = refuse_nnnn_on_iwxxm(
             uuid_gml_ids(
-                _quarantine_xml(
-                    product_u,
-                    tac.strip(),
-                    effective_iwxxm_version,
-                    bulletin_id=bulletin_id,
-                    centre_designator=translation_centre_designator or None,
-                    centre_name=translation_centre_name or None,
+                _apply_permissible_usage(
+                    _quarantine_xml(
+                        product_u,
+                        tac.strip(),
+                        effective_iwxxm_version,
+                        bulletin_id=bulletin_id,
+                        centre_designator=translation_centre_designator or None,
+                        centre_name=translation_centre_name or None,
+                    ),
+                    tac,
                 ),
                 tac.strip(),
             )
