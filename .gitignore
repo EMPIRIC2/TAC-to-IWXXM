@@ -195,6 +195,7 @@ packages/iwxxm-validate/rust/target/
 packages/iwxxm-validate/src/iwxxm_validate/schemas/iwxxm/
 packages/iwxxm-validate/src/iwxxm_validate/schemas/iwxxm-us/
 packages/iwxxm-validate/src/iwxxm_validate/schemas/LAST_SYNC.json
+packages/iwxxm-validate/.schema-sync-*/
 
 # — xsdata pydantic trees are committed (T3.7); ignore only bytecode
 packages/shared/src/metar_shared/iwxxm_xsd/**/__pycache__/

@@ -5,6 +5,10 @@ Copies pinned files from monorepo ``vendor/schemas/*`` into the package tree so
 hatch/maturin wheels can ship XSD + Schematron + catalogs without modelling /
 translation bulk (E10-34 / E10-6).
 
+Every wheel build and editable install runs this, often while another process
+validates reports from the same tree. So a file that is already correct is not
+touched, and a changed file is swapped in whole: a reader never finds a gap.
+
 Usage
 -----
 From repo root::
@@ -17,9 +21,12 @@ From repo root::
 from __future__ import annotations
 
 import argparse
+import filecmp
 import json
+import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -55,51 +62,58 @@ def _should_skip(path: Path, *, relative_to: Path) -> bool:
     return any(part in _SKIP_DIR_NAMES for part in parts)
 
 
-def _copy_tree(src: Path, dest: Path) -> int:
+def _tree_files(src: Path, dest: Path) -> dict[Path, Path]:
     """
-    Copy files from ``src`` to ``dest``, skipping excluded directory names.
+    Map each target under ``dest`` to its file in ``src``, skipping excluded directory names.
 
     Returns
     -------
-    int
-        Number of files copied.
+    dict[Path, Path]
+        Source file for each target path.
     """
     if not src.is_dir():
         raise FileNotFoundError(f"vendor source missing: {src}")
-    count = 0
-    for path in src.rglob("*"):
-        if not path.is_file():
-            continue
-        if _should_skip(path, relative_to=src):
-            continue
-        rel = path.relative_to(src)
-        target = dest / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, target)
-        count += 1
-    return count
+    return {
+        dest / path.relative_to(src): path
+        for path in src.rglob("*")
+        if path.is_file() and not _should_skip(path, relative_to=src)
+    }
 
 
-def _copy_version_runtime(version: str) -> int:
-    """Copy ``*.xsd`` and ``rule/**`` for one IWXXM release line."""
+def _version_files(version: str) -> dict[Path, Path]:
+    """Map the targets of ``*.xsd`` and ``rule/**`` for one IWXXM release line."""
     src_iwxxm = VENDOR / "iwxxm" / version / "IWXXM"
     if not src_iwxxm.is_dir():
         raise FileNotFoundError(f"IWXXM version tree missing: {src_iwxxm}")
     dest_iwxxm = DEST_ROOT / "iwxxm" / version / "IWXXM"
-    if dest_iwxxm.exists():
-        shutil.rmtree(dest_iwxxm)
-    dest_iwxxm.mkdir(parents=True)
-
-    count = 0
-    for xsd in sorted(src_iwxxm.glob("*.xsd")):
-        shutil.copy2(xsd, dest_iwxxm / xsd.name)
-        count += 1
-
     rule_src = src_iwxxm / "rule"
     if not rule_src.is_dir():
         raise FileNotFoundError(f"Schematron rule dir missing: {rule_src}")
-    count += _copy_tree(rule_src, dest_iwxxm / "rule")
-    return count
+    return {dest_iwxxm / xsd.name: xsd for xsd in src_iwxxm.glob("*.xsd")} | _tree_files(rule_src, dest_iwxxm / "rule")
+
+
+def _publish(files: dict[Path, Path]) -> None:
+    """Copy new and changed files into place; each one appears whole or not at all."""
+    # Same disk as the target, so os.replace is atomic; outside src, so no wheel picks it up.
+    with tempfile.TemporaryDirectory(prefix=".schema-sync-", dir=PACKAGE_ROOT) as staging:
+        for target, src in files.items():
+            if target.is_file() and filecmp.cmp(src, target, shallow=False):
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            fresh = Path(staging) / target.name
+            shutil.copy2(src, fresh)
+            os.replace(fresh, target)
+
+
+def _prune(root: Path, keep: set[Path]) -> None:
+    """Remove files under ``root`` that are not in ``keep``, then the folders that held only those."""
+    keep_dirs = {parent for path in keep for parent in path.parents}
+    for path in sorted(root.rglob("*"), reverse=True):
+        if path.is_dir():
+            if path not in keep_dirs:
+                path.rmdir()
+        elif path not in keep:
+            path.unlink()
 
 
 def sync(*, clean: bool = True) -> dict:
@@ -109,8 +123,8 @@ def sync(*, clean: bool = True) -> dict:
     Parameters
     ----------
     clean :
-        When True, remove previous ``iwxxm`` / ``iwxxm-us`` / ``iwxxm-ca`` trees before copy
-        (keeps ``MANIFEST.json``).
+        When True, remove files under ``iwxxm`` / ``iwxxm-us`` / ``iwxxm-ca`` that vendor no
+        longer has, after the copy (keeps ``MANIFEST.json``).
 
     Returns
     -------
@@ -123,27 +137,17 @@ def sync(*, clean: bool = True) -> dict:
     policy = _load_manifest()
     versions: list[str] = list(policy["iwxxm_versions"])
 
+    groups = {f"iwxxm/{version}": _version_files(version) for version in versions}
+    for name in ("iwxxm/externalSchema", "iwxxm-us", "iwxxm-ca"):
+        groups[name] = _tree_files(VENDOR / name, DEST_ROOT / name)
+    files = {target: src for group in groups.values() for target, src in group.items()}
+
+    _publish(files)
     if clean:
         for name in ("iwxxm", "iwxxm-us", "iwxxm-ca"):
-            target = DEST_ROOT / name
-            if target.exists():
-                shutil.rmtree(target)
+            _prune(DEST_ROOT / name, set(files))
 
-    DEST_ROOT.mkdir(parents=True, exist_ok=True)
-
-    counts: dict[str, int] = {}
-    for version in versions:
-        counts[f"iwxxm/{version}"] = _copy_version_runtime(version)
-
-    ext_src = VENDOR / "iwxxm" / "externalSchema"
-    counts["iwxxm/externalSchema"] = _copy_tree(ext_src, DEST_ROOT / "iwxxm" / "externalSchema")
-
-    us_src = VENDOR / "iwxxm-us"
-    counts["iwxxm-us"] = _copy_tree(us_src, DEST_ROOT / "iwxxm-us")
-
-    ca_src = VENDOR / "iwxxm-ca"
-    counts["iwxxm-ca"] = _copy_tree(ca_src, DEST_ROOT / "iwxxm-ca")
-
+    counts = {name: len(group) for name, group in groups.items()}
     total_files = sum(counts.values())
     total_bytes = sum(p.stat().st_size for p in DEST_ROOT.rglob("*") if p.is_file() and p.name != "MANIFEST.json")
 
@@ -168,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-clean",
         action="store_true",
-        help="Do not wipe prior iwxxm/iwxxm-us trees before copying",
+        help="Keep files that vendor no longer has",
     )
     args = parser.parse_args(argv)
     try:
