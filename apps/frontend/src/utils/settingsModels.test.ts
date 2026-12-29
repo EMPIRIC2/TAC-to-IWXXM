@@ -1,6 +1,6 @@
 /**
  * Rule catalogs and Code names models, page copy, and the phase 3 copy
- * catalog. [Corpus: fr FR-044 FR-098 FR-100 FR-101] [Corpus: ui-style]
+ * catalog. [Corpus: fr FR-044 FR-098 FR-101] [Corpus: ui-style]
  */
 import { describe, expect, it } from 'vitest';
 
@@ -17,13 +17,7 @@ import { defaultDisplayPreferences } from './displayPreferences';
 import { HELP_SECTIONS, helpLineText } from './helpPageCopy';
 import { findInternalDocRefs } from './internalDocRefGuard';
 import { collectPhase3Copy } from './operatorVisibleCopy.part4';
-import { privacyVerdict, recordLine } from './privacyPageCopy';
-import {
-  betaSummary,
-  preferencesSummary,
-  privacySummary,
-  setupItems,
-} from './profilePageCopy';
+import { betaSummary, preferencesSummary, setupItems } from './profilePageCopy';
 import {
   accessOf,
   defaultRuleFilters,
@@ -248,40 +242,6 @@ describe('page copy', () => {
     ]);
   });
 
-  it('writes the privacy verdict and record line', () => {
-    expect(privacyVerdict(true, true, null).head).toBe(
-      'Usage analytics and error reports are on',
-    );
-    expect(privacyVerdict(true, false, null).head).toBe('Usage analytics is on');
-    expect(privacyVerdict(false, true, null)).toMatchObject({
-      head: 'Error reports are on',
-      anyOn: true,
-    });
-    expect(privacyVerdict(false, false, null)).toMatchObject({
-      head: 'Analytics is off',
-      anyOn: false,
-    });
-    expect(privacyVerdict(false, false, { events: 1, reports: 1 }).sub).toBe(
-      'Both are now off. 1 usage event and 1 error report were deleted.',
-    );
-    expect(privacyVerdict(false, false, { events: 2, reports: 0 }).sub).toBe(
-      'Both are now off. 2 usage events and 0 error reports were deleted.',
-    );
-    expect(recordLine(null)).toMatch(/not chosen/);
-    expect(recordLine({ analytics: true, errorReports: true })).toMatch(
-      /and error reports/,
-    );
-    expect(recordLine({ analytics: true, errorReports: false })).toMatch(
-      /analytics only/,
-    );
-    expect(recordLine({ analytics: false, errorReports: true })).toMatch(
-      /error reports only/,
-    );
-    expect(recordLine({ analytics: false, errorReports: false })).toBe(
-      'You said no to analytics.',
-    );
-  });
-
   it('writes the Profile summaries and setup', () => {
     const display = defaultDisplayPreferences();
     const app = defaultAppPreferences();
@@ -296,23 +256,12 @@ describe('page copy', () => {
     ).toBe('Shades only colours, large text · UTC · TAF by default.');
     expect(betaSummary(true)).toMatch(/^On\./);
     expect(betaSummary(false)).toMatch(/are hidden\.$/);
-    expect(privacySummary(null)).toBe('Analytics is off. Nothing is sent.');
-    expect(
-      privacySummary({
-        analytics: true,
-        errorReports: false,
-        recordedAt: '',
-        source: 'banner',
-      }),
-    ).toBe('Usage analytics is on.');
-    expect(setupItems(true, true, true).map((item) => item.done)).toEqual([
-      true,
+    expect(setupItems(true, true).map((item) => item.done)).toEqual([
       true,
       true,
       false,
     ]);
-    expect(setupItems(false, true, false).map((item) => item.done)).toEqual([
-      false,
+    expect(setupItems(false, true).map((item) => item.done)).toEqual([
       false,
       false,
       false,

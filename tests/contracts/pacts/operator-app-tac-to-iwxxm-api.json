@@ -7,150 +7,10 @@
   },
   "interactions": [
     {
-      "description": "DELETE /api/v1/profiles/conversion-templates/{template_id}",
-      "request": {
-        "method": "DELETE",
-        "path": "/api/v1/profiles/conversion-templates/{template_id}"
-      },
-      "response": {
-        "status": 204
-      }
-    },
-    {
-      "description": "DELETE /api/v1/profiles/library-assets/{asset_id}",
-      "request": {
-        "method": "DELETE",
-        "path": "/api/v1/profiles/library-assets/{asset_id}"
-      },
-      "response": {
-        "status": 204
-      }
-    },
-    {
-      "description": "DELETE /api/v1/profiles/overlays/{overlay_id}",
-      "request": {
-        "method": "DELETE",
-        "path": "/api/v1/profiles/overlays/{overlay_id}"
-      },
-      "response": {
-        "status": 204
-      }
-    },
-    {
-      "description": "DELETE /api/v1/profiles/presets/{preset_id}",
-      "request": {
-        "method": "DELETE",
-        "path": "/api/v1/profiles/presets/{preset_id}"
-      },
-      "response": {
-        "status": 204
-      }
-    },
-    {
-      "description": "DELETE /api/v1/profiles/rule-packs/{pack_id}",
-      "request": {
-        "method": "DELETE",
-        "path": "/api/v1/profiles/rule-packs/{pack_id}"
-      },
-      "response": {
-        "status": 204
-      }
-    },
-    {
-      "description": "DELETE /api/v1/profiles/templates/{template_id}",
-      "request": {
-        "method": "DELETE",
-        "path": "/api/v1/profiles/templates/{template_id}"
-      },
-      "response": {
-        "status": 204
-      }
-    },
-    {
       "description": "DELETE /api/v1/work-sessions/{session_id}",
       "request": {
         "method": "DELETE",
         "path": "/api/v1/work-sessions/{session_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/dissemination/audit",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/dissemination/audit"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/dissemination/audit/{audit_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/dissemination/audit/{audit_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/dissemination/gateways/health",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/dissemination/gateways/health"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/dissemination/mappings/{mapping_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/dissemination/mappings/{mapping_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/dissemination/plans/{plan_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/dissemination/plans/{plan_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/eval/jobs",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/eval/jobs"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/eval/jobs/{job_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/eval/jobs/{job_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/eval/jobs/{job_id}/results",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/eval/jobs/{job_id}/results"
       },
       "response": {
         "status": 200
@@ -177,156 +37,6 @@
       }
     },
     {
-      "description": "GET /api/v1/profiles/catalog",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/catalog"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/conversion-templates",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/conversion-templates"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/conversion-templates/{template_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/conversion-templates/{template_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/library-assets",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/library-assets"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/library-assets/{asset_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/library-assets/{asset_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/overlays",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/overlays"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/overlays/{overlay_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/overlays/{overlay_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/presets",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/presets"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/presets/{preset_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/presets/{preset_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/rule-packs",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/rule-packs"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/rule-packs/{pack_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/rule-packs/{pack_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/templates",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/templates"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/profiles/templates/{template_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/profiles/templates/{template_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/quality-metrics",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/quality-metrics"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/quality-metrics/{stem}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/quality-metrics/{stem}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "GET /api/v1/rule-catalogs",
       "request": {
         "method": "GET",
@@ -337,90 +47,10 @@
       }
     },
     {
-      "description": "GET /api/v1/schema-status",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/schema-status"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "GET /api/v1/selection-options",
       "request": {
         "method": "GET",
         "path": "/api/v1/selection-options"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/stations/{icao}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/stations/{icao}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/translation/airport-region/{airport_code}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/translation/airport-region/{airport_code}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/translation/centre-info",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/translation/centre-info"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/translation/health",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/translation/health"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/translation/statistics/by-region",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/translation/statistics/by-region"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/translation/statistics/recent",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/translation/statistics/recent"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/validation/layers",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/validation/layers"
       },
       "response": {
         "status": 200
@@ -447,100 +77,10 @@
       }
     },
     {
-      "description": "GET /api/v1/work-sessions/{session_id}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/work-sessions/{session_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "GET /health",
       "request": {
         "method": "GET",
         "path": "/health"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/dissemination/mappings/{mapping_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/dissemination/mappings/{mapping_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/dissemination/plans/{plan_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/dissemination/plans/{plan_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/profiles/conversion-templates/{template_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/profiles/conversion-templates/{template_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/profiles/library-assets/{asset_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/profiles/library-assets/{asset_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/profiles/overlays/{overlay_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/profiles/overlays/{overlay_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/profiles/presets/{preset_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/profiles/presets/{preset_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/profiles/rule-packs/{pack_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/profiles/rule-packs/{pack_id}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PATCH /api/v1/profiles/templates/{template_id}",
-      "request": {
-        "method": "PATCH",
-        "path": "/api/v1/profiles/templates/{template_id}"
       },
       "response": {
         "status": 200
@@ -577,80 +117,10 @@
       }
     },
     {
-      "description": "POST /api/v1/convert-zip",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/convert-zip"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "POST /api/v1/decode-tac",
       "request": {
         "method": "POST",
         "path": "/api/v1/decode-tac"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/dissemination/plans/{plan_id}/execute",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/dissemination/plans/{plan_id}/execute"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/dissemination/preflight",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/dissemination/preflight"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/dissemination/send",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/dissemination/send"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/eval/jobs",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/eval/jobs"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/ingest-collect",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/ingest-collect"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/ingest/mass",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/ingest/mass"
       },
       "response": {
         "status": 200
@@ -667,130 +137,10 @@
       }
     },
     {
-      "description": "POST /api/v1/profiles/conversion-templates",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/conversion-templates"
-      },
-      "response": {
-        "status": 201
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/conversion-templates/preview",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/conversion-templates/preview"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/library-assets",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/library-assets"
-      },
-      "response": {
-        "status": 201
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/library-assets/preview-rule",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/library-assets/preview-rule"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/library-assets/validate-yaml",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/library-assets/validate-yaml"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/overlays",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/overlays"
-      },
-      "response": {
-        "status": 201
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/presets",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/presets"
-      },
-      "response": {
-        "status": 201
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/rule-packs",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/rule-packs"
-      },
-      "response": {
-        "status": 201
-      }
-    },
-    {
-      "description": "POST /api/v1/profiles/templates",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/profiles/templates"
-      },
-      "response": {
-        "status": 201
-      }
-    },
-    {
-      "description": "POST /api/v1/translation/statistics",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/translation/statistics"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "POST /api/v1/validate",
       "request": {
         "method": "POST",
         "path": "/api/v1/validate"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/validation/validate",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/validation/validate"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/validation/validate-multi",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/validation/validate-multi"
       },
       "response": {
         "status": 200
@@ -811,26 +161,6 @@
       "request": {
         "method": "POST",
         "path": "/api/v1/work-sessions/{session_id}/restore"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PUT /api/v1/dissemination/mappings/{name}",
-      "request": {
-        "method": "PUT",
-        "path": "/api/v1/dissemination/mappings/{name}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PUT /api/v1/dissemination/plans/{slug}",
-      "request": {
-        "method": "PUT",
-        "path": "/api/v1/dissemination/plans/{slug}"
       },
       "response": {
         "status": 200
@@ -1027,76 +357,6 @@
       }
     },
     {
-      "description": "GET /api/v1/exchange-admin/allowlist",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/exchange-admin/allowlist"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PUT /api/v1/exchange-admin/invitation-group",
-      "request": {
-        "method": "PUT",
-        "path": "/api/v1/exchange-admin/invitation-group"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/exchange-admin/invitation-groups",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/exchange-admin/invitation-groups"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/exchange-admin/prefs",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/exchange-admin/prefs"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PUT /api/v1/exchange-admin/prefs/national-remarks",
-      "request": {
-        "method": "PUT",
-        "path": "/api/v1/exchange-admin/prefs/national-remarks"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/exchange-admin/templates",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/exchange-admin/templates"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "PUT /api/v1/exchange-admin/templates",
-      "request": {
-        "method": "PUT",
-        "path": "/api/v1/exchange-admin/templates"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "GET /api/v1/live-check",
       "request": {
         "method": "GET",
@@ -1121,116 +381,6 @@
       "request": {
         "method": "GET",
         "path": "/api/v1/live-map/eval"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/live-map/eval/refresh",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/live-map/eval/refresh"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/live-map/metar/flight-categories",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/live-map/metar/flight-categories"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/live-map/providers/status",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/live-map/providers/status"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/live-map/stations/search",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/live-map/stations/search"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/live-map/stations/{icao}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/live-map/stations/{icao}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/privacy/consent",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/privacy/consent"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/privacy/consent",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/privacy/consent"
-      },
-      "response": {
-        "status": 201
-      }
-    },
-    {
-      "description": "POST /api/v1/privacy/delete",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/privacy/delete"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/privacy/error-reports",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/privacy/error-reports"
-      },
-      "response": {
-        "status": 202
-      }
-    },
-    {
-      "description": "POST /api/v1/privacy/events",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/privacy/events"
-      },
-      "response": {
-        "status": 202
-      }
-    },
-    {
-      "description": "POST /api/v1/privacy/export",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/privacy/export"
       },
       "response": {
         "status": 200
@@ -1307,16 +457,6 @@
       }
     },
     {
-      "description": "GET /api/v1/station-health/metrics",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/station-health/metrics"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "GET /api/v1/station-health/overview",
       "request": {
         "method": "GET",
@@ -1347,50 +487,10 @@
       }
     },
     {
-      "description": "GET /api/v1/station-health/schedules/{icao}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/station-health/schedules/{icao}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "PATCH /api/v1/station-health/schedules/{icao}",
       "request": {
         "method": "PATCH",
         "path": "/api/v1/station-health/schedules/{icao}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/station-health/stations",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/station-health/stations"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/station-health/{icao}",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/station-health/{icao}"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/station-health/{icao}/series",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/station-health/{icao}/series"
       },
       "response": {
         "status": 200

@@ -14,7 +14,6 @@ import {
   type HelpPart,
   type HelpSection,
 } from '@/utils/helpPageCopy';
-import { trackUsage } from '@/utils/usageAnalytics';
 import { FeedbackDialog } from './FeedbackDialog';
 import { AccordionPanel, PageHead } from './page/PageParts';
 import { useSingleOpen } from '@/hooks/useSingleOpen';
@@ -103,12 +102,7 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
               label={section.label}
               answer={section.answer}
               open={open === section.id}
-              onToggle={() => {
-                if (open !== section.id) {
-                  trackUsage('help_opened', '/help');
-                }
-                toggle(section.id);
-              }}
+              onToggle={() => toggle(section.id)}
             >
               <SectionBody section={section} onNavigate={onNavigate} />
             </AccordionPanel>

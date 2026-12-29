@@ -43,7 +43,6 @@ export default defineConfig({
         // Mechanical re-export barrels from the models/split (no runtime logic).
         'src/models/index.ts',
         'src/utils/operatorVisibleCopyConsts.ts',
-        'src/utils/conversionProfilesApi.ts',
         // EV-080 / #1077 — executable FE modules re-included (T3.1); fill to 100% then flip thresholds.
       ],
       thresholds: {

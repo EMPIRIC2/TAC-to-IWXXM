@@ -41,22 +41,18 @@ async def convert_continue(_prelude: dict[str, Any]) -> Any:
     """Resume ``convert`` after prelude."""
     conversion_library_id = _prelude.get("conversion_library_id")
     _custom_engine = _prelude.get("_custom_engine")
-    conversion_template_id = _prelude.get("conversion_template_id")
     report_variant = _prelude.get("report_variant")
     lint = _prelude.get("lint")
     applied_conversion_library_id = _prelude.get("applied_conversion_library_id")
     bulletin_id = _prelude.get("bulletin_id")
     ca_eccc_bundle_available = _prelude.get("ca_eccc_bundle_available")
-    conversion_template_token = _prelude.get("conversion_template_token")
     emit_profile = _prelude.get("emit_profile")
     err = _prelude.get("err")
     exc = _prelude.get("exc")
     extensions = _prelude.get("extensions")
     files = _prelude.get("files")
-    get_first_party_template = _prelude.get("get_first_party_template")
     i = _prelude.get("i")
     include_nil_reasons = _prelude.get("include_nil_reasons")
-    is_first_party = _prelude.get("is_first_party")
     issue = _prelude.get("issue")
     issues = _prelude.get("issues")
     issuing_center = _prelude.get("issuing_center")
@@ -74,7 +70,6 @@ async def convert_continue(_prelude: dict[str, Any]) -> Any:
     preview = _prelude.get("preview")
     product = _prelude.get("product")
     profile = _prelude.get("profile")
-    profiles_service = _prelude.get("profiles_service")
     report = _prelude.get("report")
     request = _prelude.get("request")
     request_body = _prelude.get("request_body")
@@ -87,7 +82,6 @@ async def convert_continue(_prelude: dict[str, Any]) -> Any:
     strict_convert = _prelude.get("strict_convert")
     strict_lint = _prelude.get("strict_lint")
     strict_validate = _prelude.get("strict_validate")
-    tmpl = _prelude.get("tmpl")
     validate_output = _prelude.get("validate_output")
     validation_issues = _prelude.get("validation_issues")
     validation_level = _prelude.get("validation_level")
@@ -103,27 +97,6 @@ async def convert_continue(_prelude: dict[str, Any]) -> Any:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     profile = ""
     _ = applied_conversion_library_id
-    applied_conversion_template_id: str | None = None
-    conversion_template_token = (conversion_template_id or "").strip()
-    if conversion_template_token:
-        is_first_party = False
-        try:
-            from tac2iwxxm.conversion_templates import get_first_party_template
-
-            is_first_party = get_first_party_template(conversion_template_token) is not None
-        except ImportError:
-            is_first_party = False
-        if is_first_party:
-            applied_conversion_template_id = conversion_template_token
-        else:
-            if profiles_service is None:
-                raise HTTPException(
-                    status_code=401,
-                    detail="Sign in required to apply a custom conversion template",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
-            tmpl = profiles_service.get_conversion_template(conversion_template_token)
-            applied_conversion_template_id = str(tmpl.id)
     wire = api_surface._resolve_request_profiles(
         route="/api/v1/convert",
         profile="",

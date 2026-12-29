@@ -26,7 +26,6 @@ Platform-specific launch scripts for starting the frontend (GUI) and backend (AP
 
 ### [db-setup/](db-setup/)
 Database table creation and setup scripts for Supabase.
-- `create_evaluation_tables.sql` - Evaluation jobs and results tables
 - `create_translation_statistics_tables.sql` - Translation statistics tables
 
 ### [utilities/](utilities/)
@@ -93,18 +92,13 @@ Execute these scripts in the Supabase Dashboard SQL Editor or using `psql`:
 
 ```bash
 # Using psql
-psql -h your-db-host -U postgres -d postgres -f db-setup/create_evaluation_tables.sql
+psql -h your-db-host -U postgres -d postgres -f db-setup/create_translation_statistics_tables.sql
 
 # Or in Supabase Dashboard
 # Navigate to SQL Editor and paste the script contents
 ```
 
 ### Available Scripts
-
-- **`create_evaluation_tables.sql`** - Creates evaluation job tracking tables:
-  - `evaluation_jobs` - Job status and metadata
-  - `evaluation_results` - Individual evaluation results
-  - `evaluation_stats` - Aggregated statistics
 
 - **`create_translation_statistics_tables.sql`** - Creates translation statistics tables for tracking conversion metrics
 

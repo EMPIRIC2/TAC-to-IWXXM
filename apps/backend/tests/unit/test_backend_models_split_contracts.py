@@ -12,12 +12,7 @@ import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
 from src.models.conversion import ConversionResponse, ConversionResponseMetadata, ConversionResult
-from src.models.conversion_profiles import (
-    LibraryAssetCreate,
-    LibraryKindLiteral,
-    PresetCreate,
-    PresetUpdate,
-)
+from src.models.conversion_profiles import LibraryKindLiteral
 from src.models.orm import Base, TranslationStatisticsModel
 from src.models.validation import ValidationLevel, ValidationSeverity
 from src.routers import conversion as conversion_router
@@ -81,54 +76,6 @@ def test_conversion_response_rejects_invalid_counts() -> None:
             total_processed=-1,
             successful=0,
             failed=0,
-        )
-
-
-def test_preset_create_and_update_validation_matrix() -> None:
-    """Mutation x validation: create/update pass and fail for profile presets."""
-    created = PresetCreate(
-        slug="ops-default",
-        name="ops-default",
-        semantic_profile="ICAO_2025",
-        iwxxm_version="2025-2",
-    )
-    assert created.name == "ops-default"
-
-    with pytest.raises(ValidationError):
-        PresetCreate(
-            slug="",
-            name="x",
-            semantic_profile="ICAO_2025",
-            iwxxm_version="2025-2",
-        )
-
-    updated = PresetUpdate(name="renamed")
-    assert updated.name == "renamed"
-
-    with pytest.raises(ValidationError):
-        PresetUpdate(name="x" * 200)
-
-
-def test_library_asset_create_success_and_failure() -> None:
-    """Mutation create success/fail for library assets."""
-    asset = LibraryAssetCreate(
-        kind="conversion",
-        slug="lib-1",
-        name="Library 1",
-        engine_profile_id="annex3",
-        attached_national_line="none",
-        body={},
-    )
-    assert asset.slug == "lib-1"
-    assert asset.kind in LibraryKindLiteral.__args__  # type: ignore[attr-defined]
-    with pytest.raises(ValidationError):
-        LibraryAssetCreate(
-            kind="not-a-kind",  # type: ignore[arg-type]
-            slug="x",
-            name="x",
-            engine_profile_id="annex3",
-            attached_national_line="none",
-            body={},
         )
 
 

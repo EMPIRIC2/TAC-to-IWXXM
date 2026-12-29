@@ -71,57 +71,6 @@ def test_get_supported_versions_response_shape(client, monkeypatch):
     assert "2021-2" in payload["deprecated_versions"]
 
 
-def test_get_schema_status_includes_rc_metadata(client, monkeypatch):
-    from src.config import iwxxm_versions as versions_module
-
-    monkeypatch.setattr(versions_module, "DEFAULT_VERSION", "2025-2")
-    monkeypatch.setattr(
-        versions_module,
-        "get_versions_by_channel",
-        lambda channel: {
-            "stable": ["2025-2", "2023-1"],
-            "rc": ["2025-2RC1"],
-            "all": ["2025-2", "2025-2RC1", "2023-1"],
-        }[channel],
-    )
-    monkeypatch.setattr(
-        versions_module,
-        "get_all_versions_with_metadata",
-        lambda: {
-            "2025-2": {
-                "name": "IWXXM 2025-2",
-                "status": "latest",
-                "discovery_metadata": {
-                    "channel": "stable",
-                    "discovered": "2025-11-25T00:00:00Z",
-                    "source_url": "https://example/stable",
-                    "mirrored": True,
-                },
-            },
-            "2025-2RC1": {
-                "name": "IWXXM 2025-2 RC1",
-                "status": "rc",
-                "promoted_to_stable": None,
-                "discovery_metadata": {
-                    "channel": "rc",
-                    "discovered": "2026-02-10T00:00:00Z",
-                    "source_url": "https://example/rc",
-                    "mirrored": False,
-                },
-            },
-        },
-    )
-
-    response = client.get("/api/v1/schema-status")
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["stable"] == ["2025-2", "2023-1"]
-    assert payload["rc"] == ["2025-2RC1"]
-    assert "promoted_to_stable" in payload["metadata"]["2025-2RC1"]
-    assert "promoted_to_stable" not in payload["metadata"]["2025-2"]
-
-
 @pytest.mark.asyncio
 async def test_parse_optional_files_filters_non_upload_values():
     upload = UploadFile(filename="a.txt", file=io.BytesIO(b"x"))
@@ -383,23 +332,6 @@ def test_get_supported_versions_import_fallback(monkeypatch):
 
     assert "default_version" in payload
     assert isinstance(payload["supported_versions"], list)
-
-
-def test_get_schema_status_import_fallback(monkeypatch):
-    """Cover fallback import path in get_schema_status()."""
-    original_import = builtins.__import__
-
-    def _import(name, globals=None, locals=None, fromlist=(), level=0):
-        if level > 0 and name.endswith("iwxxm_versions"):
-            raise ImportError("force fallback")
-        return original_import(name, globals, locals, fromlist, level)
-
-    monkeypatch.setattr(builtins, "__import__", _import)
-
-    payload = api_module.get_schema_status()
-
-    assert "default" in payload
-    assert "metadata" in payload
 
 
 @pytest.mark.asyncio

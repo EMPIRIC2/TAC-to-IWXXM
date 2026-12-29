@@ -1238,7 +1238,7 @@ jobs:
     runs-on: ubuntu-latest
     name: E2E Full (Playwright)
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
-    # The Beta pages, consent and analytics need Postgres. Demo stations are local seed data.
+    # The Beta pages need Postgres. Demo stations are local seed data.
     services:
       postgres:
         image: postgres:16
@@ -1257,7 +1257,6 @@ jobs:
       METAR_CONFIG_ENV: local
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
       LIVE_MAP_CACHE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/tac_e2e
-      LIVE_MAP_EVAL_REFRESH_ENABLED: "1"
       PLAYWRIGHT_API_BASE_URL: http://localhost:18001
       # Auth routes need URL (F31). Publishable key already set at workflow env.
       SUPABASE_URL: ${{ secrets.FRONTEND_VITE_SUPABASE_URL }}

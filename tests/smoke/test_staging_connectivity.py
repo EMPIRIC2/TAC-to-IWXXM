@@ -89,41 +89,6 @@ async def test_staging_cors_preflight_work_sessions_patch() -> None:
 
 
 @pytest.mark.asyncio
-async def test_staging_cors_preflight_mass_ingest_post() -> None:
-    """H4 - F33 mass ingest POST preflight from frontend origin (UJ-051 / EV-042)."""
-    warn_deprecated_env()
-    api_url = live_api_url()
-    origin = live_frontend_url()
-    if not api_url or not origin:
-        pytest.skip(
-            "LIVE_API_URL and LIVE_FRONTEND_URL not set - skip live H4 connectivity"
-        )
-
-    import httpx
-
-    headers = {
-        "Origin": origin,
-        "Access-Control-Request-Method": "POST",
-        "Access-Control-Request-Headers": "Authorization, Content-Type",
-        **live_api_host_headers(),
-    }
-
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.options(
-            f"{api_url}/api/v1/ingest/mass",
-            headers=headers,
-        )
-
-    assert response.status_code in (200, 204), response.text
-    allow_origin = response.headers.get("access-control-allow-origin", "")
-    assert allow_origin in (origin, "*"), (
-        f"Expected CORS allow-origin {origin!r} or '*', got {allow_origin!r}"
-    )
-    allow_methods = response.headers.get("access-control-allow-methods", "").upper()
-    assert "POST" in allow_methods or allow_methods == "*", allow_methods
-
-
-@pytest.mark.asyncio
 async def test_staging_live_map_eval_get_returns_snapshot() -> None:
     """FR-045 — GET /api/v1/live-map/eval returns cron snapshot shape."""
     warn_deprecated_env()
@@ -185,25 +150,6 @@ async def test_staging_live_map_places_nonempty() -> None:
     places = body.get("places")
     assert isinstance(places, list)
     assert len(places) > 0, "expected live-map cache places on staging"
-
-
-@pytest.mark.asyncio
-async def test_staging_live_map_eval_refresh_disabled() -> None:
-    """FR-045 — staging keeps POST refresh off (cron owns writes)."""
-    warn_deprecated_env()
-    api_url = live_api_url()
-    if not api_url:
-        pytest.skip("LIVE_API_URL not set - skip live FR-045 connectivity")
-
-    import httpx
-
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(
-            f"{api_url}/api/v1/live-map/eval/refresh",
-            headers=live_api_host_headers(),
-        )
-
-    assert response.status_code == 404, response.text
 
 
 @pytest.mark.asyncio

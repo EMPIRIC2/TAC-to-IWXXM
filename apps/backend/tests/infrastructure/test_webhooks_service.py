@@ -181,16 +181,3 @@ class TestWebhookNotifications:
             mock_send.assert_called_once()
             call_args = mock_send.call_args
             assert call_args.kwargs["event"] == "translation.failed"
-
-    async def test_notify_bulk_completed(self, webhook_service):
-        """Test bulk conversion completion notification."""
-        with patch.object(webhook_service, "send_webhook", new_callable=AsyncMock) as mock_send:
-            await webhook_service.notify_bulk_completed(total_files=5, successful=3, failed=2, duration_ms=5000)
-
-            mock_send.assert_called_once()
-            call_args = mock_send.call_args
-            assert call_args.kwargs["event"] == "bulk.completed"
-            data = call_args.kwargs["data"]
-            assert data["total_files"] == 5
-            assert data["successful"] == 3
-            assert data["failed"] == 2

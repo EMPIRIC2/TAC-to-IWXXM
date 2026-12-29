@@ -5,7 +5,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -46,39 +45,3 @@ def test_f_adv_load_01_staging_api_replicas_and_ingress_timeouts() -> None:
     assert int(annotations["nginx.ingress.kubernetes.io/proxy-read-timeout"]) >= 120
     assert int(annotations["nginx.ingress.kubernetes.io/proxy-send-timeout"]) >= 120
     assert annotations["kubernetes.io/ingress.class"] == "nginx"
-
-
-@pytest.mark.asyncio
-async def test_f_adv_load_03_validation_router_honors_iwxxm_content_type(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """``content_type=iwxxm`` must not run TAC airport_icao on XML (F-ADV-LOAD-03)."""
-    from src.routers import validation as validation_router
-    from src.schemas.validation import ValidationLayer
-    from src.services.validation_orchestrator import ComprehensiveValidationResult
-
-    class FakeOrch:
-        def validate(self, xml_content, *, iwxxm_version, layers=None):
-            assert "iwxxm:METAR" in xml_content or "METAR" in xml_content
-            assert ValidationLayer.AIRPORT_ICAO not in (layers or [])
-            return ComprehensiveValidationResult(
-                is_valid=True,
-                layers_run=[ValidationLayer.XML_WELLFORMED],
-                layers_passed=[ValidationLayer.XML_WELLFORMED],
-                layers_failed=[],
-                all_issues=[],
-                issues_by_layer={},
-                version=iwxxm_version,
-            )
-
-    monkeypatch.setattr(
-        validation_router, "get_validation_orchestrator", lambda: FakeOrch()
-    )
-    request = validation_router.ValidationRequest(
-        content='<?xml version="1.0"?><iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2025-2"/>',
-        content_type="iwxxm",
-        layers=[ValidationLayer.XML_WELLFORMED],
-    )
-    result = await validation_router.validate_content(request)
-    assert result.layers_validated == [ValidationLayer.XML_WELLFORMED]
-    assert ValidationLayer.AIRPORT_ICAO not in result.layers_validated

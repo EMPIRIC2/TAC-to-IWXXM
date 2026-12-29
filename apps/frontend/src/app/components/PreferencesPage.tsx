@@ -23,7 +23,6 @@ import {
   storeDraft,
   type PreferencesDraft,
 } from '@/utils/preferencesDraft';
-import { trackUsage } from '@/utils/usageAnalytics';
 import { PageHead } from './page/PageParts';
 import { useSingleOpen } from '@/hooks/useSingleOpen';
 import { ConversionStepsField } from './ConversionStepsField';
@@ -143,7 +142,6 @@ export function PreferencesPage({
     setTheme(stored.theme);
     setSaved(stored);
     setDraft(stored);
-    trackUsage('preference_saved', '/preferences');
     const synced = signedIn ? await pushDraftToAccount(stored) : false;
     setSavedNote(
       signedIn && !synced

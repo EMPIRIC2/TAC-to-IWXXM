@@ -144,24 +144,14 @@ try:
         comprehensive_validation,
         conversion,
         conversion_meta,
-        conversion_profiles,
-        evaluation,
-        exchange_admin,
         health,
-        icao_opmet,
         live_check,
         live_map,
-        live_map_data,
-        mass_ingest,
-        privacy_analytics,
-        quality_metrics,
         rule_catalogs,
         rule_hits,
         station_health,
         station_health_eval,
-        station_health_station,
         tac_quality,
-        validation,
         work_sessions,
         work_sessions_trash,
     )
@@ -173,24 +163,14 @@ except ImportError:
         comprehensive_validation,
         conversion,
         conversion_meta,
-        conversion_profiles,
-        evaluation,
-        exchange_admin,
         health,
-        icao_opmet,
         live_check,
         live_map,
-        live_map_data,
-        mass_ingest,
-        privacy_analytics,
-        quality_metrics,
         rule_catalogs,
         rule_hits,
         station_health,
         station_health_eval,
-        station_health_station,
         tac_quality,
-        validation,
         work_sessions,
         work_sessions_trash,
     )
@@ -216,14 +196,6 @@ app = FastAPI(
         {
             "name": "Validation",
             "description": "Validate METAR TAC and IWXXM XML content through multiple validation layers",
-        },
-        {
-            "name": "Evaluation",
-            "description": "Run evaluation jobs to compare conversion results with reference data",
-        },
-        {
-            "name": "ICAO OPMET Statistics",
-            "description": "Translation Centre statistics and ICAO OPMET Data Exchange compliance",
         },
     ],
 )
@@ -319,23 +291,6 @@ async def add_translation_centre_headers(
 custom_openapi = make_custom_openapi(app)
 app.openapi = custom_openapi
 
-logger.info(f"DEBUG: validation module = {validation}")
-logger.info(f"DEBUG: validation.router = {validation.router}")
-logger.info(f"DEBUG: evaluation module = {evaluation}")
-logger.info(f"DEBUG: evaluation.router = {evaluation.router}")
-
-try:
-    app.include_router(validation.router, prefix="/api/v1/validation", tags=["Validation"])
-    logger.info("DEBUG: included validation router successfully")
-except Exception as e:  # pragma: no cover - defensive
-    logger.error(f"DEBUG: Failed to include validation router: {e}", exc_info=True)
-
-try:
-    app.include_router(evaluation.router, prefix="/api/v1/eval", tags=["Evaluation"])
-    logger.info("DEBUG: included evaluation router successfully")
-except Exception as e:  # pragma: no cover - defensive
-    logger.error(f"DEBUG: Failed to include evaluation router: {e}", exc_info=True)
-
 try:
     # Trash, export and import first: /trash and /export are not session ids.
     app.include_router(
@@ -357,38 +312,7 @@ except Exception as e:  # pragma: no cover - defensive
 logger.info("DEBUG: dissemination and dissemination_ops routers not mounted (FR drop)")
 
 try:
-    app.include_router(exchange_admin.router)
-    logger.info("DEBUG: included exchange_admin router successfully")
-except Exception as e:  # pragma: no cover - defensive
-    logger.error(f"DEBUG: Failed to include exchange_admin router: {e}", exc_info=True)
-
-try:
-    app.include_router(conversion_profiles.router)
-    logger.info("DEBUG: included conversion_profiles router successfully")
-except Exception as e:  # pragma: no cover - defensive
-    logger.error(f"DEBUG: Failed to include conversion_profiles router: {e}", exc_info=True)
-
-try:
-    app.include_router(mass_ingest.router)
-    logger.info("DEBUG: included mass_ingest router successfully")
-except Exception as e:  # pragma: no cover - defensive
-    logger.error(f"DEBUG: Failed to include mass_ingest router: {e}", exc_info=True)
-
-try:
-    app.include_router(icao_opmet.router)
-    logger.info("DEBUG: included ICAO OPMET router successfully")
-except Exception as e:  # pragma: no cover - defensive
-    logger.error(f"DEBUG: Failed to include ICAO OPMET router: {e}", exc_info=True)
-
-try:
-    app.include_router(quality_metrics.router)
-    logger.info("DEBUG: included quality_metrics router successfully")
-except Exception as e:  # pragma: no cover - defensive
-    logger.error(f"DEBUG: Failed to include quality_metrics router: {e}", exc_info=True)
-
-try:
     app.include_router(api_keys.router)
-    app.include_router(privacy_analytics.router)
     app.include_router(rule_hits.router)
     app.include_router(account.router)
     app.include_router(health.router)
@@ -397,16 +321,10 @@ try:
     app.include_router(rule_catalogs.router)
     app.include_router(conversion.router)
     app.include_router(comprehensive_validation.router)
-    app.include_router(live_map_data.router)
     app.include_router(live_map.router)
     app.include_router(live_check.router)
-    # Beta page APIs: fixed station-health paths must mount before station_health/{icao}.
     app.include_router(beta_pages.router)
-    # Eval-benchmark must mount before station_health/{icao} or "eval-benchmark"
-    # is captured as an ICAO path param.
     app.include_router(station_health_eval.router)
-    # /station-health/stations must mount before station_health/{icao} too.
-    app.include_router(station_health_station.router)
     app.include_router(station_health.router)
     logger.info("DEBUG: included TD-3b routers successfully")
 except Exception as e:  # pragma: no cover - defensive
@@ -429,15 +347,12 @@ logger.info(f"DEBUG: total routes = {len(app.routes)}")
 # EV-037 TD-3b: re-export moved handlers for tests that introspect ``src.api`` by name.
 health = health.health
 get_supported_versions = conversion_meta.get_supported_versions
-get_schema_status = conversion_meta.get_schema_status
 lint_issue_catalog = tac_quality.lint_issue_catalog
 lint_tac = tac_quality.lint_tac
 decode_tac_endpoint = tac_quality.decode_tac_endpoint
 convert_bulletin = conversion.convert_bulletin
-ingest_collect = mass_ingest.ingest_collect
 validate_comprehensive = comprehensive_validation.validate_comprehensive
 convert = conversion.convert
-convert_zip = conversion.convert_zip
 
 __all__ = [
     "BulletinSplitError",
@@ -457,13 +372,10 @@ __all__ = [
     "apply_exchange_packaging",
     "convert",
     "convert_bulletin",
-    "convert_zip",
     "decode_tac_endpoint",
     "extract_airport_code",
-    "get_schema_status",
     "get_supported_versions",
     "health",
-    "ingest_collect",
     "iwxxm_filename",
     "lint_issue_catalog",
     "lint_tac",

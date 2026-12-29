@@ -61,6 +61,4 @@ def test_second_save_updates_the_row_and_keeps_created_at() -> None:
     assert rows[0]["updated_by"] == "u2"
     assert second.updated_by == "u2"
     assert first.updated_by == "u1"
-    loaded = station_schedule_store.get_schedule("TTPP")
-    assert loaded is not None
-    assert loaded.metar_interval_minutes == 60
+    assert [row.metar_interval_minutes for row in station_schedule_store.list_schedules()] == [60]

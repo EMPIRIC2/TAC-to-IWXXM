@@ -5,10 +5,9 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import cast
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query
 
 from src.services.live_map_cache import LiveMapCache, cache_from_env
-from src.services.live_map_eval import compute_and_store, refresh_enabled
 from src.services.live_map_eval_store import get_live_map_eval_store
 from src.services.map_data_providers.awc_bulk_metar import bulk_flight_category
 
@@ -139,32 +138,6 @@ def read_live_map_eval() -> dict[str, object]:
         Contract-shaped snapshot body (zeros when empty).
     """
     return cast(dict[str, object], get_live_map_eval_store().read_latest())
-
-
-@router.post(
-    "/eval/refresh",
-    summary="Refresh live-map evaluation snapshot",
-    description="Same work as the cron job. Disabled unless LIVE_MAP_EVAL_REFRESH_ENABLED is set.",
-)
-def refresh_live_map_eval() -> dict[str, object]:
-    """Compute and store a fresh snapshot when enabled.
-
-    Returns
-    -------
-    dict[str, object]
-        Fresh snapshot body.
-
-    Raises
-    ------
-    HTTPException
-        404 when ``LIVE_MAP_EVAL_REFRESH_ENABLED`` is off.
-    """
-    if not refresh_enabled():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Not found",
-        )
-    return cast(dict[str, object], compute_and_store())
 
 
 def _places_for_browser(

@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from fastapi import File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from tac_validate.api import lint_with_profile
 
-from src.schemas.airport import get_airport_validator
 from src.schemas.validation import (
     LintFixModel,
     LintIssueModel,
@@ -182,38 +179,3 @@ async def lint_tac(
             fixes=[LintFixModel(code=f.code, message=f.message, replacement=f.replacement) for f in report.fixes],
         )
     )
-
-
-@router.get("/stations/{icao}")
-def station_point(icao: str) -> dict[str, Any]:
-    """
-    Return the map point for one station ID.
-
-    The airport catalog is already loaded for ICAO checks. This reads that
-    one record. It does not call an external map service.
-
-
-    Parameters
-    ----------
-    icao :
-        Four-character station location indicator.
-
-    Returns
-    -------
-    dict[str, Any]
-        ICAO code, name, and decimal degrees. Unknown codes return null
-        coordinates so a map lookup is a normal miss, not an error response.
-    """
-    code = icao.strip().upper()
-    if len(code) != 4 or not code.isalnum() or not code[0].isalpha():
-        return {"icao": code, "name": None, "latitude": None, "longitude": None}
-    airport = get_airport_validator().get_airport(code)
-    coordinates = None if airport is None else airport.coordinates
-    if airport is None or coordinates is None:
-        return {"icao": code, "name": None, "latitude": None, "longitude": None}
-    return {
-        "icao": airport.icao,
-        "name": airport.name,
-        "latitude": coordinates.latitude,
-        "longitude": coordinates.longitude,
-    }

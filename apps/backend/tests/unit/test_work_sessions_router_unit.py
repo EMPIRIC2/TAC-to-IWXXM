@@ -157,15 +157,6 @@ def test_soft_delete_and_restore(work_session_client: TestClient) -> None:
     assert restore_resp.json()["deleted_at"] is None
 
 
-def test_get_work_session_by_id(work_session_client: TestClient) -> None:
-    response = work_session_client.get(
-        f"/api/v1/work-sessions/{SESSION_ID}",
-        headers={"Authorization": "Bearer test-token"},
-    )
-    assert response.status_code == 200
-    assert response.json()["id"] == str(SESSION_ID)
-
-
 def test_admin_list_work_sessions_removed(work_session_client: TestClient) -> None:
     """S011 : admin work-sessions list is not mounted."""
     response = work_session_client.get(

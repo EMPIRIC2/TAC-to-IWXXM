@@ -43,17 +43,6 @@ class TestConvertEndpointErrorHandling:
         assert response.status_code == 200
 
 
-class TestConvertZipEndpointErrorHandling:
-    """Test /api/v1/convert-zip endpoint error scenarios."""
-
-    def test_convert_zip_without_auth_is_not_auth_gated(self):
-        """Convert-zip must not require Authorization (may 4xx on bad body)."""
-        response = client.post(
-            "/api/v1/convert-zip", data={"manual_text": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005"}
-        )
-        assert response.status_code not in [401, 403]
-
-
 class TestCORSConfiguration:
     """Test CORS middleware configuration."""
 

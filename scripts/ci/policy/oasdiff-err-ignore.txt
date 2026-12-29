@@ -1,0 +1,86 @@
+# API changes that the oasdiff gate must accept: "METHOD path text", one per line.
+#
+# FR-102 / D-037: 78 unused operations removed in one pull request (breaking on
+# purpose, no deprecation period). Clear these lines after that pull request is
+# on stage; later pull requests do not see the difference.
+#
+# [Corpus: fr FR-102] [Corpus: api]
+
+DELETE /api/v1/profiles/conversion-templates/{template_id} API path removed without deprecation
+DELETE /api/v1/profiles/library-assets/{asset_id} API path removed without deprecation
+DELETE /api/v1/profiles/overlays/{overlay_id} API path removed without deprecation
+DELETE /api/v1/profiles/presets/{preset_id} API path removed without deprecation
+DELETE /api/v1/profiles/rule-packs/{pack_id} API path removed without deprecation
+DELETE /api/v1/profiles/templates/{template_id} API path removed without deprecation
+GET /api/v1/eval/jobs API path removed without deprecation
+GET /api/v1/eval/jobs/{job_id} API path removed without deprecation
+GET /api/v1/eval/jobs/{job_id}/results API path removed without deprecation
+GET /api/v1/exchange-admin/allowlist API path removed without deprecation
+GET /api/v1/exchange-admin/invitation-groups API path removed without deprecation
+GET /api/v1/exchange-admin/prefs API path removed without deprecation
+GET /api/v1/exchange-admin/templates API path removed without deprecation
+GET /api/v1/live-map/metar/flight-categories API path removed without deprecation
+GET /api/v1/live-map/providers/status API path removed without deprecation
+GET /api/v1/live-map/stations/search API path removed without deprecation
+GET /api/v1/live-map/stations/{icao} API path removed without deprecation
+GET /api/v1/privacy/consent API path removed without deprecation
+GET /api/v1/profiles/catalog API path removed without deprecation
+GET /api/v1/profiles/conversion-templates API path removed without deprecation
+GET /api/v1/profiles/conversion-templates/{template_id} API path removed without deprecation
+GET /api/v1/profiles/library-assets API path removed without deprecation
+GET /api/v1/profiles/library-assets/{asset_id} API path removed without deprecation
+GET /api/v1/profiles/overlays API path removed without deprecation
+GET /api/v1/profiles/overlays/{overlay_id} API path removed without deprecation
+GET /api/v1/profiles/presets API path removed without deprecation
+GET /api/v1/profiles/presets/{preset_id} API path removed without deprecation
+GET /api/v1/profiles/rule-packs API path removed without deprecation
+GET /api/v1/profiles/rule-packs/{pack_id} API path removed without deprecation
+GET /api/v1/profiles/templates API path removed without deprecation
+GET /api/v1/profiles/templates/{template_id} API path removed without deprecation
+GET /api/v1/quality-metrics API path removed without deprecation
+GET /api/v1/quality-metrics/{stem} API path removed without deprecation
+GET /api/v1/schema-status API path removed without deprecation
+GET /api/v1/station-health/metrics API path removed without deprecation
+GET /api/v1/station-health/schedules/{icao} API removed without deprecation
+GET /api/v1/station-health/stations API path removed without deprecation
+GET /api/v1/station-health/{icao} API path removed without deprecation
+GET /api/v1/station-health/{icao}/series API path removed without deprecation
+GET /api/v1/stations/{icao} API path removed without deprecation
+GET /api/v1/translation/airport-region/{airport_code} API path removed without deprecation
+GET /api/v1/translation/centre-info API path removed without deprecation
+GET /api/v1/translation/health API path removed without deprecation
+GET /api/v1/translation/statistics/by-region API path removed without deprecation
+GET /api/v1/translation/statistics/recent API path removed without deprecation
+GET /api/v1/validation/layers API path removed without deprecation
+GET /api/v1/work-sessions/{session_id} API removed without deprecation
+PATCH /api/v1/profiles/conversion-templates/{template_id} API path removed without deprecation
+PATCH /api/v1/profiles/library-assets/{asset_id} API path removed without deprecation
+PATCH /api/v1/profiles/overlays/{overlay_id} API path removed without deprecation
+PATCH /api/v1/profiles/presets/{preset_id} API path removed without deprecation
+PATCH /api/v1/profiles/rule-packs/{pack_id} API path removed without deprecation
+PATCH /api/v1/profiles/templates/{template_id} API path removed without deprecation
+POST /api/v1/convert-zip API path removed without deprecation
+POST /api/v1/eval/jobs API path removed without deprecation
+POST /api/v1/ingest-collect API path removed without deprecation
+POST /api/v1/ingest/mass API path removed without deprecation
+POST /api/v1/live-map/eval/refresh API path removed without deprecation
+POST /api/v1/privacy/consent API path removed without deprecation
+POST /api/v1/privacy/delete API path removed without deprecation
+POST /api/v1/privacy/error-reports API path removed without deprecation
+POST /api/v1/privacy/events API path removed without deprecation
+POST /api/v1/privacy/export API path removed without deprecation
+POST /api/v1/profiles/conversion-templates API path removed without deprecation
+POST /api/v1/profiles/conversion-templates/preview API path removed without deprecation
+POST /api/v1/profiles/library-assets API path removed without deprecation
+POST /api/v1/profiles/library-assets/preview-rule API path removed without deprecation
+POST /api/v1/profiles/library-assets/validate-yaml API path removed without deprecation
+POST /api/v1/profiles/overlays API path removed without deprecation
+POST /api/v1/profiles/presets API path removed without deprecation
+POST /api/v1/profiles/rule-packs API path removed without deprecation
+POST /api/v1/profiles/templates API path removed without deprecation
+POST /api/v1/translation/statistics API path removed without deprecation
+POST /api/v1/validation/validate API path removed without deprecation
+POST /api/v1/validation/validate-multi API path removed without deprecation
+PUT /api/v1/exchange-admin/invitation-group API path removed without deprecation
+PUT /api/v1/exchange-admin/prefs/national-remarks API path removed without deprecation
+PUT /api/v1/exchange-admin/templates API path removed without deprecation

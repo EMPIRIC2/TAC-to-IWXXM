@@ -39,7 +39,7 @@ def test_bug_2026_10_29_schemathesis_suppresses_filter_too_much() -> None:
             "suppress-health-check": ["filter_too_much"],
             "checks": {
                 "not_a_server_error": {
-                    "expected-statuses": ["2xx", "4xx", "501"],
+                    "expected-statuses": ["2xx", "4xx"],
                 }
             },
         }

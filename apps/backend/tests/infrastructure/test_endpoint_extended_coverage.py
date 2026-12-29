@@ -120,25 +120,6 @@ class TestLargeBatchProcessing:
             # May have fewer results than total METARs due to stop-on-error
             assert len(results) <= len(metars)
 
-    def test_convert_zip_large_batch(self, client, sample_metars):
-        """Test ZIP endpoint with large batch."""
-        metars = [sample_metars["KJFK"], sample_metars["EGLL"]] * 50  # 100 METARs
-
-        response = client.post("/api/v1/convert-zip", json={"metars": metars, "version": "2023-1"})
-
-        assert response.status_code == 200
-        assert response.headers["content-type"] == "application/zip"
-
-        # Verify ZIP is valid
-        content = response.content
-        assert len(content) > 0
-
-        # Parse ZIP to verify contents
-        with zipfile.ZipFile(io.BytesIO(content), "r") as zf:
-            namelist = zf.namelist()
-            # Should have multiple files
-            assert len(namelist) > 0
-
 
 class TestConvertContractAlignment:
     """Ensure frontend-facing convert contract remains aligned with backend."""
@@ -268,97 +249,6 @@ class TestConcurrentRequestHandling:
 # =============================================================================
 # Extended Coverage: ZIP Error File Generation
 # =============================================================================
-
-
-class TestZipErrorFileGeneration:
-    """Test error file generation in ZIP endpoint."""
-
-    def test_zip_with_all_errors_generates_error_files(self, client):
-        """Test ZIP generation when all METARs fail conversion."""
-        invalid_metars = [
-            "INVALID METAR 1",
-            "INVALID METAR 2",
-            "INVALID METAR 3",
-        ]
-
-        response = client.post("/api/v1/convert-zip", json={"metars": invalid_metars, "version": "2023-1"})
-
-        # Should still return ZIP with error files
-        assert response.status_code == 200
-        assert response.headers["content-type"] == "application/zip"
-
-        content = response.content
-        with zipfile.ZipFile(io.BytesIO(content), "r") as zf:
-            namelist = zf.namelist()
-
-            # Should contain error files
-            error_files = [f for f in namelist if "error" in f.lower()]
-            assert len(error_files) > 0
-
-    def test_zip_with_mixed_success_and_errors(self, client, sample_metars):
-        """Test ZIP with both successful conversions and errors."""
-        metars = [
-            sample_metars["KJFK"],
-            "INVALID METAR DATA",
-            sample_metars["EGLL"],
-            "ANOTHER INVALID METAR",
-        ]
-
-        response = client.post("/api/v1/convert-zip", json={"metars": metars, "version": "2023-1"})
-
-        assert response.status_code == 200
-
-        content = response.content
-        with zipfile.ZipFile(io.BytesIO(content), "r") as zf:
-            namelist = zf.namelist()
-
-            # Should have both IWXXM files and error files
-            iwxxm_files = [f for f in namelist if f.endswith(".xml")]
-            error_files = [f for f in namelist if "error" in f.lower()]
-
-            # Should have at least some files
-            assert len(namelist) > 0
-
-    def test_zip_error_file_contents(self, client):
-        """Test that error files contain meaningful error information."""
-        invalid_metar = "COMPLETELY INVALID METAR DATA"
-
-        response = client.post("/api/v1/convert-zip", json={"metars": [invalid_metar], "version": "2023-1"})
-
-        assert response.status_code == 200
-
-        content = response.content
-        with zipfile.ZipFile(io.BytesIO(content), "r") as zf:
-            # Find error file
-            error_files = [f for f in zf.namelist() if "error" in f.lower()]
-
-            if error_files:
-                # Read error file content
-                with zf.open(error_files[0]) as ef:
-                    error_content = ef.read().decode("utf-8")
-
-                    # Should contain error details
-                    assert len(error_content) > 0
-                    assert "error" in error_content.lower() or "invalid" in error_content.lower()
-
-    def test_zip_with_validation_errors_generates_details(self, client, sample_metars):
-        """Test ZIP includes validation error details."""
-        response = client.post(
-            "/api/v1/convert-zip",
-            json={
-                "metars": [sample_metars["KJFK"]],
-                "version": "2023-1",
-                "validation-level": "comprehensive",
-            },
-        )
-
-        assert response.status_code == 200
-
-        content = response.content
-        with zipfile.ZipFile(io.BytesIO(content), "r") as zf:
-            namelist = zf.namelist()
-            # Should have files
-            assert len(namelist) > 0
 
 
 # =============================================================================
@@ -650,33 +540,6 @@ class TestQueryParameterEdgeCases:
 
         # Should ignore invalid params and return versions
         assert response.status_code == 200
-
-    def test_schema_status_with_version_parameter(self, client):
-        """Test schema-status endpoint with version parameter."""
-        response = client.get("/api/v1/schema-status?version=2023-1")
-
-        # Should handle version parameter if supported
-        assert response.status_code == 200
-
-    def test_statistics_recent_with_invalid_hours(self, client):
-        """Test recent statistics with invalid hours parameter."""
-        # Negative hours
-        response = client.get("/api/v1/translation/statistics/recent?hours=-5")
-
-        # Should handle invalid parameter gracefully
-        assert response.status_code in [200, 400, 422]
-
-        # Extremely large hours
-        response = client.get("/api/v1/translation/statistics/recent?hours=999999")
-
-        assert response.status_code in [200, 400, 422]
-
-    def test_statistics_by_region_with_invalid_hours(self, client):
-        """Test regional statistics with invalid parameters."""
-        response = client.get("/api/v1/translation/statistics/by-region?hours=abc")
-
-        # Should return validation error
-        assert response.status_code in [400, 422]
 
 
 if __name__ == "__main__":

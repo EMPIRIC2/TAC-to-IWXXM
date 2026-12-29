@@ -206,39 +206,3 @@ async def test_convert_json_body_stop_on_error(async_client_fail_validation):
 # ---------------------------------------------------------------------------
 # /api/v1/convert/zip  -  JSON body path (covers lines ~2068-2207)
 # ---------------------------------------------------------------------------
-
-
-async def test_convert_zip_json_body_success(async_client):
-    """JSON metars list to convert-zip → success (covers metars_list loop in convert_zip)."""
-    response = await async_client.post(
-        "/api/v1/convert-zip",
-        json={"metars": ["METAR KJFK 010000Z 00000KT CAVOK 10/08 Q1013"]},
-        headers={"authorization": "Bearer test"},
-    )
-    assert response.status_code == 200
-
-
-async def test_convert_zip_json_body_multiple_metars(async_client):
-    """Multiple JSON metars in convert-zip loop."""
-    response = await async_client.post(
-        "/api/v1/convert-zip",
-        json={
-            "metars": [
-                "METAR KJFK 010000Z 00000KT CAVOK 10/08 Q1013",
-                "METAR KLAX 010000Z 00000KT CAVOK 15/10 Q1013",
-                "",  # blank - exercises continue branch
-            ]
-        },
-        headers={"authorization": "Bearer test"},
-    )
-    assert response.status_code == 200
-
-
-async def test_convert_zip_json_body_validation_failed(async_client_fail_validation):
-    """JSON metar fails validation in convert-zip loop → zip with errors.txt (200)."""
-    response = await async_client_fail_validation.post(
-        "/api/v1/convert-zip",
-        json={"metars": ["METAR KJFK 010000Z 00000KT CAVOK 10/08 Q1013"]},
-        headers={"authorization": "Bearer test"},
-    )
-    assert response.status_code == 200

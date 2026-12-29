@@ -19,13 +19,9 @@ from src.routers.station_health_http import (
     _tier2_map,
 )
 from src.schemas.station_health import (
-    StationHealthDetailResponse,
     StationHealthListResponse,
-    StationHealthMetricsResponse,
     StationHealthSummaryModel,
     StationListItemModel,
-    StationMetricDefinitionModel,
-    StationWindowModel,
 )
 from src.services.station_health_metrics import WINDOW_SECONDS
 from src.services.station_health_search import normalize_query, parse_icao_filter
@@ -33,36 +29,6 @@ from src.services.station_health_store import get_station_health_store
 from src.services.station_health_wmo_region import normalize_wmo_region
 
 router = APIRouter(prefix="/api/v1", tags=["Station health"])
-
-
-@router.get(
-    "/station-health/metrics",
-    response_model=StationHealthMetricsResponse,
-    summary="List station health metric definitions",
-)
-def list_station_health_metrics() -> StationHealthMetricsResponse:
-    """
-    Serve the extensible metrics registry for dashboard cards.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    rows = get_station_health_store().list_metrics()
-    metrics: list[StationMetricDefinitionModel] = []
-    for row_raw in rows:
-        row = cast(dict[str, object], row_raw)
-        metrics.append(
-            StationMetricDefinitionModel(
-                id=_as_str(row.get("id")),
-                label=_as_str(row.get("label")),
-                description=_as_str(row.get("description")),
-                unit=_as_optional_str(row.get("unit")),
-                higher_is_better=bool(row.get("higher_is_better", True)),
-            )
-        )
-    return StationHealthMetricsResponse(metrics=metrics)
 
 
 @router.get(
@@ -195,60 +161,4 @@ def list_station_health(
             station_count=_as_int(summary_raw.get("station_count")),
             grade_counts=grade_counts,
         ),
-    )
-
-
-@router.get(
-    "/station-health/{icao}",
-    response_model=StationHealthDetailResponse,
-    summary="Station health detail",
-    responses={404: {"description": "Unknown station"}},
-)
-def get_station_health(icao: str) -> StationHealthDetailResponse:
-    """
-    Serve one station report card across windows and products.
-
-    Parameters
-    ----------
-    icao : object
-        Argument ``icao``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    detail_raw = get_station_health_store().get_station(icao)
-    if detail_raw is None:
-        raise HTTPException(status_code=404, detail="Unknown station")
-    detail = cast(dict[str, object], detail_raw)
-    windows_candidate = detail.get("windows")
-    windows: dict[str, StationWindowModel] = {}
-    if isinstance(windows_candidate, dict):
-        for key, block in cast(dict[object, object], windows_candidate).items():
-            if not isinstance(block, dict):
-                continue
-            typed_block = cast(dict[str, object], block)
-            windows[_as_str(key)] = StationWindowModel(
-                overall_grade=_as_str(typed_block.get("overall_grade")),
-                overall_score=_as_float(typed_block.get("overall_score")),
-                products=_product_models(_products_from_raw(typed_block.get("products"))),
-                maintenance_tag_counts=_count_map(typed_block.get("maintenance_tag_counts")),
-                file_format_counts=_count_map(typed_block.get("file_format_counts")),
-                issue_code_counts=_count_map(typed_block.get("issue_code_counts")),
-                centennial_metrics=_centennial_models(typed_block.get("centennial_metrics")),
-                tier1_dimensions=_tier1_models(typed_block.get("tier1_dimensions")),
-                tier2_counts=_tier2_map(typed_block.get("tier2_counts")),
-                grading_profile=_as_str(typed_block.get("grading_profile"), "car-cmo-v1"),
-            )
-    return StationHealthDetailResponse(
-        icao=_as_str(detail.get("icao")),
-        name=_as_optional_str(detail.get("name")),
-        wmo_region=_as_str(detail.get("wmo_region"), "unknown"),
-        windows=windows,
-        record_count=_as_int(detail.get("record_count")),
-        maintenance_tag_counts=_count_map(detail.get("maintenance_tag_counts")),
-        file_format_counts=_count_map(detail.get("file_format_counts")),
-        issue_code_counts=_count_map(detail.get("issue_code_counts")),
-        centennial_metrics=_centennial_models(detail.get("centennial_metrics")),
     )

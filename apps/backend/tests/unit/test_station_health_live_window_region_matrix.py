@@ -181,15 +181,6 @@ def test_mutation_filter_changes_result_set(live_store_client: TestClient) -> No
     assert all(any(item["product"] == "metar" for item in row["products"]) for row in narrowed["stations"])
 
 
-def test_detail_includes_90d_and_wmo_region(live_store_client: TestClient) -> None:
-    response = live_store_client.get("/api/v1/station-health/KJFK")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["wmo_region"] == "IV"
-    assert "90d" in body["windows"]
-    assert body["windows"]["90d"]["overall_grade"] in {"A", "B", "C", "D", "F"}
-
-
 def test_empty_store_failure_mode_is_empty_not_crash() -> None:
     set_station_health_store(StationHealthStore())
     try:

@@ -278,7 +278,6 @@ def test_stop_trash_purge_logs_a_task_that_failed() -> None:
     ("method", "path"),
     [
         ("DELETE", "/api/v1/work-sessions/{session_id}"),
-        ("GET", "/api/v1/work-sessions/{session_id}"),
         ("PATCH", "/api/v1/work-sessions/{session_id}"),
         ("POST", "/api/v1/work-sessions"),
         ("POST", "/api/v1/work-sessions/{session_id}/restore"),

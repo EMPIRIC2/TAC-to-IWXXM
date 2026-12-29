@@ -66,22 +66,6 @@ def eval_interval_seconds() -> int:
     return max(60, value)
 
 
-def refresh_enabled() -> bool:
-    """Whether ``POST /eval/refresh`` is allowed.
-
-    Returns
-    -------
-    bool
-        True when the refresh env flag is on.
-    """
-    return (os.getenv("LIVE_MAP_EVAL_REFRESH_ENABLED") or "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
-
-
 def _report_issues(report: Mapping[str, object]) -> list[str]:
     """Return string issue codes from one cache report.
 

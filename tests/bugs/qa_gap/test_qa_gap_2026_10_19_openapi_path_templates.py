@@ -1,7 +1,7 @@
 """Lock OpenAPI path templates that tests call with concrete ids.
 
-Unit and e2e tests request ``/api/v1/stations/kjfk`` rather than the
-template ``/api/v1/stations/{icao}``. This module names those templates
+Unit and e2e tests request ``/api/v1/api-keys/<uuid>`` rather than the
+template ``/api/v1/api-keys/{key_id}``. This module names those templates
 and checks the OpenAPI document still defines them. [Corpus: api] [Corpus: tests]
 """
 
@@ -15,14 +15,7 @@ OPENAPI = ROOT / "apps" / "frontend" / "openapi" / "openapi.json"
 
 TEMPLATE_PATHS = (
     # FR-052..056 / M1: /api/v1/dissemination/* paths removed from OpenAPI.
-    "/api/v1/profiles/conversion-templates/{template_id}",
-    "/api/v1/profiles/library-assets/{asset_id}",
-    "/api/v1/profiles/overlays/{overlay_id}",
-    "/api/v1/profiles/presets/{preset_id}",
-    "/api/v1/profiles/rule-packs/{pack_id}",
-    "/api/v1/profiles/templates/{template_id}",
-    "/api/v1/quality-metrics/{stem}",
-    "/api/v1/stations/{icao}",
+    "/api/v1/api-keys/{key_id}",
     "/api/v1/work-sessions/{session_id}",
     "/api/v1/work-sessions/{session_id}/restore",
 )

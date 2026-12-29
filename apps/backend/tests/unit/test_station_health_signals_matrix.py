@@ -138,18 +138,6 @@ def test_centennial_build_includes_deferred_insufficient() -> None:
             200,
             ("region_ok",),
         ),
-        (
-            "/api/v1/station-health/KJFK",
-            {},
-            200,
-            ("detail_signals",),
-        ),
-        (
-            "/api/v1/station-health/metrics",
-            {},
-            200,
-            ("metrics_registry",),
-        ),
     ],
 )
 def test_station_health_read_success_matrix(
@@ -179,15 +167,6 @@ def test_station_health_read_success_matrix(
         assert any(row.get("centennial_metrics") for row in body["stations"])
     if "region_ok" in checks:
         assert all(row["wmo_region"] == "IV" for row in body["stations"]) or body["stations"] == []
-    if "detail_signals" in checks:
-        assert "90d" in body["windows"]
-        assert body["windows"]["90d"]["maintenance_tag_counts"].get("$", 0) >= 1
-        assert body["issue_code_counts"].get("INVALID_WIND", 0) >= 1
-        assert body["centennial_metrics"]
-    if "metrics_registry" in checks:
-        ids = {row["id"] for row in body["metrics"]}
-        assert "maintenance_tags" in ids
-        assert "centennial_continuity" in ids
 
 
 @pytest.mark.parametrize(
@@ -304,9 +283,7 @@ def test_update_style_second_observation_mutates_counts() -> None:
         source="ingest",
         issue_codes=["XSD_FAIL"],
     )
-    detail = store.get_station("KJFK")
-    assert detail is not None
-    assert detail["record_count"] == 2
+    detail = store.list_stations(window_key="90d")["stations"][0]
     assert detail["maintenance_tag_counts"].get("$", 0) == 1
     assert detail["issue_code_counts"].get("XSD_FAIL", 0) == 1
     assert detail["file_format_counts"].get("tac", 0) == 2

@@ -98,7 +98,7 @@ This section mirrors feature ids for quick agent load.
 | F19 | AMHS / SWIM / AFS adapters | Superseded (FR drop M1); AMHS FTBP remains official IWXXM route |
 | F20 | TAF + SPECI quality bar | Done |
 | F21 | Public convert + optional Auth for long-term storage | Amended |
-| F22 | Privacy preference center | Implemented |
+| F22 | Privacy page (plain text; no usage analytics) | Amended (FR-102) |
 | F23 | SIGMET family quality bar (general + VA) | Done |
 | F24 | AIRMET quality bar | Done |
 | F25 | WMO official example parity + UI gate | Done |
@@ -109,7 +109,7 @@ This section mirrors feature ids for quick agent load.
 | F30 | Platform independence (Auth / DO DB / DOKS) | Done |
 | F31 | Hybrid operator sessions (guest local + Auth long-term) | Done |
 | F32 | VONA quality bar | Done |
-| F33 | Secure mass file/folder ingest | Implemented |
+| F33 | Secure mass file/folder ingest | Superseded (FR-102) |
 | F34 | Contract + mutation quality gates | Done |
 | F35 | Semantic vs exchange profiles | Implemented |
 | F36 | National semantic + regional exchange profiles (incl. CA_ECCC; EV-077 VAA validate-first) | Superseded (FR drop M1; ICAO baseline only) |

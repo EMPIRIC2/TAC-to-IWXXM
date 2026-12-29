@@ -5,19 +5,13 @@ import {
   convertBulletin,
   ConvertApiError,
   convertMetarToIwxxm,
-  convertMetarToIwxxmZip,
   decodeTac,
   downloadBlob,
-  EndpointNotImplementedError,
-  fetchAirportRegion,
   fetchLintIssueCatalog,
   fetchCodeNameDictionary,
   fetchRuleCatalog,
   fetchSelectionOptions,
-  fetchSchemaStatus,
-  ingestCollect,
   lintTac,
-  massIngestFiles,
   validateIwxxm,
   type ConversionResponse,
   type HealthResponse,
@@ -750,65 +744,6 @@ describe('API Utils', () => {
     });
   });
 
-  // ============= ZIP Conversion Tests =============
-  describe('convertMetarToIwxxmZip', () => {
-    it('should convert METAR to ZIP file successfully', async () => {
-      const blobData = new Blob(['PK\x03\x04...'], { type: 'application/zip' });
-      (global.fetch as any).mockResolvedValueOnce({
-        ok: true,
-        blob: vi.fn().mockResolvedValueOnce(blobData),
-      });
-
-      const result = await convertMetarToIwxxmZip({
-        manualText: 'KJFK 121851Z',
-      });
-
-      expect(result instanceof Blob).toBe(true);
-      expect(result.type).toBe('application/zip');
-    });
-
-    it('should handle ZIP conversion with files', async () => {
-      const blobData = new Blob(['PK\x03\x04...'], { type: 'application/zip' });
-      (global.fetch as any).mockResolvedValueOnce({
-        ok: true,
-        blob: vi.fn().mockResolvedValueOnce(blobData),
-      });
-
-      const file = new File(['KJFK 121851Z'], 'metar.txt', { type: 'text/plain' });
-      const result = await convertMetarToIwxxmZip({ files: [file] });
-
-      expect(result instanceof Blob).toBe(true);
-    });
-
-    it('should throw error on ZIP conversion failure', async () => {
-      (global.fetch as any).mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-        statusText: 'Error',
-        json: vi.fn().mockResolvedValueOnce({ message: 'ZIP creation failed' }),
-      });
-
-      await expect(convertMetarToIwxxmZip({ manualText: 'TEST' })).rejects.toThrow();
-    });
-
-    it('should handle network errors during ZIP conversion', async () => {
-      (global.fetch as any).mockRejectedValueOnce(new Error('Network error'));
-
-      await expect(convertMetarToIwxxmZip({ manualText: 'KJFK' })).rejects.toThrow();
-    });
-
-    it('should handle malformed JSON error response', async () => {
-      (global.fetch as any).mockResolvedValueOnce({
-        ok: false,
-        status: 400,
-        statusText: 'Error',
-        json: vi.fn().mockRejectedValueOnce(new Error('Invalid JSON')),
-      });
-
-      await expect(convertMetarToIwxxmZip({ manualText: 'TEST' })).rejects.toThrow();
-    });
-  });
-
   // ============= Download Blob Tests =============
   describe('downloadBlob', () => {
     it('should create and trigger blob download', () => {
@@ -1105,24 +1040,6 @@ describe('API Utils', () => {
       } finally {
         vi.useRealTimers();
       }
-    });
-  });
-
-  describe('fetchAirportRegion', () => {
-    it('should fetch ICAO region for a valid airport code', async () => {
-      mockFetchResponse({ airport_code: 'KJFK', icao_region: 'NAM' });
-
-      const result = await fetchAirportRegion(' kjfk ');
-      expect(result.icao_region).toBe('NAM');
-      expect(result.airport_code).toBe('KJFK');
-    });
-
-    it('should throw when airport region lookup fails', async () => {
-      mockFetchResponse({}, false, 404);
-
-      await expect(fetchAirportRegion('ZZZZ')).rejects.toThrow(
-        'Airport region lookup failed (404)',
-      );
     });
   });
 
@@ -1723,57 +1640,6 @@ describe('API Utils', () => {
       expect(body.get('lint')).toBe('true');
     });
 
-    it('throws EndpointNotImplementedError on ingest-collect 501', async () => {
-      mockFetchResponse(
-        {
-          detail: {
-            code: 'not_implemented',
-            message: 'COLLECT not ready',
-          },
-        },
-        false,
-        501,
-      );
-      await expect(
-        ingestCollect({
-          manualText: '<collect/>',
-          profile: 'annex3',
-          accessToken: 'tok',
-        }),
-      ).rejects.toBeInstanceOf(EndpointNotImplementedError);
-    });
-
-    it('constructs EndpointNotImplementedError with default status/code', () => {
-      const err = new EndpointNotImplementedError('placeholder');
-      expect(err).toBeInstanceOf(EndpointNotImplementedError);
-      expect(err.status).toBe(501);
-      expect(err.code).toBe('not_implemented');
-      expect(err.name).toBe('EndpointNotImplementedError');
-    });
-
-    it('uses COLLECT placeholder defaults when the 501 body has no details', async () => {
-      mockFetchResponse({}, false, 501);
-      await expect(ingestCollect({ manualText: '<collect/>' })).rejects.toMatchObject({
-        message: 'COLLECT / FTBP ingest is not implemented yet (placeholder).',
-        status: 501,
-        code: 'not_implemented',
-      });
-    });
-
-    it('posts ingest-collect success path', async () => {
-      mockFetchResponse({ message: 'ok', status: 'accepted' });
-      const file = new File(['<c/>'], 'c.xml', { type: 'application/xml' });
-      const result = await ingestCollect({
-        files: [file],
-        iwxxmVersion: '2023-1',
-      });
-      expect(result.status).toBe('accepted');
-      expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/ingest-collect'),
-        expect.objectContaining({ method: 'POST' }),
-      );
-    });
-
     it('uses configured validation layers and false stop-on-error', async () => {
       mockFetchResponse({
         is_valid: false,
@@ -1801,18 +1667,6 @@ describe('API Utils', () => {
       expect(body.get('iwxxm_version')).toBe('2023-1');
       expect(body.get('stop_on_error')).toBe('false');
       expect(body.getAll('layers')).toEqual(['XSD', 'SCHEMATRON']);
-    });
-
-    it('throws on ingest-collect non-501 failure', async () => {
-      mockFetchResponse({ detail: { message: 'bad upload' } }, false, 400);
-      await expect(ingestCollect({ manualText: 'x' })).rejects.toThrow('bad upload');
-    });
-
-    it('falls back to top-level message for ingest-collect failures', async () => {
-      mockFetchResponse({ message: 'collect payload invalid' }, false, 400);
-      await expect(ingestCollect({ manualText: 'x' })).rejects.toThrow(
-        'collect payload invalid',
-      );
     });
 
     it('sends convert optional bulletin/log fields', async () => {
@@ -1875,96 +1729,6 @@ describe('API Utils', () => {
       expect(body.get('validate_output')).toBe('false');
       expect(body.get('include_nil_reasons')).toBe('true');
       expect(body.get('preview')).toBeNull();
-    });
-  });
-
-  describe('massIngestFiles (F33 / EV-042)', () => {
-    it('requires access token and at least one file', async () => {
-      await expect(
-        massIngestFiles({ files: [new File(['x'], 'a.tac')], accessToken: '  ' }),
-      ).rejects.toThrow(/Sign in required/);
-      await expect(massIngestFiles({ files: [], accessToken: 'tok' })).rejects.toThrow(
-        /At least one file/,
-      );
-    });
-
-    it('posts multipart to /ingest/mass and returns results', async () => {
-      mockFetchResponse({
-        accepted_count: 1,
-        rejected_count: 0,
-        results: [
-          {
-            name: 'a.tac',
-            accepted: true,
-            reason: null,
-            size_bytes: 10,
-            content: 'METAR',
-          },
-        ],
-      });
-      const file = new File(['METAR'], 'a.tac', { type: 'text/plain' });
-      const result = await massIngestFiles({
-        files: [file],
-        accessToken: 'jwt-f33',
-      });
-      expect(result.accepted_count).toBe(1);
-      expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/ingest/mass'),
-        expect.objectContaining({
-          method: 'POST',
-          headers: expect.objectContaining({
-            Authorization: 'Bearer jwt-f33',
-          }),
-        }),
-      );
-    });
-
-    it('throws on mass ingest HTTP error', async () => {
-      mockFetchResponse({ detail: { message: 'too many files' } }, false, 413);
-      await expect(
-        massIngestFiles({
-          files: [new File(['x'], 'a.tac')],
-          accessToken: 'tok',
-        }),
-      ).rejects.toThrow(/too many files/);
-    });
-
-    it('throws when mass ingest error body is not JSON', async () => {
-      (global.fetch as any).mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-        statusText: 'Server Error',
-        json: vi.fn().mockRejectedValueOnce(new Error('not json')),
-      });
-      await expect(
-        massIngestFiles({
-          files: [new File(['x'], 'a.tac')],
-          accessToken: 'tok',
-        }),
-      ).rejects.toThrow(/HTTP 500|Mass ingest failed|Server Error/);
-    });
-  });
-
-  describe('fetchSchemaStatus', () => {
-    it('returns profile pin payload on success', async () => {
-      mockFetchResponse({
-        profile_pins: {
-          ca_eccc: { extension_bundle_available: true, iwxxm_version: '3.0.0' },
-        },
-      });
-      await expect(fetchSchemaStatus()).resolves.toEqual({
-        profile_pins: {
-          ca_eccc: { extension_bundle_available: true, iwxxm_version: '3.0.0' },
-        },
-      });
-      expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/schema-status'),
-      );
-    });
-
-    it('throws on HTTP error', async () => {
-      mockFetchResponse({ detail: 'unavailable' }, false, 503);
-      await expect(fetchSchemaStatus()).rejects.toThrow(/Schema status request failed/);
     });
   });
 });

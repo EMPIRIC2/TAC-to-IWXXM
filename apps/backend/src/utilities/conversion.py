@@ -156,44 +156,9 @@ def _detect_product(tac_text: str, default: str = "METAR") -> str:
 
 __all__ = [
     "ConversionError",
-    "convert_metar_tac",
     "convert_metar_tac_with_metadata",
     "normalize_recent_weather_tokens",
 ]
-
-
-def convert_metar_tac(tac_text: str, iwxxm_version: str | None = None) -> str:
-    """
-    Convert METAR/SPECI TAC text to IWXXM XML.
-
-    Deprecated: prefer ``convert_metar_tac_with_metadata``.
-
-
-    Parameters
-    ----------
-    tac_text : object
-        Argument ``tac_text``.
-    iwxxm_version : object
-        Argument ``iwxxm_version``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    import warnings
-
-    warnings.warn(
-        "convert_metar_tac() is deprecated, use convert_metar_tac_with_metadata() instead",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    xml, _ = convert_metar_tac_with_metadata(
-        tac_text,
-        iwxxm_version=iwxxm_version,
-        validate=False,
-    )
-    return xml
 
 
 def _apply_recent_weather_normalization(

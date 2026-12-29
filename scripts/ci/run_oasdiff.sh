@@ -19,7 +19,7 @@
 #   OASDIFF_FRONTEND_SPEC frontend copy (default apps/frontend/openapi/openapi.json)
 #   OASDIFF_FAIL_ON       ERR (default) | WARN | NONE
 #   OASDIFF_ERR_IGNORE    optional err-ignore file (default:
-#                         scripts/ci/policy/oasdiff-err-ignore-m1-dissemination.txt
+#                         scripts/ci/policy/oasdiff-err-ignore.txt
 #                         when that file exists)
 #   OASDIFF_REQUIRE_BASE  1 = exit 2 when no base spec can be found (default: skip)
 #   QUALITY_REPORTS_DIR   output directory (default .quality-reports)
@@ -33,7 +33,7 @@ REVISION="${OASDIFF_REVISION:-docs/api/openapi.json}"
 FRONTEND_SPEC="${OASDIFF_FRONTEND_SPEC:-apps/frontend/openapi/openapi.json}"
 SPEC_PATH_IN_GIT="${OASDIFF_SPEC_GIT_PATH:-docs/api/openapi.json}"
 FAIL_ON="${OASDIFF_FAIL_ON:-ERR}"
-DEFAULT_ERR_IGNORE="${ROOT}/scripts/ci/policy/oasdiff-err-ignore-m1-dissemination.txt"
+DEFAULT_ERR_IGNORE="${ROOT}/scripts/ci/policy/oasdiff-err-ignore.txt"
 if [[ -z "${OASDIFF_ERR_IGNORE:-}" && -f "${DEFAULT_ERR_IGNORE}" ]]; then
   OASDIFF_ERR_IGNORE="${DEFAULT_ERR_IGNORE}"
 fi

@@ -355,9 +355,6 @@ ENABLE_STATISTICS = os.getenv("ENABLE_STATISTICS", "true").lower() == "true"
 # Database table for translation records
 STATISTICS_TABLE = "translation_statistics"
 
-# Data retention policy (indefinite as per user decision 1)
-STATISTICS_RETENTION_DAYS = None  # None = indefinite retention
-
 # Aggregation intervals for pre-computed statistics
 STATISTICS_AGGREGATION_INTERVALS = ["1h", "1d", "7d", "30d"]
 

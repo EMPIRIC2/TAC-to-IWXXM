@@ -1,6 +1,6 @@
 /**
  * Preferences "Your data": export history, clear all local data (asks
- * first), and a link to Privacy settings. [Corpus: fr FR-099]
+ * first), and a link to the Privacy page. [Corpus: fr FR-099]
  */
 
 import { useState } from 'react';
@@ -116,7 +116,7 @@ export function PreferencesDataSection(props: PreferencesDataSectionProps) {
           </p>
         ) : null}
         <ShellLink view="privacy" onNavigate={props.onNavigate}>
-          Privacy settings
+          Privacy
         </ShellLink>
       </div>
       <ConfirmDialog
@@ -125,7 +125,7 @@ export function PreferencesDataSection(props: PreferencesDataSectionProps) {
         onOpenChange={setAsk}
         busy={busy}
         title="Clear all local data?"
-        body="This removes history, drafts, preferences and your analytics choice from this browser, and turns analytics off. Your sign-in stays as it is. It cannot be undone."
+        body="This removes history, drafts and preferences from this browser. Your sign-in stays as it is. It cannot be undone."
         confirmLabel="Clear all local data"
         onConfirm={() => void clear()}
       />

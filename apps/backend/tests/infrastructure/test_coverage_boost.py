@@ -52,62 +52,6 @@ class TestAPIConversionErrorPaths:
             data = response.json()
             assert "unexpected error" in str(data["detail"]["errors"]).lower()
 
-    def test_zip_manual_conversion_error(self, client):
-        """Test zip manual text ConversionError (line 150-151)."""
-        with patch("src.api.convert_metar_tac_with_metadata", side_effect=ConversionError("Zip error")):
-            response = client.post("/api/v1/convert-zip", data={"manual_text": "METAR KJFK 231751Z"})
-            # ZIP endpoint always returns 200 with ZIP file containing errors
-            assert response.status_code == 200
-            assert response.headers["content-type"] == "application/zip"
-
-    def test_zip_empty_file_error(self, client):
-        """Test zip empty file handling (line 157-158)."""
-        empty_file = io.BytesIO(b"   ")  # Only whitespace
-
-        response = client.post("/api/v1/convert-zip", files={"files": ("empty.txt", empty_file, "text/plain")})
-        # ZIP endpoint always returns 200 with ZIP file
-        # Empty files are skipped, resulting in empty ZIP with no errors.txt
-        assert response.status_code == 200
-        assert response.headers["content-type"] == "application/zip"
-
-    def test_zip_file_conversion_error(self, client):
-        """Test zip file ConversionError handling (line 162)."""
-        test_file = io.BytesIO(b"METAR KJFK 231751Z")
-
-        with patch("src.api.convert_metar_tac_with_metadata", side_effect=ConversionError("Conversion failed")):
-            response = client.post("/api/v1/convert-zip", files={"files": ("test.txt", test_file, "text/plain")})
-            # ZIP endpoint always returns 200 with errors in ZIP
-            assert response.status_code == 200
-            assert response.headers["content-type"] == "application/zip"
-
-    def test_zip_file_generic_exception(self, client):
-        """Test zip file generic Exception handling (line 164-165)."""
-        test_file = io.BytesIO(b"METAR KJFK 231751Z")
-
-        with patch("src.api.convert_metar_tac_with_metadata", side_effect=RuntimeError("Unexpected")):
-            response = client.post("/api/v1/convert-zip", files={"files": ("test.txt", test_file, "text/plain")})
-            # ZIP endpoint always returns 200 with errors in ZIP
-            assert response.status_code == 200
-            assert response.headers["content-type"] == "application/zip"
-
-    def test_zip_no_valid_conversions(self, client):
-        """Test zip with no valid conversions (line 168)."""
-        with patch("src.api.convert_metar_tac_with_metadata", side_effect=ConversionError("All fail")):
-            response = client.post("/api/v1/convert-zip", data={"manual_text": "INVALID"})
-            # ZIP endpoint always returns 200 with errors.txt in ZIP
-            assert response.status_code == 200
-            assert response.headers["content-type"] == "application/zip"
-
-    def test_zip_response_headers(self, client):
-        """Test zip StreamingResponse headers (line 180)."""
-        with patch("src.api.convert_metar_tac_with_metadata", return_value=("<iwxxm>test</iwxxm>", None)):
-            response = client.post("/api/v1/convert-zip", data={"manual_text": "METAR KJFK 231751Z"})
-            assert response.status_code == 200
-            # Check Content-Disposition header includes timestamp
-            content_disp = response.headers.get("content-disposition", "")
-            assert "iwxxm_batch_" in content_disp
-            assert ".zip" in content_disp
-
 
 class TestIWXXMValidationFunctions:
     """Test IWXXM validation utility functions."""
@@ -141,7 +85,6 @@ class TestConversionUtilityEdgeCases:
         """Cutover: conversion module exposes tac2iwxxm-backed entrypoints."""
         from src.utilities import conversion
 
-        assert hasattr(conversion, "convert_metar_tac")
         assert hasattr(conversion, "convert_metar_tac_with_metadata")
         assert not hasattr(conversion, "_load_aerodrome_db")
         assert not hasattr(conversion, "_lookup_aerodrome")

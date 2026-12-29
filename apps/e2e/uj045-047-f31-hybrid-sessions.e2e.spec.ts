@@ -4,13 +4,12 @@
  * Spec: docs/test-plan.md TC-F31-001..006; S038 / EV-031.
  * Provisional DOKS: `make test-live-e2e-doks-provisional` (D-S038-t63-waive).
  * Phase 3: TC-F31-005 reads the Privacy page (the settings dialog is gone).
- * [Corpus: fr FR-100]
+ * [Corpus: fr FR-049]
  */
 import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
   openConvertDownloadsTab,
-  dismissPrivacyNoticeIfPresent,
   E2E_SUPABASE_ANON_KEY,
   E2E_SUPABASE_URL,
   E2E_USER_EMAIL,
@@ -139,22 +138,12 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
     page,
   }) => {
     await openPublicConverter(page);
-    // Phase 3: the privacy settings dialog is gone; the footer opens Privacy.
-    // Its guest work-history switch is gone too (history always stays in
-    // this browser for a guest). [Corpus: fr FR-100]
     await page.getByTestId('footer-privacy').click();
-    const essential = page.getByTestId('privacy-essential');
-    await expect(essential).toBeVisible();
-    await essential.getByText('What is collected').click();
-    await expect(essential).toContainText(
-      'Sign-in session, your preferences, and your consent choice.',
+    const privacy = page.getByTestId('privacy-page');
+    await expect(privacy).toContainText('your sign-in when you have an account');
+    await expect(privacy).toContainText(
+      'They stay in this browser unless you sign in.',
     );
-    await expect(essential).toContainText(
-      'Reports in History stay in this browser unless you sign in.',
-    );
-    await essential.getByText('What is collected').click();
-    // Opposite state: the details were open before the second click.
-    await expect(essential.getByText('Sign-in session, your preferences')).toBeHidden();
   });
 
   test('TC-F31-006 smoke: optional Sign in entry from Report options', async ({
@@ -169,6 +158,5 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
     // Sign in has no guest button in the redesign: the menu goes back to Convert.
     await page.getByTestId('shell-nav-converter').click();
     await expect(page.getByTestId('convert-shell')).toBeVisible();
-    await dismissPrivacyNoticeIfPresent(page);
   });
 });

@@ -1,24 +1,13 @@
 /**
  * Helpers for the UI redesign phase 3 specs: settings and reference pages,
- * consent, privacy, and a routed Supabase Auth for signed-in Profile tests.
+ * and a routed Supabase Auth for signed-in Profile tests.
  *
- * [Corpus: fr FR-098 FR-099 FR-100] [Corpus: api §Privacy] [Corpus: tests]
+ * [Corpus: fr FR-098 FR-099] [Corpus: tests]
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import {
-  expect as baseExpect,
-  type APIRequestContext,
-  type APIResponse,
-  type Locator,
-  type Page,
-  type Request,
-  type Route,
-} from '@playwright/test';
-
-import { playwrightApiBaseUrl } from './playwright-e2e-helpers';
-import { buildSiteTermsStorageState } from './playwright-site-terms-storage';
+import { expect as baseExpect, type Locator, type Page } from '@playwright/test';
 
 /**
  * `expect` with a longer wait: the shared review machine is often under
@@ -37,8 +26,6 @@ export const REFERENCE_WIDTHS = [390, 820, 1280, 1440, 1920] as const;
 
 /** Browser storage keys the pages use. */
 export const KEYS = {
-  consent: 'tac-to-iwxxm.consent',
-  clientId: 'tac-to-iwxxm.client-id',
   display: 'tac-to-iwxxm.display-preferences',
   app: 'tac-to-iwxxm.app-preferences',
   converter: 'metar_converter_preferences',
@@ -54,28 +41,6 @@ export const KEYS = {
 export const SUPABASE_URL = 'https://ktvxijislbtgqapllmuk.supabase.co';
 /** supabase-js session key for that project. */
 export const SUPABASE_SESSION_KEY = 'sb-ktvxijislbtgqapllmuk-auth-token';
-
-/**
- * Storage state with accepted site terms but no consent choice, so the
- * consent banner asks. [Corpus: fr FR-100]
- */
-export function storageWithoutConsent(
-  baseUrl: string,
-): ReturnType<typeof buildSiteTermsStorageState> {
-  const state = buildSiteTermsStorageState(baseUrl);
-  return {
-    cookies: [],
-    origins: state.origins.map((origin) => ({
-      origin: origin.origin,
-      localStorage: origin.localStorage.filter((item) => item.name !== KEYS.consent),
-    })),
-  };
-}
-
-/** Base URL the specs run against. */
-export function baseUrl(): string {
-  return process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:18000';
-}
 
 /** Store the theme and display preferences once, before the app loads. */
 export async function seedDisplay(
@@ -154,16 +119,6 @@ export async function storedJson(page: Page, key: string): Promise<unknown> {
   }, key);
 }
 
-/** The browser's random analytics client id. */
-export async function browserClientId(page: Page): Promise<string> {
-  const id = await page.evaluate((key) => localStorage.getItem(key), KEYS.clientId);
-  // The privacy API takes only v4 UUIDs. [Corpus: api §Privacy]
-  expect(id, 'client id stored after a consent choice').toMatch(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
-  );
-  return id as string;
-}
-
 /** Page scrolls sideways when this is false. */
 export async function expectNoHorizontalScroll(
   page: Page,
@@ -177,125 +132,6 @@ export async function expectNoHorizontalScroll(
     sizes.scroll,
     `${label}: scrollWidth ${sizes.scroll} <= innerWidth ${sizes.inner}`,
   ).toBeLessThanOrEqual(sizes.inner);
-}
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * Call the privacy API from the test, waiting out the per-minute rate limit
- * (429) of the shared local API.
- */
-export async function privacyApi(
-  request: APIRequestContext,
-  method: 'GET' | 'POST' | 'DELETE',
-  path: string,
-  data?: unknown,
-): Promise<APIResponse> {
-  const url = `${playwrightApiBaseUrl()}/api/v1/privacy${path}`;
-  for (let attempt = 0; ; attempt += 1) {
-    const response = await request.fetch(url, {
-      method,
-      data,
-      headers: data === undefined ? {} : { 'Content-Type': 'application/json' },
-    });
-    if (response.status() !== 429 || attempt >= 4) {
-      return response;
-    }
-    await sleep(15_000);
-  }
-}
-
-/** Shape of POST /privacy/export. */
-export interface PrivacyExportBody {
-  client_id: string;
-  consent_history: Record<string, unknown>[];
-  usage_events: Record<string, unknown>[];
-  error_reports: Record<string, unknown>[];
-}
-
-/** Export what the server holds for a client id. */
-export async function exportFor(
-  request: APIRequestContext,
-  clientId: string,
-): Promise<PrivacyExportBody> {
-  const response = await privacyApi(request, 'POST', '/export', {
-    client_id: clientId,
-  });
-  expect(response.status()).toBe(200);
-  return (await response.json()) as PrivacyExportBody;
-}
-
-/** One valid usage event for a direct POST. */
-export function usageEvent(): Record<string, unknown> {
-  return { name: 'page_view', page: '/', occurred_at: new Date().toISOString() };
-}
-
-/**
- * Let the browser's privacy API calls reach the real API, but retry one
- * that the shared local API answered with 429 (rate limit) so the page sees
- * the real answer. Returns the requests seen.
- */
-export async function passPrivacyCallsWithRetry(page: Page): Promise<Request[]> {
-  const seen: Request[] = [];
-  await page.route('**/api/v1/privacy/**', async (route: Route) => {
-    seen.push(route.request());
-    for (let attempt = 0; ; attempt += 1) {
-      const response = await route.fetch();
-      if (response.status() !== 429 || attempt >= 4) {
-        await route.fulfill({ response });
-        return;
-      }
-      await sleep(15_000);
-    }
-  });
-  return seen;
-}
-
-/**
- * Answer every privacy API call with a canned success (screenshots and
- * keyboard checks; keeps the shared API's rate limit for the real tests).
- */
-export async function fakePrivacyApi(page: Page): Promise<void> {
-  const headers = { 'Access-Control-Allow-Origin': '*' };
-  await page.route('**/api/v1/privacy/**', async (route) => {
-    const url = new URL(route.request().url());
-    const method = route.request().method();
-    const json = (status: number, body: unknown) =>
-      route.fulfill({
-        status,
-        headers,
-        contentType: 'application/json',
-        body: JSON.stringify(body),
-      });
-    if (method === 'OPTIONS') {
-      await route.fulfill({
-        status: 204,
-        headers: {
-          ...headers,
-          'Access-Control-Allow-Headers': '*',
-          'Access-Control-Allow-Methods': '*',
-        },
-      });
-      return;
-    }
-    if (url.pathname.endsWith('/consent')) {
-      await json(201, { recorded_at: new Date().toISOString() });
-    } else if (url.pathname.endsWith('/export')) {
-      const body = (route.request().postDataJSON() ?? {}) as { client_id?: string };
-      await json(200, {
-        client_id: body.client_id ?? null,
-        exported_at: new Date().toISOString(),
-        consent_history: [],
-        usage_events: [],
-        error_reports: [],
-        truncated: false,
-      });
-    } else if (url.pathname.endsWith('/delete')) {
-      await json(200, { deleted_usage_events: 3, deleted_error_reports: 0 });
-    } else {
-      await json(202, { accepted: 1 });
-    }
-  });
 }
 
 /** Unsigned JWT-shaped token (never sent to a real service). */

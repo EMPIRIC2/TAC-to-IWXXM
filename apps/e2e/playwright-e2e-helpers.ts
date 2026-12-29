@@ -80,22 +80,6 @@ export async function playwrightApiFetch(
   return request.fetch(url, { ...options, headers });
 }
 
-/**
- * Answer the first-visit consent banner with "No thanks" when it shows, then
- * close the confirmation line. (The F22 privacy notice it replaced is gone.)
- * [Corpus: fr FR-100]
- */
-export async function dismissPrivacyNoticeIfPresent(page: Page): Promise<void> {
-  const banner = page.getByTestId('consent-banner');
-  if ((await banner.count()) === 0) {
-    return;
-  }
-  await banner.getByRole('button', { name: 'No thanks', exact: true }).click();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  // Opposite state: the banner was on the page before the answer.
-  await expect(banner).toHaveCount(0);
-}
-
 /** Open the public converter shell (F21 — no login / JWT). */
 export async function openPublicConverter(page: Page): Promise<void> {
   // The Convert page (UI redesign phase 2) has its own heading.
@@ -108,10 +92,8 @@ export async function openPublicConverter(page: Page): Promise<void> {
     // Retry one clean navigation before failing the spec.
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(heading).toBeVisible({ timeout: 20000 });
-    await dismissPrivacyNoticeIfPresent(page);
     return;
   }
-  await dismissPrivacyNoticeIfPresent(page);
 }
 
 /** Click the Convert control (strip or empty-hero CTA; both use convert-button). */
@@ -283,7 +265,6 @@ async function revealConversionSteps(page: Page): Promise<void> {
  */
 export async function openConversionSteps(page: Page): Promise<void> {
   await page.goto('/preferences', { waitUntil: 'domcontentloaded' });
-  await dismissPrivacyNoticeIfPresent(page);
   await revealConversionSteps(page);
 }
 

@@ -14,7 +14,6 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { useAppPreferences } from '@/hooks/useAppPreferences';
-import { useConsent } from '@/hooks/useConsent';
 import { useDisplayPreferences } from '@/hooks/useDisplayPreferences';
 import {
   initialsFor,
@@ -27,7 +26,6 @@ import {
   PROFILE_COPY,
   betaSummary,
   preferencesSummary,
-  privacySummary,
   setupItems,
 } from '@/utils/profilePageCopy';
 import { PREFS_OPEN_SECTION_KEY } from '@/utils/preferencesDraft';
@@ -188,15 +186,7 @@ function AccountPanel(props: {
 /**
  * Setup checklist on the side.
  */
-function SetupPanel({
-  signedIn,
-  hasName,
-  hasConsent,
-}: {
-  signedIn: boolean;
-  hasName: boolean;
-  hasConsent: boolean;
-}) {
+function SetupPanel({ signedIn, hasName }: { signedIn: boolean; hasName: boolean }) {
   return (
     <aside className="pg-side">
       <section
@@ -212,7 +202,7 @@ function SetupPanel({
           {PROFILE_COPY.setupHeading}
         </h2>
         <ul className="pg-list-rule pg-setup">
-          {setupItems(signedIn, hasName, hasConsent).map((item) => (
+          {setupItems(signedIn, hasName).map((item) => (
             <li key={item.text}>
               <span
                 aria-hidden="true"
@@ -287,7 +277,6 @@ export function ProfilePage(props: ProfilePageProps) {
   const [open, toggle] = useSingleOpen<'details' | 'security' | 'data'>();
   const [display] = useDisplayPreferences();
   const app = useAppPreferences();
-  const consent = useConsent();
   const account = useAccount(signedIn);
   const email = account.details?.email || props.userEmail;
 
@@ -402,7 +391,7 @@ export function ProfilePage(props: ProfilePageProps) {
             testId="profile-open-privacy"
             icon={<Shield size={18} aria-hidden="true" />}
             label={PROFILE_COPY.privacyLabel}
-            answer={privacySummary(consent)}
+            answer={PROFILE_COPY.privacyAnswer}
           />
           <DataSection
             open={open === 'data'}
@@ -411,11 +400,7 @@ export function ProfilePage(props: ProfilePageProps) {
             onAccountDeleted={() => void signOut('local')}
           />
         </div>
-        <SetupPanel
-          signedIn={signedIn}
-          hasName={Boolean(account.details?.name)}
-          hasConsent={consent !== null}
-        />
+        <SetupPanel signedIn={signedIn} hasName={Boolean(account.details?.name)} />
       </div>
     </main>
   );

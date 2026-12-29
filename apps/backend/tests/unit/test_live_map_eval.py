@@ -15,7 +15,6 @@ from src.services.live_map_eval import (
     build_snapshot_from_places,
     compute_and_store,
     eval_interval_seconds,
-    refresh_enabled,
     start_live_map_eval,
     stop_live_map_eval,
 )
@@ -34,7 +33,6 @@ def eval_client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
     store = LiveMapEvalStore()
     store.enable_memory_only()
     set_live_map_eval_store(store)
-    monkeypatch.setenv("LIVE_MAP_EVAL_REFRESH_ENABLED", "false")
     monkeypatch.setenv("LIVE_MAP_EVAL_INTERVAL_SEC", "0")
     app = FastAPI()
     app.include_router(router)
@@ -148,14 +146,7 @@ def test_get_eval_returns_zeros(eval_client: TestClient) -> None:
     assert payload["failure_locations"] == []
 
 
-def test_refresh_disabled_returns_404(eval_client: TestClient) -> None:
-    resp = eval_client.post("/api/v1/live-map/eval/refresh")
-    assert resp.status_code == 404
-
-
-def test_refresh_enabled_writes_snapshot(eval_client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LIVE_MAP_EVAL_REFRESH_ENABLED", "true")
-    assert refresh_enabled() is True
+def test_get_eval_returns_the_stored_snapshot(eval_client: TestClient) -> None:
     cache = LiveMapCache(engine_for_url(None))
     set_live_map_cache(cache)
     cache.store(
@@ -171,11 +162,9 @@ def test_refresh_enabled_writes_snapshot(eval_client: TestClient, monkeypatch: p
             translation_status="ready",
         )
     )
-    resp = eval_client.post("/api/v1/live-map/eval/refresh")
-    assert resp.status_code == 200
-    assert resp.json()["iwxxm_validation"]["pass"] >= 1
+    compute_and_store()
     got = eval_client.get("/api/v1/live-map/eval")
-    assert got.json()["iwxxm_validation"]["pass"] >= 1
+    assert got.json()["iwxxm_validation"]["pass"] == 1
 
 
 def test_compute_and_store_empty_cache() -> None:

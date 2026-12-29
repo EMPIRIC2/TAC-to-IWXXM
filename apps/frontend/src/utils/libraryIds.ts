@@ -2,8 +2,19 @@
  * Default first-party library asset ids (EV-bridge five Libraries).
  */
 
-import type { LibraryAssetKind } from './conversionProfilesApi';
 import { coerceIwxxmProfile } from './semanticProfile';
+
+/**
+ * Library kinds, one per conversion step.
+ * @example
+ * const _ = true;
+ */
+export type LibraryAssetKind =
+  | 'conversion'
+  | 'tac_validation'
+  | 'iwxxm_validation'
+  | 'dissemination'
+  | 'decoding';
 
 /**
  * Build the canonical first-party library id for a kind × national line.

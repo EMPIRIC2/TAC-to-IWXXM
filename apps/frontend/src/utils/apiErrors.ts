@@ -105,36 +105,3 @@ export function apiErrorMessage(
   }
   return fallback;
 }
-
-/**
- * Check backend health status
- *
- * **Endpoint**: GET /health
- * @example
- * const _ = true;
- */
-
-/**
- * Thrown when the backend returns HTTP 501 for a not-yet-implemented route.
- * @example
- * const _ = true;
- */
-export class EndpointNotImplementedError extends Error {
-  status: number;
-  code: string;
-
-  constructor(message: string, status = 501, code = 'not_implemented') {
-    super(message);
-    this.name = 'EndpointNotImplementedError';
-    this.status = status;
-    this.code = code;
-  }
-}
-
-/**
- * Ingest / validate IWXXM COLLECT (or gzipped COLLECT).
- *
- * **Endpoint**: POST /api/v1/ingest-collect (placeholder until implemented).
- * @example
- * const _ = true;
- */

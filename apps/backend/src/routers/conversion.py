@@ -39,7 +39,6 @@ from .conversion_part_4 import _process_manual_entries
 from .conversion_part_5 import _process_uploaded_files
 from .conversion_part_6 import ConversionProfilesService, convert_bulletin
 from .conversion_routes_io import convert
-from .conversion_routes_zip import convert_zip
 
 _SYNC = {
     "ConversionProfilesService",
@@ -128,7 +127,6 @@ __all__ = [
     "api_surface",
     "convert",
     "convert_bulletin",
-    "convert_zip",
     "logger",
     "router",
     "supported_report_variants_for_profile",

@@ -9,10 +9,6 @@ import type { LivePlace } from '@/models/liveMap';
 import type { LiveMapDecodeState } from '@/hooks/useLiveMapStationDecode';
 import { StationDrilldownPanel } from './StationDrilldownPanel';
 
-vi.mock('@/utils/stationHealthApi', () => ({
-  fetchStationHealthDetail: vi.fn(),
-}));
-
 const decodeMock = vi.hoisted(() =>
   vi.fn(
     (_tac?: string, _product?: string, _enabled?: boolean): LiveMapDecodeState => ({
@@ -37,10 +33,6 @@ vi.mock('@/hooks/useLiveMapStationDecode', () => ({
     enabled: boolean,
   ) => decodeMock(tac, product, enabled),
 }));
-
-import { fetchStationHealthDetail } from '@/utils/stationHealthApi';
-
-const mockedHealth = vi.mocked(fetchStationHealthDetail);
 
 function cluster(): {
   stationKey: string;
@@ -97,27 +89,6 @@ describe('StationDrilldownPanel matrix', () => {
         },
       }),
     );
-    mockedHealth.mockResolvedValue({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '6h': {
-          overall_grade: 'A',
-          overall_score: 95,
-          tier1_dimensions: [
-            {
-              id: 't1',
-              label: 'T',
-              band: 'ok',
-              numerator: 1,
-              denominator: 1,
-              source: 'x',
-            },
-          ],
-        },
-      },
-    });
   });
 
   it('success: renders METAR/TAF/trend and ICAO header', async () => {
@@ -193,84 +164,6 @@ describe('StationDrilldownPanel matrix', () => {
     expect(screen.getByTestId('live-map-drill-metar')).toHaveTextContent(/No report/);
   });
 
-  it('health absent: grade B hides flag', async () => {
-    mockedHealth.mockResolvedValueOnce({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '6h': { overall_grade: 'B', overall_score: 85, tier1_dimensions: [] },
-      },
-    });
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-ok')).toBeInTheDocument(),
-    );
-  });
-
-  it('health: uses non-6h window when 6h absent', async () => {
-    mockedHealth.mockResolvedValueOnce({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '24h': { overall_grade: 'C', overall_score: 50, tier1_dimensions: [] },
-      },
-    });
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-flag')).toBeInTheDocument(),
-    );
-  });
-
-  it('health absent: grade A hides flag', async () => {
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-ok')).toBeInTheDocument(),
-    );
-    expect(
-      screen.queryByTestId('live-map-station-health-flag'),
-    ).not.toBeInTheDocument();
-  });
-
-  it('health present: low grade without navigation omits link', async () => {
-    mockedHealth.mockResolvedValueOnce({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '6h': { overall_grade: 'D', overall_score: 40, tier1_dimensions: [] },
-      },
-    });
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-flag')).toBeInTheDocument(),
-    );
-    expect(
-      screen.queryByTestId('live-map-station-health-link'),
-    ).not.toBeInTheDocument();
-  });
-
-  it('health present: low grade shows flag and link', async () => {
-    mockedHealth.mockResolvedValueOnce({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '6h': { overall_grade: 'D', overall_score: 40, tier1_dimensions: [] },
-      },
-    });
-    const onHealth = vi.fn();
-    render(
-      <StationDrilldownPanel cluster={cluster()} onOpenStationHealth={onHealth} />,
-    );
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-flag')).toBeInTheDocument(),
-    );
-    await userEvent.setup().click(screen.getByTestId('live-map-station-health-link'));
-    expect(onHealth).toHaveBeenCalledWith('KJFK');
-  });
-
   it('mutation: send to converter invokes onLoad', async () => {
     const onLoad = vi.fn();
     const user = userEvent.setup();
@@ -280,74 +173,6 @@ describe('StationDrilldownPanel matrix', () => {
     );
     await user.click(screen.getByTestId('live-map-drill-metar-send'));
     expect(onLoad).toHaveBeenCalledWith(expect.stringContaining('METAR KJFK'));
-  });
-
-  it('failure: health fetch fail omits concern flag gracefully', async () => {
-    mockedHealth.mockRejectedValueOnce(new Error('network'));
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-drilldown')).toBeInTheDocument(),
-    );
-    expect(
-      screen.queryByTestId('live-map-station-health-flag'),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByTestId('live-map-station-health-ok')).not.toBeInTheDocument();
-  });
-
-  it('validation: missing health windows show ok copy when fetch succeeds', async () => {
-    mockedHealth.mockResolvedValueOnce({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 0,
-      windows: undefined,
-    } as Awaited<ReturnType<typeof fetchStationHealthDetail>>);
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-ok')).toBeInTheDocument(),
-    );
-  });
-
-  it('validation: empty health windows show ok copy when fetch succeeds', async () => {
-    mockedHealth.mockResolvedValueOnce({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 0,
-      windows: {},
-    });
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-ok')).toBeInTheDocument(),
-    );
-  });
-
-  it('validation: tier-1 concern without grade still surfaces flag', async () => {
-    mockedHealth.mockResolvedValueOnce({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '6h': {
-          overall_grade: undefined,
-          overall_score: 0,
-          tier1_dimensions: [
-            {
-              id: 't',
-              label: 'T',
-              band: 'concern',
-              numerator: 0,
-              denominator: 1,
-              source: 'x',
-            },
-          ],
-        },
-      },
-    } as unknown as Awaited<ReturnType<typeof fetchStationHealthDetail>>);
-    render(<StationDrilldownPanel cluster={cluster()} />);
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-health-flag')).toHaveTextContent(
-        'grade —',
-      ),
-    );
   });
 
   it('validation: METAR TREND without TAF shows dash outlook', async () => {

@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from src.services.station_health_aggregate import row_to_station_record
-from src.services.station_health_metrics import window_timedelta
 from src.services.station_health_search import registry_filter_sql
-from src.services.station_health_types import StationMeta, StationRecord
+from src.services.station_health_types import StationRecord
 
 logger = logging.getLogger(__name__)
 
@@ -92,55 +91,6 @@ def load_window_rows(
     return stations, records
 
 
-def load_station(engine: Engine, icao: str) -> tuple[StationMeta, list[StationRecord]] | None:
-    """
-    Load one registry row and its retained observations from Postgres.
-
-    Parameters
-    ----------
-    engine : Engine
-        Sync SQLAlchemy engine.
-    icao : str
-        Upper-case station ICAO.
-
-    Returns
-    -------
-    tuple[StationMeta, list[StationRecord]] | None
-        Metadata and rows, or ``None`` when the station is unknown or the
-        query fails.
-
-    """
-    code = (icao or "").strip().upper()
-    try:
-        with engine.connect() as conn:
-            meta_row = (
-                conn.execute(
-                    text("SELECT icao, name, country FROM station_registry WHERE icao = :icao"),
-                    {"icao": code},
-                )
-                .mappings()
-                .first()
-            )
-            if meta_row is None:
-                return None
-            record_rows = conn.execute(
-                text(_RECORD_SELECT + "WHERE icao = :icao AND observed_at >= :cutoff ORDER BY observed_at ASC"),
-                {"icao": code, "cutoff": datetime.now(UTC) - window_timedelta("90d")},
-            ).mappings()
-            records = [row_to_station_record(dict(row)) for row in record_rows]
-    except Exception:
-        logger.exception("station health detail query failed for %s", code)
-        return None
-    country = meta_row.get("country")
-    name = meta_row.get("name")
-    meta = StationMeta(
-        icao=code,
-        name=str(name) if name is not None else None,
-        country=str(country) if country is not None else None,
-    )
-    return meta, records
-
-
 def search_registry(engine: Engine, query: str, *, limit: int) -> list[dict[str, Any]]:
     """
     Query the registry for typeahead candidates (ICAO prefix or name substring).
@@ -175,4 +125,4 @@ def search_registry(engine: Engine, query: str, *, limit: int) -> list[dict[str,
         return []
 
 
-__all__ = ["load_station", "load_window_rows", "search_registry"]
+__all__ = ["load_window_rows", "search_registry"]

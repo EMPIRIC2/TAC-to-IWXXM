@@ -18,11 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import {
-  dismissPrivacyNoticeIfPresent,
-  openBetaNavItem,
-  openPublicConverter,
-} from './playwright-e2e-helpers';
+import { openBetaNavItem, openPublicConverter } from './playwright-e2e-helpers';
 
 interface RouteRecord {
   view: string;
@@ -83,7 +79,6 @@ test.describe('Page URLs', () => {
     }) => {
       const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBe(200);
-      await dismissPrivacyNoticeIfPresent(page);
       await expect(page.getByTestId(marker)).toBeVisible({ timeout: 20_000 });
       expect(new URL(page.url()).pathname).toBe(route.path);
       await expectPageMeta(page, route);

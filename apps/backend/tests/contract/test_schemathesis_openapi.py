@@ -33,10 +33,8 @@ os.environ.setdefault("ENABLE_STATISTICS", "false")
 
 from src.api import app
 from src.routers import account as account_router
-from src.routers import evaluation as evaluation_router
 from src.services import account_deletion
 from src.services.live_check import LiveCheckService, set_live_check_service
-from src.services.map_data_providers import awc_metar_taf
 from src.utilities.security import verify_supabase_token
 
 # TC-F34-007 / AC7 - do not raise without AskQuestion.
@@ -52,15 +50,7 @@ _WITH_DATABASE = os.environ.get("SCHEMATHESIS_DATABASE") == "1"
 # Routes that read or write Postgres-only tables; the no-database run leaves them out.
 _DATABASE_PATH_PREFIXES: tuple[str, ...] = (
     "/api/v1/work-sessions",
-    "/api/v1/eval",
     "/api/v1/api-keys",
-    "/api/v1/dissemination/plans",
-    "/api/v1/dissemination/audit",
-    "/api/v1/dissemination/mappings",
-    "/api/v1/dissemination/gateways",
-    "/api/v1/privacy/consent",
-    "/api/v1/privacy/delete",
-    "/api/v1/privacy/export",
     "/api/v1/dissemination/contacts",
     "/api/v1/dissemination/drafts",
     # Reads the station defaults when a generated report names a station.
@@ -76,11 +66,7 @@ _DATABASE_PATH_PREFIXES: tuple[str, ...] = (
 _DATABASE_RUN_PREFIXES: tuple[str, ...] = (
     *_DATABASE_PATH_PREFIXES,
     "/api/v1/account",
-    "/api/v1/profiles",
-    "/api/v1/exchange-admin",
-    "/api/v1/ingest/mass",
     "/api/v1/rule-hits",
-    "/api/v1/privacy",
     "/api/v1/dissemination",
     "/api/v1/station-health",
     "/api/v1/live-map",
@@ -106,8 +92,7 @@ def _path_excluded(path: str) -> bool:
 def _schemathesis_config() -> object:
     """Build Schemathesis Config for the OpenAPI ASGI suite (TC-F34-001).
 
-    ``POST /api/v1/validation/validate-multi`` nests ``items`` (1..100) of
-    ``ValidationRequest`` with layer enums. Hypothesis discards many drafts on
+    Nested batch bodies make Hypothesis discard many drafts on
     Linux CI and raises ``FailedHealthCheck: filter_too_much`` unless suppressed
     (BUG-2026-10-29-schemathesis-api / HF-schemathesis-api-failures).
     """
@@ -116,10 +101,9 @@ def _schemathesis_config() -> object:
             "generation": {"max-examples": _MAX_EXAMPLES},
             # Nested batch bodies filter heavily; keep generating within budget.
             "suppress-health-check": ["filter_too_much"],
-            # Documented placeholder 501 on /api/v1/ingest-collect is expected (not a bug).
             "checks": {
                 "not_a_server_error": {
-                    "expected-statuses": ["2xx", "4xx", "501"],
+                    "expected-statuses": ["2xx", "4xx"],
                 }
             },
         }
@@ -133,39 +117,27 @@ class _NoReportResponse:
     text = ""
 
 
-async def _no_evaluation_run(_job_id: str, _request: object) -> None:
-    """Skip the background evaluation run, which fetches live feeds."""
-
-
 @pytest.fixture
 def schemathesis_app(monkeypatch: pytest.MonkeyPatch) -> Iterator[object]:
     """ASGI app with JWT gate overridden so protected routes are exercised.
 
-    Outside services are stubbed: feeds answer "no report", the evaluation
-    background run is skipped, and the Auth Admin delete succeeds. The server
-    settings that routes answer 503 without (overlay signing secret, Auth
-    Admin URL and key) get test values, so the routes run their real code.
+    Outside services are stubbed: feeds answer "no report" and the Auth Admin
+    delete succeeds. The Auth Admin URL and key get test values, so the
+    account route runs its real code instead of answering 503.
     """
 
     async def override_verify_token() -> dict[str, str]:
         return {"sub": _TEST_SUB, "aud": "test-project", "role": "user"}
 
     app.dependency_overrides[verify_supabase_token] = override_verify_token
-    # No live network: the AWC station lookup answers "no report" (204).
-    awc_metar_taf.set_http_client(
-        httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: httpx.Response(204)))
-    )
     set_live_check_service(LiveCheckService(http_get=lambda *_a, **_k: _NoReportResponse()))  # type: ignore[arg-type,return-value]
-    monkeypatch.setattr(evaluation_router, "run_evaluation_job", _no_evaluation_run)
     monkeypatch.setattr(account_router, "get_supabase_url", lambda: "https://auth.example.test")
     monkeypatch.setattr(account_router, "get_supabase_secret_key", lambda: "test-secret")
     monkeypatch.setattr(account_deletion, "admin_delete_auth_user", lambda *_a, **_k: None)
-    monkeypatch.setenv("PROFILE_OVERLAY_HMAC_SECRET", "test-overlay-secret")
     try:
         yield app
     finally:
         app.dependency_overrides.clear()
-        awc_metar_taf.set_http_client(None)
         set_live_check_service(None)
 
 

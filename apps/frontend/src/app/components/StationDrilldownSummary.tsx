@@ -5,11 +5,7 @@
 
 import { observationAgeText } from '@/utils/liveMapForecastDecode';
 import { LIVE_MAP_SEND_TO_CONVERTER } from '@/utils/liveMap';
-import {
-  slotChipText,
-  stationKeyCells,
-  type StationSlotCounts,
-} from '@/utils/liveMapStationCard';
+import { stationKeyCells } from '@/utils/liveMapStationCard';
 import {
   LIVE_MAP_DRILL_DECODE,
   LIVE_MAP_DRILL_OPEN_HEALTH,
@@ -65,22 +61,19 @@ export function StationDrilldownKeyGrid({
 }
 
 /**
- * Chip row: SPECI count, TREND vs TAF, slot counts when health data is present.
+ * Chip row: SPECI count and TREND vs TAF.
  *
  * @param props.speciCount - SPECI rows since the newest METAR
  * @param props.trend - TREND / outlook presence and agreement
- * @param props.slots - METAR availability numbers from Station health
  * @example
  * const _ = true;
  */
 export function StationDrilldownChips({
   speciCount,
   trend,
-  slots,
 }: {
   speciCount: number;
   trend: { metarTrend: string | null; tafOutlook: string | null; differs: boolean };
-  slots: StationSlotCounts;
 }) {
   const chips: Array<{ id: string; text: string; tone: string }> = [];
   if (speciCount > 0) {
@@ -104,10 +97,6 @@ export function StationDrilldownChips({
             tone: 'bg-gray-100 text-gray-700',
           },
     );
-  }
-  const slotText = slotChipText(slots);
-  if (slotText) {
-    chips.push({ id: 'slots', text: slotText, tone: 'bg-gray-100 text-gray-700' });
   }
   if (chips.length === 0) {
     return null;

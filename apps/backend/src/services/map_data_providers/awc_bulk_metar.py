@@ -134,51 +134,6 @@ async def refresh_bulk_metar(*, url: str = AWC_BULK_METAR_GZ_URL) -> dict[str, B
     return rows
 
 
-async def get_bulk_metar_map(*, force: bool = False) -> dict[str, BulkMetarRow]:
-    """
-    Return the cached bulk METAR map, refreshing when stale.
-
-    Parameters
-    ----------
-    force : object
-        Argument ``force``.
-
-    Returns
-    -------
-    object
-        Return value.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    ttl = bulk_metar_ttl_sec()
-    if not force:
-        cached = _bulk.get(ttl)
-        if cached is not None:
-            return cached
-    return await refresh_bulk_metar()
-
-
-def bulk_metar_status() -> dict[str, object]:
-    """
-    Provider status for ops surfaces.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return {
-        "provider": "awc_bulk_metar",
-        "url": AWC_BULK_METAR_GZ_URL,
-        "ttl_sec": bulk_metar_ttl_sec(),
-        "age_sec": _bulk.age_seconds(),
-        "row_count": len(_bulk.get(bulk_metar_ttl_sec()) or {}),
-    }
-
-
 def bulk_flight_category(icao: str) -> str | None:
     """
     Flight category for one ICAO from the bulk cache, when present.

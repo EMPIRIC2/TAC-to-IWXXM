@@ -77,25 +77,6 @@ class TtlCache[T]:
             stamp = stamp.replace(tzinfo=UTC)
         self._entry = TtlEntry(fetched_at=stamp, value=value)
 
-    def age_seconds(self, *, now: datetime | None = None) -> float | None:
-        """
-        Seconds since last put, or None when empty.
-
-        Parameters
-        ----------
-        now : datetime | None
-            Reference time; defaults to current UTC.
-
-        Returns
-        -------
-        float | None
-            Elapsed seconds since ``put``, or ``None`` when empty.
-        """
-        if self._entry is None:
-            return None
-        clock = now if now is not None else datetime.now(UTC)
-        return (clock - self._entry.fetched_at).total_seconds()
-
     def clear(self) -> None:
         """Drop the entry (tests)."""
         self._entry = None

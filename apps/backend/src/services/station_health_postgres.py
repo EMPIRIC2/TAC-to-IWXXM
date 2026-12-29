@@ -16,17 +16,16 @@ from src.services.station_health_metrics import (
     count_solidus_signals,
     window_timedelta,
 )
-from src.services.station_health_postgres_load import load_station, load_window_rows, search_registry
+from src.services.station_health_postgres_load import load_window_rows, search_registry
 from src.services.station_health_postgres_url import sync_database_url
 from src.services.station_health_search import rank_search_matches
-from src.services.station_health_series import build_station_series
 from src.services.station_health_signals import (
     detect_file_format,
     extract_maintenance_tags,
     normalize_issue_codes,
 )
-from src.services.station_health_store_rows import station_detail_payload, station_list_row
-from src.services.station_health_types import DEFAULT_METRICS, StationMeta, StationRecord
+from src.services.station_health_store_rows import station_list_row
+from src.services.station_health_types import StationMeta, StationRecord
 from src.services.station_health_wmo_region import wmo_region_for_icao
 
 logger = logging.getLogger(__name__)
@@ -74,38 +73,6 @@ class PostgresStationHealthStore:
         """
         No-op for API compatibility with the in-memory store.
         """
-
-    def list_metrics(self) -> list[dict[str, Any]]:
-        """
-        Return enabled metric definitions from Postgres, with catalog fallback.
-
-        Returns
-        -------
-        list[dict[str, Any]]
-            Enabled metric rows.
-        """
-        try:
-            with self._engine.connect() as conn:
-                rows = conn.execute(
-                    text(
-                        """
-                        SELECT id, label, description, unit, higher_is_better, enabled, sort_order
-                        FROM station_metric_definitions
-                        WHERE enabled IS TRUE
-                        ORDER BY sort_order ASC, id ASC
-                        """
-                    )
-                ).mappings()
-                payload = [dict(row) for row in rows]
-        except Exception:
-            logger.exception("station health metrics query failed; using defaults")
-            payload = [dict(row) for row in DEFAULT_METRICS if row.get("enabled", True)]
-            payload.sort(key=lambda row: int(row.get("sort_order", 0)))
-            return payload
-        if not payload:
-            payload = [dict(row) for row in DEFAULT_METRICS if row.get("enabled", True)]
-            payload.sort(key=lambda row: int(row.get("sort_order", 0)))
-        return payload
 
     def record_observation(
         self,
@@ -350,74 +317,6 @@ class PostgresStationHealthStore:
         # Over-fetch so exact / prefix matches outrank name matches after SQL LIMIT.
         rows = search_registry(self._engine, query, limit=max(int(limit), 1) * 4)
         return rank_search_matches(rows, query, limit=limit)
-
-    def _load_station(self, icao: str) -> tuple[StationMeta, list[StationRecord]] | None:
-        """
-        Load registry metadata and retained observations for one ICAO.
-
-        Parameters
-        ----------
-        icao : str
-            Station ICAO (any case).
-
-        Returns
-        -------
-        tuple[StationMeta, list[StationRecord]] | None
-            Metadata and rows, or ``None`` when unknown or on query failure.
-        """
-        return load_station(self._engine, icao)
-
-    def get_station(self, icao: str) -> dict[str, Any] | None:
-        """
-        Build the public detail payload for one ICAO from Postgres.
-
-        Parameters
-        ----------
-        icao : object
-            Station ICAO.
-
-        Returns
-        -------
-        dict[str, Any] | None
-            Detail payload, or ``None`` when unknown.
-        """
-        loaded = self._load_station(icao)
-        if loaded is None:
-            return None
-        meta, records = loaded
-        return station_detail_payload(meta, records)
-
-    def get_station_series(
-        self,
-        icao: str,
-        metric: str,
-        window_key: str,
-        bucket: str,
-    ) -> dict[str, Any] | None:
-        """
-        Build the per-station Tier 1 series payload from Postgres rows.
-
-        Parameters
-        ----------
-        icao : str
-            Station ICAO.
-        metric : str
-            Tier 1 metric id.
-        window_key : str
-            Window id.
-        bucket : str
-            Bucket id (``1h`` / ``1d``).
-
-        Returns
-        -------
-        dict[str, Any] | None
-            Series payload, or ``None`` when the station is unknown.
-        """
-        loaded = self._load_station(icao)
-        if loaded is None:
-            return None
-        meta, records = loaded
-        return build_station_series(meta=meta, records=records, metric=metric, window_key=window_key, bucket=bucket)
 
     def purge_expired(self) -> int:
         """

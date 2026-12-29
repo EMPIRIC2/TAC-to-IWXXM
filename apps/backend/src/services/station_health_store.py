@@ -15,15 +15,13 @@ from src.services.station_health_metrics import (
     window_timedelta,
 )
 from src.services.station_health_search import icao_matches, query_matches, rank_search_matches
-from src.services.station_health_series import build_station_series
 from src.services.station_health_signals import (
     detect_file_format,
     extract_maintenance_tags,
     normalize_issue_codes,
 )
-from src.services.station_health_store_rows import region_filter_key, station_detail_payload, station_list_row
+from src.services.station_health_store_rows import region_filter_key, station_list_row
 from src.services.station_health_types import (
-    DEFAULT_METRICS,
     StationHealthStoreProtocol,
     StationMeta,
     StationRecord,
@@ -44,15 +42,12 @@ class StationHealthStore:
         ICAO to registry metadata.
     _records : list[StationRecord]
         Append-only observation list.
-    _metrics : list[dict[str, Any]]
-        Metric definition rows.
     _lock : Lock
         Guards mutable state.
     """
 
     _stations: dict[str, StationMeta] = field(default_factory=dict)
     _records: list[StationRecord] = field(default_factory=list)
-    _metrics: list[dict[str, Any]] = field(default_factory=lambda: [dict(row) for row in DEFAULT_METRICS])
     _lock: Lock = field(default_factory=Lock)
 
     def reset(self) -> None:
@@ -62,20 +57,6 @@ class StationHealthStore:
         with self._lock:
             self._stations.clear()
             self._records.clear()
-
-    def list_metrics(self) -> list[dict[str, Any]]:
-        """
-        Return enabled metric definitions sorted for dashboard cards.
-
-        Returns
-        -------
-        list[dict[str, Any]]
-            Enabled metric rows.
-        """
-        with self._lock:
-            rows = [dict(row) for row in self._metrics if row.get("enabled", True)]
-        rows.sort(key=lambda row: int(row.get("sort_order", 0)))
-        return rows
 
     def record_observation(
         self,
@@ -286,80 +267,6 @@ class StationHealthStore:
             rows = [{"icao": icao, "name": meta.name, "country": meta.country} for icao, meta in self._stations.items()]
         return rank_search_matches(rows, query, limit=limit)
 
-    def _load_station(self, icao: str) -> tuple[StationMeta, list[StationRecord]] | None:
-        """
-        Load registry metadata and retained observations for one ICAO.
-
-        Parameters
-        ----------
-        icao : str
-            Station ICAO (any case).
-
-        Returns
-        -------
-        tuple[StationMeta, list[StationRecord]] | None
-            Metadata and rows, or ``None`` when unknown.
-        """
-        code = (icao or "").strip().upper()
-        with self._lock:
-            meta = self._stations.get(code)
-            if meta is None:
-                return None
-            records = [row for row in self._records if row.icao == code]
-        return meta, records
-
-    def get_station(self, icao: str) -> dict[str, Any] | None:
-        """
-        Build the public detail payload for one ICAO.
-
-        Parameters
-        ----------
-        icao : object
-            Station ICAO.
-
-        Returns
-        -------
-        dict[str, Any] | None
-            Detail payload, or ``None`` when unknown.
-        """
-        loaded = self._load_station(icao)
-        if loaded is None:
-            return None
-        meta, records = loaded
-        return station_detail_payload(meta, records)
-
-    def get_station_series(
-        self,
-        icao: str,
-        metric: str,
-        window_key: str,
-        bucket: str,
-    ) -> dict[str, Any] | None:
-        """
-        Build the per-station Tier 1 series payload.
-
-        Parameters
-        ----------
-        icao : str
-            Station ICAO.
-        metric : str
-            Tier 1 metric id.
-        window_key : str
-            Window id.
-        bucket : str
-            Bucket id (``1h`` / ``1d``).
-
-        Returns
-        -------
-        dict[str, Any] | None
-            Series payload, or ``None`` when the station is unknown.
-        """
-        loaded = self._load_station(icao)
-        if loaded is None:
-            return None
-        meta, records = loaded
-        return build_station_series(meta=meta, records=records, metric=metric, window_key=window_key, bucket=bucket)
-
     def purge_expired(self) -> int:
         """
         Delete in-memory observations older than 90 days.
@@ -454,7 +361,6 @@ def set_station_health_store(store: StationHealthStoreProtocol | None) -> None:
 
 
 __all__ = [
-    "DEFAULT_METRICS",
     "StationHealthStore",
     "StationHealthStoreProtocol",
     "StationMeta",

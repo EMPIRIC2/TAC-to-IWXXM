@@ -19,7 +19,6 @@ from .validation import (
     ValidationIssue,
     ValidationLayer,
     ValidationLevel,
-    ValidationRequest,
     ValidationResult,
     ValidationTask,
 )
@@ -37,7 +36,6 @@ __all__ = [
     "ValidationIssue",
     "ValidationLayer",
     "ValidationLevel",
-    "ValidationRequest",
     "ValidationResult",
     "ValidationTask",
     "get_airport_validator",

@@ -177,66 +177,6 @@ class TestConversionEndpoint:
         assert detail["issues"][0]["severity"] in {"error", "warning", "info"}
 
 
-class TestConversionZipEndpoint:
-    """Test /api/v1/convert-zip endpoint."""
-
-    def test_zip_conversion(self, client):
-        """Test ZIP conversion endpoint."""
-        files = [
-            ("files", ("m1.tac", SAMPLE_METAR, "text/plain")),
-            ("files", ("m2.tac", SAMPLE_METAR_2, "text/plain")),
-        ]
-        r = client.post("/api/v1/convert-zip", files=files)
-        assert r.status_code == 200
-        assert "application/zip" in r.headers.get("content-type", "")
-
-        zbytes = io.BytesIO(r.content)
-        with zipfile.ZipFile(zbytes) as zf:
-            xml_files = [n for n in zf.namelist() if n.endswith(".xml")]
-            assert len(xml_files) >= 2
-
-    def test_zip_manual_input(self, client):
-        """Test ZIP with manual input."""
-        r = client.post("/api/v1/convert-zip", data={"manual_text": SAMPLE_METAR})
-        assert r.status_code == 200
-
-        zbytes = io.BytesIO(r.content)
-        with zipfile.ZipFile(zbytes) as zf:
-            names = zf.namelist()
-            assert "manual_input.xml" in names
-
-    def test_zip_xml_input_writes_errors_file(self, client):
-        """ZIP conversion should report XML uploads in errors.txt."""
-        files = [
-            ("files", ("sample.xml", "<root><valid /></root>", "application/xml")),
-        ]
-        r = client.post("/api/v1/convert-zip", files=files)
-        assert r.status_code == 200
-
-        zbytes = io.BytesIO(r.content)
-        with zipfile.ZipFile(zbytes) as zf:
-            names = zf.namelist()
-            assert "errors.txt" in names
-            errors_txt = zf.read("errors.txt").decode("utf-8")
-            assert "sample.xml: " in errors_txt
-            assert "global declaration" in errors_txt
-
-    def test_zip_invalid_utf8_writes_errors_file(self, client):
-        """ZIP conversion should report invalid UTF-8 uploads in errors.txt."""
-        files = [
-            ("files", ("bad.tac", b"\xff\xfe\xfa", "text/plain")),
-        ]
-        r = client.post("/api/v1/convert-zip", files=files)
-        assert r.status_code == 200
-
-        zbytes = io.BytesIO(r.content)
-        with zipfile.ZipFile(zbytes) as zf:
-            names = zf.namelist()
-            assert "errors.txt" in names
-            errors_txt = zf.read("errors.txt").decode("utf-8")
-            assert "UTF-8" in errors_txt
-
-
 class TestErrorHandling:
     """Test error handling."""
 

@@ -8,7 +8,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as account from '@/utils/accountApi';
-import { forgetConsent, storeConsent } from '@/utils/consent';
 import * as download from '@/utils/downloadJson';
 import * as localData from '@/utils/localData';
 import { PREFS_OPEN_SECTION_KEY } from '@/utils/preferencesDraft';
@@ -43,7 +42,6 @@ describe('ProfilePage signed out', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    forgetConsent();
     onNavigate.mockClear();
   });
   afterEach(() => vi.restoreAllMocks());
@@ -70,10 +68,10 @@ describe('ProfilePage signed out', () => {
       'Standard colours and text · UTC with local time · auto-detect report type.',
     );
     expect(screen.getByTestId('profile-open-privacy')).toHaveTextContent(
-      'Analytics is off. Nothing is sent.',
+      'What the app stores. No usage analytics.',
     );
     const setup = screen.getByTestId('profile-setup');
-    expect(within(setup).getAllByText('To do')).toHaveLength(4);
+    expect(within(setup).getAllByText('To do')).toHaveLength(3);
     expect(setup).toHaveTextContent('Sign in to sync settings and to send bulletins.');
     await user.click(head('profile-data'));
     expect(screen.getByTestId('profile-delete-account')).toBeDisabled();
@@ -82,14 +80,7 @@ describe('ProfilePage signed out', () => {
 
   it('opens Preferences at Beta from the Beta row', async () => {
     const user = userEvent.setup();
-    storeConsent({ analytics: true, errorReports: false, source: 'banner' });
     renderProfile(false);
-    expect(screen.getByTestId('profile-open-privacy')).toHaveTextContent(
-      'Usage analytics is on.',
-    );
-    expect(
-      within(screen.getByTestId('profile-setup')).getByText('Done'),
-    ).toBeInTheDocument();
     await user.click(screen.getByTestId('profile-open-beta'));
     expect(sessionStorage.getItem(PREFS_OPEN_SECTION_KEY)).toBe('b');
     expect(onNavigate).toHaveBeenCalledWith('preferences');
@@ -126,7 +117,6 @@ describe('ProfilePage signed out', () => {
 describe('ProfilePage signed in', () => {
   beforeEach(() => {
     localStorage.clear();
-    forgetConsent();
     onNavigate.mockClear();
     onSignedOut.mockClear();
     vi.spyOn(account, 'loadAccountDetails').mockResolvedValue(details);
@@ -296,7 +286,7 @@ describe('ProfilePage signed in', () => {
     await user.click(screen.getByTestId('profile-delete-account'));
     await user.click(await screen.findByTestId('profile-delete-dialog-confirm'));
     await waitFor(() => expect(onSignedOut).toHaveBeenCalled());
-    expect(del).toHaveBeenLastCalledWith('tok', expect.any(String));
+    expect(del).toHaveBeenLastCalledWith('tok');
   });
 
   it('opens linked settings', async () => {

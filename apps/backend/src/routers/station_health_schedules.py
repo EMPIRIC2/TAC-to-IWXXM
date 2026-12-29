@@ -18,7 +18,6 @@ from src.services.station_health_schedule import StationSchedule, load_schedule_
 from src.services.station_schedule_store import (
     ScheduleRecord,
     delete_schedule,
-    get_schedule,
     list_schedules,
     upsert_schedule,
 )
@@ -106,46 +105,6 @@ def get_schedules(
     for icao, schedule in load_schedule_registry().items():
         items.setdefault(icao, _registry_model(schedule))
     return ScheduleListResponse(schedules=[items[key] for key in sorted(items)])
-
-
-@router.get(
-    "/station-health/schedules/{icao}",
-    response_model=ScheduleModel,
-    summary="Station schedule",
-    responses={404: {"description": "No schedule for this station"}},
-)
-def get_one_schedule(
-    icao: str,
-    claims: dict[str, Any] | None = Depends(verify_optional_supabase_token),
-) -> ScheduleModel:
-    """
-    Return the schedule for one station (operator first, then file registry).
-
-    Parameters
-    ----------
-    icao : str
-        Station ICAO.
-    claims : dict[str, Any] | None
-        Optional token claims.
-
-    Returns
-    -------
-    ScheduleModel
-        Schedule.
-
-    Raises
-    ------
-    HTTPException
-        404 when no schedule exists.
-    """
-    code = normalize_icao(icao)
-    record = get_schedule(code)
-    if record is not None:
-        return _operator_model(record, user_id(claims))
-    registry = load_schedule_registry().get(code)
-    if registry is None:
-        raise HTTPException(status_code=404, detail="No schedule for this station")
-    return _registry_model(registry)
 
 
 @router.patch(

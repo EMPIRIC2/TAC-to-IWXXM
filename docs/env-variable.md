@@ -57,22 +57,13 @@ docs.
 | API key enforcement | `API_KEY_REQUIRED` | API / `.env` (default **false** until set); staging/prod set **true** (NFR-007) |
 | Require the full Schematron engine | `REQUIRE_NATIVE_VALIDATOR` | API image sets **1**: `GET /health` answers 503 when the Saxon engine (`saxonche`) is missing or cannot compile the IWXXM 2025-2 rules, so a build that would check only part of the rules never becomes ready. Unset locally |
 | API key issue rate limit | `RATE_LIMIT_API_KEY_ISSUE_PER_MIN` | API / `.env` (default **5** per IP) |
-| Privacy policy version (TR-17) | `PRIVACY_POLICY_VERSION` | API / `.env` (default **2026-12-18**); stamped on each consent record |
-| Privacy data retention (TR-17) | `PRIVACY_RETENTION_DAYS` | API / `.env`; unset = nothing is purged (period not chosen yet); used by `purge_expired` |
-| Privacy usage-event rate limit | `RATE_LIMIT_PRIVACY_EVENTS_PER_MIN` | API / `.env` (default **60**) |
-| Privacy error-report rate limit | `RATE_LIMIT_PRIVACY_ERRORS_PER_MIN` | API / `.env` (default **20**) |
-| Privacy consent / export / delete rate limit | `RATE_LIMIT_PRIVACY_PER_MIN` | API / `.env` (default **20**) |
 | Account deletion Admin API key (TR-18) | `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_ROLE_KEY`) | API secret only, never FE; with `SUPABASE_URL`; unset = `DELETE /api/v1/account` answers 503 |
 | Public rate limit (per key+IP) | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **60**) |
-| mass file ingest rate limit | `RATE_LIMIT_MASS_INGEST_PER_MIN` | API / `.env` (default **10**) |
 | Dissemination rate limit | `RATE_LIMIT_DISSEMINATION_PER_MIN` | API / `.env` (default **10**) |
 | Shared rate-limit store (Upstash) | `REDIS_URL` | API DOKS secret, Upstash `rediss://…`; unset → in-memory slowapi + warning |
 | Sentry DSN (API / worker) | `SENTRY_DSN` | API + worker env DOKS secret, unset = disabled |
 | Sentry DSN (frontend) | `sentryDsn` in `/config.json` (or `VITE_SENTRY_DSN` local) | Static deploy inject, unset = disabled |
 | Max request body | `MAX_REQUEST_BODY_BYTES` | API / `.env` (default **2097152** = 2 MiB) |
-| mass file ingest max files | `MASS_INGEST_MAX_FILES` | API / `.env` (default **200**) |
-| mass file ingest max file bytes | `MASS_INGEST_MAX_FILE_BYTES` | API / `.env` (default **5242880** = 5 MiB) |
-| mass file ingest max total bytes | `MASS_INGEST_MAX_TOTAL_BYTES` | API / `.env` (default **52428800** = 50 MiB unzipped) |
 | Dissemination egress allowlist | `DISSEMINATION_EGRESS_ALLOWLIST` | API / `.env`; local multi-database dissemination LIVE recipe: `wis2box,127.0.0.1,127.0.0.0/8,localhost` |
 | ingest worker poller feed URL | `INGEST_POLLER_URL` | Worker secrets / local `.env`, https only; reject `REPLACE_ME_*` |
 | ingest worker poll interval | `INGEST_POLL_INTERVAL_SEC` | Worker ConfigMap (default `30`) |
@@ -90,12 +81,8 @@ docs.
 | Live map eval cron interval (FR-045) | `LIVE_MAP_EVAL_INTERVAL_SEC` | API or worker schedule; default **900** (15 minutes); staging and prod |
 | Work-session trash purge interval (FR-089) | `WORK_SESSION_TRASH_PURGE_INTERVAL_SEC` | API; seconds between purges of sessions trashed more than 30 days ago; default **86400** (daily), minimum 60, `0` or `off` turns the purge off (local runs against a shared database) |
 | Station health verdict config (FR-091) | `STATION_HEALTH_VERDICT_CONFIG_PATH` | API; optional path override for `config/station-health/verdict.json` (target, CMO members, CMO criteria) |
-| Live map eval refresh route (FR-045) | `LIVE_MAP_EVAL_REFRESH_ENABLED` | API; default **false** (public POST refresh off; cron owns writes) |
 | AWC map provider warm loop (F37) | `AWC_MAP_PROVIDER_REFRESH` | API / map-translator; default **1** (bulk METAR + stations on ~5m TTL) |
-| AWC live METAR/TAF API cache TTL | `AWC_MAP_DATA_API_TTL_SEC` | Default **240** seconds |
 | AWC bulk METAR cache TTL | `AWC_BULK_METAR_TTL_SEC` | Default **300** seconds |
-| AWC stations cache TTL | `AWC_STATIONS_TTL_SEC` | Default **86400** seconds |
-| OurAirports runways cache TTL | `OURAIRPORTS_RUNWAYS_TTL_SEC` | Default **86400** seconds |
 | Live check egress allowlist | `LIVE_CHECK_EGRESS_ALLOWLIST` | API / `.env`; default `aviationweather.gov,api.met.no,api.dataplatform.knmi.nl` |
 | KNMI Open Data API key (live check) | `KNMI_OPEN_DATA_API_KEY` | API / `.env` only; never frontend; optional until `provider=knmi` |
 | Official IWXXM schema cache root (FR-077) | `IWXXM_SCHEMA_CACHE` | Build/CI/local; default `.cache/iwxxm-schemas/` under repo root |
@@ -165,7 +152,6 @@ See [ops-contract.md](ops-contract.md) §Supabase Auth isolation.
 | CORS | `["http://localhost:18000"]` |
 | `DATABASE_URL` | Local/DO Postgres for session + ingest worker integration tests |
 | Auth | Optional; use project Auth + publishable key for |
-| `PROFILE_OVERLAY_HMAC_SECRET` | Required to create/verify ConversionProfile overlays |
 
 ### CI (GitHub Actions)
 

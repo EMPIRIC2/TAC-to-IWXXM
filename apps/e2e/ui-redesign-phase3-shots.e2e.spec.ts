@@ -4,10 +4,9 @@
  *
  * Widths 390, 820, 1280, 1440 and 1920 in light, plus dark and high
  * contrast (theme `hc`) at 1440. File names: <page>-<state>-<width>-<theme>.png.
- * Privacy API calls are answered by a fake and Supabase by routes, so no
- * shot depends on the shared API's rate limit or on a real account.
+ * Supabase is answered by routes, so no shot depends on a real account.
  *
- * [Corpus: fr FR-098 FR-099 FR-100 FR-101 FR-103 FR-104]
+ * [Corpus: fr FR-098 FR-099 FR-101 FR-103 FR-104]
  * [Corpus: ui-style §Page frame] [Corpus: tests TC-UIR3-009]
  */
 import { test, type Page } from '@playwright/test';
@@ -16,16 +15,13 @@ import { openConversionSteps } from './playwright-e2e-helpers';
 import {
   REFERENCE_WIDTHS,
   SLOW_MACHINE,
-  baseUrl,
   expect,
-  fakePrivacyApi,
   fakeSupabaseAnonymous,
   openPage,
   openSection,
   seedDisplay,
   shoot,
   signInWithRoutedSupabase,
-  storageWithoutConsent,
 } from './ui-redesign-phase3-helpers';
 
 const SHOTS_DIR = process.env.UI_REDESIGN_SHOTS_DIR ?? '';
@@ -50,7 +46,6 @@ function shooter(page: Page, width: number, theme: string) {
 
 async function prepare(page: Page, width: number, theme: string): Promise<void> {
   await seedDisplay(page, theme);
-  await fakePrivacyApi(page);
   await page.setViewportSize({ width, height: 900 });
 }
 
@@ -139,21 +134,7 @@ test.describe('UI redesign phase 3 screenshots', () => {
 
       // Privacy
       await openPage(page, '/privacy', 'privacy-page');
-      await expect(page.getByTestId('privacy-verdict')).toHaveText('Analytics is off');
-      await snap('privacy', 'off');
-      await page.getByRole('switch', { name: 'Usage analytics', exact: true }).click();
-      await expect(page.getByTestId('privacy-verdict')).toHaveText(
-        'Usage analytics is on',
-      );
-      await snap('privacy', 'on');
-      await page.getByTestId('privacy-delete').click();
-      await expect(page.getByTestId('privacy-delete-dialog')).toBeVisible();
-      await snap('privacy', 'delete-dialog');
-      await page.getByTestId('privacy-delete-dialog-confirm').click();
-      await expect(page.getByTestId('privacy-verdict')).toHaveText(
-        'Your analytics data is deleted',
-      );
-      await snap('privacy', 'deleted');
+      await snap('privacy', 'default');
     });
 
     test(`TC-UIR3-SHOTS signed-in profile ${width}px ${theme}`, async ({ page }) => {
@@ -186,28 +167,4 @@ test.describe('UI redesign phase 3 Conversion steps screenshots', () => {
     await expect(page.getByTestId('conversion-library-select')).toBeVisible();
     await snap('preferences', 'converting-steps');
   });
-});
-
-test.describe('UI redesign phase 3 consent screenshots', () => {
-  test.skip(SHOTS_DIR === '', 'Set UI_REDESIGN_SHOTS_DIR to save the screenshots');
-  test.use({ storageState: storageWithoutConsent(baseUrl()) });
-
-  for (const { width, theme } of COMBOS) {
-    test(`TC-UIR3-SHOTS consent ${width}px ${theme}`, async ({ page }) => {
-      await prepare(page, width, theme);
-      const snap = shooter(page, width, theme);
-      await openPage(page, '/', 'consent-banner');
-      await snap('consent', 'ask');
-      await page
-        .getByTestId('consent-banner')
-        .getByRole('button', { name: 'Choose', exact: true })
-        .click();
-      await expect(page.getByTestId('consent-choose')).toBeVisible();
-      await snap('consent', 'choose');
-      await page.getByTestId('consent-usage').check();
-      await page.getByRole('button', { name: 'Save my choice', exact: true }).click();
-      await expect(page.getByTestId('consent-done')).toBeVisible();
-      await snap('consent', 'done');
-    });
-  }
 });

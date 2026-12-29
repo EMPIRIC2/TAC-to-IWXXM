@@ -9,7 +9,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 import { seedBetaDisplay } from './playwright-beta-auth';
-import { dismissPrivacyNoticeIfPresent } from './playwright-e2e-helpers';
 
 /** One feed report with overrides. */
 function item(id: string, over: Record<string, unknown> = {}): Record<string, unknown> {
@@ -78,7 +77,6 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
 async function open(page: Page, search = ''): Promise<void> {
   await seedBetaDisplay(page);
   await page.goto(`/live-feed${search}`, { waitUntil: 'domcontentloaded' });
-  await dismissPrivacyNoticeIfPresent(page);
   await expect(page.getByTestId('feed-page')).toBeVisible({ timeout: 20_000 });
 }
 

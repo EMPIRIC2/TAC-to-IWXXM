@@ -4,7 +4,8 @@
 
 Operations covered:
 
-- DELETE, GET, PATCH ``/api/v1/station-health/schedules/{icao}``
+- GET ``/api/v1/station-health/schedules``
+- DELETE, PATCH ``/api/v1/station-health/schedules/{icao}``
 """
 
 from __future__ import annotations
@@ -35,6 +36,10 @@ PART = {
 }
 
 
+def _listed(client, icao: str) -> dict:
+    return next(item for item in client.get(URL).json()["schedules"] if item["icao"] == icao)
+
+
 def _registry(monkeypatch, tmp_path, payload) -> None:
     path = tmp_path / "schedules.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
@@ -57,23 +62,23 @@ def test_crud_round_trip(clients) -> None:
     assert body["source"] == "operator"
     assert body["set_by_me"] is True
     assert body["updated_at"].endswith("Z")
-    assert user.get(f"{URL}/TTPP").json()["taf_type_hours"] == 24
+    assert _listed(user, "TTPP")["taf_type_hours"] == 24
     replaced = user.patch(f"{URL}/TTPP", json=PART).json()
     assert replaced["operating_hours_utc"] == [[8, 17], [20, 22]]
     assert replaced["taf_type_hours"] is None
     assert [item["icao"] for item in user.get(URL).json()["schedules"]] == ["TTPP"]
     guest = clients.as_user(None)
-    assert guest.get(f"{URL}/TTPP").json()["set_by_me"] is False
+    assert _listed(guest, "TTPP")["set_by_me"] is False
     user = clients.as_user("u1")
     assert user.delete(f"{URL}/TTPP").status_code == 204
-    assert user.get(f"{URL}/TTPP").status_code == 404
+    assert user.get(URL).json()["schedules"] == []
 
 
 def test_other_user_cannot_delete_but_can_update(clients) -> None:
     clients.as_user("u1").patch(f"{URL}/TTPP", json=FULL)
     other = clients.as_user("u2")
     assert other.delete(f"{URL}/TTPP").status_code == 404
-    assert other.get(f"{URL}/TTPP").json()["set_by_me"] is False
+    assert _listed(other, "TTPP")["set_by_me"] is False
     assert other.patch(f"{URL}/TTPP", json=PART).json()["set_by_me"] is True
     assert clients.as_user("u1").delete(f"{URL}/TTPP").status_code == 404
     assert clients.as_user("u2").delete(f"{URL}/TTPP").status_code == 204
@@ -103,7 +108,6 @@ def test_patch_422(clients, body) -> None:
 def test_bad_icao_422(clients, icao) -> None:
     user = clients.as_user("u1")
     assert user.patch(f"{URL}/{icao}", json=FULL).status_code == 422
-    assert user.get(f"{URL}/{icao}").status_code == 422
     assert user.delete(f"{URL}/{icao}").status_code == 422
 
 
@@ -155,11 +159,11 @@ def test_registry_fallback_and_db_first(clients, monkeypatch, tmp_path) -> None:
         },
     )
     guest = clients.as_user(None)
-    reg = guest.get(f"{URL}/TBPB").json()
+    reg = _listed(guest, "TBPB")
     assert reg["source"] == "registry"
     assert reg["operating_hours_utc"] == [[6, 18]]
     assert reg["updated_at"] is None
-    assert guest.get(f"{URL}/TTPP").json()["operating_hours_utc"] is None
+    assert _listed(guest, "TTPP")["operating_hours_utc"] is None
     assert get_station_schedule("ttpp").taf_type_hours == 30
     clients.as_user("u1").patch(f"{URL}/TTPP", json=PART)
     assert get_station_schedule("TTPP").interval_minutes == 30

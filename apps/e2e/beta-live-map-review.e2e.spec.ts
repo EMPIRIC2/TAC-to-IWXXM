@@ -10,7 +10,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { seedBetaDisplay } from './playwright-beta-auth';
-import { dismissPrivacyNoticeIfPresent } from './playwright-e2e-helpers';
 
 /** One station point place with one recent METAR. */
 function stationPlace(code: string, lat: number, lng: number): Record<string, unknown> {
@@ -70,7 +69,6 @@ async function openMocked(page: Page, healthStatus = 200): Promise<void> {
   );
   await seedBetaDisplay(page);
   await page.goto('/live-map', { waitUntil: 'domcontentloaded' });
-  await dismissPrivacyNoticeIfPresent(page);
   await expect(page.getByTestId('map-marker-TTPP')).toBeAttached({ timeout: 30_000 });
 }
 

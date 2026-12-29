@@ -250,31 +250,6 @@ def test_multipart_intake_unchanged_rejects_json_on_lint(client: TestClient) -> 
 # --- convert-zip (high-churn but ZIP, not msgspec JSON) -----------------------------
 
 
-def test_convert_zip_returns_application_zip(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    """lists convert-zip as high-churn; live contract remains application/zip."""
-
-    def fake_convert(tac: str, **_kwargs: Any):
-        return f"<iwxxm:METAR>{tac[:24]}</iwxxm:METAR>", None
-
-    if hasattr(api_module, "convert_metar_tac_with_metadata"):
-        monkeypatch.setattr(api_module, "convert_metar_tac_with_metadata", fake_convert)
-
-    response = client.post(
-        "/api/v1/convert-zip",
-        files={
-            "manual_text": (None, METAR_TAC),
-            "product": (None, "METAR"),
-            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-            "lint": (None, "false"),
-        },
-    )
-    assert response.status_code == 200, response.text[:500]
-    ctype = response.headers.get("content-type", "")
-    assert "application/zip" in ctype or "zip" in ctype
-    with zipfile.ZipFile(BytesIO(response.content)) as zf:
-        assert zf.namelist(), "ZIP must contain at least one member"
-
-
 # --- Auth routes restored (F31) - pydantic, not msgspec -----------------------------
 
 

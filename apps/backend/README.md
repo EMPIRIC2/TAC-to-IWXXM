@@ -273,14 +273,6 @@ Response:
 }
 ```
 
-### Batch Convert (ZIP)
-
-```bash
-curl -X POST http://localhost:8001/convert-zip \
-  -F "file=@metar_batch.zip" \
-  -o results.zip
-```
-
 ## New: IWXXM Version Switching Architecture
 
 ### Core Modules (NEW in Phase 10)

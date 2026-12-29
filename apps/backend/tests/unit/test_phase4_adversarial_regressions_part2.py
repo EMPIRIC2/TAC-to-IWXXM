@@ -171,7 +171,7 @@ def test_l6_shared_schedule_last_setter_deletes(clients) -> None:
     assert changed.status_code == 200
     assert changed.json()["set_by_me"] is True
     assert clients.as_user("u1").delete(f"{SCH}/TTPP").status_code == 404
-    assert clients.as_user("u1").get(f"{SCH}/TTPP").json()["set_by_me"] is False
+    assert clients.as_user("u1").get(SCH).json()["schedules"][0]["set_by_me"] is False
     assert clients.as_user("u2").delete(f"{SCH}/TTPP").status_code == 204
     good = {**PART, "operating_hours_utc": [[0, 5], [7, 23]]}
     assert clients.as_user("u1").patch(f"{SCH}/TTPP", json=good).status_code == 200

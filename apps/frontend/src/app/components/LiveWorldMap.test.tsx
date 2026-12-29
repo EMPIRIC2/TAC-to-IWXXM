@@ -17,12 +17,6 @@ import { OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from '@/utils/mapTileAttribution';
 import { LiveWorldMap, StationPopup } from './LiveWorldMap';
 
 vi.mock('@/utils/stationHealthApi', () => ({
-  fetchStationHealthDetail: vi.fn().mockResolvedValue({
-    icao: 'KJFK',
-    wmo_region: 'IV',
-    record_count: 1,
-    windows: { '6h': { overall_grade: 'A', overall_score: 90, tier1_dimensions: [] } },
-  }),
   fetchStationHealthList: vi.fn().mockResolvedValue({
     window: '6h',
     computed_at: 'now',

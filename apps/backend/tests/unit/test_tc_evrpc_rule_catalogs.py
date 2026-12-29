@@ -81,14 +81,3 @@ def test_selection_options_unknown_kind_400() -> None:
     response = client.get("/api/v1/selection-options", params={"kind": "nope"})
     assert response.status_code == 400
     assert response.json()["detail"]["code"] == "invalid_selection_kind"
-
-
-def test_library_authoring_create_gone() -> None:
-    response = client.post(
-        "/api/v1/profiles/library-assets",
-        json={"kind": "conversion", "name": "x", "yaml_body": "rules: []"},
-    )
-    # May be 401/403 without auth, or 410 when reached — either way not 201.
-    assert response.status_code in {401, 403, 410, 422}
-    if response.status_code == 410:
-        assert response.json()["detail"]["code"] == "library_authoring_retired"

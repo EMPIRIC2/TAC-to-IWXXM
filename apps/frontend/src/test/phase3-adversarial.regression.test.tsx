@@ -1,14 +1,13 @@
 /**
  * Regression tests for the phase 3 adversarial findings (UI pass and API
  * pass, client side). Each test names its finding.
- * [Corpus: fr FR-098 FR-099 FR-100] [Corpus: tests TC-UIR3-001 TC-UIR3-003]
+ * [Corpus: fr FR-098 FR-099] [Corpus: tests TC-UIR3-003]
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConsentBanner } from '@/app/components/ConsentBanner';
 import { ConversionStepsField } from '@/app/components/ConversionStepsField';
 import { PreferencesPage } from '@/app/components/PreferencesPage';
 import { Button } from '@/app/components/ui/button';
@@ -20,8 +19,6 @@ import {
   defaultAppPreferences,
 } from '@/utils/appPreferences';
 import { getAccessToken } from '@/utils/authService';
-import { forgetConsent, readConsent, storeConsent } from '@/utils/consent';
-import { reconcileConsent, sendInOrder } from '@/utils/consentActions';
 import {
   persistConversionSteps,
   readConversionSteps,
@@ -32,7 +29,6 @@ import { writeDisplayPreferences } from '@/utils/displayPreferences';
 import { SESSION_MARK_KEY, SESSION_ONLY_KEY } from '@/utils/keepSignedIn';
 import { clearLocalData } from '@/utils/localData';
 import * as store from '@/utils/localWorkSessionStore';
-import * as privacyApi from '@/utils/privacyApi';
 import { dropUnknownStoredTheme } from '@/utils/storedTheme';
 
 const themeMock = vi.hoisted(() => ({
@@ -47,7 +43,6 @@ describe('phase 3 adversarial regressions', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    forgetConsent();
     themeMock.theme = 'system';
   });
   afterEach(() => {
@@ -67,108 +62,15 @@ describe('phase 3 adversarial regressions', () => {
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
   });
 
-  it('UI-F3: consent posts go in order and a missed choice is sent again', async () => {
-    const order: string[] = [];
-    let release: (() => void) | null = null;
-    const first = sendInOrder(
-      () =>
-        new Promise<void>((resolve) => {
-          release = () => {
-            order.push('a');
-            resolve();
-          };
-        }),
-    );
-    const second = sendInOrder(async () => {
-      order.push('b');
-    });
-    const third = sendInOrder(() => Promise.reject(new Error('429')));
-    await vi.waitFor(() => expect(release).not.toBeNull());
-    release!();
-    expect(await first).toBe(true);
-    expect(await second).toBe(true);
-    expect(await third).toBe(false);
-    expect(order).toEqual(['a', 'b']);
-
-    const post = vi
-      .spyOn(privacyApi, 'postConsent')
-      .mockResolvedValue({} as privacyApi.ApiConsent);
-    const get = vi.spyOn(privacyApi, 'getServerConsent');
-    expect(await reconcileConsent()).toBe(true);
-    expect(get).not.toHaveBeenCalled();
-    storeConsent({ analytics: false, errorReports: false, source: 'privacy_page' });
-    get.mockResolvedValueOnce({
-      analytics: true,
-      error_reports: false,
-    } as privacyApi.ApiConsent);
-    expect(await reconcileConsent()).toBe(true);
-    expect(post).toHaveBeenLastCalledWith(
-      expect.any(String),
-      expect.objectContaining({ analytics: false, source: 'privacy_page' }),
-    );
-    get.mockResolvedValueOnce({
-      analytics: false,
-      error_reports: false,
-    } as privacyApi.ApiConsent);
-    post.mockClear();
-    expect(await reconcileConsent()).toBe(true);
-    expect(post).not.toHaveBeenCalled();
-    storeConsent({ analytics: true, errorReports: true, source: 'banner' });
-    get.mockResolvedValueOnce(null);
-    expect(await reconcileConsent()).toBe(true);
-    expect(post).toHaveBeenLastCalledWith(
-      expect.any(String),
-      expect.objectContaining({ analytics: true, source: 'banner' }),
-    );
-    get.mockRejectedValueOnce(new privacyApi.PrivacyApiError('down', 0));
-    expect(await reconcileConsent()).toBe(false);
-  });
-
-  it('UI-F3: the server copy is read with a 404 meaning none, and other errors thrown', async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 404 }));
-    expect(await privacyApi.getServerConsent('c')).toBeNull();
-    fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ analytics: true }), { status: 200 }),
-    );
-    expect(await privacyApi.getServerConsent('c')).toMatchObject({ analytics: true });
-    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 503 }));
-    await expect(privacyApi.getServerConsent('c')).rejects.toMatchObject({
-      status: 503,
-    });
-    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 201 }));
-    await privacyApi.postConsent('c', {
-      analytics: false,
-      errorReports: false,
-      source: 'banner',
-      dnt: false,
-    });
-    expect((fetchMock.mock.calls[3] as [string, RequestInit])[1].keepalive).toBe(true);
-    vi.unstubAllGlobals();
-  });
-
-  it('UI-F4: clearing local data keeps session-only sign-in and withdraws consent first', async () => {
+  it('UI-F4: clearing local data keeps session-only sign-in', async () => {
     vi.spyOn(store, 'clearLocalWorkSessions').mockResolvedValue();
-    const post = vi
-      .spyOn(privacyApi, 'postConsent')
-      .mockResolvedValue({} as privacyApi.ApiConsent);
     localStorage.setItem(SESSION_ONLY_KEY, '1');
     sessionStorage.setItem(SESSION_MARK_KEY, '1');
     sessionStorage.setItem('other', 'x');
-    storeConsent({ analytics: true, errorReports: false, source: 'banner' });
     await clearLocalData();
     expect(localStorage.getItem(SESSION_ONLY_KEY)).toBe('1');
     expect(sessionStorage.getItem(SESSION_MARK_KEY)).toBe('1');
     expect(sessionStorage.getItem('other')).toBeNull();
-    expect(post).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({ analytics: false, errorReports: false }),
-    );
-    post.mockClear();
-    storeConsent({ analytics: false, errorReports: false, source: 'banner' });
-    await clearLocalData();
-    expect(post).not.toHaveBeenCalled();
   });
 
   it('UI-F7: Preferences follows a theme set elsewhere while nothing is unsaved', async () => {
@@ -200,44 +102,6 @@ describe('phase 3 adversarial regressions', () => {
       throw new Error('blocked');
     });
     expect(dropUnknownStoredTheme()).toBe(false);
-  });
-
-  it('UI-F9: Choose moves focus to the first choice and the answer focuses the status line', async () => {
-    vi.spyOn(privacyApi, 'postConsent').mockResolvedValue({} as privacyApi.ApiConsent);
-    vi.spyOn(privacyApi, 'getServerConsent').mockResolvedValue(null);
-    const user = userEvent.setup();
-    render(<ConsentBanner activeView="converter" onNavigate={vi.fn()} />);
-    expect(screen.getByRole('button', { name: 'Choose' })).not.toHaveAttribute(
-      'aria-expanded',
-    );
-    await user.click(screen.getByRole('button', { name: 'Choose' }));
-    expect(screen.getByTestId('consent-usage')).toHaveFocus();
-    await user.click(screen.getByRole('button', { name: 'Reject all' }));
-    expect(screen.getByTestId('consent-done')).toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
-  });
-
-  it('UI-F5: the page reserves the banner height while the banner shows', () => {
-    vi.spyOn(privacyApi, 'getServerConsent').mockResolvedValue(null);
-    let callback: () => void = () => undefined;
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(cb: () => void) {
-          callback = cb;
-        }
-        observe() {}
-        disconnect() {}
-      },
-    );
-    const { unmount } = render(
-      <ConsentBanner activeView="converter" onNavigate={vi.fn()} />,
-    );
-    act(() => callback());
-    expect(document.body.style.getPropertyValue('--consent-height')).toMatch(/px$/);
-    unmount();
-    expect(document.body.style.getPropertyValue('--consent-height')).toBe('');
-    vi.unstubAllGlobals();
   });
 
   it('UI-F14: initials keep whole characters', () => {
@@ -348,7 +212,6 @@ describe('phase 3 adversarial regressions', () => {
     await waitFor(() =>
       expect(screen.getByTestId('rules-count')).toHaveTextContent('1 rules match.'),
     );
-    expect(readConsent()).toBeNull();
   });
 });
 

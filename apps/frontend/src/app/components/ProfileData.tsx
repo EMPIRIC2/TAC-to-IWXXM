@@ -8,7 +8,6 @@ import { Database } from 'lucide-react';
 import { useState } from 'react';
 
 import { deleteAccount } from '@/utils/accountApi';
-import { getClientId } from '@/utils/consent';
 import { downloadJson } from '@/utils/downloadJson';
 import { buildDataExport, clearLocalData } from '@/utils/localData';
 import { PROFILE_COPY } from '@/utils/profilePageCopy';
@@ -74,7 +73,7 @@ export function DataSection(props: DataSectionProps) {
   const runDelete = async () => {
     setBusy(true);
     try {
-      await deleteAccount(props.accessToken as string, getClientId());
+      await deleteAccount(props.accessToken as string);
       setAsk(null);
       props.onAccountDeleted();
     } catch (error) {

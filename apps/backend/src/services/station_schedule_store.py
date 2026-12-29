@@ -147,26 +147,6 @@ def list_schedules() -> list[ScheduleRecord]:
         return [_record(row) for row in conn.execute(stmt).mappings()]
 
 
-def get_schedule(icao: str) -> ScheduleRecord | None:
-    """
-    Return the stored schedule for ``icao``.
-
-    Parameters
-    ----------
-    icao : str
-        Upper-case ICAO.
-
-    Returns
-    -------
-    ScheduleRecord | None
-        Stored schedule, or ``None``.
-    """
-    stmt = select(station_report_schedules).where(station_report_schedules.c.icao == icao)
-    with get_engine().connect() as conn:
-        row = conn.execute(stmt).mappings().first()
-    return None if row is None else _record(row)
-
-
 def upsert_schedule(
     *,
     icao: str,
@@ -292,7 +272,6 @@ __all__ = [
     "ScheduleRecord",
     "clear_schedule_snapshot",
     "delete_schedule",
-    "get_schedule",
     "list_schedules",
     "schedule_snapshot",
     "to_station_schedule",

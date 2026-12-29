@@ -217,26 +217,6 @@ def test_conversion_api_surface_delattr() -> None:
         getattr(api_surface, probe)
 
 
-def test_tac_quality_facade_sync() -> None:
-    from src.routers import tac_quality as mod
-    from src.routers import tac_quality_part_2 as part2
-
-    original = mod.get_airport_validator
-    try:
-        mod._facade_probe_unsynced = 1
-        delattr(mod, "_facade_probe_unsynced")
-        saved = part2.get_airport_validator
-        delattr(part2, "get_airport_validator")
-        try:
-            mod.get_airport_validator = object()  # type: ignore[assignment]
-        finally:
-            part2.get_airport_validator = saved
-        _pulse_delattr(mod, "get_airport_validator", original)
-    finally:
-        mod.get_airport_validator = original
-        part2.get_airport_validator = original
-
-
 def test_iwxxm_versions_facade_sync() -> None:
     from src.config import iwxxm_versions as mod
     from src.config import iwxxm_versions_part_1 as part1

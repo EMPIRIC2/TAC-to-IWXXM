@@ -1,6 +1,6 @@
 /*
  * Page parts for Rule catalogs, Code names, Help, Preferences, Profile,
- * Sign in, Privacy and the consent banner. Sizes are the design's px values
+ * Sign in and Privacy. Sizes are the design's px values
  * at the 14px root, written with `--px` from `.shell-page` so that they
  * follow the text-size preference. Colours come from `theme.css` roles.
  * [Corpus: ui-style §Page frame] [Corpus: tech-spec TR-U01 TR-U02 TR-U03 TR-U04]
@@ -919,21 +919,6 @@
   }
 
   /* Privacy. */
-  .pg-verdict {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: calc(12 * var(--px)) calc(16 * var(--px));
-    padding: calc(20 * var(--px)) calc(16 * var(--px));
-    background: var(--muted);
-    color: var(--foreground);
-  }
-
-  .pg-verdict[data-on='true'] {
-    background: var(--success-surface);
-    color: var(--success-text);
-  }
-
   .pg-cat {
     display: flex;
     flex-wrap: wrap;
@@ -989,11 +974,6 @@
 
   .pg-dl2 dd {
     margin: 0;
-  }
-
-  .pg-placeholder {
-    color: var(--warning-text);
-    font-weight: 500;
   }
 
   /* Dialogs drawn on the page (confirm delete). */
@@ -1058,116 +1038,6 @@
 
   .pg-status[data-tone='ok'] {
     color: var(--success-text);
-  }
-
-  /* First-visit consent banner, fixed to the bottom of the window. */
-  .pg-consent {
-    --px: calc(1rem / 14);
-
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 40;
-  }
-
-  .pg-consent-box {
-    box-sizing: border-box;
-    width: 100%;
-    border-top: 4px solid var(--selected);
-    padding: calc(16 * var(--px)) calc(24 * var(--px));
-    background: var(--card);
-    color: var(--foreground);
-    font-size: 1rem;
-    line-height: 1.5;
-    box-shadow: 0 -1px 0 var(--border);
-  }
-
-  .pg-consent-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: calc(12 * var(--px)) calc(24 * var(--px));
-    max-width: calc(1100 * var(--px));
-    margin: 0 auto;
-  }
-
-  .pg-consent-box button:hover {
-    background: var(--info-surface);
-    color: var(--primary);
-  }
-
-  .pg-consent-choose {
-    max-width: calc(1100 * var(--px));
-    margin: calc(12 * var(--px)) auto 0;
-  }
-
-  .pg-consent-item {
-    display: flex;
-    align-items: flex-start;
-    gap: calc(10 * var(--px));
-    margin: 0;
-    border-top: 1px solid var(--rule);
-    padding: calc(10 * var(--px)) 0;
-    font-size: 1rem;
-    font-weight: 400;
-    cursor: pointer;
-  }
-
-  .pg-consent-item input {
-    flex-shrink: 0;
-    width: calc(18 * var(--px));
-    height: calc(18 * var(--px));
-    margin: 2px 0 0;
-    accent-color: var(--primary);
-  }
-
-  .pg-consent-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: calc(8 * var(--px));
-    border-top: 1px solid var(--rule);
-    padding-top: calc(12 * var(--px));
-  }
-
-  .pg-consent-done {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: calc(8 * var(--px)) calc(16 * var(--px));
-    box-sizing: border-box;
-    width: 100%;
-    padding: calc(12 * var(--px)) calc(24 * var(--px));
-    background: var(--selected);
-    color: var(--card);
-    font-size: 1rem;
-  }
-
-  .pg-consent-done a {
-    color: var(--card);
-  }
-
-  .pg-consent-close {
-    padding: 1px 6px;
-    min-width: 44px;
-    min-height: 36px;
-    border: 1px solid var(--card);
-    background: transparent;
-    color: var(--card);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  /* While the banner shows, the footer scrolls with the page (not pinned
-     under the banner) and the page ends above the banner's height. */
-  body:has(.pg-consent) .shell-main {
-    padding-bottom: var(--consent-height, calc(160 * var(--px)));
-  }
-
-  body:has(.pg-consent) .shell-footer {
-    position: static;
   }
 
   @container (min-width: 1600px) {
@@ -1248,18 +1118,6 @@
       }
     }
 
-    @keyframes pg-rise {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-
     @keyframes pg-dialog {
       from {
         opacity: 0;
@@ -1295,13 +1153,8 @@
     }
 
     .pg-tipb,
-    .pg-modal-scrim,
-    [role='status'].pg-consent-done {
+    .pg-modal-scrim {
       animation: pg-fade 0.2s ease-out;
-    }
-
-    .pg-consent-box {
-      animation: pg-rise 0.22s ease-out;
     }
 
     .pg-modal-box {

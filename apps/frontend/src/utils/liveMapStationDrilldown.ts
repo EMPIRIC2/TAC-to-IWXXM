@@ -14,7 +14,6 @@ export const LIVE_MAP_DRILL_TAF = 'Latest TAF';
 export const LIVE_MAP_DRILL_SPECI = 'SPECI';
 export const LIVE_MAP_DRILL_TREND = 'METAR TREND vs TAF outlook';
 export const LIVE_MAP_DRILL_EMPTY = 'No report in the loaded window.';
-export const LIVE_MAP_DRILL_HEALTH = 'Station health';
 export const LIVE_MAP_DRILL_OPEN_HEALTH = 'Open Station health';
 export const LIVE_MAP_DRILL_DECODE = 'Decoder';
 
@@ -165,26 +164,6 @@ export function compareMetarTrendToTafOutlook(
     metarTrend!.toLowerCase() !== tafOutlook!.toLowerCase();
   return { metarTrend, tafOutlook, differs };
 }
-
-/**
- * Whether Tier-1 or overall health should surface a flag on the drill panel.
- *
- * @param overallGrade - Station letter grade
- * @param tier1 - Tier-1 dimension rows when present
- * @returns True when operator should see a health callout
- * @example
- * const _ = true;
- */
-export function stationHealthFlagVisible(
-  overallGrade: string | undefined,
-  tier1: Array<{ band: string }> | undefined,
-): boolean {
-  if (overallGrade && overallGrade !== 'A' && overallGrade !== 'B') {
-    return true;
-  }
-  return (tier1 ?? []).some((row) => row.band === 'concern' || row.band === 'fail');
-}
-
 /**
  * Build station clusters for map paint (same as clusterByStation; test hook).
  *

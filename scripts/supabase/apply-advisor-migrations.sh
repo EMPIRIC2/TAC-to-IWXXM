@@ -54,4 +54,4 @@ bash "$(dirname "${BASH_SOURCE[0]}")/db-push.sh"
 
 echo
 echo "Post-apply: open Supabase Dashboard → Database → Advisors (security + performance)."
-echo "Target: zero ERROR/WARN on user_profiles and METAR evaluation tables."
+echo "Target: zero ERROR/WARN on user_profiles."

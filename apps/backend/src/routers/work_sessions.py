@@ -184,31 +184,6 @@ def create_work_session(
     return service.create_session(_user_id(user), payload)
 
 
-@router.get("/{session_id}", response_model=WorkSession)
-def get_work_session(
-    session_id: UUID,
-    service: WorkSessionService = Depends(work_session_service),
-) -> WorkSession:
-    """
-    Return a single work session by id.
-
-
-
-    Parameters
-    ----------
-    session_id : object
-        Argument ``session_id``.
-    service : object
-        Argument ``service``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return service.get_session(session_id)
-
-
 @router.patch("/{session_id}", response_model=WorkSession)
 def update_work_session(
     session_id: UUID,

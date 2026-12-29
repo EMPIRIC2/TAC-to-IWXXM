@@ -53,7 +53,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     _finalize_exchange_xml = _prelude.get("_finalize_exchange_xml")
     acc = _prelude.get("acc")
     applied_conversion_library_id = _prelude.get("applied_conversion_library_id")
-    applied_conversion_template_id = _prelude.get("applied_conversion_template_id")
     asset = _prelude.get("asset")
     auth_user = _prelude.get("auth_user")
     body_conversion_library_id = _prelude.get("body_conversion_library_id")
@@ -73,8 +72,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     ca_eccc_bundle_available = _prelude.get("ca_eccc_bundle_available")
     compute_raised_severities = _prelude.get("compute_raised_severities")
     conversion_library_id = _prelude.get("conversion_library_id")
-    conversion_template_id = _prelude.get("conversion_template_id")
-    conversion_template_token = _prelude.get("conversion_template_token")
     decoding_library_id = _prelude.get("decoding_library_id")
     dissemination_library_id = _prelude.get("dissemination_library_id")
     emit_profile = _prelude.get("emit_profile")
@@ -87,12 +84,10 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     exchange_profile = _prelude.get("exchange_profile")
     extensions = _prelude.get("extensions")
     files = _prelude.get("files")
-    get_first_party_template = _prelude.get("get_first_party_template")
     get_namespace_version = _prelude.get("get_namespace_version")
     group_trace = _prelude.get("group_trace")
     i = _prelude.get("i")
     include_nil_reasons = _prelude.get("include_nil_reasons")
-    is_first_party = _prelude.get("is_first_party")
     issue = _prelude.get("issue")
     issues = _prelude.get("issues")
     issuing_center = _prelude.get("issuing_center")
@@ -127,7 +122,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     preview = _prelude.get("preview")
     product = _prelude.get("product")
     profile = _prelude.get("profile")
-    profiles_service = _prelude.get("profiles_service")
     promoted = _prelude.get("promoted")
     promoted_issues = _prelude.get("promoted_issues")
     propagate_residuals_to_remarks = _prelude.get("propagate_residuals_to_remarks")
@@ -158,7 +152,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     tac_input = _prelude.get("tac_input")
     tac_lint_fn = _prelude.get("tac_lint_fn")
     tac_validation_library_id = _prelude.get("tac_validation_library_id")
-    tmpl = _prelude.get("tmpl")
     translation_centre_designator = _prelude.get("translation_centre_designator")
     translation_centre_name = _prelude.get("translation_centre_name")
     validate_output = _prelude.get("validate_output")
@@ -234,8 +227,6 @@ async def convert_continue_part2(_prelude: dict[str, Any]) -> Any:
     }
     if response_report_variant:
         request_metadata["report_variant"] = response_report_variant
-    if applied_conversion_template_id:
-        request_metadata["conversion_template_id"] = applied_conversion_template_id
     if exchange_output:
         request_metadata["exchange_output"] = True
     output_spec = ca_eccc_output_spec_for_request(

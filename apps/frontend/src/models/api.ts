@@ -12,23 +12,6 @@ export interface HealthResponse {
   version: string;
   tac2iwxxm_available: boolean;
 }
-
-/**
- * Type `AirportRegionResponse`.
- * @example
- * const _ = true;
- */
-
-/**
- * Type `AirportRegionResponse`.
- * @example
- * const _ = true;
- */
-export interface AirportRegionResponse {
-  airport_code: string;
-  icao_region: string;
-}
-
 /**
  * Type `ApiError`.
  * @example
@@ -44,46 +27,6 @@ export interface ApiError {
   message: string;
   errors: string[];
   total_errors?: number;
-}
-
-/**
- * Structured hard-convert failure surfaced by the backend.
- *
- * Preserves ``detail.errors`` / ``detail.issues`` from non-2xx convert responses so
- * the workbench can render the same operator-facing log panel it uses for 200 responses
- * with partial or failed conversion details.
- * @example
- * const _ = true;
- */
-
-/**
- * Per-file outcome from ``POST /api/v1/ingest/mass`` (F33).
- * @example
- * const _ = true;
- */
-export interface MassIngestFileResult {
-  name: string;
-  accepted: boolean;
-  reason: string | null;
-  size_bytes: number;
-  content: string | null;
-}
-
-/**
- * Response from ``POST /api/v1/ingest/mass`` (F33 / EV-042).
- * @example
- * const _ = true;
- */
-
-/**
- * Response from ``POST /api/v1/ingest/mass`` (F33 / EV-042).
- * @example
- * const _ = true;
- */
-export interface MassIngestResponse {
-  accepted_count: number;
-  rejected_count: number;
-  results: MassIngestFileResult[];
 }
 
 /**
@@ -152,20 +95,3 @@ export type SelectionOptionKind =
   | 'iwxxm_validation'
   | 'decoding'
   | 'dissemination';
-
-/**
- * Fetch deployed selection options for dropdowns (TP-YCL-01).
- *
- * **Endpoint**: GET /api/v1/selection-options
- * @example
- * const _ = true;
- */
-
-/**
- * Schema status payload from GET schema-status.
- * @example
- * const _ = true;
- */
-export interface SchemaStatusResponse {
-  [key: string]: unknown;
-}

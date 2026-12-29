@@ -10,7 +10,6 @@ import {
   latestReportForProduct,
   selectedLayerQueryStationsMode,
   speciIntroducedSinceMetar,
-  stationHealthFlagVisible,
 } from './liveMapStationDrilldown';
 import type { StationCluster } from './liveMapStationCluster';
 
@@ -22,14 +21,6 @@ describe('liveMapStationDrilldown matrix', () => {
   it('read/query happy path — stations product query', () => {
     const q = selectedLayerQueryStationsMode(new Set(), ['metar', 'taf', 'sigmet']);
     expect(q).toMatch(/^metar,speci,taf/);
-  });
-
-  it('validation pass — health flag rules', () => {
-    expect(stationHealthFlagVisible('B', [])).toBe(false);
-  });
-
-  it('validation fail — rejects concern via tier1', () => {
-    expect(stationHealthFlagVisible('A', [{ band: 'fail' }])).toBe(true);
   });
 
   it('mutation update — newest report wins', () => {

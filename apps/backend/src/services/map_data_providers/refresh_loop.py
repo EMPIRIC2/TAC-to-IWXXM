@@ -7,7 +7,6 @@ import logging
 import os
 
 from .awc_bulk_metar import bulk_metar_ttl_sec, refresh_bulk_metar
-from .awc_stations import get_stations
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +15,7 @@ _tasks: dict[int, asyncio.Task[None]] = {}
 
 async def _awc_cache_loop(stop: asyncio.Event) -> None:
     """
-    Warm bulk METAR and stations on a schedule.
+    Warm bulk METAR on a schedule.
 
     Parameters
     ----------
@@ -29,10 +28,6 @@ async def _awc_cache_loop(stop: asyncio.Event) -> None:
             logger.info("awc bulk METAR cache refreshed")
         except Exception:
             logger.exception("awc bulk METAR refresh failed")
-        try:
-            await get_stations()
-        except Exception:
-            logger.exception("awc stations refresh failed")
         pause = bulk_metar_ttl_sec()
         try:
             await asyncio.wait_for(stop.wait(), timeout=pause)
@@ -43,7 +38,7 @@ async def _awc_cache_loop(stop: asyncio.Event) -> None:
 
 def awc_provider_refresh_enabled() -> bool:
     """
-    When off, only on-demand API refresh runs.
+    Whether the background refresh runs.
 
     Returns
     -------
@@ -55,7 +50,7 @@ def awc_provider_refresh_enabled() -> bool:
 
 def start_awc_provider_refresh() -> asyncio.Event | None:
     """
-    Start bulk/station warm loop when enabled.
+    Start the bulk METAR warm loop when enabled.
 
     Returns
     -------

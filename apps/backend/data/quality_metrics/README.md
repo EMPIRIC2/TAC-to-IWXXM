@@ -1,7 +1,7 @@
 # Quality metrics corpus artifact
 
-Precomputed official WMO IWXXM corpus quality data for the operator **Quality
-metrics** tab (public `GET /api/v1/quality-metrics*`).
+Precomputed official WMO IWXXM corpus quality data. CI checks it; no API route
+serves it (FR-072).
 
 ## File
 
@@ -35,9 +35,7 @@ Do **not** hand-edit match/residual/lint/validate fields; regenerate instead.
 - `residual_nonempty` counts leftover TAC spans whose text is non-blank.
 - `validate_fail` counts error-severity findings after XPath-engine errors
   (`SCHEMATRON_XPATH_UNSUPPORTED`, messages that start with `XPath error`) and
-  `SCHEMA_IMPORT_WARNING` are dropped. The operator detail pane hides the same noise
-  even when an older artifact still contains it. The next `make generate-quality-metrics`
+  `SCHEMA_IMPORT_WARNING` are dropped. The next `make generate-quality-metrics`
   writes the filtered issues into this file.
-- `generated_at` and `iwxxm_pin` stay on the artifact and the API. The operator page
-  subtitle does not display them. Regenerating this file must not change the product
+- `generated_at` and `iwxxm_pin` stay on the artifact. Regenerating this file must not change the product
   default IWXXM pin.

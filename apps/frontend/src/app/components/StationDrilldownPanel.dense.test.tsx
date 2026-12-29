@@ -9,10 +9,6 @@ import type { LivePlace } from '@/models/liveMap';
 import type { LiveMapDecodeState } from '@/hooks/useLiveMapStationDecode';
 import { StationDrilldownPanel } from './StationDrilldownPanel';
 
-vi.mock('@/utils/stationHealthApi', () => ({
-  fetchStationHealthDetail: vi.fn(),
-}));
-
 const decodeMock = vi.hoisted(() =>
   vi.fn(
     (_tac?: string, _product?: string, _enabled?: boolean): LiveMapDecodeState => ({
@@ -37,10 +33,6 @@ vi.mock('@/hooks/useLiveMapStationDecode', () => ({
     enabled: boolean,
   ) => decodeMock(tac, product, enabled),
 }));
-
-import { fetchStationHealthDetail } from '@/utils/stationHealthApi';
-
-const mockedHealth = vi.mocked(fetchStationHealthDetail);
 
 function cluster(): {
   stationKey: string;
@@ -97,27 +89,6 @@ describe('StationDrilldownPanel dense card', () => {
         },
       }),
     );
-    mockedHealth.mockResolvedValue({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '6h': {
-          overall_grade: 'A',
-          overall_score: 95,
-          tier1_dimensions: [
-            {
-              id: 't1',
-              label: 'T',
-              band: 'ok',
-              numerator: 1,
-              denominator: 1,
-              source: 'x',
-            },
-          ],
-        },
-      },
-    });
   });
 
   it('dense card: key grid, chips, action row with close (UX-2026-12-08)', async () => {
@@ -125,27 +96,6 @@ describe('StationDrilldownPanel dense card', () => {
     const onClose = vi.fn();
     const onOpenStationHealth = vi.fn();
     const user = userEvent.setup();
-    mockedHealth.mockResolvedValue({
-      icao: 'KJFK',
-      wmo_region: 'IV',
-      record_count: 1,
-      windows: {
-        '6h': {
-          overall_grade: 'C',
-          overall_score: 60,
-          tier1_dimensions: [
-            {
-              id: 'metar_availability',
-              label: 'METAR availability',
-              band: 'concern',
-              numerator: 4,
-              denominator: 6,
-              source: 'x',
-            },
-          ],
-        },
-      },
-    });
     render(
       <StationDrilldownPanel
         cluster={cluster()}
@@ -159,11 +109,6 @@ describe('StationDrilldownPanel dense card', () => {
     );
     expect(screen.getByTestId('live-map-station-key-trend')).toHaveTextContent(
       'No significant change',
-    );
-    await waitFor(() =>
-      expect(screen.getByTestId('live-map-station-chip-slots')).toHaveTextContent(
-        '4/6',
-      ),
     );
     expect(screen.getByTestId('live-map-station-chip-trend')).toBeInTheDocument();
     expect(screen.getByTestId('live-map-drill-metar-tac')).toHaveTextContent(

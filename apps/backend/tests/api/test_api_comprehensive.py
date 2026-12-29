@@ -138,14 +138,6 @@ class TestHealthEndpointEdgeCases:
 class TestRouterInclusion:
     """Test router inclusion in main app."""
 
-    def test_validation_router_included(self):
-        """Test validation router is included in app."""
-        client = TestClient(app)
-
-        # Check that validation endpoints exist
-        response = client.get("/api/v1/validation/layers")
-        assert response.status_code in [200, 401]
-
     def test_evaluation_router_included(self):
         """Test evaluation router is included in app."""
         client = TestClient(app)

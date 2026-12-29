@@ -15,7 +15,7 @@ import type {
   LintTacResponse,
   ValidateResponse,
 } from '@/models/openapi';
-import type { AirportRegionResponse, HealthResponse } from '@/models/api';
+import type { HealthResponse } from '@/models/api';
 
 export type {
   BulletinMeta,
@@ -37,40 +37,22 @@ export type {
 } from '@/models/openapi';
 
 export type {
-  AirportRegionResponse,
   ApiError,
   CodeNameDictionaryFacets,
   CodeNameDictionaryItem,
   HealthResponse,
-  MassIngestFileResult,
-  MassIngestResponse,
-  SchemaStatusResponse,
   SelectionOptionKind,
 } from '@/models/api';
 
 export { ConvertApiError, withTimeout } from './apiErrors';
+import { convertMetarToIwxxm, convertBulletin } from './apiConvert';
+export { convertMetarToIwxxm, convertBulletin };
 import {
-  convertMetarToIwxxm,
-  convertBulletin,
-  convertMetarToIwxxmZip,
-} from './apiConvert';
-export { convertMetarToIwxxm, convertBulletin, convertMetarToIwxxmZip };
-import {
-  EndpointNotImplementedError,
-  ingestCollect,
-  massIngestFiles,
   fetchRuleCatalog,
   fetchCodeNameDictionary,
   fetchSelectionOptions,
 } from './apiCatalog';
-export {
-  EndpointNotImplementedError,
-  ingestCollect,
-  massIngestFiles,
-  fetchRuleCatalog,
-  fetchCodeNameDictionary,
-  fetchSelectionOptions,
-};
+export { fetchRuleCatalog, fetchCodeNameDictionary, fetchSelectionOptions };
 
 /**
  * Check backend health status
@@ -231,44 +213,6 @@ export async function validateIwxxm(params: {
 
   return (await response.json()) as ValidateResponse;
 }
-
-/**
- * Fetch IWXXM schema / profile pin status from the API.
- *
- * **Endpoint**: GET /api/v1/schema-status
- * @example
- * const _ = true;
- */
-
-/**
- * Fetch IWXXM schema / profile pin status from the API.
- *
- * **Endpoint**: GET /api/v1/schema-status
- * @example
- * const _ = true;
- */
-export async function fetchSchemaStatus(): Promise<{
-  profile_pins?: {
-    ca_eccc?: {
-      iwxxm_version?: string;
-      extension_bundle_available?: boolean;
-    };
-  };
-}> {
-  const response = await withTimeout(fetch(apiUrl('/schema-status')), 15000);
-  if (!response.ok) {
-    throw new Error(`Schema status request failed: HTTP ${response.status}`);
-  }
-  return (await response.json()) as {
-    profile_pins?: {
-      ca_eccc?: {
-        iwxxm_version?: string;
-        extension_bundle_available?: boolean;
-      };
-    };
-  };
-}
-
 /**
  * Fetch the tac-validate issue registry catalog (F15 / E11-31).
  *
@@ -383,43 +327,6 @@ export async function decodeTac(params: {
 
   return (await response.json()) as DecodeTacResponse;
 }
-
-/**
- * Convert METAR/SPECI text to IWXXM XML in a ZIP file
- *
- * Supports batch conversion with both text and files.
- * Returns a ZIP archive containing converted XML files.
- *
- * **Endpoint**: POST /api/v1/convert-zip
- *
- * @param params - Conversion parameters
- * @param params.manualText - Optional: METAR text to convert
- * @param params.files - Optional: File list to convert
- * @returns Blob containing ZIP file with converted XMLs
- * @example
- * const _ = true;
- */
-
-/**
- * Fetch ICAO region for an airport code (F3 airport data services).
- *
- * **Endpoint**: GET /api/v1/translation/airport-region/{icao}
- * @example
- * const _ = true;
- */
-export async function fetchAirportRegion(icao: string): Promise<AirportRegionResponse> {
-  const code = icao.trim().toUpperCase();
-  const response = await withTimeout(
-    fetch(apiUrl(`/translation/airport-region/${code}`), {}),
-  );
-
-  if (!response.ok) {
-    throw new Error(`Airport region lookup failed (${response.status})`);
-  }
-
-  return response.json();
-}
-
 /**
  * Download file from blob
  *
@@ -448,23 +355,14 @@ export function downloadBlob(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Per-file outcome from ``POST /api/v1/ingest/mass`` (F33).
- * @example
- * const _ = true;
- */
-
 export default {
   checkHealth,
   convertMetarToIwxxm,
-  convertMetarToIwxxmZip,
   lintTac,
   validateIwxxm,
   decodeTac,
   fetchLintIssueCatalog,
   fetchRuleCatalog,
   fetchSelectionOptions,
-  fetchAirportRegion,
-  massIngestFiles,
   downloadBlob,
 };

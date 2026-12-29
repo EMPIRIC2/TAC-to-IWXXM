@@ -130,8 +130,7 @@ def test_m_update_last_seen_via_second_observation(loading_client: TestClient) -
         source="convert",
         observed_at=now - timedelta(hours=2),
     )
-    before = store.get_station("KUPD")
-    assert before is not None
+    before = store._stations["KUPD"].last_seen_at
     store.record_observation(
         icao="KUPD",
         product="metar",
@@ -139,9 +138,7 @@ def test_m_update_last_seen_via_second_observation(loading_client: TestClient) -
         source="convert",
         observed_at=now - timedelta(minutes=5),
     )
-    after = store.get_station("KUPD")
-    assert after is not None
-    assert after["record_count"] == 2
+    assert store._stations["KUPD"].last_seen_at > before
     set_station_health_store(None)
 
 
@@ -303,13 +300,3 @@ def test_f_product_filter_mismatch_omits_station(loading_client: TestClient) -> 
     pg = PostgresStationHealthStore(engine)
     listed = pg.list_stations(window_key="6h", product="speci")
     assert listed["stations"] == []
-
-
-def test_s_detail_empty_short_window_rollups(loading_client: TestClient) -> None:
-    """S x read: detail for stale-only station still returns empty short windows."""
-    response = loading_client.get("/api/v1/station-health/KOLD")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["windows"]["6h"]["products"] == []
-    assert body["windows"]["6h"]["overall_score"] == 0.0
-    assert body["windows"]["90d"]["products"]

@@ -36,10 +36,8 @@ const SHELL_COMPONENTS = [
   'BetaBadge',
   'TermsConsentGate',
   // UI redesign phase 3: settings and reference pages.
-  'ConsentBanner',
   'HelpPage',
   'PrivacyPage',
-  'PrivacyParts',
   'ProfilePage',
   'ProfileAccount',
   'ProfileData',

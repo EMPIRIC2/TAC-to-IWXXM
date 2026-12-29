@@ -158,7 +158,6 @@ export async function changePassword(
  * Delete the account: synced history first, then the Auth user (on the API).
  *
  * @param accessToken - Bearer token of the signed-in operator
- * @param clientId - Browser's analytics id, so its collected data goes too
  * @returns Number of synced reports deleted
  * @throws Error with a sentence for the page when it fails
  * @example
@@ -166,17 +165,13 @@ export async function changePassword(
  */
 export async function deleteAccount(
   accessToken: string,
-  clientId: string,
 ): Promise<{ deletedWorkSessions: number }> {
   let response: Response;
   try {
-    response = await fetch(
-      apiUrl(`/account?client_id=${encodeURIComponent(clientId)}`),
-      {
-        method: 'DELETE',
-        headers: productApiHeaders({ Authorization: `Bearer ${accessToken}` }),
-      },
-    );
+    response = await fetch(apiUrl('/account'), {
+      method: 'DELETE',
+      headers: productApiHeaders({ Authorization: `Bearer ${accessToken}` }),
+    });
   } catch {
     throw new Error('The service could not be reached. Your account was not deleted.');
   }

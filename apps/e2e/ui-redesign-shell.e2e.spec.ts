@@ -20,8 +20,6 @@ import { join } from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { dismissPrivacyNoticeIfPresent } from './playwright-e2e-helpers';
-
 const REFERENCE_WIDTHS = [390, 820, 1280, 1440, 1920] as const;
 const SHOTS_DIR = process.env.UI_REDESIGN_SHOTS_DIR ?? '';
 
@@ -52,10 +50,6 @@ async function seedDisplay(
 async function openPage(page: Page, target: (typeof PAGES)[number]): Promise<void> {
   await page.goto(target.path, { waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId(target.marker)).toBeVisible({ timeout: 20_000 });
-  // Convert stays mounted but hidden on other pages; its notice is not on screen there.
-  if (target.name === 'convert') {
-    await dismissPrivacyNoticeIfPresent(page);
-  }
 }
 
 async function expectMenuInsideViewport(page: Page, width: number): Promise<void> {

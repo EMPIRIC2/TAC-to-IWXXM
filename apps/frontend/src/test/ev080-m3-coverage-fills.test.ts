@@ -9,7 +9,6 @@ import { sanitizeOutputFilename } from '@/utils/outputFilename';
 import {
   convertBulletin,
   convertMetarToIwxxm,
-  ingestCollect,
   lintTac,
   validateIwxxm,
 } from '@/utils/api';
@@ -94,12 +93,6 @@ describe('EV-080 api.json catch fallbacks', () => {
     ).rejects.toThrow(/Boom|HTTP 500/);
   });
 
-  it('ingestCollect non-501 error uses statusText when json fails', async () => {
-    await expect(ingestCollect({ manualText: '<collect/>' })).rejects.toThrow(
-      /Boom|HTTP 500/,
-    );
-  });
-
   it('lintTac uses statusText when json fails', async () => {
     await expect(lintTac({ manualText: 'METAR' })).rejects.toThrow(/Boom|HTTP 500/);
   });
@@ -107,21 +100,6 @@ describe('EV-080 api.json catch fallbacks', () => {
   it('validateIwxxm uses statusText when json fails', async () => {
     await expect(validateIwxxm({ xmlContent: '<x/>' })).rejects.toThrow(
       /Boom|HTTP 500/,
-    );
-  });
-
-  it('ingestCollect 501 uses empty body fallbacks', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 501,
-        statusText: 'NI',
-        json: vi.fn().mockRejectedValue(new Error('bad json')),
-      }),
-    );
-    await expect(ingestCollect({ manualText: '<collect/>' })).rejects.toThrow(
-      /not implemented/i,
     );
   });
 
@@ -247,40 +225,5 @@ describe('EV-080 convertBulletin detail message branches', () => {
         product: 'METAR',
       }),
     ).rejects.toThrow('HTTP 502');
-  });
-
-  it('ingestCollect prefers nested detail.message then message then HTTP', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 400,
-        statusText: 'Bad',
-        json: vi.fn().mockResolvedValue({ detail: { message: 'nested' } }),
-      }),
-    );
-    await expect(ingestCollect({ manualText: '<collect/>' })).rejects.toThrow('nested');
-
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 400,
-        statusText: 'Bad',
-        json: vi.fn().mockResolvedValue({ message: 'top' }),
-      }),
-    );
-    await expect(ingestCollect({ manualText: '<collect/>' })).rejects.toThrow('top');
-
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 418,
-        statusText: 'Teapot',
-        json: vi.fn().mockResolvedValue({}),
-      }),
-    );
-    await expect(ingestCollect({ manualText: '<collect/>' })).rejects.toThrow(/418/);
   });
 });
