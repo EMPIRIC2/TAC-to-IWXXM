@@ -41,7 +41,6 @@ def test_create_list_close_reopen(clients) -> None:
     second = user.post(URL, json={**NEW, "icao": "TBPB"}).json()
     listed = user.get(URL).json()["incidents"]
     assert [row["id"] for row in listed] == [second["id"], item["id"]]
-    assert [row["icao"] for row in user.get(URL, params={"icao": "ttpp"}).json()["incidents"]] == ["TTPP"]
     closed = user.patch(f"{URL}/{item['id']}", json={"status": "closed", "corrective_action": "Fixed feed"}).json()
     assert closed["status"] == "closed"
     assert closed["closed_at"]
@@ -92,7 +91,6 @@ def test_patch_422_and_query_422(clients) -> None:
     assert user.patch(f"{URL}/{item['id']}", json={"status": "deleted"}).status_code == 422
     assert user.patch(f"{URL}/{item['id']}", json={"title": "x"}).status_code == 422
     assert user.get(URL, params={"status": "x"}).status_code == 422
-    assert user.get(URL, params={"icao": "1234"}).status_code == 422
 
 
 def test_body_limit_413(clients) -> None:

@@ -11,7 +11,6 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 from src.api import app
-from src.models.conversion import ConversionIssue, ConversionIssueSeverity
 from src.utilities import convert_stop_point as sp
 
 BAD_TIME = "METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013="
@@ -35,9 +34,9 @@ def test_tac_groups_keeps_offsets_and_terminator() -> None:
     assert [(g.start, g.end, g.token) for g in groups] == [(0, 5, "METAR"), (7, 11, "ZZZZ"), (12, 20, "021200Z=")]
 
 
-def test_first_blocking_reads_enum_and_string_severities() -> None:
-    warn = _Issue(ConversionIssueSeverity.WARNING)
-    err = _Issue(ConversionIssueSeverity.CRITICAL, code="X")
+def test_first_blocking_reads_severities() -> None:
+    warn = _Issue("warning")
+    err = _Issue("critical", code="X")
     assert sp.first_blocking([warn, err]) is err
     assert sp.first_blocking([_Issue("Error ", code="Y")]).code == "Y"  # type: ignore[union-attr]
     assert sp.first_blocking([warn, _Issue(None)]) is None
@@ -132,44 +131,29 @@ def test_stop_point_finds_a_malformed_or_missing_group(location: str, tac: str, 
     assert (point.group_index, point.token) == (index, token)
 
 
-def test_stop_point_for_convert_skips_uploads_and_blank_text() -> None:
-    lint = SimpleNamespace(issues=[_Issue("error", location="station", start=6, end=10)])
-    assert sp.stop_point_for_convert(BAD_TIME, [object()], lint, []) is None
-    assert sp.stop_point_for_convert("  ", None, lint, []) is None
-    point = sp.stop_point_for_convert(BAD_TIME, None, lint, [])
-    assert point is not None
-    assert point.token == "TTPP"
-    convert_issue = ConversionIssue(
-        source="x", message="m", severity=ConversionIssueSeverity.ERROR, layer="airport_icao"
-    )
-    point = sp.stop_point_for_convert(BAD_TIME, None, None, [convert_issue])
-    assert point is not None
-    assert point.group_index == 2
-
-
 def test_convert_endpoint_reports_where_it_stopped() -> None:
     client = TestClient(app)
-    response = client.post("/api/v1/convert", data={"manual_text": BAD_TIME, "product": "METAR"})
+    response = client.post("/api/v1/convert", json={"tac": BAD_TIME, "product": "METAR"})
     assert response.status_code == 200
-    stopped = response.json()["stopped_at"]
+    stopped = response.json()["reports"][0]["stopped_at"]
     assert stopped["group_index"] == 3
     assert stopped["group_count"] == 8
     assert stopped["group_role"] == "observation time"
     assert stopped["token"] == "1118Z"
     assert stopped["fix_hint"]
-    ok = client.post("/api/v1/convert", data={"manual_text": GOOD, "product": "METAR"})
+    ok = client.post("/api/v1/convert", json={"tac": GOOD, "product": "METAR"})
     assert ok.status_code == 200
-    assert ok.json()["stopped_at"] is None
+    assert ok.json()["reports"][0]["stopped_at"] is None
 
 
 def test_convert_misplaced_auto_says_where_auto_goes() -> None:
     client = TestClient(app)
     response = client.post(
         "/api/v1/convert",
-        data={"manual_text": "METAR AUTO TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=", "product": "METAR"},
+        json={"tac": "METAR AUTO TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=", "product": "METAR"},
     )
     assert response.status_code == 200
-    stopped = response.json()["stopped_at"]
+    stopped = response.json()["reports"][0]["stopped_at"]
     assert stopped["code"] == "AUTO_MISPLACED"
     assert stopped["token"] == "AUTO"
     assert stopped["fix_hint"].startswith("Put AUTO straight after the day and time")

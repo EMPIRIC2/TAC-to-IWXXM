@@ -127,9 +127,9 @@ test.describe('Beta Station health', () => {
     await page.getByTestId('health-range-to').fill(day(1));
     const oldAnswer = await old;
     expect(oldAnswer.status()).toBe(400);
-    const detail = ((await oldAnswer.json()) as { detail: string }).detail;
-    expect(detail).toContain('90 days');
-    await expect(page.getByTestId('health-error-text')).toHaveText(detail);
+    const { message } = (await oldAnswer.json()) as { message: string };
+    expect(message).toContain('90 days');
+    await expect(page.getByTestId('health-error-text')).toHaveText(message);
     // Opposite state: a valid range again clears the error.
     const again = page.waitForResponse(
       (r) =>

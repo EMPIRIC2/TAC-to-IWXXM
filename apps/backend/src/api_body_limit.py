@@ -14,6 +14,8 @@ from typing import Final
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from src.api_errors import error_body
+
 MAX_BODY_BYTES: Final[int] = 64 * 1024
 LIMITED_PREFIXES: Final[tuple[str, ...]] = (
     "/api/v1/station-health/schedules",
@@ -66,7 +68,7 @@ async def send_too_large(send: Send, max_bytes: int) -> None:
     max_bytes : int
         The limit, for the message.
     """
-    body = json.dumps({"detail": f"The request is larger than {max_bytes // 1024} KB."}).encode()
+    body = json.dumps(error_body(413, f"The request is larger than {max_bytes // 1024} KB.")).encode()
     headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
     await send({"type": "http.response.start", "status": 413, "headers": headers})
     await send({"type": "http.response.body", "body": body})

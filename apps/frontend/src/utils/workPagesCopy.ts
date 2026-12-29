@@ -111,9 +111,6 @@ export const WORK_COPY = {
   fileTypeRefused: 'This file type is not accepted. Use .txt .metar .tac .xml or .gz.',
   outputFilename: 'Output filename',
   savesAs: 'Saves as',
-  keepRemarks: 'Keep remarks',
-  remarksTip:
-    'Remarks are the extra notes after RMK at the end of a report. They are outside the international format.',
   multipleReports: 'Multiple reports',
   draftsLocal: 'Drafts stay on this device',
   draftsAccount: 'Drafts are saved to your account',

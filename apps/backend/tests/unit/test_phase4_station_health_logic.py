@@ -247,8 +247,8 @@ def test_window_rows_postgres_and_unknown_store(monkeypatch) -> None:
     inside, later = make_record("TTPP", minutes_ago=30), make_record("TTPP", minutes_ago=-30)
     calls = {}
 
-    def fake_load(engine, *, cutoff, product_filter):
-        calls["args"] = (engine, cutoff, product_filter)
+    def fake_load(engine, *, cutoff):
+        calls["args"] = (engine, cutoff)
         return {"TTPP": {"name": "Piarco", "country": "TT"}, "TBPB": {"name": None, "country": None}}, [inside, later]
 
     from src.services import station_health_postgres_load
@@ -263,6 +263,5 @@ def test_window_rows_postgres_and_unknown_store(monkeypatch) -> None:
     assert stations["TBPB"].name is None
     assert stations["TBPB"].country is None
     assert calls["args"][0] == "ENGINE"
-    assert calls["args"][2] is None
     monkeypatch.setattr(station_health_window_rows, "get_station_health_store", lambda: object())
     assert station_health_window_rows.load_period_rows(now - timedelta(hours=1), now) == ({}, [])

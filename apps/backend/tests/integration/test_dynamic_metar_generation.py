@@ -7,8 +7,7 @@ The reports were fetched from aviationweather.gov and are committed under
 import json
 
 import pytest
-from _integration_helpers import GENERATED_SAMPLES
-from src.utilities.conversion import convert_metar_tac_with_metadata
+from _integration_helpers import GENERATED_SAMPLES, convert_and_validate
 
 
 def _load_reports() -> dict[str, dict]:
@@ -39,9 +38,9 @@ def test_reports_convert_to_valid_iwxxm(version):
     """Every report gives a schema-valid document for its own station."""
     problems = []
     for tac, case in REPORTS.items():
-        xml, result = convert_metar_tac_with_metadata(tac, iwxxm_version=version)
+        xml, result = convert_and_validate(tac, iwxxm_version=version)
         station = f"<aixm:locationIndicatorICAO>{case['station_id']}</aixm:locationIndicatorICAO>"
         expected_valid = NOT_IN_CODE_LIST.get(version, "-") not in tac.split()
-        if result.is_valid is not expected_valid or station not in xml or f"http://icao.int/iwxxm/{version}" not in xml:
+        if result.ok is not expected_valid or station not in xml or f"http://icao.int/iwxxm/{version}" not in xml:
             problems.append(tac)
     assert problems == []

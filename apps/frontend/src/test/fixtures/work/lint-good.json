@@ -2,14 +2,13 @@
  "ok": true,
  "issues": [
   {
-   "severity": "info",
    "code": "NOSIG_PRESENT",
+   "severity": "info",
    "message": "METAR NOSIG trend present",
-   "location": "modifier",
+   "hint": null,
+   "step": "lint",
    "start": 51,
    "end": 56
   }
- ],
- "fixes": [],
- "product": "METAR"
+ ]
 }

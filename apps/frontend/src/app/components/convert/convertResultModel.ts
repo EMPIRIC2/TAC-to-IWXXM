@@ -166,16 +166,6 @@ export function xmlHint(report: Pick<WorkReport, 'validation'>): string {
 }
 
 /**
- * Plain name of the conversion profile.
- * @example
- * // profileEdition('icao_2025'); // '(2025)'
- */
-export function profileEdition(profile: string | null): string {
-  const year = /(\d{4})/.exec(profile ?? '')?.[1];
-  return year ? `(${year})` : WORK_COPY.annex3Edition;
-}
-
-/**
  * Where a report came from, as the Files list shows it.
  * @example
  * // sourceLabel(report); // 'METAR TTPP 111800Z'

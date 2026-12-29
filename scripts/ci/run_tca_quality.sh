@@ -14,9 +14,9 @@ ${UV} run pytest \
   packages/tac2iwxxm/tests/test_tc_ev029_005_tca_gap_fixtures.py \
   --no-cov -v --tb=short
 
-echo "==> backend: convert-bulletin TCA AHL report_status (T10.2)"
+echo "==> backend: TCA bulletin heading correction"
 ${UV} run pytest \
-  apps/backend/tests/unit/test_tc_f6_030_convert_bulletin_unit.py \
+  apps/backend/tests/unit/test_bulletin_report_status.py \
   -k "tca" \
   --no-cov -v --tb=short
 

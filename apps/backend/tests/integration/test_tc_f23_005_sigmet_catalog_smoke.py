@@ -34,7 +34,7 @@ def smoke_client() -> Iterator[TestClient]:
 
 
 def _multipart_post(client: TestClient, path: str, fields: dict[str, str]):
-    return client.post(path, files={k: (None, v) for k, v in fields.items()})
+    return client.post(path, json=fields)
 
 
 @pytest.mark.parametrize(
@@ -53,7 +53,7 @@ def test_tc_f23_005_lint_and_convert_smoke(
     lint = _multipart_post(
         smoke_client,
         "/api/v1/lint-tac",
-        {"manual_text": tac, "product": "SIGMET"},
+        {"tac": tac, "product": "SIGMET"},
     )
     assert lint.status_code == 200, lint.text[:500]
     lint_body = lint.json()
@@ -64,26 +64,21 @@ def test_tc_f23_005_lint_and_convert_smoke(
     convert = _multipart_post(
         smoke_client,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": "SIGMET",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        {"tac": tac, "product": "SIGMET"},
     )
     assert convert.status_code == 200, convert.text[:800]
     convert_body = convert.json()
-    assert convert_body.get("successful", 0) >= 1 or convert_body.get("ok") is True
-    results = convert_body.get("results") or []
+    assert convert_body["ok"] is True
+    results = convert_body["reports"]
     assert results, "convert must return at least one result"
-    xml = results[0].get("content") or results[0].get("xml") or ""
+    xml = results[0]["iwxxm"] or ""
     assert "iwxxm" in xml.lower() or "<" in xml
     xml_compact = xml.lower().replace(":", "").replace("_", "")
     assert root_hint in xml_compact, f"expected root hint {root_hint!r} in convert XML"
 
 
 def test_tc_f23_005_catalog_get_smoke(smoke_client: TestClient) -> None:
-    response = smoke_client.get("/api/v1/lint-issue-catalog", params={"product": "sigmet"})
+    response = smoke_client.get("/api/v1/lint-issue-catalog")
     assert response.status_code == 200, response.text[:400]
     issues = response.json()["issues"]
     assert len(issues) >= 1

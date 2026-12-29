@@ -24,9 +24,9 @@ on:
       - "packages/tac-validate/src/tac_validate/**"
       - "packages/tac-validate/tests/**/tca*"
       - "packages/tac-validate/tests/test_tc_f27_*.py"
-      - "apps/backend/src/utilities/conversion.py"
+      - "apps/backend/src/services/convert_reports.py"
       - "apps/backend/src/api.py"
-      - "apps/backend/tests/unit/test_tc_f6_030_convert_bulletin_unit.py"
+      - "apps/backend/tests/unit/test_bulletin_report_status.py"
       - "scripts/ci/run_tca_quality.sh"
       - ".github/workflows/tca-quality.yml"
   workflow_dispatch:

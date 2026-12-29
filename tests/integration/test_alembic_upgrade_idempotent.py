@@ -166,6 +166,13 @@ def test_alembic_upgrade_head_twice_idempotent(alembic_database_url: str) -> Non
             4,
             "INSERT INTO dissemination_station_defaults (user_id, icao) VALUES ('u', 'TTPP')",
         ),
+        (
+            "20261228_0045",
+            "20261228_0046",
+            1,
+            "INSERT INTO tac_library_assets (user_id, slug, name, kind, engine_profile_id, attached_national_line) "
+            "VALUES (gen_random_uuid(), 'mine', 'Mine', 'conversion', 'ICAO_2025', 'ICAO')",
+        ),
     ],
 )
 def test_tc_route_003_unused_tables_drop_and_come_back_empty(

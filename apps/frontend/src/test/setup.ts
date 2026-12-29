@@ -8,20 +8,6 @@ import {
 } from '@/utils/privacyPreferences';
 import { cleanup } from '@testing-library/react';
 
-const liveAssistClock = globalThis as { __LIVE_ASSIST_FAST__?: boolean };
-const useFakeTimers = vi.useFakeTimers.bind(vi);
-const useRealTimers = vi.useRealTimers.bind(vi);
-
-vi.useFakeTimers = ((...args: Parameters<typeof vi.useFakeTimers>) => {
-  liveAssistClock.__LIVE_ASSIST_FAST__ = true;
-  return useFakeTimers(...args);
-}) as typeof vi.useFakeTimers;
-
-vi.useRealTimers = ((...args: Parameters<typeof vi.useRealTimers>) => {
-  liveAssistClock.__LIVE_ASSIST_FAST__ = false;
-  return useRealTimers(...args);
-}) as typeof vi.useRealTimers;
-
 /** When true, ``localStorage.clear`` does not auto-acknowledge site terms (gate tests). */
 export let suppressSiteTermsAckOnStorageClear = false;
 
@@ -51,7 +37,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  liveAssistClock.__LIVE_ASSIST_FAST__ = false;
 });
 
 /**

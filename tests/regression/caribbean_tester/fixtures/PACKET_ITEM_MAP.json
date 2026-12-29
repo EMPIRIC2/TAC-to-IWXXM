@@ -276,7 +276,7 @@
       "source_file": "TT/regional N-series",
       "test_node_ids": [
         "tests/regression/caribbean_tester/test_interop_policies.py::test_soft_preview_never_shows_valid_with_publishable_status",
-        "tests/regression/caribbean_tester/test_output_validation_warning_catalog.py::test_caribbean_issue_catalog_lists_output_validation_warning"
+        "apps/backend/tests/unit/test_fr105_json_api.py::test_tc_api_003_every_emitted_code_is_in_the_catalog"
       ],
       "status": "COVERED",
       "notes": "Soft-preview honesty",
@@ -669,10 +669,10 @@
       "test_node_ids": [
         "tests/regression/caribbean_tester/test_interop_policies.py::test_soft_preview_never_shows_valid_with_publishable_status",
         "tests/regression/caribbean_tester/test_interop_policies.py::test_output_validation_warning_blocks_publish",
-        "tests/regression/caribbean_tester/test_output_validation_warning_catalog.py::test_caribbean_issue_catalog_lists_output_validation_warning"
+        "apps/backend/tests/unit/test_fr105_json_api.py::test_tc_api_003_every_emitted_code_is_in_the_catalog"
       ],
       "status": "COVERED",
-      "notes": "Soft preview must not claim Valid; OUTPUT_VALIDATION_WARNING blocks download",
+      "notes": "Soft preview must not claim Valid; a report with an error issue has ok: false",
       "products": [],
       "interop_policy": "Soft preview badge \u2260 Valid. Publish requires hard convert without blocking codes."
     },
@@ -2738,12 +2738,10 @@
       "packet_item_id": "INTEROP-OVW-CATALOG",
       "source_file": "Caribbean NMHS feedback",
       "test_node_ids": [
-        "tests/regression/caribbean_tester/test_output_validation_warning_catalog.py::test_caribbean_issue_catalog_lists_output_validation_warning",
-        "tests/regression/caribbean_tester/test_output_validation_warning_catalog.py::test_caribbean_iwxxm_validation_catalog_matches_issue_catalog",
-        "apps/backend/tests/unit/test_output_validation_warning_catalog_matrix.py::test_read_query_issue_catalog_json_and_md_list_ovw"
+        "apps/backend/tests/unit/test_fr105_json_api.py::test_tc_api_003_every_emitted_code_is_in_the_catalog"
       ],
       "status": "COVERED",
-      "notes": "OUTPUT_VALIDATION_WARNING listed in ISSUE_CATALOG with when-it-fires meaning (TC-F7-045)",
+      "notes": "OUTPUT_VALIDATION_WARNING is replaced by the code of each failed check; every code is in the rule code list with its meaning (TC-API-003)",
       "interop_policy": "ovw_catalog_meaning"
     }
   ]

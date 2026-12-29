@@ -36,7 +36,7 @@ code="$(curl -sS -o /tmp/doks-smoke-convert.json -w '%{http_code}' \
   -H "Host: ${API_HOST}" \
   -H "Content-Type: application/json" \
   -X POST "${BASE}/api/v1/convert" \
-  -d '{"metars":["METAR KJFK 031951Z 18010KT 10SM FEW050 22/12 A3012"]}')"
+  -d '{"tac":"METAR KJFK 031951Z 18010KT 10SM FEW050 22/12 A3012","product":"metar"}')"
 check "API POST /api/v1/convert" "200" "$code"
 
 # FE may 502 briefly during Ingress endpoint churn after rollout.

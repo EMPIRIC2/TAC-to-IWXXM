@@ -129,11 +129,6 @@ DEPRECATED_VERSIONS: dict[str, dict[str, str]] = {
     "3.0-dev": {"deprecated_date": "2026-02-13", "reason": "Legacy 3.x versions no longer supported"},
 }
 
-SUPPORTED_MIGRATE_PAIRS: frozenset[tuple[str, str]] = frozenset(
-    {
-        ("2023-1", "2025-2"),
-    }
-)
 
 VERSION_REMAPPING = {
     "2025-1": "2025-2",  # 2025-1 doesn't exist; remap to 2025-2
@@ -202,28 +197,6 @@ def normalize_version(version: str) -> str:
         return VERSION_REMAPPING[version]
 
     return version
-
-
-def is_migration_supported(from_version: str, to_version: str) -> bool:
-    """
-    Return True when IWXXM→IWXXM migration for this pair is allowlisted (EV-908).
-
-
-    Parameters
-    ----------
-    from_version : object
-        Argument ``from_version``.
-    to_version : object
-        Argument ``to_version``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    if from_version == to_version:
-        return True
-    return (from_version, to_version) in SUPPORTED_MIGRATE_PAIRS
 
 
 def get_version_discovery_date(version: str) -> str:
@@ -313,20 +286,6 @@ SUPPORTED_VERSIONS: dict[str, dict[str, Any]] = {
     },
 }
 
-PROFILE_SCOPED_VERSIONS: dict[str, dict[str, Any]] = {
-    "3.0.0": {
-        "name": "IWXXM 3.0.0 (MSC operational)",
-        "namespace_uri": "http://icao.int/iwxxm/3.0",
-        "schema_url": "https://schemas.wmo.int/iwxxm/3.0.0/iwxxm.xsd",
-        "local_schema_base": _local_schema_base("3.0.0"),
-        "schema_file": "iwxxm.xsd",
-        "schematron_file": "rule/iwxxm.sch",
-        "codelists_dir": "rule",
-        "has_measures_xsd": True,
-        "split_nil_codelists": False,
-        "emit_profiles": frozenset({"ca_eccc"}),
-    },
-}
 
 RC_VERSIONS: dict[str, dict[str, Any]] = {
     "2025-2RC2": {

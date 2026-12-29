@@ -42,40 +42,16 @@ class TestIntegrationConversion:
         assert health_r.json()["status"] in {"healthy", "degraded"}
 
         # 2. Convert METAR
-        convert_r = client.post("/api/v1/convert", data={"manual_text": SAMPLE_METAR})
+        convert_r = client.post(
+            "/api/v1/convert", json={"tac": SAMPLE_METAR, "product": "metar"}
+        )
         assert convert_r.status_code == 200
-        data = convert_r.json()
-        assert data["successful"] >= 1
-        assert len(data["results"]) >= 1
-        assert "<iwxxm:METAR" in data["results"][0]["content"]
+        (report,) = convert_r.json()["reports"]
+        assert "<iwxxm:METAR" in report["iwxxm"]
 
 
 class TestAPIIntegration:
     """API integration tests with backend services."""
-
-    def test_conversion_service_through_api(self, client):
-        """Test that conversion service works through API layer."""
-        r = client.post("/api/v1/convert", data={"manual_text": SAMPLE_METAR})
-        assert r.status_code == 200
-        data = r.json()
-
-        # Verify response structure
-        assert "results" in data
-        assert "errors" in data
-        assert "total_processed" in data
-        assert "successful" in data
-        assert "failed" in data
-
-    def test_schema_compliance_in_response(self, client):
-        """Test that API responses follow schema."""
-        r = client.post("/api/v1/convert", data={"manual_text": SAMPLE_METAR})
-        data = r.json()
-
-        for result in data["results"]:
-            assert "name" in result
-            assert "content" in result
-            assert "source" in result or result["source"] is None
-            assert "size_bytes" in result or result["size_bytes"] is None
 
     def test_health_check_integration(self, client):
         """Test health check with actual conversion test."""
@@ -92,22 +68,15 @@ class TestAPIIntegration:
 class TestErrorHandling:
     """Test error handling across API."""
 
-    def test_error_response_format(self, client):
+    @pytest.mark.parametrize(
+        "body",
+        [
+            {"files": [("files", ("empty.tac", "", "text/plain"))]},
+            {"json": {"tac": "  ", "product": "metar"}},
+        ],
+    )
+    def test_error_response_format(self, client, body):
         """Test that errors follow expected format."""
-        files = [
-            ("files", ("empty.tac", "", "text/plain")),
-        ]
-        r = client.post("/api/v1/convert", files=files)
-        assert r.status_code == 400
-        data = r.json()
-
-        assert "detail" in data
-        assert "message" in data["detail"]
-        assert "errors" in data["detail"]
-
-    def test_graceful_error_handling(self, client):
-        """Test graceful error handling in conversion."""
-        # Ensure no crashes with edge cases
-        r = client.post("/api/v1/convert", data={"manual_text": "  "})
-        # Should either succeed or fail gracefully
-        assert r.status_code in [200, 400]
+        r = client.post("/api/v1/convert", **body)
+        assert r.status_code == 422
+        assert set(r.json()) == {"code", "message", "hint"}

@@ -115,7 +115,6 @@ surfaces:
         Re-included FileConverter.tsx; Vitest branches floor raised to 95.
         Suite green with aggregate branches ≥95 and FileConverter file branches ≥95 (AC5).
     intentional_excludes:
-      - "src/hooks/useLiveWorkbenchAssist.ts — covered by dedicated unit + FileConverter live"
       - "src/utils/gunzip.ts — DecompressionStream happy-path needs Chromium"
       - "src/app/App.tsx — Playwright smoke + UJ live"
       # FileConverter.tsx removed from excludes (EV-053 / D-S062-fc-strategy=1)

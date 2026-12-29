@@ -19,7 +19,7 @@ import type { Airport } from './airport';
 import type { HealthResponse } from './api';
 import type { ConvertedFile } from './fileConverter';
 import type { LivePlace, LiveReport } from './liveMap';
-import type { ConversionResponse, GroupTraceEntry } from './openapi';
+import type { DecodeTacResponse } from './openapi';
 import type {
   WorkSessionConversionLog,
   WorkSessionConversionParams,
@@ -71,24 +71,15 @@ describe('frontend models split matrix', () => {
   });
 
   describe('validation success (V+)', () => {
-    it('accepts a typed ConversionResponse with named group_trace entries', () => {
-      const trace: GroupTraceEntry = {
-        start: 0,
-        end: 4,
-        token: 'METAR',
-        element: 'iwxxm:MeteorologicalAerodromeObservation',
-        occurrence: 1,
-        scope: 'line',
+    it('accepts a typed DecodeTacResponse with segments', () => {
+      const payload: DecodeTacResponse = {
+        segments: [
+          { start: 0, end: 5, code: 'METAR', explanation: 'Routine weather report' },
+        ],
+        residuals: [],
+        summary: '',
       };
-      const payload: ConversionResponse = {
-        results: [],
-        errors: [],
-        total_processed: 0,
-        successful: 0,
-        failed: 0,
-        group_trace: [trace],
-      };
-      expect(payload.group_trace?.[0]?.token).toBe('METAR');
+      expect(payload.segments[0]?.code).toBe('METAR');
     });
   });
 

@@ -34,7 +34,7 @@ describe('result card status', () => {
   it('codeBlocksPublish stays empty under (no code alone blocks download)', () => {
     expect(codeBlocksPublish(undefined)).toBe(false);
     expect(codeBlocksPublish(null)).toBe(false);
-    expect(codeBlocksPublish('OUTPUT_VALIDATION_WARNING')).toBe(false);
+    expect(codeBlocksPublish('XML_SCHEMA')).toBe(false);
     expect(codeBlocksPublish('PARSE_FAILED')).toBe(false);
   });
 
@@ -107,13 +107,13 @@ describe('result card status', () => {
         {
           severity: 'warning',
           message: 'IWXXM checks reported problems',
-          code: 'OUTPUT_VALIDATION_WARNING',
+          code: 'XML_SCHEMA',
         },
       ],
     });
     expect(card.statusLabel).toBe(RESULT_STATUS_NOTES);
     expect(card.publishBlocked).toBe(false);
-    expect(card.notes.map((line) => line.code)).toEqual(['OUTPUT_VALIDATION_WARNING']);
+    expect(card.notes.map((line) => line.code)).toEqual(['XML_SCHEMA']);
   });
 
   it('allows download when IWXXM validation errors are present but convert succeeded', () => {

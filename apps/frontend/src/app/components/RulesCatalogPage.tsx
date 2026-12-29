@@ -40,8 +40,6 @@ export interface RulesCatalogPageProps {
   onNavigate: (view: AppView) => void;
   /** Code to open, from a Convert note. */
   focusCode?: string;
-  /** Family to filter to, from a Convert note. */
-  initialFamily?: 'lint' | 'iwxxm';
   /** Called once the focus code was handled. */
   onFocusHandled?: () => void;
   /** Bearer token when signed in (hit counts from synced history). */
@@ -198,15 +196,12 @@ function useFocusCode(
  * const _ = true;
  */
 export function RulesCatalogPage(props: RulesCatalogPageProps) {
-  const [filters, setFilters] = useState<RuleFilters>(() => ({
-    ...defaultRuleFilters(),
-    family: props.initialFamily ?? 'all',
-  }));
-  const [showFilters, setShowFilters] = useState(Boolean(props.initialFamily));
+  const [filters, setFilters] = useState<RuleFilters>(defaultRuleFilters);
+  const [showFilters, setShowFilters] = useState(false);
   const [openGroup, toggleGroup, setOpenGroup] = useSingleOpen<RuleLevel>();
   const [openRow, toggleRow, setOpenRow] = useSingleOpen<string>();
   const [hits, setHits] = useState<Record<string, number>>({});
-  const catalog = useRuleCatalog(filters.family);
+  const catalog = useRuleCatalog();
   const groups = useMemo(
     () => groupRules(catalog.rows, filters),
     [catalog.rows, filters],

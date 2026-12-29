@@ -29,8 +29,7 @@ packages/tac-validate/tests/test_directional_visibility.py
 packages/tac-validate/tests/test_tc_f15_006_unobserved_visibility.py
 packages/tac-validate/tests/test_tc_f6_050_unknown_cloud_base.py
 packages/tac-validate/tests/test_taf_amd_not_sked.py
-apps/backend/tests/unit/test_tc_f6_054_heading_convert.py
-apps/backend/tests/unit/test_tc_f6_051_output_validation_warning_catalog.py
+apps/backend/tests/unit/test_fr105_json_api.py
 # Gaps closed for CMO-02/03/04/15/16/18/25 (previously missing from kit)
 packages/tac2iwxxm/tests/test_cmo_taf_change_heading.py
 packages/tac-validate/tests/test_taf_change_period_conditions.py

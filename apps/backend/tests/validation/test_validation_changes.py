@@ -1,8 +1,8 @@
 """Known airports pass input validation and convert to a complete document. [Corpus: tests]"""
 
 import pytest
+from _integration_helpers import convert_and_validate
 from src.services.validation import ValidationService
-from src.utilities.conversion import convert_metar_tac_with_metadata
 
 
 def test_input_validation():
@@ -27,8 +27,8 @@ def test_input_validation():
 )
 def test_conversion_with_validation(metar, icao):
     """The document is valid and carries the station code."""
-    xml, result = convert_metar_tac_with_metadata(metar)
+    xml, result = convert_and_validate(metar)
 
     assert xml.startswith("<?xml version")
     assert f"<aixm:locationIndicatorICAO>{icao}</aixm:locationIndicatorICAO>" in xml
-    assert result.is_valid is True
+    assert result.ok is True

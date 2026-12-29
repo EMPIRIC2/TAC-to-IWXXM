@@ -1324,7 +1324,7 @@
       "consumer": "tac-validate",
       "dig": "docs/domain/mining/codes-wmo-int-aviation-mining-notes.md",
       "ticket": null,
-      "source_attribution": "codes-wmo-int \u2014 https://codes.wmo.int/306/4678/VCSH (Shower(s) in the vicinity; Code table 4678) \u00b7 49-2 AerodromePresentOrForecastWeather \u00b7 WMO-No. 360 vocabulary aligns with vicinity showers terminology; pass: METAR \u2026 VCSH \u2026= ; fail: METAR \u2026 ZZWX \u2026=",
+      "source_attribution": "codes-wmo-int — https://codes.wmo.int/306/4678/VCSH (Shower(s) in the vicinity; Code table 4678) · 49-2 AerodromePresentOrForecastWeather · WMO-No. 360 vocabulary aligns with vicinity showers terminology; pass: METAR … VCSH …= ; fail: METAR … ZZWX …=",
       "note": "VCSH is a valid present-weather notation on ICAO/WMO baseline (not INVALID_WEATHER). Emit INVALID_WEATHER only for tokens outside Code table 4678 / 49-2 membership (e.g. ZZWX). Machine SoT: vendor CSV 306/4678 + 49-2 AerodromePresentOrForecastWeather."
     },
     {
@@ -1838,16 +1838,6 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": null,
       "note": "WMO-No. 782 METAR/SPECI group order; wrong order is an error."
-    },
-    {
-      "code": "OUTPUT_VALIDATION_WARNING",
-      "status": "ok",
-      "source_id": "wmo-im-iwxxm",
-      "source_url": "https://github.com/wmo-im/iwxxm",
-      "consumer": "iwxxm-validate",
-      "dig": null,
-      "ticket": null,
-      "note": "Convert produced IWXXM; soft schema/Schematron output validation reported issues"
     },
     {
       "code": "POINT_LOCATION",
@@ -2921,6 +2911,106 @@
       "dig": null,
       "ticket": null,
       "note": "Well-formedness gate before XSD/Schematron"
+    },
+    {
+      "code": "CONTAINS_TABS",
+      "status": "ok",
+      "source_id": "wmo-306-i3-2023",
+      "source_url": "https://library.wmo.int/idurl/4/35769",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "groups are separated by spaces"
+    },
+    {
+      "code": "IMPOSSIBLE_TAC_DAY",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "day and time groups"
+    },
+    {
+      "code": "MISSING_KEYWORD",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "report type in the METAR and SPECI templates"
+    },
+    {
+      "code": "MISSING_TIMESTAMP",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "time of the observation in the METAR and SPECI templates"
+    },
+    {
+      "code": "NATIONAL_TAC_PROVENANCE",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "the international schemas have no element for national groups"
+    },
+    {
+      "code": "PARSE_ERROR",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "mandatory elements of each report type"
+    },
+    {
+      "code": "RECENT_WX_NORMALIZED",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "recent weather code table 4678"
+    },
+    {
+      "code": "SCHEMATRON_XPATH_UNSUPPORTED",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "business rules of the IWXXM release"
+    },
+    {
+      "code": "SHORT_MESSAGE",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac2iwxxm",
+      "dig": null,
+      "ticket": null,
+      "note": "mandatory groups in the METAR and SPECI templates"
+    },
+    {
+      "code": "VALIDATION_ERROR",
+      "status": "ok",
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "consumer": "iwxxm-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "checks that run before and after conversion"
     }
   ],
   "matrix_cells": [

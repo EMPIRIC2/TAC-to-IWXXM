@@ -8,7 +8,7 @@ operator tasks.
 
 | Capability | Typical route family |
 |------------|----------------------|
-| Convert TAC to IWXXM | `POST /api/v1/convert` and related convert routes |
+| Convert TAC to IWXXM | `POST /api/v1/convert` |
 | Lint TAC | `POST /api/v1/lint-tac` |
 | Validate IWXXM | `POST /api/v1/validate` |
 | Decode TAC to plain language | `POST /api/v1/decode-tac` |
@@ -36,7 +36,7 @@ Replace `{API}` with the API base URL for your environment.
 
 ## Auth in one sentence
 
-Convert, lint, validate, decode, and dissemination calls stay public on the
+Convert, lint, validate, and decode calls stay public on the
 current product policy. A JSON Web Token (JWT) is required only for work-session
 routes under `/api/v1/work-sessions*`.
 
@@ -44,8 +44,7 @@ See [Authentication](https://github.com/EMPIRIC2/TAC-to-IWXXM/wiki/HTTP-API-Auth
 
 ## Request shape for convert
 
-The convert and validate routes take **multipart form** fields (`Form` /
-`File`). Do not send the product type only in a JSON body for those routes.
+The routes take JSON. `POST /api/v1/convert` also takes files as `multipart/form-data`.
 
 See [First convert call](https://github.com/EMPIRIC2/TAC-to-IWXXM/wiki/HTTP-API-First-convert-call).
 

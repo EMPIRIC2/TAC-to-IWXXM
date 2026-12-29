@@ -37,30 +37,3 @@ def test_gairmet_query_returns_400(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert response.status_code == 400
     set_live_map_cache(None)
-
-
-@pytest.mark.parametrize(
-    "library_id",
-    [
-        "LIB.CONVERSION.US_FAA_NWS",
-        "LIB.CONVERSION.CA_ECCC",
-        "LIB.CONVERSION.AU_BOM",
-        "LIB.CONVERSION.NZ_CAA_MET",
-    ],
-)
-def test_convert_rejects_national_library_ids_http(library_id: str) -> None:
-    """POST /convert rejects dropped national conversion library ids."""
-    from src.api import app
-
-    client = TestClient(app)
-    response = client.post(
-        "/api/v1/convert",
-        data={
-            "tac": "METAR KJFK 221953Z 18010KT 10SM FEW050 22/12 A3012=",
-            "product": "METAR",
-            "conversion_library_id": library_id,
-        },
-    )
-    assert response.status_code in {400, 422}, response.text[:500]
-    text = response.text.lower()
-    assert "library" in text or "profile" in text or "unsupported" in text or "unknown" in text

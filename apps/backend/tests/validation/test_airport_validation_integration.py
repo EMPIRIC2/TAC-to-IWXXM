@@ -12,7 +12,7 @@ if str(SRC_DIR) not in sys.path:
 
 from src.schemas.airport import get_airport_validator
 from src.schemas.validation import ValidationLayer
-from src.services.validation import get_validation_service
+from src.services.validation import ValidationService
 
 
 @pytest.mark.integration
@@ -85,14 +85,14 @@ class TestValidationServiceIntegration:
 
     def test_validation_service_initialization(self):
         """Test validation service initializes with airport validator."""
-        service = get_validation_service()
+        service = ValidationService()
 
         assert service.airport_validator is not None
         assert service.airport_validator.count() > 0
 
     def test_validate_airport_icao_with_real_airports(self):
         """Test ICAO validation with real airport data."""
-        service = get_validation_service()
+        service = ValidationService()
         validator = get_airport_validator()
 
         # Find a valid airport
@@ -110,7 +110,7 @@ class TestValidationServiceIntegration:
 
     def test_validate_airport_icao_unknown_is_soft_fail(self):
         """Unknown ICAO soft-fails with WARNING (WMO demos / UJ-036)."""
-        service = get_validation_service()
+        service = ValidationService()
 
         tac = "METAR ZZZZ 101200Z 12012KT 9999 FEW020 22/14 Q1018"
         result = service.validate_airport_icao(tac)
@@ -119,7 +119,7 @@ class TestValidationServiceIntegration:
 
     def test_validate_all_layers_with_valid_airport(self):
         """Test all layers validation with valid airport."""
-        service = get_validation_service()
+        service = ValidationService()
         validator = get_airport_validator()
 
         if validator.count() > 0:
@@ -135,7 +135,7 @@ class TestValidationServiceIntegration:
 
     def test_validate_all_layers_with_unknown_airport_continues(self):
         """Unknown airport soft-fails; syntax layer still runs."""
-        service = get_validation_service()
+        service = ValidationService()
 
         tac = "METAR ZZZZ 101200Z 12012KT 10SM FEW020 22/14 A3005"
         result = service.validate_all_layers(tac)
@@ -143,30 +143,6 @@ class TestValidationServiceIntegration:
         assert result.passed is True
         assert ValidationLayer.AIRPORT_ICAO in result.layers_validated
         assert ValidationLayer.TAC_SYNTAX in result.layers_validated
-
-
-@pytest.mark.integration
-class TestValidationServiceComparison:
-    """Integration tests for validation service singleton."""
-
-    def test_singleton_pattern(self):
-        """Test that validation service uses singleton pattern."""
-        service1 = get_validation_service()
-        service2 = get_validation_service()
-
-        assert service1 is service2
-
-    def test_airport_validator_same_instance(self):
-        """Test that both services use same airport validator."""
-        import src.services.validation as val_mod
-
-        val_mod._validation_service = None
-        service1 = get_validation_service()
-        service2 = get_validation_service()
-        validator = get_airport_validator()
-
-        assert service1.airport_validator is service2.airport_validator
-        assert service1.airport_validator is validator
 
 
 if __name__ == "__main__":

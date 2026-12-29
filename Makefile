@@ -1013,7 +1013,7 @@ test-integration:
 		fi; \
 		sleep 2; \
 	done
-	$(UV) run pytest tests/test_backend_frontend_integration.py tests/test_integration.py -v
+	$(UV) run pytest tests/test_integration.py -v
 	cd apps/backend && $(UV) run pytest tests/integration/test_h0i_connectivity.py tests/unit/test_tc_f21_auth_gone_unit.py -v --no-cov
 	cd apps/backend && $(UV) run pytest tests/infrastructure/test_smoke.py -k "cor or conversion or workflow" -q --no-cov
 	$(COMPOSE) down

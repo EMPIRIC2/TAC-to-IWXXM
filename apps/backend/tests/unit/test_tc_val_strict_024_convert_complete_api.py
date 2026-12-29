@@ -9,7 +9,6 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 from src import api as api_module
-from src.models.conversion import ConversionIssue, ConversionIssueSeverity, ConversionResponse
 from src.utilities.security import verify_supabase_token
 
 METAR = "METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013 NOSIG="
@@ -32,25 +31,9 @@ def client():
 def test_tc_val_strict_024_convert_api_says_complete(
     client: TestClient, tac: str, complete: bool, lost: list[str]
 ) -> None:
-    response = client.post("/api/v1/convert", files={"manual_text": (None, tac), "product": (None, "metar")})
+    response = client.post("/api/v1/convert", json={"tac": tac, "product": "metar"})
     assert response.status_code == 200, response.text[:500]
-    body = response.json()
+    body = response.json()["reports"][0]
     assert body["complete"] is complete
-    assert body["results"][0]["content"]
+    assert body["iwxxm"]
     assert [i["message"] for i in body["issues"] if i["code"] == "TAC_GROUP_NOT_CONVERTED"] == lost
-
-
-@pytest.mark.parametrize(
-    ("errors", "code", "complete"),
-    [
-        ([], None, True),
-        ([], "NOSIG_PRESENT", True),
-        ([], "TAC_TEXT_LEFT_OUT", False),
-        ([], "TAC_GROUP_NOT_CONVERTED", False),
-        (["one report failed"], None, False),
-    ],
-)
-def test_tc_val_strict_024_response_complete(errors: list[str], code: str | None, complete: bool) -> None:
-    issue = ConversionIssue(source="manual", message="m", code=code, severity=ConversionIssueSeverity.WARNING)
-    response = ConversionResponse(errors=errors, issues=[issue], total_processed=1, successful=1, failed=0)
-    assert response.model_dump()["complete"] is complete

@@ -17,7 +17,7 @@ VCSH under **WMO-No. 306 Code table 4678**
 | 3 | Missing time after change indicator | `CHANGE_GROUP_MISSING_PERIOD` | lint | error | TAF change groups | T012 family |
 | 4 | TEMPO/BECMG without conditions | `CHANGE_GROUP_EMPTY` | lint | warning | TAF change groups | T012 |
 | 5 | Inferred issue/obs month-year (no future) | `INFERRED_BULLETIN_MONTH` | convert | info | Date month inference | T002, T023, T024 |
-| 6 | Soft preview vs validate mismatch | `SOFT_PREVIEW_NOT_AUTHORITATIVE`, `OUTPUT_VALIDATION_WARNING` | validate / UX | info / warning | Soft preview parity | T002–T007, T023–T030, T061 |
+| 6 | Soft preview vs validate mismatch | `SOFT_PREVIEW_NOT_AUTHORITATIVE` | validate / UX | info / warning | Soft preview parity | T002–T007, T023–T030, T061 |
 | 7 | False `AIRPORT_ICAO` | `AIRPORT_ICAO` | validate | error | Soft preview parity | T002 (TTPP) |
 | 8 | VCSH validity | `VCSH_PRESENT`, fix false `INVALID_WEATHER` | lint | info / error | VCSH weather | T025+, T061–T070 |
 | 9 | RMKS residual when remarks enabled | `REMARKS_EXCLUDED`, `REMARKS_RETAINED`, `REMARKS_MARKER_RESIDUAL`, `NATIONAL_RMK_NOT_INTERNATIONAL` | convert / lint | info / warning | Remarks → IWXXM | T025 / remarks E2E cases |

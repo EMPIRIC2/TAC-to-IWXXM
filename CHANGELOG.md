@@ -131,6 +131,21 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Removed
+- **Breaking:** The API is small JSON now. `/convert`, `/lint-tac`, `/decode-tac` and
+  `/validate` take JSON in place of form fields, with few inputs: `tac`, `product`, and for
+  convert `iwxxm_version`, `heading` and `date`. `/convert` still takes files. Any other input
+  gets 422 with its name. `/convert-bulletin`, `/rule-catalogs` and `/selection-options`
+  answer 404 (37 operations become 34): `/convert` finds the heading of a bulletin itself.
+  Old and new names: `manual_text` is `tac` (`iwxxm` on `/validate`), `bulletin_date` is
+  `date`, `ahl`, `bulletin_id` and `issuing_center` are `heading`, `results[].content` is
+  `reports[].iwxxm`. The inputs for profiles, national remarks, preview, strictness,
+  validation level, log level and nil reasons have no replacement, and the two lists have no
+  filters. IWXXM 3.0 and 2021-2 are refused. A report that cannot be converted is a 200 answer
+  with `ok` false. Every error has `code`, `message` and `hint`. The full table is in
+  `docs/api-contract.md`, "Removed inputs" (FR-105, D-038, TC-API-001 to TC-API-004).
+  [Corpus: api] [Corpus: fr FR-105]
+- The migration `20261228_0046` deletes the table `tac_library_assets` and its rows for good.
+  Back up first if any row matters.
 - **Breaking:** Dissemination and WIS2 setup are gone from the app and the API. The pages
   `/dissemination` and `/wis2-setup` show "Page not found" (HTTP 404); 18 operations under
   `/api/v1/dissemination/*` and `/api/v1/wis2-setup` answer 404 (55 operations become 37).

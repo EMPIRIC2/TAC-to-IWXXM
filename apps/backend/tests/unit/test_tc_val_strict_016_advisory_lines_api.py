@@ -41,14 +41,10 @@ def test_tc_val_strict_016_convert_api_reports_left_out_line(
     assert old in tac
     response = client.post(
         "/api/v1/convert",
-        files={
-            "manual_text": (None, tac.replace(old, new)),
-            "product": (None, product),
-            "iwxxm_version": (None, "2025-2"),
-        },
+        json={"tac": tac.replace(old, new), "product": product, "iwxxm_version": "2025-2"},
     )
     assert response.status_code == 200, response.text[:500]
-    (note,) = [issue for issue in response.json()["issues"] if issue["code"].endswith("_LINE_UNREADABLE")]
+    (note,) = [issue for issue in response.json()["reports"][0]["issues"] if issue["code"].endswith("_LINE_UNREADABLE")]
     assert note["code"] == f"{product.upper()}_LINE_UNREADABLE"
     assert note["severity"] == "warning"
     assert quoted in note["message"]

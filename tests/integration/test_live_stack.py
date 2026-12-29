@@ -80,13 +80,11 @@ async def test_live_convert_returns_iwxxm(live_client) -> None:
     """TC-LIVE-002 - convert TAC to IWXXM on live API."""
     convert = await live_client.post(
         "/api/v1/convert",
-        json={"metars": [SAMPLE_METAR], "version": "2025-2"},
+        json={"tac": SAMPLE_METAR, "product": "metar"},
     )
     assert convert.status_code == 200, convert.text
-    convert_data = convert.json()
-    assert convert_data.get("successful", 0) >= 1
-    xml_content = convert_data["results"][0]["content"]
-    assert "iwxxm" in xml_content.lower()
+    (report,) = convert.json()["reports"]
+    assert "iwxxm" in (report["iwxxm"] or "").lower(), report["issues"]
 
 
 @pytest.mark.asyncio

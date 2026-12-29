@@ -65,13 +65,12 @@ describe('betaJson', () => {
   });
 
   it.each([
-    [{ detail: 'Sign in' }, 'Sign in'],
-    [{ detail: [{ msg: 'Value error, bad heading' }] }, 'Value error, bad heading'],
-    [{ detail: [{ loc: ['x'] }] }, 'HTTP 422'],
-    [{ detail: [] }, 'HTTP 422'],
-    [{ detail: '' }, 'HTTP 422'],
+    [{ code: 'login_required', message: 'Sign in' }, 'Sign in'],
+    [{ message: ['x'] }, 'HTTP 422'],
+    [{ message: '' }, 'HTTP 422'],
+    [null, 'HTTP 422'],
     [{}, 'HTTP 422'],
-  ])('reads the error detail %j', async (body, message) => {
+  ])('reads the error message %j', async (body, message) => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(body, 422));
     const error = await betaJson('/x').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(BetaApiError);

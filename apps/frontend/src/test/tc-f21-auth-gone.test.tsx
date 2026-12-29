@@ -6,7 +6,10 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { convertMetarToIwxxm, decodeTac, lintTac } from '@/utils/api';
+import { DEFAULT_CONVERT_OPTIONS } from '@/models/workReport';
+import { GOOD_METAR, installWorkApi } from '@/test/workApiFake';
+import { decodeTac } from '@/utils/api';
+import { convertReport } from '@/utils/convertFlow';
 
 global.fetch = vi.fn();
 
@@ -117,13 +120,9 @@ describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
       status: 200,
       statusText: 'OK',
       json: vi.fn().mockResolvedValue({
-        results: [],
-        errors: [],
-        total_processed: 0,
-        successful: 0,
-        failed: 0,
-        issues: [],
         segments: [],
+        residuals: [],
+        summary: '',
       }),
     });
   });
@@ -152,18 +151,15 @@ describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
 
-  it('convertMetarToIwxxm omits Authorization even when a token is in storage', async () => {
+  it('decode, lint and convert omit Authorization even when a token is in storage', async () => {
     localStorage.setItem('access_token', 'stale-jwt');
-    await convertMetarToIwxxm({
-      manualText: 'METAR KJFK 121851Z 09014KT 10SM FEW250',
-    });
-    expect(authHeaderFromFetchCall()).toBeUndefined();
-  });
-
-  it('lintTac omits Authorization even when a token is in storage', async () => {
-    localStorage.setItem('access_token', 'stale-jwt');
-    await lintTac({ manualText: 'METAR KJFK 121851Z 09014KT 10SM FEW250' });
-    expect(authHeaderFromFetchCall()).toBeUndefined();
+    const fetchMock = installWorkApi();
+    await convertReport(GOOD_METAR, DEFAULT_CONVERT_OPTIONS, {});
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init!.headers).not.toHaveProperty('Authorization');
+    }
+    vi.unstubAllGlobals();
   });
 
   it('decodeTac omits Authorization even when a token is in storage', async () => {

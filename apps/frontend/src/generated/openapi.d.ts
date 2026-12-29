@@ -72,8 +72,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Code Name Dictionary
-         * @description Export the Decoding glossary as a tagged code-name dictionary.
+         * Code names
+         * @description List the WMO and ICAO codes with their meaning.
          */
         get: operations["get_code_name_dictionary_api_v1_code_name_dictionary_get"];
         put?: never;
@@ -95,33 +95,13 @@ export interface paths {
         put?: never;
         /**
          * Convert TAC to IWXXM
-         * @description Convert METAR/SPECI TAC text to IWXXM XML.
+         * @description Convert one report, several reports or a bulletin.
+         *
+         *     The answer has one entry per report, in order. A report that cannot be converted
+         *     has ``ok: false`` and its issues; the other reports are still converted. The TAC
+         *     rules always run. ``POST /validate`` checks the IWXXM against the schema.
          */
         post: operations["convert_api_v1_convert_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/convert-bulletin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Convert a WMO bulletin
-         * @description Split a WMO AHL bulletin and convert each TAC report.
-         *
-         *     Partial success is allowed: HTTP 200 when split succeeds even if some reports fail.
-         *     Per-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``
-         *     prefixes headerless units; multi-file uploads convert independently.
-         */
-        post: operations["convert_bulletin_api_v1_convert_bulletin_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -139,9 +119,9 @@ export interface paths {
         put?: never;
         /**
          * Decode TAC
-         * @description Decode TAC into annotated segments and a plain-language summary.
+         * @description Explain each group of a report in plain words, with the IWXXM element that holds it.
          */
-        post: operations["decode_tac_endpoint_api_v1_decode_tac_post"];
+        post: operations["decode_tac_text_api_v1_decode_tac_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -156,8 +136,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Lint and validation catalog
-         * @description Return the TAC lint and IWXXM validation issue catalog.
+         * Rule codes
+         * @description List every code that convert, lint-tac and validate can return, with its source.
          */
         get: operations["lint_issue_catalog_api_v1_lint_issue_catalog_get"];
         put?: never;
@@ -178,8 +158,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Lint TAC or IWXXM
-         * @description Lint TAC or IWXXM XML. The body must be multipart form data.
+         * Check TAC
+         * @description Check TAC against the ICAO and WMO rules, without converting it.
          */
         post: operations["lint_tac_api_v1_lint_tac_post"];
         delete?: never;
@@ -268,26 +248,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/rule-catalogs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Rule Catalogs
-         * @description Export a package-owned trust catalog by family.
-         */
-        get: operations["get_rule_catalogs_api_v1_rule_catalogs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/rule-hits": {
         parameters: {
             query?: never;
@@ -316,26 +276,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/selection-options": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Selection Options
-         * @description List deployed registry ids for workbench / dissemination dropdowns.
-         */
-        get: operations["get_selection_options_api_v1_selection_options_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/station-health": {
         parameters: {
             query?: never;
@@ -347,7 +287,7 @@ export interface paths {
          * List station health grades
          * @description Serve station report cards for one availability window.
          *
-         *     The ``icao`` and ``q`` filters narrow the station registry before grading.
+         *     The ``icao`` filter narrows the station registry before grading.
          */
         get: operations["list_station_health_api_v1_station_health_get"];
         put?: never;
@@ -516,14 +456,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Validate TAC or IWXXM
-         * @description Validate TAC or IWXXM XML.
-         *
-         *     With the default layer list, the check runs airport code, TAC syntax,
-         *     well-formed XML, XSD, Schematron, GML references, and WMO code lists.
-         *     No login is required.
+         * Validate IWXXM
+         * @description Check an IWXXM document against the schema, the business rules and the WMO code lists.
          */
-        post: operations["validate_comprehensive_api_v1_validate_post"];
+        post: operations["validate_api_v1_validate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -538,8 +474,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Supported IWXXM versions
-         * @description Get list of supported IWXXM versions.
+         * IWXXM versions
+         * @description List the IWXXM versions that the API writes and checks.
          */
         get: operations["get_supported_versions_api_v1_versions_get"];
         put?: never;
@@ -734,468 +670,6 @@ export interface components {
             /** Pct */
             pct: number;
         };
-        /** Body_convert_api_v1_convert_post */
-        Body_convert_api_v1_convert_post: {
-            /**
-             * Ahl
-             * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless TAC
-             * @default
-             */
-            ahl: string;
-            /**
-             * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
-             * @default
-             */
-            bulletin_date: string;
-            /**
-             * Bulletin Id
-             * @description Optional bulletin identifier
-             * @default
-             */
-            bulletin_id: string;
-            /**
-             * Conversion Library Id
-             * @description Conversion library asset id (resolves engine profile).
-             * @default
-             */
-            conversion_library_id: string;
-            /**
-             * Decoding Library Id
-             * @description Decoding library asset id.
-             * @default
-             */
-            decoding_library_id: string;
-            /**
-             * Dissemination Library Id
-             * @description Dissemination library asset id.
-             * @default
-             */
-            dissemination_library_id: string;
-            /**
-             * Emit Translation Centre
-             * @description When true, emit translationCentreDesignator/Name on successful convert (cross-State / Translation Centre mode; FAQ §14.5). Default omit for in-State.
-             * @default false
-             */
-            emit_translation_centre: boolean;
-            /**
-             * Exchange Output
-             * @description When true with semantic_profile=CA_ECCC, wrap convert output in MSC COLLECT envelope (inner product validate paths unchanged)
-             * @default false
-             */
-            exchange_output: boolean;
-            /**
-             * Exchange Profile
-             * @description Rejected. Use dissemination_library_id for packaging transforms.
-             * @default
-             */
-            exchange_profile: string;
-            /**
-             * Extensions
-             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-             * @default []
-             */
-            extensions: string[];
-            /**
-             * Include National Remarks
-             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
-             * @default true
-             */
-            include_national_remarks: boolean;
-            /**
-             * Include Nil Reasons
-             * @description When false, prefer omitting nilReason attributes (engine may still emit NIL report shells)
-             * @default true
-             */
-            include_nil_reasons: boolean;
-            /**
-             * Issuing Center
-             * @description Optional issuing centre ICAO code
-             * @default
-             */
-            issuing_center: string;
-            /**
-             * Iwxxm Validation Library Id
-             * @description IWXXM validation library asset id.
-             * @default
-             */
-            iwxxm_validation_library_id: string;
-            /**
-             * Iwxxm Version
-             * @description Target IWXXM version: 2025-2 (latest), 2023-1 (previous), or 2025-1 (auto-remaps to 2025-2)
-             * @default
-             */
-            iwxxm_version: string;
-            /**
-             * Lint
-             * @description Run TAC validation before conversion. On by default.
-             * @default true
-             */
-            lint: boolean;
-            /**
-             * Log Level
-             * @description Minimum severity for conversion/validation/lint process issues echoed to the client
-             * @default INFO
-             */
-            log_level: string;
-            /**
-             * Manual Text
-             * @description Optional manual text input (METAR TAC format)
-             * @default
-             */
-            manual_text: string;
-            /**
-             * Overlay Id
-             * @description Rejected. Overlays are not accepted on convert. Use conversion_library_id.
-             * @default
-             */
-            overlay_id: string;
-            /**
-             * Preset Id
-             * @description Rejected. Presets are not accepted on convert. Use conversion_library_id.
-             * @default
-             */
-            preset_id: string;
-            /**
-             * Preview
-             * @description Soft-preview: best-effort IWXXM with failure spans on partial convert
-             * @default false
-             */
-            preview: boolean;
-            /**
-             * Product
-             * @description TAC product type, or iwxxm for XML pass-through (default METAR for legacy clients)
-             * @default METAR
-             */
-            product: string;
-            /**
-             * Profile
-             * @description Rejected. Use conversion_library_id.
-             * @default
-             */
-            profile: string;
-            /**
-             * Propagate Residuals To Remarks
-             * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
-             */
-            propagate_residuals_to_remarks?: boolean | null;
-            /**
-             * Report Variant
-             * @description Optional profile-scoped report variant within the selected product family (for example LWIS under CA_ECCC + METAR)
-             * @default
-             */
-            report_variant: string;
-            /**
-             * Semantic Profile
-             * @description Rejected. Use conversion_library_id.
-             * @default
-             */
-            semantic_profile: string;
-            /**
-             * Stop On Error
-             * @description Stop processing remaining inputs after first error
-             * @default false
-             */
-            stop_on_error: boolean;
-            /**
-             * Strict
-             * @description When false, only critical and error findings are raised in the client. When true, the full severity set applies subject to step flags, and IWXXM output validation runs when the validate step is on.
-             * @default false
-             */
-            strict: boolean;
-            /**
-             * Strict Convert
-             * @description When strict is true, include convert findings in the raised set.
-             * @default true
-             */
-            strict_convert: boolean;
-            /**
-             * Strict Lint
-             * @description When strict is true, include TAC lint findings in the raised set.
-             * @default true
-             */
-            strict_lint: boolean;
-            /**
-             * Strict Validate
-             * @description When strict is true, include IWXXM validation findings in the raised set and run post-convert validation on convert routes.
-             * @default true
-             */
-            strict_validate: boolean;
-            /**
-             * Tac Validation Library Id
-             * @description TAC validation library asset id.
-             * @default
-             */
-            tac_validation_library_id: string;
-            /**
-             * Translation Centre Designator
-             * @description Optional translationCentreDesignator when emit_translation_centre is true
-             * @default
-             */
-            translation_centre_designator: string;
-            /**
-             * Translation Centre Name
-             * @description Optional translationCentreName when emit_translation_centre is true
-             * @default
-             */
-            translation_centre_name: string;
-            /**
-             * Validate Output
-             * @description Enable full 7-layer IWXXM validation after conversion
-             * @default false
-             */
-            validate_output: boolean;
-            /**
-             * Validation Level
-             * @description Validation depth: basic, schema, schematron, icao_opmet, comprehensive
-             * @default basic
-             */
-            validation_level: string;
-        };
-        /** Body_convert_bulletin_api_v1_convert_bulletin_post */
-        Body_convert_bulletin_api_v1_convert_bulletin_post: {
-            /**
-             * Ahl
-             * @description Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units
-             * @default
-             */
-            ahl: string;
-            /**
-             * Bulletin Date
-             * @description Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.
-             * @default
-             */
-            bulletin_date: string;
-            /**
-             * Conversion Library Id
-             * @description Conversion library asset id (resolves engine profile when set)
-             * @default
-             */
-            conversion_library_id: string;
-            /**
-             * Dissemination Library Id
-             * @description Dissemination library asset id. When set, ordered transforms (envelope / topic / checksum / bulletin re-wrap) apply on this Convert & Send path only.
-             * @default
-             */
-            dissemination_library_id: string;
-            /**
-             * Exchange Profile
-             * @description Exchange packaging profile (e.g. GLOBAL_AFS); ignored on convert-only paths
-             * @default
-             */
-            exchange_profile: string;
-            /**
-             * Extensions
-             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-             * @default []
-             */
-            extensions: string[];
-            /** Files */
-            files?: string[] | null;
-            /**
-             * Include National Remarks
-             * @description When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.
-             * @default true
-             */
-            include_national_remarks: boolean;
-            /**
-             * Iwxxm Version
-             * @description Target IWXXM version
-             * @default
-             */
-            iwxxm_version: string;
-            /**
-             * Lint
-             * @description Run tac-validate before each report convert
-             * @default true
-             */
-            lint: boolean;
-            /**
-             * Manual Text
-             * @description Bulletin text: abbreviated heading TTAAii CCCC YYGGgg (optional BBB), then one or more TAC reports. Empty Bulletin ID / Issuing Center uses the heading TTAAii and CCCC.
-             * @default
-             */
-            manual_text: string;
-            /**
-             * Product
-             * @description TAC product, or iwxxm for XML pass-through
-             */
-            product: string;
-            /**
-             * Profile
-             * @description Deprecated - use conversion_library_id (use canonical ids; annex3/iwxxm_us aliases removed)
-             * @default
-             */
-            profile: string;
-            /**
-             * Propagate Residuals To Remarks
-             * @description When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).
-             */
-            propagate_residuals_to_remarks?: boolean | null;
-            /**
-             * Semantic Profile
-             * @description Deprecated on Convert & Send. Prefer conversion_library_id. Still accepted on convert-bulletin until Dissemination library packaging lands.
-             * @default
-             */
-            semantic_profile: string;
-        };
-        /** Body_decode_tac_endpoint_api_v1_decode_tac_post */
-        Body_decode_tac_endpoint_api_v1_decode_tac_post: {
-            /** Files */
-            files?: string[] | null;
-            /**
-             * Include Iwxxm
-             * @description Add the IWXXM element and excerpt per group
-             * @default false
-             */
-            include_iwxxm: boolean;
-            /**
-             * Manual Text
-             * @description TAC text to decode
-             * @default
-             */
-            manual_text: string;
-            /**
-             * Product
-             * @description TAC product (required)
-             */
-            product: string;
-        };
-        /** Body_lint_tac_api_v1_lint_tac_post */
-        Body_lint_tac_api_v1_lint_tac_post: {
-            /** Files */
-            files?: string[] | null;
-            /**
-             * Icao
-             * @description Optional station ICAO; TAF auto-detects when omitted
-             * @default
-             */
-            icao: string;
-            /**
-             * Manual Text
-             * @description TAC or IWXXM XML to lint
-             * @default
-             */
-            manual_text: string;
-            /**
-             * Product
-             * @description Product type, or iwxxm for XML lint (default METAR)
-             * @default METAR
-             */
-            product: string;
-            /**
-             * Semantic Profile
-             * @description Semantic / lint profile id (default ICAO_2025)
-             * @default ICAO_2025
-             */
-            semantic_profile: string;
-        };
-        /** Body_validate_comprehensive_api_v1_validate_post */
-        Body_validate_comprehensive_api_v1_validate_post: {
-            /**
-             * Exchange Profile
-             * @description Exchange packaging profile (e.g. GLOBAL_AFS); ignored on validate-only paths
-             * @default
-             */
-            exchange_profile: string;
-            /**
-             * Extensions
-             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-             * @default []
-             */
-            extensions: string[];
-            /**
-             * Iwxxm Version
-             * @description Target IWXXM version
-             * @default 2025-2
-             */
-            iwxxm_version: string;
-            /**
-             * Layers
-             * @description Validation layers to run (ALL, or specific: AIRPORT_ICAO, TAC_SYNTAX, XML_WELLFORMED, XML_SCHEMA, SCHEMATRON, GML_REFERENCES, WMO_CODELISTS)
-             * @default [
-             *       "ALL"
-             *     ]
-             */
-            layers: string[];
-            /**
-             * Manual Text
-             * @description METAR TAC text to validate
-             * @default
-             */
-            manual_text: string;
-            /**
-             * Product
-             * @description TAC product for Canadian extension XSD when extensions include IWXXM_CA
-             * @default METAR
-             */
-            product: string;
-            /**
-             * Profile
-             * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
-             * @default
-             */
-            profile: string;
-            request_body?: components["schemas"]["ValidateRequest"] | null;
-            /**
-             * Semantic Profile
-             * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; canonical ids only; annex3/iwxxm_us aliases removed)
-             * @default
-             */
-            semantic_profile: string;
-            /**
-             * Stop On Error
-             * @description Stop at first blocking layer failure
-             * @default true
-             */
-            stop_on_error: boolean;
-            /**
-             * Xml Content
-             * @description Optional XML to validate (if omitted, TAC will be converted first)
-             * @default
-             */
-            xml_content: string;
-        };
-        /**
-         * BulletinMetaModel
-         * @description Abbreviated heading fields for one converted bulletin.
-         */
-        BulletinMetaModel: {
-            /** Aa */
-            aa: string;
-            /** Ahl */
-            ahl: string;
-            /** Bbb */
-            bbb?: string | null;
-            /** Cccc */
-            cccc: string;
-            /** Report Count */
-            report_count: number;
-            /** Report Status */
-            report_status?: string | null;
-            /** Tt */
-            tt: string;
-            /** Yygggg */
-            yygggg: string;
-        };
-        /**
-         * BulletinReportResultModel
-         * @description Per-report convert-bulletin result (partial success allowed).
-         */
-        BulletinReportResultModel: {
-            /** Fixes */
-            fixes?: components["schemas"]["LintFixModel"][];
-            /** Issues */
-            issues?: components["schemas"]["LintIssueModel"][];
-            /** Ok */
-            ok: boolean;
-            /** Report Index */
-            report_index: number;
-            /** Tac Input */
-            tac_input: string;
-            /** Xml */
-            xml?: string | null;
-        };
         /**
          * CmoCriteriaModel
          * @description CMO criteria setting (owner to confirm).
@@ -1251,237 +725,20 @@ export interface components {
             items: components["schemas"]["CodeNameDictionaryItem"][];
         };
         /**
-         * ConversionIssue
-         * @description Structured issue for a single conversion input item.
+         * ConvertResponse
+         * @description Answer of ``POST /convert``.
          */
-        ConversionIssue: {
-            /**
-             * Code
-             * @description Machine-readable issue code
-             * @example MISSING_KEYWORD
-             * @example INVALID_ICAO_FORMAT
-             */
-            code?: string | null;
-            /**
-             * End
-             * @description Optional exclusive character offset into the source TAC
-             */
-            end?: number | null;
-            /**
-             * Hint
-             * @description Concise suggested fix for the user
-             * @example Start the report with METAR or SPECI and a valid ICAO code
-             */
-            hint?: string | null;
-            /**
-             * Layer
-             * @description Validation layer associated with the issue
-             * @example airport_icao
-             * @example tac_syntax
-             */
-            layer?: string | null;
-            /**
-             * Location
-             * @description Optional location context from parser/validator
-             * @example line 1, column 12
-             */
-            location?: string | null;
-            /**
-             * Message
-             * @description Human-readable issue message
-             */
-            message: string;
-            /**
-             * @description Issue severity
-             * @default error
-             */
-            severity: components["schemas"]["ConversionIssueSeverity"];
-            /**
-             * Source
-             * @description Input source identifier (e.g., 'manual_input' or filename)
-             * @example manual_input
-             * @example EGLL_231750Z.txt
-             */
-            source: string;
-            /**
-             * Start
-             * @description Optional inclusive character offset into the source TAC
-             */
-            start?: number | null;
-        };
-        /**
-         * ConversionIssueSeverity
-         * @description Severity level for conversion and validation issues.
-         * @enum {string}
-         */
-        ConversionIssueSeverity: "critical" | "error" | "warning" | "info";
-        /**
-         * ConversionResponse
-         * @description Response from conversion endpoint with results and errors.
-         * @example {
-         *       "errors": [],
-         *       "failed": 0,
-         *       "issues": [],
-         *       "results": [
-         *         {
-         *           "content": "<?xml version='1.0' encoding='utf-8'?>...",
-         *           "name": "manual_input.txt",
-         *           "size_bytes": 1452,
-         *           "source": "manual"
-         *         },
-         *         {
-         *           "content": "<?xml version='1.0' encoding='utf-8'?>...",
-         *           "name": "EGLL_231750Z.txt",
-         *           "size_bytes": 1389,
-         *           "source": "EGLL.txt"
-         *         }
-         *       ],
-         *       "successful": 2,
-         *       "total_processed": 2
-         *     }
-         */
-        ConversionResponse: {
-            /**
-             * Complete
-             * @description True when each part of each report is in the IWXXM. False when a conversion failed or when an issue quotes text that is not in the IWXXM.
-             */
-            readonly complete: boolean;
-            /**
-             * Errors
-             * @description Error messages for failed conversions
-             */
-            errors?: string[];
-            /**
-             * Failed
-             * @description Number of failed conversions
-             * @example 0
-             * @example 1
-             */
-            failed: number;
-            /**
-             * Failed Spans
-             * @description Soft-preview failed character spans; empty when preview omitted/false
-             */
-            failed_spans?: components["schemas"]["FailedSpan"][];
-            /**
-             * Group Trace
-             * @description Preview pairing of TAC groups to IWXXM elements. Empty when preview is omitted or the product has no pairing.
-             */
-            group_trace?: components["schemas"]["GroupTrace"][];
-            /**
-             * Issues
-             * @description Structured issues (errors/warnings/info) for failed or partial conversions
-             */
-            issues?: components["schemas"]["ConversionIssue"][];
-            /** @description Echoed request metadata such as bulletin_id, issuing_center, and validation options */
-            metadata?: components["schemas"]["ConversionResponseMetadata"];
+        ConvertResponse: {
             /**
              * Ok
-             * @description Soft-preview envelope flag; set when preview=true
+             * @description True when every report is ok
              */
-            ok?: boolean | null;
+            ok: boolean;
             /**
-             * Raised Severities
-             * @description Severities considered raised for this response given Strict and step flags. All issues remain in issues arrays.
+             * Reports
+             * @description One entry per report, in the order they were sent
              */
-            raised_severities?: string[];
-            /**
-             * Results
-             * @description Successfully converted IWXXM XML documents
-             */
-            results?: components["schemas"]["ConversionResult"][];
-            /** @description Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks. */
-            stopped_at?: components["schemas"]["ConvertStopPoint"] | null;
-            /**
-             * Successful
-             * @description Number of successful conversions
-             * @example 2
-             * @example 4
-             */
-            successful: number;
-            /**
-             * Total Processed
-             * @description Total number of inputs processed (manual_text + files)
-             * @example 2
-             * @example 5
-             */
-            total_processed: number;
-        };
-        /**
-         * ConversionResponseMetadata
-         * @description Nested convert response metadata (extra keys allowed for wire stability).
-         */
-        ConversionResponseMetadata: {
-            /**
-             * Bulletin Id
-             * @description Optional bulletin identifier
-             */
-            bulletin_id?: string | null;
-            /**
-             * Product
-             * @description Optional product family
-             */
-            product?: string | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /**
-         * ConversionResult
-         * @description Individual conversion result for a single METAR input.
-         * @example {
-         *       "content": "<?xml version='1.0' encoding='utf-8'?>\n<iwxxm:METAR gml:id='METAR_KJFK_231751Z'>\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id='TP1'>\n      <gml:timePosition>2023-09-23T17:51:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n</iwxxm:METAR>",
-         *       "name": "KJFK_231751Z.txt",
-         *       "size_bytes": 1452,
-         *       "source": "file"
-         *     }
-         */
-        ConversionResult: {
-            /**
-             * Content
-             * @description Complete IWXXM XML document as UTF-8 text
-             */
-            content: string;
-            /**
-             * Name
-             * @description Output filename for this conversion
-             * @example manual_input.txt
-             * @example KJFK_231751Z.txt
-             */
-            name: string;
-            /**
-             * Size Bytes
-             * @description Output XML document size in bytes
-             * @example 1452
-             * @example 2048
-             */
-            size_bytes: number;
-            /**
-             * Source
-             * @description Source of input: 'manual' for text input, filename for uploads
-             * @example manual
-             * @example KJFK.txt
-             */
-            source: string;
-            /**
-             * Tac Input
-             * @description Original TAC input that produced this IWXXM output
-             * @example METAR FAOR 101200Z COR 33003KT CAVOK 04/M00 Q1023=
-             */
-            tac_input?: string | null;
-        };
-        /**
-         * ConvertBulletinResponse
-         * @description Response for POST /api/v1/convert-bulletin.
-         */
-        ConvertBulletinResponse: {
-            bulletin_meta: components["schemas"]["BulletinMetaModel"];
-            /**
-             * Exchange Profile
-             * @description Resolved exchange packaging profile (default GLOBAL_AFS on this route)
-             */
-            exchange_profile?: string | null;
-            /** Results */
-            results?: components["schemas"]["BulletinReportResultModel"][];
+            reports: components["schemas"]["ConvertedReport"][];
         };
         /**
          * ConvertStopPoint
@@ -1540,130 +797,165 @@ export interface components {
             unchecked_groups: number;
         };
         /**
-         * DecodeResidualModel
-         * @description HTTP DTO for an undecoded TAC span (explicit residuals - G4).
+         * ConvertedReport
+         * @description Answer for one report.
          */
-        DecodeResidualModel: {
-            /** End */
+        ConvertedReport: {
+            /**
+             * Complete
+             * @description True when each part of the TAC is in the IWXXM
+             */
+            complete: boolean;
+            /** Issues */
+            issues: components["schemas"]["Issue"][];
+            /**
+             * Iwxxm
+             * @description IWXXM document, or null when none could be written
+             */
+            iwxxm: string | null;
+            /**
+             * Ok
+             * @description True when the report is converted and has no error
+             */
+            ok: boolean;
+            /** @description Group of the first error, or null without an error */
+            stopped_at: components["schemas"]["ConvertStopPoint"] | null;
+            /**
+             * Tac
+             * @description Text of the report. Issue positions count from its start
+             */
+            tac: string;
+        };
+        /**
+         * DecodeRequest
+         * @description JSON body of ``POST /decode-tac``.
+         */
+        DecodeRequest: {
+            /**
+             * Product
+             * @description TAC product
+             * @enum {string}
+             */
+            product: "metar" | "speci" | "taf" | "sigmet" | "airmet" | "vaa" | "tca" | "swxa" | "vona";
+            /**
+             * Tac
+             * @description TAC text
+             * @example METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005=
+             */
+            tac: string;
+        };
+        /**
+         * DecodeResidual
+         * @description Text that the decoder could not read.
+         */
+        DecodeResidual: {
+            /**
+             * End
+             * @description Position after the last character
+             */
             end: number;
-            /** Start */
+            /**
+             * Start
+             * @description Position of the first character, from 0
+             */
             start: number;
             /** Text */
             text: string;
         };
         /**
-         * DecodeSegmentModel
-         * @description HTTP DTO for one TAC decode/annotate segment.
+         * DecodeResponse
+         * @description Answer of ``POST /decode-tac``.
          */
-        DecodeSegmentModel: {
-            /** Code */
-            code: string;
-            /** End */
-            end: number;
-            /** Explanation */
-            explanation: string;
+        DecodeResponse: {
             /**
-             * Iwxxm Element
-             * @description IWXXM element the converter writes for this group (include_iwxxm=true)
+             * Residuals
+             * @description Text that could not be decoded
              */
-            iwxxm_element?: string | null;
+            residuals: components["schemas"]["DecodeResidual"][];
             /**
-             * Iwxxm Fragment
-             * @description Excerpt of that IWXXM element from the converted report (include_iwxxm=true)
+             * Segments
+             * @description Decoded groups in report order
              */
-            iwxxm_fragment?: string | null;
-            /** Start */
-            start: number;
-        };
-        /**
-         * DecodeTacResponse
-         * @description Response for POST /api/v1/decode-tac.
-         */
-        DecodeTacResponse: {
-            /** Product */
-            product: string;
-            /** Residuals */
-            residuals?: components["schemas"]["DecodeResidualModel"][];
-            /** Segments */
-            segments?: components["schemas"]["DecodeSegmentModel"][];
+            segments: components["schemas"]["DecodeSegment"][];
             /**
              * Summary
-             * @description Deterministic plain-language paragraph of the report
-             * @default
+             * @description The report as one plain-language paragraph
              */
             summary: string;
         };
         /**
-         * FailedSpan
-         * @description Character span marking a soft-preview failure.
+         * DecodeSegment
+         * @description One decoded group of a report.
          */
-        FailedSpan: {
+        DecodeSegment: {
             /**
              * Code
-             * @description Machine-readable failure code
+             * @description TAC text of the group
+             * @example 18012KT
              */
-            code?: string | null;
+            code: string;
             /**
              * End
-             * @description Exclusive character offset into source TAC
+             * @description Position after the last character
              */
             end: number;
             /**
-             * Message
-             * @description Human-readable failure message
+             * Explanation
+             * @description Meaning in plain words
              */
-            message?: string | null;
+            explanation: string;
+            /**
+             * Iwxxm Element
+             * @description IWXXM element that holds this group
+             */
+            iwxxm_element?: string | null;
+            /**
+             * Iwxxm Fragment
+             * @description Excerpt of that element
+             */
+            iwxxm_fragment?: string | null;
             /**
              * Start
-             * @description Inclusive character offset into source TAC
+             * @description Position of the first character, from 0
              */
             start: number;
         };
         /**
-         * GroupTrace
-         * @description TAC group that produced one IWXXM element in a preview.
+         * ErrorResponse
+         * @description Body of every error answer (status 4xx and 5xx).
+         *
+         *     Attributes
+         *     ----------
+         *     code : str
+         *         Short name of the error.
+         *     message : str
+         *         What went wrong.
+         *     hint : str | None
+         *         What to do.
          */
-        GroupTrace: {
+        ErrorResponse: {
             /**
-             * Element
-             * @description IWXXM element name, without a namespace prefix
+             * Code
+             * @description Short name of the error, for programs
+             * @example unknown_input
              */
-            element: string;
+            code: string;
             /**
-             * End
-             * @description Exclusive character offset into the TAC
+             * Hint
+             * @description What to do, if known
+             * @default null
              */
-            end: number;
+            hint: string | null;
             /**
-             * Occurrence
-             * @description How many earlier groups in this preview used the same element name
+             * Message
+             * @description What went wrong, in plain words
+             * @example Unknown input: manual_text
              */
-            occurrence: number;
-            /**
-             * Scope
-             * @description line marks the opening tag; block marks through the closing tag
-             * @enum {string}
-             */
-            scope: "line" | "block";
-            /**
-             * Start
-             * @description Inclusive character offset into the TAC
-             */
-            start: number;
-            /**
-             * Token
-             * @description TAC text of the group
-             */
-            token: string;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
+            message: string;
         };
         /**
          * HealthResponse
-         * @description Health check response.
+         * @description Answer of ``GET /health``.
          */
         HealthResponse: {
             /**
@@ -1760,6 +1052,49 @@ export interface components {
             status?: ("open" | "closed") | null;
         };
         /**
+         * Issue
+         * @description One finding, the same on every route.
+         */
+        Issue: {
+            /**
+             * Code
+             * @description Rule code. GET /lint-issue-catalog explains each one
+             */
+            code: string;
+            /**
+             * End
+             * @description Position after the last character, if known
+             */
+            end?: number | null;
+            /**
+             * Hint
+             * @description How to fix it, if known
+             */
+            hint?: string | null;
+            /**
+             * Message
+             * @description What is wrong, in plain words
+             */
+            message: string;
+            /**
+             * Severity
+             * @description An error makes ok false; a warning or info does not
+             * @enum {string}
+             */
+            severity: "error" | "warning" | "info";
+            /**
+             * Start
+             * @description Position of the first character, from 0, if known
+             */
+            start?: number | null;
+            /**
+             * Step
+             * @description Step that found it
+             * @enum {string}
+             */
+            step: "lint" | "decode" | "convert" | "xml" | "xsd" | "schematron" | "references" | "codes";
+        };
+        /**
          * IssueApiKeyRequest
          * @description Optional label for a newly issued key.
          */
@@ -1771,16 +1106,22 @@ export interface components {
             label: string;
         };
         /**
-         * LintFixModel
-         * @description HTTP DTO for an optional tac-validate fix suggestion.
+         * IwxxmVersionItem
+         * @description One IWXXM version that the API writes and checks.
          */
-        LintFixModel: {
-            /** Code */
-            code: string;
-            /** Message */
-            message: string;
-            /** Replacement */
-            replacement: string;
+        IwxxmVersionItem: {
+            /** Name */
+            name: string;
+            /**
+             * Release Date
+             * @description Day of the release (YYYY-MM-DD)
+             */
+            release_date: string;
+            /**
+             * Version
+             * @enum {string}
+             */
+            version: "2025-2" | "2023-1";
         };
         /**
          * LintIssueCatalogEntryModel
@@ -1810,11 +1151,6 @@ export interface components {
              */
             example_pass_why?: string | null;
             /**
-             * Exchange Profiles
-             * @description Canonical exchange profile ids for packaging-tagged rows; empty = shared
-             */
-            exchange_profiles?: string[];
-            /**
              * Family
              * @description lint (TAC registry) or iwxxm (validation checks)
              */
@@ -1843,11 +1179,6 @@ export interface components {
              * @description Vocabulary concept path when href is a verified landing
              */
             semantic_identifier?: string | null;
-            /**
-             * Semantic Profiles
-             * @description Canonical semantic profile ids this row applies to; empty = shared/global
-             */
-            semantic_profiles?: string[];
             /** Severity */
             severity: string;
             /**
@@ -1893,42 +1224,35 @@ export interface components {
             issues?: components["schemas"]["LintIssueCatalogEntryModel"][];
         };
         /**
-         * LintIssueModel
-         * @description HTTP DTO for a tac-validate issue (msgspec → pydantic).
+         * LintRequest
+         * @description JSON body of ``POST /lint-tac``.
          */
-        LintIssueModel: {
-            /** Code */
-            code: string;
+        LintRequest: {
             /**
-             * End
-             * @description Exclusive character offset
+             * Product
+             * @description TAC product
+             * @enum {string}
              */
-            end?: number | null;
-            /** Location */
-            location?: string | null;
-            /** Message */
-            message: string;
-            /** Severity */
-            severity: string;
+            product: "metar" | "speci" | "taf" | "sigmet" | "airmet" | "vaa" | "tca" | "swxa" | "vona";
             /**
-             * Start
-             * @description Inclusive character offset
+             * Tac
+             * @description TAC text
+             * @example METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005=
              */
-            start?: number | null;
+            tac: string;
         };
         /**
-         * LintTacResponse
-         * @description Response for POST /api/v1/lint-tac.
+         * LintResponse
+         * @description Answer of ``POST /lint-tac``.
          */
-        LintTacResponse: {
-            /** Fixes */
-            fixes?: components["schemas"]["LintFixModel"][];
+        LintResponse: {
             /** Issues */
-            issues?: components["schemas"]["LintIssueModel"][];
-            /** Ok */
+            issues: components["schemas"]["Issue"][];
+            /**
+             * Ok
+             * @description True when there is no error
+             */
             ok: boolean;
-            /** Product */
-            product?: string | null;
         };
         /**
          * LiveCheckResponse
@@ -2140,46 +1464,6 @@ export interface components {
             worst_error_station: components["schemas"]["WorstErrorStationModel"] | null;
         };
         /**
-         * PackageIssueModel
-         * @description HTTP DTO for an iwxxm-validate package finding (additive on /validate).
-         */
-        PackageIssueModel: {
-            /** Code */
-            code?: string | null;
-            /**
-             * End
-             * @description Exclusive offset when known
-             */
-            end?: number | null;
-            /** Layer */
-            layer: string;
-            /** Location */
-            location?: string | null;
-            /** Message */
-            message: string;
-            /** Severity */
-            severity: string;
-            /**
-             * Start
-             * @description Inclusive offset when known
-             */
-            start?: number | null;
-        };
-        /**
-         * PackageStageModel
-         * @description Per-stage CA_ECCC validation outcome (additive on /validate).
-         */
-        PackageStageModel: {
-            /** Issues */
-            issues?: components["schemas"]["PackageIssueModel"][];
-            /** Label */
-            label: string;
-            /** Ok */
-            ok: boolean;
-            /** Stage */
-            stage: string;
-        };
-        /**
          * PendingFilePayload
          * @description Queued file content stored inline on the session row.
          */
@@ -2193,48 +1477,22 @@ export interface components {
             name: string;
         };
         /**
-         * RuleCatalogItem
-         * @description One package-owned trust-catalog row.
-         *
-         *     Optional additive metadata: ``issue_type``, ``source_*``, ``conform_note``.
-         *     Null or omitted when unknown; clients must not invent defaults.
+         * ReadableValue
+         * @description One value of an IWXXM document in plain words.
          */
-        RuleCatalogItem: {
-            /** Conform Note */
-            conform_note?: string | null;
-            /** Id */
-            id: string;
-            /** Issue Type */
-            issue_type?: string | null;
-            /** Severity */
-            severity?: string | null;
-            /** Source Access */
-            source_access?: string | null;
-            /** Source Attribution */
-            source_attribution?: string | null;
-            /** Source Locator */
-            source_locator?: string | null;
-            /** Source Url */
-            source_url?: string | null;
+        ReadableValue: {
             /**
-             * Summary
-             * @default
+             * Explanation
+             * @description What the value is
+             * @example Mean wind speed
              */
-            summary: string;
-            /** Tags */
-            tags?: string[];
-            /** Title */
-            title: string;
-        };
-        /**
-         * RuleCatalogResponse
-         * @description Response for GET /rule-catalogs.
-         */
-        RuleCatalogResponse: {
-            /** Family */
-            family: string;
-            /** Items */
-            items: components["schemas"]["RuleCatalogItem"][];
+            explanation: string;
+            /**
+             * Value
+             * @description Value with its unit
+             * @example 12 kt
+             */
+            value: string;
         };
         /**
          * RuleHitsResponse
@@ -2310,26 +1568,6 @@ export interface components {
             ][] | null;
             /** Taf Type Hours */
             taf_type_hours?: (9 | 24 | 30) | null;
-        };
-        /**
-         * SelectionOption
-         * @description Dropdown option from a deployed registry.
-         */
-        SelectionOption: {
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-        };
-        /**
-         * SelectionOptionsResponse
-         * @description Response for GET /selection-options.
-         */
-        SelectionOptionsResponse: {
-            /** Kind */
-            kind: string;
-            /** Options */
-            options: components["schemas"]["SelectionOption"][];
         };
         /**
          * StationCentennialMetricModel
@@ -2701,195 +1939,94 @@ export interface components {
             label: string | null;
         };
         /**
-         * ValidateIssueModel
-         * @description HTTP DTO for a validation orchestrator finding on /validate.
-         */
-        ValidateIssueModel: {
-            /** Code */
-            code?: string | null;
-            /**
-             * End
-             * @description Exclusive offset when known
-             */
-            end?: number | null;
-            /** Layer */
-            layer: string;
-            /** Level */
-            level: string;
-            /** Location */
-            location?: string | null;
-            /** Message */
-            message: string;
-            /**
-             * Start
-             * @description Inclusive offset when known
-             */
-            start?: number | null;
-        };
-        /**
-         * ValidateLayerIssueModel
-         * @description Per-layer issue entry nested under ``issues_by_layer``.
-         */
-        ValidateLayerIssueModel: {
-            /** Code */
-            code?: string | null;
-            /** Level */
-            level: string;
-            /** Location */
-            location?: string | null;
-            /** Message */
-            message: string;
-        };
-        /**
          * ValidateRequest
-         * @description Request for IWXXM validation via JSON body.
-         * @example {
-         *       "iwxxm_xml": "<?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>",
-         *       "stop_on_error": false,
-         *       "validation_level": "comprehensive",
-         *       "version": "2025-2"
-         *     }
+         * @description JSON body of ``POST /validate``.
          */
         ValidateRequest: {
             /**
-             * Exchange Profile
-             * @description Exchange packaging profile (e.g. GLOBAL_AFS)
-             * @example GLOBAL_AFS
+             * Iwxxm
+             * @description IWXXM document (XML)
              */
-            exchange_profile?: string | null;
+            iwxxm: string;
             /**
-             * Extensions
-             * @description Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)
-             * @example [
-             *       "IWXXM_CA"
-             *     ]
-             */
-            extensions?: string[] | null;
-            /**
-             * Iwxxm Xml
-             * @description IWXXM XML content to validate
-             * @example <?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>
-             */
-            iwxxm_xml: string;
-            /**
-             * Product
-             * @description TAC product for Canadian extension XSD selection when extensions include IWXXM_CA
-             * @example METAR
-             * @example TAF
-             */
-            product?: string | null;
-            /**
-             * Profile
-             * @description Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)
-             * @default
-             * @example ICAO_2025
-             * @example US_FAA_NWS
-             */
-            profile: string;
-            /**
-             * Semantic Profile
-             * @description Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE)
-             * @example ICAO_2025
-             * @example US_FAA_NWS
-             * @example CA_ECCC
-             */
-            semantic_profile?: string | null;
-            /**
-             * Stop On Error
-             * @description Stop processing on first error
-             * @default false
-             */
-            stop_on_error: boolean;
-            /**
-             * Validation Level
-             * @description Validation depth: 'basic', 'schema', 'schematron', 'icao_opmet', 'comprehensive'
-             * @default comprehensive
-             * @example basic
-             * @example comprehensive
-             */
-            validation_level: string | null;
-            /**
-             * Version
-             * @description Target IWXXM version
+             * Iwxxm Version
+             * @description IWXXM version to check against
              * @default 2025-2
-             * @example 2025-2
-             * @example 2023-1
+             * @enum {string}
              */
-            version: string;
+            iwxxm_version: "2025-2" | "2023-1";
         };
         /**
          * ValidateResponse
-         * @description Response for POST /api/v1/validate (validation layers + package_* extras).
+         * @description Answer of ``POST /validate``.
          */
         ValidateResponse: {
-            /**
-             * Extensions
-             * @description Resolved national extension tokens from the request (when supplied)
-             */
-            extensions?: string[] | null;
-            /** Is Valid */
-            is_valid: boolean;
             /** Issues */
-            issues?: components["schemas"]["ValidateIssueModel"][];
-            /** Issues By Layer */
-            issues_by_layer?: {
-                [key: string]: components["schemas"]["ValidateLayerIssueModel"][];
-            };
-            /** Layers Failed */
-            layers_failed?: string[];
-            /** Layers Passed */
-            layers_passed?: string[];
-            /** Layers Run */
-            layers_run?: string[];
-            /** Package Issues */
-            package_issues?: components["schemas"]["PackageIssueModel"][];
+            issues: components["schemas"]["Issue"][];
             /**
-             * Package Ok
-             * @default true
+             * Ok
+             * @description True when no check failed
              */
-            package_ok: boolean;
+            ok: boolean;
+            steps: components["schemas"]["ValidateSteps"];
             /**
-             * Package Stages
-             * @description Optional per-stage breakdown from iwxxm-validate when profile=ca_eccc and extensions include IWXXM_CA
+             * Values
+             * @description Main values of the document in plain words
              */
-            package_stages?: components["schemas"]["PackageStageModel"][] | null;
-            /**
-             * Profile
-             * @default annex3
-             */
-            profile: string;
-            /**
-             * Segments
-             * @description Optional item-by-item decode rows (code and explanation) when a readable decode exists. Omitted when there is no decode.
-             */
-            segments?: components["schemas"]["DecodeSegmentModel"][] | null;
-            /** Stopped At Layer */
-            stopped_at_layer?: string | null;
-            /**
-             * Summary
-             * @description Optional plain-language paragraph of the decoded report when a readable decode exists. Omitted when there is no decode.
-             */
-            summary?: string | null;
-            /**
-             * Total Issues
-             * @default 0
-             */
-            total_issues: number;
-            /** Version */
-            version: string;
+            values: components["schemas"]["ReadableValue"][];
         };
-        /** ValidationError */
-        ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
+        /**
+         * ValidateSteps
+         * @description Result of each check of ``POST /validate``.
+         */
+        ValidateSteps: {
+            /**
+             * Codes
+             * @description WMO code lists
+             * @enum {string}
+             */
+            codes: "passed" | "failed" | "skipped";
+            /**
+             * References
+             * @description Links inside the document
+             * @enum {string}
+             */
+            references: "passed" | "failed" | "skipped";
+            /**
+             * Schematron
+             * @description IWXXM business rules (Schematron)
+             * @enum {string}
+             */
+            schematron: "passed" | "failed" | "skipped";
+            /**
+             * Xml
+             * @description Well-formed XML
+             * @enum {string}
+             */
+            xml: "passed" | "failed" | "skipped";
+            /**
+             * Xsd
+             * @description IWXXM schema (XSD)
+             * @enum {string}
+             */
+            xsd: "passed" | "failed" | "skipped";
+        };
+        /**
+         * VersionsResponse
+         * @description Answer of ``GET /versions``.
+         */
+        VersionsResponse: {
+            /**
+             * Default Version
+             * @description Version used when a request names none
+             * @enum {string}
+             */
+            default_version: "2025-2" | "2023-1";
+            /**
+             * Supported Versions
+             * @description Versions, newest first
+             */
+            supported_versions: components["schemas"]["IwxxmVersionItem"][];
         };
         /**
          * WorkSession
@@ -3120,6 +2257,24 @@ export interface operations {
                     "application/json": components["schemas"]["AccountDeleteResponse"];
                 };
             };
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Account deletion is not configured on this server. */
             503: {
                 headers: {
@@ -3153,13 +2308,31 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3184,29 +2357,38 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
     get_code_name_dictionary_api_v1_code_name_dictionary_get: {
         parameters: {
-            query?: {
-                /** @description Search code or meaning */
-                q?: string | null;
-                /** @description Filter by product tag */
-                product?: string | null;
-                /** @description Filter by country tag */
-                country?: string | null;
-                /** @description Filter by WMO amendment label */
-                wmo_amendment?: string | null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -3222,13 +2404,22 @@ export interface operations {
                     "application/json": components["schemas"]["CodeNameDictionaryResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3240,42 +2431,68 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                "application/x-www-form-urlencoded": components["schemas"]["Body_convert_api_v1_convert_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    convert_bulletin_api_v1_convert_bulletin_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_convert_bulletin_api_v1_convert_bulletin_post"];
+                "application/json": {
+                    /**
+                     * Date
+                     * @description Day of the reports (YYYY-MM-DD). A TAC has only the day of the month. Today in UTC if absent
+                     */
+                    date?: string | null;
+                    /**
+                     * Heading
+                     * @description Bulletin heading (TTAAii CCCC YYGGgg, optional BBB), for text that has none
+                     * @example SAUS31 KWBC 281700
+                     */
+                    heading?: string | null;
+                    /**
+                     * Iwxxm Version
+                     * @description IWXXM version to write
+                     * @default 2025-2
+                     * @enum {string}
+                     */
+                    iwxxm_version?: "2025-2" | "2023-1";
+                    /**
+                     * Product
+                     * @description TAC product
+                     * @enum {string}
+                     */
+                    product: "metar" | "speci" | "taf" | "sigmet" | "airmet" | "vaa" | "tca" | "swxa" | "vona";
+                    /**
+                     * Tac
+                     * @description One report, several reports, or a bulletin with its heading
+                     * @example METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005=
+                     */
+                    tac: string;
+                };
+                "multipart/form-data": {
+                    /**
+                     * Date
+                     * @description Day of the reports (YYYY-MM-DD). A TAC has only the day of the month. Today in UTC if absent
+                     */
+                    date?: string | null;
+                    /** @description UTF-8 text files, plain or gzip. Each holds what tac can hold */
+                    files: string[];
+                    /**
+                     * Heading
+                     * @description Bulletin heading (TTAAii CCCC YYGGgg, optional BBB), for text that has none
+                     * @example SAUS31 KWBC 281700
+                     */
+                    heading?: string | null;
+                    /**
+                     * Iwxxm Version
+                     * @description IWXXM version to write
+                     * @default 2025-2
+                     * @enum {string}
+                     */
+                    iwxxm_version?: "2025-2" | "2023-1";
+                    /**
+                     * Product
+                     * @description TAC product
+                     * @enum {string}
+                     */
+                    product: "metar" | "speci" | "taf" | "sigmet" | "airmet" | "vaa" | "tca" | "swxa" | "vona";
+                };
             };
         };
         responses: {
@@ -3285,33 +2502,66 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ConvertBulletinResponse"];
+                    "application/json": components["schemas"]["ConvertResponse"];
                 };
             };
-            /** @description Empty bulletin - no TAC reports after the abbreviated heading */
+            /** @description A file or the form cannot be read */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Unsupported Media Type - multipart/form-data required */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is neither JSON nor a form with files */
             415: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Malformed abbreviated heading (INVALID_AHL) or missing required fields. Engine split failures may include an alias of bulletin_split_failed. */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
-    decode_tac_endpoint_api_v1_decode_tac_post: {
+    decode_tac_text_api_v1_decode_tac_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3320,7 +2570,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_decode_tac_endpoint_api_v1_decode_tac_post"];
+                "application/json": components["schemas"]["DecodeRequest"];
             };
         };
         responses: {
@@ -3330,35 +2580,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DecodeTacResponse"];
+                    "application/json": components["schemas"]["DecodeResponse"];
                 };
             };
-            /** @description Unsupported Media Type - multipart/form-data required */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is not JSON */
             415: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Missing required product field */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
     lint_issue_catalog_api_v1_lint_issue_catalog_get: {
         parameters: {
-            query?: {
-                product?: string | null;
-                family?: string | null;
-                issue_type?: string | null;
-                source_access?: string | null;
-                semantic_profile?: string | null;
-                exchange_profile?: string | null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -3374,13 +2648,22 @@ export interface operations {
                     "application/json": components["schemas"]["LintIssueCatalogResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3392,9 +2675,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_lint_tac_api_v1_lint_tac_post"];
+                "application/json": components["schemas"]["LintRequest"];
             };
         };
         responses: {
@@ -3404,23 +2687,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LintTacResponse"];
+                    "application/json": components["schemas"]["LintResponse"];
                 };
             };
-            /** @description Unsupported Media Type - multipart/form-data required */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is not JSON */
             415: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3450,13 +2762,31 @@ export interface operations {
                     "application/json": components["schemas"]["LiveCheckResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3492,13 +2822,31 @@ export interface operations {
                     "application/json": components["schemas"]["LiveFeedResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3534,13 +2882,22 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3565,37 +2922,13 @@ export interface operations {
                     };
                 };
             };
-        };
-    };
-    get_rule_catalogs_api_v1_rule_catalogs_get: {
-        parameters: {
-            query: {
-                /** @description tac | iwxxm | conversion | dissemination | decoding */
-                family: string;
-                product?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RuleCatalogResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3618,12 +2951,23 @@ export interface operations {
                     "application/json": components["schemas"]["RuleHitsResponse"];
                 };
             };
-            /** @description Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject) */
+            /** @description The API key is missing or not valid, when the server needs one */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description Work session database unavailable (code rule_hits_unavailable) */
             503: {
@@ -3634,55 +2978,15 @@ export interface operations {
             };
         };
     };
-    get_selection_options_api_v1_selection_options_get: {
-        parameters: {
-            query: {
-                /** @description conversion | tac_validation | iwxxm_validation | decoding | dissemination (first-party LIB.* ids) */
-                kind: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionOptionsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_station_health_api_v1_station_health_get: {
         parameters: {
             query?: {
                 /** @description Time window: 6h, 1d, 30d, or 90d */
                 window?: string;
-                /** @description Optional product filter */
-                product?: string | null;
-                /** @description Optional letter grade filter */
-                grade?: string | null;
-                /** @description Optional WMO region filter: I, II, III, IV, V, VI, or unknown */
-                region?: string | null;
-                /** @description Max stations to return (up to 5000 when filtering by region, icao, or q) */
+                /** @description Max stations to return (up to 5000 when filtering by icao) */
                 limit?: number;
                 /** @description Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*). */
                 icao?: string | null;
-                /** @description Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring */
-                q?: string | null;
             };
             header?: never;
             path?: never;
@@ -3699,20 +3003,31 @@ export interface operations {
                     "application/json": components["schemas"]["StationHealthListResponse"];
                 };
             };
-            /** @description Invalid window, region, icao, or q */
+            /** @description Invalid window or icao */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3743,13 +3058,22 @@ export interface operations {
                     "text/csv": unknown;
                 };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3780,15 +3104,26 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3797,7 +3132,6 @@ export interface operations {
         parameters: {
             query?: {
                 status?: string;
-                icao?: string | null;
             };
             header?: never;
             path?: never;
@@ -3814,13 +3148,22 @@ export interface operations {
                     "application/json": components["schemas"]["IncidentListResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3852,29 +3195,44 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description Incident limit reached */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description Body too large */
             413: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3908,22 +3266,44 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description No incident you opened */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3937,13 +3317,7 @@ export interface operations {
                 from?: string | null;
                 /** @description Custom end (inclusive) */
                 to?: string | null;
-                icao_region?: string | null;
-                wmo_region?: string | null;
-                country?: string | null;
-                group?: string | null;
                 product?: string | null;
-                q?: string | null;
-                status?: string;
                 limit?: number;
             };
             header?: never;
@@ -3966,15 +3340,26 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3995,6 +3380,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleListResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4022,22 +3416,35 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description No schedule you set */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4071,36 +3478,49 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description Body too large */
             413: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Validation Error */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    validate_comprehensive_api_v1_validate_post: {
+    validate_api_v1_validate_post: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/x-www-form-urlencoded": components["schemas"]["Body_validate_comprehensive_api_v1_validate_post"];
+                "application/json": components["schemas"]["ValidateRequest"];
             };
         };
         responses: {
@@ -4113,13 +3533,49 @@ export interface operations {
                     "application/json": components["schemas"]["ValidateResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is not JSON */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4139,7 +3595,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["VersionsResponse"];
+                };
+            };
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4171,13 +3645,31 @@ export interface operations {
                     "application/json": components["schemas"]["WorkSessionListResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4204,13 +3696,40 @@ export interface operations {
                     "application/json": components["schemas"]["WorkSession"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4231,6 +3750,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkSessionExport"];
+                };
+            };
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4257,19 +3794,41 @@ export interface operations {
                     "application/json": components["schemas"]["WorkSessionImportResult"];
                 };
             };
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Import file is larger than 5 MB */
             413: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
-            /** @description Not a history file, or a session in it is not valid */
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
@@ -4289,6 +3848,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkSessionTrashEmptied"];
+                };
+            };
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4313,13 +3890,31 @@ export interface operations {
                     "application/json": components["schemas"]["WorkSession"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4348,13 +3943,40 @@ export interface operations {
                     "application/json": components["schemas"]["WorkSession"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The request is too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4379,13 +4001,31 @@ export interface operations {
                     "application/json": components["schemas"]["WorkSession"];
                 };
             };
-            /** @description Validation Error */
+            /** @description The API key is missing or not valid, when the server needs one */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An input is unknown, missing or not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4406,6 +4046,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Full Schematron engine is required and missing */

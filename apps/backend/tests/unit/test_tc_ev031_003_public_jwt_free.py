@@ -20,8 +20,8 @@ MINIMAL_IWXXM = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 def _multipart(client: TestClient, path: str, fields: dict[str, str]):
-    """POST multipart/form-data (``data=`` alone is urlencoded → 415)."""
-    return client.post(path, files={k: (None, v) for k, v in fields.items()})
+    """POST JSON."""
+    return client.post(path, json=fields)
 
 
 @pytest.fixture
@@ -50,24 +50,18 @@ class TestTcEv031003PublicRoutesJwtFree:
         response = _multipart(
             public_client,
             "/api/v1/convert",
-            {
-                "manual_text": SAMPLE_METAR,
-                "product": "METAR",
-                "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-                "iwxxm_version": "2025-2",
-                "validate_output": "false",
-            },
+            {"tac": SAMPLE_METAR, "product": "METAR", "iwxxm_version": "2025-2"},
         )
         _assert_not_auth_gated(response)
         assert response.status_code == 200, response.text
         body = response.json()
-        assert body.get("successful", 0) >= 1
+        assert body["ok"] is True
 
     def test_lint_tac_without_authorization(self, public_client: TestClient) -> None:
         response = _multipart(
             public_client,
             "/api/v1/lint-tac",
-            {"manual_text": SAMPLE_METAR, "product": "METAR"},
+            {"tac": SAMPLE_METAR, "product": "METAR"},
         )
         _assert_not_auth_gated(response)
         assert response.status_code == 200, response.text
@@ -77,7 +71,7 @@ class TestTcEv031003PublicRoutesJwtFree:
         response = _multipart(
             public_client,
             "/api/v1/decode-tac",
-            {"manual_text": SAMPLE_METAR, "product": "METAR"},
+            {"tac": SAMPLE_METAR, "product": "METAR"},
         )
         _assert_not_auth_gated(response)
         assert response.status_code == 200, response.text
@@ -87,14 +81,10 @@ class TestTcEv031003PublicRoutesJwtFree:
         response = _multipart(
             public_client,
             "/api/v1/validate",
-            {
-                "iwxxm_xml": MINIMAL_IWXXM,
-                "version": "2025-2",
-            },
+            {"iwxxm": MINIMAL_IWXXM, "iwxxm_version": "2025-2"},
         )
         _assert_not_auth_gated(response)
-        # Validation may fail schema/schematron; must not be auth-gated.
-        assert response.status_code in {200, 400, 422}, response.text
+        assert response.status_code == 200, response.text
 
     def test_auth_http_gone_but_convert_stays_public(self, public_client: TestClient) -> None:
         """FE-direct removes /auth/*; convert must stay public (TC-EV031-003)."""
@@ -106,7 +96,7 @@ class TestTcEv031003PublicRoutesJwtFree:
         convert = _multipart(
             public_client,
             "/api/v1/convert",
-            {"manual_text": SAMPLE_METAR, "validate_output": "false"},
+            {"tac": SAMPLE_METAR, "product": "metar"},
         )
         _assert_not_auth_gated(convert)
         assert convert.status_code == 200, convert.text

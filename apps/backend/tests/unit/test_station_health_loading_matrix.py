@@ -193,12 +193,11 @@ def test_f_invalid_icao_create_rejected() -> None:
     [
         ({"window": "6h"}, 200),
         ({"window": "2h"}, 400),
-        ({"window": "6h", "product": "metar"}, 200),
-        ({"window": "6h", "product": "speci"}, 200),  # valid filter; may be empty
-        ({"window": "6h", "grade": "A"}, 200),
-        ({"window": "6h", "grade": "Z"}, 200),  # unknown grade → empty set
-        ({"window": "6h", "region": "IV"}, 200),
-        ({"window": "6h", "region": "VII"}, 400),
+        ({"window": "6h", "icao": "KCVT"}, 200),
+        ({"window": "6h", "icao": "T"}, 400),
+        ({"window": "6h", "product": "metar"}, 422),
+        ({"window": "6h", "grade": "A"}, 422),
+        ({"window": "6h", "region": "IV"}, 422),
         ({"window": "6h", "limit": 0}, 422),
         ({"window": "6h", "limit": 100}, 200),
     ],
@@ -232,71 +231,3 @@ def test_v_cadence_eligibility_rules() -> None:
         ingest_count=0,
     )
     assert sparse.availability_score == 100.0
-
-
-def test_f_product_filter_mismatch_omits_station(loading_client: TestClient) -> None:
-    """F x read: product filter with no matching product omits the station."""
-    response = loading_client.get(
-        "/api/v1/station-health",
-        params={"window": "6h", "product": "speci"},
-    )
-    assert response.status_code == 200
-    assert response.json()["stations"] == []
-    now = datetime.now(UTC)
-    meta = StationMeta(icao="KMIS", name="Mismatch")
-    rows = [
-        StationRecord(
-            icao="KMIS",
-            product="metar",
-            observed_at=now,
-            ingested_at=now,
-            tac_text="METAR KMIS 010000Z 18008KT 10SM FEW040 15/07 A3005=",
-            source="ingest",
-            solidus_count=1,
-            missing_digit_count=0,
-            lint_error_count=0,
-            lint_warning_count=0,
-            convert_ok=True,
-            character_count=50,
-            file_format="tac",
-            maintenance_tags=(),
-            issue_codes=(),
-        )
-    ]
-    assert (
-        station_list_row(
-            icao="KMIS",
-            meta=meta,
-            icao_rows=rows,
-            window_key="6h",
-            product_filter="speci",
-            grade_filter=None,
-        )
-        is None
-    )
-
-    engine = MagicMock()
-    conn = MagicMock()
-    engine.connect.return_value.__enter__.return_value = conn
-    station_result = MagicMock()
-    station_result.mappings.return_value = [{"icao": "KMIS", "name": "Mismatch", "country": None}]
-    record_result = MagicMock()
-    record_result.mappings.return_value = [
-        {
-            "icao": "KMIS",
-            "product": "metar",
-            "observed_at": now,
-            "ingested_at": now,
-            "tac_text": "METAR KMIS 010000Z 18008KT 10SM FEW040 15/07 A3005=",
-            "source": "ingest",
-            "solidus_count": 1,
-            "missing_digit_count": 0,
-            "lint_error_count": 0,
-            "lint_warning_count": 0,
-            "convert_ok": True,
-        }
-    ]
-    conn.execute.side_effect = [station_result, record_result]
-    pg = PostgresStationHealthStore(engine)
-    listed = pg.list_stations(window_key="6h", product="speci")
-    assert listed["stations"] == []

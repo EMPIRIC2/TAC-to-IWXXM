@@ -53,8 +53,6 @@ export interface AppPreferences {
   showLocalTime: boolean;
   /** Default report type for Convert. */
   defaultReportType: ReportTypeId;
-  /** Carry RMK groups into the IWXXM output. */
-  keepRemarks: boolean;
   /** Convert as soon as a report without errors is pasted. */
   convertOnPaste: boolean;
   /** Results open with only status and actions. */
@@ -68,7 +66,7 @@ export interface AppPreferences {
 }
 
 /**
- * Defaults as drawn: local time on, auto-detect, keep remarks, collapsed results.
+ * Defaults as drawn: local time on, auto-detect, collapsed results.
  * @example
  * const _ = true;
  */
@@ -76,7 +74,6 @@ export function defaultAppPreferences(): AppPreferences {
   return {
     showLocalTime: true,
     defaultReportType: 'auto',
-    keepRemarks: true,
     convertOnPaste: false,
     startResultsCollapsed: true,
     glossaryTips: true,
@@ -124,7 +121,6 @@ export function normalizeAppPreferences(input: unknown): AppPreferences {
       raw.defaultReportType,
       d.defaultReportType,
     ),
-    keepRemarks: flag(raw.keepRemarks, d.keepRemarks),
     convertOnPaste: flag(raw.convertOnPaste, d.convertOnPaste),
     startResultsCollapsed: flag(raw.startResultsCollapsed, d.startResultsCollapsed),
     glossaryTips: flag(raw.glossaryTips, d.glossaryTips),

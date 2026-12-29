@@ -29,10 +29,7 @@ def test_should_skip_tests_and_vendor_dirs() -> None:
     assert not _should_skip(base / "packages" / "x" / "src" / "a.py")
     # Facade split artifacts and helpers are out of the docstring scan.
     assert _should_skip(
-        base / "apps" / "backend" / "src" / "routers" / "conversion_part_1.py"
-    )
-    assert _should_skip(
-        base / "apps" / "backend" / "src" / "routers" / "conversion_routes_io.py"
+        base / "apps" / "backend" / "src" / "utilities" / "codelist_parser_part_1.py"
     )
     assert _should_skip(base / "apps" / "backend" / "src" / "api_http_helpers.py")
 

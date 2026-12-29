@@ -253,7 +253,7 @@ def _write_md(rows: list[dict[str, object]], source: str, generated: str) -> Non
         "Public `code` values are stable. Default severities may tighten in minor releases.",
         "Do not invent ad-hoc `severity=` literals in rule bodies — import from the registry.",
         "Source attribution joins `PROVENANCE_MAP` (WMO / ICAO / IWXXM citations — no Annex prose).",
-        "IWXXM validation / convert-output codes (for example `OUTPUT_VALIDATION_WARNING`) "
+        "IWXXM validation / convert-output codes (for example `TAC_GROUP_NOT_CONVERTED`) "
         "come from `iwxxm_validation_catalog.json` and appear with the TAC lint rows.",
         "",
         "| Code | Severity | Message template | Product | Tags | Source attribution |",

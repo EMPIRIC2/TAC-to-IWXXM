@@ -82,7 +82,7 @@ def _postgres_rows(store: StationHealthStoreProtocol, start: datetime, end: date
     from src.services.station_health_postgres_load import load_window_rows
 
     engine = getattr(store, "_engine")  # noqa: B009 - protocol does not declare the engine
-    registry, records = load_window_rows(engine, cutoff=start, product_filter=None)
+    registry, records = load_window_rows(engine, cutoff=start)
     stations: dict[str, StationMeta] = {}
     for icao, raw in registry.items():
         name, country = raw.get("name"), raw.get("country")

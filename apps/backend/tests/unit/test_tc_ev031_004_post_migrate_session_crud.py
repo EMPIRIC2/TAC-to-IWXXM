@@ -220,11 +220,11 @@ def test_tc_ev031_004_service_binds_database_url_not_supabase_rest(
 @pytest.mark.unit
 def test_tc_f30_002_convert_path_has_no_supabase_db_client() -> None:
     """Instrumented static gate: public convert stays free of PostgREST product clients."""
-    api = (_BACKEND_SRC / "api.py").read_text(encoding="utf-8")
-    assert "create_client" not in api
-    assert "from supabase" not in api
-    assert "postgrest" not in api.lower()
-    assert "/api/v1/convert" in api
+    for name in ("api.py", "routers/convert.py", "services/convert_reports.py"):
+        text = (_BACKEND_SRC / name).read_text(encoding="utf-8")
+        assert "create_client" not in text
+        assert "from supabase" not in text
+        assert "postgrest" not in text.lower()
 
 
 @pytest.mark.unit

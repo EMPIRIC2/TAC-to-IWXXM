@@ -32,11 +32,11 @@ def test_tc_val_strict_013_convert_api_reports_left_out_duration(client: TestCli
     assert "ONGOING" in tac
     response = client.post(
         "/api/v1/convert",
-        files={"manual_text": (None, tac), "product": (None, "vona"), "iwxxm_version": (None, "2025-2")},
+        json={"tac": tac, "product": "vona", "iwxxm_version": "2025-2"},
     )
     assert response.status_code == 200, response.text[:500]
     body = response.json()
-    assert "VolcanoObservatoryNoticeForAviation" in body["results"][0]["content"]
-    (note,) = [issue for issue in body["issues"] if issue["code"] == "VONA_DUR_UNREADABLE"]
+    assert "VolcanoObservatoryNoticeForAviation" in body["reports"][0]["iwxxm"]
+    (note,) = [issue for issue in body["reports"][0]["issues"] if issue["code"] == "VONA_DUR_UNREADABLE"]
     assert note["severity"] == "warning"
     assert '"ONGOING"' in note["message"]

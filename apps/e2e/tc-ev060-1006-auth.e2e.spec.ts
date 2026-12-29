@@ -294,8 +294,8 @@ test.describe('TC-EV060-1006 — Auth UAT Playwright', () => {
   }) => {
     const convert = await playwrightApiFetch(request, '/api/v1/convert', {
       method: 'POST',
-      multipart: {
-        manual_text: SAMPLE_METAR,
+      data: {
+        tac: SAMPLE_METAR,
         product: 'METAR',
       },
       timeout: 45_000,

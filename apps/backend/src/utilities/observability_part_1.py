@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import contextvars
 import json
 import logging
 import os
@@ -13,12 +12,9 @@ import threading
 import time
 from collections import defaultdict
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from prometheus_client import Counter, Histogram
-
-if TYPE_CHECKING:
-    from .profile_wire import WireProfileSelection
 
 _METRICS: dict[str, Any] = {}
 
@@ -103,24 +99,6 @@ METAR_CONVERSION_DURATION_SECONDS = _get_or_create_histogram(
     "metar_conversion_duration_seconds",
     "METAR conversion duration in seconds",
     ["status", "iwxxm_version", "icao_region"],
-)
-
-TAC_SEMANTIC_PROFILE_REQUESTS_TOTAL = _get_or_create_counter(
-    "tac_semantic_profile_requests_total",
-    "Profile wire requests by canonical semantic profile id (F35 / EV-063)",
-    ["route", "semantic_profile"],
-)
-
-TAC_EXCHANGE_PROFILE_REQUESTS_TOTAL = _get_or_create_counter(
-    "tac_exchange_profile_requests_total",
-    "Profile wire requests with an explicit exchange profile id (F35 / EV-063)",
-    ["route", "exchange_profile"],
-)
-
-TAC_SEMANTIC_PROFILE_ALIAS_REQUESTS_TOTAL = _get_or_create_counter(
-    "tac_semantic_profile_alias_requests_total",
-    "Profile wire requests that used a deprecated semantic profile alias (F35 / EV-063)",
-    ["route", "semantic_profile"],
 )
 
 
@@ -364,56 +342,6 @@ class LokiHandler(logging.Handler):
         response.raise_for_status()
 
 
-def _metric_profile_id(profile_id: str) -> str:
-    """
-    Internal helper ``_metric_profile_id``.
-
-    Parameters
-    ----------
-    profile_id : object
-        Argument ``profile_id``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return (profile_id or "unknown").strip().upper().replace("-", "_") or "unknown"
-
-
-def record_profile_wire_metrics(route: str, wire: WireProfileSelection) -> None:
-    """
-    Record semantic/exchange profile id counters for a resolved wire selection.
-
-    Parameters
-    ----------
-    route :
-        FastAPI route path (e.g. ``/api/v1/convert``).
-    wire :
-        ``WireProfileSelection`` from ``profile_wire.resolve_route_profiles``.
-    """
-    safe_route = (route or "unknown").strip() or "unknown"
-    semantic_id = _metric_profile_id(getattr(wire, "semantic_canonical", ""))
-
-    TAC_SEMANTIC_PROFILE_REQUESTS_TOTAL.labels(
-        route=safe_route,
-        semantic_profile=semantic_id,
-    ).inc()
-
-    if getattr(wire, "deprecated_alias_used", False):
-        TAC_SEMANTIC_PROFILE_ALIAS_REQUESTS_TOTAL.labels(
-            route=safe_route,
-            semantic_profile=semantic_id,
-        ).inc()
-
-    exchange = getattr(wire, "exchange_profile", None)
-    if exchange:
-        TAC_EXCHANGE_PROFILE_REQUESTS_TOTAL.labels(
-            route=safe_route,
-            exchange_profile=_metric_profile_id(exchange),
-        ).inc()
-
-
 def record_translation_metric(
     status: str,
     iwxxm_version: str,
@@ -451,12 +379,5 @@ def record_translation_metric(
         icao_region=safe_region,
     ).observe(max(duration_ms, 0) / 1000.0)
 
-
-_REQUEST_LOG_LEVEL: contextvars.ContextVar[int | None] = contextvars.ContextVar(
-    "convert_request_log_level",
-    default=None,
-)
-
-_ALLOWED_LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
 
 _JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")

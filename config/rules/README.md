@@ -2,7 +2,7 @@
 
 ## IWXXM validation catalog
 
-`iwxxm_validation_catalog.json` holds IWXXM validation / convert-output codes (including `OUTPUT_VALIDATION_WARNING`). `make catalog-regen` merges those rows into `ISSUE_CATALOG.{md,json}` so operators can look them up beside TAC lint codes. The API loads the same JSON for `GET /api/v1/lint-issue-catalog?family=iwxxm`.
+`iwxxm_validation_catalog.json` holds IWXXM validation / convert-output codes (including `TAC_GROUP_NOT_CONVERTED`). `make catalog-regen` merges those rows into `ISSUE_CATALOG.{md,json}` so operators can look them up beside TAC lint codes. The API loads the same JSON for `GET /api/v1/lint-issue-catalog?family=iwxxm`.
 
 Index for URL inventory and coverage. **Functional SoT** lives at domain root:
 

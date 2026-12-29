@@ -1,4 +1,4 @@
-"""TC-SH-019 - station-health list ``icao`` / ``q`` filters and the typeahead route."""
+"""TC-SH-019 - station-health list ``icao`` filter and the typeahead route."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from src import api as api_module
 from src.services.station_health_postgres import PostgresStationHealthStore
 from src.services.station_health_search import (
     icao_matches,
-    normalize_query,
     parse_icao_filter,
     query_matches,
     rank_search_matches,
@@ -74,20 +73,6 @@ def test_parse_icao_filter_accepts_valid_lists(raw: str | None, expected: tuple[
 def test_parse_icao_filter_rejects_invalid_entries(raw: str) -> None:
     with pytest.raises(ValueError, match="icao"):
         parse_icao_filter(raw)
-
-
-@pytest.mark.parametrize(
-    ("raw", "expected"),
-    [(None, None), ("", None), (" Piarco ", "piarco"), ("mk", "mk")],
-)
-def test_normalize_query_trims_and_lowercases(raw: str | None, expected: str | None) -> None:
-    assert normalize_query(raw) == expected
-
-
-@pytest.mark.parametrize("raw", ["x" * 33, "   "])
-def test_normalize_query_rejects_long_or_blank_values(raw: str) -> None:
-    with pytest.raises(ValueError, match="q"):
-        normalize_query(raw)
 
 
 @pytest.mark.parametrize(
@@ -175,16 +160,11 @@ def test_registry_filter_sql(
         ({"icao": "ttpp"}, ["TTPP"]),
         ({"icao": "MK*"}, ["MKJP", "MKJS"]),
         ({"icao": "MK*,MZBZ"}, ["MKJP", "MKJS", "MZBZ"]),
-        ({"q": "tt"}, ["TTCP", "TTPP"]),
-        ({"q": "goldson"}, ["MZBZ"]),
-        ({"q": "nothing-here"}, []),
-        ({"icao": "MK*", "q": "sangster"}, ["MKJS"]),
+        ({"icao": "ZZZZ"}, []),
         ({"icao": "MK*", "limit": 5000}, ["MKJP", "MKJS"]),
     ],
 )
-def test_tc_sh_019_list_icao_and_q_filters(
-    client: TestClient, params: dict[str, object], expected_icaos: list[str]
-) -> None:
+def test_tc_sh_019_list_icao_filter(client: TestClient, params: dict[str, object], expected_icaos: list[str]) -> None:
     response = client.get("/api/v1/station-health", params={"window": "6h", **params})
     assert response.status_code == 200
     body = response.json()
@@ -198,22 +178,20 @@ def test_tc_sh_019_list_icao_and_q_filters(
         ({"icao": "T"}, "icao"),
         ({"icao": "TTPPP"}, "icao"),
         ({"icao": ",".join(f"A{i:03d}" for i in range(51))}, "icao"),
-        ({"q": "x" * 33}, "q"),
-        ({"q": "   "}, "q"),
     ],
 )
 def test_tc_sh_019_list_filter_validation(client: TestClient, params: dict[str, object], detail_substr: str) -> None:
     response = client.get("/api/v1/station-health", params={"window": "6h", **params})
     assert response.status_code == 400
-    assert detail_substr in str(response.json()["detail"])
+    assert detail_substr in response.json()["message"]
 
 
 def test_tc_sh_019_list_limit_cap_with_icao_filter(client: TestClient) -> None:
-    # Without icao / q / region the historical cap of 500 still applies.
+    # Without icao the historical cap of 500 still applies.
     plain = client.get("/api/v1/station-health", params={"window": "6h", "limit": 5000})
     assert plain.status_code == 200
     assert len(plain.json()["stations"]) == 5
-    filtered = client.get("/api/v1/station-health", params={"window": "6h", "q": "tt", "limit": 5000})
+    filtered = client.get("/api/v1/station-health", params={"window": "6h", "icao": "TT*", "limit": 5000})
     assert filtered.status_code == 200
     assert len(filtered.json()["stations"]) == 2
 
@@ -263,20 +241,20 @@ def test_postgres_search_stations_swallows_query_errors() -> None:
     assert store.search_stations("tt", limit=5) == []
 
 
-def test_postgres_list_stations_pushes_icao_and_q_into_registry_sql() -> None:
+def test_postgres_list_stations_pushes_icao_into_registry_sql() -> None:
     station_result = MagicMock()
     station_result.mappings.return_value = [{"icao": "MKJP", "name": "Kingston", "country": "JM"}]
     record_result = MagicMock()
     record_result.mappings.return_value = []
     engine = _fake_engine([station_result, record_result])
     store = PostgresStationHealthStore(engine)
-    payload = store.list_stations(window_key="6h", icao_filter=("MK*",), query="king", limit=5000)
+    payload = store.list_stations(window_key="6h", icao_filter=("MK*",), limit=5000)
     assert payload["stations"] == []
     conn = engine.connect.return_value.__enter__.return_value
     registry_call, records_call = conn.execute.call_args_list
     registry_sql = str(registry_call.args[0])
-    assert "WHERE UPPER(icao) LIKE :icao_0 AND (UPPER(icao) LIKE :q_prefix" in registry_sql
-    assert registry_call.args[1] == {"icao_0": "MK%", "q_prefix": "KING%", "q_name": "%king%"}
+    assert "WHERE UPPER(icao) LIKE :icao_0" in registry_sql
+    assert registry_call.args[1] == {"icao_0": "MK%"}
     records_sql = str(records_call.args[0])
     assert "icao IN (SELECT icao FROM station_registry WHERE" in records_sql
     assert records_call.args[1]["icao_0"] == "MK%"
@@ -289,8 +267,7 @@ def test_postgres_list_stations_filtered_cap_is_5000() -> None:
     record_result.mappings.return_value = []
     engine = _fake_engine([station_result, record_result])
     store = PostgresStationHealthStore(engine)
-    payload = store.list_stations(window_key="6h", product="metar", query="tt", limit=9999)
+    payload = store.list_stations(window_key="6h", icao_filter=("TT*",), limit=9999)
     assert payload["summary"]["station_count"] == 0
     conn = engine.connect.return_value.__enter__.return_value
-    records_sql = str(conn.execute.call_args_list[1].args[0])
-    assert "product = :product" in records_sql
+    assert conn.execute.call_args_list[0].args[1] == {"icao_0": "TT%"}

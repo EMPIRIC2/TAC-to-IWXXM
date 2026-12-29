@@ -235,11 +235,9 @@ export function appearanceAnswer(theme: ThemeId): string {
  * const _ = true;
  */
 export function convertingAnswer(app: AppPreferences): string {
-  const type =
-    app.defaultReportType === 'auto'
-      ? 'Auto-detect the report type.'
-      : `${app.defaultReportType} by default.`;
-  return `${type} ${app.keepRemarks ? 'Keep remarks.' : 'Leave out remarks.'}`;
+  return app.defaultReportType === 'auto'
+    ? 'Auto-detect the report type.'
+    : `${app.defaultReportType} by default.`;
 }
 
 /**

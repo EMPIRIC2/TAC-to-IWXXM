@@ -107,23 +107,3 @@ def normalize_recent_weather_tokens(
     leading = tac_text[: len(tac_text) - len(tac_text.lstrip())]
     trailing = tac_text[len(tac_text.rstrip()) :]
     return leading + normalized + trailing, warnings
-
-
-def normalize_recent_weather_for_tac(
-    tac_text: str,
-) -> tuple[str, list[dict[str, Any]]]:
-    """
-    Centralized wrapper for TAC recent-weather normalization.
-
-
-    Parameters
-    ----------
-    tac_text : object
-        Argument ``tac_text``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return normalize_recent_weather_tokens(tac_text)

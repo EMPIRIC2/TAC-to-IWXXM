@@ -27,7 +27,6 @@ export function sampleReport(id: string, extra: Partial<WorkReport> = {}): WorkR
     stop: null,
     failure: null,
     validation: VALIDATION_NOT_RUN,
-    semanticProfile: 'icao_2025',
     createdAt: '2026-12-18T12:00:00.000Z',
     ...extra,
   };

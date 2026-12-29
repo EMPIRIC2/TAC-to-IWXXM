@@ -2,7 +2,7 @@
 
 import pytest
 from src.schemas.validation import ValidationLayer, ValidationLevel
-from src.services.validation import ValidationError, ValidationService, get_validation_service
+from src.services.validation import ValidationError, ValidationService
 
 
 class TestAirportValidation:
@@ -10,7 +10,7 @@ class TestAirportValidation:
 
     def test_valid_icao_passes(self):
         """Test that valid ICAO codes pass validation."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         # KJFK is reliably present in the bundled airport set used by CI/local.
         result = validator.validate_airport_icao("METAR KJFK 101200Z 12012KT 9999 FEW020 22/14 Q1018")
@@ -23,7 +23,7 @@ class TestAirportValidation:
 
     def test_valid_cor_icao_passes(self):
         """Test that corrected reports still pass ICAO validation."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_airport_icao("METAR COR KJFK 101200Z 12012KT 9999 FEW020 22/14 Q1018")
 
@@ -33,7 +33,7 @@ class TestAirportValidation:
 
     def test_unknown_icao_is_soft_fail_warning(self):
         """Unknown ICAO codes warn but do not raise (WMO demos / UJ-036)."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         tac = "METAR ZZZZ 101200Z 12012KT 9999 FEW020 22/14 Q1018"
         result = validator.validate_airport_icao(tac)
@@ -45,7 +45,7 @@ class TestAirportValidation:
 
     def test_missing_icao_raises(self):
         """Test that missing ICAO code raises ValidationError."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         # No 4-letter alphabetic token - avoids false-positive ICAO extraction.
         tac = "??"
@@ -57,7 +57,7 @@ class TestAirportValidation:
 
     def test_invalid_icao_format_raises(self):
         """Test that invalid ICAO format raises ValidationError."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         # 3-letter code instead of 4
         tac = "METAR ABC 101200Z 12012KT 9999 FEW020 22/14 Q1018"
@@ -73,7 +73,7 @@ class TestTACSyntaxValidation:
 
     def test_valid_metar_passes(self):
         """Test that syntactically valid METAR passes."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_tac_syntax("METAR KJFK 101200Z 12012KT 10SM FEW020 22/14 A3005")
 
@@ -82,7 +82,7 @@ class TestTACSyntaxValidation:
 
     def test_missing_keyword_fails(self):
         """Test that TAC without METAR/SPECI keyword fails."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_tac_syntax("KJFK 101200Z 12012KT 10SM FEW020 22/14 A3005")
 
@@ -91,7 +91,7 @@ class TestTACSyntaxValidation:
 
     def test_missing_timestamp_warning(self):
         """Test that TAC without timestamp gets warning."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_tac_syntax("METAR KJFK NOSUCH 12012KT 10SM FEW020")
 
@@ -100,7 +100,7 @@ class TestTACSyntaxValidation:
 
     def test_short_message_warning(self):
         """Test that very short TAC gets warning."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_tac_syntax("METAR KJFK")
 
@@ -108,7 +108,7 @@ class TestTACSyntaxValidation:
 
     def test_tabs_info_issue(self):
         """Test that TAC with tabs gets info-level issue."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_tac_syntax("METAR\tKJFK\t101200Z 12012KT 10SM FEW020")
 
@@ -120,7 +120,7 @@ class TestAggregatedValidation:
 
     def test_valid_tac_passes_all_layers(self):
         """Test that valid TAC passes all synchronous layers."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_all_layers("METAR KJFK 101200Z 12012KT 9999 FEW020 22/14 Q1018")
 
@@ -131,7 +131,7 @@ class TestAggregatedValidation:
 
     def test_unknown_icao_continues_to_syntax_layer(self):
         """Unknown ICAO soft-fails; TAC syntax layer still runs (UJ-036)."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_all_layers("METAR ZZZZ 101200Z 12012KT 9999 FEW020 22/14 Q1018")
 
@@ -142,7 +142,7 @@ class TestAggregatedValidation:
 
     def test_execution_time_recorded(self):
         """Test that execution time is recorded."""
-        validator = get_validation_service()
+        validator = ValidationService()
 
         result = validator.validate_all_layers("METAR KJFK 101200Z 12012KT 9999 FEW020 22/14 Q1018")
 
@@ -153,16 +153,9 @@ class TestAggregatedValidation:
 class TestValidationServiceInitialization:
     """Test validation service initialization."""
 
-    def test_singleton_pattern(self):
-        """Test that get_validation_service returns same instance."""
-        service1 = get_validation_service()
-        service2 = get_validation_service()
-
-        assert service1 is service2
-
     def test_airport_validator_loaded(self):
         """Test that airport validator is loaded with data."""
-        service = get_validation_service()
+        service = ValidationService()
 
         assert service.airport_validator is not None
         assert service.airport_validator.count() > 0

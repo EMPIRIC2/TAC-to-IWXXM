@@ -44,633 +44,6 @@
         "title": "BelowTargetModel",
         "type": "object"
       },
-      "Body_convert_api_v1_convert_post": {
-        "properties": {
-          "ahl": {
-            "default": "",
-            "description": "Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless TAC",
-            "title": "Ahl",
-            "type": "string"
-          },
-          "bulletin_date": {
-            "default": "",
-            "description": "Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
-            "title": "Bulletin Date",
-            "type": "string"
-          },
-          "bulletin_id": {
-            "default": "",
-            "description": "Optional bulletin identifier",
-            "title": "Bulletin Id",
-            "type": "string"
-          },
-          "conversion_library_id": {
-            "default": "",
-            "description": "Conversion library asset id (resolves engine profile).",
-            "title": "Conversion Library Id",
-            "type": "string"
-          },
-          "decoding_library_id": {
-            "default": "",
-            "description": "Decoding library asset id.",
-            "title": "Decoding Library Id",
-            "type": "string"
-          },
-          "dissemination_library_id": {
-            "default": "",
-            "description": "Dissemination library asset id.",
-            "title": "Dissemination Library Id",
-            "type": "string"
-          },
-          "emit_translation_centre": {
-            "default": false,
-            "description": "When true, emit translationCentreDesignator/Name on successful convert (cross-State / Translation Centre mode; FAQ \u00a714.5). Default omit for in-State.",
-            "title": "Emit Translation Centre",
-            "type": "boolean"
-          },
-          "exchange_output": {
-            "default": false,
-            "description": "When true with semantic_profile=CA_ECCC, wrap convert output in MSC COLLECT envelope (inner product validate paths unchanged)",
-            "title": "Exchange Output",
-            "type": "boolean"
-          },
-          "exchange_profile": {
-            "default": "",
-            "description": "Rejected. Use dissemination_library_id for packaging transforms.",
-            "title": "Exchange Profile",
-            "type": "string"
-          },
-          "extensions": {
-            "default": [],
-            "description": "Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)",
-            "items": {
-              "type": "string"
-            },
-            "title": "Extensions",
-            "type": "array"
-          },
-          "include_national_remarks": {
-            "default": true,
-            "description": "When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.",
-            "title": "Include National Remarks",
-            "type": "boolean"
-          },
-          "include_nil_reasons": {
-            "default": true,
-            "description": "When false, prefer omitting nilReason attributes (engine may still emit NIL report shells)",
-            "title": "Include Nil Reasons",
-            "type": "boolean"
-          },
-          "issuing_center": {
-            "default": "",
-            "description": "Optional issuing centre ICAO code",
-            "title": "Issuing Center",
-            "type": "string"
-          },
-          "iwxxm_validation_library_id": {
-            "default": "",
-            "description": "IWXXM validation library asset id.",
-            "title": "Iwxxm Validation Library Id",
-            "type": "string"
-          },
-          "iwxxm_version": {
-            "default": "",
-            "description": "Target IWXXM version: 2025-2 (latest), 2023-1 (previous), or 2025-1 (auto-remaps to 2025-2)",
-            "title": "Iwxxm Version",
-            "type": "string"
-          },
-          "lint": {
-            "default": true,
-            "description": "Run TAC validation before conversion. On by default.",
-            "title": "Lint",
-            "type": "boolean"
-          },
-          "log_level": {
-            "default": "INFO",
-            "description": "Minimum severity for conversion/validation/lint process issues echoed to the client",
-            "title": "Log Level",
-            "type": "string"
-          },
-          "manual_text": {
-            "default": "",
-            "description": "Optional manual text input (METAR TAC format)",
-            "title": "Manual Text",
-            "type": "string"
-          },
-          "overlay_id": {
-            "default": "",
-            "description": "Rejected. Overlays are not accepted on convert. Use conversion_library_id.",
-            "title": "Overlay Id",
-            "type": "string"
-          },
-          "preset_id": {
-            "default": "",
-            "description": "Rejected. Presets are not accepted on convert. Use conversion_library_id.",
-            "title": "Preset Id",
-            "type": "string"
-          },
-          "preview": {
-            "default": false,
-            "description": "Soft-preview: best-effort IWXXM with failure spans on partial convert",
-            "title": "Preview",
-            "type": "boolean"
-          },
-          "product": {
-            "default": "METAR",
-            "description": "TAC product type, or iwxxm for XML pass-through (default METAR for legacy clients)",
-            "title": "Product",
-            "type": "string"
-          },
-          "profile": {
-            "default": "",
-            "description": "Rejected. Use conversion_library_id.",
-            "title": "Profile",
-            "type": "string"
-          },
-          "propagate_residuals_to_remarks": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).",
-            "title": "Propagate Residuals To Remarks"
-          },
-          "report_variant": {
-            "default": "",
-            "description": "Optional profile-scoped report variant within the selected product family (for example LWIS under CA_ECCC + METAR)",
-            "title": "Report Variant",
-            "type": "string"
-          },
-          "semantic_profile": {
-            "default": "",
-            "description": "Rejected. Use conversion_library_id.",
-            "title": "Semantic Profile",
-            "type": "string"
-          },
-          "stop_on_error": {
-            "default": false,
-            "description": "Stop processing remaining inputs after first error",
-            "title": "Stop On Error",
-            "type": "boolean"
-          },
-          "strict": {
-            "default": false,
-            "description": "When false, only critical and error findings are raised in the client. When true, the full severity set applies subject to step flags, and IWXXM output validation runs when the validate step is on.",
-            "title": "Strict",
-            "type": "boolean"
-          },
-          "strict_convert": {
-            "default": true,
-            "description": "When strict is true, include convert findings in the raised set.",
-            "title": "Strict Convert",
-            "type": "boolean"
-          },
-          "strict_lint": {
-            "default": true,
-            "description": "When strict is true, include TAC lint findings in the raised set.",
-            "title": "Strict Lint",
-            "type": "boolean"
-          },
-          "strict_validate": {
-            "default": true,
-            "description": "When strict is true, include IWXXM validation findings in the raised set and run post-convert validation on convert routes.",
-            "title": "Strict Validate",
-            "type": "boolean"
-          },
-          "tac_validation_library_id": {
-            "default": "",
-            "description": "TAC validation library asset id.",
-            "title": "Tac Validation Library Id",
-            "type": "string"
-          },
-          "translation_centre_designator": {
-            "default": "",
-            "description": "Optional translationCentreDesignator when emit_translation_centre is true",
-            "title": "Translation Centre Designator",
-            "type": "string"
-          },
-          "translation_centre_name": {
-            "default": "",
-            "description": "Optional translationCentreName when emit_translation_centre is true",
-            "title": "Translation Centre Name",
-            "type": "string"
-          },
-          "validate_output": {
-            "default": false,
-            "description": "Enable full 7-layer IWXXM validation after conversion",
-            "title": "Validate Output",
-            "type": "boolean"
-          },
-          "validation_level": {
-            "default": "basic",
-            "description": "Validation depth: basic, schema, schematron, icao_opmet, comprehensive",
-            "title": "Validation Level",
-            "type": "string"
-          }
-        },
-        "title": "Body_convert_api_v1_convert_post",
-        "type": "object"
-      },
-      "Body_convert_bulletin_api_v1_convert_bulletin_post": {
-        "properties": {
-          "ahl": {
-            "default": "",
-            "description": "Optional operator AHL (TTAAii CCCC YYGGgg [BBB]); prefixes headerless units",
-            "title": "Ahl",
-            "type": "string"
-          },
-          "bulletin_date": {
-            "default": "",
-            "description": "Optional calendar date (YYYY-MM-DD) used as the as-of date for TAC day stamps (previous-month wrap when the day would be in the future). When omitted, the current UTC date is used. A day that cannot fall in that month fails conversion, and the message names the day and the month.",
-            "title": "Bulletin Date",
-            "type": "string"
-          },
-          "conversion_library_id": {
-            "default": "",
-            "description": "Conversion library asset id (resolves engine profile when set)",
-            "title": "Conversion Library Id",
-            "type": "string"
-          },
-          "dissemination_library_id": {
-            "default": "",
-            "description": "Dissemination library asset id. When set, ordered transforms (envelope / topic / checksum / bulletin re-wrap) apply on this Convert & Send path only.",
-            "title": "Dissemination Library Id",
-            "type": "string"
-          },
-          "exchange_profile": {
-            "default": "",
-            "description": "Exchange packaging profile (e.g. GLOBAL_AFS); ignored on convert-only paths",
-            "title": "Exchange Profile",
-            "type": "string"
-          },
-          "extensions": {
-            "default": [],
-            "description": "Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)",
-            "items": {
-              "type": "string"
-            },
-            "title": "Extensions",
-            "type": "array"
-          },
-          "files": {
-            "anyOf": [
-              {
-                "items": {
-                  "contentMediaType": "application/octet-stream",
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Files"
-          },
-          "include_national_remarks": {
-            "default": true,
-            "description": "When false, omit national remarks after RMK from IWXXM output even for profiles that normally keep remarks.",
-            "title": "Include National Remarks",
-            "type": "boolean"
-          },
-          "iwxxm_version": {
-            "default": "",
-            "description": "Target IWXXM version",
-            "title": "Iwxxm Version",
-            "type": "string"
-          },
-          "lint": {
-            "default": true,
-            "description": "Run tac-validate before each report convert",
-            "title": "Lint",
-            "type": "boolean"
-          },
-          "manual_text": {
-            "default": "",
-            "description": "Bulletin text: abbreviated heading TTAAii CCCC YYGGgg (optional BBB), then one or more TAC reports. Empty Bulletin ID / Issuing Center uses the heading TTAAii and CCCC.",
-            "title": "Manual Text",
-            "type": "string"
-          },
-          "product": {
-            "description": "TAC product, or iwxxm for XML pass-through",
-            "title": "Product",
-            "type": "string"
-          },
-          "profile": {
-            "default": "",
-            "description": "Deprecated - use conversion_library_id (use canonical ids; annex3/iwxxm_us aliases removed)",
-            "title": "Profile",
-            "type": "string"
-          },
-          "propagate_residuals_to_remarks": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When true, append decode residual token text into remarks / humanReadableText when the profile supports that path; annex3 documents no XML target. Omitted uses the profile default (annex3 / ICAO_2025 off).",
-            "title": "Propagate Residuals To Remarks"
-          },
-          "semantic_profile": {
-            "default": "",
-            "description": "Deprecated on Convert & Send. Prefer conversion_library_id. Still accepted on convert-bulletin until Dissemination library packaging lands.",
-            "title": "Semantic Profile",
-            "type": "string"
-          }
-        },
-        "required": [
-          "product"
-        ],
-        "title": "Body_convert_bulletin_api_v1_convert_bulletin_post",
-        "type": "object"
-      },
-      "Body_decode_tac_endpoint_api_v1_decode_tac_post": {
-        "properties": {
-          "files": {
-            "anyOf": [
-              {
-                "items": {
-                  "contentMediaType": "application/octet-stream",
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Files"
-          },
-          "include_iwxxm": {
-            "default": false,
-            "description": "Add the IWXXM element and excerpt per group",
-            "title": "Include Iwxxm",
-            "type": "boolean"
-          },
-          "manual_text": {
-            "default": "",
-            "description": "TAC text to decode",
-            "title": "Manual Text",
-            "type": "string"
-          },
-          "product": {
-            "description": "TAC product (required)",
-            "title": "Product",
-            "type": "string"
-          }
-        },
-        "required": [
-          "product"
-        ],
-        "title": "Body_decode_tac_endpoint_api_v1_decode_tac_post",
-        "type": "object"
-      },
-      "Body_lint_tac_api_v1_lint_tac_post": {
-        "properties": {
-          "files": {
-            "anyOf": [
-              {
-                "items": {
-                  "contentMediaType": "application/octet-stream",
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Files"
-          },
-          "icao": {
-            "default": "",
-            "description": "Optional station ICAO; TAF auto-detects when omitted",
-            "title": "Icao",
-            "type": "string"
-          },
-          "manual_text": {
-            "default": "",
-            "description": "TAC or IWXXM XML to lint",
-            "title": "Manual Text",
-            "type": "string"
-          },
-          "product": {
-            "default": "METAR",
-            "description": "Product type, or iwxxm for XML lint (default METAR)",
-            "title": "Product",
-            "type": "string"
-          },
-          "semantic_profile": {
-            "default": "ICAO_2025",
-            "description": "Semantic / lint profile id (default ICAO_2025)",
-            "title": "Semantic Profile",
-            "type": "string"
-          }
-        },
-        "title": "Body_lint_tac_api_v1_lint_tac_post",
-        "type": "object"
-      },
-      "Body_validate_comprehensive_api_v1_validate_post": {
-        "properties": {
-          "exchange_profile": {
-            "default": "",
-            "description": "Exchange packaging profile (e.g. GLOBAL_AFS); ignored on validate-only paths",
-            "title": "Exchange Profile",
-            "type": "string"
-          },
-          "extensions": {
-            "default": [],
-            "description": "Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)",
-            "items": {
-              "type": "string"
-            },
-            "title": "Extensions",
-            "type": "array"
-          },
-          "iwxxm_version": {
-            "default": "2025-2",
-            "description": "Target IWXXM version",
-            "title": "Iwxxm Version",
-            "type": "string"
-          },
-          "layers": {
-            "default": [
-              "ALL"
-            ],
-            "description": "Validation layers to run (ALL, or specific: AIRPORT_ICAO, TAC_SYNTAX, XML_WELLFORMED, XML_SCHEMA, SCHEMATRON, GML_REFERENCES, WMO_CODELISTS)",
-            "items": {
-              "type": "string"
-            },
-            "title": "Layers",
-            "type": "array"
-          },
-          "manual_text": {
-            "default": "",
-            "description": "METAR TAC text to validate",
-            "title": "Manual Text",
-            "type": "string"
-          },
-          "product": {
-            "default": "METAR",
-            "description": "TAC product for Canadian extension XSD when extensions include IWXXM_CA",
-            "title": "Product",
-            "type": "string"
-          },
-          "profile": {
-            "default": "",
-            "description": "Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)",
-            "title": "Profile",
-            "type": "string"
-          },
-          "request_body": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ValidateRequest"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "semantic_profile": {
-            "default": "",
-            "description": "Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE; canonical ids only; annex3/iwxxm_us aliases removed)",
-            "title": "Semantic Profile",
-            "type": "string"
-          },
-          "stop_on_error": {
-            "default": true,
-            "description": "Stop at first blocking layer failure",
-            "title": "Stop On Error",
-            "type": "boolean"
-          },
-          "xml_content": {
-            "default": "",
-            "description": "Optional XML to validate (if omitted, TAC will be converted first)",
-            "title": "Xml Content",
-            "type": "string"
-          }
-        },
-        "title": "Body_validate_comprehensive_api_v1_validate_post",
-        "type": "object"
-      },
-      "BulletinMetaModel": {
-        "description": "Abbreviated heading fields for one converted bulletin.",
-        "properties": {
-          "aa": {
-            "title": "Aa",
-            "type": "string"
-          },
-          "ahl": {
-            "title": "Ahl",
-            "type": "string"
-          },
-          "bbb": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bbb"
-          },
-          "cccc": {
-            "title": "Cccc",
-            "type": "string"
-          },
-          "report_count": {
-            "title": "Report Count",
-            "type": "integer"
-          },
-          "report_status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Report Status"
-          },
-          "tt": {
-            "title": "Tt",
-            "type": "string"
-          },
-          "yygggg": {
-            "title": "Yygggg",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ahl",
-          "report_count",
-          "tt",
-          "aa",
-          "cccc",
-          "yygggg"
-        ],
-        "title": "BulletinMetaModel",
-        "type": "object"
-      },
-      "BulletinReportResultModel": {
-        "description": "Per-report convert-bulletin result (partial success allowed).",
-        "properties": {
-          "fixes": {
-            "items": {
-              "$ref": "#/components/schemas/LintFixModel"
-            },
-            "title": "Fixes",
-            "type": "array"
-          },
-          "issues": {
-            "items": {
-              "$ref": "#/components/schemas/LintIssueModel"
-            },
-            "title": "Issues",
-            "type": "array"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          },
-          "report_index": {
-            "title": "Report Index",
-            "type": "integer"
-          },
-          "tac_input": {
-            "title": "Tac Input",
-            "type": "string"
-          },
-          "xml": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Xml"
-          }
-        },
-        "required": [
-          "report_index",
-          "ok",
-          "tac_input"
-        ],
-        "title": "BulletinReportResultModel",
-        "type": "object"
-      },
       "CmoCriteriaModel": {
         "description": "CMO criteria setting (owner to confirm).",
         "properties": {
@@ -793,411 +166,28 @@
         "title": "CodeNameDictionaryResponse",
         "type": "object"
       },
-      "ConversionIssue": {
-        "description": "Structured issue for a single conversion input item.",
+      "ConvertResponse": {
+        "description": "Answer of ``POST /convert``.",
         "properties": {
-          "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Machine-readable issue code",
-            "examples": [
-              "MISSING_KEYWORD",
-              "INVALID_ICAO_FORMAT"
-            ],
-            "title": "Code"
-          },
-          "end": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional exclusive character offset into the source TAC",
-            "title": "End"
-          },
-          "hint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Concise suggested fix for the user",
-            "examples": [
-              "Start the report with METAR or SPECI and a valid ICAO code"
-            ],
-            "title": "Hint"
-          },
-          "layer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Validation layer associated with the issue",
-            "examples": [
-              "airport_icao",
-              "tac_syntax"
-            ],
-            "title": "Layer"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional location context from parser/validator",
-            "examples": [
-              "line 1, column 12"
-            ],
-            "title": "Location"
-          },
-          "message": {
-            "description": "Human-readable issue message",
-            "minLength": 1,
-            "title": "Message",
-            "type": "string"
-          },
-          "severity": {
-            "$ref": "#/components/schemas/ConversionIssueSeverity",
-            "default": "error",
-            "description": "Issue severity"
-          },
-          "source": {
-            "description": "Input source identifier (e.g., 'manual_input' or filename)",
-            "examples": [
-              "manual_input",
-              "EGLL_231750Z.txt"
-            ],
-            "title": "Source",
-            "type": "string"
-          },
-          "start": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional inclusive character offset into the source TAC",
-            "title": "Start"
-          }
-        },
-        "required": [
-          "source",
-          "message"
-        ],
-        "title": "ConversionIssue",
-        "type": "object"
-      },
-      "ConversionIssueSeverity": {
-        "description": "Severity level for conversion and validation issues.",
-        "enum": [
-          "critical",
-          "error",
-          "warning",
-          "info"
-        ],
-        "title": "ConversionIssueSeverity",
-        "type": "string"
-      },
-      "ConversionResponse": {
-        "description": "Response from conversion endpoint with results and errors.",
-        "example": {
-          "errors": [],
-          "failed": 0,
-          "issues": [],
-          "results": [
-            {
-              "content": "<?xml version='1.0' encoding='utf-8'?>...",
-              "name": "manual_input.txt",
-              "size_bytes": 1452,
-              "source": "manual"
-            },
-            {
-              "content": "<?xml version='1.0' encoding='utf-8'?>...",
-              "name": "EGLL_231750Z.txt",
-              "size_bytes": 1389,
-              "source": "EGLL.txt"
-            }
-          ],
-          "successful": 2,
-          "total_processed": 2
-        },
-        "properties": {
-          "complete": {
-            "description": "True when each part of each report is in the IWXXM. False when a conversion failed or when an issue quotes text that is not in the IWXXM.",
-            "readOnly": true,
-            "title": "Complete",
+          "ok": {
+            "description": "True when every report is ok",
+            "title": "Ok",
             "type": "boolean"
           },
-          "errors": {
-            "description": "Error messages for failed conversions",
+          "reports": {
+            "description": "One entry per report, in the order they were sent",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConvertedReport"
             },
-            "title": "Errors",
-            "type": "array"
-          },
-          "failed": {
-            "description": "Number of failed conversions",
-            "examples": [
-              0,
-              1
-            ],
-            "minimum": 0.0,
-            "title": "Failed",
-            "type": "integer"
-          },
-          "failed_spans": {
-            "description": "Soft-preview failed character spans; empty when preview omitted/false",
-            "items": {
-              "$ref": "#/components/schemas/FailedSpan"
-            },
-            "title": "Failed Spans",
-            "type": "array"
-          },
-          "group_trace": {
-            "description": "Preview pairing of TAC groups to IWXXM elements. Empty when preview is omitted or the product has no pairing.",
-            "items": {
-              "$ref": "#/components/schemas/GroupTrace"
-            },
-            "title": "Group Trace",
-            "type": "array"
-          },
-          "issues": {
-            "description": "Structured issues (errors/warnings/info) for failed or partial conversions",
-            "items": {
-              "$ref": "#/components/schemas/ConversionIssue"
-            },
-            "title": "Issues",
-            "type": "array"
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/ConversionResponseMetadata",
-            "description": "Echoed request metadata such as bulletin_id, issuing_center, and validation options"
-          },
-          "ok": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Soft-preview envelope flag; set when preview=true",
-            "title": "Ok"
-          },
-          "raised_severities": {
-            "description": "Severities considered raised for this response given Strict and step flags. All issues remain in issues arrays.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Raised Severities",
-            "type": "array"
-          },
-          "results": {
-            "description": "Successfully converted IWXXM XML documents",
-            "items": {
-              "$ref": "#/components/schemas/ConversionResult"
-            },
-            "title": "Results",
-            "type": "array"
-          },
-          "stopped_at": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ConvertStopPoint"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Where a single pasted report stopped: the failing group, its position and role, and how to fix it. Null when nothing blocks."
-          },
-          "successful": {
-            "description": "Number of successful conversions",
-            "examples": [
-              2,
-              4
-            ],
-            "minimum": 0.0,
-            "title": "Successful",
-            "type": "integer"
-          },
-          "total_processed": {
-            "description": "Total number of inputs processed (manual_text + files)",
-            "examples": [
-              2,
-              5
-            ],
-            "minimum": 0.0,
-            "title": "Total Processed",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "total_processed",
-          "successful",
-          "failed",
-          "complete"
-        ],
-        "title": "ConversionResponse",
-        "type": "object"
-      },
-      "ConversionResponseMetadata": {
-        "additionalProperties": true,
-        "description": "Nested convert response metadata (extra keys allowed for wire stability).",
-        "properties": {
-          "bulletin_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional bulletin identifier",
-            "title": "Bulletin Id"
-          },
-          "product": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional product family",
-            "title": "Product"
-          }
-        },
-        "title": "ConversionResponseMetadata",
-        "type": "object"
-      },
-      "ConversionResult": {
-        "description": "Individual conversion result for a single METAR input.",
-        "example": {
-          "content": "<?xml version='1.0' encoding='utf-8'?>\n<iwxxm:METAR gml:id='METAR_KJFK_231751Z'>\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id='TP1'>\n      <gml:timePosition>2023-09-23T17:51:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n</iwxxm:METAR>",
-          "name": "KJFK_231751Z.txt",
-          "size_bytes": 1452,
-          "source": "file"
-        },
-        "properties": {
-          "content": {
-            "description": "Complete IWXXM XML document as UTF-8 text",
-            "minLength": 1,
-            "title": "Content",
-            "type": "string"
-          },
-          "name": {
-            "description": "Output filename for this conversion",
-            "examples": [
-              "manual_input.txt",
-              "KJFK_231751Z.txt"
-            ],
-            "title": "Name",
-            "type": "string"
-          },
-          "size_bytes": {
-            "description": "Output XML document size in bytes",
-            "examples": [
-              1452,
-              2048
-            ],
-            "minimum": 0.0,
-            "title": "Size Bytes",
-            "type": "integer"
-          },
-          "source": {
-            "description": "Source of input: 'manual' for text input, filename for uploads",
-            "examples": [
-              "manual",
-              "KJFK.txt"
-            ],
-            "title": "Source",
-            "type": "string"
-          },
-          "tac_input": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Original TAC input that produced this IWXXM output",
-            "examples": [
-              "METAR FAOR 101200Z COR 33003KT CAVOK 04/M00 Q1023="
-            ],
-            "title": "Tac Input"
-          }
-        },
-        "required": [
-          "name",
-          "content",
-          "source",
-          "size_bytes"
-        ],
-        "title": "ConversionResult",
-        "type": "object"
-      },
-      "ConvertBulletinResponse": {
-        "description": "Response for POST /api/v1/convert-bulletin.",
-        "properties": {
-          "bulletin_meta": {
-            "$ref": "#/components/schemas/BulletinMetaModel"
-          },
-          "exchange_profile": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Resolved exchange packaging profile (default GLOBAL_AFS on this route)",
-            "title": "Exchange Profile"
-          },
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/BulletinReportResultModel"
-            },
-            "title": "Results",
+            "title": "Reports",
             "type": "array"
           }
         },
         "required": [
-          "bulletin_meta"
+          "ok",
+          "reports"
         ],
-        "title": "ConvertBulletinResponse",
+        "title": "ConvertResponse",
         "type": "object"
       },
       "ConvertStopPoint": {
@@ -1280,14 +270,113 @@
         "title": "ConvertStopPoint",
         "type": "object"
       },
-      "DecodeResidualModel": {
-        "description": "HTTP DTO for an undecoded TAC span (explicit residuals - G4).",
+      "ConvertedReport": {
+        "description": "Answer for one report.",
+        "properties": {
+          "complete": {
+            "description": "True when each part of the TAC is in the IWXXM",
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "iwxxm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IWXXM document, or null when none could be written",
+            "title": "Iwxxm"
+          },
+          "ok": {
+            "description": "True when the report is converted and has no error",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConvertStopPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Group of the first error, or null without an error"
+          },
+          "tac": {
+            "description": "Text of the report. Issue positions count from its start",
+            "title": "Tac",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "tac",
+          "iwxxm",
+          "complete",
+          "stopped_at",
+          "issues"
+        ],
+        "title": "ConvertedReport",
+        "type": "object"
+      },
+      "DecodeRequest": {
+        "additionalProperties": false,
+        "description": "JSON body of ``POST /decode-tac``.",
+        "properties": {
+          "product": {
+            "description": "TAC product",
+            "enum": [
+              "metar",
+              "speci",
+              "taf",
+              "sigmet",
+              "airmet",
+              "vaa",
+              "tca",
+              "swxa",
+              "vona"
+            ],
+            "title": "Product",
+            "type": "string"
+          },
+          "tac": {
+            "description": "TAC text",
+            "examples": [
+              "METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005="
+            ],
+            "minLength": 1,
+            "title": "Tac",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tac",
+          "product"
+        ],
+        "title": "DecodeRequest",
+        "type": "object"
+      },
+      "DecodeResidual": {
+        "description": "Text that the decoder could not read.",
         "properties": {
           "end": {
+            "description": "Position after the last character",
             "title": "End",
             "type": "integer"
           },
           "start": {
+            "description": "Position of the first character, from 0",
             "title": "Start",
             "type": "integer"
           },
@@ -1301,21 +390,60 @@
           "end",
           "text"
         ],
-        "title": "DecodeResidualModel",
+        "title": "DecodeResidual",
         "type": "object"
       },
-      "DecodeSegmentModel": {
-        "description": "HTTP DTO for one TAC decode/annotate segment.",
+      "DecodeResponse": {
+        "description": "Answer of ``POST /decode-tac``.",
+        "properties": {
+          "residuals": {
+            "description": "Text that could not be decoded",
+            "items": {
+              "$ref": "#/components/schemas/DecodeResidual"
+            },
+            "title": "Residuals",
+            "type": "array"
+          },
+          "segments": {
+            "description": "Decoded groups in report order",
+            "items": {
+              "$ref": "#/components/schemas/DecodeSegment"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "summary": {
+            "description": "The report as one plain-language paragraph",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segments",
+          "residuals",
+          "summary"
+        ],
+        "title": "DecodeResponse",
+        "type": "object"
+      },
+      "DecodeSegment": {
+        "description": "One decoded group of a report.",
         "properties": {
           "code": {
+            "description": "TAC text of the group",
+            "examples": [
+              "18012KT"
+            ],
             "title": "Code",
             "type": "string"
           },
           "end": {
+            "description": "Position after the last character",
             "title": "End",
             "type": "integer"
           },
           "explanation": {
+            "description": "Meaning in plain words",
             "title": "Explanation",
             "type": "string"
           },
@@ -1328,7 +456,7 @@
                 "type": "null"
               }
             ],
-            "description": "IWXXM element the converter writes for this group (include_iwxxm=true)",
+            "description": "IWXXM element that holds this group",
             "title": "Iwxxm Element"
           },
           "iwxxm_fragment": {
@@ -1340,10 +468,11 @@
                 "type": "null"
               }
             ],
-            "description": "Excerpt of that IWXXM element from the converted report (include_iwxxm=true)",
+            "description": "Excerpt of that element",
             "title": "Iwxxm Fragment"
           },
           "start": {
+            "description": "Position of the first character, from 0",
             "title": "Start",
             "type": "integer"
           }
@@ -1354,47 +483,21 @@
           "code",
           "explanation"
         ],
-        "title": "DecodeSegmentModel",
+        "title": "DecodeSegment",
         "type": "object"
       },
-      "DecodeTacResponse": {
-        "description": "Response for POST /api/v1/decode-tac.",
-        "properties": {
-          "product": {
-            "title": "Product",
-            "type": "string"
-          },
-          "residuals": {
-            "items": {
-              "$ref": "#/components/schemas/DecodeResidualModel"
-            },
-            "title": "Residuals",
-            "type": "array"
-          },
-          "segments": {
-            "items": {
-              "$ref": "#/components/schemas/DecodeSegmentModel"
-            },
-            "title": "Segments",
-            "type": "array"
-          },
-          "summary": {
-            "default": "",
-            "description": "Deterministic plain-language paragraph of the report",
-            "title": "Summary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "product"
-        ],
-        "title": "DecodeTacResponse",
-        "type": "object"
-      },
-      "FailedSpan": {
-        "description": "Character span marking a soft-preview failure.",
+      "ErrorResponse": {
+        "description": "Body of every error answer (status 4xx and 5xx).\n\nAttributes\n----------\ncode : str\n    Short name of the error.\nmessage : str\n    What went wrong.\nhint : str | None\n    What to do.",
         "properties": {
           "code": {
+            "description": "Short name of the error, for programs",
+            "examples": [
+              "unknown_input"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "hint": {
             "anyOf": [
               {
                 "type": "string"
@@ -1403,108 +506,28 @@
                 "type": "null"
               }
             ],
-            "description": "Machine-readable failure code",
-            "title": "Code"
-          },
-          "end": {
-            "description": "Exclusive character offset into source TAC",
-            "minimum": 0.0,
-            "title": "End",
-            "type": "integer"
+            "default": null,
+            "description": "What to do, if known",
+            "title": "Hint"
           },
           "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "description": "What went wrong, in plain words",
+            "examples": [
+              "Unknown input: manual_text"
             ],
-            "description": "Human-readable failure message",
-            "title": "Message"
-          },
-          "start": {
-            "description": "Inclusive character offset into source TAC",
-            "minimum": 0.0,
-            "title": "Start",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "start",
-          "end"
-        ],
-        "title": "FailedSpan",
-        "type": "object"
-      },
-      "GroupTrace": {
-        "description": "TAC group that produced one IWXXM element in a preview.",
-        "properties": {
-          "element": {
-            "description": "IWXXM element name, without a namespace prefix",
-            "title": "Element",
-            "type": "string"
-          },
-          "end": {
-            "description": "Exclusive character offset into the TAC",
-            "minimum": 0.0,
-            "title": "End",
-            "type": "integer"
-          },
-          "occurrence": {
-            "description": "How many earlier groups in this preview used the same element name",
-            "minimum": 0.0,
-            "title": "Occurrence",
-            "type": "integer"
-          },
-          "scope": {
-            "description": "line marks the opening tag; block marks through the closing tag",
-            "enum": [
-              "line",
-              "block"
-            ],
-            "title": "Scope",
-            "type": "string"
-          },
-          "start": {
-            "description": "Inclusive character offset into the TAC",
-            "minimum": 0.0,
-            "title": "Start",
-            "type": "integer"
-          },
-          "token": {
-            "description": "TAC text of the group",
-            "title": "Token",
+            "title": "Message",
             "type": "string"
           }
         },
         "required": [
-          "start",
-          "end",
-          "token",
-          "element",
-          "occurrence",
-          "scope"
+          "code",
+          "message"
         ],
-        "title": "GroupTrace",
-        "type": "object"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
+        "title": "ErrorResponse",
         "type": "object"
       },
       "HealthResponse": {
-        "description": "Health check response.",
+        "description": "Answer of ``GET /health``.",
         "properties": {
           "schematron_available": {
             "default": true,
@@ -1723,6 +746,90 @@
         "title": "IncidentUpdateRequest",
         "type": "object"
       },
+      "Issue": {
+        "description": "One finding, the same on every route.",
+        "properties": {
+          "code": {
+            "description": "Rule code. GET /lint-issue-catalog explains each one",
+            "title": "Code",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position after the last character, if known",
+            "title": "End"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How to fix it, if known",
+            "title": "Hint"
+          },
+          "message": {
+            "description": "What is wrong, in plain words",
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "description": "An error makes ok false; a warning or info does not",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Position of the first character, from 0, if known",
+            "title": "Start"
+          },
+          "step": {
+            "description": "Step that found it",
+            "enum": [
+              "lint",
+              "decode",
+              "convert",
+              "xml",
+              "xsd",
+              "schematron",
+              "references",
+              "codes"
+            ],
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "step"
+        ],
+        "title": "Issue",
+        "type": "object"
+      },
       "IssueApiKeyRequest": {
         "description": "Optional label for a newly issued key.",
         "properties": {
@@ -1736,28 +843,33 @@
         "title": "IssueApiKeyRequest",
         "type": "object"
       },
-      "LintFixModel": {
-        "description": "HTTP DTO for an optional tac-validate fix suggestion.",
+      "IwxxmVersionItem": {
+        "description": "One IWXXM version that the API writes and checks.",
         "properties": {
-          "code": {
-            "title": "Code",
+          "name": {
+            "title": "Name",
             "type": "string"
           },
-          "message": {
-            "title": "Message",
+          "release_date": {
+            "description": "Day of the release (YYYY-MM-DD)",
+            "title": "Release Date",
             "type": "string"
           },
-          "replacement": {
-            "title": "Replacement",
+          "version": {
+            "enum": [
+              "2025-2",
+              "2023-1"
+            ],
+            "title": "Version",
             "type": "string"
           }
         },
         "required": [
-          "code",
-          "message",
-          "replacement"
+          "version",
+          "name",
+          "release_date"
         ],
-        "title": "LintFixModel",
+        "title": "IwxxmVersionItem",
         "type": "object"
       },
       "LintIssueCatalogEntryModel": {
@@ -1814,14 +926,6 @@
             ],
             "description": "One-line reason the pass example is right",
             "title": "Example Pass Why"
-          },
-          "exchange_profiles": {
-            "description": "Canonical exchange profile ids for packaging-tagged rows; empty = shared",
-            "items": {
-              "type": "string"
-            },
-            "title": "Exchange Profiles",
-            "type": "array"
           },
           "family": {
             "anyOf": [
@@ -1897,14 +1001,6 @@
             ],
             "description": "Vocabulary concept path when href is a verified landing",
             "title": "Semantic Identifier"
-          },
-          "semantic_profiles": {
-            "description": "Canonical semantic profile ids this row applies to; empty = shared/global",
-            "items": {
-              "type": "string"
-            },
-            "title": "Semantic Profiles",
-            "type": "array"
           },
           "severity": {
             "title": "Severity",
@@ -2033,102 +1129,64 @@
         "title": "LintIssueCatalogResponse",
         "type": "object"
       },
-      "LintIssueModel": {
-        "description": "HTTP DTO for a tac-validate issue (msgspec \u2192 pydantic).",
+      "LintRequest": {
+        "additionalProperties": false,
+        "description": "JSON body of ``POST /lint-tac``.",
         "properties": {
-          "code": {
-            "title": "Code",
+          "product": {
+            "description": "TAC product",
+            "enum": [
+              "metar",
+              "speci",
+              "taf",
+              "sigmet",
+              "airmet",
+              "vaa",
+              "tca",
+              "swxa",
+              "vona"
+            ],
+            "title": "Product",
             "type": "string"
           },
-          "end": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
+          "tac": {
+            "description": "TAC text",
+            "examples": [
+              "METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005="
             ],
-            "description": "Exclusive character offset",
-            "title": "End"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Location"
-          },
-          "message": {
-            "title": "Message",
+            "minLength": 1,
+            "title": "Tac",
             "type": "string"
-          },
-          "severity": {
-            "title": "Severity",
-            "type": "string"
-          },
-          "start": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Inclusive character offset",
-            "title": "Start"
           }
         },
         "required": [
-          "severity",
-          "code",
-          "message"
+          "tac",
+          "product"
         ],
-        "title": "LintIssueModel",
+        "title": "LintRequest",
         "type": "object"
       },
-      "LintTacResponse": {
-        "description": "Response for POST /api/v1/lint-tac.",
+      "LintResponse": {
+        "description": "Answer of ``POST /lint-tac``.",
         "properties": {
-          "fixes": {
-            "items": {
-              "$ref": "#/components/schemas/LintFixModel"
-            },
-            "title": "Fixes",
-            "type": "array"
-          },
           "issues": {
             "items": {
-              "$ref": "#/components/schemas/LintIssueModel"
+              "$ref": "#/components/schemas/Issue"
             },
             "title": "Issues",
             "type": "array"
           },
           "ok": {
+            "description": "True when there is no error",
             "title": "Ok",
             "type": "boolean"
-          },
-          "product": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Product"
           }
         },
         "required": [
-          "ok"
+          "ok",
+          "issues"
         ],
-        "title": "LintTacResponse",
+        "title": "LintResponse",
         "type": "object"
       },
       "LiveCheckResponse": {
@@ -2624,107 +1682,6 @@
         "title": "OverviewSummaryModel",
         "type": "object"
       },
-      "PackageIssueModel": {
-        "description": "HTTP DTO for an iwxxm-validate package finding (additive on /validate).",
-        "properties": {
-          "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code"
-          },
-          "end": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Exclusive offset when known",
-            "title": "End"
-          },
-          "layer": {
-            "title": "Layer",
-            "type": "string"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Location"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "severity": {
-            "title": "Severity",
-            "type": "string"
-          },
-          "start": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Inclusive offset when known",
-            "title": "Start"
-          }
-        },
-        "required": [
-          "layer",
-          "severity",
-          "message"
-        ],
-        "title": "PackageIssueModel",
-        "type": "object"
-      },
-      "PackageStageModel": {
-        "description": "Per-stage CA_ECCC validation outcome (additive on /validate).",
-        "properties": {
-          "issues": {
-            "items": {
-              "$ref": "#/components/schemas/PackageIssueModel"
-            },
-            "title": "Issues",
-            "type": "array"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          },
-          "stage": {
-            "title": "Stage",
-            "type": "string"
-          }
-        },
-        "required": [
-          "stage",
-          "label",
-          "ok"
-        ],
-        "title": "PackageStageModel",
-        "type": "object"
-      },
       "PendingFilePayload": {
         "description": "Queued file content stored inline on the session row.",
         "properties": {
@@ -2745,134 +1702,31 @@
         "title": "PendingFilePayload",
         "type": "object"
       },
-      "RuleCatalogItem": {
-        "description": "One package-owned trust-catalog row.\n\nOptional additive metadata: ``issue_type``, ``source_*``, ``conform_note``.\nNull or omitted when unknown; clients must not invent defaults.",
+      "ReadableValue": {
+        "description": "One value of an IWXXM document in plain words.",
         "properties": {
-          "conform_note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "explanation": {
+            "description": "What the value is",
+            "examples": [
+              "Mean wind speed"
             ],
-            "title": "Conform Note"
-          },
-          "id": {
-            "title": "Id",
+            "title": "Explanation",
             "type": "string"
           },
-          "issue_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "value": {
+            "description": "Value with its unit",
+            "examples": [
+              "12 kt"
             ],
-            "title": "Issue Type"
-          },
-          "severity": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Severity"
-          },
-          "source_access": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Access"
-          },
-          "source_attribution": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Attribution"
-          },
-          "source_locator": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Locator"
-          },
-          "source_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Url"
-          },
-          "summary": {
-            "default": "",
-            "title": "Summary",
-            "type": "string"
-          },
-          "tags": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Tags",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
+            "title": "Value",
             "type": "string"
           }
         },
         "required": [
-          "id",
-          "title"
+          "value",
+          "explanation"
         ],
-        "title": "RuleCatalogItem",
-        "type": "object"
-      },
-      "RuleCatalogResponse": {
-        "description": "Response for GET /rule-catalogs.",
-        "properties": {
-          "family": {
-            "title": "Family",
-            "type": "string"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/RuleCatalogItem"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "family",
-          "items"
-        ],
-        "title": "RuleCatalogResponse",
+        "title": "ReadableValue",
         "type": "object"
       },
       "RuleHitsResponse": {
@@ -3060,47 +1914,6 @@
           "operating"
         ],
         "title": "ScheduleWriteRequest",
-        "type": "object"
-      },
-      "SelectionOption": {
-        "description": "Dropdown option from a deployed registry.",
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "label"
-        ],
-        "title": "SelectionOption",
-        "type": "object"
-      },
-      "SelectionOptionsResponse": {
-        "description": "Response for GET /selection-options.",
-        "properties": {
-          "kind": {
-            "title": "Kind",
-            "type": "string"
-          },
-          "options": {
-            "items": {
-              "$ref": "#/components/schemas/SelectionOption"
-            },
-            "title": "Options",
-            "type": "array"
-          }
-        },
-        "required": [
-          "kind",
-          "options"
-        ],
-        "title": "SelectionOptionsResponse",
         "type": "object"
       },
       "StationCentennialMetricModel": {
@@ -3810,439 +2623,159 @@
         "title": "TopIssueModel",
         "type": "object"
       },
-      "ValidateIssueModel": {
-        "description": "HTTP DTO for a validation orchestrator finding on /validate.",
-        "properties": {
-          "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code"
-          },
-          "end": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Exclusive offset when known",
-            "title": "End"
-          },
-          "layer": {
-            "title": "Layer",
-            "type": "string"
-          },
-          "level": {
-            "title": "Level",
-            "type": "string"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Location"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "start": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Inclusive offset when known",
-            "title": "Start"
-          }
-        },
-        "required": [
-          "layer",
-          "level",
-          "message"
-        ],
-        "title": "ValidateIssueModel",
-        "type": "object"
-      },
-      "ValidateLayerIssueModel": {
-        "description": "Per-layer issue entry nested under ``issues_by_layer``.",
-        "properties": {
-          "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code"
-          },
-          "level": {
-            "title": "Level",
-            "type": "string"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Location"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          }
-        },
-        "required": [
-          "level",
-          "message"
-        ],
-        "title": "ValidateLayerIssueModel",
-        "type": "object"
-      },
       "ValidateRequest": {
-        "description": "Request for IWXXM validation via JSON body.",
-        "example": {
-          "iwxxm_xml": "<?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>",
-          "stop_on_error": false,
-          "validation_level": "comprehensive",
-          "version": "2025-2"
-        },
+        "additionalProperties": false,
+        "description": "JSON body of ``POST /validate``.",
         "properties": {
-          "exchange_profile": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Exchange packaging profile (e.g. GLOBAL_AFS)",
-            "examples": [
-              "GLOBAL_AFS"
-            ],
-            "title": "Exchange Profile"
-          },
-          "extensions": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional national extension tokens (e.g. IWXXM_CA for full Canadian validate stack)",
-            "examples": [
-              [
-                "IWXXM_CA"
-              ]
-            ],
-            "title": "Extensions"
-          },
-          "iwxxm_xml": {
-            "description": "IWXXM XML content to validate",
-            "examples": [
-              "<?xml version='1.0'?><iwxxm:METAR>...</iwxxm:METAR>"
-            ],
+          "iwxxm": {
+            "description": "IWXXM document (XML)",
             "minLength": 1,
-            "title": "Iwxxm Xml",
+            "title": "Iwxxm",
             "type": "string"
           },
-          "product": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "TAC product for Canadian extension XSD selection when extensions include IWXXM_CA",
-            "examples": [
-              "METAR",
-              "TAF"
-            ],
-            "title": "Product"
-          },
-          "profile": {
-            "default": "",
-            "description": "Deprecated - use semantic_profile (use canonical ids; annex3/iwxxm_us aliases removed)",
-            "examples": [
-              "ICAO_2025",
-              "US_FAA_NWS"
-            ],
-            "title": "Profile",
-            "type": "string"
-          },
-          "semantic_profile": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Semantic profile id (e.g. ICAO_2025, US_FAA_NWS, CA_ECCC, AU_BOM, NZ_CAA_MET, UK_METOFFICE)",
-            "examples": [
-              "ICAO_2025",
-              "US_FAA_NWS",
-              "CA_ECCC"
-            ],
-            "title": "Semantic Profile"
-          },
-          "stop_on_error": {
-            "default": false,
-            "description": "Stop processing on first error",
-            "title": "Stop On Error",
-            "type": "boolean"
-          },
-          "validation_level": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "comprehensive",
-            "description": "Validation depth: 'basic', 'schema', 'schematron', 'icao_opmet', 'comprehensive'",
-            "examples": [
-              "basic",
-              "comprehensive"
-            ],
-            "title": "Validation Level"
-          },
-          "version": {
+          "iwxxm_version": {
             "default": "2025-2",
-            "description": "Target IWXXM version",
-            "examples": [
+            "description": "IWXXM version to check against",
+            "enum": [
               "2025-2",
               "2023-1"
             ],
-            "pattern": "^\\d{4}-\\d+$",
-            "title": "Version",
+            "title": "Iwxxm Version",
             "type": "string"
           }
         },
         "required": [
-          "iwxxm_xml"
+          "iwxxm"
         ],
         "title": "ValidateRequest",
         "type": "object"
       },
       "ValidateResponse": {
-        "description": "Response for POST /api/v1/validate (validation layers + package_* extras).",
+        "description": "Answer of ``POST /validate``.",
         "properties": {
-          "extensions": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Resolved national extension tokens from the request (when supplied)",
-            "title": "Extensions"
-          },
-          "is_valid": {
-            "title": "Is Valid",
-            "type": "boolean"
-          },
           "issues": {
             "items": {
-              "$ref": "#/components/schemas/ValidateIssueModel"
+              "$ref": "#/components/schemas/Issue"
             },
             "title": "Issues",
             "type": "array"
           },
-          "issues_by_layer": {
-            "additionalProperties": {
-              "items": {
-                "$ref": "#/components/schemas/ValidateLayerIssueModel"
-              },
-              "type": "array"
-            },
-            "title": "Issues By Layer",
-            "type": "object"
-          },
-          "layers_failed": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Layers Failed",
-            "type": "array"
-          },
-          "layers_passed": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Layers Passed",
-            "type": "array"
-          },
-          "layers_run": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Layers Run",
-            "type": "array"
-          },
-          "package_issues": {
-            "items": {
-              "$ref": "#/components/schemas/PackageIssueModel"
-            },
-            "title": "Package Issues",
-            "type": "array"
-          },
-          "package_ok": {
-            "default": true,
-            "title": "Package Ok",
+          "ok": {
+            "description": "True when no check failed",
+            "title": "Ok",
             "type": "boolean"
           },
-          "package_stages": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/PackageStageModel"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional per-stage breakdown from iwxxm-validate when profile=ca_eccc and extensions include IWXXM_CA",
-            "title": "Package Stages"
+          "steps": {
+            "$ref": "#/components/schemas/ValidateSteps"
           },
-          "profile": {
-            "default": "annex3",
-            "title": "Profile",
-            "type": "string"
-          },
-          "segments": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/DecodeSegmentModel"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional item-by-item decode rows (code and explanation) when a readable decode exists. Omitted when there is no decode.",
-            "title": "Segments"
-          },
-          "stopped_at_layer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Stopped At Layer"
-          },
-          "summary": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional plain-language paragraph of the decoded report when a readable decode exists. Omitted when there is no decode.",
-            "title": "Summary"
-          },
-          "total_issues": {
-            "default": 0,
-            "title": "Total Issues",
-            "type": "integer"
-          },
-          "version": {
-            "title": "Version",
-            "type": "string"
+          "values": {
+            "description": "Main values of the document in plain words",
+            "items": {
+              "$ref": "#/components/schemas/ReadableValue"
+            },
+            "title": "Values",
+            "type": "array"
           }
         },
         "required": [
-          "is_valid",
-          "version"
+          "ok",
+          "steps",
+          "issues",
+          "values"
         ],
         "title": "ValidateResponse",
         "type": "object"
       },
-      "ValidationError": {
+      "ValidateSteps": {
+        "description": "Result of each check of ``POST /validate``.",
         "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "title": "Location",
-            "type": "array"
-          },
-          "msg": {
-            "title": "Message",
+          "codes": {
+            "description": "WMO code lists",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Codes",
             "type": "string"
           },
-          "type": {
-            "title": "Error Type",
+          "references": {
+            "description": "Links inside the document",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped"
+            ],
+            "title": "References",
+            "type": "string"
+          },
+          "schematron": {
+            "description": "IWXXM business rules (Schematron)",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Schematron",
+            "type": "string"
+          },
+          "xml": {
+            "description": "Well-formed XML",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Xml",
+            "type": "string"
+          },
+          "xsd": {
+            "description": "IWXXM schema (XSD)",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Xsd",
             "type": "string"
           }
         },
         "required": [
-          "loc",
-          "msg",
-          "type"
+          "xml",
+          "xsd",
+          "schematron",
+          "references",
+          "codes"
         ],
-        "title": "ValidationError",
+        "title": "ValidateSteps",
+        "type": "object"
+      },
+      "VersionsResponse": {
+        "description": "Answer of ``GET /versions``.",
+        "properties": {
+          "default_version": {
+            "description": "Version used when a request names none",
+            "enum": [
+              "2025-2",
+              "2023-1"
+            ],
+            "title": "Default Version",
+            "type": "string"
+          },
+          "supported_versions": {
+            "description": "Versions, newest first",
+            "items": {
+              "$ref": "#/components/schemas/IwxxmVersionItem"
+            },
+            "title": "Supported Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "default_version",
+          "supported_versions"
+        ],
+        "title": "VersionsResponse",
         "type": "object"
       },
       "WorkSession": {
@@ -4697,7 +3230,7 @@
     }
   },
   "info": {
-    "description": "HTTP API for the TAC to IWXXM operator platform: convert aviation TAC (METAR, SPECI, TAF, SIGMET family, and related products) to IWXXM XML and run validation.",
+    "description": "Convert aviation weather reports in TAC (METAR, SPECI, TAF, SIGMET, AIRMET and advisories) to IWXXM, and check TAC or IWXXM. Inputs and answers are JSON. Every error has the same shape: code, message and hint.",
     "title": "TAC to IWXXM API",
     "version": "0.1.0"
   },
@@ -4718,6 +3251,26 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
+          },
           "503": {
             "description": "Account deletion is not configured on this server."
           }
@@ -4730,7 +3283,8 @@
         "summary": "Delete Account",
         "tags": [
           "Account"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/api-keys": {
@@ -4767,15 +3321,35 @@
             },
             "description": "Successful Response"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Create Api Key",
@@ -4820,15 +3394,35 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Delete Api Key",
@@ -4839,82 +3433,8 @@
     },
     "/api/v1/code-name-dictionary": {
       "get": {
-        "description": "Export the Decoding glossary as a tagged code-name dictionary.",
+        "description": "List the WMO and ICAO codes with their meaning.",
         "operationId": "get_code_name_dictionary_api_v1_code_name_dictionary_get",
-        "parameters": [
-          {
-            "description": "Search code or meaning",
-            "in": "query",
-            "name": "q",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Search code or meaning",
-              "title": "Q"
-            }
-          },
-          {
-            "description": "Filter by product tag",
-            "in": "query",
-            "name": "product",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Filter by product tag",
-              "title": "Product"
-            }
-          },
-          {
-            "description": "Filter by country tag",
-            "in": "query",
-            "name": "country",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Filter by country tag",
-              "title": "Country"
-            }
-          },
-          {
-            "description": "Filter by WMO amendment label",
-            "in": "query",
-            "name": "wmo_amendment",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Filter by WMO amendment label",
-              "title": "Wmo Amendment"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "content": {
@@ -4926,18 +3446,28 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "401": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
-        "summary": "Get Code Name Dictionary",
+        "summary": "Code names",
         "tags": [
           "Catalogs"
         ]
@@ -4945,60 +3475,162 @@
     },
     "/api/v1/convert": {
       "post": {
-        "description": "Convert METAR/SPECI TAC text to IWXXM XML.",
+        "description": "Convert one report, several reports or a bulletin.\n\nThe answer has one entry per report, in order. A report that cannot be converted\nhas ``ok: false`` and its issues; the other reports are still converted. The TAC\nrules always run. ``POST /validate`` checks the IWXXM against the schema.",
         "operationId": "convert_api_v1_convert_post",
         "requestBody": {
           "content": {
-            "application/x-www-form-urlencoded": {
+            "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Body_convert_api_v1_convert_post"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConversionResponse"
-                }
+                "additionalProperties": false,
+                "description": "JSON body of ``POST /convert``.",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "format": "date",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Day of the reports (YYYY-MM-DD). A TAC has only the day of the month. Today in UTC if absent",
+                    "title": "Date"
+                  },
+                  "heading": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Bulletin heading (TTAAii CCCC YYGGgg, optional BBB), for text that has none",
+                    "examples": [
+                      "SAUS31 KWBC 281700"
+                    ],
+                    "title": "Heading"
+                  },
+                  "iwxxm_version": {
+                    "default": "2025-2",
+                    "description": "IWXXM version to write",
+                    "enum": [
+                      "2025-2",
+                      "2023-1"
+                    ],
+                    "title": "Iwxxm Version",
+                    "type": "string"
+                  },
+                  "product": {
+                    "description": "TAC product",
+                    "enum": [
+                      "metar",
+                      "speci",
+                      "taf",
+                      "sigmet",
+                      "airmet",
+                      "vaa",
+                      "tca",
+                      "swxa",
+                      "vona"
+                    ],
+                    "title": "Product",
+                    "type": "string"
+                  },
+                  "tac": {
+                    "description": "One report, several reports, or a bulletin with its heading",
+                    "examples": [
+                      "METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005="
+                    ],
+                    "minLength": 1,
+                    "title": "Tac",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "product",
+                  "tac"
+                ],
+                "title": "ConvertRequest",
+                "type": "object"
               }
             },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Convert TAC to IWXXM",
-        "tags": [
-          "Conversion",
-          "Conversion"
-        ]
-      }
-    },
-    "/api/v1/convert-bulletin": {
-      "post": {
-        "description": "Split a WMO AHL bulletin and convert each TAC report.\n\nPartial success is allowed: HTTP 200 when split succeeds even if some reports fail.\nPer-report ``issues`` / ``fixes`` follow lint-style identity. Optional ``ahl``\nprefixes headerless units; multi-file uploads convert independently.",
-        "operationId": "convert_bulletin_api_v1_convert_bulletin_post",
-        "requestBody": {
-          "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/Body_convert_bulletin_api_v1_convert_bulletin_post"
+                "additionalProperties": false,
+                "description": "Inputs of ``POST /convert`` beside the text or the files.",
+                "properties": {
+                  "date": {
+                    "anyOf": [
+                      {
+                        "format": "date",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Day of the reports (YYYY-MM-DD). A TAC has only the day of the month. Today in UTC if absent",
+                    "title": "Date"
+                  },
+                  "files": {
+                    "description": "UTF-8 text files, plain or gzip. Each holds what tac can hold",
+                    "items": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "heading": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Bulletin heading (TTAAii CCCC YYGGgg, optional BBB), for text that has none",
+                    "examples": [
+                      "SAUS31 KWBC 281700"
+                    ],
+                    "title": "Heading"
+                  },
+                  "iwxxm_version": {
+                    "default": "2025-2",
+                    "description": "IWXXM version to write",
+                    "enum": [
+                      "2025-2",
+                      "2023-1"
+                    ],
+                    "title": "Iwxxm Version",
+                    "type": "string"
+                  },
+                  "product": {
+                    "description": "TAC product",
+                    "enum": [
+                      "metar",
+                      "speci",
+                      "taf",
+                      "sigmet",
+                      "airmet",
+                      "vaa",
+                      "tca",
+                      "swxa",
+                      "vona"
+                    ],
+                    "title": "Product",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "files",
+                  "product"
+                ],
+                "title": "ConvertFiles",
+                "type": "object"
               }
             }
           },
@@ -5009,43 +3641,88 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConvertBulletinResponse"
+                  "$ref": "#/components/schemas/ConvertResponse"
                 }
               }
             },
             "description": "Successful Response"
           },
           "400": {
-            "description": "Empty bulletin - no TAC reports after the abbreviated heading"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A file or the form cannot be read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
           },
           "415": {
-            "description": "Unsupported Media Type - multipart/form-data required"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is neither JSON nor a form with files"
           },
           "422": {
-            "description": "Malformed abbreviated heading (INVALID_AHL) or missing required fields. Engine split failures may include an alias of bulletin_split_failed."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Convert a WMO bulletin",
+        "summary": "Convert TAC to IWXXM",
         "tags": [
-          "Conversion",
-          "Conversion"
+          "Convert and check"
         ]
       }
     },
     "/api/v1/decode-tac": {
       "post": {
-        "description": "Decode TAC into annotated segments and a plain-language summary.",
-        "operationId": "decode_tac_endpoint_api_v1_decode_tac_post",
+        "description": "Explain each group of a report in plain words, with the IWXXM element that holds it.",
+        "operationId": "decode_tac_text_api_v1_decode_tac_post",
         "requestBody": {
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Body_decode_tac_endpoint_api_v1_decode_tac_post"
+                "$ref": "#/components/schemas/DecodeRequest"
               }
             }
           },
@@ -5056,128 +3733,73 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DecodeTacResponse"
+                  "$ref": "#/components/schemas/DecodeResponse"
                 }
               }
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
+          },
           "415": {
-            "description": "Unsupported Media Type - multipart/form-data required"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is not JSON"
           },
           "422": {
-            "description": "Missing required product field"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Decode TAC",
         "tags": [
-          "Validation",
-          "Conversion"
+          "Convert and check"
         ]
       }
     },
     "/api/v1/lint-issue-catalog": {
       "get": {
-        "description": "Return the TAC lint and IWXXM validation issue catalog.",
+        "description": "List every code that convert, lint-tac and validate can return, with its source.",
         "operationId": "lint_issue_catalog_api_v1_lint_issue_catalog_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "product",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Product"
-            }
-          },
-          {
-            "in": "query",
-            "name": "family",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Family"
-            }
-          },
-          {
-            "in": "query",
-            "name": "issue_type",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Issue Type"
-            }
-          },
-          {
-            "in": "query",
-            "name": "source_access",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Source Access"
-            }
-          },
-          {
-            "in": "query",
-            "name": "semantic_profile",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Semantic Profile"
-            }
-          },
-          {
-            "in": "query",
-            "name": "exchange_profile",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Exchange Profile"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "content": {
@@ -5189,64 +3811,112 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "401": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
-        "summary": "Lint and validation catalog",
+        "summary": "Rule codes",
         "tags": [
-          "Validation"
+          "Catalogs"
         ]
       }
     },
     "/api/v1/lint-tac": {
       "post": {
-        "description": "Lint TAC or IWXXM XML. The body must be multipart form data.",
+        "description": "Check TAC against the ICAO and WMO rules, without converting it.",
         "operationId": "lint_tac_api_v1_lint_tac_post",
         "requestBody": {
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Body_lint_tac_api_v1_lint_tac_post"
+                "$ref": "#/components/schemas/LintRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LintTacResponse"
+                  "$ref": "#/components/schemas/LintResponse"
                 }
               }
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
+          },
           "415": {
-            "description": "Unsupported Media Type - multipart/form-data required"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is not JSON"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
-        "summary": "Lint TAC or IWXXM",
+        "summary": "Check TAC",
         "tags": [
-          "Validation"
+          "Convert and check"
         ]
       }
     },
@@ -5304,21 +3974,42 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Live check for one airport and product",
         "tags": [
           "Live check"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/live-feed": {
@@ -5451,15 +4142,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Reports from the latest live-map snapshot",
@@ -5547,11 +4258,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Cached reports in the current map view",
@@ -5576,73 +4297,23 @@
               }
             },
             "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Latest live-map evaluation snapshot",
         "tags": [
           "Live map"
-        ]
-      }
-    },
-    "/api/v1/rule-catalogs": {
-      "get": {
-        "description": "Export a package-owned trust catalog by family.",
-        "operationId": "get_rule_catalogs_api_v1_rule_catalogs_get",
-        "parameters": [
-          {
-            "description": "tac | iwxxm | conversion | dissemination | decoding",
-            "in": "query",
-            "name": "family",
-            "required": true,
-            "schema": {
-              "description": "tac | iwxxm | conversion | dissemination | decoding",
-              "title": "Family",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "product",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Product"
-            }
-          }
         ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RuleCatalogResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Rule Catalogs",
-        "tags": [
-          "Catalogs"
-        ]
+        "x-internal": true
       }
     },
     "/api/v1/rule-hits": {
@@ -5661,7 +4332,24 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "Missing or invalid Bearer token, or a token subject that is not a UUID (code invalid_subject)"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           },
           "503": {
             "description": "Work session database unavailable (code rule_hits_unavailable)"
@@ -5675,57 +4363,13 @@
         "summary": "Per-user rule hit counts",
         "tags": [
           "Catalogs"
-        ]
-      }
-    },
-    "/api/v1/selection-options": {
-      "get": {
-        "description": "List deployed registry ids for workbench / dissemination dropdowns.",
-        "operationId": "get_selection_options_api_v1_selection_options_get",
-        "parameters": [
-          {
-            "description": "conversion | tac_validation | iwxxm_validation | decoding | dissemination (first-party LIB.* ids)",
-            "in": "query",
-            "name": "kind",
-            "required": true,
-            "schema": {
-              "description": "conversion | tac_validation | iwxxm_validation | decoding | dissemination (first-party LIB.* ids)",
-              "title": "Kind",
-              "type": "string"
-            }
-          }
         ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelectionOptionsResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Selection Options",
-        "tags": [
-          "Catalogs"
-        ]
+        "x-internal": true
       }
     },
     "/api/v1/station-health": {
       "get": {
-        "description": "Serve station report cards for one availability window.\n\nThe ``icao`` and ``q`` filters narrow the station registry before grading.",
+        "description": "Serve station report cards for one availability window.\n\nThe ``icao`` filter narrows the station registry before grading.",
         "operationId": "list_station_health_api_v1_station_health_get",
         "parameters": [
           {
@@ -5741,67 +4385,13 @@
             }
           },
           {
-            "description": "Optional product filter",
-            "in": "query",
-            "name": "product",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Optional product filter",
-              "title": "Product"
-            }
-          },
-          {
-            "description": "Optional letter grade filter",
-            "in": "query",
-            "name": "grade",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Optional letter grade filter",
-              "title": "Grade"
-            }
-          },
-          {
-            "description": "Optional WMO region filter: I, II, III, IV, V, VI, or unknown",
-            "in": "query",
-            "name": "region",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Optional WMO region filter: I, II, III, IV, V, VI, or unknown",
-              "title": "Region"
-            }
-          },
-          {
-            "description": "Max stations to return (up to 5000 when filtering by region, icao, or q)",
+            "description": "Max stations to return (up to 5000 when filtering by icao)",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 100,
-              "description": "Max stations to return (up to 5000 when filtering by region, icao, or q)",
+              "description": "Max stations to return (up to 5000 when filtering by icao)",
               "maximum": 5000,
               "minimum": 1,
               "title": "Limit",
@@ -5825,24 +4415,6 @@
               "description": "Comma-separated ICAO list (max 50). Entries are 2-4 letters or digits, case-insensitive, with an optional trailing * for a prefix match (MK*).",
               "title": "Icao"
             }
-          },
-          {
-            "description": "Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring",
-            "in": "query",
-            "name": "q",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring",
-              "title": "Q"
-            }
           }
         ],
         "responses": {
@@ -5857,17 +4429,34 @@
             "description": "Successful Response"
           },
           "400": {
-            "description": "Invalid window, region, icao, or q"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid window or icao"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "List station health grades",
@@ -5943,11 +4532,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Download the Station health audit report (CSV or PDF)",
@@ -5992,23 +4591,41 @@
             "description": "Successful Response"
           },
           "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Invalid icao filter"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Live eval benchmark for Station health",
         "tags": [
           "Station health"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/station-health/incidents": {
@@ -6025,23 +4642,6 @@
               "pattern": "^(open|closed|all)$",
               "title": "Status",
               "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "icao",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 8,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Icao"
             }
           }
         ],
@@ -6060,11 +4660,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6102,23 +4712,54 @@
             "description": "Successful Response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Sign in"
           },
           "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Incident limit reached"
           },
           "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Body too large"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6129,7 +4770,8 @@
         "summary": "Open an incident",
         "tags": [
           "Station health"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/station-health/incidents/{incident_id}": {
@@ -6170,20 +4812,54 @@
             "description": "Successful Response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Sign in"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "No incident you opened"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6194,7 +4870,8 @@
         "summary": "Change, close or reopen an incident you opened",
         "tags": [
           "Station health"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/station-health/overview": {
@@ -6255,76 +4932,6 @@
           },
           {
             "in": "query",
-            "name": "icao_region",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "pattern": "^(CAR|NAM|SAM|EUR/NAT|AFI|MID|APAC|Other)$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Icao Region"
-            }
-          },
-          {
-            "in": "query",
-            "name": "wmo_region",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "pattern": "^(I|II|III|IV|V|VI)$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Wmo Region"
-            }
-          },
-          {
-            "in": "query",
-            "name": "country",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 80,
-                  "minLength": 1,
-                  "pattern": "^[A-Za-z0-9 .,'()\\-]+$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Country"
-            }
-          },
-          {
-            "in": "query",
-            "name": "group",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "pattern": "^cmo$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Group"
-            }
-          },
-          {
-            "in": "query",
             "name": "product",
             "required": false,
             "schema": {
@@ -6338,35 +4945,6 @@
                 }
               ],
               "title": "Product"
-            }
-          },
-          {
-            "in": "query",
-            "name": "q",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 32,
-                  "pattern": "^[A-Za-z0-9 .'\\-]*$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Q"
-            }
-          },
-          {
-            "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "default": "all",
-              "pattern": "^(all|ok|bad|rep|qual|conv)$",
-              "title": "Status",
-              "type": "string"
             }
           },
           {
@@ -6394,17 +4972,34 @@
             "description": "Successful Response"
           },
           "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Custom period the store cannot aggregate, or a bad date range"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "summary": "Station health overview with verdicts at the target",
@@ -6427,6 +5022,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6460,20 +5065,44 @@
             "description": "Successful Response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Sign in"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "No schedule you set"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6484,7 +5113,8 @@
         "summary": "Delete a station schedule you set",
         "tags": [
           "Station health"
-        ]
+        ],
+        "x-internal": true
       },
       "patch": {
         "description": "Create or replace the schedule for one station.",
@@ -6522,20 +5152,44 @@
             "description": "Successful Response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Sign in"
           },
           "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Body too large"
           },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6546,21 +5200,23 @@
         "summary": "Set a station schedule",
         "tags": [
           "Station health"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/validate": {
       "post": {
-        "description": "Validate TAC or IWXXM XML.\n\nWith the default layer list, the check runs airport code, TAC syntax,\nwell-formed XML, XSD, Schematron, GML references, and WMO code lists.\nNo login is required.",
-        "operationId": "validate_comprehensive_api_v1_validate_post",
+        "description": "Check an IWXXM document against the schema, the business rules and the WMO code lists.",
+        "operationId": "validate_api_v1_validate_post",
         "requestBody": {
           "content": {
-            "application/x-www-form-urlencoded": {
+            "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Body_validate_comprehensive_api_v1_validate_post"
+                "$ref": "#/components/schemas/ValidateRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -6573,43 +5229,102 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is not JSON"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
-        "summary": "Validate TAC or IWXXM",
+        "summary": "Validate IWXXM",
         "tags": [
-          "Validation",
-          "Validation"
+          "Convert and check"
         ]
       }
     },
     "/api/v1/versions": {
       "get": {
-        "description": "Get list of supported IWXXM versions.",
+        "description": "List the IWXXM versions that the API writes and checks.",
         "operationId": "get_supported_versions_api_v1_versions_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "title": "Response Get Supported Versions Api V1 Versions Get"
+                  "$ref": "#/components/schemas/VersionsResponse"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
-        "summary": "Supported IWXXM versions",
+        "summary": "IWXXM versions",
         "tags": [
-          "Conversion"
+          "Catalogs"
         ]
       }
     },
@@ -6731,15 +5446,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6750,7 +5485,8 @@
         "summary": "List Work Sessions",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       },
       "post": {
         "description": "Create a new work session owned by the authenticated user.",
@@ -6776,15 +5512,45 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6795,7 +5561,8 @@
         "summary": "Create Work Session",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/work-sessions/export": {
@@ -6812,6 +5579,26 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6822,7 +5609,8 @@
         "summary": "Export Work Sessions",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/work-sessions/import": {
@@ -6855,11 +5643,45 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
           "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
             "description": "Import file is larger than 5 MB"
           },
           "422": {
-            "description": "Not a history file, or a session in it is not valid"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6870,7 +5692,8 @@
         "summary": "Import Work Sessions",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/work-sessions/trash": {
@@ -6887,6 +5710,26 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6897,7 +5740,8 @@
         "summary": "Empty Work Session Trash",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/work-sessions/{session_id}": {
@@ -6927,15 +5771,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -6946,7 +5810,8 @@
         "summary": "Delete Work Session",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       },
       "patch": {
         "description": "Update mutable fields on an existing work session.",
@@ -6984,15 +5849,45 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The request is too large"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -7003,7 +5898,8 @@
         "summary": "Update Work Session",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/api/v1/work-sessions/{session_id}/restore": {
@@ -7033,15 +5929,35 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The API key is missing or not valid, when the server needs one"
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "An input is unknown, missing or not valid"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           }
         },
         "security": [
@@ -7052,7 +5968,8 @@
         "summary": "Restore Work Session",
         "tags": [
           "Work Sessions"
-        ]
+        ],
+        "x-internal": true
       }
     },
     "/health": {
@@ -7069,6 +5986,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests"
           },
           "503": {
             "content": {
@@ -7090,16 +6017,16 @@
   },
   "tags": [
     {
-      "description": "API health and status checks",
+      "description": "Convert TAC to IWXXM, and check TAC or IWXXM",
+      "name": "Convert and check"
+    },
+    {
+      "description": "IWXXM versions, rule codes and code names",
+      "name": "Catalogs"
+    },
+    {
+      "description": "State of the API",
       "name": "Health"
-    },
-    {
-      "description": "Convert TAC to IWXXM XML.",
-      "name": "Conversion"
-    },
-    {
-      "description": "Validate METAR TAC and IWXXM XML content through multiple validation layers",
-      "name": "Validation"
     }
   ]
 }

@@ -24,7 +24,6 @@ from schemas.iwxxm_validation import (
     MeteorologicalFeature,
     NilReason,
     VolcanicAviationColourCode,
-    get_namespace_version,
     is_supported_iwxxm_version,
     is_valid_meteorological_feature,
     is_valid_nil_reason,
@@ -143,57 +142,6 @@ class TestIWXXMVersions:
         assert "2021-2" in versions
         assert "2023-1" in versions
         assert "2025-2" in versions
-
-
-class TestNamespaceVersionExtraction:
-    """Test IWXXM namespace version extraction."""
-
-    def test_extract_version_2023_1(self) -> None:
-        """Test extracting 2023-1 version from XML."""
-        xml = """<?xml version="1.0"?>
-<iwxxm:SPECI xmlns:iwxxm="http://icao.int/iwxxm/2023-1">
-</iwxxm:SPECI>"""
-        version = get_namespace_version(xml)
-        assert version == "2023-1"
-
-    def test_extract_version_2025_2(self) -> None:
-        """Test extracting 2025-2 version from XML."""
-        xml = """<?xml version="1.0"?>
-<iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2025-2">
-</iwxxm:METAR>"""
-        version = get_namespace_version(xml)
-        assert version == "2025-2"
-
-    def test_extract_version_2021_2(self) -> None:
-        """Test extracting 2021-2 version from XML."""
-        xml = """<iwxxm:SPECI xmlns:iwxxm="http://icao.int/iwxxm/2021-2">
-</iwxxm:SPECI>"""
-        version = get_namespace_version(xml)
-        assert version == "2021-2"
-
-    def test_missing_namespace_raises_error(self) -> None:
-        """Test that missing IWXXM namespace raises error."""
-        xml = """<?xml version="1.0"?>
-<iwxxm:SPECI>
-</iwxxm:SPECI>"""
-        with pytest.raises(ValueError, match=r".*"):
-            get_namespace_version(xml)
-
-    def test_invalid_namespace_raises_error(self) -> None:
-        """Test that invalid namespace raises error."""
-        xml = """<?xml version="1.0"?>
-<iwxxm:SPECI xmlns:iwxxm="http://example.com/invalid">
-</iwxxm:SPECI>"""
-        with pytest.raises(ValueError, match=r".*"):
-            get_namespace_version(xml)
-
-    def test_unsupported_version_raises_error(self) -> None:
-        """Test that unsupported version raises error."""
-        xml = """<?xml version="1.0"?>
-<iwxxm:SPECI xmlns:iwxxm="http://icao.int/iwxxm/9999-9">
-</iwxxm:SPECI>"""
-        with pytest.raises(ValueError, match=r".*"):
-            get_namespace_version(xml)
 
 
 class TestMetadataValidation:

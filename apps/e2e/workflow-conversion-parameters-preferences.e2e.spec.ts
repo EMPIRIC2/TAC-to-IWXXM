@@ -18,9 +18,9 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
     await openConverterForE2e(page);
     await openConvertSettings(page);
 
-    // Report options (UI redesign phase 2): report type, Keep remarks, Multiple reports.
+    // Report options (UI redesign phase 2): report type, file name, Multiple reports.
     await page.getByTestId('product-type-select').selectOption('METAR');
-    await page.getByTestId('keep-remarks-toggle').uncheck();
+    await page.getByTestId('output-filename-input').fill('PARAMS');
     await page.getByTestId('convert-options-done').click();
 
     await convertManualMetar(

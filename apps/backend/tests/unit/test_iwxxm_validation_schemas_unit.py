@@ -11,7 +11,6 @@ from src.schemas.iwxxm_validation import (
     NilReason,
     VolcanicAviationColourCode,
     extract_iwxxm_namespace_version,
-    get_namespace_version,
     is_supported_iwxxm_version,
     is_valid_meteorological_feature,
     is_valid_nil_reason,
@@ -100,20 +99,3 @@ class TestValidationHelpers:
     def test_extract_iwxxm_namespace_version_unsupported(self):
         with pytest.raises(ValueError, match="Unsupported IWXXM version"):
             extract_iwxxm_namespace_version("http://icao.int/iwxxm/2099-1")
-
-    def test_get_namespace_version_success(self):
-        xml = '<root xmlns:iwxxm="http://icao.int/iwxxm/2025-2" />'
-        assert get_namespace_version(xml) == "2025-2"
-
-    def test_get_namespace_version_legacy_3_0_success(self):
-        xml = '<root xmlns:iwxxm="http://icao.int/iwxxm/3.0" />'
-        assert get_namespace_version(xml) == "3.0"
-
-    def test_get_namespace_version_missing_namespace_raises(self):
-        with pytest.raises(ValueError, match="namespace not found"):
-            get_namespace_version("<root/>")
-
-    def test_get_namespace_version_unsupported_raises(self):
-        xml = '<root xmlns:iwxxm="http://icao.int/iwxxm/2099-1" />'
-        with pytest.raises(ValueError, match="Unsupported IWXXM version"):
-            get_namespace_version(xml)

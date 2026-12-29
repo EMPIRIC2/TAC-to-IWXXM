@@ -388,16 +388,17 @@ class TestE2EAuthenticationFlow:
         response = await e2e_client.post(
             "/api/v1/convert",
             json={
-                "metars": ["METAR KJFK 121853Z 24008KT 10SM FEW250 M04/M17 A3034 RMK AO2 SLP279 T10441172"],
-                "version": "2023-1",
+                "tac": "METAR KJFK 121853Z 24008KT 10SM FEW250 M04/M17 A3034 RMK AO2 SLP279 T10441172",
+                "iwxxm_version": "2023-1",
+                "product": "metar",
             },
             headers={"Authorization": f"Bearer {e2e_auth_token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert "results" in data
-        assert isinstance(data["results"], list)
+        assert data["ok"] is True
+        assert len(data["reports"]) == 1
 
     @pytest.mark.asyncio
     async def test_token_validation_and_user_context(self, e2e_client, e2e_auth_token):
@@ -423,22 +424,16 @@ class TestE2EConversionPipeline:
         """Test complete single METAR conversion workflow."""
         metar = "METAR KJFK 121853Z 24008KT 10SM FEW250 M04/M17 A3034 RMK AO2 SLP279 T10441172"
 
-        response = await e2e_client.post("/api/v1/convert", json={"metars": [metar], "version": "2023-1"})
+        response = await e2e_client.post(
+            "/api/v1/convert", json={"tac": metar, "iwxxm_version": "2023-1", "product": "metar"}
+        )
 
         assert response.status_code == 200
         data = response.json()
-        assert "results" in data
-
-        if len(data["results"]) > 0:
-            result = data["results"][0]
-            assert "content" in result or "error" in result
-
-            if "content" in result:
-                # Validate IWXXM structure
-                content = result["content"]
-                assert "<?xml" in content
-                assert "iwxxm" in content.lower()
-                assert "KJFK" in content
+        content = data["reports"][0]["iwxxm"]
+        assert content.startswith("<?xml")
+        assert "iwxxm" in content
+        assert "KJFK" in content
 
     @pytest.mark.asyncio
     async def test_batch_conversion_with_mixed_results(self, e2e_client):
@@ -449,39 +444,14 @@ class TestE2EConversionPipeline:
             "METAR EGLL 121850Z 09012KT 9999 FEW040 05/M01 Q1023 NOSIG",
         ]
 
-        response = await e2e_client.post("/api/v1/convert", json={"metars": metars, "version": "2023-1"})
-
-        assert response.status_code == 200
-        data = response.json()
-        assert "results" in data
-        results = data["results"]
-
-        # Should have results for all METARs (success or error)
-        assert len(results) <= len(metars)
-
-    @pytest.mark.asyncio
-    async def test_conversion_with_validation(self, e2e_client):
-        """Test conversion with comprehensive validation layers."""
-        metar = "METAR KJFK 121853Z 24008KT 10SM FEW250 M04/M17 A3034 RMK AO2 SLP279 T10441172"
-
         response = await e2e_client.post(
-            "/api/v1/convert",
-            json={
-                "metars": [metar],
-                "version": "2023-1",
-                "validation-level": "comprehensive",
-                "stop-on-error": True,
-            },
+            "/api/v1/convert", json={"tac": "\n".join(metars), "iwxxm_version": "2023-1", "product": "metar"}
         )
 
         assert response.status_code == 200
         data = response.json()
-
-        if len(data["results"]) > 0:
-            result = data["results"][0]
-            if "validation" in result:
-                validation = result["validation"]
-                assert isinstance(validation, dict)
+        assert data["ok"] is False
+        assert [report["ok"] for report in data["reports"]] == [True, False, True]
 
 
 # =============================================================================
@@ -495,17 +465,12 @@ class TestE2EErrorHandlingAndRecovery:
     """Test error handling and recovery with real services."""
 
     @pytest.mark.asyncio
-    @pytest.mark.asyncio
-    @pytest.mark.asyncio
     async def test_malformed_request_handling(self, e2e_client):
         """Test handling of malformed requests."""
         # Send invalid JSON payload
         response = await e2e_client.post(
             "/api/v1/convert",
-            json={
-                "metars": "NOT_A_LIST",  # Should be a list
-                "version": "invalid-version",
-            },
+            json={"tac": "\n".join("NOT_A_LIST"), "iwxxm_version": "invalid-version", "product": "metar"},
         )
 
         # Should return 400 or 422, not 500
@@ -527,7 +492,9 @@ class TestE2EPerformanceAndScalability:
         start_time = time.time()
         responses = []
         for _ in range(3):
-            response = await e2e_client.post("/api/v1/convert", json={"metars": metars, "version": "2023-1"})
+            response = await e2e_client.post(
+                "/api/v1/convert", json={"tac": "\n".join(metars), "iwxxm_version": "2023-1", "product": "metar"}
+            )
             responses.append(response)
         elapsed_time = time.time() - start_time
         assert all(r.status_code in {200, 400, 422} for r in responses)
@@ -542,11 +509,16 @@ class TestE2EFullEndpointCoverage:
         """Test POST /api/v1/convert - Convert METAR to IWXXM."""
         response = await e2e_client.post(
             "/api/v1/convert",
-            json={"metars": ["METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034"], "version": "2023-1"},
+            json={
+                "tac": "METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034",
+                "iwxxm_version": "2023-1",
+                "product": "metar",
+            },
         )
         assert response.status_code == 200
         data = response.json()
-        assert "results" in data or "conversions" in data
+        assert data["ok"] is True
+        assert data["reports"][0]["iwxxm"]
 
     @pytest.mark.asyncio
     async def test_versions_endpoint(self, e2e_client):
@@ -564,25 +536,6 @@ class TestE2EFullEndpointCoverage:
         assert response.status_code == 200
         data = response.json()
         assert "status" in data or "alive" in data or "ok" in str(data).lower()
-
-    @pytest.mark.asyncio
-    async def test_compressed_upload_endpoint(self, e2e_client):
-        """Test uploading compressed METAR files."""
-        import io
-        import zipfile
-
-        # Create a simple ZIP with METAR file
-        zip_buffer = io.BytesIO()
-        with zipfile.ZipFile(zip_buffer, "w") as zf:
-            zf.writestr("metars.txt", "METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034\n")
-        zip_buffer.seek(0)
-
-        response = await e2e_client.post(
-            "/api/v1/convert/upload", files={"file": ("metars.zip", zip_buffer, "application/zip")}
-        )
-
-        # Endpoint may not exist, but test the attempt
-        assert response.status_code in [200, 404, 405]
 
 
 # =============================================================================

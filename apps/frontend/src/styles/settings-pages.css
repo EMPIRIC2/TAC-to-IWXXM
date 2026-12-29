@@ -923,31 +923,6 @@
     font-weight: 600;
   }
 
-  .pg-details {
-    border-top: 1px solid var(--rule);
-  }
-
-  .pg-details > summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--control-height);
-    padding: 0 calc(16 * var(--px));
-    color: var(--primary);
-    font-size: var(--text-control);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .pg-details--plain {
-    margin: 0 calc(-16 * var(--px));
-  }
-
-  .pg-details--plain {
-    margin: 0 calc(-16 * var(--px));
-  }
-
   .pg-dl2 {
     display: grid;
     grid-template-columns: calc(140 * var(--px)) minmax(0, 1fr);
@@ -1137,8 +1112,7 @@
       transition: transform 0.18s ease;
     }
 
-    .pg-reveal,
-    .pg-details[open] > :not(summary) {
+    .pg-reveal {
       animation: pg-reveal 0.18s ease-out;
     }
 

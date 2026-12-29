@@ -11,9 +11,8 @@ from fastapi import APIRouter, Response
 from iwxxm_validate import rust_available
 from iwxxm_validate.schematron_saxon import saxon_ready
 
-from src.schemas.conversion import HealthResponse
-
-from .conversion_api_surface import api_surface
+from src.models.public_api import HealthResponse
+from tac2iwxxm import convert
 
 router = APIRouter(tags=["Health"])
 
@@ -46,13 +45,10 @@ def health(response: Response) -> HealthResponse:
         Health state.
     """
     try:
-        test_metar = "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005="
-        _ = api_surface.convert_metar_tac_with_metadata(test_metar, validate=False)
-        tac2iwxxm_available = True
-        status = "healthy"
+        tac2iwxxm_available = convert("METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=", product="METAR").ok
     except Exception:
         tac2iwxxm_available = False
-        status = "degraded"
+    status = "healthy" if tac2iwxxm_available else "degraded"
     full_engine = saxon_ready()
     schematron_available = full_engine or rust_available()
     if not full_engine:

@@ -25,14 +25,7 @@ vi.mock('next-themes', () => ({
 
 const onNavigate = vi.fn();
 const renderPage = (props: Partial<Parameters<typeof PreferencesPage>[0]> = {}) =>
-  render(
-    <PreferencesPage
-      onOpenCatalog={vi.fn()}
-      onNavigate={onNavigate}
-      signedIn={false}
-      {...props}
-    />,
-  );
+  render(<PreferencesPage onNavigate={onNavigate} signedIn={false} {...props} />);
 
 const section = (id: string) => screen.getByTestId(`prefs-section-${id}`);
 const openSection = async (user: ReturnType<typeof userEvent.setup>, id: string) => {
@@ -126,10 +119,9 @@ describe('PreferencesPage', () => {
     expect(screen.getByText('UTC only.')).toBeInTheDocument();
     await openSection(user, 'c');
     await user.selectOptions(screen.getByTestId('pref-report-type'), 'TAF');
-    await user.click(screen.getByTestId('pref-keep-remarks'));
     await user.click(screen.getByTestId('pref-convert-on-paste'));
     await user.click(screen.getByTestId('pref-results-collapsed'));
-    expect(screen.getByText('TAF by default. Leave out remarks.')).toBeInTheDocument();
+    expect(screen.getByText('TAF by default.')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('prefs-save'));
     await waitFor(() =>
@@ -146,7 +138,6 @@ describe('PreferencesPage', () => {
     expect(readAppPreferences()).toMatchObject({
       showLocalTime: false,
       defaultReportType: 'TAF',
-      keepRemarks: false,
       convertOnPaste: true,
       startResultsCollapsed: false,
     });
@@ -197,13 +188,7 @@ describe('PreferencesPage', () => {
     const save = vi.spyOn(download, 'downloadJson').mockImplementation(() => undefined);
     const clear = vi.spyOn(localData, 'clearLocalData').mockResolvedValue(3);
     const onCleared = vi.fn();
-    render(
-      <PreferencesPage
-        onOpenCatalog={vi.fn()}
-        onNavigate={onNavigate}
-        signedIn={false}
-      />,
-    );
+    render(<PreferencesPage onNavigate={onNavigate} signedIn={false} />);
     await openSection(user, 'y');
     expect(screen.getByText('Stored in this browser only.')).toBeInTheDocument();
     await user.click(screen.getByTestId('prefs-export'));

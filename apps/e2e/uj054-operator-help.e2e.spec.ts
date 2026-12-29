@@ -21,14 +21,7 @@ test.describe('UJ-054 operator Help', () => {
     await expect(page).toHaveURL(/\/help$/);
     const help = page.getByTestId('help-page');
 
-    for (const id of [
-      'quick-path',
-      'paste-tac',
-      'product-pick',
-      'notes',
-      'sending',
-      'beta',
-    ]) {
+    for (const id of ['quick-path', 'paste-tac', 'product-pick', 'notes', 'beta']) {
       await expect(help.getByTestId(`help-section-${id}`)).toBeVisible();
     }
 

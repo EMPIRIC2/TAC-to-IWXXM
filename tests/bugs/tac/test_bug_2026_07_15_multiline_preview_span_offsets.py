@@ -1,9 +1,8 @@
-"""BUG-2026-07-15 - multi-line soft-preview failed_spans vs editor buffer.
+"""BUG-2026-07-15 - issue offsets of a multi-line paste.
 
-When ``preview=true`` converts a multi-line ``manual_text``, each line is
-converted separately. ``failed_spans`` must use offsets relative to the full
-buffer so the workbench Failed-TAC cue highlights the failing line, not an
-earlier one.
+Each METAR line is converted on its own. The issues of a report give offsets in
+the ``tac`` of that report, so the page marks the failing line and not an earlier
+one.
 """
 
 from __future__ import annotations
@@ -38,40 +37,21 @@ def client() -> TestClient:
     app.dependency_overrides.clear()
 
 
-def test_multiline_soft_preview_failed_spans_align_to_full_buffer(
+def test_multiline_issue_offsets_point_into_their_own_report(
     client: TestClient,
 ) -> None:
-    """Span slices of the full buffer must contain the bad second-line TAC."""
-    buf = f"{LINE_GOOD}\n{LINE_BAD}"
     response = client.post(
         "/api/v1/convert",
-        files={
-            "manual_text": (None, buf),
-            "preview": (None, "true"),
-            "iwxxm_version": (None, "2023-1"),
-            "product": (None, "METAR"),
-        },
+        json={"tac": f"{LINE_GOOD}\n{LINE_BAD}", "product": "metar"},
     )
     assert response.status_code == 200
-    payload = response.json()
-    spans = payload.get("failed_spans") or []
-    assert spans, "expected at least one failed_span for the bad line"
-
-    bad_line_start = buf.index(LINE_BAD)
-    overlapping = []
-    for span in spans:
-        start = span["start"]
-        end = span["end"]
-        assert 0 <= start <= end <= len(buf)
-        slice_text = buf[start:end]
-        # Must not exclusively highlight the good first line.
-        assert not (end <= bad_line_start and LINE_GOOD.startswith(slice_text[:20]))
-        if start >= bad_line_start or (start < bad_line_start and end > bad_line_start):
-            overlapping.append(slice_text)
-
-    assert overlapping, (
-        f"failed_spans did not overlap the bad second line; spans={spans!r} "
-        f"bad_line_start={bad_line_start}"
-    )
-    # At least one span slice should be taken from the second line region.
-    assert any(LINE_BAD[:8] in text or text in LINE_BAD for text in overlapping)
+    good, bad = response.json()["reports"]
+    assert (good["ok"], good["tac"]) == (True, LINE_GOOD)
+    assert (bad["ok"], bad["tac"]) == (False, LINE_BAD)
+    spans = [
+        (issue["start"], issue["end"])
+        for issue in bad["issues"]
+        if issue["start"] is not None
+    ]
+    assert spans, bad["issues"]
+    assert all(0 <= start < end <= len(LINE_BAD) for start, end in spans), spans

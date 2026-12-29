@@ -58,10 +58,10 @@ def test_convert_issues_roll_up_to_info_warn_error_counts(client: TestClient) ->
         ("files", ("valid.tac", VALID_METAR, "text/plain")),
         ("files", ("invalid.tac", INVALID_METAR, "text/plain")),
     ]
-    response = client.post("/api/v1/convert", files=files)
+    response = client.post("/api/v1/convert", files=files, data={"product": "metar"})
     assert response.status_code == 200, response.text[:500]
     payload = response.json()
-    issues = payload.get("issues") or []
+    issues = [issue for report in payload["reports"] for issue in report["issues"]]
     assert len(issues) >= 1
     for issue in issues:
         assert "severity" in issue
@@ -73,55 +73,23 @@ def test_convert_issues_roll_up_to_info_warn_error_counts(client: TestClient) ->
     assert counts["error"] >= 1
 
 
-def test_validate_issues_roll_up_via_level_field(client: TestClient) -> None:
-    """Validate uses ``level`` (not ``severity``); catalog must normalize both."""
-    # Intentionally non-IWXXM so the route still returns a ValidateResponse with issues.
-    xml = "<?xml version='1.0'?><not-iwxxm/>"
-    response = client.post(
-        "/api/v1/validate",
-        files={
-            "xml_content": (None, xml),
-            "iwxxm_version": (None, "2025-2"),
-            "profile": (None, "ICAO_2025"),
-            "layers": (None, "ALL"),
-        },
-    )
+def test_validate_issues_roll_up(client: TestClient) -> None:
+    """Validate issues have the same severity words."""
+    response = client.post("/api/v1/validate", json={"iwxxm": "<?xml version='1.0'?><not-iwxxm/>"})
     assert response.status_code == 200, response.text[:800]
-    payload = response.json()
-    assert "is_valid" in payload
-    assert "total_issues" in payload or "issues" in payload
-    issues = list(payload.get("issues") or [])
-    package_issues = list(payload.get("package_issues") or [])
-    assert issues or package_issues or payload.get("is_valid") is False
-
-    if issues:
-        for issue in issues:
-            assert "level" in issue
-            assert _normalize_severity(issue["level"]) in {"info", "warning", "error"}
-        counts = severity_counts(issues)
-        assert sum(counts.values()) == len(issues)
-        assert counts["error"] + counts["warning"] + counts["info"] >= 1
-
-    if package_issues:
-        # Package rows may use severity; still countable.
-        for issue in package_issues:
-            key = "severity" if "severity" in issue else "level"
-            assert key in issue
-        assert sum(severity_counts(package_issues).values()) == len(package_issues)
+    counts = severity_counts(response.json()["issues"])
+    assert counts["error"] >= 1
 
 
 def test_lint_tac_issues_roll_up_to_severity_counts(client: TestClient) -> None:
     """Lint-tac issues feed the same weekly catalog buckets."""
     response = client.post(
         "/api/v1/lint-tac",
-        files={
-            "manual_text": (None, INVALID_METAR),
-            "product": (None, "METAR"),
-        },
+        json={"tac": INVALID_METAR, "product": "METAR"},
     )
     assert response.status_code == 200, response.text[:500]
     payload = response.json()
-    issues = payload.get("issues") or []
+    issues = payload.get("issues", [])
     assert isinstance(issues, list)
     # Empty is allowed for some soft paths; when present, severity must roll up.
     if issues:

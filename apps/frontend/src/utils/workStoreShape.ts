@@ -54,9 +54,7 @@ const hasTexts = (value: Row) =>
   );
 
 const hasNullables = (value: Row) =>
-  ['sessionId', 'xml', 'failure', 'semanticProfile'].every((key) =>
-    textOrNull(value[key]),
-  );
+  ['sessionId', 'xml', 'failure'].every((key) => textOrNull(value[key]));
 
 const hasLists = (value: Row) =>
   Array.isArray(value.notes) &&
@@ -94,7 +92,6 @@ export function cleanOptions(value: unknown): ConvertOptions {
   return {
     product: pick('product', isText),
     outputName: pick('outputName', isText),
-    keepRemarks: pick('keepRemarks', isBool),
     multiple: pick('multiple', isBool),
   };
 }

@@ -14,8 +14,8 @@ See JSON `pct_with_tests` (**97.9%** with tests; 5 deferred walkthrough/auth/emp
 
 | Topic | Policy | Test |
 |-------|--------|------|
-| Soft preview vs publish | Soft preview never equals Valid; `OUTPUT_VALIDATION_WARNING` blocks download | `test_interop_policies.py`, FE `resultCard` |
-| OVW catalog meaning | `OUTPUT_VALIDATION_WARNING` listed in ISSUE_CATALOG + IWXXM catalog with when-it-fires copy | `test_output_validation_warning_catalog.py` (TC-F7-045) |
+| Soft preview vs publish | Soft preview never equals Valid; a report with an error issue has `ok: false` | `test_interop_policies.py`, FE `resultCard` |
+| Issue code meaning | Every code an answer can hold is in the rule code list with its meaning (`OUTPUT_VALIDATION_WARNING` is replaced by the code of each failed check) | `apps/backend/tests/unit/test_fr105_json_api.py` (TC-API-003) |
 | RMK annex3 vs iwxxm_us | annex3 emits `REMARKS_EXCLUDED`; iwxxm_us may retain | `test_annex3_excludes_rmk_while_iwxxm_us_may_retain` |
 | GTS / AHL | Library peels AHL for METAR/SPECI/TAF; TT must match product (SA ok for SPECI; METAR body under SPECI → empty_bulletin) | cross-product GTS tests + heading_paste |
 | SIGMET CNL vs DECR | CNL → `isCancelReport`; DECR → `WEAKEN` | `test_sigmet_cnl_and_decr_coexist_as_distinct_behaviors` |
@@ -26,7 +26,7 @@ See JSON `pct_with_tests` (**97.9%** with tests; 5 deferred walkthrough/auth/emp
 | Category | Status |
 |----------|--------|
 | Soft-preview honesty | Addressed (FE + interop) |
-| Publish / download gate | Addressed (`OUTPUT_VALIDATION_WARNING`) |
+| Publish / download gate | Addressed (`ok: false`) |
 | Validate-on-TAC message | Addressed (wellformed TAC detect) |
 | New TAC mode reset / top bar | Addressed in Convert page (`convert/ConvertPage.test.tsx`) |
 | Operator instructions | Expounded Convert Help + public `/help` one-pager (Convert vs Validate, soft preview, paste tips, bulletin date, pitfalls) |

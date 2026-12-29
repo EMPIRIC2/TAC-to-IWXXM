@@ -11,16 +11,18 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-from typing import Any, cast
+from typing import Any
 
 from fastapi import FastAPI
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from starlette.types import ASGIApp, ExceptionHandler, Receive, Scope, Send
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from src.api_errors import error_body, rate_limit_error
 
 logger = logging.getLogger(__name__)
 
@@ -267,7 +269,7 @@ class MaxBodySizeMiddleware:
             if length > max_bytes:
                 response = JSONResponse(
                     status_code=413,
-                    content={"detail": (f"Request body exceeds maximum of {max_bytes} bytes")},
+                    content=error_body(413, f"The request is larger than {max_bytes} bytes."),
                 )
                 await response(scope, receive, send)
                 return
@@ -297,7 +299,7 @@ def install_abuse_controls(app: FastAPI, limiter: Limiter | None = None) -> Limi
     app.state.limiter = lim
     app.add_exception_handler(
         RateLimitExceeded,
-        cast(ExceptionHandler, _rate_limit_exceeded_handler),
+        rate_limit_error,
     )
     app.add_middleware(SlowAPIMiddleware)
     app.add_middleware(MaxBodySizeMiddleware)

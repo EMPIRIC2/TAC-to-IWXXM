@@ -63,7 +63,7 @@ apps/frontend (static — DOKS/CDN or Vite dev)
  ▼
 apps/backend (FastAPI — DOKS)
  ├── packages/auth — Supabase Auth JWT verify (JWKS); FE-direct login
- ├── public /api/v1/* (convert/validate/lint/decode/preview) + abuse controls
+ ├── public /api/v1/* (convert/validate/lint/decode) + abuse controls
  ├── /api/v1/work-sessions* → DigitalOcean Postgres (owner = Supabase user id)
  ├── packages/tac-validate | tac2iwxxm | iwxxm-validate | dissemination
  └── schema cache (official pins) → optional vendor/schemas materialization
@@ -171,7 +171,7 @@ Context: epic-922-synthesis (archived. see session-store `~/.cursor/workflow/EMP
 
 ### apps/backend
 
-- **Purpose**: Single HTTP API for health, conversion, validation, lint, decode, soft-preview,
+- **Purpose**: Single HTTP API for health, conversion, validation, lint, decode,
  dissemination, **optional Auth** (FE Supabase + BE JWKS via `packages/auth`), and **JWT-gated**
  `/api/v1/work-sessions*` (hybrid operator sessions). Convert/lint/validate remain **public** (no JWT)
  with abuse controls (public operator app Amended). **No** `/admin/*` (operator workbench).
@@ -236,7 +236,7 @@ Context: epic-922-synthesis (archived. see session-store `~/.cursor/workflow/EMP
  in-bar peers are byte-identical. keep files that fail. Does not merge packages.
 - **SoC**: **No** FastAPI or Supabase imports.
 - **Conversion catalog**: Package-owned Conversion trust-catalog rows
- (aggregated as `GET /api/v1/rule-catalogs?family=conversion`) are one row per semantic
+ are one row per semantic
  profile with a 1–3 sentence operator `summary` and `issue_type=profile` (`policy`
  reserved). Descriptions prefer existing profile registry / prose ( clean).
 - **Runtime**: Pure Python v0. optional **Rust/PyO3** hotspots after benchmarks (not Cython).
@@ -260,11 +260,10 @@ Context: epic-922-synthesis (archived. see session-store `~/.cursor/workflow/EMP
  `issue_type` ( vocabulary), optional `severity`, `source_*`, and optional
  `conform_note`. Null/omit when unknown; FE must not invent defaults. Prefer `content`
  for glossary tokens that explain TAC groups/codes. best-effort public sources only.
- Aggregated via `GET /api/v1/rule-catalogs?family=decoding` .
 - **code-name dictionary deepen**: Glossary tokens may also carry operator dictionary
  tags — `products` (list), `countries` (list; `INTL` for international), and
  `wmo_amendment` (string or null). Exposed via `GET /api/v1/code-name-dictionary` for
- the primary shell **Code names** tab (filter/search). Does not replace rule-catalogs.
+ the primary shell **Code names** tab (filter/search).
 - **Migration**: Logic moves from `tac2iwxxm.decode` / `glossary`; `tac2iwxxm` re-exports for
  one release then deprecates those entry points. **** keeps the shims, the legacy
  parsers, and the multi-pin compares.
@@ -401,28 +400,13 @@ with aliases during one CalVer window. DX tests: ``…``.
  the selected TAC product. Do not score AHL tokens as METAR/TAF syntax.
 - **operator AHL entry (F7 deepen)**: Conversion parameters include a full AHL
  heading field (`TTAAii CCCC YYGGgg` optional BBB) that syncs Bulletin ID and
- Issuing Center. Sent as multipart `ahl` on `/convert-bulletin`. Multi-file
- uploads with per-file AHL are converted independently (not joined into one
- bulletin).
-- ** profile picker **: Labeled Profile (Annex 3 / IWXXM-US) at converter **top**.
- applied to convert/lint/validate. accessible name+label.
-- **general TAC conversion delta**: Product select (7 TAC values + **IWXXM** pass-through + auto-detect), profile
- select (`annex3` | `iwxxm_us`), version control; values passed via `conversion_params` /
- multipart to `/api/v1/convert`.
-- **operator workbench convert-params **: Hard Convert maps Bulletin ID, Issuing Center, On Error →
- `stop_on_error`, and Strict Validation → `validate_output`/`validation_level`. Soft-preview
- skips post-convert validation. Console Log Level filters workbench lines client-side.
- ** **: `log_level` also sets backend/package **logger verbosity**. **
- **: Bulletin ID and Issuing Center are labeled, editable, and sent on convert
- (empty → discover-from-AHL or defaults).
- Upload accept: `.txt`, `.metar`, `.tac`.
+ Issuing Center. `POST /api/v1/convert` reads the heading in the text; an API caller can
+ send it as `heading`. Files are converted independently (not joined into one bulletin).
+- **Convert requests (FR-105)**: the page sends JSON with `tac` and `product`; the API uses the ICAO
+ profile and IWXXM 2025-2 unless the request names 2023-1.
 - **operator workbench delta (public operator app amend)**: Debounced **public** calls to lint/decode/validate/preview with
  AbortController. span highlight + hover. collapsible Code|Explanation decode panel. toggleable
  live IWXXM. pull-up console. **local** operator workbench session persist/resume (IndexedDB, not server).
-- **operator workbench input modes **: TAC | AHL bulletin (`/convert-bulletin`). Accept `.xml`/`.gz` (inflate). `log_level` +
- `include_nil_reasons` on Convert. Log Level filters Conversion log + console for lint/validate
- process messages. **Validation**: / TC-operator workbench-007 : auto-switch
- required. operator workbench status unchanged.
 - **operator workbench golden examples **: Static frontend catalog (copied package
  goldens) + Examples control in FileConverter. loads TAC / AHL / happy-path IWXXM into
  existing modes. sets product/inputMode. demo labeling. No new API routes. Soft-fail XML
@@ -552,7 +536,7 @@ build, the sitemap check, and the live gate.
 
 ### Public convert + optional Auth
 
-- **Purpose**: Keep convert/validate/lint/decode/preview public. optional Supabase
+- **Purpose**: Keep convert/validate/lint/decode public. optional Supabase
  Auth only for long-term server sessions (hybrid operator sessions). Abuse controls remain.
 - **Source**: . **public operator app Amended**hybrid operator sessions. [AGENTS.md](../AGENTS.md).
 
@@ -758,7 +742,7 @@ build, the sitemap check, and the live gate.
  to METAR and SPECI quality bar through TCA quality bar. Completes the eight-family TAC→IWXXM converter set. TAC AHL `FN` → IWXXM `LN`.
  Registry-backed lint . golden policy .
 - **Status**: **Done** (PR ).
-- **API**: Additive **`product=swxa`** on convert / convert-bulletin / lint-tac / decode-tac
+- **API**: Additive **`product=swxa`** on convert / lint-tac / decode-tac
  (api-contract). No new routes or deployable. No `swx` alias.
 - **Components**: `packages/tac-validate`, `tac2iwxxm`, `iwxxm-validate`. domain docs. fixtures.
 - **Journeys / tests**: ****. quality bar-001..006. cycle -*.
@@ -808,7 +792,7 @@ build, the sitemap check, and the live gate.
  (`iwxxm:VolcanoObservatoryNoticeForAviation`) quality peer to METAR and SPECI quality bar through SWXA quality bar. Guidance file silent.
  XSD + SCH + `vona-A7-1` + PANS-MET. Full operator workbench product surface this cycle .
 - **Status**: **Planned** (epic ).
-- **API**: Additive **`product=vona`** on convert / convert-bulletin / lint-tac / decode-tac
+- **API**: Additive **`product=vona`** on convert / lint-tac / decode-tac
  (api-contract). No new routes or deployable. Keep-whole multiline TAC.
 - **Components**: `packages/tac-validate`, `tac2iwxxm`, `iwxxm-validate`. FE product picker +
  Examples catalog. domain docs. fixtures.
@@ -896,7 +880,7 @@ build, the sitemap check, and the live gate.
 | 1. Split | Bulletin | `tac2iwxxm` bulletin splitter | One TAC report each |
 | 2. TAC lint | TAC report | `tac-validate` (+ optional spans) | Issues or pass |
 | 2b. Decode | TAC report | `tac2iwxxm` decode segments | Ordered Code\|Explanation |
-| 3. Convert | TAC + product + profile + version | `tac2iwxxm` (hard or soft-preview) | IWXXM XML (+ failed markers) |
+| 3. Convert | TAC + product + profile + version | `tac2iwxxm` | IWXXM XML (+ issues) |
 | 4. IWXXM validate | IWXXM XML (+ profile) | `iwxxm-validate` (XSD + Schematron) | Pass or fail report (+ optional spans) |
 | 5a. API path | Results | Backend JSON | UI / client |
 | 5b. ingest worker | Pass | Store (no push sinks in v1) | Published artifact |

@@ -15,10 +15,27 @@ from pathlib import Path
 from typing import Optional
 
 from src.clients.aviation_weather_client import AviationWeatherClient
-from src.utilities.conversion import convert_metar_tac_with_metadata
+from src.models.public_api import IwxxmVersion, ValidateRequest, ValidateResponse
+from src.services.validate_document import validate_document
+
+from tac2iwxxm import convert
 
 # METARs fetched once from aviationweather.gov and committed, so tests need no network.
 GENERATED_SAMPLES = Path(__file__).resolve().parents[3] / "data" / "_test-data" / "generated-tests"
+
+
+def convert_tac(tac: str, iwxxm_version: IwxxmVersion = "2025-2") -> str:
+    """Convert one METAR or SPECI and return the document."""
+    result = convert(tac, product=tac.split()[0], iwxxm_version=iwxxm_version)
+    assert result.ok, [issue.message for issue in result.issues]
+    assert result.xml
+    return result.xml
+
+
+def convert_and_validate(tac: str, iwxxm_version: IwxxmVersion = "2025-2") -> tuple[str, ValidateResponse]:
+    """Convert one METAR or SPECI, then run every check of ``POST /validate`` on the document."""
+    xml = convert_tac(tac, iwxxm_version)
+    return xml, validate_document(ValidateRequest(iwxxm=xml, iwxxm_version=iwxxm_version))
 
 
 @dataclass
@@ -80,7 +97,7 @@ class IntegrationTestHelper:
 
             # Convert METAR TAC to IWXXM
             try:
-                converted_iwxxm, _ = convert_metar_tac_with_metadata(raw_tac)
+                converted_iwxxm = convert_tac(raw_tac)
                 result.converted_iwxxm = converted_iwxxm
             except Exception as e:
                 result.conversion_error = str(e)

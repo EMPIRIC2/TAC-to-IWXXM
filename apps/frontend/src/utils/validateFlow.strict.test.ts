@@ -5,11 +5,21 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { installWorkApi } from '@/test/workApiFake';
+import { WORK_FIXTURES, installWorkApi } from '@/test/workApiFake';
 import { validateReport } from './validateFlow';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+const issue = (code: string, severity: string, message: string) => ({
+  code,
+  severity,
+  message,
+  hint: null,
+  step: 'schematron',
+  start: null,
+  end: null,
 });
 
 describe('validate: unevaluated rules and rejection reasons', () => {
@@ -17,45 +27,40 @@ describe('validate: unevaluated rules and rejection reasons', () => {
     installWorkApi({
       validate: {
         body: {
-          is_valid: true,
-          layers_passed: ['XML_SCHEMA', 'SCHEMATRON'],
-          package_issues: [
-            { code: 'SCHEMATRON_XPATH_UNSUPPORTED', message: 'a' },
-            { code: 'SCHEMATRON_XPATH_UNSUPPORTED', message: 'b' },
-            { code: 'OTHER', message: 'c' },
+          ...WORK_FIXTURES.validateGood,
+          issues: [
+            issue('SCHEMATRON_XPATH_UNSUPPORTED', 'warning', 'a'),
+            issue('SCHEMATRON_XPATH_UNSUPPORTED', 'warning', 'b'),
+            issue('SCHEMATRON', 'warning', 'c'),
           ],
         },
       },
     });
-    const result = await validateReport('<x/>', 'METAR', {});
+    const result = await validateReport('<x/>', {});
     expect(result).toMatchObject({
       state: 'passed',
       xsd: 'passed',
       schematron: 'passed',
+      messages: [],
       unchecked: 2,
     });
   });
 
-  it('TC-VAL-STRICT-012 shows why XSD or Schematron rejected the file', async () => {
+  it('TC-VAL-STRICT-012 shows why Schematron rejected the file', async () => {
     installWorkApi({
       validate: {
         body: {
-          is_valid: false,
-          layers_passed: ['XML_SCHEMA'],
-          layers_failed: ['SCHEMATRON'],
-          issues: [],
-          package_issues: [
-            {
-              code: 'RULE-3',
-              severity: 'error',
-              message: 'airTemperature shall be Cel',
-            },
-            { code: 'SCHEMATRON_XPATH_UNSUPPORTED', severity: 'warning', message: 'w' },
+          ...WORK_FIXTURES.validateGood,
+          ok: false,
+          steps: { ...WORK_FIXTURES.validateGood.steps, schematron: 'failed' },
+          issues: [
+            issue('SCHEMATRON', 'error', 'airTemperature shall be Cel'),
+            issue('SCHEMATRON_XPATH_UNSUPPORTED', 'warning', 'w'),
           ],
         },
       },
     });
-    const result = await validateReport('<x/>', 'METAR', {});
+    const result = await validateReport('<x/>', {});
     expect(result).toMatchObject({
       state: 'failed',
       xsd: 'passed',

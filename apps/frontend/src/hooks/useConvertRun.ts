@@ -218,11 +218,9 @@ export function useConvertRun(
       setValidating(true);
       setLastError(null);
       try {
-        const { decoded, ...validation } = await validateReport(
-          String(report.xml),
-          report.product,
-          { token },
-        );
+        const { decoded, ...validation } = await validateReport(String(report.xml), {
+          token,
+        });
         // An uploaded IWXXM file has no TAC to decode: its decoded rows come from Validate.
         const groups = report.groups.length ? report.groups : decoded;
         const next = { ...report, validation, groups };

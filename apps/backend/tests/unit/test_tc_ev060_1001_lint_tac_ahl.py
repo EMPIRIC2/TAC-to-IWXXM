@@ -36,10 +36,7 @@ def client() -> TestClient:
 def _lint(client: TestClient, text: str, product: str = "METAR"):
     return client.post(
         "/api/v1/lint-tac",
-        files={
-            "manual_text": (None, text),
-            "product": (None, product),
-        },
+        json={"tac": text, "product": product},
     )
 
 
@@ -57,36 +54,26 @@ def test_lint_tac_malformed_ahl_structured_not_5xx(client: TestClient) -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["ok"] is False
-    bulletin = [i for i in payload["issues"] if i.get("location") == "bulletin" and i["severity"] == "error"]
-    assert len(bulletin) == 1
-    assert bulletin[0]["code"] == "INVALID_AHL"
+    assert [i["code"] for i in payload["issues"] if i["severity"] == "error"] == ["INVALID_AHL"]
 
 
-def test_lint_tac_convert_bulletin_ahl_issue_parity(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    """TC-EV060-1001-003: lint-tac and convert-bulletin see the same contained-report issues."""
+def test_lint_tac_convert_bulletin_ahl_issue_parity(client: TestClient) -> None:
+    """TC-EV060-1001-003: lint-tac and convert see the same contained-report issues."""
     bulletin = """\
 SAUS31 KZNY 121200
 METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=
 METAR KLGA 121151Z ZZZ00KT 10SM SCT040 21/13 A3010=
 """
 
-    def fake_convert(tac: str, **kwargs: object) -> tuple[str, None]:
-        return f"<iwxxm:METAR>{tac[:20]}</iwxxm:METAR>", None
-
-    monkeypatch.setattr(api_module, "convert_metar_tac_with_metadata", fake_convert)
-
     lint_payload = _lint(client, bulletin).json()
     convert_resp = client.post(
-        "/api/v1/convert-bulletin",
-        files={
-            "manual_text": (None, bulletin),
-            "product": (None, "METAR"),
-            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-            "lint": (None, "true"),
-        },
+        "/api/v1/convert",
+        json={"tac": bulletin, "product": "METAR"},
     )
     assert convert_resp.status_code == 200
-    convert_codes = sorted(i["code"] for r in convert_resp.json()["results"] for i in r.get("issues") or [])
-    lint_codes = sorted(i["code"] for i in lint_payload["issues"] if i.get("location") != "bulletin")
+    convert_codes = sorted(
+        i["code"] for r in convert_resp.json()["reports"] for i in r["issues"] if i["step"] == "lint"
+    )
+    lint_codes = sorted(i["code"] for i in lint_payload["issues"])
     assert "INVALID_WIND" in convert_codes
     assert lint_codes == convert_codes

@@ -24,9 +24,9 @@ ${UV} run pytest \
   packages/tac2iwxxm/tests/test_tc_ev029_007_tc_sigmet_gap_fixtures.py \
   --no-cov -v --tb=short
 
-echo "==> backend: convert-bulletin TC SIGMET AHL report_status (T7.2)"
+echo "==> backend: TC SIGMET bulletin heading correction"
 ${UV} run pytest \
-  apps/backend/tests/unit/test_tc_f6_030_convert_bulletin_unit.py \
+  apps/backend/tests/unit/test_bulletin_report_status.py \
   -k "tc_sigmet" \
   --no-cov -v --tb=short
 

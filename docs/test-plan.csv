@@ -20,8 +20,6 @@ TC-F7-006,Admin routes removed,,,UJ-019,,test_ev040_rvr_ahl_false_positives.py,,
 TC-F7-007,Manual TAC Input modes,,,UJ-011,,test_ev040_rvr_ahl_false_positives.py,,,documented,heading_level=3
 TC-EV040-001,Workbench lint UX + catalog source,,,UJ-032,,test_ev040_rvr_ahl_false_positives.py,,,documented,heading_level=3
 TC-F7-008,Golden examples load,,,UJ-032,,,,,documented,heading_level=3
-TC-F7-044,Soft OUTPUT_VALIDATION_WARNING visibility ( deepen),,,UJ-032,,,,,documented,heading_level=3
-TC-F7-045,OUTPUT_VALIDATION_WARNING listed in ISSUE_CATALOG with when-it-fires copy,,,UJ-068,TC-F7-045,"apps/backend/tests/unit/test_output_validation_warning_catalog_matrix.py; tests/regression/caribbean_tester/test_output_validation_warning_catalog.py",,,documented,heading_level=3
 TC-F7-1411,Convert result card,,,,,apps/backend/tests/api/test_f7_ui_connection_integration.py,,,documented,heading_level=3
 TC-F9-001,Value-aware decode explanations,,,UJ-020,,,,,documented,heading_level=3
 TC-F9-002,Plain-language summary live render,,,UJ-020,,,,,documented,heading_level=3
@@ -284,7 +282,7 @@ TC-F34-007,Schemathesis budget ceilings documented,,,UJ-059..063,,,,,documented,
 TC-EV059-001..007,Aliases of **TC-contract quality gates-001..007** for evolve-cycle traceability .,,,UJ-059..063,,,,,documented,heading_level=3
 TC-EV060-1001-001,AHL heading not product-syntax flood,,,UJ-059,,,,,documented,heading_level=3
 TC-EV060-1001-002,Malformed AHL one bulletin error,,,UJ-061,,,,,documented,heading_level=3
-TC-EV060-1001-003,FileConverter + convert-bulletin parity,,,UJ-061,,,,,documented,heading_level=3
+TC-EV060-1001-003,FileConverter + bulletin convert parity,,,UJ-061,,,,,documented,heading_level=3
 TC-EV060-1003-001,Valid IWXXM product pass-through,,,UJ-061,,,,,documented,heading_level=3
 TC-EV060-1003-002,TAC text under product=iwxxm is not-XML,,,UJ-061,,,,,documented,heading_level=3
 TC-EV060-1003-003,Convert disabled or no-op,,,UJ-061,,,,,documented,heading_level=3
@@ -301,9 +299,9 @@ TC-EV060-1006-001,Register happy path,,,UJ-003,,,,,documented,heading_level=3
 TC-EV060-1006-002,Login + session persist,,,UJ-046,,,,,documented,heading_level=3
 TC-EV060-1006-003,Logout,,,UJ-064..068,,,,,documented,heading_level=3
 TC-EV060-1006-004,Facilitated UAT sign-off,,,UJ-064..068,,,,,documented,heading_level=3
-TC-EV061-1011,/ TAC conversion-030: Live bulletin multipart `files`,,,UJ-011,,,,,documented,heading_level=3
+TC-EV061-1011,/ TAC conversion-030: Live bulletin file upload,,,UJ-011,,,,,documented,heading_level=3
 TC-EV061-1012-001,Golden AHL multi-METAR decode rows,,,UJ-065,,,,,documented,heading_level=3
-TC-EV061-1012-002,Golden AHL convert-bulletin,,,UJ-065,,,,,documented,heading_level=3
+TC-EV061-1012-002,Golden AHL bulletin convert,,,UJ-065,,,,,documented,heading_level=3
 TC-EV061-1012-003,FileConverter / workbench AHL parity,,,UJ-065,,,,,documented,heading_level=3
 TC-EV061-1012-004,Malformed AHL clear error,,,UJ-064,,,,,documented,heading_level=3
 TC-EV061-1010-001,Validate IWXXM item-by-item decode,,,UJ-064,,,,,documented,heading_level=3
@@ -327,32 +325,13 @@ TC-EV1308-001,Decoding catalog additive metadata,,,UJ-080,,,,,documented,heading
 TC-EV1308-002,Conversion catalog descriptions + type,,,UJ-080,,,,,documented,heading_level=3
 TC-EV1308-003,Family-aware catalog type filter (FE),,,,,,,,documented,heading_level=3
 TC-EV1308-004,Must-not-break lint-issue-catalog,,,,,,,,documented,heading_level=3
-TC-EV1120-001,Catalog omit-params preserves prior behavior,,,,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-002,semantic_profile filter shared ∪ matching,,,,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-003,Unknown semantic_profile → 400,,,UJ-073,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-004,exchange_profile packaging filter,,,UJ-073,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-005,OpenAPI + api-contract additive,,,UJ-073,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-006,US_FAA_NWS national-only catalog row,,,UJ-073,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-007,CA_ECCC national-only catalog row,,,UJ-073,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-008,US + CA IWXXM validation national rows,,,UJ-073,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-018,Mined deepen rows + fail-closed regression locks,,,UJ-073,,test_tc_ev1120_lint_issue_catalog_profile_filters.py,,,documented,heading_level=3
-TC-EV1120-009,Workbench + Rule catalogs follow Profile / Exchange,,,UJ-073,,useLintIssueCatalog.test.ts,,,documented,heading_level=3
 TC-EV1312-001,Listed-profile-only catalog checkbox,,,UJ-081,,tc-ev1312-001-listed-profile-checkbox.test.tsx,,,documented,heading_level=3
 TC-EV1313-001,Console → catalog deep link,,,UJ-082,,tc-ev1313-001-console-catalog-deep-link.test.tsx,,,documented,heading_level=3
-TC-EV1314-001,Conversion params bar on convert calls,,,UJ-083,,convertParams.test.ts,,,documented,heading_level=3
 TC-EV-CONSOLE-STRIP-001,Console schema/Schematron status strip,,,UJ-084,,qg-iwxxm-schematron-status-strip.test.tsx,,,documented,heading_level=3
 TC-EV1315-001,Site terms gate,,,UJ-084,,App.test.tsx,,,documented,heading_level=3
 TC-EV1316-001,Quality metrics honesty and overflow,,,UJ-085,,QualityMetricsPage.test.tsx,,,documented,heading_level=3
 TC-EV1318-001,Vendor sync full checkout,,,UJ-DEV-002,,tests/bugs/ci_deploy/test_bug_2026_09_30_vendor_sync_export_ignore.py,,,documented,heading_level=3
 TC-EV1317-001,Dissemination catalog content,,,UJ-086,,packages/dissemination/tests/test_tc_ev1317_exchange_catalog.py,,,documented,heading_level=3
-TC-EV1120-010,Profiles page glanceable summary composition,,,,,uj072-conversion-profiles.e2e.spec.ts,,,retired,heading_level=3; Profile Builder retired in the UI redesign, test removed
-TC-EV1120-011,Workbench Profile twin,,,,,FileConverter.test.tsx,,,documented,heading_level=3
-TC-EV1120-012,blocks inspect/jump,,,,,tc-ev1120-009-workbench-catalog-binding.test.tsx,,,documented,heading_level=3
-TC-EV1120-013,Profile-aware examples all semantic profiles,,,,,tc-ev1120-009-workbench-catalog-binding.test.tsx,,,documented,heading_level=3
-TC-EV1120-014,Starter seed sync non-destructive,,,UJ-072g,,tc-ev1120-009-workbench-catalog-binding.test.tsx,,,documented,heading_level=3
-TC-EV1120-015,Live refresh summary + catalog,,,UJ-072g,,tc-ev1120-009-workbench-catalog-binding.test.tsx,,,documented,heading_level=3
-TC-EV1120-016,Workflow links read-only (Phase A),,,UJ-072g,,FileConverter.test.tsx,,,documented,heading_level=3
-TC-EV1120-017,Side-by-side profile compare highlights deltas,,,UJ-072g,,FileConverter.test.tsx,,,documented,heading_level=3
 TC-EV1149-001,Workbench profile counts distinguish zero from unavailable,,,UJ-072g,,FileConverter.test.tsx,,,documented,heading_level=3
 TC-EVBRIDGE-001,Five Profile builder sub-tabs,,,UJ-072g,,,,,documented,heading_level=3
 TC-EVBRIDGE-002,National profile split into five defaults,,,,,,,,documented,heading_level=3
@@ -487,7 +466,6 @@ TC-EV063-005,Exchange profile ≠ dissemination credentials,,,UJ-069,,,,,documen
 TC-EV063-006,Profile id metrics + alias counters (Build),,,UJ-069,,,,,documented,heading_level=3
 TC-EV065-001,GLOBAL_AFS fixture COLLECT golden,,,UJ-069,,,,,documented,heading_level=3
 TC-EV065-002,APAC_ROBEX registry + packaging stub,,,UJ-069,,,,,documented,heading_level=3
-TC-EV065-003,convert-bulletin APAC_ROBEX API wire,,,UJ-069,,,,,documented,heading_level=3
 TC-EV086-001,Registry resolves regional stubs,,,UJ-069,,,,,documented,heading_level=3
 TC-EV086-002,Packaging COLLECT for each stub,,,UJ-069,,,,,documented,heading_level=3
 TC-EV086-003,Unknown exchange fail-closed,,,UJ-069,,,,,documented,heading_level=3
@@ -846,7 +824,7 @@ COV-,Journey coverage for,coverage,operator workbench/general TAC conversion dee
 COV-,Journey coverage for,coverage,parameterized rule matrices deepen,UJ-063,,Conversion log_level sets logger verbosity,T0/T2,,mapped,tc=
 COV- /,Journey coverage for /,coverage,hybrid operator sessions deepen,UJ-003 / UJ-046,,Auth register/login/logout/persist UAT,**H4–H5 required**,,mapped,tc=
 COV-,Journey coverage for,coverage,IWXXM validation/live decode/workbench preview deepen,UJ-064,,Validate IWXXM item-by-item readable decode,**H4–H5 required**,,mapped,tc=
-COV-,Journey coverage for,coverage,general TAC conversion/operator workbench deepen,UJ-065,,AHL decode + convert-bulletin,**H4–H5 required**,,mapped,tc=
+COV-,Journey coverage for,coverage,general TAC conversion/operator workbench deepen,UJ-065,,AHL decode + bulletin convert,**H4–H5 required**,,mapped,tc=
 COV- /,Journey coverage for /,coverage,operator workbench.u,UJ-066 / UJ-067,,Product/Profile + param bars aligned,**H4–H5 required**,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench.v/METAR and SPECI quality bar (; ; ),UJ-068,,Validation Issues Catalog (; deepen; rule-catalog filters),**H4–H5 required**,,mapped,tc=; ;
 COV-,Journey coverage for,coverage,operator workbench.v/METAR and SPECI quality bar,UJ-073,,Profile-scoped Validation Issues Catalog (–),**H4–H5 when FE ships**,,mapped,"tc=,"
@@ -856,7 +834,6 @@ COV-,Journey coverage for,coverage,live decode,UJ-076b,,tac-decoding parity,**H4
 COV-,Journey coverage for,coverage,operator workbench.v / live decode,UJ-080,,Enriched Decoding & Conversion rule-catalog rows,T0/T2; H4–H5 if wire breaks,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench.v,UJ-081,,Optional Only rules that list this profile catalog checkbox,T0; H4–H5 if wire/copy needs smoke,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench.v,UJ-082,,Workbench console lint codes deep-link to Rule catalogs,T0; H4–H5 if wire/copy needs smoke,,mapped,tc=
-COV-,Journey coverage for,coverage,operator workbench,UJ-083,,"Conversion Parameters bar values are sent on hard Convert, live preview, and bulletin convert",T0; same multipart fields,,mapped,tc=
 COV-,Journey coverage for,coverage,public operator app / privacy preference center,UJ-084,,Quality disclaimer and site terms block the public shell until acknowledged,T0; client-only,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench.q,UJ-085,,"Quality metrics subtitle, diagnostic overflow, deferred/mismatch/residual honesty",T0; existing routes,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench.v / dissemination drawer + AMHS SWIM AFS adapters,UJ-086,,Dissemination catalog rows have readable summaries and public source metadata,T0; existing route,,mapped,tc=
@@ -931,7 +908,7 @@ TC-FR064-002,Staging smoke rejects invalid eval-benchmark ICAO,,,UJ-036,,scripts
 TC-NFR028-001,Staging smoke job runs make test-live-api after Deploy,,,UJ-036,,.github/workflows/ci-cd.yml,make test-live-api,,documented,NFR-028 staging-to-prod
 TC-NFR028-002,Offline contract for FR-064/NFR-028 CI wiring,,,UJ-036,,tests/unit/test_fr064_nfr028_staging_to_prod_ci.py,uv run pytest tests/unit/test_fr064_nfr028_staging_to_prod_ci.py,,documented,benchmark_ci
 TC-EV-PWX-REWX-RMK-001,Present/recent weather and remarks combinatorial matrix,,,UJ-026,,packages/tac2iwxxm/tests/test_present_recent_remarks_matrix.py,uv run pytest packages/tac2iwxxm/tests/test_present_recent_remarks_matrix.py packages/tac-decoding/tests/test_caribbean_present_recent_decode.py packages/tac-validate/tests/test_caribbean_weather_lint.py,,documented,F6/F9/F15 Caribbean CMO #1
-TC-EV-SOFT-PREV-INCOMPLETE-001,Soft preview notes incomplete time/vis/cloud tokens,,,UJ-016,,packages/tac2iwxxm/tests/test_soft_preview_incomplete_tokens.py;apps/backend/tests/unit/test_soft_preview_incomplete_tokens.py;packages/tac-validate/tests/test_soft_preview_cloud_solidus_lint.py,uv run pytest packages/tac2iwxxm/tests/test_soft_preview_incomplete_tokens.py apps/backend/tests/unit/test_soft_preview_incomplete_tokens.py packages/tac-validate/tests/test_soft_preview_cloud_solidus_lint.py tests/regression/caribbean_tester/test_interop_policies.py,,documented,F7/F10/F15 Caribbean soft-preview honesty
+TC-EV-SOFT-PREV-INCOMPLETE-001,Soft preview notes incomplete time/vis/cloud tokens,,,UJ-016,,packages/tac2iwxxm/tests/test_soft_preview_incomplete_tokens.py;packages/tac-validate/tests/test_soft_preview_cloud_solidus_lint.py,uv run pytest packages/tac2iwxxm/tests/test_soft_preview_incomplete_tokens.py packages/tac-validate/tests/test_soft_preview_cloud_solidus_lint.py tests/regression/caribbean_tester/test_interop_policies.py,,documented,F7/F10/F15 Caribbean soft-preview honesty
 TC-UX-INSTR-001,Convert Help required instruction sections catalog,,,UJ-054,,apps/frontend/src/utils/operatorInstructionsContent.test.ts,pnpm --dir apps/frontend exec vitest run src/utils/operatorInstructionsContent.test.ts,,documented,content UX success+validation
 TC-UX-INSTR-002,Convert Help dialog open/close and section visibility,,,UJ-088,,apps/frontend/src/app/components/ConvertHelpChecklist.test.tsx,pnpm --dir apps/frontend exec vitest run src/app/components/ConvertHelpChecklist.test.tsx,,documented,content UX mutation+failure
 TC-UX-INSTR-003,Operator Help e2e asserts instruction sections,,,UJ-054,,apps/e2e/uj054-operator-help.e2e.spec.ts,pnpm --dir apps/e2e exec playwright test uj054-operator-help.e2e.spec.ts,,documented,content UX e2e
@@ -1028,7 +1005,11 @@ TC-VAL-SAXON-005,Saxon rejects faults the Rust engine cannot check,unit,F2;F13,U
 TC-VAL-SAXON-006,Official examples pass with every rule evaluated,unit,F2;F13,UJ-056,"Every official 2023-1 and 2025-2 example passes XSD and Schematron with no issue at all; every official 3.0.0 example passes Schematron",packages/iwxxm-validate/tests/test_tc_val_strict_001_known_bad.py,make test-unit-iwxxm-validate,ci,active,
 TC-VAL-SAXON-007,The Canadian profile does not move to Saxon when Rust is missing,unit,F2;F13,UJ-056,validate_ca_eccc_layered without Rust gives SCHEMATRON_SKIPPED and does not call Saxon,packages/iwxxm-validate/tests/test_ca_eccc_validate_failures.py,make test-unit-iwxxm-validate,ci,active,
 TC-VAL-SAXON-008,A schema sync does not disturb a running validator,unit,F2;F13,UJ-056,"A repeat sync leaves each correct file untouched (same inode and change time); a changed file is swapped whole; only files and folders that vendor no longer has are removed",packages/iwxxm-validate/tests/test_tc_val_saxon_008_schema_sync_in_place.py,make test-unit-iwxxm-validate,ci,active,
-TC-ROUTE-001,Every removed API route answers 404,unit,API,,Each of the 96 removed operations answers 404 or 405; a kept route next to it still answers,apps/backend/tests/unit/test_fr102_route_removal.py,make test-unit-backend,ci,active,FR-102 D-037
-TC-ROUTE-002,The API exposes exactly the kept operations,unit,API,,The live OpenAPI operations equal the pinned list of 37,apps/backend/tests/unit/test_fr102_route_removal.py,make test-unit-backend,ci,active,FR-102 D-037
-TC-ROUTE-003,The migrations drop the fourteen removed tables,integration,database,,"Revision 0044 drops ten tables and 0045 drops four; every other table and its rows stay; downgrade creates them again, empty; needs Postgres",tests/integration/test_alembic_upgrade_idempotent.py,make test-alembic,ci,active,FR-102 D-037
+TC-ROUTE-001,Every removed API route answers 404,unit,API,,Each of the 99 removed operations answers 404 or 405; a kept route next to it still answers,apps/backend/tests/unit/test_fr102_route_removal.py,make test-unit-backend,ci,active,FR-102 FR-105 D-037 D-038
+TC-ROUTE-002,The API exposes exactly the kept operations,unit,API,,The live OpenAPI operations equal the pinned list of 34,apps/backend/tests/unit/test_fr102_route_removal.py,make test-unit-backend,ci,active,FR-102 FR-105 D-037 D-038
+TC-ROUTE-003,The migrations drop the fifteen removed tables,integration,database,,"Revision 0044 drops ten tables 0045 drops four and 0046 drops one; every other table and its rows stay; downgrade creates them again, empty; needs Postgres",tests/integration/test_alembic_upgrade_idempotent.py,make test-alembic,ci,active,FR-102 FR-105 D-037 D-038
 TC-ROUTE-004,The removed pages are not found,unit,operator shell,,/dissemination and /wis2-setup show Page not found (HTTP 404 on nginx) and no page links to them,apps/frontend/src/app/App.test.tsx;apps/e2e/page-urls.e2e.spec.ts,pnpm --filter @metar/frontend test,ci,active,FR-102 D-037
+TC-API-001,Each JSON route takes the documented inputs only,unit,API,,"convert, lint-tac, decode-tac and validate have exactly the inputs of the API contract; every old input and every unknown query input gets 422 with its name; missing input, broken JSON and form text are refused",apps/backend/tests/unit/test_fr105_json_api.py,make test-unit-backend,ci,active,FR-105 D-038
+TC-API-002,Convert gives the same IWXXM for every way of sending,unit,API,,"One report, several reports, a bulletin and files give the document of the tac2iwxxm package; the heading sets the report status; a wrong heading, an empty bulletin and an unreadable file have their own code",apps/backend/tests/unit/test_fr105_json_api.py;apps/backend/tests/unit/test_bulletin_report_status.py,make test-unit-backend,ci,active,FR-105 D-038
+TC-API-003,Issues have one shape and listed codes,unit,API,,"convert, lint-tac and validate give the same seven issue fields, and every code that they can give is in GET /lint-issue-catalog",apps/backend/tests/unit/test_fr105_json_api.py,make test-unit-backend,ci,active,FR-105 D-038
+TC-API-004,A report that cannot be converted is a 200 answer,unit,API,,The report has ok false and stopped_at names the group; the other reports are converted,apps/backend/tests/unit/test_fr105_json_api.py,make test-unit-backend,ci,active,FR-105 D-038

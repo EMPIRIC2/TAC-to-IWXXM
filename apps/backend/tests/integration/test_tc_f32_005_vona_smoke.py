@@ -28,7 +28,7 @@ def smoke_client():
 
 
 def _multipart(client: TestClient, path: str, fields: dict[str, str]):
-    return client.post(path, files={k: (None, v) for k, v in fields.items()})
+    return client.post(path, json=fields)
 
 
 def test_tc_f32_005_vona_lint_convert_smoke(smoke_client: TestClient) -> None:
@@ -36,7 +36,7 @@ def test_tc_f32_005_vona_lint_convert_smoke(smoke_client: TestClient) -> None:
     lint = _multipart(
         smoke_client,
         "/api/v1/lint-tac",
-        {"manual_text": tac, "product": "vona"},
+        {"tac": tac, "product": "vona"},
     )
     assert lint.status_code == 200, lint.text[:400]
     assert lint.json()["ok"] is True
@@ -44,17 +44,12 @@ def test_tc_f32_005_vona_lint_convert_smoke(smoke_client: TestClient) -> None:
     convert = _multipart(
         smoke_client,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": "vona",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        {"tac": tac, "product": "vona"},
     )
     assert convert.status_code == 200, convert.text[:800]
-    results = convert.json().get("results") or []
+    results = convert.json()["reports"]
     assert results
-    xml = results[0].get("content") or results[0].get("xml") or ""
+    xml = results[0]["iwxxm"] or ""
     assert "VolcanoObservatoryNoticeForAviation" in xml
     # Adjacency: VONA path must not emit SIGMET / VAA / SWXA sibling roots.
     assert "VolcanicAshAdvisory" not in xml
@@ -63,7 +58,7 @@ def test_tc_f32_005_vona_lint_convert_smoke(smoke_client: TestClient) -> None:
 
 
 def test_tc_f32_005_lint_issue_catalog_vona(smoke_client: TestClient) -> None:
-    response = smoke_client.get("/api/v1/lint-issue-catalog", params={"product": "vona"})
+    response = smoke_client.get("/api/v1/lint-issue-catalog")
     assert response.status_code == 200, response.text[:400]
     body = response.json()
     assert isinstance(body.get("issues") or body.get("items") or body, (list, dict))

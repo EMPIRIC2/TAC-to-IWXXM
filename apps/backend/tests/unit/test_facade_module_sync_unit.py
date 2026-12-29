@@ -14,29 +14,6 @@ def _pulse_delattr(mod: object, name: str, original: object) -> None:
     setattr(mod, name, original)
 
 
-def test_api_wire_facade_sync_branches() -> None:
-    from src import api_wire as mod
-    from src import api_wire_part_2 as part2
-
-    mod._facade_probe_unsynced = 1
-    assert mod._facade_probe_unsynced == 1
-    delattr(mod, "_facade_probe_unsynced")
-
-    original = mod.read_uploaded_text
-    try:
-        mod.read_uploaded_text = object()  # type: ignore[assignment]
-        saved = part2.read_uploaded_text
-        delattr(part2, "read_uploaded_text")
-        try:
-            mod.read_uploaded_text = object()  # type: ignore[assignment]
-        finally:
-            part2.read_uploaded_text = saved
-        _pulse_delattr(mod, "read_uploaded_text", original)
-    finally:
-        mod.read_uploaded_text = original
-        part2.read_uploaded_text = original
-
-
 def test_aviation_weather_client_facade_sync() -> None:
     from src.clients import aviation_weather_client as mod
     from src.clients import aviation_weather_client_part_2 as part2
@@ -173,48 +150,6 @@ def test_schema_registry_facade_sync() -> None:
         mod._registry_instance = original_registry
         part2.SUPPORTED_VERSIONS = original_versions  # type: ignore[attr-defined]
         part3._registry_instance = original_registry  # type: ignore[attr-defined]
-
-
-def test_conversion_router_facade_sync() -> None:
-    from src.routers import conversion as mod
-    from src.routers import conversion_part_1 as part1
-    from src.routers import conversion_part_2 as part2
-    from src.routers import conversion_part_6 as part6
-    from src.routers import conversion_routes_io as routes_io
-
-    original_lint = mod.tac_lint_fn
-    original_svc = mod.ConversionProfilesService
-    part2_had_lint = hasattr(part2, "tac_lint_fn")
-    try:
-        mod._facade_probe_unsynced = 1
-        delattr(mod, "_facade_probe_unsynced")
-        part2.tac_lint_fn = original_lint  # type: ignore[attr-defined,misc]
-        mod._ORIG["tac_lint_fn"] = original_lint  # type: ignore[attr-defined]
-        _pulse_delattr(mod, "tac_lint_fn", original_lint)
-        # part6 / routes_io already import this name — only reassign, never delete.
-        mod._ORIG["ConversionProfilesService"] = original_svc  # type: ignore[attr-defined]
-        _pulse_delattr(mod, "ConversionProfilesService", original_svc)
-    finally:
-        mod.tac_lint_fn = original_lint
-        mod.ConversionProfilesService = original_svc
-        part1.tac_lint_fn = original_lint  # type: ignore[attr-defined]
-        if part2_had_lint:
-            part2.tac_lint_fn = original_lint  # type: ignore[attr-defined]
-        elif hasattr(part2, "tac_lint_fn"):
-            delattr(part2, "tac_lint_fn")
-        part6.ConversionProfilesService = original_svc
-        routes_io.ConversionProfilesService = original_svc
-
-
-def test_conversion_api_surface_delattr() -> None:
-    from src.routers.conversion_api_surface import api_surface
-
-    probe = "_facade_api_surface_probe"
-    setattr(api_surface, probe, "x")
-    assert getattr(api_surface, probe) == "x"
-    delattr(api_surface, probe)
-    with pytest.raises(AttributeError):
-        getattr(api_surface, probe)
 
 
 def test_iwxxm_versions_facade_sync() -> None:

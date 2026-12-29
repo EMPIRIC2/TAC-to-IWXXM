@@ -14,7 +14,6 @@ from scripts.ci.weekly_validation_catalog import (
     count_codes,
     count_raised_issue_line_items,
     count_severities,
-    encode_multipart,
     extract_issues,
     load_manifest,
     render_markdown,
@@ -47,22 +46,6 @@ def test_count_severities_buckets() -> None:
     assert counts["total"] == 5
 
 
-def test_count_severities_honors_validate_level() -> None:
-    """ValidateIssueModel uses ``level``; weekly rollup must not under-count (G5)."""
-    counts = count_severities(
-        [
-            {"level": "error", "message": "xsd fail"},
-            {"level": "warning", "message": "schematron soft"},
-            {"severity": "info", "message": "note"},
-            {"severity": "warning", "level": "error", "message": "severity wins"},
-        ]
-    )
-    assert counts["error"] == 1
-    assert counts["warning"] == 2
-    assert counts["info"] == 1
-    assert counts["total"] == 4
-
-
 def test_count_codes_top() -> None:
     issues = [{"code": "X"}, {"code": "Y"}, {"code": "X"}, {"id": "Z"}]
     top = count_codes(issues, limit=10)
@@ -75,7 +58,7 @@ def test_count_raised_issue_line_items_by_code_and_severity() -> None:
     issues = [
         {"code": "MISSING_TERMINATOR", "severity": "info"},
         {"code": "MISSING_TERMINATOR", "severity": "info"},
-        {"code": "INVALID_RVR", "level": "error"},
+        {"code": "INVALID_RVR", "severity": "error"},
         {"code": "INVALID_RVR", "severity": "warning"},
         {"id": "ORPHAN_ID", "severity": "warning"},
         {"severity": "error"},  # no code → skipped from line items
@@ -92,16 +75,10 @@ def test_count_raised_issue_line_items_by_code_and_severity() -> None:
 
 def test_extract_issues_from_catalog_shapes() -> None:
     assert extract_issues({"issues": [{"code": "A"}]}) == [{"code": "A"}]
-    assert extract_issues({"items": [{"id": "B"}]}) == [{"id": "B"}]
-    assert extract_issues({"package_issues": [{"code": "C"}]}) == [{"code": "C"}]
+    assert extract_issues(
+        {"reports": [{"issues": [{"code": "B"}]}, {"issues": []}]}
+    ) == [{"code": "B"}]
     assert extract_issues("nope") == []
-
-
-def test_encode_multipart_roundtrip_fields() -> None:
-    body, ctype = encode_multipart({"manual_text": "METAR KJFK=", "product": "METAR"})
-    assert "multipart/form-data; boundary=" in ctype
-    assert b"METAR KJFK=" in body
-    assert b'name="product"' in body
 
 
 def test_manifest_samples_exist() -> None:
@@ -119,7 +96,7 @@ def test_render_markdown_includes_tables() -> None:
         "health": {"status": 200},
         "catalogs": [
             {
-                "label": "lint-issue-catalog-all",
+                "label": "lint-issue-catalog",
                 "status": 200,
                 "severity_counts": {
                     "critical": 0,
@@ -178,7 +155,7 @@ def test_render_markdown_includes_tables() -> None:
     }
     md = render_markdown(report)
     assert "Weekly validation catalog report" in md
-    assert "lint-issue-catalog-all" in md
+    assert "lint-issue-catalog" in md
     assert "## Raised validation issues" in md
     assert "| Code | Severity | Count |" in md
     assert "| `MISSING_TERMINATOR` | info | 1 |" in md
@@ -209,9 +186,7 @@ class _FakeClient:
         self.calls.append((method, path))
         if path == "/health":
             return 200, {"status": "ok"}, '{"status":"ok"}'
-        if path.startswith("/api/v1/lint-issue-catalog") or path.startswith(
-            "/api/v1/rule-catalogs"
-        ):
+        if path == "/api/v1/lint-issue-catalog":
             return 200, {"issues": [{"code": "DEMO", "severity": "info"}]}, "{}"
         if path == "/api/v1/lint-tac":
             return (
@@ -219,22 +194,21 @@ class _FakeClient:
                 {"ok": True, "issues": [{"code": "LINT_A", "severity": "warning"}]},
                 "{}",
             )
-        if path == "/api/v1/validate":
-            return 200, {"issues": [{"code": "VAL_B", "severity": "error"}]}, "{}"
+        if path == "/api/v1/convert":
+            issues = [{"code": "VAL_B", "severity": "error"}]
+            return 200, {"ok": False, "reports": [{"issues": issues}]}, "{}"
         return 404, None, "missing"
 
 
 def test_run_probe_aggregates_with_fake_client() -> None:
     manifest = {
-        "default_semantic_profile": "ICAO_2025",
-        "default_iwxxm_version": "2025-2",
         "catalog_queries": [{"path": "/api/v1/lint-issue-catalog", "label": "all"}],
         "samples": [
             {
                 "id": "metar_basic",
                 "product": "METAR",
                 "path": "packages/tac-validate/tests/fixtures/accept/metar_basic.tac",
-                "probes": ["lint-tac", "validate"],
+                "probes": ["lint-tac", "convert"],
             }
         ],
     }

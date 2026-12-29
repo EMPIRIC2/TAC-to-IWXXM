@@ -129,20 +129,3 @@ export function scrubInternalDocRefs(text: string): string {
   }
   return cleaned || text;
 }
-
-/**
- * True when a catalog tag is planning shorthand (evolve / feature / theme crumbs).
- *
- * Matches ``ev030``, ``f26``, ``v1``, ``t1``, ``sx1``, ``r8``, ``c1`` — not domain
- * words like ``volcano`` or ``sigmet``.
- *
- * @param tag - One catalog tag
- * @returns Whether the tag must stay off operator surfaces
- * @example
- * const _ = true;
- */
-export function isPlanningEvolveTag(tag: string): boolean {
-  const trimmed = tag.trim();
-  // Compact evolve ids, feature ids, and 1–2 letter research theme codes.
-  return /^(?:ev\d+|[a-z]{1,2}\d+)$/i.test(trimmed);
-}

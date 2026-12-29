@@ -91,7 +91,7 @@ def test_import_valid_file(fake: _FakeTrash) -> None:
 def test_import_malformed_file_is_422(fake: _FakeTrash, body: bytes, fragment: str) -> None:
     response = TestClient(app).post("/api/v1/work-sessions/import", content=body)
     assert response.status_code == 422
-    assert fragment in response.json()["detail"]
+    assert fragment in response.json()["message"]
 
 
 def test_import_deeply_nested_json_is_422(fake: _FakeTrash) -> None:

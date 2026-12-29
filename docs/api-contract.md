@@ -55,16 +55,18 @@ rewrite them casually.
 
 ### Serialization boundary
 
-| Surface                                                                                                                                                         | Runtime                                                              | OpenAPI                                                                         |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| High-churn **responses** (`/convert`, `/convert-bulletin`, `/validate`, `/lint-tac`, `/decode-tac`, `/lint-issue-catalog`) | **msgspec** encode (+ optional Struct validate after assemble)       | Thin **pydantic** aliases / JSON Schema export , **no** dual runtime validation |
-| High-churn **requests** (same routes)                                                                                                                           | **multipart/form-data** via FastAPI `Form`/`File` (unchanged intake) | Form fields documented as today                                                 |
-| work-sessions                                                                                                                                                   | **pydantic** (hybrid operator sessions; JWT via JWKS)                | pydantic                                                                        |
-| airports, ICAO OPMET stats                                                                                                                                      | **pydantic**                                                         | pydantic (unchanged)                                                            |
+`/convert`, `/lint-tac`, `/decode-tac`, `/validate`, `/lint-issue-catalog` and
+`/code-name-dictionary` write their answers with **msgspec**. Their **pydantic** models give
+the OpenAPI schema. Every other route uses pydantic for both. Requests are checked with
+pydantic on every route.
 
-Breaking JSON **response** field changes on high-churn routes are allowed in. frontend
-types update in the same cycle. Prefer additive changes when possible. msgspec does **not**
-JSON-decode the raw multipart body (02 S2.monorepo layout).
+### Rules for every request (FR-105 / D-038)
+
+- The body is JSON. Only `POST /convert` also takes files, as `multipart/form-data`.
+- An input that the route does not have gets **422** `unknown_input`, and the message names
+  it. This holds for body fields and for query inputs.
+- An error answer has one shape on every route: `code`, `message` and, if known, `hint`.
+  See [Error format](#error-format).
 
 ### Health
 
@@ -118,8 +120,7 @@ Stores **hash only** in DO Postgres. Response returns plaintext **once**.
 ```
 
 Missing/invalid `X-API-Key` on protected `/api/v1/*` routes → **401**
-`{"detail":"API key required"}` / `{"detail":"Invalid API key"}`.
-Rate limit exceeded → **429** (existing slowapi shape).
+`api_key_required` / `invalid_api_key`. Rate limit exceeded → **429** `too_many_requests`.
 
 Header: `X-API-Key: <plaintext>`. CORS allow-list includes `X-API-Key`.
 
@@ -130,18 +131,21 @@ operator UI without minting (A-007).
 
 Any request whose path or query string holds the NUL character (`%00`), and
 any `POST`, `PUT` or `PATCH` with a JSON body whose strings or keys hold it
-(`\u0000`), gets **422** `{"detail": "Text cannot contain the NUL
-character (\u0000)."}` before the route runs. Postgres cannot store NUL in
+(`\u0000`), gets **422** before the route runs. Postgres cannot store NUL in
 text. Other bodies pass through unchanged.
 
 ### Removed routes (FR-102 / D-037)
 
-On 2026-12-28 these 96 operations were removed: 78 that nothing called, and the 18 of
-dissemination and WIS2 setup, which are out of the product for now. They answer
+On 2026-12-28 these 99 operations were removed: 78 that nothing called, the 18 of
+dissemination and WIS2 setup, which are out of the product for now, and the 3 that the JSON
+API (FR-105) made unnecessary. They answer
 **404** (or **405** where another method stays on the same path). There is no replacement route unless the table names one.
 
 | Removed | Use instead |
 |---------|-------------|
+| `POST /convert-bulletin` | `POST /convert`; it finds the bulletin heading in the text |
+| `GET /rule-catalogs` | `GET /lint-issue-catalog` |
+| `GET /selection-options` | |
 | `POST /convert-zip` | `POST /convert` with several files; the app builds the ZIP |
 | `POST /ingest-collect` (always answered 501), `POST /ingest/mass` | `POST /convert` |
 | `/validation/layers`, `/validation/validate`, `/validation/validate-multi` | `POST /validate` |
@@ -159,8 +163,8 @@ dissemination and WIS2 setup, which are out of the product for now. They answer
 | `/wis2-setup` | |
 | `/station-health/stations`, `/station-health/metrics`, `/station-health/{icao}`, `/station-health/{icao}/series`, `GET /station-health/schedules/{icao}` | `/station-health/overview` |
 
-Paths are under `/api/v1`. Two request fields went with them: `conversion_template_id` on
-`POST /convert` and the `client_id` query parameter on `DELETE /account`.
+Paths are under `/api/v1`. The `client_id` query input of `DELETE /account` went with them.
+The inputs removed from the other routes are in [Removed inputs](#removed-inputs).
 
 ### Account deletion (TR-18)
 
@@ -176,8 +180,8 @@ Admin API call share one transaction: when the Admin API refuses, the rows stay.
 |--------|------|
 | 200 | `{"deleted": true, "deleted_work_sessions": n}` |
 | 401 | missing or invalid token |
-| 502 | `{"detail": {"code": "auth_delete_failed"}}` (nothing deleted) |
-| 503 | `{"detail": {"code": "account_deletion_unavailable"}}` (Supabase URL, server secret key, or database missing) |
+| 502 | `auth_delete_failed` (nothing deleted) |
+| 503 | `account_deletion_unavailable` (Supabase URL, server secret key, or database missing) |
 
 Rate limit: 10 per minute per key and IP.
 
@@ -218,363 +222,113 @@ Auth Admin / bootstrap scripts only. Operator credentials are **BYO** via deploy
 POST /api/v1/convert
 ```
 
-**Auth**: **`X-API-Key` required** (NFR-007); no user JWT. Abuse controls: rate limit
-**per key + IP** (`RATE_LIMIT_PUBLIC_PER_MIN`), body/batch size, timeouts/concurrency.
-Guests and operators share the same public convert path with the demo or issued key.
-Work history: guest → IndexedDB; logged-in → separate session APIs (JWT).
+Converts one report, several reports, a bulletin with its heading, or files.
 
-**Request** (multipart/form-data **only** for product/profile. not read from JSON body):
+**Auth**: `X-API-Key` (NFR-007); no user JWT.
 
-| Field                            | Required | Default                                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------------------------------- | -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `files`                          | no\*     | —                                               | TAC files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `manual_text`                    | no\*     | —                                               | TAC string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `product`                        | **yes**  | —                                               | `airmet` \| `metar` \| `sigmet` \| `speci` \| `taf` \| `vaa` \| `tca` \| `swxa` \| `vona` \| `iwxxm` (operator workbench , pass-through; no TAC convert)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `profile`                        | no       | `annex3`                                        | `annex3` \| `iwxxm_us` , **legacy**; see [ / semantic and exchange profiles proposed wire](#ev-063--f35-proposed-semantic--exchange-wire-not-implemented-until-build-gate)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `iwxxm_version`                  | no       | SoT default (`2025-2`)                          | Enum = Python `SUPPORTED_VERSIONS` via generated JSON (`apps/frontend/src/generated/iwxxm_versions.json`; `make export-iwxxm-versions`; / D-)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `lint`                           | no       | `true`                                          | Run `tac-validate` before convert (Q14=C)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `preview`                        | no       | `false`                                         | Soft-preview mode , see below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `strict`                         | no       | `false`                                         | Strict raise master. Off: client raises critical and error only. On: full ladder and drives validate when `strict_validate`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `strict_lint`                    | no       | `true`                                          | When `strict`, include TAC lint in raised set                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `strict_convert`                 | no       | `true`                                          | When `strict`, include convert findings in raised set                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `strict_validate`                | no       | `true`                                          | When `strict`, include IWXXM validation in raised set and enable post-convert validation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `validate_output`                | no       | `false`                                         | Run post-convert IWXXM validation when true                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `validation_level`               | no       | `basic`                                         | `basic` \| `schema` \| `schematron` \| `icao_opmet` \| `comprehensive`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `stop_on_error`                  | no       | `false`                                         | Stop processing remaining inputs after first error                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `bulletin_id`                    | no       | `""`                                            | Optional bulletin identifier (translation metadata)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `issuing_center`                 | no       | `""`                                            | Optional issuing centre ICAO (4-letter)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `include_nil_reasons`            | no       | `true`                                          | Prefer emitting nilReason attributes (engine may still emit NIL shells)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `log_level`                      | no       | `INFO`                                          | Minimum severity for process issues echoed to clients **and** backend/package logger verbosity. Must not log JWTs, passwords, or Authorization headers at DEBUG.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `bulletin_date`                  | no       | current UTC date                                | `YYYY-MM-DD`. As-of date for TAC day-of-month stamps. When the TAC day would fall after this date in the same month, conversion uses the previous month (year wraps on January) so issue/observation times are never in the future. A day that cannot fall in the resolved month fails conversion (`IMPOSSIBLE_TAC_DAY`). Rule catalog: `INFERRED_TAC_MONTH`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `propagate_residuals_to_remarks` | no       | _(profile default; annex3/ICAO_2025 → `false`)_ | : when resolved `true` **and** the semantic profile already emits remarks / `humanReadableText` (`iwxxm_us`, `ca_eccc`, …), append decode residual token text (excluding spans already covered by remarks retain) into that emit path and emit info `ConvertIssueRESIDUALS_PROPAGATED_TO_REMARKS`. On **annex3**, there is no XML remarks/HRT target , do not invent free-text remarks; when flag is on and residuals exist, still emit info `RESIDUALS_PROPAGATED_TO_REMARKS` whose message documents **no XML target** (quality-metrics `residuals_propagated_to_remarks` remains false). When `false` or resolved off, residuals stay diagnostic-only ( unchanged). Omitted → semantic-profile default (wire shipped; only annex3/ICAO_2025 defaults defined this cycle = off). Explicit `true`/`false` overrides profile default. Same field on `/convert-zip`. Operator UI: plain-language toggle (no planning ids). |
+**Request** (JSON):
 
-\* At least one of `files` or `manual_text` required (unchanged).
+| Input | Required | Default | Meaning |
+|---|---|---|---|
+| `tac` | yes | | TAC text |
+| `product` | yes | | `metar`, `speci`, `taf`, `sigmet`, `airmet`, `vaa`, `tca`, `swxa` or `vona` |
+| `iwxxm_version` | no | `2025-2` | `2025-2` or `2023-1` |
+| `heading` | no | the heading in `tac` | WMO bulletin heading, for example `SAUS31 KZNY 281200`. It replaces the heading in the text |
+| `date` | no | today (UTC) | Date of the report, `YYYY-MM-DD`. TAC gives only the day of the month |
 
-**Notes**:
+**Request with files** (`multipart/form-data`): one or more `files` in place of `tac`, and the
+same other inputs. A file can be compressed with gzip.
 
-- Auto-detect is **UI-side only**. API rejects missing `product` with **400**.
-- Sessions may **store** `product`/`profile` in `conversion_params` for UI restore. on submit the UI
-  **copies** them into multipart fields.
-- No `engine` field; converter is always `tac2iwxxm` after cutover.
-- **Where it stopped** (FR-085, UI redesign phase 2): the response (200, and the 400 "All
-  conversions failed" `detail`) carries `stopped_at` for pasted text: `code`, `message`,
-  `group_index` (one-based), `group_count`, `group_role` (for example `station identifier`,
-  `observation time`), `token`, `start`, `end` (offsets into `manual_text`), `fix_hint` and
-  `unchecked_groups`. It is built from the first critical or error finding (pre-convert lint
-  spans first). `null` when nothing blocks, for uploads, and for empty text. Additive field;
-  older clients ignore it.
-- **Manual entry split**: default is one TAC per non-empty line. For **`product=vaa`**,
-  **`tca`**, **`swxa`**, or **`vona`** (VAA quality bar/TCA quality bar/SWXA quality bar/VONA quality bar), `manual_text` is kept as a **single multi-line
-  advisory/notice document** (template fields must not be line-split).
-- **`product=sigmet`**: package selects `iwxxm:SIGMET` vs `iwxxm:VolcanicAshSIGMET` vs
-  `iwxxm:TropicalCycloneSIGMET` from TAC content / designators (WS/WV/WC). **No** separate
-  `va_sigmet` / `tc_sigmet` enum values (=A).
-- **`product=swxa`**: Space Weather Advisory → `iwxxm:SpaceWeatherAdvisory` (SWXA quality bar).
-  Canonical wire value is **`swxa`** (not `swx`). Unknown aliases → `unknown_product` **400**.
-- **`product=iwxxm` (operator workbench)**: Pass-through. `/convert` and `/convert-bulletin`
-  do **not** run TAC→IWXXM. they lint XML (well-formed / COLLECT vs report) and may run IWXXM validation
-  validate. TAC text → structured not-XML error (not METAR lint). `/lint-tac` with
-  `product=iwxxm` uses XML lint rules, not TAC product syntax. `/validate` unchanged engine
-  (IWXXM validation). product field documents the pass-through path. On `POST /api/v1/convert`,
-  when the uploaded IWXXM line differs from the requested `iwxxm_version`, the backend
-  **rejects** the request (FR-017 / DI-001: no automatic version migration). Select a matching
-  pin or convert from TAC. Fail closed with HTTP **400** and issue code
-  `UNSUPPORTED_IWXXM_MIGRATION`. Same-version pass-through sets `migrated_iwxxm=false`.
-- **`product=vona`**: Volcano Observatory Notice for Aviation →
-  `iwxxm:VolcanoObservatoryNoticeForAviation` (VONA quality bar). Canonical wire value is **`vona`**.
-  Unknown aliases → `unknown_product` **400**.
-- **operator workbench / **: Hard Convert and live IWXXM preview share one params-bar mapping
-  (`convertFieldsFromParamsBar`). Both send `bulletin_id`, `issuing_center`,
-  `stop_on_error`, `validate_output`, `validation_level`, `include_nil_reasons`,
-  `log_level`, `report_variant`, library ids, and `propagate_residuals_to_remarks`.
-  Soft-preview and live preview force `validate_output=false` and `validation_level=basic`.
-  Operator **Log Level** also filters conversion / validation / lint process messages
-  (Conversion log + console). **Include Nil Reasons** maps to `include_nil_reasons`
-  (engine honor TBD).
-- **operator workbench / **: AHL bulletin UI uses `/convert-bulletin` and forwards
-  `propagate_residuals_to_remarks`, `extensions`, and a bearer token when signed in.
-  Uploads may be gzip-compressed.
-
-**Conversion Parameters bar → request fields** (operator workbench):
-
-| Bar control         | `POST /convert` (hard and live)                                                                             | `POST /convert-bulletin`         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| AHL heading (full)  | Syncs Bulletin ID / Issuing Center; optional prefix when TAC body has no AHL                                | `ahl` (optional operator heading)|
-| Bulletin ID         | `bulletin_id`                                                                                               | Discover from AHL when blank     |
-| Issuing Center      | `issuing_center`                                                                                            | Discover from AHL when blank     |
-| IWXXM version       | `iwxxm_version`                                                                                             | `iwxxm_version`                  |
-| On Error = Fail     | `stop_on_error=true`                                                                                        | —                                |
-| Log Level           | `log_level`                                                                                                 | —                                |
-| Strict              | `strict` + step flags; drives `validate_output`/`validation_level` when validate step on (off when preview) | —                                |
-| Include Nil Reasons | `include_nil_reasons`                                                                                       | —                                |
-| Report variant      | `report_variant`                                                                                            | —                                |
-| Library selects     | matching `*_library_id`                                                                                     | conversion + dissemination ids   |
-| Residuals → remarks | `propagate_residuals_to_remarks`                                                                            | `propagate_residuals_to_remarks` |
-| Profile extensions  | `extensions`                                                                                                | `extensions`                     |
-
-**Soft-preview (`preview=true`)** — **operator UI removed** (FR-043 / DI-007 / M1):
-
-- Operator Convert no longer exposes a soft-preview toggle; workbench requests use hard convert.
-- Library/API may still accept `preview=true` for eval/harness. When set: HTTP **200** allowed
-  on partial parse/convert with best-effort IWXXM, `ok: false`, and
-  `failed_spans: [{ start, end, code?, message? }]`.
-- Soft-preview also notes incomplete **time / visibility / cloud height** tokens via
-  catalogued codes (`MISSING_OBS_TIME`, `MISSING_VISIBILITY`,
-  `MISSING_MANDATORY_DIGIT_AS_SOLIDUS`, `VISIBILITY_MISSING_AS_SOLIDUS`, …) on `issues[]`
-  and `failed_spans` (with default `lint=true`). Error-severity incomplete tokens force
-  `ok: false` so the envelope is not publishable Valid.
-- Does **not** imply Schematron-passed publish. Hard convert (default) keeps failure HTTP
-  semantics for non-quarantine errors. Product-shaped unreliable TAC **and** product-shaped
-  structural parse failures (for example SIGMET/AIRMET missing phenomenon, incomplete CNL,
-  inverted/zero VALID, out-of-range coordinates, unknown VOR) still emit a quarantine
-  document (`@translationFailedTAC` carrying the original TAC) with HTTP **200**
-  (not the soft-preview `ok:false` envelope). See [Corpus: domain] translation-failed
-  validate policy and D-031 / #1563.
-
-** spans on convert issues/errors** (when present): optional integer `start` / `end` alongside
-existing string fields.
-
-- No metrics object on the response (library/CI only).
-- **Single-report only**: WMO AHL **bulletins** use `POST /api/v1/convert-bulletin` (below).
-
-**Response**: `ConversionResponse`; see docs/guides/API.md. Additive optional `raised_severities` lists severities raised for the request; all issues stay in `issues[]`. Convert success with IWXXM validation errors stays HTTP 200 with downloadable XML. Convert path failures promote to severity `critical`. IWXXM validation findings stay at `error`. When decode leaves residual TAC tokens, convert and `POST /lint-tac` emit warning code `PARTIAL_DECODE` (registry default warning; not a pack-engine lint emit).
-
-**`complete`** (additive boolean on `ConversionResponse`): `true` when each part of each report is in the IWXXM. It is `false` when a conversion failed, or when an issue quotes text that is not in the IWXXM (`INCOMPLETE_CODES` in `tac2iwxxm.models`, for example `TAC_TEXT_LEFT_OUT` and `TAC_GROUP_NOT_CONVERTED`). The converter gives `TAC_GROUP_NOT_CONVERTED` when it finds no value for a group in the finished document and no other issue names that group. METAR and SPECI remarks do not make it `false`: the international report has no remarks, and `REMARKS_EXCLUDED` tells the client. The check looks for the value in the document, not in a given element.
-
-Each `ConversionResult` includes optional `tac_input` (original TAC echo) for input traceability ([](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/594)).
-
-**Errors** (general TAC conversion): Prefer existing `errors` / `issues` arrays; include machine-readable `code` when applicable:
-
-| code                       | HTTP | When                                                                                             |
-| -------------------------- | ---- | ------------------------------------------------------------------------------------------------ |
-| `unknown_product`          | 400  | Invalid product enum / unsupported                                                               |
-| `invalid_profile`          | 400  | Profile not in enum (semantic or exchange when applicable)                                       |
-| `invalid_semantic_profile` | 400  | **Proposed (semantic and exchange profiles)** , unknown `conversion.semanticProfile`             |
-| `invalid_exchange_profile` | 400  | **Proposed (semantic and exchange profiles)** , unknown `exchange.profile`                       |
-| `deprecated_profile_alias` | —    | **Proposed (semantic and exchange profiles)** , not an error; deprecation signal when alias used |
-| `missing_iwxxm_us`         | 400  | `profile=iwxxm_us` but vendor pin/catalog missing                                                |
-| `parse_failed`             | 422  | TAC fails product parse                                                                          |
-| `tac_lint_failed`          | 422  | Optional when convert path invokes lint (prefer `/lint-tac`)                                     |
-
-Unexpected converter crashes remain **5xx**.
-
-### / semantic and exchange profiles , semantic + exchange wire (Build)
-
-**Status**: **Implemented** on convert/validate/convert-bulletin routes (GIFTs package wire + auth in API metrics).
-Legacy flat `profile=` remains as deprecated alias. Optional `PROFILE_WIRE_V2` env toggles
-defaults (see env-contract).
-
-**Intent**: Separate **semantic** (TAC→IWXXM) from **exchange** (packaging). Canonical semantic
-ids: `ICAO_2025`, `US_FAA_NWS`, `CA_ECCC`, `AU_BOM`, `NZ_CAA_MET` , thin/compat
-`UK_METOFFICE`, `BR_DECEA`, `KR_KMA`, `JP_JMA`, `IN_IMD`, `HK_HKO` ( deepen).
-**:** `KR_KMA` / `JP_JMA` convert allowlists gain **SPECI**; `IN_IMD` gains tac-validate lint
-profile `in_imd` (alias `IN_IMD`) for TAF TX/TN omission **info** awareness. convert stays core IWXXM.
-Legacy aliases during deprecation window (until **2026-10-31**,
-[](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1025)):
-
-| Alias      | Canonical    |
-| ---------- | ------------ |
-| `annex3`   | `ICAO_2025`  |
-| `iwxxm_us` | `US_FAA_NWS` |
-
-**Target request shape** (multipart field names TBD in. may be JSON body on
-package-only routes):
-
-| Field              | Required | Default                                             | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------ | -------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `semantic_profile` | no       | `ICAO_2025` (or alias `annex3` during window)       | Semantic profile id. **:** workbench Profile control submits this field with **uppercase** OpenAPI ids for all registered canonicals (`ICAO_2025`, `US_FAA_NWS`, `CA_ECCC`, `AU_BOM`, `NZ_CAA_MET`, thin packs); legacy alias option values `annex3` / `iwxxm_us` remain accepted through the window. Prefer this field over deprecated `profile`. ** (hard cut):** after Libraries cutover, Convert **removes** this field; selection is five library asset ids (Conversion / TAC validation / IWXXM validation / Dissemination / Decoding). See amend              |
-| `report_variant`   | no       | omitted / auto-detect when profile defines variants | Optional profile-scoped report variant within the selected `product` family. **:** for profiles such as `CA_ECCC`, this refines the IWXXM root / TAC lead without promoting national variants into the global `product` enum. Valid values come from the semantic profile catalog (`metar_family_variants`); mismatches fail closed (for example `product=SPECI` with `report_variant=LWIS`). When omitted and the profile supports variants, convert may resolve the variant from TAC lead and echo the resolved value in response metadata.                        |
-| `iwxxm_version`    | no       | SoT default                                         | Unchanged , independent of semantic id                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `extensions`       | no       | `[]`                                                | Optional national extension tokens (e.g. `IWXXM_US_3`, `IWXXM_CA`). **:** when `IWXXM_CA` is present with `semantic_profile=CA_ECCC`, triggers the full Canadian validation stack (layers 1–5 in [IWXXM_VALIDATION.md](domain/IWXXM_VALIDATION.md) §CA_ECCC validation stages). When omitted, `CA_ECCC` alone selects profile-pinned 3.0.0 core XSD+SCH scaffold (backward compatible). **:** for `product=SIGMET` or `VAA`, Canadian product XSD is not published , layer `ca_xsd` is skipped as not applicable (not an error); WMO 3.0.0 XSD+Schematron still run. |
-| `exchange_profile` | no       | `GLOBAL_AFS`                                        | Used when **packaging**disseminate-prep invoked; ignored on convert-only. Known wire ids: `GLOBAL_AFS`, `APAC_ROBEX`, `EUR_RODEX`, `AFI`, `CAR_SAM` ( regional stubs share COLLECT baseline). **:** workbench light Exchange control submits this field on package/bulletin paths.                                                                                                                                                                                                                                                                                   |
-| `profile`          | no       | —                                                   | **Deprecated** , maps to `semantic_profile` via alias table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-
-**Nested logical model** (for library / future JSON routes):
-
-```yaml
-conversion:
-  semanticProfile: US_FAA_NWS
-  product: METAR
-  reportVariant: LWIS
-  iwxxmVersion: '2025-2'
-  extensions: [IWXXM_US_3]
-exchange:
-  profile: GLOBAL_AFS
+```bash
+curl https://api.tac-to-iwxxm.com/api/v1/convert \
+  -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"tac": "METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005=", "product": "metar"}'
 ```
 
-**Behavior**:
-
-- Unknown semantic or exchange id → **400** (hard).
-- Alias use → same semantics as canonical id + deprecation signal (response header and/or
-  structured field. finalize in Build).
-- `report_variant` is only applicable where the selected semantic profile defines variant rows.
-  otherwise omit it and expect no resolved-variant metadata.
-- Convert response metadata may include resolved `report_variant` when the profile defines
-  variants, even if the client omitted the request field and runtime inferred it from TAC lead.
-- Exchange profile selects packaging rules only, **not** dissemination drawer through AMHS SWIM AFS adapters sink credentials.
-- Milestone 4 follow-on scope includes supported IWXXM-line conversion framing
-  ([](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/908)) and operator-sharing surfaces
-  ([](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1051)), but sharing must stay limited
-  to non-secret profile assets or destination references. convert/lint/validate remain public,
-  while mutate/share/manage profile assets remain JWT-gated.
-- For `product=iwxxm`, convert response metadata may include `source_iwxxm_version`,
-  `target_iwxxm_version`, and `migrated_iwxxm` to describe the pass-through or migration path.
-
-**Observability** (`GET /metrics`, Prometheus):
-
-| Metric                                      | Labels                      | When incremented                                                                                               |
-| ------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `tac_semantic_profile_requests_total`       | `route`, `semantic_profile` | Each resolved profile wire on convert/validate/convert-bulletin (`semantic_profile` = canonical id, uppercase) |
-| `tac_exchange_profile_requests_total`       | `route`, `exchange_profile` | When client supplies explicit `exchange_profile`                                                               |
-| `tac_semantic_profile_alias_requests_total` | `route`, `semantic_profile` | When a deprecated alias (`annex3`, `iwxxm_us`) was used                                                        |
-
-No PII in profile metric labels. Counters are **not** returned on convert JSON responses.
-
-**Corpus**: semantic and exchange profiles/national semantic profiles..
-
-### Bulletin conversion ( amend)
-
-```
-POST /api/v1/convert-bulletin
-```
-
-**Purpose**: Accept a **WMO abbreviated-header (AHL) bulletin** that may contain **multiple**
-TAC reports. split. convert each via `tac2iwxxm`. Single-report TAC stays on `/api/v1/convert`.
-
-**Auth**: Same as `/api/v1/convert`.
-
-**Request** (multipart/form-data):
-
-| Field                            | Required | Default                                         | Description                                                                                                                                                                |
-| -------------------------------- | -------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `files`                          | no\*     | —                                               | Bulletin file(s). When **two or more** non-empty files are posted, each file is split and converted **independently** (per-file AHL). Results are flattened in order. `bulletin_meta` reflects the **first** successful file; `report_count` is the total across files. |
-| `manual_text`                    | no\*     | —                                               | Bulletin string. When files are also present, manual text is treated as an additional bulletin unit after the files.                                                        |
-| `ahl`                            | no       | `""`                                            | Optional operator AHL line (`TTAAii CCCC YYGGgg` optional `BBB`). Validated with `parse_ahl`. When a bulletin unit has no AHL line, this heading is prefixed. When the unit already has an AHL, the embedded heading wins. Malformed values → `INVALID_AHL`. |
-| `product`                        | **yes**  | —                                               | Same enum as convert                                                                                                                                                       |
-| `profile`                        | no       | `annex3`                                        | `annex3` \| `iwxxm_us` , **legacy**; see [ / semantic and exchange profiles proposed wire](#ev-063--f35-proposed-semantic--exchange-wire-not-implemented-until-build-gate) |
-| `iwxxm_version`                  | no       | SoT default                                     | Same enum as convert (`iwxxm_versions.json`)                                                                                                                               |
-| `lint`                           | no       | `true`                                          | When true, run `tac-validate` before each report convert                                                                                                                   |
-| `bulletin_date`                  | no       | current UTC date                                | Same as-of calendar-date anchor as `/convert` (previous-month wrap when the TAC day would be in the future; `INFERRED_TAC_MONTH`). An impossible day fails conversion with a message that names the day and the month. |
-| `propagate_residuals_to_remarks` | no       | _(profile default; annex3/ICAO_2025 → `false`)_ | Same semantics as `/convert`                                                                                                                                               |
-
-- At least one of `files` or `manual_text` required.
-
-**Response** ( 04: Q6=A, Q7=C):
+**Response** (200):
 
 ```json
 {
-  "bulletin_meta": {
-    "ahl": "SAUS31 KZNY 121200",
-    "report_count": 2,
-    "tt": "SA",
-    "aa": "US",
-    "cccc": "KZNY",
-    "yygggg": "121200",
-    "bbb": null,
-    "report_status": "NORMAL"
-  },
-  "results": [
+  "ok": true,
+  "reports": [
     {
-      "report_index": 0,
       "ok": true,
-      "tac_input": "METAR ...",
-      "xml": "<iwxxm:...>",
-      "issues": [],
-      "fixes": []
-    },
-    {
-      "report_index": 1,
-      "ok": false,
-      "tac_input": "METAR ...",
-      "xml": null,
-      "issues": [
-        {
-          "severity": "error",
-          "code": "parse_failed",
-          "message": "...",
-          "location": null
-        }
-      ],
-      "fixes": [
-        {
-          "code": "suggest_icao",
-          "message": "Replace XXXX with valid ICAO",
-          "replacement": null
-        }
-      ]
+      "tac": "METAR KJFK 281651Z 18012KT 10SM FEW040 15/07 A3005=",
+      "iwxxm": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><iwxxm:METAR ...",
+      "complete": true,
+      "stopped_at": null,
+      "issues": []
     }
   ]
 }
 ```
 
-- **Partial success allowed**: HTTP **200** when split succeeds even if some reports fail.
-  callers inspect per-report `ok` / `issues` / `fixes`.
-- Must support H7 ( TAC conversion-030).
+| Field | Meaning |
+|---|---|
+| `ok` (top) | True when every report is ok |
+| `reports[].ok` | True when the report is converted and has no error |
+| `reports[].tac` | Text of the report. Issue positions count from its start |
+| `reports[].iwxxm` | IWXXM document, or `null` when none could be written |
+| `reports[].complete` | True when each part of the TAC is in the IWXXM |
+| `reports[].stopped_at` | Group of the first error (FR-085): `code`, `message`, `group_index`, `group_count`, `group_role`, `token`, `start`, `end`, `fix_hint`, `unchecked_groups`. `null` without an error |
+| `reports[].issues[]` | See [Issues](#issues) |
 
-**Errors** (whole-request): Same codes as convert, plus:
+**How the text is split into reports**
 
-| code                    | HTTP       | When                                                                                                                                                                 |
-| ----------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bulletin_split_failed` | 422        | Cannot parse AHL / split reports                                                                                                                                     |
-| `INVALID_AHL`           | 400 or 422 | Malformed AHL heading/body. Prefer this code for operator-facing malformed heading; engine `bulletin_split_failed` / `invalid_bbb` appear as additive `detail.alias` |
-| `empty_bulletin`        | 400        | No reports after split                                                                                                                                               |
+- METAR and SPECI: one report per line. TAF: continuation lines are joined. A line that has only
+  a heading is not a report.
+- SIGMET, AIRMET, VAA, TCA, SWXA and VONA: the text is one report with its line breaks, unless it
+  is a bulletin with several reports that end with `=`.
+- A bulletin heading applies to every report after it. `CCA` in the heading gives
+  `reportStatus="CORRECTION"`, `AAA` gives `"AMENDMENT"`.
+- One request can hold at most 100 reports.
 
-: Live/clients must post multipart field **`files`** (not `file`). Contract unchanged. test setup fix only.
+**When a report cannot be converted** the answer is still 200. That report has `ok: false`, its
+issues and `stopped_at`; the other reports are converted. A product-shaped report that fails can
+still carry an IWXXM document with `translationFailedTAC` (see
+[domain-contract.md](domain-contract.md)).
 
-### TAC lint ( amend)
+`iwxxm` holds one report, not the COLLECT envelope of a bulletin.
+
+**Errors of this route**
+
+| Status | `code` | When |
+|---|---|---|
+| 422 | `missing_input` | No `tac` and no file, or no `product` |
+| 422 | `unknown_input` | An input that the route does not have |
+| 422 | `invalid_input` | A value that is not allowed |
+| 422 | `not_tac` | The text is XML; send IWXXM to `/validate` |
+| 422 | `invalid_heading` | The heading is not valid, or is of another product |
+| 422 | `empty_bulletin` | There is no report after the heading |
+| 422 | `too_many_reports` | More than 100 reports |
+| 400 | `unreadable_file` | A file that is not text |
+| 400 | `bad_request` | A multipart form that is not valid |
+| 415 | `unsupported_media_type` | The body is not JSON or form data |
+
+### Issues
+
+`/convert`, `/lint-tac` and `/validate` give issues in one shape:
+
+| Field | Meaning |
+|---|---|
+| `code` | Rule code. `GET /lint-issue-catalog` has every code with its meaning |
+| `severity` | `error`, `warning` or `info`. Only an error makes `ok` false |
+| `message` | What is wrong, in plain words |
+| `hint` | How to fix it, or `null` |
+| `step` | Step that found it |
+| `start`, `end` | Position in the text, counted in characters from 0, or `null` |
+
+### TAC lint
 
 ```
 POST /api/v1/lint-tac
 ```
 
-**Purpose**: Thin wrapper over `packages/tac-validate` (parse gate + shared rule pack).
-**Not** Schematron.
+Checks TAC text without converting it. Wrapper of `packages/tac-validate`.
 
-**Auth**: **None** (public), same as convert.
-
-**Request** (**multipart/form-data only**. Q8=A):
-
-| Field                    | Required | Description                                                                                                                                                                                                       |
-| ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `manual_text` or `files` | yes      | TAC text                                                                                                                                                                                                          |
-| `product`                | no       | Hint when known; improves rule selection                                                                                                                                                                          |
-| `semantic_profile`       | no       | Semantic / lint profile id (default `annex3` / `ICAO_2025`)                                                                                                                                                       |
-| `icao`                   | no       | Optional station ICAO; TAF auto-detects from TAC when omitted. When the caller profile is default ICAO_2025/ICAO and the station maps to a national leaf, that leaf is preferred; an explicit national profile wins. |
-
-**Response** (HTTP pydantic map of msgspec package issues. Q9=C):
-
-```json
-{
-  "ok": false,
-  "issues": [
-    {
-      "severity": "error",
-      "code": "rule_x",
-      "message": "...",
-      "location": "wind",
-      "start": 12,
-      "end": 18
-    }
-  ],
-  "fixes": [{ "code": "normalize_wind", "message": "...", "replacement": "12010KT" }]
-}
-```
-
-`start` / `end` are optional integer character offsets. `location` string retained
-for back-compat.
-
-**Severity values** : `error` | `warning` | `info`. `ok` is computed from
-`error`-severity issues only. `MISSING_TERMINATOR` is **`info`** (advisory hint for single
-pasted reports. copy: "Reports in bulletins end with '=' , add it before publishing").
-The paired fix entry (`code: add_terminator`, `replacement` = text with `=` appended)
-powers the UI one-click "Add `=`" quick fix (TC-workbench preview-002).
-
-Must support TC-general TAC conversion-031 and TC-operator workbench-004 span highlight.
-
-**(METAR and SPECI quality bar)**: HTTP **wire shape unchanged**. clients still receive
-`ok`, `issues[]` (`severity`, `code`, `message`, `location`, optional `start`/`end`), and
-optional `fixes[]`. New/migrated METAR/SPECI lint `code` values come from the
-`tac-validate` issue registry. no new response fields on this route.
+**Auth**: `X-API-Key`. **Request** (JSON): `tac` and `product`, both required.
+**Response** (200): `{"ok": true, "issues": []}`. `ok` is false when there is an error.
+A missing `=` at the end is an `info`.
 
 ### Code name dictionary
 
@@ -583,20 +337,11 @@ GET /api/v1/code-name-dictionary
 ```
 
 **Purpose**: Tagged Decoding glossary export for the operator **Code names** shell tab
-(product / country / WMO amendment filters). Source of truth is `packages/tac-decoding`
+Source of truth is `packages/tac-decoding`
 (glossary + catalog meta). **Read-only**. Deepens live decode / Decoding catalog surfaces;
 does not invent a new product capability id.
 
-**Auth**: **None** (public operator app), same as `rule-catalogs`.
-
-**Query**:
-
-| Param           | Required | Description                                   |
-| --------------- | -------- | --------------------------------------------- |
-| `q`             | no       | Case-insensitive substring on code or meaning |
-| `product`       | no       | Product tag (e.g. `METAR`, `SIGMET`)          |
-| `country`       | no       | Country tag (e.g. `INTL`, `CA`)               |
-| `wmo_amendment` | no       | Exact amendment / edition label               |
+**Auth**: **None** (public). The route has no inputs; the page filters the list.
 
 **Response** (msgspec): `{ "items": [ … ], "facets": { "products": [], "countries": [], "wmo_amendments": [] } }`.
 
@@ -604,160 +349,36 @@ Item keys: `id`, `code`, `meaning`, `products` (string[]), `countries` (string[]
 `wmo_amendment` (string \| null). Facets are computed from the full dictionary (not the
 filtered subset). Operator-facing strings only — no planning ids.
 
-### Rule catalogs
-
-```
-GET /api/v1/rule-catalogs
-```
-
-**Purpose**: Family-aware export of package-owned trust catalogs for the five-tab operator
-shell (TAC Validation, IWXXM Validation, Conversion, Dissemination, Decoding). Aggregates
-Python catalog APIs from owning packages. **Read-only**. The separate **Code names** shell
-tab uses `GET /api/v1/code-name-dictionary` rather than overloading this route.
-
-**Auth**: **None** (public operator app public), same as `lint-issue-catalog`.
-
-**Query**:
-
-| Param                     | Required | Description                                                                                                      |
-| ------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- | ------- | ------------ | --------------- | ---------- |
-| `family`                  | yes      | `tac`                                                                                                            | `iwxxm` | `conversion` | `dissemination` | `decoding` |
-| Product / profile filters | no       | Family-specific additive filters (reuse lint-issue-catalog profile filters for `tac` / `iwxxm` where applicable) |
-
-**Response** (msgspec): `{ "family": "...", "items": [ … ] }`. operator strings clean.
-Common item keys: `id`, `title`, `summary`, `tags?`. Additive optional keys (null/omit when
-unknown. clients **must not invent** defaults):
-
-| Field                | Families              | Notes                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `severity`           | all (optional)        | Lint levels: `critical` \| `error` \| `warning` \| `info`. Decoding: typically `info` or null                                                                                                                                                                                                                                                                                  |
-| `issue_type`         | family-specific enums | **TAC / IWXXM / Decoding:** set `presence` \| `structure` \| `content` \| `consistency` \| `iwxxm_schema` \| `other`. Glossary tokens that explain a TAC group/code prefer `content`. **Conversion:** `profile` \| `policy` \| `other` (semantic profiles ship as `profile`; `policy` reserved). **Dissemination:** `profile` \| `other` (exchange profiles ship as `profile`) |
-| `source_url`         | optional              | Prefer public http(s); verified landings only for clickable UI                                                                                                                                                                                                                                                                                                                 |
-| `source_attribution` | optional              | Plain-language attribution (no planning ids)                                                                                                                                                                                                                                                                                                                                   |
-| `source_access`      | optional              | `public` \| `paywall` \| `login` \| `semantic_only`                                                                                                                                                                                                                                                                                                                            |
-| `source_locator`     | optional              | Section/path hint when useful                                                                                                                                                                                                                                                                                                                                                  |
-| `conform_note`       | optional              | Plain-language conform statement when evidence exists                                                                                                                                                                                                                                                                                                                          |
-
-**Compatibility**: `GET /api/v1/lint-issue-catalog` remains during transition as a thin wrapper
-or alias for `family=tac` (+ existing IWXXM merge behavior). Lint-issue-catalog query filters
-and TAC/IWXXM behavior are **unchanged** by (additive `rule-catalogs` fields only).
-
-: Decoding + Conversion enrichment is additive on this route. no new query
-params required for type/level/source (FE may filter client-side per ). H4–H5 only if
-Build introduces a breaking wire change beyond additive fields.
-
-### Selection options (TP-YCL-01)
-
-```
-GET /api/v1/selection-options?kind=
-```
-
-**Purpose**: Lightweight lists for Convert / Send **dropdowns** (deployed first-party
-libraries only). Query `kind` ∈ `conversion` | `tac_validation` | `iwxxm_validation` |
-`decoding` | `dissemination`. Each option `id` is a first-party `LIB.{KIND}.{NATIONAL}`
-asset id. `label` is the asset display name. Unknown `kind` → 400.
-
-Convert chrome uses the four engine kinds (not `dissemination`). Send drawer uses
-`dissemination`. Options are public read of non-secret deployed ids.
-
-**Auth**: None (public).
-
 ### Lint issue catalog
 
 ```
 GET /api/v1/lint-issue-catalog
 ```
 
-**Purpose**: Export the `tac-validate` issue registry for operator UI tooltips and a
-lightweight catalog panel (METAR and SPECI quality bar). Does **not** change `POST /lint-tac` response shape.
+Every rule code that an answer can hold, for TAC and for IWXXM, with its meaning.
 
-**Auth**: **None** (public operator app public), same as convert / lint-tac.
+**Auth**: **None** (public). The route has no inputs; the page filters the list.
 
-**Query** (optional):
+**Response** (200): `{"issues": [ ... ]}`. Fields of a row:
 
-| Param                          | Required | Description                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `product`                      | no       | If set, filter rows tagged for that product (e.g. `metar`, `speci`); omit = all                                                                                                                                                                                                                                                 |
-| `family`                       | no       | `lint` \| `iwxxm`                                                                                                                                                                                                                                                                                                               |
-| `issue_type` / `source_access` | no       | filters (additive)                                                                                                                                                                                                                                                                                                              |
-| `semantic_profile`             | no       | , canonical semantic profile id (uppercase OpenAPI ids; legacy aliases accepted if already on convert wire). Omit = all rows (current behavior). When set: return **shared/global ∪ rows applicable to that profile**; national-only codes for other profiles omitted. Unknown id → **400** (`invalid_semantic_profile` style). |
-| `exchange_profile`             | no       | , packaging-context filter only (not dissemination drawer through AMHS SWIM AFS adapters egress). Omit = ignore exchange tagging. When set: include shared ∪ rows tagged for that exchange profile. Unknown id → **400**.                                                                                                       |
+| Field | Meaning |
+|---|---|
+| `code`, `severity`, `message_template` | Code, default severity, and what the rule means |
+| `product`, `tags`, `issue_type` | What the rule is about. `issue_type` is `presence`, `structure`, `content`, `consistency`, `iwxxm_schema` or `other` |
+| `family` | `lint` (TAC) or `iwxxm` |
+| `source_id`, `source_name`, `source_url`, `source_attribution`, `source_locator`, `source_access` | The standard that the rule comes from. Citations only, no text of a paid standard. `source_access` is `public`, `paywall`, `login` or `semantic_only` |
+| `source_type`, `status`, `semantic_identifier`, `last_verified`, `replacement_url` | State of the source link |
+| `example_pass`, `example_pass_why`, `example_fail`, `example_fail_why` | Checked examples from `config/rules/rule_examples.json`, or `null`. A unit test runs the linter on each pair |
 
-**Operator UI :** The Validation Issues Catalog may optionally hide
-unrestricted (empty-applicability) rows **client-side** when the operator checks
-“Only rules that list this profile” and a profile axis is selected. That checkbox does
-**not** change this endpoint’s default shared-union query semantics or add a required
-query param.
+### Rule hits
 
-**Response** (msgspec encode. pydantic OpenAPI alias):
-
-```json
-{
-  "issues": [
-    {
-      "code": "MISSING_TERMINATOR",
-      "severity": "info",
-      "message_template": "Reports in bulletins end with '=' — add it before publishing",
-      "product": null,
-      "tags": ["terminator", "metar", "speci"],
-      "source_id": "icao-annex-3",
-      "source_url": "https://store.icao.int/",
-      "source_attribution": "ICAO Annex 3 (paywall) — citation only; see RULE_SOURCE_URLS / PROVENANCE_MAP"
-    }
-  ]
-}
+```
+GET /api/v1/rule-hits
 ```
 
-**Additive **: optional `source_id`, `source_url`, `source_attribution` join
-provenance from `PROVENANCE_MAP` so the FE catalog spells out WMO/ICAO/IWXXM sources
-(citations/URLs only, no copyrighted Annex prose). Older clients may ignore the fields.
-
-**Additive **: optional fields for operator catalog + IWXXM validation
-rows (same route, **no** new endpoint). Older clients ignore extras.
-
-| Field                 | Required | Notes                                                                       |
-| --------------------- | -------- | --------------------------------------------------------------------------- |
-| `family`              | no       | `lint` (TAC registry) or `iwxxm` (IWXXM validation/Schematron-style checks) |
-| `source_type`         | no       | `tier1` \| `tier2` \| `tier3`                                               |
-| `status`              | no       | `verified` \| `legacy_alias` \| `semantic_only`                             |
-| `semantic_identifier` | no       | e.g. `codes.wmo.int/49-2/…` when href is a verified landing                 |
-| `last_verified`       | no       | ISO date of last HTTP check                                                 |
-| `replacement_url`     | no       | If `source_url` is alias                                                    |
-
-Query: optional `family=lint\|iwxxm` in addition to `product`. Operator-visible `source_url`
-must be a verified HTTP landing when `status=verified`. do not put planning ids in
-`source_attribution`.
-
-`code` / default `severity` / `message_template` match the registry module. FE uses this for
-code tooltips. live lint findings still come from `POST /lint-tac`.
-
-**Additive **: optional fields for Validation Issues Catalog UX + provenance
-quality. Older clients ignore extras. **No** new route.
-
-| Field            | Required | Notes                                                                                |
-| ---------------- | -------- | ------------------------------------------------------------------------------------ |
-| `issue_type`     | no       | `presence` \| `structure` \| `content` \| `consistency` \| `iwxxm_schema` \| `other` |
-| `source_locator` | no       | Section / appendix / table / paragraph / page; omit or null when unavailable         |
-| `source_access`  | no       | `public` \| `paywall` \| `login` \| `semantic_only`                                  |
-
-Operator-visible `message_template` / description must explain **what** and **why** at the
-stated severity and include a natural-language section reference **or** an explicit
-unavailable marker (not thin research-only stubs). Prefer public primary `source_url` when a
-lawful free citation exists. paywall rows keep `source_access=paywall` and may expose a
-public companion via `replacement_url`. Query params may add `issue_type` and
-`source_access` filters (additive).
-
-**Additive (Rule catalogs redesign)**: every row may carry `example_pass`,
-`example_pass_why`, `example_fail`, `example_fail_why` and `source_name` (all string or
-null; older clients ignore them). The examples come from `config/rules/rule_examples.json`,
-which `scripts/rules/build_rule_examples.py` builds from repo TAC fixtures. A unit test
-re-runs the linter on each pair: the fail TAC reports the code and the pass TAC does not.
-Null examples mean no verified example yet (IWXXM rows have none). `source_name` is the
-human name of the standard for `source_id` (for example `icao-annex-3` → `ICAO Annex 3`);
-null for unknown ids. The companion route `GET /api/v1/rule-hits` (Bearer JWT required)
-returns `{"hits": {CODE: n}, "sessions_scanned": m}`: for the caller's non-deleted work
-sessions, each distinct `issues[].code` counts once per session. It returns **401** without
-a valid token and **503** `{"code": "rule_hits_unavailable"}` when the database is down.
+**Auth**: Bearer JWT. `{"hits": {CODE: n}, "sessions_scanned": m}`: in the caller's work
+sessions that are not in the trash, each code counts once per session. **401** without a valid
+token, **503** `rule_hits_unavailable` when the database is down.
 
 ### Decode TAC
 
@@ -765,61 +386,33 @@ a valid token and **503** `{"code": "rule_hits_unavailable"}` when the database 
 POST /api/v1/decode-tac
 ```
 
-**Purpose**: Ordered TAC decode/annotate segments for the Code \| Explanation panel.
+Explains each group of a report in plain words.
 
-**Auth**: **None** (public), same as convert.
+**Auth**: `X-API-Key`. **Request** (JSON): `tac` and `product`, both required.
 
-**Request** (multipart/form-data. JSON body alternative is deferred if needed):
-
-| Field                    | Required | Description                                                                                |
-| ------------------------ | -------- | ------------------------------------------------------------------------------------------ |
-| `manual_text` or `files` | yes      | TAC text                                                                                   |
-| `product`                | yes\*    | Same enum as convert (\*API may accept omit only if 04 specifies auto , default: required) |
-
-| `include_iwxxm`          | no       | `false`. When `true`, each segment adds `iwxxm_element` (the IWXXM element local name the converter writes for the group, from `tac2iwxxm.group_trace`) and `iwxxm_fragment` (that element from the converted report, at most 12 lines / 900 characters). Both are `null` when the converter writes nothing for the group or the report does not convert (FR-087). |
-
-**Response**:
+**Response** (200):
 
 ```json
 {
-  "product": "metar",
-  "summary": "Routine METAR for KJFK observed on day 12 at 12:51 UTC. Wind from 180° at 4 kt. Visibility 10 statute miles. Temperature 24 °C, dewpoint 18 °C. Altimeter 30.11 inHg.",
   "segments": [
     {
       "start": 0,
       "end": 5,
       "code": "METAR",
-      "explanation": "Report type (routine meteorological aerodrome report)"
-    },
-    {
-      "start": 30,
-      "end": 35,
-      "code": "24/18",
-      "explanation": "Temperature 24 °C, dewpoint 18 °C"
+      "explanation": "Report type (routine meteorological aerodrome report)",
+      "iwxxm_element": "METAR",
+      "iwxxm_fragment": "<iwxxm:METAR reportStatus=\"NORMAL\" ..."
     }
   ],
-  "residuals": [{ "start": 80, "end": 95, "text": "..." }]
+  "residuals": [{ "start": 80, "end": 95, "text": "..." }],
+  "summary": "Report type (routine meteorological aerodrome report); Station KJFK; Observation time on day 28 at 16:51 UTC; Surface wind from 180° at 12 kt."
 }
 ```
 
-**(live decode)**: `segments[].explanation` is **value-aware** (parsed values, not only
-group labels) and `summary` is an additive **deterministic plain-language paragraph** built
-from decoded values, present for all seven products (best-effort / "partial decode" wording
-for sparse products). when residuals exist the summary ends with a "Not decoded: …" clause.
-No offset or field removals. response stays backward-compatible (TC-live decode-001/002).
-
-**(live decode deepen)**: `segments[].explanation` strings deepen to
-**registry-backed English token meanings** (all seven products) plus optional OpenAIP/airport data services
-**names** when resolvable. Response **shape unchanged** (no new required fields). richer
-string content only. Optional additive fields require a follow-on api-contract amend in 04
-if proven necessary. Glossary is package data (YAML/JSON). see config-spec for optional
-override path.
-
-**/ **: Station ICAO explanations and
-`summary` include full aerodrome name when the airport lookup hits. miss soft-fails to
-ICAO-only text. **No new response keys**.
-
-VAA/TCA may be residual-heavy (G4). Must support TC-operator workbench-002.
+- `explanation` holds the decoded value, not only the name of the group.
+- `iwxxm_element` is the IWXXM element that holds the group and `iwxxm_fragment` an excerpt of it.
+  Both are `null` when the converter writes none.
+- `residuals` is the text that could not be decoded. The summary then ends with "Not decoded: ...".
 
 ### Validation
 
@@ -827,40 +420,68 @@ VAA/TCA may be residual-heavy (G4). Must support TC-operator workbench-002.
 POST /api/v1/validate
 ```
 
-**Implementation**: Thin wrapper over **`packages/iwxxm-validate`** (XSD + Schematron).
+Checks an IWXXM document. Wrapper of `packages/iwxxm-validate`.
 
-**Request**: Existing body/content-type **plus** optional `profile` (`annex3` default |
-`iwxxm_us`). When US, validation uses combined WMO + iwxxm-us catalogs.
+**Auth**: `X-API-Key`. **Request** (JSON): `iwxxm` (required, XML text) and `iwxxm_version`
+(`2025-2` by default, or `2023-1`).
 
-**Soft preview / live preview vs full Validate** [Corpus: product §F2/F10/F13]:
+**Response** (200):
 
-| Mode                                         | What it means                                                    | Claims full IWXXM Valid?           |
-| -------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
-| Soft preview (`preview=true`)                | Best-effort convert + spans; `validate_output=false`             | **No**                             |
-| Live IWXXM preview                           | Workbench live convert sketch; forces basic / no output validate | **No**                             |
-| Hard Convert with Strict / `validate_output` | Convert path may run output checks                               | Only when output validation passes |
-| `POST /validate`                             | Full IWXXM layers (package XSD/SCH + orchestrator)               | **Yes** when `is_valid`            |
+```json
+{
+  "ok": true,
+  "steps": {
+    "xml": "passed",
+    "xsd": "passed",
+    "schematron": "passed",
+    "references": "passed",
+    "codes": "passed"
+  },
+  "issues": [],
+  "values": [{ "value": "12 kt", "explanation": "Mean wind speed" }]
+}
+```
 
-XML-only `/validate` (empty `manual_text`) **skips** TAC layers `AIRPORT_ICAO` and
-`TAC_SYNTAX` so known aerodromes (for example TTPP) do not false-fail when only XML is
-sent. When TAC is present, TAC layers follow the same product gates as convert
-(METAR/SPECI: ICAO + syntax; TAF: ICAO only). `is_valid` is true only when orchestrator
-layers pass **and** `package_ok` is true.
+| Step | Checks |
+|---|---|
+| `xml` | The text is well-formed XML |
+| `xsd` | IWXXM schema |
+| `schematron` | IWXXM business rules |
+| `references` | Links inside the document |
+| `codes` | WMO code lists |
 
-
-**Response**: Pass/fail + messages. each issue may include optional integer `start` / `end`
-when the validator can map to TAC or XML offsets. otherwise omit.
-
-**Additive **: optional `segments` / `summary` using the same live decode
-shape as `POST /decode-tac` when Validate IWXXM still produces a readable decode. Omitted
-when there is no decode. FE shows item-by-item rows (parity with TAC products), not a raw
-dump. operator workbench validate-only and operator workbench pass-through stay. Older clients ignore extras.
+A step is `passed`, `failed` or `skipped`. `values` holds the main values of the document in plain
+words. TAC sent to this route is an `xml` failure.
 
 ### Supported IWXXM versions
 
 ```
 GET /api/v1/versions
 ```
+
+`default_version` and `supported_versions` (`version`, `name`, `release_date`): 2025-2 and 2023-1.
+
+### Removed inputs
+
+These inputs of the old form API are gone. A request that has one gets 422 `unknown_input`.
+
+| Old input | Now |
+|---|---|
+| `manual_text` | `tac` (or `iwxxm` on `/validate`) |
+| `bulletin_date` | `date` |
+| `ahl`, `bulletin_id`, `issuing_center` | `heading` |
+| `product=iwxxm` | `POST /validate` |
+| `iwxxm_version` `3.0` and `2021-2` | `2025-2` or `2023-1` |
+| `profile`, `semantic_profile`, `exchange_profile`, `*_library_id`, `extensions`, `report_variant` | None. The API writes and checks ICAO only |
+| `include_national_remarks`, `propagate_residuals_to_remarks` | None. Remarks are left out, with issue `REMARKS_EXCLUDED` |
+| `lint`, `preview`, `stop_on_error`, `strict*`, `validate_output`, `validation_level`, `layers` | None. `/convert` always lints and always answers for every report; use `/validate` for the full check |
+| `include_nil_reasons`, `log_level`, `icao`, `include_iwxxm` | None. Nil reasons and IWXXM elements are always given |
+| Filters of `/lint-issue-catalog` and `/code-name-dictionary` | None. The lists are short; filter in the client |
+
+Fields of the old answers: `results[].content` is `reports[].iwxxm`, `results[].tac_input` is
+`reports[].tac`, `failed_spans` is `reports[].issues[]`, and `successful`, `failed` and
+`total_processed` are the counts of `reports[]`. The code `OUTPUT_VALIDATION_WARNING` is replaced
+by the code of each failed check.
 
 ### Work sessions (work history+operator workbench+hybrid operator sessions , **restored HTTP**. hybrid storage ,)
 
@@ -892,7 +513,7 @@ browser store writes: `{"schema": "tac-work-sessions-export-v1", "exported_at": 
 first. `POST /import` (JSON body) adds the sessions as new sessions of the operator (ids and owners
 in the file are ignored; `wip` is stored as `draft`; titles are cleaned) and answers
 `{"imported": n}`. Not JSON, another `schema`, a bad session or more than 500 sessions: **422**
-with a plain `detail`. Body over 5 MB: **413** (checked from `Content-Length` and while reading). The global request-body cap (`MAX_REQUEST_BODY_BYTES`, 2 MB) is raised to 5 MB for this one route.
+with a plain `message`. Body over 5 MB: **413** (checked from `Content-Length` and while reading). The global request-body cap (`MAX_REQUEST_BODY_BYTES`, 2 MB) is raised to 5 MB for this one route.
 These three routes are registered before `/{id}` so they are not read as session ids.
 
 
@@ -915,10 +536,10 @@ depth. UI still renders titles as text nodes). Operators should not rely on stor
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | `/live-feed` | public | Reports of the latest 15-minute live-map evaluation (aerodrome reports only, newest first, at most 500): result, warning count, lateness against the Station health timeliness rules, `computed_at`, `age_seconds`, `stale`. Query `q`, `product`, `result` (err, warn, late, ok), `station`, `limit` 1–200, `offset` 0–500. |
-| GET | `/station-health/overview` | public | Per-station "met WMO standards" verdict at the configured target, the nine metrics, converter figures, summary, needs-action list. Query `window` (6h, 1d, 30d, 90d) or `from`/`to` (within the 90 days kept), filters. |
+| GET | `/station-health/overview` | public | Per-station "met WMO standards" verdict at the configured target, the nine metrics, converter figures, summary, needs-action list. Query `window` (6h, 1d, 30d, 90d) or `from`/`to` (within the 90 days kept), `product`, `limit`. |
 | GET | `/station-health/audit-report` | public | CSV or PDF audit report (`window` 30d, 90d, 365d; `measures`; `include`). Formula-leading CSV cells are escaped. |
 | GET, PATCH, DELETE | `/station-health/schedules` (GET), `/station-health/schedules/{icao}` (PATCH, DELETE) | GET public; writes need sign-in | Expected METAR interval, operating hours and TAF validity per station. Shared station settings; only the last writer can delete. Body limit 4 KB. |
-| GET, POST, PATCH | `/station-health/incidents[/{id}]` | GET public; writes need sign-in | Incident log for below-target metrics; only the opener can edit, close or reopen. Body limit 16 KB. |
+| GET, POST, PATCH | `/station-health/incidents[/{id}]` | GET public; writes need sign-in | Incident log for below-target metrics. Query `status`. Only the opener can edit, close or reopen. Body limit 16 KB. |
 
 Config values the owner must confirm: `config/station-health/verdict.json` (target, CMO member list, CMO criteria, Schematron in monitoring).
 
@@ -939,25 +560,26 @@ Frontend and API may be different origins on DOKS. configure `corsOrigins` accor
 
 No route sends, publishes or prepares a bulletin. `/api/v1/dissemination/*` and
 `/api/v1/wis2-setup` answer 404 (FR-052 to FR-056, FR-096, FR-097, FR-102). Which channel
-carries IWXXM is in [dissemination-posture.md](dissemination-posture.md). The
-`packages/dissemination` library still gives convert its exchange packaging.
+carries IWXXM is in [dissemination-posture.md](dissemination-posture.md).
 
-## Error Format
+## Error format
 
 ```json
 {
-  "detail": "Human-readable message"
+  "code": "unknown_input",
+  "message": "Unknown input: manual_text",
+  "hint": "The API reference lists the inputs of each route."
 }
 ```
 
-Convert responses may also carry `errors` / `issues` / `failed_spans` with optional `code` /
-`start` / `end` (see Conversion). HTTP status codes: 400 / 422 / 5xx as documented for general TAC conversion. soft-preview
-uses **200** with structured partial failure when `preview=true`.
+Every route uses this shape for every error. `hint` can be absent. Other codes that any route can
+give: 401 `unauthorized`, 404 `not_found`, 405 `method_not_allowed`, 413 `request_entity_too_large`,
+429 `too_many_requests`. A converter crash is **5xx**.
 
 ### Operator-facing OpenAPI and error copy
 
 Public OpenAPI (path/operation summaries, parameter and schema `description` fields that
-feed `/docs` / Redoc) and client-facing `detail` / error messages MUST describe controls and
+feed `/docs` / Redoc) and client-facing error messages MUST describe controls and
 failures in plain operator language. They MUST NOT cite internal engineering documents or
 planning IDs, architecture decision numbers, session numbers, paths under `docs/sessions/`, `docs/product-requirements`, or journey, test-case, or GitHub issue numbers used as planning vocabulary.
 
@@ -979,335 +601,6 @@ Guest history remains IndexedDB. logged-in history uses work-sessions APIs.
 
 **Deprecated**: `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY`,
 `VITE_APP_URL`; prefer runtime `/config.json`.
-
-**Breaking changes (general TAC conversion cutover)**:
-
-- Health: `gifts_available` → `tac2iwxxm_available`
-- Convert: `product` required; `profile` optional (default `annex3`); multipart-only for those fields
-- No gifts dual-run / no `engine` parameter
-
-**Breaking / additive (operator workbench)**:
-
-- `/admin/*` removed
-- `POST /api/v1/decode-tac` added
-- `preview` on `/convert`; optional `start`/`end` on lint/validate issues
-- Work sessions: top-level `product`. storage shape from
-
-**Breaking (public operator app)** (historical):
-
-- Operator Auth / `/auth/*` / JWT gates removed. server sessions → IndexedDB
-
-**Breaking / additive (platform independence/hybrid operator sessions)**:
-
-- `/auth/*` restored (Supabase Auth-only)
-- `/api/v1/work-sessions*` restored (JWT. DO Postgres)
-- Convert remains public. TC-public operator app-auth-gone amended
-- Product data plane leaves Supabase DB
-
-OpenAPI / shared TS codegen remains planned (P1). this contract is the requirements SoT until then.
-
-## References
-
-- docs/guides/API.md (detailed examples. update paths during implementation)
-- config/deploy/doks/ §Integration
-  -. [](adr/-validate-packages-bulletin-api-f7-f8.md). [](adr/-unified-tac-work-sessions.md). [](adr/-platform-independence-auth-do-doks.md)
-
-### Session changelog
-
-- (2026-08-31): : additive convert / convert-bulletin
-  `propagate_residuals_to_remarks`. quality-metrics detail
-  `residuals_propagated_to_remarks`; info issue `RESIDUALS_PROPAGATED_TO_REMARKS`.
-- (2026-09-19): : **no HTTP contract change**
-  on `/decode-tac`, `/convert`, or `/convert-bulletin`. See endpoint review at file end.
-- / (2026-08-11): operator workbench : **no HTTP contract change**. FE shareable route
-  `/quality/:stem` + collapsible equal-context hunks consume existing
-  `GET /api/v1/quality-metrics` + `/{stem}` (pretty C14N panes from ).
-- / (2026-08-11): operator workbench : `match_status` = **W3C C14N** equality of official
-  vs converted XML. shared generator+FE helper. panes default normalized with override.
-  regen corpus metrics. **hard** Schematron enable + SCHEMA_IMPORT fix.
-- / (2026-08-10): operator workbench : additive public `GET /api/v1/quality-metrics` +
-  `GET /api/v1/quality-metrics/{stem}` (precomputed corpus quality. msgspec). Gate A monorepo layout
-  override.
-- / (2026-08-03): platform independence/hybrid operator sessions: `/auth/*` + work-sessions restored. convert public.
-  DO Postgres.. amend TC-public operator app-auth-gone semantics
-- (2026-07-12): product required. profile. tac2iwxxm_available. validate profile. error codes
-- amend (2026-07-12): validate → iwxxm-validate. `POST /api/v1/lint-tac`.
-  `POST /api/v1/convert-bulletin` (multi-result TBD 04); `/convert` single-report only
-- 04 (2026-07-12): bulletin multi-result schema. lint-tac multipart-only. lint default on.
-  –018
-- / (2026-07-13): admin removed. decode-tac. spans. convert `preview`. unified
-  work-sessions `product`
-- / (2026-07-16): decode-tac additive `summary` + value-aware explanations (live decode).
-  lint-tac `info` severity + MISSING_TERMINATOR advisory (workbench preview).
-- / (2026-07-18): high-churn routes msgspec runtime. pydantic OpenAPI
-  aliases. PyPI packages `tac-validate` / `iwxxm-validate` / `tac2iwxxm0.1.0` (TAC validate package through published converter packages)
-- / (2026-07-19): METAR and SPECI quality bar registry. lint-tac **wire shape unchanged**. codes from
-  `tac-validate` registry. METAR+SPECI adjacency in / and SPECI quality bar.
-  **additive** `GET /api/v1/lint-issue-catalog` for FE tooltips/catalog panel
-- / (2026-07-21): Planned `POST /api/v1/dissemination/preflight` + `/send`
-  . dissemination drawer through AMHS SWIM AFS adapters sinks. Batch 1 architecture locked (Q32=A)
-- / (2026-09-03): Additive JWT routes for plans/execute/audit/mappings/gateway
-  health. public preflight/send unchanged. audit on `DATABASE_URL`
-- / (2026-07-22): TAF and SPECI quality bar TAF+SPECI quality: **full endpoint review**. no new routes.
-  wire shapes unchanged. `product` enum already includes `taf` \| `speci` on convert /
-  convert-bulletin / lint-tac / decode-tac. Registry codes for TAF (+ SPECI deepen) flow through
-  existing `lint-tac` + `GET /lint-issue-catalog`. Convert roots `iwxxm:TAF` / `iwxxm:SPECI`
-  asserted in goldens (and SPECI quality bar-\*). Dissemination routes unchanged (OOS).
-- / (2026-07-28): dissemination drawer multi-file selection deepen : **no new routes**.
-  document client N-sequential preflight/send + ≤20 selection cap. single-payload request
-  shape unchanged.
-- / (2026-07-29): SIGMET quality bar SIGMET + VA SIGMET quality: **full endpoint review**. no
-  new routes. wire shapes unchanged. `product=sigmet` selects root `iwxxm:SIGMET` vs
-  `iwxxm:VolcanicAshSIGMET` from TAC content (=A). Registry codes flow through existing
-  `lint-tac` + `GET /lint-issue-catalog`. Dissemination routes unchanged (OOS).
-- / (2026-07-30): APAC/codes encode deepen: **no new routes**.
-  package-side NSC/nils/`translationFailedTAC`/dual-register/informative translation suite.
-  Convert multipart Form (E23-T2): `emit_translation_centre` (bool, default false) + optional
-  `translation_centre_designator` / `translation_centre_name` when emit true. Dissemination
-  COLLECT multi-version remains dissemination drawer through AMHS SWIM AFS adapters. Informative suite: soft/xfail in main CI (E23-T4).
-
-## / , Endpoint review (TAF and SPECI quality bar)
-
-| Endpoint                         | Change for TAF and SPECI quality bar? | Notes                                                                                      |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST /api/v1/convert`           | **None (wire)**                       | `product=taf` \| `speci` already required enum; quality deepen is package-side             |
-| `POST /api/v1/convert-bulletin`  | **None (wire)**                       | Per-report product identity for SPECI/TAF in bulletins; and SPECI quality bar-006          |
-| `POST /api/v1/lint-tac`          | **None (wire)**                       | New TAF (+ SPECI) registry codes in issue payloads; catalog stays source of truth          |
-| `GET /api/v1/lint-issue-catalog` | **Additive content**                  | New codes appear in catalog export; response schema unchanged                              |
-| `POST /api/v1/decode-tac`        | **None (wire)**                       | TAF change-group / SPECI value-aware decode already live decode scope; fixtures may expand |
-| `POST /api/v1/validate`          | **None (wire)**                       | Round-trip goldens use existing validate levels                                            |
-| `POST /api/v1/dissemination/*`   | **OOS**                               | No dissemination drawer through AMHS SWIM AFS adapters changes this cycle                  |
-| `/auth/*`, work-sessions         | **None**                              | Unchanged                                                                                  |
-
-**Breaking changes**: None expected. Frontend OpenAPI types update only if catalog/issue
-content requires new documented code enums (prefer additive).
-
-## / , Endpoint review (SIGMET quality bar)
-
-| Endpoint                         | Change for SIGMET quality bar? | Notes                                                                                                                                                |
-| -------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/convert`           | **None (wire)**                | `product=sigmet` already required enum; package selects `iwxxm:SIGMET` vs `iwxxm:VolcanicAshSIGMET` from TAC (VA / WV); **no** `va_sigmet` enum (=A) |
-| `POST /api/v1/convert-bulletin`  | **None (wire)**                | Per-report root identity for general vs VA SIGMET in bulletins; quality bar-006                                                                      |
-| `POST /api/v1/lint-tac`          | **None (wire)**                | New SIGMET (+ VA) registry codes in issue payloads; catalog stays source of truth                                                                    |
-| `GET /api/v1/lint-issue-catalog` | **Additive content**           | New codes appear in catalog export; response schema unchanged; **FE catalog panel** adds SIGMET/VA tag filters/copy (=B amends )                     |
-| `POST /api/v1/decode-tac`        | **None (wire)**                | SIGMET/VA best-effort decode already live decode sparse-product scope; fixtures may expand                                                           |
-| `POST /api/v1/validate`          | **None (wire)**                | Round-trip goldens use existing validate levels                                                                                                      |
-| `POST /api/v1/dissemination/*`   | **OOS**                        | No dissemination drawer through AMHS SWIM AFS adapters changes this cycle                                                                            |
-| `/auth/*`, work-sessions         | **None**                       | Historical (public operator app public era , pre–); restored hybrid operator sessions                                                                |
-
-**Breaking changes**: None expected. Root selection is package-side behavior under existing
-`product=sigmet`. FE OpenAPI types update only if catalog/issue content requires new
-documented code enums (prefer additive).
-
-## / , Endpoint review (AIRMET quality bar / WMO example parity / live decode deepen)
-
-| Endpoint                                  | Change for ?         | Notes                                                                              |
-| ----------------------------------------- | -------------------- | ---------------------------------------------------------------------------------- |
-| `POST /api/v1/convert`                    | **None (wire)**      | Package-side WMO default golden fidelity (AIRMET + METAR/SPECI/TAF); no new params |
-| `POST /api/v1/lint-tac`                   | **None (wire)**      | New AIRMET registry codes in payloads                                              |
-| `GET /api/v1/lint-issue-catalog`          | **Additive content** | AIRMET codes; schema unchanged                                                     |
-| `POST /api/v1/decode-tac`                 | **None (wire)**      | Richer explanation strings via glossary; **no new required fields**                |
-| `POST /api/v1/validate`                   | **None (wire)**      | Existing levels                                                                    |
-| Airport / OpenAIP (airport data services) | **Reuse**            | Optional name enrichment for decode; miss → designator only                        |
-| `POST /api/v1/dissemination/*`            | **OOS**              | —                                                                                  |
-
-**Breaking changes**: None. FE Examples catalog is static (no new API).
-
-- / (2026-07-29): AIRMET quality bar/WMO example parity WMO default goldens + live decode glossary deepen. wire shapes
-  unchanged..
-
-## / , Endpoint review (VAA quality bar / TCA quality bar)
-
-| Endpoint                         | Change for ?         | Notes                                                                                                         |
-| -------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/convert`           | **Behavior clarify** | `product=vaa` \| `tca`: `manual_text` kept as one multi-line advisory (not line-split); wire schema unchanged |
-| `POST /api/v1/convert-bulletin`  | **None (wire)**      | Per-report product identity for VAA/TCA in bulletins; quality bar-006 / quality bar-006                       |
-| `POST /api/v1/lint-tac`          | **None (wire)**      | New VAA/TCA registry codes in issue payloads; catalog stays source of truth                                   |
-| `GET /api/v1/lint-issue-catalog` | **Additive content** | New VAA/TCA codes appear in catalog export; response schema unchanged                                         |
-| `POST /api/v1/decode-tac`        | **None (wire)**      | VAA/TCA best-effort decode already live decode sparse-product scope (G4); fixtures may expand                 |
-| `POST /api/v1/validate`          | **None (wire)**      | Round-trip goldens use existing validate levels                                                               |
-| `POST /api/v1/dissemination/*`   | **OOS**              | No dissemination drawer through AMHS SWIM AFS adapters changes this cycle                                     |
-| `/auth/*`, work-sessions         | **None**             | Historical (public operator app public era , pre–); restored hybrid operator sessions                         |
-
-**Breaking changes**: None expected. FE Examples catalog is static (no new API). FE OpenAPI
-types update only if catalog/issue content requires new documented code enums (prefer additive).
-
-- / (2026-07-30): T6.1: VAA/TCA `manual_text` multi-line keep-whole for convert
-  ( quality bar-005 / quality bar-005). FE `splitManualEntries` aligned.
-- / (2026-07-29): VAA quality bar/TCA quality bar VAA+TCA quality: **full endpoint review**. no new
-  routes. wire shapes unchanged. deepen (codes only). golden bar.
-
-## / , Endpoint review (SWXA quality bar + eight-family)
-
-| Endpoint                         | Change for ?              | Notes                                                                                                                                               |
-| -------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/convert`           | **Additive enum**         | Add `product=swxa` → `iwxxm:SpaceWeatherAdvisory`; keep-whole `manual_text` like VAA/TCA. `product=sigmet` also selects **TC SIGMET** root from TAC |
-| `POST /api/v1/convert-bulletin`  | **Additive enum**         | Same `product` enum; AHL/`T1T2` deepen package-side (FN→LN for SWXA); splitter rules B2                                                             |
-| `POST /api/v1/lint-tac`          | **Additive enum + codes** | `product=swxa` accepted; new SWXA (+ COM/AHL) registry codes in payloads                                                                            |
-| `GET /api/v1/lint-issue-catalog` | **Additive content**      | SWXA/COM codes; response schema unchanged                                                                                                           |
-| `POST /api/v1/decode-tac`        | **Additive enum**         | `product=swxa` best-effort decode (live decode G4); TC SIGMET under `sigmet`                                                                        |
-| `POST /api/v1/validate`          | **None (wire)**           | Existing levels; SWXA/TC SIGMET goldens use same validate path                                                                                      |
-| `POST /api/v1/dissemination/*`   | **Consume AHL helpers**   | No new routes; shared AHL/`T1T2`/filename model for sinks (drawer UI OOS)                                                                           |
-| `/auth/*`, work-sessions         | **None**                  | Historical (public operator app public era , pre–); restored hybrid operator sessions                                                               |
-
-**Breaking changes**: None. additive `swxa` only. FE OpenAPI / product pickers must add
-`swxa` when SWXA quality bar unlocks Examples. Runtime enum enforcement lands in (backend +
-packages). until then docs lead.
-
-- / (2026-08-01): SWXA quality bar SWXA `product=swxa` + TC SIGMET under `sigmet`. eight-family
-  AHL/COM deepen: **endpoint review**. additive enum. no new routes ( Q1=2).
-
-## / , Endpoint review (parameterized rule matrices + residuals)
-
-| Endpoint                         | Change for ?         | Notes                                                                                                                       |
-| -------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/convert`           | **None (wire)**      | No new `product` enum. TC SIGMET remains under `product=sigmet`. parameterized rule matrices is CI test setup only.         |
-| `POST /api/v1/convert-bulletin`  | **None (wire)**      | Unchanged                                                                                                                   |
-| `POST /api/v1/lint-tac`          | **Additive content** | New TC SIGMET registry codes appear in issue payloads when pack lands; schema unchanged                                     |
-| `GET /api/v1/lint-issue-catalog` | **Additive content** | TC SIGMET codes; response schema unchanged                                                                                  |
-| `POST /api/v1/decode-tac`        | **Behavior deepen**  | VAA/TCA structured field/forecast decode; response shape unchanged (residuals shrink)                                       |
-| `POST /api/v1/validate`          | **None (wire)**      | Same validate path; matrix test setup exercises offline                                                                     |
-| FE Examples / sample menu        | **Catalog tier**     | may unlock `sigmet-A6-2-TC` (`wmoPass` / `wmoReference` per ) , **static FE catalog**, no new API route. H4–H5 if FE ships. |
-| Dissemination / auth / sessions  | **None**             | Unchanged                                                                                                                   |
-
-**Breaking changes**: None. No new product enum. Catalog/menu unlock is FE static data +
-tier decision. document deferral if unlock does not ship this cycle.
-
-- / (2026-08-02): parameterized rule matrices matrices + TC deepen + decode: **endpoint review**.
-  lean + API/catalog note ( Q1=2).
-
-## / , Endpoint review (VONA quality bar VONA + /corpus)
-
-| Endpoint                         | Change for ?                        | Notes                                                                                                                                                      |
-| -------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/convert`           | **Additive enum**                   | Add `product=vona` → `iwxxm:VolcanoObservatoryNoticeForAviation`; keep-whole `manual_text` like VAA/TCA/SWXA. remains under `product=sigmet` (TC path)     |
-| `POST /api/v1/convert-bulletin`  | **Additive enum**                   | Same `product` enum; AHL/`T1T2` for VONA when known                                                                                                        |
-| `POST /api/v1/lint-tac`          | **Additive enum + codes**           | `product=vona` accepted; new VONA registry codes in payloads                                                                                               |
-| `GET /api/v1/lint-issue-catalog` | **Additive content**                | VONA codes; response schema unchanged                                                                                                                      |
-| `POST /api/v1/decode-tac`        | **Additive enum**                   | `product=vona` best-effort decode (live decode G4)                                                                                                         |
-| `POST /api/v1/validate`          | **None (wire)**                     | Existing levels; VONA / A6-2-TC goldens use same validate path                                                                                             |
-| FE product picker / Examples     | **Full operator workbench surface** | Add **VONA** to picker; unlock Examples when VONA quality bar golden greens ( Q2=3). may promote A6-2-TC → `wmoPass` (static catalog). H4–H5 when FE ships |
-| Dissemination / auth / sessions  | **None**                            | Unchanged                                                                                                                                                  |
-
-**Breaking changes**: None. additive `vona` only. FE OpenAPI / product pickers must add
-`vona` when VONA quality bar ships. Runtime enum enforcement lands in (backend + packages).
-until then docs lead. is docs/checklist only (no wire change).
-
-- / (2026-08-04): VONA quality bar VONA `product=vona` + full operator workbench surface. catalog tier.
-  docs , **endpoint review**. full pack ( Q1=2).
-
-## / , Endpoint review (pre-promote UX + catalog + AHL)
-
-| Endpoint                         | Change for ?                  | Notes                                                                                                                                               |
-| -------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/convert`           | **None (wire)**               | Unchanged                                                                                                                                           |
-| `POST /api/v1/convert-bulletin`  | **Additive codes**            | `INVALID_AHL` for malformed heading (`detail.alias` = `bulletin_split_failed`); `files` field already required ( test setup). Decode/convert e2e is |
-| `POST /api/v1/lint-tac`          | **None (wire)**               | Unchanged                                                                                                                                           |
-| `GET /api/v1/lint-issue-catalog` | **Additive fields + content** | IWXXM validation rows (`family=iwxxm`); `source_type` / `status` / `semantic_identifier` / `last_verified` / `replacement_url`. No new route.       |
-| `POST /api/v1/decode-tac`        | **None (wire)**               | AHL bulletins reuse this route: bulletin framing + per-report segments                                                                              |
-| `POST /api/v1/validate`          | **Additive optional**         | `segments` / `summary` (live decode shape) when Validate IWXXM still produces decode                                                                |
-| FE catalog tab                   | **New page**                  | Top-level nav; consumes catalog GET; H4–H5 when FE ships                                                                                            |
-| FE Product/Profile bars          | **None (HTTP)**               | Layout only                                                                                                                                         |
-| Dissemination / auth / sessions  | **None**                      | Unchanged                                                                                                                                           |
-| CI promote                       | **N/A HTTP**                  | required checks , not an API change                                                                                                                 |
-
-**Breaking changes**: None required. Additive fields only. `INVALID_AHL` is the operator-facing convert-bulletin code for malformed heading; `bulletin_split_failed` is retained as `detail.alias`.
-
-- / (2026-08-18): – endpoint review.
-
-## , Endpoint review (Validation Issues Catalog)
-
-| Endpoint                                             | Change for ?                  | Notes                                                                                                                                    |
-| ---------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/lint-issue-catalog`                     | **Additive fields + content** | `issue_type`, `source_locator`, `source_access`; richer `message_template`s; optional query `issue_type` / `source_access`. No new route |
-| `POST /api/v1/lint-tac`                              | **None (wire)**               | Codes/severity unchanged; message text may deepen via registry                                                                           |
-| FE Validation Issues Catalog                         | **UX deepen**                 | Rename; type + multi-filter/sort; locator + access display                                                                               |
-| Dissemination / auth / sessions / convert / validate | **None**                      | Unchanged                                                                                                                                |
-
-**Breaking changes**: None. Additive only.
-
-- (2026-08-20): Validation Issues Catalog deepen.
-
-## , Endpoint review
-
-| Endpoint                        | Change for ?    | Notes                                                                                                      |
-| ------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/decode-tac`       | **None (wire)** | Same `product`, `summary`, `segments`, `residuals`. Pack engine is internal. No `children` / `role` fields |
-| `POST /api/v1/convert`          | **None (wire)** | IR source moves to packs per product; vendor XML bytes stay identical                                      |
-| `POST /api/v1/convert-bulletin` | **None (wire)** | TAC abbreviated-heading split unchanged on the wire. COLLECT handling is package-side                      |
-| `POST /api/v1/lint-tac`         | **None (wire)** | Lint issues stay in `tac-validate`                                                                         |
-| `POST /api/v1/validate`         | **None (wire)** | Unchanged                                                                                                  |
-| `product=sigmet`                | **None (wire)** | Still one enum. Ordinary / VA / TC SIGMET are packs, not new values                                        |
-| FE workbench                    | **None**        | No UI change. H4–H5 not required for this cycle                                                            |
-| Dissemination / auth / sessions | **None**        | Unchanged                                                                                                  |
-
-**Breaking changes**: None. Library import `tac2iwxxm.decode` stays. Legacy parsers, validation, and the pin compares stay.
-
-- (2026-09-19): : no HTTP contract change.
-
-## , Endpoint review ( deepen)
-
-| Endpoint                    | Change?         | Notes                                                                                                           |
-| --------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/decode-tac`   | **None (wire)** | Same fields. Richer METAR/SPECI pack rules improve spans/summary content only                                   |
-| `POST /api/v1/convert`      | **None (wire)** | Library default for METAR/SPECI may switch to pack-IR emit when goldens match; request/response shape unchanged |
-| Other convert/validate/lint | **None**        | Unchanged                                                                                                       |
-| FE / H4–H5                  | **N/A**         | No UI or CORS change                                                                                            |
-
-**Breaking changes**: None. `products/metar_speci.py` remains until a later delete-gate evolve.
-
-- (2026-09-20): deepen : no HTTP contract change.
-
-## , Endpoint review
-
-| Endpoint                    | Change?         | Notes                                                                                                     |
-| --------------------------- | --------------- | --------------------------------------------------------------------------------------------------------- |
-| `POST /api/v1/decode-tac`   | **None (wire)** | Same fields. More products get richer pack-backed spans/summary                                           |
-| `POST /api/v1/convert`      | **None (wire)** | Library defaults may expand pack-IR emit per product when goldens match; request/response shape unchanged |
-| Other convert/validate/lint | **None**        | Unchanged                                                                                                 |
-| FE / H4–H5                  | **N/A**         | No UI or CORS change                                                                                      |
-
-**Breaking changes**: None on HTTP. Library: selective removal of `products/*.py` when byte-identical (all-or-nothing per shared file); `pack_ir_map` must not import deleted parsers.
-
-- (2026-09-20): : no HTTP contract change.
-
-## , Endpoint review
-
-| Endpoint                                        | Change?                    | Notes                                                                 |
-| ----------------------------------------------- | -------------------------- | --------------------------------------------------------------------- |
-| `POST /api/v1/decode-tac`                       | **None (wire)**            | Richer station explanation/`summary` strings when airport lookup hits |
-| `GET /api/v1/lint-issue-catalog`                | **None (already )**        | Confirm residual content; filters already documented                  |
-| `GET /api/v1/rule-catalogs` / selection-options | **None **                  | FE cutover consumes existing routes                                   |
-| Convert / validate / lint                       | **None**                   | AU/NZ catalog status + fixtures only                                  |
-| FE / H4–H5                                      | **Required when FE ships** | Profile Builder removal + catalog follow                              |
-
-**Breaking changes**: None on HTTP. FE removes Profile Builder authoring surfaces.
-
-- (2026-09-21): : no HTTP shape change.
-
-## , Endpoint review
-
-| Endpoint                                 | Change?         | Notes                                                |
-| ---------------------------------------- | --------------- | ---------------------------------------------------- |
-| Convert / validate / lint / decode       | **None (wire)** | Server-resolved policies/packs via env overlays only |
-| OpenAPI body fields for pack/policy YAML | **Forbidden**   |                                                      |
-| FE / H4–H5                               | **N/A**         | Docs/SDK/deployer only                               |
-
-**Breaking changes**: None on HTTP.
-
-- (2026-09-21): : no HTTP shape change.
-
-## , Endpoint review
-
-| Endpoint                                          | Change?                              | Notes                             |
-| ------------------------------------------------- | ------------------------------------ | --------------------------------- |
-| Convert / validate / lint / decode                | **None (wire)** in Spec              | Emit map + overlays are env/file; |
-| OpenAPI body fields for pack/policy/emit-map YAML | **Forbidden**                        | +                                 |
-| FE / H4–H5                                        | **N/A** unless Build adds UI/OpenAPI | Overlays stay deployer/SDK        |
-
-**Breaking changes**: None on HTTP.
-
-- (2026-09-21): / Proposed: no HTTP shape change in Spec.
 
 ## live TAC map live map ,
 
@@ -1539,15 +832,6 @@ Grade rules (server-side, plain language for operators):
 
 ## Local OpenAPI status and required-field check
 
-This check does not change any request or response. Operator-facing behavior stays as the sections above describe. `POST /api/v1/convert` status 200 still includes `failed`, `successful`, and `total_processed`.
+This check does not change any request or response. Operator-facing behavior stays as the sections above describe. `POST /api/v1/convert` status 200 includes `ok` and `reports`.
 
 The committed OpenAPI snapshot `apps/frontend/openapi/openapi.json` is compared with local interactions in the repository. The bugs job runs `uv run python scripts/ci/check_openapi_contract.py` with no PactFlow credentials and no broker. The check fails when an operation, an in-scope status, a required JSON request field, or a required JSON response field has no interaction. Path-only tests do not satisfy the check. Acceptance is \*\*\*\*. The implementation is already on `origin/stage` (pull requests and ).
-
-## Convert: include_national_remarks
-
-Operators may send `include_national_remarks` on convert forms. When false, national RMK content is omitted from IWXXM. Default is true when omitted.
-
-Operator Convert UI exposes one **Keep Remarks** checkbox that posts
-`include_national_remarks` and `propagate_residuals_to_remarks` in lockstep
-(both true when on; both false when off). API callers may still set the fields
-independently.

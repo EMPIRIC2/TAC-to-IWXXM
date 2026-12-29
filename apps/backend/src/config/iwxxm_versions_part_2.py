@@ -5,50 +5,15 @@ from typing import Any
 
 from .iwxxm_versions_part_1 import (
     ALL_VERSIONS,
-    PROFILE_SCOPED_VERSIONS,
     PROJECT_ROOT,
     RC_VERSIONS,
     SUPPORTED_VERSIONS,
     SUPPORTED_VERSIONS_BY_CHANNEL,
     VALID_VERSION_STRINGS,
     VERSION_DISCOVERY_METADATA,
-    VersionDeprecatedError,
     get_version_config,
     normalize_version,
 )
-
-
-def get_version_config_for_emit_profile(version: str, emit_profile: str | None = None) -> dict[str, Any]:
-    """
-    Resolve IWXXM version config, allowing profile-scoped lines when appropriate.
-
-    Parameters
-    ----------
-    version :
-        IWXXM version string (e.g. ``2025-2``, ``3.0.0``).
-    emit_profile :
-        tac2iwxxm / iwxxm-validate emit key (e.g. ``ca_eccc``).
-
-    Returns
-    -------
-    dict
-        Version configuration dictionary.
-
-    Raises
-    ------
-    VersionDeprecatedError
-        When the version is deprecated and not allowed for ``emit_profile``.
-    ValueError
-        When the version is unknown.
-    """
-    normalized = normalize_version(version)
-    try:
-        return get_version_config(normalized)
-    except VersionDeprecatedError:
-        scoped = PROFILE_SCOPED_VERSIONS.get(normalized)
-        if scoped and emit_profile in scoped.get("emit_profiles", frozenset()):
-            return scoped
-        raise
 
 
 def resolve_schema_file(version: str, file_type: str = "xsd") -> Path:

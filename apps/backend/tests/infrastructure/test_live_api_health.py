@@ -44,8 +44,9 @@ CONVERSION_THRESHOLD = 5.0
 VALIDATION_THRESHOLD = 10.0
 
 LIVE_CONVERT_PAYLOAD = {
-    "metars": ["METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015 RMK AO2 SLP210"],
-    "version": "2025-2",
+    "tac": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015 RMK AO2 SLP210",
+    "iwxxm_version": "2025-2",
+    "product": "metar",
 }
 
 
@@ -128,10 +129,10 @@ class TestLiveAPIAuthentication:
         assert data.get("successful", 0) >= 1
         assert len(data.get("results", [])) > 0
 
-        result = data["results"][0]
+        result = data["reports"][0]
         assert "content" in result
-        assert len(result["content"]) > 0
-        assert "iwxxm" in result["content"].lower()
+        assert len(result["iwxxm"]) > 0
+        assert "iwxxm" in result["iwxxm"].lower()
 
         # Performance check
         assert duration < CONVERSION_THRESHOLD, f"Conversion too slow: {duration:.2f}s > {CONVERSION_THRESHOLD}s"
@@ -140,7 +141,11 @@ class TestLiveAPIAuthentication:
     @pytest.mark.asyncio
     async def test_convert_endpoint_without_auth(self, verify_live_api_configured):
         """Test convert endpoint rejects unauthenticated requests when auth is enabled."""
-        payload = {"metars": ["METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015"], "version": "2025-2"}
+        payload = {
+            "tac": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
+            "iwxxm_version": "2025-2",
+            "product": "metar",
+        }
         async with httpx.AsyncClient(base_url=LIVE_API_URL.rstrip("/"), timeout=LIVE_API_TIMEOUT) as client:
             response = await client.post("/api/v1/convert", json=payload)
 
@@ -194,7 +199,7 @@ class TestLiveAPIPerformance:
         for metar in test_metars:
             response = await live_client.post(
                 "/api/v1/convert",
-                json={"metars": [metar], "version": "2025-2"},
+                json={"tac": metar, "iwxxm_version": "2025-2", "product": "metar"},
             )
             assert response.status_code == 200
 
@@ -229,7 +234,7 @@ class TestLiveAPIErrorHandling:
     @pytest.mark.asyncio
     async def test_invalid_metar_handled_gracefully(self, live_client, verify_live_api_configured):
         """Test invalid METAR is handled gracefully."""
-        response = await live_client.post("/api/v1/convert", json={"metars": ["INVALID METAR STRING"]})
+        response = await live_client.post("/api/v1/convert", json={"tac": "INVALID METAR STRING", "product": "metar"})
 
         # Should return 200 with error in results, or 400
         assert response.status_code in [200, 400]

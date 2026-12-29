@@ -1,6 +1,6 @@
 /**
  * Branches that the removed Convert workbench tests used to reach in shared
- * helpers that stay (result card, failure message, doc-ref guard, dialogs).
+ * helpers that stay (result card, doc-ref guard, dialogs).
  * [Corpus: tests TC-UIR-225]
  */
 import { render, screen } from '@testing-library/react';
@@ -13,15 +13,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/app/components/ui/alert-dialog';
-import { enrichConvertFailureMessage } from './convertOperatorFeedback';
 import { scrubInternalDocRefs } from './internalDocRefGuard';
 import { assessResultCard } from './resultCard';
 
 describe('shared helper branches', () => {
-  it('keeps a blank failure message as given', () => {
-    expect(enrichConvertFailureMessage('   ')).toBe('   ');
-  });
-
   it('scrubs a missing text to an empty string', () => {
     expect(scrubInternalDocRefs(undefined as unknown as string)).toBeFalsy();
   });

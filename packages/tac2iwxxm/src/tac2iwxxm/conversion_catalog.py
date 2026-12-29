@@ -1,7 +1,6 @@
 """Conversion rule-catalog export with readable profile summaries.
 
-Rows are package-owned operator trust metadata for GET /rule-catalogs
-family=conversion. Semantic profiles use issue_type=profile; policy unused.
+Rows are package-owned operator trust metadata. Semantic profiles use issue_type=profile; policy unused.
 """
 
 from __future__ import annotations

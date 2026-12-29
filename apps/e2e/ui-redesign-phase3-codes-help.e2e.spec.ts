@@ -171,7 +171,6 @@ const HELP_SECTIONS = [
   'paste-tac',
   'product-pick',
   'notes',
-  'sending',
   'beta',
 ] as const;
 

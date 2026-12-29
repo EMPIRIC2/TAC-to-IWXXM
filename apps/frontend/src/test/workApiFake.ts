@@ -11,6 +11,7 @@ import decodeBad from './fixtures/work/decode-bad.json';
 import decodeGood from './fixtures/work/decode-good.json';
 import lintBad from './fixtures/work/lint-bad.json';
 import lintGood from './fixtures/work/lint-good.json';
+import validateBad from './fixtures/work/validate-bad.json';
 import validateGood from './fixtures/work/validate-good.json';
 
 /** Recorded answers. */
@@ -21,6 +22,7 @@ export const WORK_FIXTURES = {
   decodeGood,
   lintBad,
   lintGood,
+  validateBad,
   validateGood,
 } as const;
 
@@ -30,7 +32,7 @@ export const BAD_METAR = 'METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=';
 /**
  * One route answer: JSON body and status, or a thrown error.
  * @example
- * const answer = { status: 400, body: { detail: 'Bad report' } };
+ * const answer = { status: 422, body: { code: 'not_tac', message: 'Bad report' } };
  */
 export type FakeAnswer =
   | { status?: number; body: unknown }
@@ -49,7 +51,7 @@ export type FakeRoutes = Partial<
 /**
  * Build a JSON response.
  * @example
- * // jsonResponse({ detail: 'Not found' }, 404);
+ * // jsonResponse({ code: 'not_found', message: 'Not found' }, 404);
  */
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -87,7 +89,7 @@ export function installWorkApi(routes: FakeRoutes = {}) {
       url.endsWith(PATHS[name]),
     );
     if (!key) {
-      return jsonResponse({ detail: 'not faked' }, 404);
+      return jsonResponse({ code: 'not_found', message: 'not faked' }, 404);
     }
     if (init?.signal?.aborted) {
       throw new DOMException('Aborted', 'AbortError');
@@ -103,6 +105,21 @@ export function installWorkApi(routes: FakeRoutes = {}) {
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
+}
+
+/**
+ * JSON body of one recorded call.
+ * @param fetchMock - Mock from {@link installWorkApi}
+ * @param index - Call number, from 0
+ * @example
+ * // sentBody(fetchMock, 0); // { tac: 'METAR …', product: 'METAR' }
+ */
+export function sentBody(
+  fetchMock: { mock: { calls: unknown[][] } },
+  index: number,
+): Record<string, unknown> {
+  const init = fetchMock.mock.calls[index]![1] as RequestInit;
+  return JSON.parse(String(init.body)) as Record<string, unknown>;
 }
 
 /** The failing METAR answers. */

@@ -9,48 +9,15 @@ from src.services.station_health_types import StationMeta, StationRecord
 from src.services.station_health_wmo_region import wmo_region_for_icao
 
 
-def region_filter_key(region: str | None) -> str | None:
-    """
-    Normalize an optional WMO region filter to a store key.
-
-    Parameters
-    ----------
-    region : str | None
-        Raw region filter from the list API.
-
-    Returns
-    -------
-    str | None
-        Canonical filter key, or ``None`` when unset.
-
-    Examples
-    --------
-    >>> region_filter_key('iv')
-    'IV'
-    >>> region_filter_key('unknown')
-    'unknown'
-    >>> region_filter_key(None) is None
-    True
-    """
-    if not region:
-        return None
-    region_filter = region.strip().lower()
-    if region_filter == "unknown":
-        return "unknown"
-    return region.strip().upper()
-
-
 def station_list_row(
     *,
     icao: str,
     meta: StationMeta,
     icao_rows: list[StationRecord],
     window_key: str,
-    product_filter: str | None,
-    grade_filter: str | None,
 ) -> dict[str, Any] | None:
     """
-    Build one list-row dict, or ``None`` when filters exclude the station.
+    Build one list-row dict, or ``None`` without reports in the window.
 
     Parameters
     ----------
@@ -62,15 +29,11 @@ def station_list_row(
         Windowed observations for the station.
     window_key : str
         Availability window id.
-    product_filter : str | None
-        Optional product filter.
-    grade_filter : str | None
-        Optional letter-grade filter.
 
     Returns
     -------
     dict[str, Any] | None
-        Public list row, or ``None`` when filtered out.
+        Public list row, or ``None`` without reports.
 
     """
     # Registry rows with no observations in the selected window must not appear
@@ -83,19 +46,6 @@ def station_list_row(
         rows=icao_rows,
         window_key=window_key,
     )
-    products = enriched["products"]
-    if product_filter:
-        products = [item for item in products if item["product"] == product_filter]
-        if not products:
-            return None
-        enriched = enrich_station_window(
-            meta=meta,
-            rows=icao_rows,
-            window_key=window_key,
-            products=products,
-        )
-    if grade_filter and enriched["overall_grade"] != grade_filter:
-        return None
     return {
         "icao": icao,
         "name": meta.name,
@@ -113,4 +63,4 @@ def station_list_row(
     }
 
 
-__all__ = ["region_filter_key", "station_list_row"]
+__all__ = ["station_list_row"]

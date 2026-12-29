@@ -431,10 +431,6 @@
     "fail": "SPECI 232045Z KJFK 20015G25KT 8SM -SN BKN020 OVC040 12/06 A3001=",
     "pass": "METAR KJFK 021851Z 31008KT 9999 FEW250 22/14 Q1015="
   },
-  "OUTPUT_VALIDATION_WARNING": {
-    "fail": "<iwxxm:TAF xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\" gml:id=\"t1\"><iwxxm:baseForecast><iwxxm:MeteorologicalAerodromeForecast gml:id=\"f1\"><iwxxm:phenomenonTime xlink:href=\"#missing\"/></iwxxm:MeteorologicalAerodromeForecast></iwxxm:baseForecast></iwxxm:TAF>",
-    "pass": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<iwxxm:TAF xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\" gml:id=\"t1\"><iwxxm:validPeriod><gml:TimePeriod gml:id=\"t.valid\"><gml:beginPosition>2012-08-16T00:00:00Z</gml:beginPosition><gml:endPosition>2012-08-16T18:00:00Z</gml:endPosition></gml:TimePeriod></iwxxm:validPeriod><iwxxm:baseForecast><iwxxm:MeteorologicalAerodromeForecast gml:id=\"f1\"><iwxxm:phenomenonTime xlink:href=\"#t.valid\"/></iwxxm:MeteorologicalAerodromeForecast></iwxxm:baseForecast></iwxxm:TAF>"
-  },
   "PARTIAL_DECODE": {
     "fail": "TAF CYUL 031340Z 0314/0414 28008KT P6SM SCT040 RMK NXT FCST BY 032000Z",
     "pass": "METAR YUDO 121200Z 00000KT CAVOK 10/10 Q1000="

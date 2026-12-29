@@ -27,7 +27,7 @@ def smoke_client() -> Iterator[TestClient]:
 
 
 def _post(client: TestClient, path: str, fields: dict[str, str]):
-    return client.post(path, files={k: (None, v) for k, v in fields.items()})
+    return client.post(path, json=fields)
 
 
 def test_api_lint_t065_missing_visibility(smoke_client: TestClient) -> None:
@@ -36,11 +36,11 @@ def test_api_lint_t065_missing_visibility(smoke_client: TestClient) -> None:
     response = _post(
         smoke_client,
         "/api/v1/lint-tac",
-        {"manual_text": tac, "product": "METAR"},
+        {"tac": tac, "product": "METAR"},
     )
     assert response.status_code == 200
     payload = response.json()
-    codes = {issue.get("code") for issue in payload.get("issues") or []}
+    codes = {issue.get("code") for issue in payload["issues"]}
     assert "MISSING_VISIBILITY" in codes
 
 
@@ -50,18 +50,11 @@ def test_api_convert_t026_wind_variation(smoke_client: TestClient) -> None:
     response = _post(
         smoke_client,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": "METAR",
-            "iwxxm_version": "2025-2",
-            "bulletin_date": "2026-10-07",
-            "lint": "false",
-            "validate_output": "false",
-        },
+        {"tac": tac, "product": "METAR", "iwxxm_version": "2025-2", "date": "2026-10-07"},
     )
     assert response.status_code == 200
     payload = response.json()
-    xml = (payload.get("results") or [{}])[0].get("content") or ""
+    xml = payload["reports"][0]["iwxxm"] or ""
     assert "extremeClockwiseWindDirection" in xml
     assert "extremeCounterClockwiseWindDirection" in xml
 
@@ -72,18 +65,11 @@ def test_api_convert_t031_tempo_tsra_trend(smoke_client: TestClient) -> None:
     response = _post(
         smoke_client,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": "SPECI",
-            "iwxxm_version": "2025-2",
-            "bulletin_date": "2026-10-25",
-            "lint": "false",
-            "validate_output": "false",
-        },
+        {"tac": tac, "product": "SPECI", "iwxxm_version": "2025-2", "date": "2026-10-25"},
     )
     assert response.status_code == 200
     payload = response.json()
-    xml = (payload.get("results") or [{}])[0].get("content") or ""
+    xml = payload["reports"][0]["iwxxm"] or ""
     assert 'changeIndicator="TEMPORARY_FLUCTUATIONS"' in xml
     assert "4678/TSRA" in xml
     assert "minimumVisibility" in xml
@@ -96,20 +82,12 @@ def test_api_soft_preview_t065_fails(smoke_client: TestClient) -> None:
     response = _post(
         smoke_client,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": "METAR",
-            "iwxxm_version": "2025-2",
-            "bulletin_date": "2026-10-08",
-            "preview": "true",
-            "lint": "true",
-            "validate_output": "false",
-        },
+        {"tac": tac, "product": "METAR", "iwxxm_version": "2025-2", "date": "2026-10-08"},
     )
     assert response.status_code == 200
     payload = response.json()
     assert payload.get("ok") is False
-    codes = {issue.get("code") for issue in payload.get("issues") or []}
+    codes = {issue.get("code") for issue in payload["reports"][0]["issues"]}
     assert "MISSING_VISIBILITY" in codes
 
 
@@ -119,18 +97,12 @@ def test_api_convert_tempo_slash_vis_not_observable(smoke_client: TestClient) ->
     response = _post(
         smoke_client,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": "METAR",
-            "iwxxm_version": "2025-2",
-            "bulletin_date": "2026-11-23",
-            "lint": "false",
-            "validate_output": "false",
-        },
+        {"tac": tac, "product": "METAR", "iwxxm_version": "2025-2", "date": "2026-11-23"},
     )
     assert response.status_code == 200
     payload = response.json()
-    assert payload.get("successful") == 1
-    xml = (payload.get("results") or [{}])[0].get("content") or ""
+    errors = [issue["code"] for issue in payload["reports"][0]["issues"] if issue["severity"] == "error"]
+    assert errors == ["MISSING_VISIBILITY"]
+    xml = payload["reports"][0]["iwxxm"] or ""
     assert '<iwxxm:visibility xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/notObservable"/>' in xml
     assert '<iwxxm:visibility xsi:nil="true" nilReason="http://codes.wmo.int/common/nil/missing"/>' not in xml

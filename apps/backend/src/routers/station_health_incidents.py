@@ -66,7 +66,6 @@ def _model(record: IncidentRecord, caller: str | None) -> IncidentModel:
 @router.get("/station-health/incidents", response_model=IncidentListResponse, summary="List station incidents")
 def get_incidents(
     status: str = Query(default="all", pattern=r"^(open|closed|all)$"),
-    icao: str | None = Query(default=None, max_length=8),
     claims: dict[str, Any] | None = Depends(verify_optional_supabase_token),
 ) -> IncidentListResponse:
     """
@@ -76,8 +75,6 @@ def get_incidents(
     ----------
     status : str
         ``open``, ``closed`` or ``all``.
-    icao : str | None
-        Optional station filter.
     claims : dict[str, Any] | None
         Optional token claims.
 
@@ -86,9 +83,8 @@ def get_incidents(
     IncidentListResponse
         Incidents.
     """
-    code = normalize_icao(icao) if icao else None
     caller = user_id(claims)
-    return IncidentListResponse(incidents=[_model(item, caller) for item in list_incidents(status=status, icao=code)])
+    return IncidentListResponse(incidents=[_model(item, caller) for item in list_incidents(status=status)])
 
 
 @router.post(

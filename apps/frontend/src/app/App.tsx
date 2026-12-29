@@ -68,9 +68,6 @@ function App() {
   const initiallyLoggedIn = isLoggedIn();
   const [currentView, setCurrentView] = useAppRoute();
   const [catalogFocusCode, setCatalogFocusCode] = useState<string | null>(null);
-  const [catalogFocusFamily, setCatalogFocusFamily] = useState<'lint' | 'iwxxm' | null>(
-    null,
-  );
   const [glossaryFocusTermId, setGlossaryFocusTermId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(initiallyLoggedIn);
@@ -189,7 +186,6 @@ function App() {
 
   const handleOpenRule = (code: string) => {
     setCatalogFocusCode(code);
-    setCatalogFocusFamily(null);
     setCurrentView('catalog');
   };
 
@@ -291,12 +287,8 @@ function App() {
         <RulesCatalogPage
           onNavigate={openView}
           focusCode={catalogFocusCode ?? undefined}
-          initialFamily={catalogFocusFamily ?? undefined}
           accessToken={isAuthenticated ? accessToken : undefined}
-          onFocusHandled={() => {
-            setCatalogFocusCode(null);
-            setCatalogFocusFamily(null);
-          }}
+          onFocusHandled={() => setCatalogFocusCode(null)}
         />
       )}
 
@@ -318,13 +310,6 @@ function App() {
           onNavigate={openView}
           signedIn={isAuthenticated}
           accessToken={isAuthenticated ? accessToken : undefined}
-          onOpenCatalog={(family) => {
-            setCatalogFocusFamily(
-              family === 'lint' || family === 'iwxxm' ? family : null,
-            );
-            setCatalogFocusCode(null);
-            setCurrentView('catalog');
-          }}
         />
       )}
 

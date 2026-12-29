@@ -10,7 +10,6 @@ import {
   findInternalDocRefs,
   findVagueFiller,
   INTERNAL_DOC_REF_ALLOWLIST,
-  isPlanningEvolveTag,
   scrubInternalDocRefs,
 } from './internalDocRefGuard';
 import { collectOperatorVisibleCopy } from './operatorVisibleCopy';
@@ -46,8 +45,6 @@ describe('TC-EV048 internal doc ref guard (FE)', () => {
         'TC SIGMET missing cyclone identity (TC … PSN) - #829 / TC-EV030-004',
       ),
     ).toBe('TC SIGMET missing cyclone identity (TC … PSN)');
-    expect(isPlanningEvolveTag('ev030')).toBe(true);
-    expect(isPlanningEvolveTag('cyclone')).toBe(false);
   });
 
   it('scrubs F26 theme crumbs and vague filler without dropping articles', () => {
@@ -69,10 +66,6 @@ describe('TC-EV048 internal doc ref guard (FE)', () => {
     expect(findVagueFiller('random stuff')).toEqual([
       { name: 'stuff', token: 'stuff' },
     ]);
-    expect(isPlanningEvolveTag('f26')).toBe(true);
-    expect(isPlanningEvolveTag('v1')).toBe(true);
-    expect(isPlanningEvolveTag('sx1')).toBe(true);
-    expect(isPlanningEvolveTag('volcano')).toBe(false);
   });
 
   it('TC-EV048-005: clean operator copy passes', () => {

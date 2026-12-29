@@ -135,23 +135,16 @@ def test_qg_weekly_validation_catalog_automation_present() -> None:
     assert "environment: staging" in workflow
 
 
-def test_qg_weekly_script_counts_validate_level_when_tracked() -> None:
-    """ValidateIssueModel uses ``level``; weekly count_severities must read it (G5)."""
-    assert _git_tracked("scripts/ci/weekly_validation_catalog.py"), (
-        "stage/commit scripts/ci/weekly_validation_catalog.py so inventory can assert track"
-    )
-    assert WEEKLY_SCRIPT.is_file()
+def test_qg_weekly_script_counts_convert_issues() -> None:
+    """The issues of a convert answer sit in its reports; the counts include them."""
     module = _load_weekly_script()
-    counts = module.count_severities(
-        [
-            {"level": "error", "message": "xsd fail"},
-            {"level": "warning", "message": "schematron soft"},
-            {"severity": "info", "message": "note"},
-        ]
+    issues = module.extract_issues(
+        {
+            "reports": [
+                {"issues": [{"code": "A", "severity": "error"}]},
+                {"issues": [{"code": "B", "severity": "warning"}]},
+            ]
+        }
     )
-    assert counts["error"] == 1, (
-        "count_severities ignores ValidateIssueModel.level — weekly validate "
-        "probes will report unknown/zero errors"
-    )
-    assert counts["warning"] == 1
-    assert counts["info"] == 1
+    counts = module.count_severities(issues)
+    assert (counts["error"], counts["warning"], counts["total"]) == (1, 1, 2)

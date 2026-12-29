@@ -355,34 +355,3 @@ def build_stop_point(tac: str, issues: Iterable[IssueLike]) -> ConvertStopPoint 
         fix_hint=fix_hint(role, group.token, getattr(blocking, "hint", None), blocking.code),
         unchecked_groups=len(groups) - index - 1,
     )
-
-
-def stop_point_for_convert(
-    manual_text: str | None,
-    files: Sequence[object] | None,
-    lint_report: object | None,
-    issues: Iterable[IssueLike],
-) -> ConvertStopPoint | None:
-    """
-    Stop point for a pasted-text convert; None for uploads or empty text.
-
-    Parameters
-    ----------
-    manual_text : str | None
-        Pasted report text.
-    files : Sequence[object] | None
-        Uploaded files; a stop point is only built for pasted text.
-    lint_report : object | None
-        Pre-convert lint report whose ``issues`` carry character spans.
-    issues : Iterable[IssueLike]
-        Convert findings, used when lint found nothing blocking.
-
-    Returns
-    -------
-    ConvertStopPoint | None
-        Stop point, or None.
-    """
-    if files or not (manual_text or "").strip():
-        return None
-    lint_issues: list[IssueLike] = list(getattr(lint_report, "issues", None) or [])
-    return build_stop_point(str(manual_text), [*lint_issues, *issues])

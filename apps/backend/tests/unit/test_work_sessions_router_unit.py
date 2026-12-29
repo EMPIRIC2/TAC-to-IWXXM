@@ -138,7 +138,7 @@ def test_patch_wip_conflict_returns_409(work_session_client: TestClient) -> None
         json={"status": "wip"},
     )
     assert response.status_code == 409
-    assert "WIP" in response.json()["detail"]
+    assert "WIP" in response.json()["message"]
 
 
 def test_soft_delete_and_restore(work_session_client: TestClient) -> None:

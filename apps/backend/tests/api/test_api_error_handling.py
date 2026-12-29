@@ -4,7 +4,6 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from src.api import app
-from src.utilities.conversion import ConversionError
 
 client = TestClient(app)
 
@@ -12,23 +11,14 @@ client = TestClient(app)
 class TestHealthEndpoint:
     """Test health endpoint edge cases."""
 
-    def test_health_when_gifts_unavailable(self):
-        """Test health endpoint when GIFTs is unavailable."""
-        with patch("src.api.convert_metar_tac_with_metadata", side_effect=Exception("GIFTs unavailable")):
+    def test_health_when_converter_fails(self):
+        """The health check still answers, with status degraded, when the converter fails."""
+        with patch("src.routers.health.convert", side_effect=RuntimeError("no converter")):
             response = client.get("/health")
-            assert response.status_code == 200
-            data = response.json()
-            assert data["status"] == "degraded"
-            assert data["tac2iwxxm_available"] is False
-
-    def test_health_when_conversion_fails(self):
-        """Test health endpoint when test conversion fails."""
-        with patch("src.api.convert_metar_tac_with_metadata", side_effect=ConversionError("Test error")):
-            response = client.get("/health")
-            assert response.status_code == 200
-            data = response.json()
-            assert data["status"] == "degraded"
-            assert data["tac2iwxxm_available"] is False
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "degraded"
+        assert data["tac2iwxxm_available"] is False
 
 
 class TestConvertEndpointErrorHandling:
@@ -37,9 +27,8 @@ class TestConvertEndpointErrorHandling:
     def test_convert_without_auth_succeeds(self):
         """F21 Amended / TC-EV031-003 - convert stays public (no JWT required)."""
         response = client.post(
-            "/api/v1/convert", data={"manual_text": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005"}
+            "/api/v1/convert", json={"tac": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005", "product": "metar"}
         )
-        assert response.status_code not in [401, 403]
         assert response.status_code == 200
 
 

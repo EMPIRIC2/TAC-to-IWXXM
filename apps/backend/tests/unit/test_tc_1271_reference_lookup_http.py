@@ -38,13 +38,7 @@ def client():
 def _convert(client: TestClient, tac: str) -> dict:
     response = client.post(
         "/api/v1/convert",
-        files={
-            "manual_text": (None, tac),
-            "product": (None, "SIGMET"),
-            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-            "iwxxm_version": (None, "2025-2"),
-            "lint": (None, "false"),
-        },
+        json={"tac": tac, "product": "SIGMET", "iwxxm_version": "2025-2"},
     )
     assert response.status_code == 200, response.text[:500]
     return response.json()
@@ -52,8 +46,8 @@ def _convert(client: TestClient, tac: str) -> dict:
 
 def test_integration_convert_srq_uses_the_public_fixture(client: TestClient) -> None:
     payload = _convert(client, SRQ_TAC)
-    assert payload.get("successful", 0) >= 1
-    content = payload["results"][0]["content"]
+    assert payload["ok"] is True
+    content = payload["reports"][0]["iwxxm"]
     assert "27.3978" in content
 
 
@@ -63,20 +57,14 @@ def test_e2e_health_then_srq_convert_and_unknown_vor(client: TestClient) -> None
     assert health.json()["status"] in {"healthy", "degraded"}
 
     hit = _convert(client, SRQ_TAC)
-    assert "27.3978" in hit["results"][0]["content"]
+    assert "27.3978" in hit["reports"][0]["iwxxm"]
 
     miss = client.post(
         "/api/v1/convert",
-        files={
-            "manual_text": (None, SRQ_TAC.replace("FROM SRQ", "FROM ZZZ")),
-            "product": (None, "SIGMET"),
-            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-            "iwxxm_version": (None, "2025-2"),
-            "lint": (None, "false"),
-        },
+        json={"tac": SRQ_TAC.replace("FROM SRQ", "FROM ZZZ"), "product": "SIGMET", "iwxxm_version": "2025-2"},
     )
     # #1563: product-shaped unknown VOR quarantines (soft-ok) with original TAC.
     assert miss.status_code == 200, miss.text[:500]
     body = miss.json()
-    xml = (body.get("results") or [{}])[0].get("content") or body.get("xml") or ""
+    xml = body["reports"][0]["iwxxm"] or ""
     assert "translationFailedTAC" in xml or "unknown VOR" in miss.text.lower()

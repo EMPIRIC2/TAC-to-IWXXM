@@ -26,7 +26,6 @@ from src.services.station_health_signals import (
 )
 from src.services.station_health_store_rows import station_list_row
 from src.services.station_health_types import StationMeta, StationRecord
-from src.services.station_health_wmo_region import wmo_region_for_icao
 
 logger = logging.getLogger(__name__)
 
@@ -204,12 +203,8 @@ class PostgresStationHealthStore:
         self,
         *,
         window_key: str = "6h",
-        product: str | None = None,
-        grade: str | None = None,
-        region: str | None = None,
         limit: int = 100,
         icao_filter: tuple[str, ...] | None = None,
-        query: str | None = None,
     ) -> dict[str, Any]:
         """
         Build the public list payload from Postgres observations.
@@ -218,18 +213,10 @@ class PostgresStationHealthStore:
         ----------
         window_key : object
             Window id such as ``6h``.
-        product : object
-            Optional product filter.
-        grade : object
-            Optional letter-grade filter.
-        region : object
-            Optional WMO region filter (``I``-``VI`` or ``unknown``).
         limit : object
             Max stations to return.
         icao_filter : tuple[str, ...] | None
             Parsed ``icao`` list filter, pushed into the registry SQL.
-        query : str | None
-            Normalised ``q`` filter, pushed into the registry SQL.
 
         Returns
         -------
@@ -238,26 +225,16 @@ class PostgresStationHealthStore:
         """
         if window_key not in WINDOW_SECONDS:
             window_key = "6h"
-        max_limit = 5000 if (region or icao_filter or query) else 500
+        max_limit = 5000 if icao_filter else 500
         limit = max(1, min(int(limit), max_limit))
         now = datetime.now(UTC)
         retention_cutoff = now - window_timedelta("90d")
         cutoff = max(now - window_timedelta(window_key), retention_cutoff)
-        product_filter = product.strip().lower() if product else None
-        grade_filter = grade.strip().upper() if grade else None
-        if region and region.strip().lower() == "unknown":
-            region_key = "unknown"
-        elif region:
-            region_key = region.strip().upper()
-        else:
-            region_key = None
 
         stations, records = load_window_rows(
             self._engine,
             cutoff=cutoff,
-            product_filter=product_filter,
             icao_filter=icao_filter,
-            query=query,
         )
         by_icao: dict[str, list[StationRecord]] = {}
         for row in records:
@@ -268,9 +245,6 @@ class PostgresStationHealthStore:
         for icao, meta in sorted(stations.items()):
             country = meta.get("country")
             country_s = str(country) if country is not None else None
-            wmo_region = wmo_region_for_icao(icao, country=country_s)
-            if region_key is not None and wmo_region != region_key:
-                continue
             station_meta = StationMeta(
                 icao=icao,
                 name=str(meta["name"]) if meta.get("name") is not None else None,
@@ -281,8 +255,6 @@ class PostgresStationHealthStore:
                 meta=station_meta,
                 icao_rows=by_icao.get(icao, []),
                 window_key=window_key,
-                product_filter=product_filter,
-                grade_filter=grade_filter,
             )
             if row is None:
                 continue

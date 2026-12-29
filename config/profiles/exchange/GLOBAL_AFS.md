@@ -40,7 +40,6 @@ and AFS routing defaults, **not** TAC grammar (semantic profiles own that).
 |--------|----------|
 | Exchange registry | `packages/dissemination/src/dissemination/exchange_registry.py` |
 | COLLECT packaging | `packages/dissemination/src/dissemination/packaging.py` |
-| API wire | `POST /api/v1/convert-bulletin` — default `exchange_profile=GLOBAL_AFS` |
 | Fixtures | `packages/dissemination/tests/fixtures/profiles/GLOBAL_AFS/` |
 | Tests | TC-EV063-004, TC-EV063-005, TC-EV065-001 |
 

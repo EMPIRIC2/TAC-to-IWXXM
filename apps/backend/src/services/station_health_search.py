@@ -12,7 +12,6 @@ from collections.abc import Iterable, Mapping
 from typing import Any, Final
 
 ICAO_FILTER_MAX_ENTRIES: Final[int] = 50
-QUERY_MAX_LENGTH: Final[int] = 32
 
 _ICAO_ENTRY_RE: Final[re.Pattern[str]] = re.compile(r"^[A-Z0-9]{2,4}\*?$")
 _LIKE_ESCAPE_RE: Final[re.Pattern[str]] = re.compile(r"([\\%_])")
@@ -58,44 +57,6 @@ def parse_icao_filter(raw: str | None) -> tuple[str, ...] | None:
                 "icao entries must be 2-4 letters or digits with an optional trailing * (for example TTPP or MK*)"
             )
     return tuple(entries)
-
-
-def normalize_query(raw: str | None) -> str | None:
-    """
-    Normalise the ``q`` free-text filter.
-
-    Parameters
-    ----------
-    raw : str | None
-        Raw ``q`` query value.
-
-    Returns
-    -------
-    str | None
-        Trimmed lower-case query, or ``None`` when the raw value is ``None``
-        or empty.
-
-    Raises
-    ------
-    ValueError
-        When the trimmed value is longer than 32 characters, or when a
-        non-empty raw value trims to nothing.
-
-    Examples
-    --------
-    >>> normalize_query(" Piarco ")
-    'piarco'
-    >>> normalize_query(None) is None
-    True
-    """
-    if raw is None or raw == "":
-        return None
-    query = raw.strip().lower()
-    if not query:
-        raise ValueError("q must contain at least one character")
-    if len(query) > QUERY_MAX_LENGTH:
-        raise ValueError(f"q must be at most {QUERY_MAX_LENGTH} characters")
-    return query
 
 
 def icao_matches(icao: str, icao_filter: tuple[str, ...] | None) -> bool:
@@ -298,9 +259,7 @@ def registry_filter_sql(
 
 __all__ = [
     "ICAO_FILTER_MAX_ENTRIES",
-    "QUERY_MAX_LENGTH",
     "icao_matches",
-    "normalize_query",
     "parse_icao_filter",
     "query_matches",
     "rank_search_matches",

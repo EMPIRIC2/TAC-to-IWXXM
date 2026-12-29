@@ -1,6 +1,6 @@
 /**
- * The Validate step after Convert: XSD and Schematron, the layers the server
- * skipped, and the readable decode rows of an IWXXM document.
+ * The Validate step after Convert: XSD and Schematron, the checks the server
+ * skipped, and the main values of an IWXXM document in plain words.
  * [Corpus: fr FR-085 FR-087] [Corpus: api §validate]
  */
 import type { components } from '@/generated/openapi';
@@ -10,80 +10,56 @@ import type {
   ValidationResult,
   WorkReport,
 } from '@/models/workReport';
-import { WORK_TIMEOUTS, formOf, postForm } from './workApi';
+import { iwxxmVersionOfXml } from './iwxxmVersions';
+import { WORK_TIMEOUTS, postJson } from './workApi';
 
 type ValidateWire = components['schemas']['ValidateResponse'];
 
-/** Package findings that say a validation layer did not run on this server. */
-const SKIP_CODES: Record<'xsd' | 'schematron', string[]> = {
-  xsd: ['SCHEMA_IMPORT_WARNING', 'XSD_SKIPPED'],
-  schematron: ['SCHEMATRON_SKIPPED'],
-};
-
-/** Package finding for one Schematron rule the server could not evaluate. */
+/** Finding for one Schematron rule the server could not evaluate. */
 const UNCHECKED_RULE_CODE = 'SCHEMATRON_XPATH_UNSUPPORTED';
 
 /**
- * State of one validation layer.
+ * State of one check. A check the server skipped because the document failed
+ * an earlier one is still to do.
  * @example
- * // layerState(wire, 'XML_SCHEMA', 'xsd');
+ * // checkState({ ok: true, steps, issues: [], values: [] }, 'xsd'); // 'passed'
  */
-export function layerState(
-  wire: ValidateWire,
-  layer: string,
-  kind: 'xsd' | 'schematron',
+export function checkState(
+  wire: Pick<ValidateWire, 'ok' | 'steps'>,
+  check: 'xsd' | 'schematron',
 ): StepState {
-  if ((wire.layers_failed ?? []).includes(layer)) {
-    return 'failed';
-  }
-  const skipped = (wire.package_issues ?? []).some((issue) =>
-    SKIP_CODES[kind].includes(issue.code ?? ''),
-  );
-  if (skipped) {
-    return 'skipped';
-  }
-  return (wire.layers_passed ?? []).includes(layer) ? 'passed' : 'todo';
+  const result = wire.steps[check];
+  return result === 'skipped' && !wire.ok ? 'todo' : result;
 }
 
 /**
- * Run XSD and Schematron on a converted report.
+ * Run XSD and Schematron on an IWXXM document, against its own version.
  * @example
- * // await validateReport('<x/>', 'METAR', {});
+ * // await validateReport('<x/>', {});
  */
 export async function validateReport(
   xml: string,
-  product: string,
   call: { signal?: AbortSignal; token?: string },
 ): Promise<ValidationResult & { decoded: DecodedGroup[] }> {
-  const wire = await postForm<ValidateWire>(
+  const wire = await postJson<ValidateWire>(
     '/validate',
-    formOf({ xml_content: xml, product, stop_on_error: 'false', layers: 'ALL' }),
+    { iwxxm: xml, iwxxm_version: iwxxmVersionOfXml(xml) },
     { signal: call.signal, token: call.token, timeoutMs: WORK_TIMEOUTS.validate },
   );
-  const xsd = layerState(wire, 'XML_SCHEMA', 'xsd');
-  const schematron = layerState(wire, 'SCHEMATRON', 'schematron');
-  const failed = !wire.is_valid || xsd === 'failed' || schematron === 'failed';
   return {
-    state: failed ? 'failed' : 'passed',
-    xsd,
-    schematron,
-    // XSD and Schematron findings arrive as package issues; without them a
-    // rejected file would show no reason.
-    messages: [
-      ...(wire.issues ?? []).map((issue) => issue.message),
-      ...(wire.package_issues ?? [])
-        .filter((issue) => issue.severity === 'error')
-        .map((issue) => issue.message),
-    ],
-    unchecked: (wire.package_issues ?? []).filter(
-      (issue) => issue.code === UNCHECKED_RULE_CODE,
-    ).length,
-    decoded: (wire.segments ?? []).map((seg, index) => ({
+    state: wire.ok ? 'passed' : 'failed',
+    xsd: checkState(wire, 'xsd'),
+    schematron: checkState(wire, 'schematron'),
+    messages: wire.issues
+      .filter((issue) => issue.severity === 'error')
+      .map((issue) => issue.message),
+    unchecked: wire.issues.filter((issue) => issue.code === UNCHECKED_RULE_CODE).length,
+    decoded: wire.values.map((row, index) => ({
       id: index + 1,
       start: 0,
       end: 0,
-      tac: seg.code,
-      words: seg.explanation,
+      tac: row.value,
+      words: row.explanation,
       element: null,
       fragment: null,
     })),

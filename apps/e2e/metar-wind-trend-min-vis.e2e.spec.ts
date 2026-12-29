@@ -22,25 +22,24 @@ test.describe('EV-cmo wind / TREND / visibility', () => {
     request,
   }) => {
     const convert = await request.post(`${playwrightApiBaseUrl()}/api/v1/convert`, {
-      multipart: {
-        manual_text: T026,
+      data: {
+        tac: T026,
         product: 'METAR',
         iwxxm_version: '2025-2',
-        bulletin_date: '2026-10-07',
-        lint: 'false',
+        date: '2026-10-07',
       },
     });
     expect(convert.status()).toBe(200);
     const payload = await convert.json();
-    const xml = payload.results?.[0]?.content || '';
+    const xml = payload.reports[0].iwxxm;
     expect(xml).toContain('extremeClockwiseWindDirection');
     expect(xml).toContain('extremeCounterClockwiseWindDirection');
   });
 
   test('API validation fail: T065 lint MISSING_VISIBILITY', async ({ request }) => {
     const lint = await request.post(`${playwrightApiBaseUrl()}/api/v1/lint-tac`, {
-      multipart: {
-        manual_text: T065,
+      data: {
+        tac: T065,
         product: 'METAR',
       },
     });
@@ -52,17 +51,16 @@ test.describe('EV-cmo wind / TREND / visibility', () => {
 
   test('API success: T031 TEMPO TSRA + min-vis direction', async ({ request }) => {
     const convert = await request.post(`${playwrightApiBaseUrl()}/api/v1/convert`, {
-      multipart: {
-        manual_text: T031,
+      data: {
+        tac: T031,
         product: 'SPECI',
         iwxxm_version: '2025-2',
-        bulletin_date: '2026-10-25',
-        lint: 'false',
+        date: '2026-10-25',
       },
     });
     expect(convert.status()).toBe(200);
     const payload = await convert.json();
-    const xml = payload.results?.[0]?.content || '';
+    const xml = payload.reports[0].iwxxm;
     expect(xml).toContain('TEMPORARY_FLUCTUATIONS');
     expect(xml).toContain('4678/TSRA');
     expect(xml).toContain('minimumVisibility');
@@ -70,18 +68,17 @@ test.describe('EV-cmo wind / TREND / visibility', () => {
 
   test('API success: TEMPO-only //// keeps notObservable', async ({ request }) => {
     const convert = await request.post(`${playwrightApiBaseUrl()}/api/v1/convert`, {
-      multipart: {
-        manual_text: 'METAR KJFK 231751Z AUTO 18012KT FEW040 15/07 A3005 TEMPO ////=',
+      data: {
+        tac: 'METAR KJFK 231751Z AUTO 18012KT FEW040 15/07 A3005 TEMPO ////=',
         product: 'METAR',
         iwxxm_version: '2025-2',
-        bulletin_date: '2026-11-23',
-        lint: 'false',
+        date: '2026-11-23',
       },
     });
     expect(convert.status()).toBe(200);
     const payload = await convert.json();
-    expect(payload.successful).toBe(1);
-    const xml = payload.results?.[0]?.content || '';
+    expect(payload.reports).toHaveLength(1);
+    const xml = payload.reports[0].iwxxm;
     expect(xml).toContain('nilReason="http://codes.wmo.int/common/nil/notObservable"');
   });
 

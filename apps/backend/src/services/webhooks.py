@@ -220,43 +220,6 @@ class WebhookService:
             logger.error(f"Unexpected error sending webhook to {url}: {e}", exc_info=True)
             return False
 
-    async def notify_translation_completed(
-        self,
-        translation_id: str | None,
-        airport_code: str,
-        iwxxm_version: str,
-        file_size_bytes: int,
-        duration_ms: float | int,
-    ) -> None:
-        """
-        Send notification for completed translation.
-
-        Parameters
-        ----------
-        translation_id : object
-            Unique translation UUID
-        airport_code : object
-            ICAO airport code
-        iwxxm_version : object
-            IWXXM version used
-        file_size_bytes : object
-            Size of generated IWXXM content
-        duration_ms : object
-            Processing duration
-        """
-        if not translation_id:
-            return
-        await self.send_webhook(
-            event="translation.completed",
-            data={
-                "translation_id": translation_id,
-                "airport_code": airport_code,
-                "iwxxm_version": iwxxm_version,
-                "file_size_bytes": file_size_bytes,
-                "duration_ms": round(duration_ms),
-            },
-        )
-
     async def notify_translation_success(
         self,
         translation_id: str | None,

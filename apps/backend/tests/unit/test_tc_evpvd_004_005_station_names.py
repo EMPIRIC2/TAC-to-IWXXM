@@ -25,10 +25,7 @@ def client() -> TestClient:
 def _decode(client: TestClient, tac: str, product: str = "METAR") -> dict:
     response = client.post(
         "/api/v1/decode-tac",
-        files={
-            "manual_text": (None, tac),
-            "product": (None, product),
-        },
+        json={"tac": tac, "product": product},
     )
     assert response.status_code == 200, response.text
     return response.json()
@@ -63,4 +60,3 @@ def test_tc_evpvd_005_decode_tac_unknown_icao_soft_fails(client: TestClient, mon
     station = next(s for s in body["segments"] if s["code"].upper() == "ZZ99")
     assert "ZZ99" in station["explanation"]
     assert "Station ZZ99" in body["summary"]
-    assert body["product"] == "METAR"

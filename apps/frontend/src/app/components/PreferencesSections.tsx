@@ -327,7 +327,7 @@ export function TimeSection(props: SectionProps) {
  * @example
  * const _ = true;
  */
-export function ConvertingSection(props: SectionProps & { stepsField?: ReactNode }) {
+export function ConvertingSection(props: SectionProps) {
   const setApp = appSetter(props);
   const { app } = props.draft;
   return (
@@ -340,13 +340,6 @@ export function ConvertingSection(props: SectionProps & { stepsField?: ReactNode
         onChange={(value) =>
           setApp({ defaultReportType: value as AppPreferences['defaultReportType'] })
         }
-      />
-      <CheckRow
-        label="Keep remarks"
-        hint="Carry RMK groups into the IWXXM output"
-        checked={app.keepRemarks}
-        testId="pref-keep-remarks"
-        onChange={(on) => setApp({ keepRemarks: on })}
       />
       <CheckRow
         label="Convert as soon as I paste"
@@ -380,10 +373,6 @@ export function ConvertingSection(props: SectionProps & { stepsField?: ReactNode
           setApp({ liveIwxxm: on, liveValidation: on || app.liveValidation })
         }
       />
-      <details className="pg-details pg-details--plain">
-        <summary>Conversion steps</summary>
-        <div className="pg-pbody">{props.stepsField}</div>
-      </details>
     </Section>
   );
 }

@@ -42,60 +42,23 @@ def client() -> TestClient:
     api_module.app.dependency_overrides.clear()
 
 
-def test_bug_2026_10_29_vaa_convert_us_faa_nws_libraries_not_500(
+def test_bug_2026_10_29_vaa_converts_and_us_library_is_refused(
     client: TestClient,
 ) -> None:
-    """Dropped US libraries fail closed (non-500); VAA still converts on ICAO."""
-    dropped = client.post(
+    """The library inputs are gone and refused by name; VAA converts."""
+    body = {"tac": VAA_TOKYO, "product": "vaa"}
+    refused = client.post(
         "/api/v1/convert",
-        files={
-            "manual_text": (None, VAA_TOKYO),
-            "product": (None, "VAA"),
-            "conversion_library_id": (None, "LIB.CONVERSION.US_FAA_NWS"),
-            "tac_validation_library_id": (None, "LIB.TAC_VALIDATION.US_FAA_NWS"),
-            "iwxxm_validation_library_id": (None, "LIB.IWXXM_VALIDATION.US_FAA_NWS"),
-            "dissemination_library_id": (None, "LIB.DISSEMINATION.US_FAA_NWS"),
-            "decoding_library_id": (None, "LIB.DECODING.US_FAA_NWS"),
-            "iwxxm_version": (None, "2025-2"),
-            "validate_output": (None, "false"),
-            "validation_level": (None, "basic"),
-            "stop_on_error": (None, "false"),
-            "include_nil_reasons": (None, "true"),
-            "log_level": (None, "INFO"),
-            "preview": (None, "true"),
-            "propagate_residuals_to_remarks": (None, "false"),
-        },
+        json={**body, "conversion_library_id": "LIB.CONVERSION.US_FAA_NWS"},
     )
-    assert dropped.status_code != 500, dropped.text[:800]
-    assert dropped.status_code in {400, 422}, dropped.text[:800]
-    assert "US_FAA_NWS" in dropped.text
+    assert refused.status_code == 422, refused.text[:800]
+    assert refused.json()["code"] == "unknown_input"
+    assert "conversion_library_id" in refused.json()["message"]
 
-    response = client.post(
-        "/api/v1/convert",
-        files={
-            "manual_text": (None, VAA_TOKYO),
-            "product": (None, "VAA"),
-            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-            "tac_validation_library_id": (None, "LIB.TAC_VALIDATION.ICAO_2025"),
-            "iwxxm_validation_library_id": (None, "LIB.IWXXM_VALIDATION.ICAO_2025"),
-            "dissemination_library_id": (None, "LIB.DISSEMINATION.ICAO_2025"),
-            "decoding_library_id": (None, "LIB.DECODING.ICAO_2025"),
-            "iwxxm_version": (None, "2025-2"),
-            "validate_output": (None, "false"),
-            "validation_level": (None, "basic"),
-            "stop_on_error": (None, "false"),
-            "include_nil_reasons": (None, "true"),
-            "log_level": (None, "INFO"),
-            "preview": (None, "true"),
-            "propagate_residuals_to_remarks": (None, "false"),
-        },
-    )
-    assert response.status_code != 500, response.text[:800]
+    response = client.post("/api/v1/convert", json=body)
     assert response.status_code == 200, response.text[:800]
-    body = response.json()
-    assert body.get("successful", 0) >= 1 or body.get("results"), body
-    content = (body.get("results") or [{}])[0].get("content") or ""
-    assert "VolcanicAshAdvisory" in content
+    (report,) = response.json()["reports"]
+    assert "VolcanicAshAdvisory" in report["iwxxm"]
 
 
 def test_bug_2026_10_29_effective_lint_profile_falls_back_for_vaa() -> None:

@@ -1,5 +1,4 @@
 {
- "product": "METAR",
  "segments": [
   {
    "start": 0,
@@ -7,7 +6,7 @@
    "code": "METAR",
    "explanation": "Report type (routine meteorological aerodrome report)",
    "iwxxm_element": "METAR",
-   "iwxxm_fragment": "<iwxxm:METAR gml:id=\"metar.translation.failed\" reportStatus=\"NORMAL\" permissibleUsage=\"OPERATIONAL\" translatedBulletinReceptionTime=\"2026-12-18T21:56:16Z\" translationTime=\"2026-12-18T21:56:16Z\" translationFailedTAC=\"METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"t.issue\">\n      <gml:timePosition>2026-12-18T21:56:16Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:observationTime>\n    <gml:TimeInstant gml:id=\"t.obs\">\n      <gml:timePosition>2026-12-18T21:56:16Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:observationTime>\n  <iwxxm:aerodrome>\n\u2026"
+   "iwxxm_fragment": "<iwxxm:METAR gml:id=\"uuid.05157242-2b6c-453e-bf9c-3397e9433d99\" reportStatus=\"NORMAL\" permissibleUsage=\"OPERATIONAL\" translatedBulletinID=\"\" translatedBulletinReceptionTime=\"2026-12-29T04:02:20Z\" translationCentreDesignator=\"\" translationCentreName=\"\" translationTime=\"2026-12-29T04:02:20Z\" translationFailedTAC=\"METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"uuid.d2e077ad-a5dc-45d0-9e95-c3b459163e83\">\n      <gml:timePosition>2026-12-29T04:02:20Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"uuid.53720015-c640-4d65-a231-52f972f319b4\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"uuid.5c03f504-7f8d-4b71-89bd-701c4228b0e2\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n\u2026"
   },
   {
    "start": 6,

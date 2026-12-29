@@ -103,3 +103,27 @@ POST /api/v1/validation/validate-multi API path removed without deprecation
 PUT /api/v1/exchange-admin/invitation-group API path removed without deprecation
 PUT /api/v1/exchange-admin/prefs/national-remarks API path removed without deprecation
 PUT /api/v1/exchange-admin/templates API path removed without deprecation
+
+# FR-105 / D-038: the JSON API replaces the form fields of convert, lint-tac,
+# decode-tac and validate, and three more operations are removed. Clear these
+# lines after the pull request is on stage. [Corpus: fr FR-105] [Corpus: api]
+
+GET /api/v1/rule-catalogs API path removed without deprecation
+GET /api/v1/selection-options API path removed without deprecation
+POST /api/v1/convert removed the media type `application/x-www-form-urlencoded` from the request body
+POST /api/v1/convert removed the required property `complete` from the response with the `200` status
+POST /api/v1/convert removed the required property `failed` from the response with the `200` status
+POST /api/v1/convert removed the required property `successful` from the response with the `200` status
+POST /api/v1/convert removed the required property `total_processed` from the response with the `200` status
+POST /api/v1/convert request body became required
+POST /api/v1/convert-bulletin API path removed without deprecation
+POST /api/v1/decode-tac removed the media type `multipart/form-data` from the request body
+POST /api/v1/decode-tac removed the required property `product` from the response with the `200` status
+POST /api/v1/lint-tac removed the media type `multipart/form-data` from the request body
+POST /api/v1/lint-tac request body became required
+POST /api/v1/validate removed the media type `application/x-www-form-urlencoded` from the request body
+POST /api/v1/validate removed the required property `is_valid` from the response with the `200` status
+POST /api/v1/validate removed the required property `issues/items/layer` from the response with the `200` status
+POST /api/v1/validate removed the required property `issues/items/level` from the response with the `200` status
+POST /api/v1/validate removed the required property `version` from the response with the `200` status
+POST /api/v1/validate request body became required

@@ -43,24 +43,13 @@ def smoke_client() -> Iterator[TestClient]:
 class TestF2ValidationSmoke:
     """F2: IWXXM validation routers and comprehensive validate endpoint."""
 
-    def test_comprehensive_validate_known_good_metar(self, smoke_client: TestClient) -> None:
-        response = smoke_client.post(
-            "/api/v1/validate",
-            data={
-                "manual_text": SAMPLE_METAR,
-                "iwxxm_version": "2025-2",
-                "layers": ["AIRPORT_ICAO", "TAC_SYNTAX"],
-                "stop_on_error": "false",
-            },
-        )
+    def test_validate_known_good_metar(self, smoke_client: TestClient) -> None:
+        converted = smoke_client.post("/api/v1/convert", json={"tac": SAMPLE_METAR, "product": "metar"}).json()
+        response = smoke_client.post("/api/v1/validate", json={"iwxxm": converted["reports"][0]["iwxxm"]})
         assert response.status_code == 200
         payload = response.json()
-        assert isinstance(payload, dict)
-        assert payload["is_valid"] is True
-        layers_passed = payload.get("layers_passed")
-        assert isinstance(layers_passed, list)
-        assert "AIRPORT_ICAO" in layers_passed
-        assert "TAC_SYNTAX" in layers_passed
+        assert payload["ok"] is True
+        assert set(payload["steps"].values()) == {"passed"}
 
 
 class TestF3AirportDataSmoke:
@@ -107,17 +96,17 @@ class TestF4VersionHandlingSmoke:
     def test_convert_emits_version_specific_namespace(self, smoke_client: TestClient, version: str) -> None:
         response = smoke_client.post(
             "/api/v1/convert",
-            data={"manual_text": SAMPLE_METAR, "iwxxm_version": version},
+            json={"tac": SAMPLE_METAR, "iwxxm_version": version, "product": "metar"},
         )
         assert response.status_code == 200
         payload = response.json()
         assert isinstance(payload, dict)
-        results = payload.get("results")
+        results = payload["reports"]
         assert isinstance(results, list)
         assert results
         first = results[0]
         assert isinstance(first, dict)
-        content = first.get("content")
+        content = first["iwxxm"]
         assert isinstance(content, str)
         expected_ns = get_namespace_uri(version)
         assert expected_ns in content

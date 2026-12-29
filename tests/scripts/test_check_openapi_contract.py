@@ -19,10 +19,11 @@ INTERACTIONS = REPO_ROOT / "tests" / "contracts" / "openapi-interactions.json"
 # 2026-12-20: + UI redesign phases 3-4 routes (privacy, account, Beta pages).
 # 2026-12-28: 78 unused operations, then the 18 of dissemination and WIS2 setup, removed
 # (FR-102 / D-037).
-SCAN_OPERATIONS = 37
-SCAN_STATUSES = 84
-SCAN_REQUEST_FIELDS = 8
-SCAN_RESPONSE_FIELDS = 124
+# 2026-12-28: one JSON convert route; every route lists its error answers (FR-105 / D-038).
+SCAN_OPERATIONS = 34
+SCAN_STATUSES = 138
+SCAN_REQUEST_FIELDS = 15
+SCAN_RESPONSE_FIELDS = 332
 
 
 @pytest.fixture
@@ -116,9 +117,7 @@ def test_committed_contract_covers_the_openapi_document(checker: Any) -> None:
         and row["status"] == 200
     ]
     assert len(convert) == 1
-    assert {"failed", "successful", "total_processed"} <= set(
-        convert[0]["response_fields"]
-    )
+    assert {"ok", "reports"} <= set(convert[0]["response_fields"])
 
 
 @pytest.mark.unit
@@ -149,7 +148,7 @@ def test_empty_interactions_match_the_scan_counts(checker: Any, tmp_path: Path) 
         (row["method"], row["path"], row["status"], row["field"])
         for row in report["missing"]["response_fields"]
     }
-    for field in ("failed", "successful", "total_processed"):
+    for field in ("ok", "reports"):
         assert ("POST", "/api/v1/convert", "200", field) in missing
     without_exclude = checker.run_check(SPEC, empty, exclude_codes=set())
     assert without_exclude["status_codes_missing"] == SCAN_STATUSES
@@ -160,9 +159,7 @@ def test_new_required_response_field_without_interaction_fails(
     checker: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
-    spec["components"]["schemas"]["ConversionResponse"]["required"].append(
-        "contractProbe"
-    )
+    spec["components"]["schemas"]["ConvertResponse"]["required"].append("contractProbe")
     spec_path = tmp_path / "openapi.json"
     _dump(spec_path, spec)
     code = checker.main(
@@ -366,6 +363,10 @@ def test_non_json_request_bodies_are_outside_the_scan_surface(checker: Any) -> N
     assert checker.json_media_schema({"application/json": {"schema": []}}) == {}
     assert checker.json_media_schema(
         {"application/json": {"schema": {"type": "object"}}}
+    ) == {"type": "object"}
+    # A JSON type with a suffix counts, also after a type that is not JSON.
+    assert checker.json_media_schema(
+        {"text/plain": {}, "application/problem+json": {"schema": {"type": "object"}}}
     ) == {"type": "object"}
 
 

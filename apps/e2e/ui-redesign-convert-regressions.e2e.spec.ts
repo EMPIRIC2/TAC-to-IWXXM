@@ -12,20 +12,20 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { openPublicConverter } from './playwright-e2e-helpers';
 
+/** Choose the report type in Convert settings. */
+async function chooseType(page: Page, type: string): Promise<void> {
+  await page.getByTestId('convert-settings-cog').click();
+  await page.getByRole('dialog').getByTestId('product-type-select').selectOption(type);
+  await page.getByRole('dialog').getByTestId('convert-options-done').click();
+}
+
 /** Convert a report and return the IWXXM text, or null when it failed. */
 async function convertAndRead(
   page: Page,
   tac: string,
   type?: string,
 ): Promise<string | null> {
-  if (type) {
-    await page.getByTestId('convert-settings-cog').click();
-    await page
-      .getByRole('dialog')
-      .getByTestId('product-type-select')
-      .selectOption(type);
-    await page.getByRole('dialog').getByTestId('convert-options-done').click();
-  }
+  if (type) await chooseType(page, type);
   await page.getByTestId('tac-editor').fill(tac);
   await page.getByTestId('convert-button').click();
   const result = page.getByTestId('convert-result');
@@ -111,9 +111,14 @@ test.describe('Convert regressions (UI redesign phase 2)', () => {
   });
 
   test('a heading with no report fails with a reason', async ({ page }) => {
-    const xml = await convertAndRead(page, 'FTCA31 TTPP 081600\n', 'TAF');
-    expect(xml).toBeNull();
-    await expect(page.getByTestId('convert-failed')).toBeVisible();
+    await chooseType(page, 'TAF');
+    await page.getByTestId('tac-editor').fill('FTCA31 TTPP 081600\n');
+    await page.getByTestId('convert-button').click();
+    await expect(page.getByRole('alert')).toHaveText(
+      'There is no report after the bulletin heading.',
+    );
+    // Opposite state: convertAndRead, used by the other tests here, finds this panel.
+    await expect(page.getByTestId('convert-result')).toHaveCount(0);
   });
 
   test('375px Convert does not scroll sideways', async ({ page }) => {

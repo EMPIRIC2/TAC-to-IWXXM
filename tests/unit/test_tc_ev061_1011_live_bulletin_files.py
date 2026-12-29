@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HARNESS = ROOT / "tests" / "live" / "test_tc_live_f6_030_bulletin.py"
 
 
-def _convert_bulletin_multipart_field_names(source: str) -> list[str]:
-    """Return string keys of the ``files=`` dict on convert-bulletin POSTs."""
+def _convert_multipart_field_names(source: str) -> list[str]:
+    """Return string keys of the ``files=`` dict on convert POSTs."""
     tree = ast.parse(source)
     names: list[str] = []
     for node in ast.walk(tree):
@@ -36,7 +36,7 @@ def _convert_bulletin_multipart_field_names(source: str) -> list[str]:
                 and isinstance(args[0].value, str)
             ):
                 path = args[0].value
-        if "convert-bulletin" not in path:
+        if not path.endswith("/api/v1/convert"):
             continue
         for kw in node.keywords:
             if kw.arg != "files" or not isinstance(kw.value, ast.Dict):
@@ -53,8 +53,8 @@ def _convert_bulletin_multipart_field_names(source: str) -> list[str]:
 def test_tc_ev061_1011_live_harness_posts_multipart_files() -> None:
     """H7 harness must use API field ``files`` (plural), not ``file``."""
     assert HARNESS.is_file(), f"missing live harness: {HARNESS}"
-    names = _convert_bulletin_multipart_field_names(HARNESS.read_text(encoding="utf-8"))
-    assert names, f"no convert-bulletin multipart keys found in {HARNESS}"
+    names = _convert_multipart_field_names(HARNESS.read_text(encoding="utf-8"))
+    assert names, f"no convert multipart keys found in {HARNESS}"
     assert "files" in names, (
         f"live harness must post multipart field 'files'; found {names}"
     )

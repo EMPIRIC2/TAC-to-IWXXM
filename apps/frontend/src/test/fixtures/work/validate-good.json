@@ -1,46 +1,53 @@
 {
- "is_valid": true,
- "version": "2025-2",
- "profile": "annex3",
- "layers_run": [
-  "XML_WELLFORMED",
-  "GML_REFERENCES",
-  "WMO_CODELISTS",
-  "XML_SCHEMA",
-  "SCHEMATRON"
- ],
- "layers_passed": [
-  "XML_WELLFORMED",
-  "GML_REFERENCES",
-  "WMO_CODELISTS",
-  "XML_SCHEMA",
-  "SCHEMATRON"
- ],
- "layers_failed": [],
- "total_issues": 0,
+ "ok": true,
+ "steps": {
+  "xml": "passed",
+  "xsd": "passed",
+  "schematron": "passed",
+  "references": "passed",
+  "codes": "passed"
+ },
  "issues": [],
- "issues_by_layer": {},
- "stopped_at_layer": null,
- "package_ok": true,
- "package_issues": [
+ "values": [
   {
-   "layer": "xsd",
-   "severity": "warning",
-   "message": "Schema has import resolution issues for 2025-2 (non-blocking); strict XSD check skipped",
-   "location": null,
-   "code": "SCHEMA_IMPORT_WARNING",
-   "start": null,
-   "end": null
+   "value": "2026-12-11T18:00:00Z",
+   "explanation": "Issue time"
   },
   {
-   "layer": "schematron",
-   "severity": "warning",
-   "message": "Schematron validation skipped for version 2025-2 (unsupported query language xslt2)",
-   "location": null,
-   "code": "SCHEMATRON_SKIPPED",
-   "start": null,
-   "end": null
+   "value": "TTPP",
+   "explanation": "Aerodrome"
+  },
+  {
+   "value": "31.0 \u00b0C",
+   "explanation": "Air temperature"
+  },
+  {
+   "value": "24.0 \u00b0C",
+   "explanation": "Dewpoint temperature"
+  },
+  {
+   "value": "1013 hPa",
+   "explanation": "QNH"
+  },
+  {
+   "value": "90 deg",
+   "explanation": "Mean wind direction"
+  },
+  {
+   "value": "12 kt",
+   "explanation": "Mean wind speed"
+  },
+  {
+   "value": "10000 m",
+   "explanation": "Prevailing visibility"
+  },
+  {
+   "value": "ABOVE",
+   "explanation": "Visibility operator"
+  },
+  {
+   "value": "FEW 2200 ft",
+   "explanation": "Cloud layer"
   }
- ],
- "summary": "TTPP METAR. Wind 90 deg at 12 kt. Temperature 31.0 \u00b0C. Issued 2026-12-11T18:00:00Z"
+ ]
 }

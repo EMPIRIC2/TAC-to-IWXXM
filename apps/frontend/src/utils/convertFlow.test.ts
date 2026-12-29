@@ -1,6 +1,6 @@
 /**
  * Convert flow: three steps, where-it-stopped, groups with IWXXM elements,
- * line-break offsets, and the separate Validate step.
+ * offsets, and the separate Validate step.
  * [Corpus: fr FR-085 FR-086 FR-087] [Corpus: tests TC-UIR-213]
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,25 +12,22 @@ import {
   GOOD_METAR,
   WORK_FIXTURES,
   installWorkApi,
+  sentBody,
 } from '@/test/workApiFake';
 import {
+  checkState,
   convertOutcome,
   convertReport,
-  convertedFields,
   inputProblem,
-  layerState,
   mergeGroups,
-  noteLevel,
+  reportSpanMappers,
   resolveProduct,
   spanMapper,
   splitReports,
   stepsDone,
-  storedLibraryFields,
   toNotes,
   toStop,
   validateReport,
-  wireLists,
-  wireOffsets,
   withResiduals,
 } from './convertFlow';
 
@@ -51,22 +48,18 @@ describe('convertReport', () => {
     expect(fields.xml).toContain('<iwxxm:METAR');
     expect(fields.notes.map((n) => n.code)).toEqual(['NOSIG_PRESENT']);
     expect(fields.groups.find((g) => g.tac === '09012KT')?.element).toBe('surfaceWind');
-    expect(fields.semanticProfile).toBe('icao_2025');
-    const convertForm = fetchMock.mock.calls[2]![1]!.body as FormData;
-    expect(convertForm.get('include_national_remarks')).toBe('true');
-    expect(convertForm.get('propagate_residuals_to_remarks')).toBe('true');
-    expect(convertForm.has('conversion_library_id')).toBe(false);
-    const decodeForm = fetchMock.mock.calls[0]![1]!.body as FormData;
-    expect(decodeForm.get('include_iwxxm')).toBe('true');
+    expect(fields.complete).toBe(true);
+    for (const call of [0, 1, 2]) {
+      expect(sentBody(fetchMock, call)).toEqual({ tac: GOOD_METAR, product: 'METAR' });
+    }
+    expect(fetchMock.mock.calls[0]![1]!.headers).toMatchObject({
+      'Content-Type': 'application/json',
+    });
   });
 
-  it('fails with where it stopped, and sends Keep remarks off', async () => {
-    const fetchMock = installWorkApi(BAD_ROUTES);
-    const fields = await convertReport(
-      BAD_METAR,
-      { ...DEFAULT_CONVERT_OPTIONS, keepRemarks: false },
-      {},
-    );
+  it('fails with where it stopped', async () => {
+    installWorkApi(BAD_ROUTES);
+    const fields = await convertReport(BAD_METAR, DEFAULT_CONVERT_OPTIONS, {});
     expect(fields.outcome).toBe('failed');
     expect(fields.xml).toBeNull();
     expect(fields.stop).toMatchObject({
@@ -77,175 +70,131 @@ describe('convertReport', () => {
     });
     expect(BAD_METAR.slice(fields.stop!.start, fields.stop!.end)).toBe('1118Z');
     expect(fields.failure).toBeNull();
-    expect(
-      (fetchMock.mock.calls[2]![1]!.body as FormData).get('include_national_remarks'),
-    ).toBe('false');
-    expect(
-      (fetchMock.mock.calls[2]![1]!.body as FormData).get(
-        'propagate_residuals_to_remarks',
-      ),
-    ).toBe('false');
-  });
-
-  it('reads a 400 All conversions failed answer', async () => {
-    installWorkApi({
-      convert: {
-        status: 400,
-        body: {
-          detail: {
-            message: 'All conversions failed',
-            errors: ['parse error'],
-            issues: [],
-            total_errors: 1,
-          },
-        },
-      },
-    });
-    const fields = await convertReport(GOOD_METAR, DEFAULT_CONVERT_OPTIONS, {});
-    expect(fields.outcome).toBe('failed');
-    expect(fields.stop).toBeNull();
-    expect(fields.failure).toBe('parse error');
+    expect(fields.notes.map((n) => n.code)).toEqual([
+      'MISSING_OBS_TIME',
+      'FIRST_GROUPS_FORMAT',
+      'DIRECTIONAL_VISIBILITY_FORMAT',
+      'PARTIAL_DECODE',
+      'TRANSLATION_FAILED',
+    ]);
   });
 });
 
-describe('convertedFields edges', () => {
-  const decoded = { product: 'METAR', summary: '', segments: [], residuals: [] };
-  const lint = { ok: true, product: 'METAR', issues: [] };
+describe('convertOutcome', () => {
+  const good = WORK_FIXTURES.convertGood.reports[0]!;
+  const bad = WORK_FIXTURES.convertBad.reports[0]!;
+  const answer = (reports: unknown[], ok = false) =>
+    ({ ok, reports }) as Parameters<typeof convertOutcome>[1];
 
-  it('fails without XML, with the convert error as the reason', () => {
-    const fields = convertedFields('X', 'METAR', decoded, lint, {
-      results: [],
-      errors: ['no report'],
-      issues: [],
-      total_processed: 1,
-      successful: 0,
-      failed: 1,
-    });
-    expect(fields.outcome).toBe('failed');
-    expect(fields.failure).toBe('no report');
-    expect(fields.semanticProfile).toBeNull();
-  });
-
-  it('keeps the word of the server on a lost part of the TAC', () => {
-    const answer = {
-      results: [
-        { name: 'a', content: '<iwxxm:METAR/>', source: 'manual', size_bytes: 14 },
-      ],
-      total_processed: 1,
-      successful: 1,
-      failed: 0,
-    };
-    const complete = (value?: boolean) =>
-      convertedFields('X', 'METAR', decoded, lint, { ...answer, complete: value })
-        .complete;
-    expect([complete(false), complete(true), complete()]).toEqual([
-      false,
-      true,
-      undefined,
-    ]);
-  });
-
-  it('reads a 400 detail without errors, issues or stop', () => {
-    const outcome = convertOutcome(
-      {
-        total_processed: 0,
-        successful: 0,
-        failed: 0,
-        detail: { message: 'All conversions failed' },
-      },
-      (x) => x,
-    );
-    expect(outcome).toMatchObject({
+  it('gives the reason of a failed report without a stop point', () => {
+    const failed = { ...bad, iwxxm: null, stopped_at: null };
+    expect(convertOutcome(BAD_METAR, answer([failed]))).toMatchObject({
       stop: null,
-      failure: 'All conversions failed',
+      xml: null,
+      complete: false,
+      failure: 'METAR missing observation time ddhhmmZ - A3-2 #3',
+    });
+    expect(
+      convertOutcome(BAD_METAR, answer([{ ...failed, issues: [] }])).failure,
+    ).toBeNull();
+  });
+
+  it('is not complete with part of the TAC lost, or with more than one report', () => {
+    const one = convertOutcome(
+      GOOD_METAR,
+      answer([{ ...good, complete: false }], true),
+    );
+    expect([one.xml, one.complete]).toEqual([good.iwxxm, false]);
+    const two = convertOutcome(
+      `${GOOD_METAR}\n${GOOD_METAR}`,
+      answer([good, good], true),
+    );
+    expect([two.xml, two.complete]).toEqual([good.iwxxm, false]);
+  });
+
+  it('stops at the failing report of a bulletin, counted in the whole text', () => {
+    const text = `${GOOD_METAR}\n\n${BAD_METAR}`;
+    const outcome = convertOutcome(text, answer([good, bad]));
+    expect(outcome.xml).toBeNull();
+    expect(text.slice(outcome.stop!.start, outcome.stop!.end)).toBe('1118Z');
+    expect(outcome.stop!.start).toBeGreaterThan(GOOD_METAR.length);
+  });
+
+  it('has no document for an answer without reports', () => {
+    expect(convertOutcome('', answer([], true))).toEqual({
+      stop: null,
+      failure: null,
       issues: [],
       xml: null,
-    });
-    const withStop = convertOutcome(
-      {
-        total_processed: 0,
-        successful: 0,
-        failed: 0,
-        detail: { message: 'm', stopped_at: WORK_FIXTURES.convertBad.stopped_at },
-      },
-      (x) => x,
-    );
-    expect(withStop.stop?.token).toBe('1118Z');
-  });
-
-  it('reads a 200 answer without lists', () => {
-    const outcome = convertOutcome(
-      { total_processed: 0, successful: 0, failed: 0 },
-      (x) => x,
-    );
-    expect(outcome).toMatchObject({ stop: null, failure: null, issues: [] });
-    expect(
-      wireLists({ product: 'X', summary: '' }, { ok: true, product: 'X' }),
-    ).toEqual({
-      segments: [],
-      residuals: [],
-      lintIssues: [],
+      complete: false,
     });
   });
 });
 
 describe('offsets', () => {
-  it('maps CRLF form offsets back to the report text', () => {
-    const tac = 'AB\nCD\nEF';
-    const at = wireOffsets(tac);
-    // Wire text: "AB\r\nCD\r\nEF"; "CD" starts at 4 on the wire, 3 in the report.
-    expect(at(4)).toBe(3);
-    expect(at(8)).toBe(6);
-    expect(at(1)).toBe(1);
+  it('maps code-point offsets past emoji and line breaks (ADV-FE-05)', () => {
+    const tac = 'METAR TTPP 111800Z\n09012KT 😀😀 9999 FEW022 31/24 QXXXX=';
     const span = spanMapper(tac);
-    expect(span({ start: 4, end: 6, code: 'CD' })).toEqual({
-      start: 3,
-      end: 5,
-      code: 'CD',
-    });
-    expect(span({ start: null, end: null })).toEqual({ start: null, end: null });
-  });
-
-  it('maps code-point offsets past emoji and keeps CRLF text as typed (ADV-FE-05)', () => {
-    const tac = 'METAR TTPP 111800Z 09012KT 😀😀 9999 FEW022 31/24 QXXXX=';
-    const at = wireOffsets(tac);
+    const cut = (start: number, end: number) => {
+      const at = span({ start, end });
+      return tac.slice(at.start, at.end);
+    };
     // The API counts each emoji as one character.
     const wireStart = Array.from(tac).length - 'QXXXX='.length;
-    expect(tac.slice(at(wireStart), at(wireStart + 6))).toBe('QXXXX=');
-    expect(tac.slice(at(30), at(34))).toBe('9999');
-    const crlf = wireOffsets('A\r\nB');
-    expect(crlf(3)).toBe(3);
-    // Offsets past the end move on from the end of the text.
-    expect(at(10_000)).toBe(tac.length + 10_000 - Array.from(tac).length);
-    expect(wireOffsets('')(0)).toBe(0);
+    expect(cut(wireStart, wireStart + 6)).toBe('QXXXX=');
+    expect(cut(30, 34)).toBe('9999');
+    expect(cut(19, 26)).toBe('09012KT');
+    const none = { start: null, end: null, code: 'A' };
+    expect(span(none)).toBe(none);
+  });
+
+  it('finds each report of the answer in the page text', () => {
+    const page = '  TAF TTPP 😀\r\n   TEMPO SHRA=\nTAF TBPB BECMG=';
+    const reports = ['TAF TTPP 😀 TEMPO SHRA=', 'TAF TBPB BECMG='];
+    const spans = reportSpanMappers(page, reports);
+    const cut = (report: number, word: string) => {
+      const before = reports[report]!.split(word)[0]!;
+      const start = Array.from(before).length;
+      const at = spans[report]!({ start, end: start + Array.from(word).length });
+      return page.slice(at.start, at.end);
+    };
+    expect(cut(0, 'TEMPO')).toBe('TEMPO');
+    expect(cut(0, '😀')).toBe('😀');
+    expect(cut(0, 'TAF')).toBe('TAF');
+    expect(cut(1, 'BECMG=')).toBe('BECMG=');
+    // A report the page text does not hold keeps its spans inside the text.
+    const [lost] = reportSpanMappers('AB', ['WXYZ']);
+    expect(lost!({ start: 3, end: 4 })).toEqual({ start: 2, end: 2 });
   });
 });
 
 describe('notes, groups and stop', () => {
-  it('maps severities', () => {
-    expect(noteLevel('critical')).toBe('error');
-    expect(noteLevel('ERROR')).toBe('error');
-    expect(noteLevel('warning')).toBe('warning');
-    expect(noteLevel('info')).toBe('info');
-    expect(noteLevel(undefined)).toBe('info');
-  });
-
   it('keeps lint spans, adds convert-only findings once', () => {
+    const issue = (patch: object) =>
+      ({
+        severity: 'warning',
+        hint: null,
+        step: 'convert',
+        start: null,
+        end: null,
+        ...patch,
+      }) as Parameters<typeof toNotes>[0][number];
     const notes = toNotes(
       [
-        { severity: 'warning', code: 'A', message: 'a', start: 1, end: 2 },
-        { severity: 'info', code: 'B', message: 'b' },
+        issue({ code: 'A', message: 'a', step: 'lint', start: 1, end: 2 }),
+        issue({ code: 'B', message: 'b', step: 'decode', severity: 'info' }),
       ],
       [
-        { source: 'lint', message: 'a', code: 'A', severity: 'warning' },
-        { source: 'manual_input', message: 'c', code: null, severity: 'error' },
-        { source: 'manual_input', message: 'c', code: null, severity: 'error' },
+        issue({ code: 'A2', message: 'other lint', step: 'lint' }),
+        issue({ code: 'B', message: 'b', step: 'decode' }),
+        issue({ code: 'C', message: 'c', severity: 'error', start: 3, end: 4 }),
+        issue({ code: 'C', message: 'c', severity: 'error', start: 5, end: 6 }),
       ],
     );
     expect(notes).toEqual([
       { code: 'A', message: 'a', level: 'warning', start: 1, end: 2 },
       { code: 'B', message: 'b', level: 'info' },
-      { code: 'CONVERT', message: 'c', level: 'error' },
+      { code: 'C', message: 'c', level: 'error', start: 3, end: 4 },
     ]);
   });
 
@@ -316,32 +265,9 @@ describe('notes, groups and stop', () => {
     expect(toStop(null)).toBeNull();
     expect(toStop(undefined)).toBeNull();
     expect(
-      toStop({ ...WORK_FIXTURES.convertBad.stopped_at, code: undefined })?.code,
+      toStop({ ...WORK_FIXTURES.convertBad.reports[0]!.stopped_at, code: undefined })
+        ?.code,
     ).toBeNull();
-  });
-});
-
-describe('stored library ids', () => {
-  it('sends the libraries saved in Preferences', async () => {
-    const fetchMock = installWorkApi();
-    const { writeWmoLibraryDefaultsSync, defaultWmoLibraryDefaultsSync } =
-      await import('./wmoLibraryDefaultsSync');
-    const sync = defaultWmoLibraryDefaultsSync();
-    writeWmoLibraryDefaultsSync({
-      ...sync,
-      libraryIds: {
-        ...sync.libraryIds,
-        conversionLibraryId: 'LIB.CONVERSION.ICAO_2025',
-      },
-    });
-    expect(storedLibraryFields().conversion_library_id).toBe(
-      'LIB.CONVERSION.ICAO_2025',
-    );
-    await convertReport(GOOD_METAR, DEFAULT_CONVERT_OPTIONS, {});
-    const form = fetchMock.mock.calls[2]![1]!.body as FormData;
-    expect(form.get('conversion_library_id')).toBe('LIB.CONVERSION.ICAO_2025');
-    expect(form.get('decoding_library_id')).toBeTruthy();
-    localStorage.clear();
   });
 });
 
@@ -376,102 +302,50 @@ describe('product, reports and input', () => {
 });
 
 describe('validate', () => {
-  it('passes with layers skipped on this server', async () => {
-    installWorkApi();
-    const result = await validateReport('<x/>', 'METAR', {});
-    expect(result).toEqual({
+  it('passes, and reads the main values of the document', async () => {
+    const fetchMock = installWorkApi();
+    const xml = '<iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2023-1"/>';
+    const result = await validateReport(xml, {});
+    expect(sentBody(fetchMock, 0)).toEqual({ iwxxm: xml, iwxxm_version: '2023-1' });
+    expect(result).toMatchObject({
       state: 'passed',
-      xsd: 'skipped',
-      schematron: 'skipped',
+      xsd: 'passed',
+      schematron: 'passed',
       messages: [],
       unchecked: 0,
-      decoded: [],
+    });
+    expect(result.decoded[1]).toEqual({
+      id: 2,
+      start: 0,
+      end: 0,
+      tac: 'TTPP',
+      words: 'Aerodrome',
+      element: null,
+      fragment: null,
     });
   });
 
-  it('fails when a layer fails, and reads issue messages', async () => {
-    installWorkApi({
-      validate: {
-        body: {
-          is_valid: false,
-          layers_passed: ['XML_WELLFORMED'],
-          layers_failed: ['XML_SCHEMA'],
-          issues: [{ message: 'element not allowed', layer: 'xsd', severity: 'error' }],
-        },
-      },
-    });
-    const result = await validateReport('<x/>', 'METAR', { token: 't' });
-    expect(result).toEqual({
+  it('fails when a check fails, and reads the error messages', async () => {
+    installWorkApi({ validate: { body: WORK_FIXTURES.validateBad } });
+    const result = await validateReport('<x/>', { token: 't' });
+    expect(result).toMatchObject({
       state: 'failed',
       xsd: 'failed',
-      schematron: 'todo',
-      messages: ['element not allowed'],
-      unchecked: 0,
-      decoded: [],
+      schematron: 'passed',
+      messages: [WORK_FIXTURES.validateBad.issues[0]!.message],
     });
   });
 
-  it('fails on a failed Schematron layer even when is_valid is true', async () => {
-    installWorkApi({
-      validate: {
-        body: {
-          is_valid: true,
-          layers_passed: ['XML_SCHEMA'],
-          layers_failed: ['SCHEMATRON'],
-        },
-      },
-    });
-    const result = await validateReport('<x/>', 'TAF', {});
-    expect(result).toEqual({
-      state: 'failed',
-      xsd: 'passed',
-      schematron: 'failed',
-      messages: [],
-      unchecked: 0,
-      decoded: [],
-    });
-  });
-
-  it('reads the decoded rows of an IWXXM document', async () => {
-    installWorkApi({
-      validate: {
-        body: {
-          is_valid: true,
-          layers_passed: [],
-          segments: [{ start: 0, end: 0, code: 'TTPP', explanation: 'Aerodrome' }],
-        },
-      },
-    });
-    const result = await validateReport('<x/>', 'METAR', {});
-    expect(result.decoded).toEqual([
-      {
-        id: 1,
-        start: 0,
-        end: 0,
-        tac: 'TTPP',
-        words: 'Aerodrome',
-        element: null,
-        fragment: null,
-      },
-    ]);
-  });
-
-  it('reads layer states with and without lists', () => {
-    const wire = {
-      is_valid: true,
-      version: 'v',
-      profile: 'p',
-      layers_run: [],
-      layers_passed: ['SCHEMATRON'],
-      layers_failed: [],
-      total_issues: 0,
-      issues: [],
-    };
-    expect(layerState(wire as never, 'SCHEMATRON', 'schematron')).toBe('passed');
-    expect(layerState({} as never, 'XML_SCHEMA', 'xsd')).toBe('todo');
-    expect(
-      layerState({ package_issues: [{ message: 'm' }] } as never, 'XML_SCHEMA', 'xsd'),
-    ).toBe('todo');
+  it('keeps a skipped check as skipped in a document that passed, else to do', () => {
+    const steps = {
+      ...WORK_FIXTURES.validateGood.steps,
+      schematron: 'skipped',
+    } as const;
+    const wire = (ok: boolean) =>
+      ({ ok, steps }) as unknown as Parameters<typeof checkState>[0];
+    expect(checkState(wire(true), 'schematron')).toBe('skipped');
+    expect(checkState(wire(false), 'schematron')).toBe('todo');
+    expect(checkState(wire(false), 'xsd')).toBe('passed');
   });
 
   it('counts steps done', () => {

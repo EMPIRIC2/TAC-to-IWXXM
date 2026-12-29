@@ -141,7 +141,7 @@ def _record(row: RowMapping) -> IncidentRecord:
     )
 
 
-def list_incidents(*, status: str = "all", icao: str | None = None, limit: int = MAX_LIST) -> list[IncidentRecord]:
+def list_incidents(*, status: str = "all", limit: int = MAX_LIST) -> list[IncidentRecord]:
     """
     Return incidents: open ones first, then newest first.
 
@@ -151,8 +151,6 @@ def list_incidents(*, status: str = "all", icao: str | None = None, limit: int =
     ----------
     status : str
         ``open``, ``closed`` or ``all``.
-    icao : str | None
-        Optional upper-case ICAO filter.
     limit : int
         Maximum rows (capped at 500).
 
@@ -166,8 +164,6 @@ def list_incidents(*, status: str = "all", icao: str | None = None, limit: int =
     stmt = select(table).order_by(open_first, table.c.opened_at.desc(), table.c.id)
     if status != "all":
         stmt = stmt.where(table.c.status == status)
-    if icao:
-        stmt = stmt.where(table.c.icao == icao)
     stmt = stmt.limit(max(1, min(limit, MAX_LIST)))
     with get_engine().connect() as conn:
         return [_record(row) for row in conn.execute(stmt).mappings()]

@@ -111,7 +111,7 @@ def test_crlf_ahl_splits_without_heading_flood() -> None:
 
 
 def test_vaa_ahl_without_equals_lints_body() -> None:
-    """VAA AHL may omit '=' (convert-bulletin keep-whole); not empty-bulletin INVALID_AHL."""
+    """VAA AHL may omit '=' (kept whole); not empty-bulletin INVALID_AHL."""
     text = VAA_A7_2.read_text(encoding="utf-8")
     report = lint(text, product="VAA")
     empty_body = [i for i in report.issues if i.code == "INVALID_AHL" and "no TAC reports" in i.message]

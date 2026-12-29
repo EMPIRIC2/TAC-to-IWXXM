@@ -8,7 +8,7 @@ The routes that wrote these tables are gone: profile presets, overlays, rule
 packs and templates, evaluation jobs, and usage analytics. The rows are
 deleted for good. ``downgrade`` creates the tables again, but empty.
 
-``tac_library_assets`` stays: convert still reads it for custom library ids.
+``tac_library_assets`` goes in 20261228_0046, with the code that read it.
 [Corpus: fr FR-102] [Corpus: raid D-037]
 """
 

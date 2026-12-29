@@ -1,6 +1,6 @@
 """Package-owned Dissemination rule-catalog rows.
 
-Operator trust metadata for ``GET /rule-catalogs?family=dissemination``.
+Operator trust metadata of the exchange profiles.
 Wire ids carry the readable summary. Lowercase registry ids are aliases.
 """
 

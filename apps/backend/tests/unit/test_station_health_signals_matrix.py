@@ -132,12 +132,6 @@ def test_centennial_build_includes_deferred_insufficient() -> None:
             200,
             ("has_kjfk", "has_maintenance", "has_formats", "has_issues", "has_centennial"),
         ),
-        (
-            "/api/v1/station-health",
-            {"window": "6h", "region": "IV"},
-            200,
-            ("region_ok",),
-        ),
     ],
 )
 def test_station_health_read_success_matrix(
@@ -165,15 +159,13 @@ def test_station_health_read_success_matrix(
         assert any(row.get("issue_code_counts") for row in body["stations"])
     if "has_centennial" in checks:
         assert any(row.get("centennial_metrics") for row in body["stations"])
-    if "region_ok" in checks:
-        assert all(row["wmo_region"] == "IV" for row in body["stations"]) or body["stations"] == []
 
 
 @pytest.mark.parametrize(
     ("params", "status_code", "detail_substr"),
     [
         ({"window": "2h"}, 400, "Window"),
-        ({"window": "90d", "region": "VII"}, 400, "Region"),
+        ({"window": "90d", "region": "IV"}, 422, "Unknown input: region"),
         ({"window": "99d"}, 400, "Window"),
     ],
 )
@@ -185,7 +177,7 @@ def test_station_health_read_validation_failure_matrix(
 ) -> None:
     response = client.get("/api/v1/station-health", params=params)
     assert response.status_code == status_code
-    assert detail_substr in str(response.json().get("detail", ""))
+    assert detail_substr in response.json()["message"]
 
 
 def test_station_health_detail_not_found(client: TestClient) -> None:

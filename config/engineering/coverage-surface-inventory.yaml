@@ -149,8 +149,6 @@ surfaces:
     executable_excludes_to_remove:
       - src/utils/tacEditorSpans.ts
       - src/app/components/convert/ConvertInputPanel.tsx
-      - src/utils/liveAssist.ts
-      - src/hooks/useLiveWorkbenchAssist.ts
       - src/utils/gunzip.ts
       - src/app/App.tsx
     approved_excludes:

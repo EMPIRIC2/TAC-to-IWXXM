@@ -85,7 +85,7 @@ test.describe('Beta Live feed review findings', () => {
 
   test('M8 a 422 keeps the search box and Clear filters recovers', async ({ page }) => {
     await serve(page, (route) =>
-      json(route, { detail: [{ msg: 'Input should be a valid product' }] }, 422),
+      json(route, { message: 'Input should be a valid product' }, 422),
     );
     await open(page, '?station=TTPP&product=TAF');
     const invalid = page.getByTestId('feed-invalid');
@@ -103,7 +103,7 @@ test.describe('Beta Live feed review findings', () => {
     // Opposite state: the type filter was visible before Clear filters.
     await expect(page.getByTestId('feed-product-clear')).toHaveCount(0);
     // A server error, unlike a 422, does show the error state.
-    await serve(page, (route) => json(route, { detail: 'error' }, 500));
+    await serve(page, (route) => json(route, { message: 'error' }, 500));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('feed-error')).toBeVisible({ timeout: 30_000 });
   });
@@ -194,7 +194,7 @@ test.describe('Beta Live feed review findings', () => {
     await page.clock.install();
     let fail = false;
     await serve(page, (route) =>
-      fail ? json(route, { detail: 'down' }, 500) : json(route, feed()),
+      fail ? json(route, { message: 'down' }, 500) : json(route, feed()),
     );
     await open(page);
     const status = page.getByTestId('feed-live-status');

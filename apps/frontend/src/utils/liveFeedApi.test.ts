@@ -52,7 +52,7 @@ describe('fetchLiveFeed', () => {
 
   it('fails with the HTTP status on 422', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ detail: 'bad result' }), { status: 422 }),
+      new Response(JSON.stringify({ message: 'bad result' }), { status: 422 }),
     );
     await expect(fetchLiveFeed({})).rejects.toMatchObject({ status: 422 });
   });

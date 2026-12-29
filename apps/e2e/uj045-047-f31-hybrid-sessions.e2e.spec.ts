@@ -64,8 +64,8 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
   }) => {
     const convert = await playwrightApiFetch(request, '/api/v1/convert', {
       method: 'POST',
-      multipart: {
-        manual_text: SAMPLE_METAR,
+      data: {
+        tac: SAMPLE_METAR,
         product: 'METAR',
       },
       timeout: 45_000,
