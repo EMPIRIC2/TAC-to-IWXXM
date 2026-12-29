@@ -7,7 +7,6 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { ConsentBanner } from './ConsentBanner';
 import { OperatorFooter } from './OperatorFooter';
 import { SideNav } from './SideNav';
 import type { SideNavToolsProps } from './SideNavTools';
@@ -50,7 +49,6 @@ export function AppShell({ children, ...nav }: AppShellProps) {
           onOpenTerms={() => setTermsOpen(true)}
         />
       </div>
-      <ConsentBanner activeView={nav.activeView} onNavigate={nav.onNavigate} />
       <SiteTermsDialog isOpen={termsOpen} onClose={() => setTermsOpen(false)} />
     </div>
   );

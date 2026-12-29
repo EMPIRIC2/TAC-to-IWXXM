@@ -44,12 +44,6 @@ def client() -> TestClient:
     ("path", "params", "status_code", "checks"),
     [
         (
-            "/api/v1/station-health/metrics",
-            {},
-            200,
-            ("metrics_has_availability",),
-        ),
-        (
             "/api/v1/station-health",
             {"window": "6h"},
             200,
@@ -73,12 +67,6 @@ def client() -> TestClient:
             200,
             ("list_has_kjfk", "list_region_iv"),
         ),
-        (
-            "/api/v1/station-health/KJFK",
-            {},
-            200,
-            ("detail_kjfk",),
-        ),
     ],
 )
 def test_tc_sh_001_success_paths(
@@ -91,8 +79,6 @@ def test_tc_sh_001_success_paths(
     response = client.get(path, params=params or None)
     assert response.status_code == status_code
     body = response.json()
-    if "metrics_has_availability" in checks:
-        assert any(row["id"] == "availability" for row in body["metrics"])
     if "list_has_kjfk" in checks:
         assert any(row["icao"] == "KJFK" for row in body["stations"])
         assert body["stations"][0]["overall_grade"] in {"A", "B", "C", "D", "F"}
@@ -103,12 +89,6 @@ def test_tc_sh_001_success_paths(
         assert body["summary"]["station_count"] >= 1
     if "list_limited" in checks:
         assert len(body["stations"]) <= 1
-    if "detail_kjfk" in checks:
-        assert body["icao"] == "KJFK"
-        assert body["wmo_region"] == "IV"
-        assert "6h" in body["windows"]
-        assert "90d" in body["windows"]
-        assert body["record_count"] >= 2
 
 
 @pytest.mark.parametrize(
@@ -117,8 +97,6 @@ def test_tc_sh_001_success_paths(
         ("/api/v1/station-health", {"window": "2h"}, 400, "Window"),
         ("/api/v1/station-health", {"window": "99d"}, 400, "Window"),
         ("/api/v1/station-health", {"window": "6h", "region": "VII"}, 400, "Region"),
-        ("/api/v1/station-health/ZZZZ", {}, 404, "Unknown"),
-        ("/api/v1/station-health/ABCD", {}, 404, "Unknown"),
     ],
 )
 def test_tc_sh_002_failure_paths(

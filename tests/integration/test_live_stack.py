@@ -76,8 +76,8 @@ async def test_live_api_public_health_path(live_client_public) -> None:
 
 
 @pytest.mark.asyncio
-async def test_live_convert_then_validate_round_trip(live_client) -> None:
-    """TC-LIVE-002 - convert TAC then validate IWXXM on live API."""
+async def test_live_convert_returns_iwxxm(live_client) -> None:
+    """TC-LIVE-002 - convert TAC to IWXXM on live API."""
     convert = await live_client.post(
         "/api/v1/convert",
         json={"metars": [SAMPLE_METAR], "version": "2025-2"},
@@ -87,15 +87,6 @@ async def test_live_convert_then_validate_round_trip(live_client) -> None:
     assert convert_data.get("successful", 0) >= 1
     xml_content = convert_data["results"][0]["content"]
     assert "iwxxm" in xml_content.lower()
-
-    validate = await live_client.post(
-        "/api/v1/validation/validate",
-        json={"content": xml_content, "version": "2025-2"},
-    )
-    assert validate.status_code == 200, validate.text
-    validate_data = validate.json()
-    assert "passed" in validate_data
-    assert "results" in validate_data
 
 
 @pytest.mark.asyncio

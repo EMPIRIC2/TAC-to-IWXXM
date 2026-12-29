@@ -89,13 +89,8 @@ def test_router_coercion_helpers_cover_branches() -> None:
     assert tier1[1].schematron_commit is None
 
 
-def test_router_list_and_detail_tolerate_malformed_payloads(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_router_list_tolerates_malformed_payloads(monkeypatch: pytest.MonkeyPatch) -> None:
     class _WeirdStore:
-        def list_metrics(self) -> list[dict[str, Any]]:
-            return [{"id": "availability", "label": "A", "description": "d"}]
-
         def list_stations(self, **_kwargs: Any) -> dict[str, Any]:
             return {
                 "window": "6h",
@@ -104,26 +99,12 @@ def test_router_list_and_detail_tolerate_malformed_payloads(
                 "summary": "bad",
             }
 
-        def get_station(self, icao: str) -> dict[str, Any] | None:
-            return {
-                "icao": icao,
-                "name": None,
-                "windows": {"6h": "bad", "1d": {"overall_grade": "A", "products": []}},
-                "record_count": 1,
-            }
-
     monkeypatch.setattr(router_mod, "get_station_health_store", lambda: _WeirdStore())
     listed = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100, icao=None, q=None)
     assert listed.stations[0].icao == "KJFK"
     assert listed.summary.station_count == 0
-    detail = router_mod.get_station_health("KJFK")
-    assert "1d" in detail.windows
-    assert "6h" not in detail.windows
 
     class _NonCollectionStore:
-        def list_metrics(self) -> list[dict[str, Any]]:
-            return []
-
         def list_stations(self, **_kwargs: Any) -> dict[str, Any]:
             return {
                 "window": "6h",
@@ -132,19 +113,9 @@ def test_router_list_and_detail_tolerate_malformed_payloads(
                 "summary": {"station_count": 0, "grade_counts": "bad"},
             }
 
-        def get_station(self, icao: str) -> dict[str, Any] | None:
-            return {
-                "icao": icao,
-                "name": None,
-                "windows": "not-a-dict",
-                "record_count": 0,
-            }
-
     monkeypatch.setattr(router_mod, "get_station_health_store", lambda: _NonCollectionStore())
     empty_list = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100, icao=None, q=None)
     assert empty_list.stations == []
-    empty_detail = router_mod.get_station_health("KJFK")
-    assert empty_detail.windows == {}
 
 
 def test_aggregate_naive_timestamps_and_empty_overall() -> None:
@@ -272,8 +243,6 @@ def test_memory_store_invalid_icao_and_filters() -> None:
     assert payload["stations"] == []
     payload = store.list_stations(window_key="6h", grade="Z")
     assert payload["stations"] == []
-    assert store.get_station("ZZZZ") is None
-    assert store.get_station("KJFK") is not None
 
 
 def test_get_store_falls_back_without_database(
@@ -386,28 +355,7 @@ def test_postgres_store_paths_and_exceptions() -> None:
     assert row is not None
     assert conn.execute.call_count >= 2
 
-    # list_metrics success + empty fallback + exception fallback
-    metrics_rows = MagicMock()
-    metrics_rows.mappings.return_value = [
-        {
-            "id": "availability",
-            "label": "Availability",
-            "description": "d",
-            "unit": "percent",
-            "higher_is_better": True,
-            "enabled": True,
-            "sort_order": 1,
-        }
-    ]
-    conn.execute.return_value = metrics_rows
-    assert store.list_metrics()[0]["id"] == "availability"
-    metrics_rows.mappings.return_value = []
-    assert store.list_metrics()
-    conn.execute.side_effect = RuntimeError("metrics down")
-    assert store.list_metrics()
-
-    # list_stations with product filter + get_station
-    conn.execute.side_effect = None
+    # list_stations with product filter
     station_result = MagicMock()
     station_result.mappings.return_value = [{"icao": "KJFK", "name": "JFK"}]
     record_result = MagicMock()
@@ -440,22 +388,6 @@ def test_postgres_store_paths_and_exceptions() -> None:
     conn.execute.side_effect = [station_result, empty_records]
     listed = store.list_stations(window_key="6h", product="speci")
     assert listed["stations"] == []
-
-    meta = MagicMock()
-    meta.mappings.return_value.first.return_value = {"icao": "KJFK", "name": "JFK"}
-    detail_records = MagicMock()
-    detail_records.mappings.return_value = record_result.mappings.return_value
-    conn.execute.side_effect = [meta, detail_records]
-    detail = store.get_station("kjfk")
-    assert detail is not None
-    assert detail["icao"] == "KJFK"
-
-    meta.mappings.return_value.first.return_value = None
-    conn.execute.side_effect = [meta]
-    assert store.get_station("ZZZZ") is None
-
-    conn.execute.side_effect = RuntimeError("detail down")
-    assert store.get_station("KJFK") is None
 
     # load_window_rows exception path
     from src.services.station_health_postgres_load import load_window_rows

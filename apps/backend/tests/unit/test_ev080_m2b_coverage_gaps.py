@@ -21,7 +21,6 @@ from src import api_wire
 from src.config import icao_opmet as icao_cfg
 from src.config import iwxxm_versions as versions
 from src.routers import conversion as conversion_router
-from src.routers import icao_opmet as icao_router
 from src.schemas.work_session import WorkSessionUpdate
 from src.utilities import abuse_controls as abuse
 from src.utilities import extension_wire
@@ -303,21 +302,6 @@ def test_tac_quality_files_empty_joined(convert_client: TestClient, monkeypatch:
         assert resp.status_code in {200, 400}
 
 
-def test_ingest_collect_files_empty_joined(convert_client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    async def empty(_files):
-        return "", None
-
-    monkeypatch.setattr(api_module, "read_upload_files_text", empty)
-    resp = convert_client.post(
-        "/api/v1/ingest-collect",
-        files={
-            "manual_text": (None, "COLLECT PAYLOAD"),
-            "files": ("x.txt", b"ignored", "text/plain"),
-        },
-    )
-    assert resp.status_code == 501
-
-
 def test_comprehensive_import_fallback_and_empty_summary(
     convert_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -453,16 +437,6 @@ def test_convert_bulletin_files_without_joined_content(
     assert resp.status_code == 200
 
 
-def test_aviation_weather_station_not_requested() -> None:
-    from src.clients.aviation_weather_client import AviationWeatherClient
-
-    client = AviationWeatherClient()
-    out = client._parse_response("METAR KJFK 101851Z\nMETAR KLAX 101851Z\n", "raw", ["KJFK"])
-    assert "KJFK" in out
-    assert "KLAX" not in out
-    assert client._parse_response("stuff", "json", ["KJFK"]) == {}
-
-
 def test_codelist_url_and_error_increment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from src.schemas.validation import ValidationLayer, ValidationSeverity
     from src.utilities.codelist_parser import CodeListParser, ValidationIssue
@@ -504,50 +478,6 @@ def test_codelist_url_and_error_increment(tmp_path: Path, monkeypatch: pytest.Mo
     result2 = parser.validate_xml_codelists("<root/>")
     assert any(i.level == ValidationSeverity.ERROR for i in result2.issues)
     assert result2.invalid_references >= 1
-
-
-@pytest.mark.asyncio
-async def test_evaluation_no_errors_without_comparison(monkeypatch: pytest.MonkeyPatch) -> None:
-    """our_iwxxm set, their missing, errors empty → False path of elif errors (106→109)."""
-    from src.routers import evaluation as eval_router
-    from src.schemas.evaluation import EvaluationMode, EvaluationRequest
-
-    saved: list[Any] = []
-
-    async def fake_update(*_a, **_k):
-        return None
-
-    async def fake_save(_job, result):
-        saved.append(result)
-
-    class _Sampler:
-        def sample_random_stations(self, **_k):
-            return ["KJFK"]
-
-    class _Client:
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *_a):
-            return False
-
-        async def fetch_metar_batch(self, stations, hours):
-            _ = (stations, hours)
-            return {"KJFK": ("METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=", None)}
-
-    monkeypatch.setattr(eval_router, "update_job_status", fake_update)
-    monkeypatch.setattr(eval_router, "save_result_to_db", fake_save)
-    monkeypatch.setattr(eval_router, "StationSampler", _Sampler)
-    monkeypatch.setattr(eval_router, "AviationWeatherClient", _Client)
-    monkeypatch.setattr(eval_router, "convert_metar_tac", lambda _t: "<xml/>")
-    monkeypatch.setattr(eval_router, "EvaluationService", lambda: SimpleNamespace())
-
-    await eval_router.run_evaluation_job(
-        "job-ev080",
-        EvaluationRequest(mode=EvaluationMode.RANDOM, sample_size=1, hours=1.0),
-    )
-    assert saved
-    assert saved[0].errors == []
 
 
 def test_observability_histogram_cache_hit_and_worker_except(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -656,72 +586,9 @@ def test_convert_preview_span_offset_partial_fields(
     assert resp.status_code in {200, 400, 422, 500}
 
 
-def test_convert_zip_falsy_translation_id(convert_client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    xml = '<?xml version="1.0"?><iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2025-2"/>'
-
-    class _Stats:
-        async def log_translation(self, **_k: Any) -> None:
-            return None
-
-    monkeypatch.setattr(api_module, "statistics_service", _Stats())
-    monkeypatch.setattr(
-        api_module,
-        "convert_metar_tac_with_metadata",
-        lambda *_a, **_k: (xml, {}),
-    )
-    monkeypatch.setattr(
-        api_module,
-        "ValidationService",
-        lambda: SimpleNamespace(
-            validate_all_layers=lambda _t: SimpleNamespace(passed=True, total_issues=0, results=[])
-        ),
-    )
-    resp = convert_client.post(
-        "/api/v1/convert-zip",
-        json={"metars": ["METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012="], "version": "2025-2"},
-    )
-    assert resp.status_code == 200
-    resp2 = convert_client.post(
-        "/api/v1/convert-zip",
-        files={"files": ("a.txt", b"METAR KJFK 121151Z 18008KT 10SM FEW250 22/14 A3012=", "text/plain")},
-    )
-    assert resp2.status_code == 200
-
-
 # ---------------------------------------------------------------------------
 # Remaining EV-080 M2b gaps (iter 2)
 # ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_icao_opmet_centre_info_without_online_since(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        icao_router,
-        "get_translation_centre_info",
-        lambda: {
-            "translationCentreName": "Centre",
-            "translationCentreDesignator": "NOAA",
-            "icaoLocationIndicator": "KWBC",
-            "supportedIwxxmVersions": ["2025-2"],
-            "supportedProducts": ["METAR"],
-            "technicalContact": None,
-        },
-    )
-    info = await icao_router.get_centre_info()
-    assert info.online_since is None
-
-
-@pytest.mark.asyncio
-async def test_icao_opmet_recent_stats_over_max_days(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Bypass Query(le=168) by calling the handler directly with huge hours."""
-
-    async def boom(**_k: Any) -> dict[str, Any]:
-        raise AssertionError("should not query")
-
-    monkeypatch.setattr(icao_router.statistics_service, "get_statistics", boom)
-    with pytest.raises(HTTPException) as exc:
-        await icao_router.get_recent_statistics(hours=91 * 24, icao_region=None, iwxxm_version=None)
-    assert exc.value.status_code == 400
 
 
 def test_work_session_normalize_product_non_string() -> None:
@@ -796,21 +663,6 @@ async def test_api_wire_nbsp_only_file_hits_post_decode_empty() -> None:
     content, err = await api_wire.read_uploaded_text(_Up())  # type: ignore[arg-type]
     assert content is None
     assert err == "empty file"
-
-
-def test_aviation_iwxxm_assign_then_continue_loop() -> None:
-    """Cover for-loop back-edge after a successful station assignment."""
-    from src.clients.aviation_weather_client import AviationWeatherClient
-
-    client = AviationWeatherClient()
-    content = (
-        '<?xml version="1.0"?><r designator="KJFK"/>'
-        '<?xml version="1.0"?><r designator="XXXX"/>'
-        '<?xml version="1.0"?><r designator="KBOS"/>'
-    )
-    out = client._parse_response(content, "iwxxm", ["KJFK", "KBOS"])
-    assert "KJFK" in out
-    assert "KBOS" in out
 
 
 def test_convert_iwxxm_files_success_and_json_preview_layer12(
@@ -956,22 +808,11 @@ async def test_schema_discovery_analyze_exception_and_short_matches(
 
 
 @pytest.mark.asyncio
-async def test_aviation_weather_blank_line_and_bbox_non404() -> None:
+async def test_aviation_weather_bbox_non404() -> None:
     import httpx
     from src.clients.aviation_weather_client import AviationWeatherAPIError, AviationWeatherClient
 
     client = AviationWeatherClient()
-    out = client._parse_response("METAR KJFK 101851Z\n\n\nSPECI KBOS 101900Z\n", "raw", ["KJFK", "KBOS"])
-    assert set(out) == {"KJFK", "KBOS"}
-
-    multi = (
-        '<?xml version="1.0"?><doc designator="KJFK"/>'
-        '<?xml version="1.0"?><doc designator="KBOS"/>'
-        '<?xml version="1.0"?><doc designator="KLAX"/>'
-    )
-    iwxxm = client._parse_response(multi, "iwxxm", ["KJFK", "KBOS", "KLAX"])
-    assert set(iwxxm) == {"KJFK", "KBOS", "KLAX"}
-
     request = httpx.Request("GET", "https://example.test")
 
     async def get_500(*_a: Any, **_k: Any) -> None:
@@ -1168,28 +1009,6 @@ def test_observability_counter_cache_hit_and_drain_empty(monkeypatch: pytest.Mon
         obs._reset_request_log_level(req)
         for logger_name, level in prior_levels.items():
             logging.getLogger(logger_name).setLevel(level)
-
-
-def test_mass_ingest_rejected_file_branch(convert_client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.routers import mass_ingest as mass_router
-    from src.services.mass_ingest import MassIngestCaps
-
-    monkeypatch.setattr(
-        mass_router,
-        "_caps",
-        lambda: MassIngestCaps(max_file_bytes=10_000, max_files=10, max_total_bytes=50_000),
-    )
-    resp = convert_client.post(
-        "/api/v1/ingest/mass",
-        files=[
-            ("files", ("ok.tac", b"METAR KJFK 121251Z=\n", "text/plain")),
-            ("files", ("bad.exe", b"METAR KJFK=\n", "application/octet-stream")),
-        ],
-        headers={"Authorization": "Bearer t"},
-    )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["rejected_count"] >= 1
 
 
 def test_openaip_client_non_dict_json(tmp_path: Path) -> None:
@@ -1684,14 +1503,6 @@ def test_migrate_xml_with_emit_profile_uses_profile_scoped_config() -> None:
     xml = '<?xml version="1.0"?><iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2023-1"/>'
     out, _warnings = migrate_xml(xml, "2023-1", "2025-2", emit_profile="annex3")
     assert "2025-2" in out
-
-
-def test_profile_catalog_iwxxm_line_us_faa_and_vendor_pins() -> None:
-    from src.services import profile_catalog
-
-    assert profile_catalog._iwxxm_line("US_FAA_NWS", {}) == "WMO IWXXM 2025-2 core + iwxxm-us 3.0"
-    assert profile_catalog._iwxxm_line("OTHER", {"a": "x", "b": 2}) == "x; 2"
-    assert profile_catalog._iwxxm_line("OTHER", {}) is None
 
 
 def test_resolve_report_variant_accepts_rejects_and_blank(monkeypatch: pytest.MonkeyPatch) -> None:

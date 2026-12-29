@@ -8,8 +8,7 @@
  * so Convert never sends an id the API rejects (#1803).
  */
 
-import type { LibraryAssetKind } from './conversionProfilesApi';
-import { defaultLibraryId } from './libraryIds';
+import { defaultLibraryId, type LibraryAssetKind } from './libraryIds';
 
 /** National lines the API serves on ``/selection-options`` (ICAO only). */
 export const SHIPPED_NATIONAL_LINES = ['ICAO_2025'] as const;

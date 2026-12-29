@@ -1,17 +1,11 @@
 /**
  * Operator-visible copy catalog part 4: UI redesign phase 3 (Rule catalogs,
- * Code names, Help, Preferences, Profile, Sign in, Privacy, consent banner).
+ * Code names, Help, Preferences, Profile, Sign in, Privacy).
  * [Corpus: doc-standards] [Corpus: ui-style]
  */
 import type { OperatorVisibleCopyEntry } from '@/models/operatorCopy';
 import { HELP_COPY, HELP_SECTIONS, helpLineText } from './helpPageCopy';
-import {
-  CONSENT_COPY,
-  ERRORS_COLLECTED,
-  ESSENTIAL_COLLECTED,
-  PRIVACY_COPY,
-  USAGE_COLLECTED,
-} from './privacyPageCopy';
+import { PRIVACY_COPY, PRIVACY_SECTIONS } from './privacyPageCopy';
 import { PROFILE_COPY } from './profilePageCopy';
 import { NO_EXAMPLE, RULE_FAMILIES, RULE_LEVEL_TEXT } from './rulesCatalogModel';
 
@@ -41,14 +35,14 @@ export function collectPhase3Copy(): OperatorVisibleCopyEntry[] {
         text: helpLineText(line),
       })),
     ]),
-    ...fromObject('consent', CONSENT_COPY),
     ...fromObject('privacy', PRIVACY_COPY),
-    ...[...USAGE_COLLECTED, ...ERRORS_COLLECTED, ...ESSENTIAL_COLLECTED].map(
-      (row, index) => ({
-        id: `privacy.collected.${index}`,
+    ...PRIVACY_SECTIONS.flatMap((section) => [
+      { id: `privacy.${section.id}`, text: section.title },
+      ...section.rows.map((row, index) => ({
+        id: `privacy.${section.id}.${index}`,
         text: `${row.term}: ${row.detail}`,
-      }),
-    ),
+      })),
+    ]),
     ...fromObject('profile', PROFILE_COPY),
     { id: 'rules.no-example', text: NO_EXAMPLE },
     ...RULE_FAMILIES.map((family) => ({

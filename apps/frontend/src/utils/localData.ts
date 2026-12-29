@@ -4,10 +4,7 @@
  */
 
 import { readAppPreferences } from './appPreferences';
-import { doNotTrackSignal, getClientId, readConsent } from './consent';
-import { forgetLocalConsent, sendInOrder } from './consentActions';
 import { SESSION_MARK_KEY, SESSION_ONLY_KEY } from './keepSignedIn';
-import { postConsent } from './privacyApi';
 import { readDisplayPreferences } from './displayPreferences';
 import {
   clearLocalWorkSessions,
@@ -86,41 +83,19 @@ export async function buildDataExport(accessToken?: string): Promise<DataExport>
     settings: {
       display: readDisplayPreferences(),
       app: readAppPreferences(),
-      consent: readConsent(),
     },
   };
 }
 
 /**
- * Record both off on the server when this browser had allowed anything.
- */
-async function withdrawBeforeForgetting(): Promise<void> {
-  const record = readConsent();
-  if (!record || (!record.analytics && !record.errorReports)) {
-    return;
-  }
-  await sendInOrder(() =>
-    postConsent(getClientId(), {
-      analytics: false,
-      errorReports: false,
-      source: 'privacy_page',
-      dnt: doNotTrackSignal(),
-    }),
-  );
-}
-
-/**
  * Remove this app's keys from browser storage, except sign-in, then the
- * history in this browser and the consent choice.
+ * history in this browser.
  *
  * @returns Number of storage keys removed
  * @example
  * const _ = true;
  */
 export async function clearLocalData(): Promise<number> {
-  // The browser's id is forgotten below: turn analytics off on the server
-  // first, so data under the old id is not left marked as allowed.
-  await withdrawBeforeForgetting();
   let removed = 0;
   try {
     const keys = Object.keys(localStorage).filter(
@@ -138,7 +113,6 @@ export async function clearLocalData(): Promise<number> {
   } catch {
     // Storage blocked: nothing is stored, so nothing to remove.
   }
-  forgetLocalConsent();
   try {
     await clearLocalWorkSessions();
   } catch {

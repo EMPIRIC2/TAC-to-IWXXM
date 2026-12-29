@@ -15,8 +15,8 @@ import {
   type AccountDetails,
 } from '@/utils/accountApi';
 import { formatUtcDateTime } from '@/utils/appPreferences';
+import { browserLabel } from '@/utils/browserLabel';
 import { PROFILE_COPY } from '@/utils/profilePageCopy';
-import { browserLabel } from '@/utils/usageAnalytics';
 import { AccordionPanel } from './page/PageParts';
 import { Button } from './ui/button';
 

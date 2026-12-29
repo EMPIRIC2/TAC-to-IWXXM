@@ -72,9 +72,8 @@ Apply these norms when you change the operator UI.
 - Rule catalogs, Code names, Help, Preferences, Profile, Sign in and Privacy use the parts in `styles/settings-pages.css` and `app/components/page/PageParts.tsx`: a panel with a 4px left edge and a full-width head (small label, one answer line, chevron). One section is open at a time; the edge is the primary colour while open. Rule groups keep their level colour.
 - A dotted-underline term explains itself on hover, focus or tap (`Tip`); its text is in the accessible name.
 - Preferences apply on Save. The side panel previews the draft and shows "Unsaved changes" until it is saved. Reset puts the defaults in the draft.
-- Destructive actions (Delete analytics data, Clear local data, Delete account) ask first in an alert dialog with a red top edge; Escape cancels.
-- The first-visit consent banner is fixed to the bottom of the window: No thanks, Allow analytics, Choose. Analytics and error reports are off until allowed. The answer shows as a dark line with "Change in Privacy" and Close.
-- Values the operator has not supplied yet (retention period, hosting country, data controller, privacy contact, re-ask interval) show in square brackets from `data/privacyNotice.json`. Do not replace them with invented values.
+- Destructive actions (Clear local data, Delete account) ask first in an alert dialog with a red top edge; Escape cancels.
+- The app asks for no consent and collects no usage analytics. The Privacy page is plain text (FR-049).
 - Owner to-dos from the design, such as "[Confirm with CMO]", never show on a page. A setting the owner has not agreed yet says so in plain words: the Station health target reads "provisional" and the CMO criteria "not set up". An empty "Not yet" list hides its column (TC-UIR-COPY-001).
 
 ### Page footer

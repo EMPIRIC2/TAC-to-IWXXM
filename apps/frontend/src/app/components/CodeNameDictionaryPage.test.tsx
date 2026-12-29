@@ -7,7 +7,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as api from '@/utils/api';
-import * as analytics from '@/utils/usageAnalytics';
 import { CodeNameDictionaryPage } from './CodeNameDictionaryPage';
 
 const ITEMS = [
@@ -111,7 +110,6 @@ describe('CodeNameDictionaryPage', () => {
 
   it('filters by product chip and search', async () => {
     const user = userEvent.setup();
-    const track = vi.spyOn(analytics, 'trackUsage').mockReturnValue(true);
     render(<CodeNameDictionaryPage onNavigate={onNavigate} />);
     await screen.findByText('3 code names');
     await user.click(screen.getByRole('button', { name: 'SIGMET' }));
@@ -134,7 +132,6 @@ describe('CodeNameDictionaryPage', () => {
     expect(screen.getByTestId('code-name-dictionary-count')).toHaveTextContent(
       '1 of 3 code names · showing T to Z',
     );
-    expect(track).toHaveBeenCalledTimes(1);
     await user.click(head('af'));
     expect(
       screen.getByText('No codes in this range match your search.'),

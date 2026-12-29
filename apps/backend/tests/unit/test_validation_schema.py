@@ -4,7 +4,6 @@ from src.schemas.validation import (
     AggregatedValidationResult,
     ValidationLayer,
     ValidationLevel,
-    ValidationRequest,
     ValidationResult,
 )
 
@@ -66,11 +65,3 @@ def test_aggregate_from_results_computes_totals() -> None:
         ValidationLayer.TAC_SYNTAX,
     ]
     assert aggregated.execution_time_ms == 10.5
-
-
-def test_validation_request_defaults() -> None:
-    request = ValidationRequest(content="METAR KJFK 010000Z 00000KT CAVOK 10/08 Q1013")
-
-    assert request.content_type == "tac"
-    assert request.layers is None
-    assert request.iwxxm_version is None

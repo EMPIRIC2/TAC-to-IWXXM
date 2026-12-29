@@ -11,7 +11,6 @@ import { toast } from 'sonner';
 
 import { login } from '@/utils/authService';
 import { rememberKeepSignedIn } from '@/utils/keepSignedIn';
-import { PRIVACY_NOTICE } from '@/utils/privacyPageCopy';
 import { Button } from '../ui/button';
 import {
   AccountAddsPanel,
@@ -177,7 +176,7 @@ export function Login({
           Continue with your organisation
         </Button>
         <p className="pg-hint" style={{ marginTop: 6 }}>
-          {`Not available yet. ${PRIVACY_NOTICE.signInProviders}`.trim()}
+          Not available yet.
         </p>
       </div>
     </AuthFrame>

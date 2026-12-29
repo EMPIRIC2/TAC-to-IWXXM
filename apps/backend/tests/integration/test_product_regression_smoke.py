@@ -43,19 +43,6 @@ def smoke_client() -> Iterator[TestClient]:
 class TestF2ValidationSmoke:
     """F2: IWXXM validation routers and comprehensive validate endpoint."""
 
-    def test_validation_layers_discovery(self, smoke_client: TestClient) -> None:
-        response = smoke_client.get("/api/v1/validation/layers")
-        assert response.status_code == 200
-        payload = response.json()
-        assert isinstance(payload, dict)
-        layers_raw = payload.get("layers")
-        assert isinstance(layers_raw, list)
-        layers: list[Any] = layers_raw
-        assert len(layers) == 7
-        layer_names = {layer["layer"] for layer in layers if isinstance(layer, dict)}
-        assert "airport_icao" in layer_names
-        assert "xml_schema" in layer_names
-
     def test_comprehensive_validate_known_good_metar(self, smoke_client: TestClient) -> None:
         response = smoke_client.post(
             "/api/v1/validate",
@@ -74,17 +61,6 @@ class TestF2ValidationSmoke:
         assert isinstance(layers_passed, list)
         assert "AIRPORT_ICAO" in layers_passed
         assert "TAC_SYNTAX" in layers_passed
-
-    def test_validation_router_tac_validate(self, smoke_client: TestClient) -> None:
-        response = smoke_client.post(
-            "/api/v1/validation/validate",
-            json={"content": SAMPLE_METAR},
-        )
-        assert response.status_code == 200
-        payload = response.json()
-        assert isinstance(payload, dict)
-        assert payload["passed"] is True
-        assert payload["total_issues"] == 0
 
 
 class TestF3AirportDataSmoke:
@@ -110,14 +86,6 @@ class TestF3AirportDataSmoke:
         record = builder.build_record(KNOWN_ICAO)
         assert record["icao"] == KNOWN_ICAO
         assert record.get("name")
-
-    def test_translation_airport_region_endpoint(self, smoke_client: TestClient) -> None:
-        response = smoke_client.get(f"/api/v1/translation/airport-region/{KNOWN_ICAO}")
-        assert response.status_code == 200
-        payload = response.json()
-        assert isinstance(payload, dict)
-        assert payload["airport_code"] == KNOWN_ICAO
-        assert payload["icao_region"] == "NAM"
 
 
 class TestF4VersionHandlingSmoke:

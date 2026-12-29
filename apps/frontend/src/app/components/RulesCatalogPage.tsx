@@ -26,7 +26,6 @@ import {
   type RuleFilters,
   type RuleLevel,
 } from '@/utils/rulesCatalogModel';
-import { trackUsage } from '@/utils/usageAnalytics';
 import { AccordionPanel, PageHead, Tip } from './page/PageParts';
 import { useSingleOpen } from '@/hooks/useSingleOpen';
 import { RuleRowItem } from './RuleRowItem';
@@ -228,9 +227,6 @@ export function RulesCatalogPage(props: RulesCatalogPageProps) {
   const highlighted = useFocusCode(props, catalog.rows, setOpenGroup, setOpenRow);
 
   const onSearch = (query: string) => {
-    if (!filters.query && query) {
-      trackUsage('catalog_search', '/rule-catalogs');
-    }
     setFilters({ ...filters, query });
   };
 

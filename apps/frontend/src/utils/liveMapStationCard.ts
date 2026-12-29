@@ -4,31 +4,8 @@
  */
 
 import type { LiveReport } from '@/models/liveMap';
-import {
-  LIVE_MAP_TAF_CADENCE_HOURS,
-  observationAgeText,
-  trendText,
-} from '@/utils/liveMapForecastDecode';
+import { observationAgeText, trendText } from '@/utils/liveMapForecastDecode';
 import { decodeMetarFields, LIVE_MAP_DECODE_MISSING } from '@/utils/liveMapMetarDecode';
-
-/**
- * Health numbers the chip row may show.
- * @example
- * const _ = true;
- */
-export type StationSlotCounts = { numerator: number; denominator: number } | null;
-
-/**
- * Tier 1 row fields the card reads.
- * @example
- * const _ = true;
- */
-export type HealthTier1Row = {
-  id?: string;
-  band: string;
-  numerator?: number;
-  denominator?: number;
-};
 
 /**
  * Key-value cells for the dense card grid.
@@ -62,37 +39,6 @@ export function stationKeyCells(
     { id: 'obs', label: 'Obs', value: observed },
     { id: 'trend', label: 'Trend', value: trendText(metarTac) },
   ];
-}
-
-/**
- * Slot-count chip text: `METAR slots 5/6 (6 h)`.
- *
- * @param slots - Availability numerator and denominator, or null
- * @returns Chip text, or null when health data is absent
- * @example
- * const _ = true;
- */
-export function slotChipText(slots: StationSlotCounts): string | null {
-  if (!slots || slots.denominator <= 0) {
-    return null;
-  }
-  return `METAR slots ${slots.numerator}/${slots.denominator} (${LIVE_MAP_TAF_CADENCE_HOURS} h)`;
-}
-
-/**
- * METAR availability numbers from the Tier 1 rows, when present.
- *
- * @param tier1 - Tier 1 dimension rows
- * @returns Slot counts, or null
- * @example
- * const _ = true;
- */
-export function metarSlotCounts(tier1: HealthTier1Row[]): StationSlotCounts {
-  const row = tier1.find((item) => item.id === 'metar_availability');
-  if (!row || row.numerator === undefined || row.denominator === undefined) {
-    return null;
-  }
-  return { numerator: row.numerator, denominator: row.denominator };
 }
 
 /**

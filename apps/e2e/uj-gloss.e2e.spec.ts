@@ -5,7 +5,6 @@
  */
 import { expect, test } from '@playwright/test';
 import {
-  dismissPrivacyNoticeIfPresent,
   openPreferencesFromShell,
   openPublicConverter,
 } from './playwright-e2e-helpers';
@@ -15,7 +14,6 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
     page,
   }) => {
     await openPublicConverter(page);
-    await dismissPrivacyNoticeIfPresent(page);
     // Glossary is not in the side menu; its URL stays live. [Corpus: fr FR-084]
     await page.goto('/glossary', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('annex3-glossary-page')).toBeVisible();
@@ -29,7 +27,6 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
     page,
   }) => {
     await openPublicConverter(page);
-    await dismissPrivacyNoticeIfPresent(page);
     // Glossary is not in the side menu; its URL stays live. [Corpus: fr FR-084]
     await page.goto('/glossary', { waitUntil: 'domcontentloaded' });
     // Opposite state: SIGMET entry is visible before a no-match search.
@@ -45,7 +42,6 @@ test.describe('Glossary shell page (F38 / UJ-GLOSS)', () => {
     page,
   }) => {
     await openPublicConverter(page);
-    await dismissPrivacyNoticeIfPresent(page);
     await openPreferencesFromShell(page);
     await expect(page.getByTestId('preferences-page')).toBeVisible();
     // Accessibility is the section that opens first.

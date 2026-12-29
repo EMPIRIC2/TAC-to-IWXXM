@@ -13,7 +13,6 @@ import {
   validateDetails,
   validateNewPassword,
 } from './accountApi';
-import { storeConsent, readConsent } from './consent';
 import { downloadJson } from './downloadJson';
 import {
   SESSION_MARK_KEY,
@@ -156,19 +155,19 @@ describe('account API', () => {
         status: 200,
       }),
     );
-    expect(await deleteAccount('tok', 'cid')).toEqual({ deletedWorkSessions: 4 });
+    expect(await deleteAccount('tok')).toEqual({ deletedWorkSessions: 4 });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toMatch(/\/api\/v1\/account\?client_id=cid$/);
+    expect(url).toMatch(/\/api\/v1\/account$/);
     expect(init.method).toBe('DELETE');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
     fetchMock.mockResolvedValueOnce(new Response('{}', { status: 200 }));
-    expect(await deleteAccount('tok', 'cid')).toEqual({ deletedWorkSessions: 0 });
+    expect(await deleteAccount('tok')).toEqual({ deletedWorkSessions: 0 });
     fetchMock.mockResolvedValueOnce(new Response('{}', { status: 401 }));
-    await expect(deleteAccount('tok', 'cid')).rejects.toThrow('sign-in has expired');
+    await expect(deleteAccount('tok')).rejects.toThrow('sign-in has expired');
     fetchMock.mockResolvedValueOnce(new Response('{}', { status: 502 }));
-    await expect(deleteAccount('tok', 'cid')).rejects.toThrow('Nothing was removed');
+    await expect(deleteAccount('tok')).rejects.toThrow('Nothing was removed');
     fetchMock.mockRejectedValueOnce(new TypeError('offline'));
-    await expect(deleteAccount('tok', 'cid')).rejects.toThrow('could not be reached');
+    await expect(deleteAccount('tok')).rejects.toThrow('could not be reached');
   });
 
   it.each([
@@ -208,12 +207,10 @@ describe('local data', () => {
         page: 2,
         limit: 100,
       } as never);
-    storeConsent({ analytics: true, errorReports: false, source: 'banner' });
     const doc = await buildDataExport('tok');
     expect(doc.schema).toBe('tac-to-iwxxm-export-v1');
     expect(doc.synced_history).toHaveLength(3);
     expect(list).toHaveBeenCalledTimes(2);
-    expect(doc.settings.consent).toMatchObject({ analytics: true });
     const guest = await buildDataExport();
     expect(guest.synced_history).toEqual([]);
   });
@@ -238,15 +235,16 @@ describe('local data', () => {
     localStorage.setItem('theme', 'dark');
     localStorage.setItem('metar_converter_preferences', '{}');
     localStorage.setItem('tac-to-iwxxm.display-preferences', '{}');
+    localStorage.setItem('tac-to-iwxxm.consent', '{}');
     localStorage.setItem('other-site', 'keep');
-    storeConsent({ analytics: true, errorReports: false, source: 'banner' });
     sessionStorage.setItem('x', '1');
     const removed = await clearLocalData();
     expect(removed).toBeGreaterThanOrEqual(4);
     expect(localStorage.getItem('access_token')).toBe('t');
     expect(localStorage.getItem('other-site')).toBe('keep');
     expect(localStorage.getItem('theme')).toBeNull();
-    expect(readConsent()).toBeNull();
+    // Left by versions that asked about analytics.
+    expect(localStorage.getItem('tac-to-iwxxm.consent')).toBeNull();
     expect(sessionStorage.length).toBe(0);
     expect(clear).toHaveBeenCalled();
     clear.mockRejectedValueOnce(new Error('no idb'));

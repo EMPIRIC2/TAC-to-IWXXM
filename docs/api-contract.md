@@ -1,10 +1,10 @@
 # API Contract
 
 > **Project**: TAC to IWXXM
-> **Last updated**: 2026-11-13
+> **Last updated**: 2026-12-28
 > **Delta**: Monorepo auth in API auth. general TAC conversion tac2iwxxm. operator workbench operator API. validation performance msgspec HTTP.
 > METAR and SPECI quality bar registry codes. TAF and SPECI quality bar TAF/SPECI quality. public operator app Amended public convert + optional
-> Auth. privacy preference center privacy. platform independence/hybrid operator sessions Auth-only Supabase + DO Postgres work-sessions
+> Auth. platform independence/hybrid operator sessions Auth-only Supabase + DO Postgres work-sessions
 
 ## How to read this document
 
@@ -57,7 +57,7 @@ rewrite them casually.
 
 | Surface                                                                                                                                                         | Runtime                                                              | OpenAPI                                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| High-churn **responses** (`/convert`, `/convert-zip`, `/convert-bulletin`, `/validate`, `/lint-tac`, `/decode-tac`, `/lint-issue-catalog`, `/quality-metrics*`) | **msgspec** encode (+ optional Struct validate after assemble)       | Thin **pydantic** aliases / JSON Schema export , **no** dual runtime validation |
+| High-churn **responses** (`/convert`, `/convert-bulletin`, `/validate`, `/lint-tac`, `/decode-tac`, `/lint-issue-catalog`) | **msgspec** encode (+ optional Struct validate after assemble)       | Thin **pydantic** aliases / JSON Schema export , **no** dual runtime validation |
 | High-churn **requests** (same routes)                                                                                                                           | **multipart/form-data** via FastAPI `Form`/`File` (unchanged intake) | Form fields documented as today                                                 |
 | work-sessions                                                                                                                                                   | **pydantic** (hybrid operator sessions; JWT via JWKS)                | pydantic                                                                        |
 | airports, ICAO OPMET stats                                                                                                                                      | **pydantic**                                                         | pydantic (unchanged)                                                            |
@@ -134,106 +134,39 @@ any `POST`, `PUT` or `PATCH` with a JSON body whose strings or keys hold it
 character (\u0000)."}` before the route runs. Postgres cannot store NUL in
 text. Other bodies pass through unchanged.
 
-### Privacy: consent, usage events, error reports (TR-17)
+### Removed routes (FR-102 / D-037)
 
-Base path `/api/v1/privacy`. **Auth**: none. The browser names itself with a
-random `client_id` only. `client_id` must be a hyphenated UUID version 4 with
-the RFC 4122 variant (any letter case; stored lower case). The nil UUID, other
-versions, braces, `urn:uuid:`, and unhyphenated forms give **422**. These
-routes follow the other product routes for `X-API-Key` (send it when
-`API_KEY_REQUIRED=true`). Errors use `{"detail": {"code": "<code>"}}`. Bad
-UUIDs, unknown fields, out-of-range values, and control, zero-width, or bidi
-characters in one-line fields give **422**. The store gives **503**
-`privacy_store_unavailable` when `DATABASE_URL` is unset or the database fails.
+On 2026-12-28 these 78 operations were removed because nothing called them. They answer
+**404** (or **405** where another method stays on the same path). There is no replacement route unless the table names one.
 
-Every POST route has a body cap. The server counts bytes while it reads the
-body (chunked bodies too, with no `Content-Length`) and stops with **413**
-`{"detail": {"code": "payload_too_large", "max_bytes": n}}` as soon as the cap
-is passed.
+| Removed | Use instead |
+|---------|-------------|
+| `POST /convert-zip` | `POST /convert` with several files; the app builds the ZIP |
+| `POST /ingest-collect` (always answered 501), `POST /ingest/mass` | `POST /convert` |
+| `/validation/layers`, `/validation/validate`, `/validation/validate-multi` | `POST /validate` |
+| `GET /schema-status` | `GET /versions` |
+| `/translation/*` (health, centre info, airport region, statistics) | |
+| `GET /stations/{icao}` | |
+| `/profiles/*` (catalog, presets, overlays, rule packs, templates, conversion templates, library assets) | |
+| `/exchange-admin/*` | |
+| `/eval/jobs*` | `GET /live-map/eval` |
+| `/quality-metrics*` | `apps/backend/data/quality_metrics/`, checked in CI (FR-072) |
+| `/privacy/*` (consent, usage events, error reports, export, delete) | |
+| `GET /work-sessions/{session_id}` | `GET /work-sessions` |
+| `POST /live-map/eval/refresh`, `/live-map/providers/status`, `/live-map/stations/*`, `/live-map/metar/flight-categories` | |
+| `/station-health/stations`, `/station-health/metrics`, `/station-health/{icao}`, `/station-health/{icao}/series`, `GET /station-health/schedules/{icao}` | `/station-health/overview` |
 
-| Method | Path | Body or query | Success | Other codes |
-|--------|------|---------------|---------|-------------|
-| POST | `/consent` | `{client_id, analytics, error_reports, source: "banner"\|"privacy_page", dnt?=false}`, max 4 KB | **201** consent record | 413, 422, 429, 503 |
-| GET | `/consent?client_id=` | | **200** newest consent record | 404 `consent_not_found` |
-| POST | `/events` | `{client_id, events: [1..50 events]}`, max 32 KB | **202** `{"accepted": n}` | 403 `analytics_consent_required`, 413 `payload_too_large` |
-| POST | `/error-reports` | `{client_id, kind, message, page, occurred_at, browser?, stack?}`, max 16 KB | **202** `{"accepted": 1}` | 403 `error_reports_consent_required`, 413 |
-| POST | `/export` | `{client_id}`, max 1 KB | **200** export | 413, 422, 429, 503 |
-| POST | `/delete` | `{client_id}`, max 1 KB | **200** `{deleted_usage_events, deleted_error_reports, consent}` | 413, 422, 429, 503 |
-
-Export and delete take `client_id` in the JSON body, not the query string, so
-it does not reach access logs.
-
-Consent record: `{client_id, analytics, error_reports, source, dnt, policy_version, recorded_at}`.
-Consent rows are append-only; the newest row (by `recorded_at`, then an
-insert sequence for ties) is the current choice. `policy_version` comes from
-`PRIVACY_POLICY_VERSION`. Delete removes the client's events and reports. When
-the client has at least one consent row, delete also appends a consent row with
-both flags off and `source: "delete"`; otherwise it writes nothing and
-`consent` is `null`.
-
-Usage event (no free text): `name` from a fixed list (`page_view`, `nav_click`,
-`convert_started`, `convert_finished`, `convert_failed`, `validate_finished`,
-`download`, `preference_saved`, `consent_changed`, `help_opened`,
-`catalog_search`, `code_search`); `page` is one of the app route paths `/`,
-`/results`, `/history`, `/rule-catalogs`, `/code-names`, `/glossary`,
-`/live-map`, `/station-health`, `/live-feed`, `/dissemination`, `/preferences`,
-`/help`, `/profile`, `/privacy`, `/wis2-setup`, `/login`, `/register`,
-`/reset-password`, or `/other` (the client sends `/other` for any other path);
-`occurred_at` is a timezone-aware time no older than 7 days
-and no more than 5 minutes ahead; optional `product` (METAR, SPECI, TAF, SIGMET,
-AIRMET, VAA, TCA, SWXA, VONA), `duration_ms` (0 to 3600000), `viewport_w` /
-`viewport_h` (0 to 10000), `browser` (`Chrome`, `Edge`, `Firefox`, `Safari`, or
-`Other`, then optionally a space and a 1 to 4 digit major version, for example
-`Firefox 133`).
-
-Error report: `page` and `browser` follow the usage event rules. `kind` is 1
-to 64 characters; the server stores it only when it is one of `Error`,
-`TypeError`, `RangeError`, `SyntaxError`, `ReferenceError`, `EvalError`,
-`URIError`, `AggregateError`, `AbortError`, `NetworkError`, `ChunkLoadError`,
-`SecurityError`, `NotAllowedError`, `QuotaExceededError`, `DOMException`, or
-`UnhandledRejection`, and stores `Error` for any other value. `message` is 1 to
-500 characters; the server turns line breaks and tabs into spaces and drops
-other control, zero-width, and bidi characters. `stack` is max 4000
-characters; the server keeps `\n` and `\t` and drops the other hidden
-characters.
-
-Before storage the server scrubs `message` and `stack`, removing too much
-rather than too little:
-
-1. Normalize: NFKC (fullwidth `＠` becomes `@`), drop zero-width and bidi
-   characters.
-2. URLs: remove `user:pass@` userinfo, fragments, and query strings (with or
-   without a scheme, for example `x.org?token=` or `foo?token=`).
-3. Secrets: `Bearer <token>`, JWT-like `eyJ...` strings, and `token=` /
-   `password=` style values become `[token]`.
-4. Email addresses become `[email]`, including `(at)` / `[at]` / `[dot]`
-   forms, `%40`, non-ASCII parts, `@localhost`, and quoted local parts.
-5. Home directories: the user name in `/Users/<name>/`, `/home/<name>/`, and
-   `C:\Users\<name>\` becomes `[user]`.
-6. Report text: a run of 2 or more TAC-like tokens (any case; split by
-   whitespace, commas, quotes, brackets, or JSON punctuation) that holds a TAC
-   group (product keyword, `DDHHMMZ`, wind, cloud, `Q`/`A` pressure,
-   `TT/DD`, `CAVOK`, `NOSIG`, `RMK`, and others) becomes
-   `[report text removed]`, as does a token glued from TAC groups. A
-   4-letter id after `station` / `airport` / `aerodrome` / `icao` becomes
-   `[station]`.
-
-Export: `{client_id, exported_at, consent_history, usage_events, error_reports, truncated}`,
-newest first, max 5000 rows per list (`truncated: true` when a list hits the cap).
-
-Retention: `privacy_store.purge_expired(now, retention_days)` deletes events and
-reports older than `PRIVACY_RETENTION_DAYS`. When that variable is unset nothing
-is purged. No scheduler runs it.
+Paths are under `/api/v1`. Two request fields went with them: `conversion_template_id` on
+`POST /convert` and the `client_id` query parameter on `DELETE /account`.
 
 ### Account deletion (TR-18)
 
 ```
-DELETE /api/v1/account?client_id=<optional uuid>
+DELETE /api/v1/account
 ```
 
 **Auth**: `Authorization: Bearer <access token>` (401 without it). Deletes the
-caller's `tac_work_sessions` rows and the Auth user (Supabase Admin API). With
-`client_id`, also deletes that browser's privacy data. The row deletes and the
+caller's `tac_work_sessions` rows and the Auth user (Supabase Admin API). The row deletes and the
 Admin API call share one transaction: when the Admin API refuses, the rows stay.
 
 | Status | Body |
@@ -357,7 +290,7 @@ Work history: guest → IndexedDB; logged-in → separate session APIs (JWT).
   (engine honor TBD).
 - **operator workbench / **: AHL bulletin UI uses `/convert-bulletin` and forwards
   `propagate_residuals_to_remarks`, `extensions`, and a bearer token when signed in.
-  COLLECT / `.gz` uses `/ingest-collect` (**501** placeholder). Uploads may be gzip-compressed.
+  Uploads may be gzip-compressed.
 
 **Conversion Parameters bar → request fields** (operator workbench):
 
@@ -585,21 +518,6 @@ TAC reports. split. convert each via `tac2iwxxm`. Single-report TAC stays on `/a
 
 : Live/clients must post multipart field **`files`** (not `file`). Contract unchanged. test setup fix only.
 
-### COLLECT ingest (placeholder , )
-
-```
-POST /api/v1/ingest-collect
-```
-
-**Purpose**: Accept IWXXM COLLECT XML (or gzipped COLLECT). **Currently returns HTTP 501** with
-`code=not_implemented` until member extraction + validate ships. Exists so the operator UI can
-exercise the path.
-
-**Auth**: Same as `/api/v1/convert`.
-
-**Request** (multipart/form-data): `files` and/or `manual_text`; optional `profile`,
-`iwxxm_version`.
-
 ### TAC lint ( amend)
 
 ```
@@ -741,12 +659,6 @@ Convert chrome uses the four engine kinds (not `dissemination`). Send drawer use
 
 **Auth**: None (public).
 
-### Library-assets authoring ( , removed)
-
-Operator-facing `GET/POST/PATCH/DELETE /api/v1/profiles/library-assets*` authoring routes and
-YAML validate/preview-for-authoring are **removed** at hard cutover. Runtime uses packaged
-registries only. Historical contract text below is **superseded** for operator surfaces.
-
 ### Lint issue catalog
 
 ```
@@ -843,111 +755,6 @@ null for unknown ids. The companion route `GET /api/v1/rule-hits` (Bearer JWT re
 returns `{"hits": {CODE: n}, "sessions_scanned": m}`: for the caller's non-deleted work
 sessions, each distinct `issues[].code` counts once per session. It returns **401** without
 a valid token and **503** `{"code": "rule_hits_unavailable"}` when the database is down.
-
-### Quality metrics corpus (operator workbench)
-
-Public read API for the operator **Quality metrics** tab. Serves **precomputed** official
-WMO corpus quality data (match / residuals / lint / validate) generated at fixture/CI time,
-not a live re-download of upstream WMO trees and not a per-request full convert pipeline
-for the default view.
-
-**Auth**: **None** (public operator app public), same as convert / lint-issue-catalog.
-
-```
-GET /api/v1/quality-metrics
-```
-
-**Purpose**: Product-level summary counts + file inventory for the corpus browser.
-
-**Query** (optional):
-
-| Param     | Required | Description                                                     |
-| --------- | -------- | --------------------------------------------------------------- |
-| `product` | no       | Filter inventory to one product (e.g. `metar`, `taf`, `sigmet`) |
-
-**Response** (msgspec encode. pydantic OpenAPI alias), minimum fields:
-
-```json
-{
-  "generated_at": "2026-08-10T00:00:00Z",
-  "iwxxm_pin": "2025-2",
-  "summaries": [
-    {
-      "product": "metar",
-      "match_pass": 12,
-      "match_fail": 1,
-      "residual_nonempty": 0,
-      "lint_fail": 0,
-      "validate_fail": 0,
-      "deferred_gaps": 1
-    }
-  ],
-  "files": [
-    {
-      "stem": "metar-A3-1",
-      "product": "metar",
-      "tier": "wmoPass",
-      "match_status": "equal",
-      "residual_count": 0,
-      "lint_error_count": 0,
-      "validate_error_count": 0,
-      "deferred": false
-    }
-  ]
-}
-```
-
-```
-GET /api/v1/quality-metrics/{stem}
-```
-
-**Purpose**: Per-file detail for the master-detail pane (TAC, official XML, our XML,
-match status, residuals, lint issues, validate issues). Unified XML diff is computed
-**client-side** from `official_xml` / `converted_xml`. There is no server `diff` field in v1.
-
-**Match semantics**:
-`match_status` is equality of **W3C C14N** forms of `official_xml` and `converted_xml`
-**after** volatile-attribute strip (local-name / UUID-href / `codes.wmo.int` href
-rules), then whitespace-only text strip on both sides. A shared helper serves the metrics
-generator and the frontend unified diff. Raw
-pretty-print or `gml:id` / UUID churn alone must not yield `match_status` fail. Client
-unified diff uses the same C14N peers. Precomputed `corpus_metrics` is regenerated to match.
-Detail responses may expose both raw and normalized XML. The UI may also
-normalize client-side. Operator panes **default to normalized** with an explicit override
-to un-normalized. Operator-facing `detail` / chip copy must stay
-free of internal doc refs. Cycle hard requirements: Schematron enabled for 2025-2
-and `SCHEMA_IMPORT_WARNING` fixed.
-
-**Path**: `stem`: catalog / fixture stem (for example `metar-A3-1`).
-
-**Response** (msgspec, minimum fields):
-
-```json
-{
-  "stem": "metar-A3-1",
-  "product": "metar",
-  "tier": "wmoPass",
-  "deferred": false,
-  "tac": "METAR …=",
-  "official_xml": "<?xml …",
-  "converted_xml": "<?xml …",
-  "match_status": "equal",
-  "residuals": [],
-  "residuals_propagated_to_remarks": false,
-  "lint_issues": [],
-  "validate_issues": []
-}
-```
-
-`residuals_propagated_to_remarks` is additive (boolean). Existing
-precomputed fixtures default **`false`** until regenerated under an enabled convert flag.
-The operator residuals panel must describe fold status in plain language. Do not use planning ids.
-This field does not imply live WMO fetch.
-
-**Errors**: `404` when stem unknown. `503` when the precomputed artifact is missing at runtime
-(misconfigured deploy). Operator-facing `detail` must stay free of internal doc refs.
-
-**Non-goals**: Live upstream WMO fetch. Replacing CI matrix jobs. JWT or Supabase for this route.
 
 ### Decode TAC
 
@@ -1046,29 +853,11 @@ shape as `POST /decode-tac` when Validate IWXXM still produces a readable decode
 when there is no decode. FE shows item-by-item rows (parity with TAC products), not a raw
 dump. operator workbench validate-only and operator workbench pass-through stay. Older clients ignore extras.
 
-### Staged validation + schema status (OpenAPI , thin pointer)
-
-Live OpenAPI also mounts (see `{API}/openapi.json` for request/response schemas):
+### Supported IWXXM versions
 
 ```
-GET /api/v1/validation/layers
-POST /api/v1/validation/validate
-POST /api/v1/validation/validate-multi
-GET /api/v1/schema-status
 GET /api/v1/versions
 ```
-
-These complement `POST /api/v1/validate`. Prefer OpenAPI for field-level detail.
-
-### Evaluation jobs (OpenAPI , thin pointer)
-
-```
-GET,POST /api/v1/eval/jobs
-GET /api/v1/eval/jobs/{job_id}
-GET /api/v1/eval/jobs/{job_id}/results
-```
-
-Corpus / quality evaluation surfaces, not part of the public convert happy path. Prefer OpenAPI.
 
 ### Work sessions (work history+operator workbench+hybrid operator sessions , **restored HTTP**. hybrid storage ,)
 
@@ -1080,7 +869,6 @@ local drafts (=2).
 ```
 GET /api/v1/work-sessions
 POST /api/v1/work-sessions
-GET /api/v1/work-sessions/{id}
 PATCH /api/v1/work-sessions/{id}
 DELETE /api/v1/work-sessions/{id}
 POST /api/v1/work-sessions/{id}/restore
@@ -1126,7 +914,7 @@ depth. UI still renders titles as text nodes). Operators should not rely on stor
 | GET | `/live-feed` | public | Reports of the latest 15-minute live-map evaluation (aerodrome reports only, newest first, at most 500): result, warning count, lateness against the Station health timeliness rules, `computed_at`, `age_seconds`, `stale`. Query `q`, `product`, `result` (err, warn, late, ok), `station`, `limit` 1–200, `offset` 0–500. |
 | GET | `/station-health/overview` | public | Per-station "met WMO standards" verdict at the configured target, the nine metrics, converter figures, summary, needs-action list. Query `window` (6h, 1d, 30d, 90d) or `from`/`to` (within the 90 days kept), filters. |
 | GET | `/station-health/audit-report` | public | CSV or PDF audit report (`window` 30d, 90d, 365d; `measures`; `include`). Formula-leading CSV cells are escaped. |
-| GET, PATCH, DELETE | `/station-health/schedules[/{icao}]` | GET public; writes need sign-in | Expected METAR interval, operating hours and TAF validity per station. Shared station settings; only the last writer can delete. Body limit 4 KB. |
+| GET, PATCH, DELETE | `/station-health/schedules` (GET), `/station-health/schedules/{icao}` (PATCH, DELETE) | GET public; writes need sign-in | Expected METAR interval, operating hours and TAF validity per station. Shared station settings; only the last writer can delete. Body limit 4 KB. |
 | GET, POST, PATCH | `/station-health/incidents[/{id}]` | GET public; writes need sign-in | Incident log for below-target metrics; only the opener can edit, close or reopen. Body limit 16 KB. |
 | GET, PATCH, DELETE | `/dissemination/station-defaults[/{icao}]` | sign-in | Bulletin heading defaults per station (METAR and TAF TTAAii, CCCC). |
 | GET, POST, PATCH, DELETE | `/dissemination/contacts[/{id}]` | sign-in | Address book (EDIS, WIS2, email, AMHS). |
@@ -1199,162 +987,12 @@ Public `POST /dissemination/preflight` + `/send` support DB sinks and WIS2/EDIS/
 drawer sinks (memory-only BYOC). New **authenticated** routes (Bearer JWT, same
 posture as work-sessions):
 
-### `/api/v1/exchange-admin` (WIS2-only, exchange-admin role)
-
-| Method      | Path                                            | Notes                                                              |
-| ----------- | ----------------------------------------------- | ------------------------------------------------------------------ |
-| `GET`       | `/api/v1/exchange-admin/allowlist`              | Read-only GitOps allowlist projection; no mutate                   |
-| `GET`       | `/api/v1/exchange-admin/invitation-groups`      | Multi-tenant invitation groups for login                           |
-| `PUT`       | `/api/v1/exchange-admin/invitation-group`       | Bind signed-in operator to one group                               |
-| `GET`       | `/api/v1/exchange-admin/prefs`                  | National-remarks toggle + selected group; `admin_replay=false`     |
-| `PUT`       | `/api/v1/exchange-admin/prefs/national-remarks` | Operator toggle for national remarks on WIS2 publish               |
-| `GET`/`PUT` | `/api/v1/exchange-admin/templates`              | Memory-only non-secret WIS2 templates (no vault; secrets rejected) |
-
-**Auth**: JWT with role `exchange-admin` for allowlist/prefs/templates; invitation
-group list/select accepts any signed-in operator. **Non-goals (v1)**: admin
-replay, vault-backed secrets, non-WIS2 admin sinks.
-
-New **authenticated** dissemination ops routes (Bearer JWT, same posture as work-sessions):
-
-| Method      | Path                                            | Notes                                                                                 |
-| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `GET`/`PUT` | `/api/v1/dissemination/plans/{plan_id}`         | DisseminationPlan CRUD (policy, transforms, retry, destination refs , **no secrets**) |
-| `POST`      | `/api/v1/dissemination/plans/{plan_id}/execute` | Execute/dry-run → `DeliveryReceipt[]`; writes audit                                   |
-| `GET`       | `/api/v1/dissemination/audit`                   | List/filter (product, station, profile, status); redacted                             |
-| `GET`       | `/api/v1/dissemination/audit/{id}`              | Detail; never returns BYOC secrets or connection URIs                                 |
-| `GET`/`PUT` | `/api/v1/dissemination/mappings/{id}`           | MappingConfig CRUD                                                                    |
-| `GET`       | `/api/v1/dissemination/gateways/health`         | Per-kind `GatewayHealth` (`ok`, `gateway`, `connectivity_ok`, `detail`)               |
-
-**Auth**: JWT required → 401/403 without. **Storage**: audit + saved plans/mappings on product
-Postgres (`DATABASE_URL`), not Supabase PostgREST. **Egress**: allowlist still applies
-when execute triggers send.
-
-### / , ConversionProfile editor + overlays (JWT)
-
-First-party catalog remains fail-closed. New **authenticated** routes for
-operator-scoped overlays and rule packs (Bearer JWT, same posture as work-sessions /
-dissemination ops). **Storage**: product Postgres (`DATABASE_URL`) with ownership filters,
-not Supabase PostgREST product writes (platform independence). Auth identity from Supabase JWT.
-
-| Method                        | Path                               | Notes                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`                         | `/api/v1/profiles/catalog`         | Read-only ConversionProfile / catalog projection ( fields; no secrets). **additive:** optional `deltas_vs_icao` (≤3 plain-language bullets vs ICAO baseline), `iwxxm_line` / vendor-pin summary for glanceable summary + side-by-side compare; when JWT present, optional `rule_pack_count` / `overlay_count` for the caller. |
-| `GET`/`POST`/`PUT`/`DELETE`   | `/api/v1/profiles/rule-packs/{id}` | Rule-pack CRUD; export-friendly body                                                                                                                                                                                                                                                                                          |
-| `GET`/`POST`/`PATCH`/`DELETE` | `/api/v1/profiles/overlays[/{id}]` | Server-HMAC signed overlays; reject unsigned/tampered                                                                                                                                                                                                                                                                         |
-| `POST`                        | `/api/v1/convert` (existing)       | Optional multipart `overlay_id` (JWT + ownership when set)                                                                                                                                                                                                                                                                    |
-
-**Auth**: JWT required for pack/overlay mutate → 401/403. **Trust**: unsigned browser packs
-rejected. **Non-goals**: credentials / destination URIs in profile objects (029).
-
-### / , Parameterizable conversion templates (JWT)
-
-Deepens operator workbench composable conversion assembly. **Parameterizable templates** are the default
-Conversion rule object ( amend). Phase-1: template CRUD + bridge preview +
-convert apply. Slot-builder payloads are structured JSON (not raw regex-first).
-
-| Method                  | Path                                                    | Notes                                                                                           |
-| ----------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `GET`                   | `/api/v1/profiles/conversion-templates`                 | List first-party catalog templates + caller-visible custom templates (JWT enrich for custom)    |
-| `GET`                   | `/api/v1/profiles/conversion-templates/{template_id}`   | Read one; unknown → fail-closed                                                                 |
-| `POST`/`PATCH`/`DELETE` | `/api/v1/profiles/conversion-templates[/{template_id}]` | Custom CRUD (JWT owner); reject mutate of first-party builtin ids; fork via POST with `fork_of` |
-| `POST`                  | `/api/v1/profiles/conversion-templates/preview`         | Bridge preview: TAC (+ optional focus span) + template id → captures + IWXXM block sketch       |
-| `POST`                  | `/api/v1/convert` (existing)                            | Optional `conversion_template_id` (JWT + ownership when custom); unknown → fail-closed          |
-
-**Auth**: JWT required for custom mutate / custom apply. **Trust**: first-party view+fork only
-in v1. no destination credentials in template bodies (029). **Non-goals (phase-1):**
-TAC-validation / dissem / decoding library APIs. workflow authoring.
-
-### / , Library YAML + export metadata (JWT)
-
-Deepens operator workbench Five Libraries with **YAML-backed custom assets** and optional Convert export
-sidecars ( amend EVPYL). Extends existing library-assets routes (do not invent a second
-profiles tree).
-
-| Method                        | Path                                            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`/`POST`/`PATCH`/`DELETE` | `/api/v1/profiles/library-assets[/{asset_id}]`  | Existing library asset CRUD; body includes **YAML document** (strict schema on save). Builtins read-only; customs owner-scoped. Draft vs Activated status (Activate = Phase C).                                                                                                                                                                                                                                                   |
-| `POST`                        | `/api/v1/profiles/library-assets/preview-rule`  | Existing/extended: sample TAC/IWXXM + rule → match/captures / lint / validate / decode / dissem preview as kind allows                                                                                                                                                                                                                                                                                                            |
-| `POST`                        | `/api/v1/profiles/library-assets/validate-yaml` | Validate YAML against strict schema + regex compile diagnostics (Warn/Fail) without persist                                                                                                                                                                                                                                                                                                                                       |
-| `POST`                        | `/api/v1/convert` (existing)                    | Optional `include_conversion_metadata=true` (multipart). When set, response/download packaging includes sibling `*.meta.json` sidecar (not embedded in IWXXM). Single-file downloads return a **ZIP of two** (`xml` + `meta.json`). Guests may omit operator-identity fields; identity fields require JWT. Checklist fields selectable; default all groups when UI toggle on. Never credentials / destination URIs / auth tokens. |
-
-**Auth**: JWT for Profile Builder mutate (signed-in required). Convert metadata toggle may be
-used by guests for non-identity fields. operator identity fields require sign-in. **Trust**:
-builtins immutable. Dissemination YAML rejects secret/URI fields. **Non-goals**: metadata on
-Disseminate path. workflow definition editing on Profiles page.
-
-### / , Workbench + editable libraries (JWT)
-
-Deepens operator workbench beyond : IDE workbench authoring, **no Conversion DnD**, shared numeric
-constraint operators, Overview enablement ( amend EVWB). Extends existing
-library-assets / validate-yaml routes (do not invent a second profiles tree).
-
-| Method                        | Path                                                            | Notes                                                                                                                                                                                                                                                                                                                              |
-| ----------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `GET`/`POST`/`PATCH`/`DELETE` | `/api/v1/profiles/library-assets[/{asset_id}]`                  | YAML body supports renamable Conversion slots (unordered); TAC/IWXXM rule objects with `level`, regex, and numeric ops (`min`/`max`/`eq`/`in`, int                                                                                                                                                                                 | float, optional unit); Decoding maps/units/structured types; Dissemination destination/route profiles without secrets/URIs. |
-| `POST`                        | `/api/v1/profiles/library-assets/validate-yaml`                 | Extended diagnostics for numeric ops + structured decode types + Overview product/file-type/version enablement document when present                                                                                                                                                                                               |
-| `POST`                        | `/api/v1/profiles/library-assets/preview-rule`                  | Workbench sample preview for lint/validate/decode/convert as kind allows                                                                                                                                                                                                                                                           |
-| `GET`                         | `/api/v1/profiles/library-catalogs/{kind}` (existing or extend) | Grouped searchable Conversion catalog (expanded mined set); other kinds as today                                                                                                                                                                                                                                                   |
-| `GET`/`PATCH`                 | existing conversion profile / library-assets (embed)            | **Recommended (tech-plan):** store Overview enablement + compare inputs as YAML fields on the parent profile / a dedicated `overview` library-asset kind , **no new `/overview` route tree** in P0–P4 unless Build discovers a hard constraint. Compare is computed client-side from two loaded assets + optional BE helper later. |
-
-**Auth**: JWT for mutate. **Trust**: foundation/builtins read-only. Dissemination rejects
-secrets/URIs. **Non-goals**: new sink protocols. Convert chrome rewrite. ingest worker auto-push. PyPI
-breaks.
-
-### / , Operator sharing of semantic presets + dissemination templates (JWT)
-
-deepens the existing authenticated profile and dissemination surfaces rather than
-creating a public marketplace or a new secret store. Two saved asset classes are allowed:
-
-1. **Semantic preset**: named operator/org-shareable preset that references an existing
-   semantic profile id and supported conversion defaults (`iwxxmVersion`, `extensions[]`,
-   optional `reportVariant`, optional overlay/rule-pack references).
-2. **Dissemination template**: named operator/org-shareable destination reference that stores
-   only non-secret sink metadata and any required runtime-field hints.
-
-| Method                 | Path                                         | Notes                                                                                                                                                     |
-| ---------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`/`POST`           | `/api/v1/profiles/presets`                   | List/create semantic presets owned by the caller plus rows visible via share rules                                                                        |
-| `GET`/`PATCH`/`DELETE` | `/api/v1/profiles/presets/{preset_id}`       | Read/update/delete one semantic preset; unknown or unauthorized ids fail closed                                                                           |
-| `GET`/`POST`           | `/api/v1/profiles/templates`                 | List/create saved dissemination templates (non-secret only)                                                                                               |
-| `GET`/`PATCH`/`DELETE` | `/api/v1/profiles/templates/{template_id}`   | Read/update/delete one saved template                                                                                                                     |
-| `POST`                 | `/api/v1/convert` (existing)                 | Optional saved `preset_id` may resolve conversion defaults before request execution; explicit request fields still win when both are supplied             |
-| `POST`                 | `/api/v1/dissemination/preflight` (existing) | Optional `dissemination_template_id` may resolve non-secret sink metadata, but caller still supplies one-shot live credentials/URI material when required |
-| `POST`                 | `/api/v1/dissemination/send` (existing)      | Same template resolution rule as preflight; runtime credentials remain memory-only                                                                        |
-
-**Auth**: mutate/share/manage preset/template rows requires JWT. Convert/lint/validate stay
-public when no saved asset id is supplied. **Visibility**: finalized in Build, but must support
-owner-scoped and shared reads without exposing PII in metrics labels. **Secret rules**:
-saved dissemination templates must reject URIs, DSNs, passwords, API keys, tokens, and
-connection strings. semantic presets may store only non-secret conversion defaults and saved
-asset references. Work-session hydration may persist `preset_id` and
-`dissemination_template_id` as saved-asset references only. it must not persist live
-destination credentials or URIs. **Non-goals**: guest sharing, arbitrary uploaded executable
-profiles, saved dissemination credentials, or conflating exchange profile ids with destination
-state.
-
 ### / , Operator UI destinations hidden
 
 Operator Dissemination drawer / Convert&Send destination path is **restored**.
 These `/dissemination/*` routes serve operator UI and tests. Drawer convert-before-send
 uses workbench/`exchange_profile` overlay. send body itself remains IWXXM/TAC payload
 without a separate exchange field.
-
-## mass file ingest Secure mass ingest
-
-### `POST /api/v1/ingest/mass`
-
-| Field   | Notes                                                                                                                     |
-| ------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Auth    | **Required** JWT (Bearer). Unauthenticated → 401/403.                                                                     |
-| Request | `multipart/form-data`: one or more `files`, and/or a single `.zip`; optional folder client expands to files before upload |
-| Caps    | ≤**200** files; ≤**5 MiB** each; ≤**50 MiB** total unzipped                                                               |
-| Guards  | MIME/extension allowlist (text/TAC); reject binaries/executables; **content sniff**; **zip-bomb**excessive nesting reject |
-| Success | Per-file results: accepted path/name, rejected reason; items queued for convert/validate client-side                      |
-| Failure | 413 over caps; 400 sniff/zip reject; 401/403 auth                                                                         |
-
-Guest **small** multi-file convert upload (existing convert multipart) is unchanged and remains public if previously public. Mass folder/zip path is auth-only.
-
-CORS: no new origins. H4–H5 for.
 
 ## Error Format
 
@@ -1808,16 +1446,6 @@ cache product set (all geographically located products the map may show).
 
 - `computed_at` is the cron snapshot time (UTC).
 - Empty cache → zeros and empty lists; HTTP 200.
-- Do not reuse `/api/v1/eval/jobs*` (METAR corpus sampler) for this surface.
-
-```
-POST /api/v1/live-map/eval/refresh
-```
-
-**Purpose**: Operator or ops-triggered refresh of the snapshot (same work as the
-cron). Staging and prod may restrict this route to internal callers; public
-default is **404** or **401** when not enabled. Prefer the schedule for normal
-operation.
 
 ## Live check (open aviation feeds)
 
@@ -1843,7 +1471,7 @@ Public read API for the operator **Station health** tab. Serves station
 availability and quality grades from product Postgres. Writers are the ingest
 and convert pipelines only. There is no public write route.
 
-**Auth**: **None** (public), same as convert / quality-metrics / live-map.
+**Auth**: **None** (public), same as convert / live-map.
 
 ```
 GET /api/v1/station-health
@@ -1915,104 +1543,6 @@ otherwise (FR-081).
   }
 }
 ```
-
-```
-GET /api/v1/station-health/stations
-```
-
-**Purpose** (FR-081): Station typeahead for the Station health search box.
-Declared before `/station-health/{icao}` so `stations` is never read as an ICAO.
-
-**Query**:
-
-| Param   | Required | Description |
-| ------- | -------- | ----------- |
-| `q`     | yes      | 1–32 chars; case-insensitive; ICAO prefix or name substring. Invalid → **400**. |
-| `limit` | no       | Default 20; max 50. Outside 1–50 → **422**. Missing `q` → **422**. |
-
-**Response** (`StationHealthStationSearchResponse`): `stations` ordered exact
-ICAO match first, then ICAO prefix matches A–Z, then name matches A–Z.
-`overall_grade` comes from the 6h window (`list_stations(icao_filter=matches)`)
-and is `null` when the station has no graded records.
-
-```json
-{
-  "stations": [
-    { "icao": "TTPP", "name": "Piarco Intl", "wmo_region": "IV", "overall_grade": "A" }
-  ]
-}
-```
-
-Store protocol: `search_stations(query, limit)` returns `icao`, `name`, `country`
-rows from both the in-memory and the Postgres store.
-
-```
-GET /api/v1/station-health/{icao}
-```
-
-**Purpose**: One station report card across windows and products.
-
-**Response**: `icao`, optional `name`, `wmo_region` (`I`–`VI` or `unknown`),
-`windows` map (`6h` / `1d` / `30d` / `90d`) each with product rows, overall
-grade, maintenance tag counts, file-format counts, issue-id counts, and
-Centennial proxy rows, plus recent `record_count` (rolling 90-day retention).
-Each `windows[<key>]` block also carries `tier1_dimensions` (list of
-`StationTier1DimensionModel`), `tier2_counts` (`nil_count`, `cor_count`,
-`amd_count`, `report_count` integers plus a `notes` string), and
-`grading_profile` (`str`, `car-cmo-v1`) (FR-081). Unknown ICAO → **404**.
-
-```
-GET /api/v1/station-health/{icao}/series
-```
-
-**Purpose** (FR-081): One Tier 1 dimension per time bucket for the station
-panel sparkline.
-
-**Query**:
-
-| Param    | Required | Description |
-| -------- | -------- | ----------- |
-| `metric` | yes      | One of the nine Tier 1 ids: `metar_availability`, `metar_timeliness`, `taf_availability`, `taf_timeliness`, `tac_syntax_validity`, `iwxxm_xsd_pass`, `iwxxm_schematron_pass`, `metar_rule_conformance`, `taf_rule_conformance`. Invalid → **400**. |
-| `window` | no       | `6h`, `1d`, `30d`, or `90d` (default `30d`). |
-| `bucket` | no       | `1h` or `1d`. Default `1h` for `6h` and `1d`; `1d` for `30d` and `90d`. `bucket=1h` with `30d` or `90d` → **400** (point cap). |
-
-At most 90 points (6h/1h → 6, 1d/1h → 24, 30d/1d → 30, 90d/1d → 90). Missing
-`metric` → **422**. Unknown ICAO → **404**. Parameter checks run before the
-station lookup, so a bad `metric` on an unknown ICAO returns **400**.
-
-**Response** (`StationHealthSeriesResponse`):
-
-```json
-{
-  "icao": "TTPP",
-  "metric": "metar_availability",
-  "window": "30d",
-  "bucket": "1d",
-  "computed_at": "2026-12-08T12:00:00Z",
-  "points": [
-    { "t": "2026-11-09T00:00:00Z", "score_pct": 95.8, "band": "A", "numerator": 23, "denominator": 24 },
-    { "t": "2026-11-10T00:00:00Z", "score_pct": null, "band": "n/a", "numerator": 0, "denominator": 0 }
-  ]
-}
-```
-
-`t` is the ISO bucket start in UTC (`Z`), oldest first; the last bucket is the
-current, partial one. `band` uses the Tier 1 tokens (`A`, `B`, `C`, `F`,
-`black`, `pink`, `grey`, `n/a`). Buckets with no expected and no actual records
-still appear with band `n/a` and `null` score so the sparkline has a fixed
-length; a scheduled station with an empty bucket grades `black` with
-`score_pct` 0. Implementation: `services/station_health_series.py`
-(`build_station_series(meta, records, metric, window_key, bucket, now)`) slices
-records per bucket and reuses `compute_tier1_dimensions` per bucket. Store
-protocol: `get_station_series(icao, metric, window_key, bucket)`; both stores
-share `_load_station(icao)` with the detail route. Per-(icao, metric, bucket)
-caching is a follow-up. Routes live in `routers/station_health_station.py`.
-
-```
-GET /api/v1/station-health/metrics
-```
-
-**Purpose**: Extensible metrics registry for dashboard cards.
 
 ```
 GET /api/v1/station-health/eval-benchmark

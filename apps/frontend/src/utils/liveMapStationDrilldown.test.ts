@@ -12,7 +12,6 @@ import {
   selectedLayerQueryStationsMode,
   speciIntroducedSinceMetar,
   stationClustersFromPlaces,
-  stationHealthFlagVisible,
 } from './liveMapStationDrilldown';
 import type { StationCluster } from './liveMapStationCluster';
 
@@ -105,15 +104,6 @@ describe('liveMapStationDrilldown — failure / empty', () => {
 });
 
 describe('liveMapStationDrilldown — validation', () => {
-  it('flags health when grade below B or tier1 concern', () => {
-    expect(stationHealthFlagVisible('C', [])).toBe(true);
-    expect(stationHealthFlagVisible('A', [{ band: 'concern' }])).toBe(true);
-    expect(stationHealthFlagVisible('A', [{ band: 'fail' }])).toBe(true);
-    expect(stationHealthFlagVisible('A', [{ band: 'ok' }])).toBe(false);
-    expect(stationHealthFlagVisible('B', [])).toBe(false);
-    expect(stationHealthFlagVisible(undefined, undefined)).toBe(false);
-  });
-
   it('rejects empty TREND and long TAF without change groups', () => {
     expect(extractMetarTrendFragment('METAR KJFK TREND  =')).toBeNull();
     const shortTaf = 'TAF KJFK 121100Z 1212/1312 31015KT';

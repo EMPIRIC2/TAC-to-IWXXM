@@ -22,7 +22,6 @@ import {
   openFeed,
   rowOf,
 } from './beta-live-feed-helpers';
-import { BETA_API } from './playwright-beta-auth';
 
 /** Seeded station that sends METAR and TAF. */
 const SEEDED = 'TTPP';
@@ -40,14 +39,17 @@ test.describe('Beta Live feed', () => {
 
   test.beforeAll(async ({ request }) => {
     test.setTimeout(240_000);
-    // A stale or missing snapshot would hide the totals verdict: take a new one.
-    const probe = await getFeed(request, '?limit=1');
-    if (probe.computed_at === null || probe.stale) {
-      const refresh = await request.post(`${BETA_API}/api/v1/live-map/eval/refresh`, {
-        timeout: 180_000,
-      });
-      expect(refresh.ok()).toBeTruthy();
-    }
+    // A stale or missing snapshot would hide the totals verdict. The API takes
+    // one when it starts and then on its own schedule: wait for a fresh one.
+    await expect
+      .poll(
+        async () => {
+          const probe = await getFeed(request, '?limit=1');
+          return probe.computed_at !== null && !probe.stale;
+        },
+        { timeout: 180_000, intervals: [2_000] },
+      )
+      .toBe(true);
     const seeded = await getFeed(request, `?q=${SEEDED}&product=metar&limit=1`);
     if (seeded.total === 0) {
       // Search also matches place names, so a code such as EGYP finds Egypt's

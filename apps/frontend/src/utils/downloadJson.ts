@@ -1,6 +1,6 @@
 /**
  * Save a value as a JSON file in the browser's downloads.
- * [Corpus: fr FR-098 FR-100]
+ * [Corpus: fr FR-098]
  */
 
 /**

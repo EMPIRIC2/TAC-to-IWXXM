@@ -4,8 +4,7 @@
  *
  * Proves the theme (with high contrast dark and Match system), each colour
  * vision mode, each text size with the computed root font size, larger
- * report text, underlined links, reduce motion, local time on the Privacy
- * line, the default report type in the Convert storage, the converting
+ * report text, underlined links, reduce motion, local time on Profile, the default report type in the Convert storage, the converting
  * switches in `tac-to-iwxxm.app-preferences`, Beta (menu items and the
  * Dissemination section) with channel and format, Reset then Save, the
  * unsaved marker, persistence after a reload, and Clear all local data.
@@ -18,12 +17,12 @@ import { test, type Page } from '@playwright/test';
 import {
   SLOW_MACHINE,
   expect,
-  fakePrivacyApi,
   KEYS,
   openPage,
   openSection,
   savePreferences,
   seedDisplay,
+  signInWithRoutedSupabase,
   storedJson,
 } from './ui-redesign-phase3-helpers';
 
@@ -192,29 +191,29 @@ test.describe('UI redesign phase 3 Preferences', () => {
   test.describe('local time', () => {
     test.use({ timezoneId: 'America/New_York' });
 
-    test('TC-UIR3-PREF-007 local time shows on the Privacy line only when on', async ({
+    test('TC-UIR3-PREF-007 local time shows on Profile only when on', async ({
       page,
     }) => {
+      await signInWithRoutedSupabase(page);
       await openPreferences(page);
       await openSection(page, 'prefs-section-t');
       const box = page.getByTestId('pref-local-time');
       // Default is on.
       await expect(box).toBeChecked();
-      await openPage(page, '/privacy', 'privacy-page');
-      await expect(page.getByTestId('privacy-record-when')).toContainText(
-        /UTC \(\d\d:\d\d local\)/,
-      );
+      const device = page.getByTestId('profile-security');
+      await openPage(page, '/profile', 'profile-page');
+      await openSection(page, 'profile-security');
+      await expect(device).toContainText(/signed in .* UTC \(\d\d:\d\d local\)/);
 
       await openPreferences(page);
       await openSection(page, 'prefs-section-t');
       await box.uncheck();
       await savePreferences(page);
       expect(await storedJson(page, KEYS.app)).toMatchObject({ showLocalTime: false });
-      await openPage(page, '/privacy', 'privacy-page');
-      await expect(page.getByTestId('privacy-record-when')).toContainText(
-        /^Set .* UTC ·/,
-      );
-      await expect(page.getByTestId('privacy-record-when')).not.toContainText('local');
+      await openPage(page, '/profile', 'profile-page');
+      await openSection(page, 'profile-security');
+      await expect(device).toContainText(/signed in .* UTC/);
+      await expect(device).not.toContainText(' local)');
     });
   });
 
@@ -329,22 +328,6 @@ test.describe('UI redesign phase 3 Preferences', () => {
   test('TC-UIR3-PREF-011 Clear all local data asks, then wipes this browser and reloads', async ({
     page,
   }) => {
-    await fakePrivacyApi(page);
-    const order: string[] = [];
-    page.on('request', (request) => {
-      if (
-        request.method() === 'POST' &&
-        request.url().includes('/api/v1/privacy/consent')
-      ) {
-        const body = request.postDataJSON() as { analytics?: boolean };
-        order.push(body.analytics ? 'consent-on' : 'consent-off');
-      }
-    });
-    // Analytics on first, so Clear has a choice to withdraw.
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await openPage(page, '/privacy', 'privacy-page');
-    await page.getByRole('switch', { name: 'Usage analytics', exact: true }).click();
-    await expect.poll(() => order.at(-1)).toBe('consent-on');
     await openPreferences(page);
     await page.getByTestId('pref-cv-mono').click();
     await savePreferences(page);
@@ -374,20 +357,14 @@ test.describe('UI redesign phase 3 Preferences', () => {
       [KEYS.signInSessionOnly, KEYS.signInSessionMark] as const,
     );
     await page.getByTestId('prefs-clear').click();
-    // Count only what the confirm sends.
-    order.length = 0;
-    const reloaded = page.waitForEvent('load').then(() => order.push('reload'));
+    const reloaded = page.waitForEvent('load');
     await page.getByTestId('prefs-clear-dialog-confirm').click();
     await reloaded;
-    // Consent off reached the server before the browser forgot its id.
-    expect(order).toEqual(['consent-off', 'reload']);
     await expect(page.getByTestId('preferences-page')).toBeVisible({ timeout: 20_000 });
     const left = await page.evaluate(() => Object.keys(localStorage));
     for (const key of [
       'tac-to-iwxxm.e2e-marker',
       KEYS.app,
-      KEYS.consent,
-      KEYS.clientId,
       'tac-to-iwxxm.preferences-saved-at',
     ]) {
       expect(left, `${key} removed`).not.toContain(key);
@@ -398,8 +375,6 @@ test.describe('UI redesign phase 3 Preferences', () => {
     expect(session).toContain(KEYS.signInSessionMark);
     expect(session).not.toContain('tac-to-iwxxm.e2e-session-marker');
     await expect(html(page)).toHaveAttribute('data-cv', 'std');
-    // The consent choice was cleared too, so the banner asks again.
-    await expect(page.getByTestId('consent-banner')).toBeVisible();
   });
 
   test('TC-UIR3-PREF-012 the side menu Dark theme switch is followed while nothing is unsaved', async ({
@@ -440,14 +415,13 @@ test.describe('UI redesign phase 3 with browser storage blocked', () => {
         });
       }
     });
-    await fakePrivacyApi(page);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width: 1440, height: 1000 });
     const pages = [
       ['/rule-catalogs', 'lint-validation-catalog-page', 'Rule catalogs'],
       ['/preferences', 'preferences-page', 'Preferences'],
-      ['/privacy', 'privacy-page', 'Privacy and analytics'],
+      ['/privacy', 'privacy-page', 'Privacy'],
       ['/profile', 'profile-page', 'Profile'],
     ] as const;
     for (const [path, marker, title] of pages) {

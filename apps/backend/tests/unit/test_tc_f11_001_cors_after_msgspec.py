@@ -17,7 +17,6 @@ from metar_shared import METAR_CORS_ORIGINS_ENV
 
 HIGH_CHURN_PATHS = (
     "/api/v1/convert",
-    "/api/v1/convert-zip",
     "/api/v1/convert-bulletin",
     "/api/v1/validate",
     "/api/v1/lint-tac",

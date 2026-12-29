@@ -1,11 +1,8 @@
 """One router for the Beta page APIs (Live feed, Station health additions,
 Dissemination preparation, WIS2 setup), so ``src/api.py`` includes them in
-one line and in the right order.
+one line.
 
-Station health routes with fixed paths (overview, schedules, incidents,
-audit report) are added here and this router is included before
-``station_health.router``, whose ``/station-health/{icao}`` would otherwise
-capture them. [Corpus: api] [Corpus: tech-spec TR-13 TR-14 TR-15 TR-16]
+[Corpus: api] [Corpus: tech-spec TR-13 TR-14 TR-15 TR-16]
 """
 
 from __future__ import annotations

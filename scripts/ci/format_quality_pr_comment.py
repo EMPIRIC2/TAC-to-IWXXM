@@ -132,8 +132,8 @@ def format_markdown(
         "inventory `needs-fixture`/`oos` omitted from Skip).",
         "",
         "Match here counts **ready matrix inventory slots** and **golden live "
-        "compares**. It is **not** the Quality metrics dashboard score (official "
-        "corpus match on `/quality`). Opaque sad-fixture product codes roll under "
+        "compares**. It is **not** the official corpus match score "
+        "(`corpus_metrics.json`). Opaque sad-fixture product codes roll under "
         "the pack parent (e.g. METAR).",
         "",
         "| Product | Profile | Match | Soft-diff | Fail | Skip |",

@@ -2,7 +2,7 @@
 
 > **Project**: TAC to IWXXM 
 > **Repository**: https://github.com/EMPIRIC2/TAC-to-IWXXM 
-> **Version**: monorepo + `tac2iwxxm` + operator UI (Quality metrics on stage) 
+> **Version**: monorepo + `tac2iwxxm` + operator UI 
 > **Last updated**: 2026-11-13
 
 ## Overview
@@ -46,8 +46,8 @@ The codebase is one Git monorepo:
 - Dissemination uses one-shot Bring Your Own Credentials (**BYOC**): pasted secrets
  stay in memory only, with Server-Side Request Forgery (SSRF) controls and a required
  egress allowlist.
-- The multi-product operator UI is the umbrella product track. **Quality metrics**
- (list + detail) is live on **staging**. Promote to production is deferred.
+- The multi-product operator UI is the umbrella product track. Quality
+ metrics are a CI output only (FR-072).
 
 ## System Architecture
 
@@ -384,15 +384,11 @@ with aliases during one CalVer window. DX tests: ``…``.
 
 - **Purpose**: Public converter UI (product/profile/version), CodeMirror 6 workbench, decode
  panel, Failed-TAC / soft-preview UX, **IndexedDB** work history My METARs + operator workbench multi-product sessions
- (operator workbench), and privacy preference center privacy notice/settings. **Done (dissemination drawer through AMHS SWIM AFS adapters)**: Dissemination drawer + APIs
+ (operator workbench), and a plain Privacy page. **Done (dissemination drawer through AMHS SWIM AFS adapters)**: Dissemination drawer + APIs
  remain for harness. : Operator Dissemination sink chooser /
  Convert&Send / Upload to Database **restored** . drawer exchange overlay .
- **mass file ingest**: Auth-gated mass file/folder ingest (caps 200 / 5 MiB / 50 MiB. sniff/zip-bomb).
  **operator workbench deepen **: Queue + keyboard + batch convert/validate . **No**
  AdminDashboard, `/admin/*` (public operator app public convert. Auth optional for hybrid operator sessions/mass file ingest mass).
-- **Quality metrics (staging)**: Primary shell tab `/quality` lists official WMO corpus
- stems. detail `/quality/:stem` with Official/Converted panes and GitHub-style collapsible
- unified diffs (C14N match. promote deferred).
 - **operator workbench accumulate ZIP **: Workbench accumulates sequential successful IWXXM
  results. Download all → one ZIP with **IWXXM `.xml`** members plus matching **TAC source**
  members (`.txt` / `.tac` / `.metar`). IWXXM download names never keep TAC extensions.
@@ -400,11 +396,11 @@ with aliases during one CalVer window. DX tests: ``…``.
  success + timestamp. clear/reset. soft cap **≤200**. Dissemination multi-select unchanged.
 - **operator workbench validate-only **: Dedicated Validate mode: paste or single `.xml`
  upload via existing `POST /api/v1/validate` (reuse unless 04 finds a gap). IWXXM version handling
- version/profile parity. guest-usable. Orthogonal to Quality metrics.
+ version/profile parity. guest-usable.
 - **operator workbench IWXXM product **: Product select includes **IWXXM**. Pass-through:
  lint well-formed XML + IWXXM validation XSD/Schematron. **no** TAC convert. Convert control disabled or
  no-ops with a clear operator message. operator workbench Validate-only **remains**. FileConverter /
- accumulate / Quality metrics honor `product=iwxxm`.
+ accumulate honor `product=iwxxm`.
 - ** AHL bulletin **: AHL heading is bulletin COM. contained reports lint with
  the selected TAC product. Do not score AHL tokens as METAR/TAF syntax.
 - **operator AHL entry (F7 deepen)**: Conversion parameters include a full AHL
@@ -427,11 +423,10 @@ with aliases during one CalVer window. DX tests: ``…``.
 - **operator workbench delta (public operator app amend)**: Debounced **public** calls to lint/decode/validate/preview with
  AbortController. span highlight + hover. collapsible Code|Explanation decode panel. toggleable
  live IWXXM. pull-up console. **local** operator workbench session persist/resume (IndexedDB, not server).
-- **operator workbench input modes **: TAC | AHL bulletin (`/convert-bulletin`) | IWXXM COLLECT
- (`/ingest-collect` 501 placeholder). Accept `.xml`/`.gz` (inflate). `log_level` +
+- **operator workbench input modes **: TAC | AHL bulletin (`/convert-bulletin`). Accept `.xml`/`.gz` (inflate). `log_level` +
  `include_nil_reasons` on Convert. Log Level filters Conversion log + console for lint/validate
  process messages. **Validation**: / TC-operator workbench-007 : auto-switch
- required. COLLECT 501 honest UX. operator workbench status unchanged.
+ required. operator workbench status unchanged.
 - **operator workbench golden examples **: Static frontend catalog (copied package
  goldens) + Examples control in FileConverter. loads TAC / AHL / happy-path IWXXM into
  existing modes. sets product/inputMode. demo labeling. No new API routes. Soft-fail XML
@@ -640,27 +635,8 @@ build, the sitemap check, and the live gate.
  trailing `*` prefix match) and `q` (ICAO prefix or name substring, 1 to 32 chars).
  Both filter the station registry before grading. The Postgres store pushes the
  filter into the registry SQL `WHERE`. Either filter raises the row cap to 5000.
-- **Typeahead**: `GET /api/v1/station-health/stations?q=&limit=` returns `icao`,
- `name`, `wmo_region`, and the 6h `overall_grade` (null without graded records),
- ordered exact ICAO, ICAO prefix A to Z, name A to Z. The route is declared before
- `/station-health/{icao}`. Store protocol: `search_stations(query, limit)`.
-- **Series**: `GET /api/v1/station-health/{icao}/series?metric=&window=&bucket=`
- slices the station records per bucket and reuses `compute_tier1_dimensions`
- per bucket (`services/station_health_series.py`, `build_station_series`). At
- most 90 points; empty buckets keep their slot with band `n/a`. Both stores share
- `_load_station(icao)` for detail and series. Per-(icao, metric, bucket) caching
- is a follow-up. Routes live in `routers/station_health_station.py`.
-- **Station health page**: one wrapping filter row (station search box with
- 250 ms debounced typeahead, window / product / grade / region selects); stat
- tiles (stations graded, grade mix, below ICAO 95 %, silent stations, live
- evaluation one-liner with Details); the Tier 1 pivot matrix capped at about
- 420 px with row click selecting a station; a full-width station panel
- (`StationHealthStationPanel.tsx`) with grade tiles per window, a 30-day METAR
- availability sparkline, nine Tier 1 dimensions, products, Tier 2 flags, and top
- issue codes; metric definitions and grade rules in one details drawer.
- `?station=<ICAO>` opens the panel on load. The search value maps to `icao` when
- it reads as an ICAO list (comma, `*`, or 2 to 4 char tokens), else to `q`
- (FR-081).
+- **Station health page**: the overview report (FR-091), from
+ `GET /api/v1/station-health/overview`.
 [Corpus: product §F39]
 
 ### packages/workflows

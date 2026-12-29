@@ -11,7 +11,11 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import Engine
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _BACKEND = _REPO_ROOT / "apps" / "backend"
@@ -69,15 +73,43 @@ def alembic_database_url() -> Iterator[str]:
         pytest.skip(f"Postgres container unavailable: {exc}")
 
 
-def _run_upgrade_head(url: str) -> None:
-    from alembic import command
-    from alembic.config import Config
-
+def _alembic_config(url: str) -> Config:
     assert _ALEMBIC_INI.is_file(), f"missing {_ALEMBIC_INI}"
     cfg = Config(str(_ALEMBIC_INI))
     cfg.set_main_option("script_location", str(_BACKEND / "alembic"))
     cfg.set_main_option("sqlalchemy.url", url)
-    command.upgrade(cfg, "head")
+    return cfg
+
+
+def _run_upgrade(url: str, revision: str = "head") -> None:
+    command.upgrade(_alembic_config(url), revision)
+
+
+def _empty_database(engine: Engine) -> None:
+    """Disposable: wipe the public schema so the upgrade starts from empty."""
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
+
+
+def _schema(engine: Engine) -> dict[str, list[tuple[str, ...]]]:
+    """Columns, constraints and indexes of every table, by table name."""
+    query = """
+        SELECT table_name, 'column', column_name, data_type, is_nullable, coalesce(column_default, '')
+        FROM information_schema.columns WHERE table_schema = 'public'
+        UNION ALL
+        SELECT conrelid::regclass::text, 'constraint', conname, pg_get_constraintdef(oid), '', ''
+        FROM pg_constraint WHERE connamespace = 'public'::regnamespace
+        UNION ALL
+        SELECT tablename, 'index', indexname, indexdef, '', ''
+        FROM pg_indexes WHERE schemaname = 'public'
+        ORDER BY 1, 2, 3
+    """
+    tables: dict[str, list[tuple[str, ...]]] = {}
+    with engine.connect() as conn:
+        for table, *details in conn.execute(text(query)):
+            tables.setdefault(table, []).append(tuple(details))
+    return tables
 
 
 @pytest.mark.integration
@@ -85,13 +117,9 @@ def test_alembic_upgrade_head_twice_idempotent(alembic_database_url: str) -> Non
     url = alembic_database_url
     engine = create_engine(url)
 
-    with engine.begin() as conn:
-        # Disposable: wipe public schema so first upgrade starts from empty.
-        conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
-        conn.execute(text("CREATE SCHEMA public"))
-
-    _run_upgrade_head(url)
-    _run_upgrade_head(url)  # second pass must be a no-op (Alembic version table)
+    _empty_database(engine)
+    _run_upgrade(url)
+    _run_upgrade(url)  # second pass must be a no-op (Alembic version table)
 
     insp = inspect(engine)
     assert "tac_work_sessions" in insp.get_table_names()
@@ -119,3 +147,40 @@ def test_alembic_upgrade_head_twice_idempotent(alembic_database_url: str) -> Non
         check_sql = " ".join(row[0] for row in check_rows)
         assert "swxa" in check_sql
         assert "auth.users" not in check_sql
+
+
+@pytest.mark.integration
+def test_tc_route_003_unused_tables_drop_and_come_back_empty(
+    alembic_database_url: str,
+) -> None:
+    """TC-ROUTE-003: 0044 drops ten tables only; downgrade restores their exact shape."""
+    url = alembic_database_url
+    engine = create_engine(url)
+    script = ScriptDirectory.from_config(_alembic_config(url))
+    dropped = set(script.get_revision("20261228_0044").module.DROPPED_TABLES)
+    assert len(dropped) == 10
+
+    _empty_database(engine)
+    _run_upgrade(url, "20261220_0043")
+    before = _schema(engine)
+    assert dropped <= before.keys()
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO tac_profile_overlays (user_id, slug, base_profile_id, signature) "
+                "VALUES (gen_random_uuid(), 'mine', 'annex3', 'x')"
+            )
+        )
+
+    _run_upgrade(url, "20261228_0044")
+    after = _schema(engine)
+    assert after == {name: rows for name, rows in before.items() if name not in dropped}
+
+    command.downgrade(_alembic_config(url), "20261220_0043")
+    assert _schema(engine) == before
+    with engine.connect() as conn:
+        for table in dropped:
+            assert (
+                conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() == 0
+            ), table
+    _run_upgrade(url)

@@ -9,11 +9,7 @@ import {
   StationDrilldownChips,
   StationDrilldownKeyGrid,
 } from './StationDrilldownSummary';
-import {
-  metarSlotCounts,
-  slotChipText,
-  stationKeyCells,
-} from '@/utils/liveMapStationCard';
+import { stationKeyCells } from '@/utils/liveMapStationCard';
 
 const NOW = Date.parse('2026-12-08T13:00:00Z');
 
@@ -38,21 +34,6 @@ describe('stationKeyCells', () => {
     const empty = stationKeyCells(undefined, undefined, NOW);
     expect(empty.every((cell) => cell.value === '—')).toBe(true);
   });
-
-  it('formats slot chips and reads tier-1 rows', () => {
-    expect(slotChipText(null)).toBeNull();
-    expect(slotChipText({ numerator: 1, denominator: 0 })).toBeNull();
-    expect(slotChipText({ numerator: 5, denominator: 6 })).toBe(
-      'METAR slots 5/6 (6 h)',
-    );
-    expect(metarSlotCounts([])).toBeNull();
-    expect(metarSlotCounts([{ id: 'metar_availability', band: 'ok' }])).toBeNull();
-    expect(
-      metarSlotCounts([
-        { id: 'metar_availability', band: 'ok', numerator: 2, denominator: 6 },
-      ]),
-    ).toEqual({ numerator: 2, denominator: 6 });
-  });
 });
 
 describe('grid and chips', () => {
@@ -71,7 +52,6 @@ describe('grid and chips', () => {
       <StationDrilldownChips
         speciCount={0}
         trend={{ metarTrend: 'NOSIG', tafOutlook: 'nosig', differs: false }}
-        slots={null}
       />,
     );
     expect(screen.getByTestId('live-map-station-chip-trend')).toHaveTextContent(

@@ -84,12 +84,12 @@ describe('AppShell', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
-  it('opens the Privacy page from the footer and shows the consent banner', async () => {
+  it('opens the Privacy page from the footer, with no consent prompt', async () => {
     const user = userEvent.setup();
     const props = renderShell();
-    expect(screen.getByTestId('consent-banner')).toBeInTheDocument();
     await user.click(screen.getByTestId('footer-privacy'));
     expect(props.onNavigate).toHaveBeenCalledWith('privacy');
+    expect(screen.queryByTestId('consent-banner')).toBeNull();
   });
 
   it('opens and closes the terms of service from the footer', async () => {

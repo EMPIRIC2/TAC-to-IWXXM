@@ -10,18 +10,95 @@ left; that case is logged (user id only) for an operator to clean up.
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable
 from uuid import UUID
 
 import httpx
-from sqlalchemy import delete
+from sqlalchemy import MetaData, Table, create_engine, delete
+from sqlalchemy.engine import Engine
+from sqlalchemy.pool import NullPool
 
-from . import privacy_store
+from .api_key_store import _sync_database_url
 
 logger = logging.getLogger(__name__)
 
 WORK_SESSIONS_TABLE = "tac_work_sessions"
 ADMIN_TIMEOUT_SECONDS = 10.0
+
+_engine: Engine | None = None
+_sessions: Table | None = None
+_lock = threading.Lock()
+
+
+class AccountStoreUnavailableError(RuntimeError):
+    """
+    ``DATABASE_URL`` is unset, so saved work sessions cannot be deleted.
+
+    Attributes
+    ----------
+    args : tuple
+        Message naming the missing setting.
+    """
+
+
+def get_engine() -> Engine:
+    """
+    Return the process engine and create it on first use.
+
+    Returns
+    -------
+    Engine
+        Shared engine.
+
+    Raises
+    ------
+    AccountStoreUnavailableError
+        When ``DATABASE_URL`` is unset.
+    """
+    global _engine
+    url = _sync_database_url()
+    if url is None:
+        msg = "DATABASE_URL required to delete an account"
+        raise AccountStoreUnavailableError(msg)
+    if _engine is None:
+        _engine = create_engine(url, pool_pre_ping=True)
+    return _engine
+
+
+def sessions_table() -> Table:
+    """
+    Reflect the work-session table once (thread-safe).
+
+    Reflection runs under a lock on its own unpooled connection: callers that
+    wait may hold every pooled connection, so borrowing one could time out.
+
+    Returns
+    -------
+    Table
+        SQLAlchemy table.
+    """
+    global _sessions
+    engine = get_engine()
+    with _lock:
+        if _sessions is None:
+            reflector = create_engine(engine.url, poolclass=NullPool)
+            try:
+                _sessions = Table(WORK_SESSIONS_TABLE, MetaData(), autoload_with=reflector)
+            finally:
+                reflector.dispose()
+    return _sessions
+
+
+def reset_account_store_for_tests() -> None:
+    """
+    Clear the cached engine and table (unit tests).
+    """
+    global _engine, _sessions
+    if _engine is not None:
+        _engine.dispose()
+    _engine = None
+    _sessions = None
 
 
 class AuthDeleteFailedError(RuntimeError):
@@ -68,21 +145,14 @@ def admin_delete_auth_user(user_id: UUID, *, supabase_url: str, secret_key: str)
     raise AuthDeleteFailedError(msg)
 
 
-def delete_account(
-    user_id: UUID,
-    *,
-    client_id: UUID | None,
-    delete_auth_user: Callable[[], None],
-) -> int:
+def delete_account(user_id: UUID, *, delete_auth_user: Callable[[], None]) -> int:
     """
-    Delete the user's work sessions (and optional browser data), then the Auth user.
+    Delete the user's work sessions, then the Auth user.
 
     Parameters
     ----------
     user_id : UUID
         Auth user id (JWT ``sub``).
-    client_id : UUID or None
-        Browser id whose privacy data is also deleted.
     delete_auth_user : callable
         Deletes the Auth user; raising rolls back the row deletes.
 
@@ -91,14 +161,12 @@ def delete_account(
     int
         Work sessions deleted.
     """
-    engine = privacy_store.get_engine()
-    sessions = privacy_store.table(WORK_SESSIONS_TABLE)
+    engine = get_engine()
+    sessions = sessions_table()
     auth_deleted = False
     try:
         with engine.begin() as conn:
             result = conn.execute(delete(sessions).where(sessions.c.user_id == user_id))
-            if client_id is not None:
-                privacy_store.delete_client_rows(conn, client_id)
             delete_auth_user()
             auth_deleted = True
     except Exception:

@@ -47,10 +47,10 @@ def test_work_session_with_nul_answers_422_not_a_server_error() -> None:
     assert response.json() == {"detail": NUL_MESSAGE}
 
 
-def test_profile_preset_with_nul_key_answers_422() -> None:
+def test_body_with_nul_key_answers_422() -> None:
     client = TestClient(app)
     response = client.post(
-        "/api/v1/profiles/presets",
+        "/api/v1/work-sessions",
         content=b'{"slug": "a", "name": "b", "extra\\u0000": 1}',
         headers={"content-type": "application/json"},
     )
@@ -145,7 +145,7 @@ def test_other_requests_pass_through_unread(scope: Scope) -> None:
 
 @pytest.mark.parametrize(
     "url",
-    ["/api/v1/profiles/library-assets?kind=%2B%C3%A2%00", "/health?x=%00", "/api/v1/stations%00"],
+    ["/api/v1/rule-catalogs?kind=%2B%C3%A2%00", "/health?x=%00", "/api/v1/stations%00"],
 )
 def test_url_with_nul_answers_422(url: str) -> None:
     """Schemathesis found ``kind=...%00`` reached Postgres and gave 503."""

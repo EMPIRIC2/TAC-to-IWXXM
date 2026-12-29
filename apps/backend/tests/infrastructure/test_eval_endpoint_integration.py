@@ -35,7 +35,7 @@ def integration_helper():
 
 
 class TestEvalEndpointIntegration:
-    """Station conversion and the evaluation job endpoint."""
+    """Station conversion through the helper."""
 
     @pytest.mark.integration
     @pytest.mark.parametrize("station_id", sorted(CANNED_REPORTS))
@@ -65,47 +65,3 @@ class TestEvalEndpointIntegration:
         assert isinstance(result, IntegrationTestResult)
         assert result.status == "ERROR"
         assert result.errors == ["No METAR data found for ZZZZ"]
-
-    @pytest.mark.integration
-    @pytest.mark.asyncio
-    async def test_evaluation_mode_single(self):
-        """Single-station eval create payload is rejected or accepted — never skipped."""
-        from fastapi.testclient import TestClient
-        from src.api import app
-        from src.utilities.security import verify_supabase_token
-
-        async def override_verify_token():
-            return {"sub": "test-user-id", "aud": "test-project"}
-
-        app.dependency_overrides[verify_supabase_token] = override_verify_token
-        try:
-            client = TestClient(app)
-            response = client.post(
-                "/api/v1/eval/jobs",
-                json={"mode": "single", "station_ids": ["KJFK"], "hours": 1.0},
-            )
-            assert response.status_code in {200, 201, 202, 400, 404, 422, 501, 503}
-        finally:
-            app.dependency_overrides.pop(verify_supabase_token, None)
-
-    @pytest.mark.integration
-    @pytest.mark.asyncio
-    async def test_evaluation_mode_random_sample(self):
-        """Random-sample eval create payload is rejected or accepted — never skipped."""
-        from fastapi.testclient import TestClient
-        from src.api import app
-        from src.utilities.security import verify_supabase_token
-
-        async def override_verify_token():
-            return {"sub": "test-user-id", "aud": "test-project"}
-
-        app.dependency_overrides[verify_supabase_token] = override_verify_token
-        try:
-            client = TestClient(app)
-            response = client.post(
-                "/api/v1/eval/jobs",
-                json={"mode": "random", "sample_size": 3, "hours": 1.0},
-            )
-            assert response.status_code in {200, 201, 202, 400, 404, 422, 501, 503}
-        finally:
-            app.dependency_overrides.pop(verify_supabase_token, None)

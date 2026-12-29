@@ -315,43 +315,6 @@ class ValidationTask(BaseModel):
     expires_at: datetime | None = Field(None)
 
 
-class ValidationRequest(BaseModel):
-    """
-    Request for validation operation.
-
-
-    Attributes
-    ----------
-    _ : object
-        See implementation.
-    """
-
-    model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "content": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2",
-                "content_type": "tac",
-                "layers": ["airport_icao", "tac_syntax"],
-                "iwxxm_version": "3.0.1",
-            }
-        }
-    )
-
-    content: str = Field(
-        ...,
-        description="Content to validate (METAR TAC or IWXXM XML)",
-        min_length=1,
-        examples=["METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2"],
-    )
-    content_type: str = Field(
-        "tac",
-        description=("Content type: 'tac' (METAR TAC), 'xml' (IWXXM XML), or 'iwxxm' (alias of xml)"),
-        examples=["tac", "xml", "iwxxm"],
-    )
-    layers: list[ValidationLayer] | None = Field(None, description="Specific layers to validate (None = all layers)")
-    iwxxm_version: str | None = Field(None, description="IWXXM version for validation context", examples=["3.0.1"])
-
-
 class ValidateRequest(BaseModel):
     """
     Request for IWXXM validation via JSON body.

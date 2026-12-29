@@ -1,9 +1,9 @@
 /**
  * Station-centric live map drill-in panel. [Corpus: product §F37/F9/F39] [Corpus: ui-style]
  */
-/* eslint-disable complexity, react-hooks/set-state-in-effect */
+/* eslint-disable complexity */
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { airports } from '@/utils/airportsData';
 import { formatObservedAt, LIVE_MAP_SEND_TO_CONVERTER } from '@/utils/liveMap';
 import {
@@ -11,17 +11,13 @@ import {
   latestReportForProduct,
   LIVE_MAP_DRILL_DECODE,
   LIVE_MAP_DRILL_EMPTY,
-  LIVE_MAP_DRILL_HEALTH,
   LIVE_MAP_DRILL_METAR,
-  LIVE_MAP_DRILL_OPEN_HEALTH,
   LIVE_MAP_DRILL_SPECI,
   LIVE_MAP_DRILL_TAF,
   LIVE_MAP_DRILL_TREND,
   speciIntroducedSinceMetar,
-  stationHealthFlagVisible,
 } from '@/utils/liveMapStationDrilldown';
 import type { StationCluster } from '@/utils/liveMapStationCluster';
-import { fetchStationHealthDetail } from '@/utils/stationHealthApi';
 import { useLiveMapStationDecode } from '@/hooks/useLiveMapStationDecode';
 import { DecodePanel } from './DecodePanel';
 import { StationDrilldownReportSection } from './StationDrilldownReportSection';
@@ -30,10 +26,9 @@ import {
   StationDrilldownChips,
   StationDrilldownKeyGrid,
 } from './StationDrilldownSummary';
-import { metarSlotCounts, type HealthTier1Row } from '@/utils/liveMapStationCard';
 
 /**
- * Station drill-down: latest METAR/TAF/SPECI, decode, trend compare, health.
+ * Station drill-down: latest METAR/TAF/SPECI, decode, trend compare.
  *
  * @param props.cluster - Same-station cluster
  * @param props.onLoad - Send TAC to Convert
@@ -77,29 +72,6 @@ export function StationDrilldownPanel({
     Boolean(decodeProduct),
   );
 
-  const [healthGrade, setHealthGrade] = useState<string | undefined>();
-  const [healthTier1, setHealthTier1] = useState<HealthTier1Row[]>([]);
-  const [healthError, setHealthError] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setHealthError(false);
-    fetchStationHealthDetail(icao, controller.signal)
-      .then((body) => {
-        const window = body.windows?.['6h'] ?? Object.values(body.windows ?? {})[0];
-        setHealthGrade(window?.overall_grade);
-        setHealthTier1(window?.tier1_dimensions ?? []);
-      })
-      .catch(() => {
-        setHealthGrade(undefined);
-        setHealthTier1([]);
-        setHealthError(true);
-      });
-    return () => controller.abort();
-  }, [icao]);
-
-  const showHealthFlag = stationHealthFlagVisible(healthGrade, healthTier1);
-
   return (
     <div
       data-testid="live-map-station-drilldown"
@@ -119,31 +91,6 @@ export function StationDrilldownPanel({
           </span>
         ) : null}
       </header>
-
-      {showHealthFlag ? (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs dark:border-amber-900 dark:bg-amber-950/40">
-          <span data-testid="live-map-station-health-flag">
-            {LIVE_MAP_DRILL_HEALTH}: grade {healthGrade ?? '—'}
-          </span>
-          {onOpenStationHealth ? (
-            <button
-              type="button"
-              className="ml-2 font-medium text-amber-900 underline dark:text-amber-200"
-              data-testid="live-map-station-health-link"
-              onClick={(event) => {
-                event.stopPropagation();
-                onOpenStationHealth(icao);
-              }}
-            >
-              {LIVE_MAP_DRILL_OPEN_HEALTH}
-            </button>
-          ) : null}
-        </div>
-      ) : healthError ? null : (
-        <p className="text-xs text-gray-500" data-testid="live-map-station-health-ok">
-          Station health: no Tier-1 concerns in the latest window.
-        </p>
-      )}
 
       <StationDrilldownKeyGrid
         metarTac={newest?.tac}
@@ -168,11 +115,7 @@ export function StationDrilldownPanel({
         onLoad={onLoad}
       />
 
-      <StationDrilldownChips
-        speciCount={speciRows.length}
-        trend={trend}
-        slots={metarSlotCounts(healthTier1)}
-      />
+      <StationDrilldownChips speciCount={speciRows.length} trend={trend} />
       <section data-testid="live-map-drill-speci">
         <h4 className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
           {LIVE_MAP_DRILL_SPECI}

@@ -15,15 +15,6 @@ class LoadProfile:
     auth_mode: str
     auth_base_url: str
     target_iwxxm_version: str
-    validation_layers: str
-    evaluation_enabled: bool
-
-
-def _env_bool(name: str, default: bool) -> bool:
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _build_profile(name: str) -> LoadProfile:
@@ -69,8 +60,6 @@ def _build_profile(name: str) -> LoadProfile:
         auth_mode=auth_mode,
         auth_base_url=auth_base_url,
         target_iwxxm_version=os.getenv("LOCUST_IWXXM_VERSION", "2025-2"),
-        validation_layers=os.getenv("LOCUST_VALIDATION_LAYERS", "airport_icao,tac_syntax"),
-        evaluation_enabled=_env_bool("LOCUST_ENABLE_EVALUATION", default=False),
     )
 
 

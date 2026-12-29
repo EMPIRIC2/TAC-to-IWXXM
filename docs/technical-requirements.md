@@ -103,7 +103,6 @@ the shared controls. The pages follow in later phases.
 | TR-U08 | Existing gates hold: 500 lines per file, complexity 10, 100% coverage, jsdoc, operator copy catalog. Existing e2e test ids stay where the element stays; specs change in the same pull request where it does not. | `make validate-fast` and the frontend gates pass. |
 | TR-U09 | Use the repository shadcn components (Button, Badge, StatusBanner, ValidityStrip) restyled to the tokens. lucide icons at 16px. | No look-alike component is added. |
 | TR-U10 | Preferences persist in browser storage for guests and in the account when the operator is signed in. | Phase 1 stores them in the browser for every operator. Phase 3: Save on Preferences also writes a copy to the Supabase user metadata when signed in, and the page loads that copy when it is newer than the browser's (TC-UIR3-003). |
-| TR-U11 | Consent, usage events and error reports are stored in DO Postgres (`privacy_consent_records`, `usage_events`, `error_reports`). The server refuses events and error reports without the matching consent, accepts only fixed event names and fields (no report text, station identifier or email), scrubs error text, and offers a copy and delete by the browser's random client id. Retention, hosting country, data controller, privacy contact and re-ask interval are operator values in `apps/frontend/src/data/privacyNotice.json` (and `PRIVACY_RETENTION_DAYS`). | `test_privacy_analytics_tr17.py` (TC-UIR3-007); browser side TC-UIR3-001, TC-UIR3-002. Session brief TR-17. |
 | TR-U12 | Delete account and sign out everywhere go through Supabase Auth: `DELETE /api/v1/account` removes the caller's synced work sessions and then the Auth user with the server secret key; sign out everywhere uses the global scope. | `test_account_delete_tr18.py` (TC-UIR3-008); TC-UIR3-004. Session brief TR-18. |
 
 ## Conversion and validation
@@ -132,7 +131,7 @@ the shared controls. The pages follow in later phases.
 | ID | Requirement | Pass criterion |
 |----|-------------|----------------|
 | TR-R01 | Keep semantic and exchange profiles distinct | Resolver behavior matches [domain-contract.md](domain-contract.md) |
-| TR-R02 | Ship the conversion profile catalog in the API image | Dockerfile copies `config/profiles`; catalog GET succeeds |
+| TR-R02 | Ship the conversion profile catalog in the API image | Dockerfile copies `config/profiles` |
 | TR-R03 | Keep lint issue catalog and provenance map under `config/rules/` | Drift tests and provenance canary pass |
 | TR-R04 | Follow TAC lint, convert, XSD, then Schematron for quality bars | Domain contract pipeline gates hold |
 

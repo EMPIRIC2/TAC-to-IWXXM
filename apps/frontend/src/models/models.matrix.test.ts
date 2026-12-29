@@ -16,15 +16,10 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import * as ModelsBarrel from './index';
 import type { Airport } from './airport';
-import type { HealthResponse, MassIngestResponse } from './api';
+import type { HealthResponse } from './api';
 import type { ConvertedFile } from './fileConverter';
 import type { LivePlace, LiveReport } from './liveMap';
-import type {
-  ConversionResponse,
-  GroupTraceEntry,
-  QualityMetricsIssue,
-  QualityMetricsResidual,
-} from './openapi';
+import type { ConversionResponse, GroupTraceEntry } from './openapi';
 import type {
   WorkSessionConversionLog,
   WorkSessionConversionParams,
@@ -108,15 +103,6 @@ describe('frontend models split matrix', () => {
         Array.isArray(value.reports);
       expect(isLivePlace(bad)).toBe(false);
     });
-
-    it('rejects mass-ingest responses missing results', () => {
-      const candidate = {
-        total: 1,
-        successful: 0,
-        failed: 1,
-      } as Partial<MassIngestResponse>;
-      expect(Array.isArray(candidate.results)).toBe(false);
-    });
   });
 
   describe('mutation create/update/delete success', () => {
@@ -154,25 +140,6 @@ describe('frontend models split matrix', () => {
     });
   });
 
-  describe('mutation failure', () => {
-    it('rejects empty mass-ingest style payloads (non-dissem residual)', () => {
-      const parseFiles = (raw: string): MassIngestResponse | null => {
-        try {
-          const parsed: unknown = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-            return null;
-          }
-          return parsed as MassIngestResponse;
-        } catch {
-          return null;
-        }
-      };
-      expect(parseFiles('[]')).toBeNull();
-      expect(parseFiles('{')).toBeNull();
-      expect(parseFiles('{"accepted_count":0}')?.accepted_count).toBe(0);
-    });
-  });
-
   describe('read/query success', () => {
     it('loads airport catalog entries with Airport shape', () => {
       const sample: Airport | undefined = airportsData[0];
@@ -189,15 +156,6 @@ describe('frontend models split matrix', () => {
       const report: LiveReport = { observed_at: '2026-01-01T00:00:00Z', tac: 'METAR' };
       expect(health.status).toBe('healthy');
       expect(report.tac).toContain('METAR');
-    });
-  });
-
-  describe('read/query failure', () => {
-    it('treats missing quality-metrics residual fields as empty', () => {
-      const residual: QualityMetricsResidual = {};
-      const issue: QualityMetricsIssue = {};
-      expect(residual.message ?? null).toBeNull();
-      expect(issue.code ?? null).toBeNull();
     });
   });
 

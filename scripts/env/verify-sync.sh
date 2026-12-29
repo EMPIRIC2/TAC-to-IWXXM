@@ -65,7 +65,7 @@ if [[ -f "$ENV_FILE" ]]; then
     warn "SUPABASE_SECRET_KEY not set (required for create_admin_user.py only)"
   fi
   if [[ -z "${DATABASE_URL:-}" ]]; then
-    warn "DATABASE_URL not set (required for evaluation jobs + statistics)"
+    warn "DATABASE_URL not set (required for work sessions + statistics)"
   fi
 fi
 

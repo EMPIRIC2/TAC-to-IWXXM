@@ -7,18 +7,18 @@ from collections.abc import Callable
 from typing import Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
 
 from metar_shared.supabase_env import get_supabase_secret_key, get_supabase_url
 
 try:
-    from ..services import account_deletion, privacy_store
+    from ..services import account_deletion
     from ..utilities.abuse_controls import get_limiter
     from ..utilities.security import verify_supabase_token
 except ImportError:  # pragma: no cover - script load
-    from services import account_deletion, privacy_store  # type: ignore[no-redef]
+    from services import account_deletion  # type: ignore[no-redef]
     from utilities.abuse_controls import get_limiter  # type: ignore[no-redef]
     from utilities.security import verify_supabase_token  # type: ignore[no-redef]
 
@@ -119,10 +119,9 @@ def _admin_config() -> tuple[str, str]:
 def delete_account(
     request: Request,
     claims: dict[str, Any] = Depends(verify_supabase_token),
-    client_id: UUID | None = Query(default=None, description="Browser id whose usage data is also deleted."),
 ) -> dict[str, Any]:
     """
-    Delete the signed-in account, its saved work sessions, and optional browser data.
+    Delete the signed-in account and its saved work sessions.
 
     Parameters
     ----------
@@ -130,8 +129,6 @@ def delete_account(
         Incoming request (rate limit).
     claims : dict
         Verified token claims.
-    client_id : UUID or None
-        Browser id whose usage events and error reports are also deleted.
 
     Returns
     -------
@@ -149,7 +146,6 @@ def delete_account(
     try:
         deleted = account_deletion.delete_account(
             user_id,
-            client_id=client_id,
             delete_auth_user=lambda: account_deletion.admin_delete_auth_user(
                 user_id, supabase_url=url, secret_key=secret
             ),
@@ -157,7 +153,7 @@ def delete_account(
     except account_deletion.AuthDeleteFailedError as exc:
         logger.warning("Account delete refused by Auth Admin API for user %s: %s", user_id, exc)
         raise _error(status.HTTP_502_BAD_GATEWAY, "auth_delete_failed") from exc
-    except (privacy_store.PrivacyStoreUnavailableError, SQLAlchemyError) as exc:
+    except (account_deletion.AccountStoreUnavailableError, SQLAlchemyError) as exc:
         raise _error(status.HTTP_503_SERVICE_UNAVAILABLE, "account_deletion_unavailable") from exc
     return {"deleted": True, "deleted_work_sessions": deleted}
 

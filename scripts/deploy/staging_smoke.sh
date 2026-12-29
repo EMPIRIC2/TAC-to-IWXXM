@@ -76,21 +76,6 @@ if ! grep -q 'computed_at' /tmp/staging-live-map-eval.json 2>/dev/null; then
 fi
 echo "GET /api/v1/live-map/eval → 200 (computed_at present)"
 
-# Staging keeps public POST refresh off (LIVE_MAP_EVAL_REFRESH_ENABLED=false).
-refresh_code="$(curl -sS -o /tmp/staging-live-map-eval-refresh.json -w '%{http_code}' --max-time 30 \
-  -X POST "${API_URL}/api/v1/live-map/eval/refresh" || echo 000)"
-if [[ "${refresh_code}" != "404" ]]; then
-  echo "::warning::HTTPS POST live-map/eval/refresh → ${refresh_code}; trying Host-header via LB"
-  refresh_code="$(curl -sS -o /tmp/staging-live-map-eval-refresh.json -w '%{http_code}' --max-time 30 \
-    -X POST -H "Host: ${API_HOST}" "http://${LB_IP}/api/v1/live-map/eval/refresh" || echo 000)"
-fi
-if [[ "${refresh_code}" != "404" ]]; then
-  echo "::error::POST /api/v1/live-map/eval/refresh expected 404 (refresh disabled), got ${refresh_code}"
-  cat /tmp/staging-live-map-eval-refresh.json 2>/dev/null || true
-  exit 1
-fi
-echo "POST /api/v1/live-map/eval/refresh → 404 (disabled; cron owns writes)"
-
 # FR-064 / NFR-028 — Station health eval benchmark (reuses FR-045 snapshot; #1717)
 bench_code="$(curl -sS -o /tmp/staging-eval-benchmark.json -w '%{http_code}' --max-time 30 \
   "${API_URL}/api/v1/station-health/eval-benchmark" || echo 000)"

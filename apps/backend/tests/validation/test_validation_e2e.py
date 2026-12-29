@@ -12,7 +12,6 @@ if str(SRC_DIR) not in sys.path:
 
 from src.schemas.airport import get_airport_validator
 from src.schemas.validation import ValidationLayer
-from src.services.evaluation_service import EvaluationService
 from src.services.validation import ValidationError, get_validation_service
 
 
@@ -62,29 +61,6 @@ class TestCompleteValidationWorkflow:
         aggregated = service.validate_all_layers(tac)
         assert aggregated.passed is True
         assert aggregated.total_issues == 1
-
-    def test_evaluation_service_with_xml_comparison(self):
-        """Test evaluation service XML comparison workflow."""
-        evaluator = EvaluationService()
-
-        # Our generated XML
-        our_xml = """<?xml version="1.0"?>
-        <METAR>
-            <temperature unit="C">15</temperature>
-            <dewpoint unit="C">10</dewpoint>
-            <wind speed="12" direction="270"/>
-        </METAR>"""
-
-        # Reference XML (identical structure)
-        their_xml = our_xml
-
-        # Compare
-        result = evaluator.compare_iwxxm(our_xml, their_xml)
-
-        assert result.passed is True
-        assert result.our_elements == result.their_elements
-        assert len(result.missing_elements) == 0
-        assert len(result.extra_elements) == 0
 
     def test_validation_with_various_icao_formats(self):
         """Test ICAO extraction and validation with various formats."""

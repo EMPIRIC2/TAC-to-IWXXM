@@ -7,7 +7,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HELP_SECTIONS } from '@/utils/helpPageCopy';
-import * as analytics from '@/utils/usageAnalytics';
 import { HelpPage } from './HelpPage';
 import { ConfirmDialog } from './page/ConfirmDialog';
 import { tipPosition } from '@/utils/tipPosition';
@@ -21,7 +20,6 @@ describe('HelpPage', () => {
 
   it('shows six closed sections and opens one at a time', async () => {
     const user = userEvent.setup();
-    const track = vi.spyOn(analytics, 'trackUsage').mockReturnValue(false);
     render(<HelpPage onNavigate={onNavigate} />);
     expect(screen.getByRole('heading', { level: 1, name: 'Help' })).toBeInTheDocument();
     for (const section of HELP_SECTIONS) {
@@ -45,7 +43,6 @@ describe('HelpPage', () => {
     await user.click(
       within(screen.getByTestId('help-section-paste-tac')).getByRole('button'),
     );
-    expect(track).toHaveBeenCalledTimes(2);
   });
 
   it('follows in-app links, Glossary, Code names, Rule catalogs, and feedback', async () => {

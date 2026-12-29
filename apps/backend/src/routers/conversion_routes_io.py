@@ -197,14 +197,6 @@ async def convert(
         description="Rejected. Presets are not accepted on convert. Use conversion_library_id.",
         include_in_schema=False,
     ),
-    conversion_template_id: str = Form(
-        default="",
-        description=(
-            "Optional conversion template id (first-party or custom). When set for a "
-            "custom template, requires Bearer JWT and ownership (or shared); unknown "
-            "ids are rejected."
-        ),
-    ),
     conversion_library_id: str = Form(
         default="",
         description="Conversion library asset id (resolves engine profile).",

@@ -39,18 +39,6 @@ const SITE_TERMS_PREFS = JSON.stringify({
   termsAcknowledgedAt: '2026-01-01T00:00:00.000Z',
 });
 
-/**
- * A stored "No thanks" consent choice so the first-visit consent banner
- * (fixed to the bottom of the window) does not cover controls in specs that
- * are not about consent. The consent spec clears it. [Corpus: fr FR-100]
- */
-const CONSENT_RECORD = JSON.stringify({
-  analytics: false,
-  errorReports: false,
-  recordedAt: '2026-12-18T00:00:00.000Z',
-  source: 'banner',
-});
-
 /** Origins to seed: local dev stack plus the configured base URL origin. */
 export function siteTermsSeedOrigins(baseUrl: string): string[] {
   const origins = new Set<string>(LOCAL_SEED_ORIGINS);
@@ -71,10 +59,7 @@ export function buildSiteTermsStorageState(baseUrl: string): {
     cookies: [],
     origins: siteTermsSeedOrigins(baseUrl).map((origin) => ({
       origin,
-      localStorage: [
-        { name: 'tac_privacy_preferences', value: SITE_TERMS_PREFS },
-        { name: 'tac-to-iwxxm.consent', value: CONSENT_RECORD },
-      ],
+      localStorage: [{ name: 'tac_privacy_preferences', value: SITE_TERMS_PREFS }],
     })),
   };
 }

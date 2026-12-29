@@ -105,10 +105,7 @@ fi
 write_body "$output_file"
 
 if [[ -n "$write_out" && "$write_out" == *http_code* ]]; then
-  # Staging keeps public eval refresh off (FR-045 / LIVE_MAP_EVAL_REFRESH_ENABLED=false).
-  if [[ "$method" == "POST" && "$url" == *live-map/eval/refresh* ]]; then
-    echo "404"
-  elif [[ "$url" == *station-health/eval-benchmark*icao=BAD* ]]; then
+  if [[ "$url" == *station-health/eval-benchmark*icao=BAD* ]]; then
     echo "400"
   else
     echo "200"

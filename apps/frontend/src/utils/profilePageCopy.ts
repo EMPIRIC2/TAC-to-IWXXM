@@ -5,7 +5,6 @@
 
 import type { AppPreferences } from './appPreferences';
 import { REPORT_TYPE_OPTIONS } from './appPreferences';
-import { consentResultText, type ConsentRecord } from './consent';
 import {
   COLOUR_VISION_OPTIONS,
   TEXT_SIZE_OPTIONS,
@@ -48,7 +47,8 @@ export const PROFILE_COPY = {
   wis2In: 'Not connected yet.',
   wis2Out: 'Sign in to set up publishing to WIS2.',
   beta: 'Beta',
-  privacyLabel: 'Privacy and analytics',
+  privacyLabel: 'Privacy',
+  privacyAnswer: 'What the app stores. No usage analytics.',
   dataLabel: 'Your data',
   dataAnswer: 'Export, clear this browser, or delete your account.',
   exportRow: 'Download your history and settings',
@@ -65,11 +65,10 @@ export const PROFILE_COPY = {
     'This removes your account and the history synced to it. Reports kept only in this browser stay here. It cannot be undone.',
   clearTitle: 'Clear what is stored in this browser?',
   clearBody:
-    'This removes history, drafts, preferences and your analytics choice from this browser, and turns analytics off. Your sign-in stays as it is. It cannot be undone.',
+    'This removes history, drafts and preferences from this browser. Your sign-in stays as it is. It cannot be undone.',
   setupHeading: 'Setup',
   setupSignedIn: 'Signed in',
   setupDetails: 'Your details',
-  setupAnalytics: 'Analytics choice made',
   setupWis2: 'WIS2 connected',
   done: 'Done',
   todo: 'To do',
@@ -121,18 +120,6 @@ export function betaSummary(on: boolean): string {
 }
 
 /**
- * Privacy summary.
- *
- * @param record - Consent choice, or null
- * @returns One line
- * @example
- * const _ = true;
- */
-export function privacySummary(record: ConsentRecord | null): string {
-  return consentResultText(record?.analytics === true, record?.errorReports === true);
-}
-
-/**
  * One setup checklist line.
  * @example
  * const _ = true;
@@ -147,20 +134,14 @@ export interface SetupItem {
  *
  * @param signedIn - Signed in
  * @param hasName - Name is set
- * @param hasConsent - A consent choice is stored
- * @returns Four lines
+ * @returns Three lines
  * @example
  * const _ = true;
  */
-export function setupItems(
-  signedIn: boolean,
-  hasName: boolean,
-  hasConsent: boolean,
-): SetupItem[] {
+export function setupItems(signedIn: boolean, hasName: boolean): SetupItem[] {
   return [
     { text: PROFILE_COPY.setupSignedIn, done: signedIn },
     { text: PROFILE_COPY.setupDetails, done: signedIn && hasName },
-    { text: PROFILE_COPY.setupAnalytics, done: hasConsent },
     { text: PROFILE_COPY.setupWis2, done: false },
   ];
 }

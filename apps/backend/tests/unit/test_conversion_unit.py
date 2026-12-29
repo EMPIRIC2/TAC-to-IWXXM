@@ -7,7 +7,6 @@ from src.utilities.conversion import (
     ConversionError,
     _detect_product,
     _extract_icao_from_tac,
-    convert_metar_tac,
     convert_metar_tac_with_metadata,
 )
 
@@ -61,12 +60,6 @@ def test_convert_metar_rolls_future_day_to_previous_month() -> None:
     )
     assert "2026-11-08T12:00:00Z" in xml
     assert "2026-12-08" not in xml
-
-
-def test_convert_metar_tac_deprecated() -> None:
-    with pytest.warns(DeprecationWarning, match=r"."):
-        xml = convert_metar_tac("METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=")
-    assert "<?xml" in xml
 
 
 def test_convert_parse_error_raises() -> None:

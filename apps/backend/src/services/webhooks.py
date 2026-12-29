@@ -361,38 +361,6 @@ class WebhookService:
             },
         )
 
-    async def notify_bulk_completed(
-        self,
-        total_files: int,
-        successful: int,
-        failed: int,
-        duration_ms: int,
-    ) -> None:
-        """
-        Send notification for bulk conversion completion.
-
-        Parameters
-        ----------
-        total_files : object
-            Total number of files processed
-        successful : object
-            Number of successful conversions
-        failed : object
-            Number of failed conversions
-        duration_ms : object
-            Total processing duration
-        """
-        await self.send_webhook(
-            event="bulk.completed",
-            data={
-                "total_files": total_files,
-                "successful": successful,
-                "failed": failed,
-                "success_rate": round(successful / total_files * 100, 2) if total_files > 0 else 0,
-                "duration_ms": duration_ms,
-            },
-        )
-
 
 # Singleton instance
 webhook_service = WebhookService()

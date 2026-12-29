@@ -16,7 +16,6 @@ from src.api import app  # noqa: E402
 from src.utilities.security import verify_supabase_token  # noqa: E402
 
 SAMPLE_METAR = "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005"
-SAMPLE_METAR_2 = "METAR KLAX 231753Z 25008KT 10SM FEW020 18/12 A2992"
 
 
 @pytest.fixture
@@ -49,26 +48,6 @@ class TestIntegrationConversion:
         assert data["successful"] >= 1
         assert len(data["results"]) >= 1
         assert "<iwxxm:METAR" in data["results"][0]["content"]
-
-    def test_end_to_end_batch_conversion_zip(self, client):
-        """E2E: Batch convert multiple METARs to ZIP."""
-        files = [
-            ("files", ("m1.tac", SAMPLE_METAR, "text/plain")),
-            ("files", ("m2.tac", SAMPLE_METAR_2, "text/plain")),
-        ]
-        r = client.post("/api/v1/convert-zip", files=files)
-        assert r.status_code == 200
-        assert "application/zip" in r.headers.get("content-type", "")
-
-    def test_integration_multiple_endpoints(self, client):
-        """Test integration between different API endpoints."""
-        # Convert single
-        r1 = client.post("/api/v1/convert", data={"manual_text": SAMPLE_METAR})
-        assert r1.status_code == 200
-
-        # Convert to ZIP
-        r2 = client.post("/api/v1/convert-zip", data={"manual_text": SAMPLE_METAR})
-        assert r2.status_code == 200
 
 
 class TestAPIIntegration:

@@ -366,16 +366,6 @@ class TestE2EHealthAndConnectivity:
         assert "timestamp" in data
         assert "service" in data
 
-    @pytest.mark.asyncio
-    async def test_database_connectivity(self, e2e_client, e2e_environment_check):
-        """Test database connection is working."""
-        # This endpoint should require database access
-        response = await e2e_client.get("/api/v1/translation/centre-info")
-        assert response.status_code == 200
-        data = response.json()
-        # Centre info returns individual centre fields
-        assert "centre_name" in data or "supported_iwxxm_versions" in data
-
 
 # =============================================================================
 # E2E Tests: Authentication Flow
@@ -388,19 +378,9 @@ class TestE2EAuthenticationFlow:
     @pytest.mark.asyncio
     async def test_unauthenticated_access_denied(self, e2e_client):
         """Test that protected endpoints reject unauthenticated requests."""
-        # Try to create an evaluation job without authentication header
-        response = await e2e_client.post(
-            "/api/v1/eval/jobs",
-            json={
-                "mode": "single",
-                "station_ids": ["KJFK"],
-                "hours": 1,
-            },
-            # No Authorization header
-        )
+        response = await e2e_client.get("/api/v1/work-sessions")
 
-        # Denied, or unavailable when the stack has no evaluation store
-        assert response.status_code in [401, 403, 404, 503]
+        assert response.status_code in [401, 403]
 
     @pytest.mark.asyncio
     async def test_authenticated_conversion(self, e2e_client, e2e_auth_token):
@@ -421,12 +401,13 @@ class TestE2EAuthenticationFlow:
 
     @pytest.mark.asyncio
     async def test_token_validation_and_user_context(self, e2e_client, e2e_auth_token):
-        """Test that authentication provides correct user context."""
-        # Access endpoint that uses user context (evaluation jobs)
-        response = await e2e_client.get("/api/v1/eval/jobs", headers={"Authorization": f"Bearer {e2e_auth_token}"})
+        """A real token reads its own sessions; the unsigned local token is refused."""
+        response = await e2e_client.get("/api/v1/work-sessions", headers={"Authorization": f"Bearer {e2e_auth_token}"})
 
-        # Eval store may be absent on lean stacks; still must not skip the test.
-        assert response.status_code in {200, 404, 500, 501, 503}
+        # Without E2E_TEST_EMAIL the fixture returns an unsigned token, which must not work.
+        # With a real token, 503 means the stack has no session store.
+        expected = {200, 503} if os.getenv("E2E_TEST_EMAIL") else {401}
+        assert response.status_code in expected
 
 
 # =============================================================================
@@ -502,30 +483,6 @@ class TestE2EConversionPipeline:
                 validation = result["validation"]
                 assert isinstance(validation, dict)
 
-    @pytest.mark.asyncio
-    async def test_conversion_with_zip_download(self, e2e_client):
-        """Test conversion with ZIP file download."""
-        metars = [
-            "METAR KJFK 121853Z 24008KT 10SM FEW250 M04/M17 A3034",
-            "METAR EGLL 121850Z 09012KT 9999 FEW040 05/M01 Q1023",
-        ]
-
-        response = await e2e_client.post("/api/v1/convert-zip", json={"metars": metars, "version": "2023-1"})
-
-        assert response.status_code == 200
-        assert response.headers["content-type"] == "application/zip"
-        assert "content-disposition" in response.headers
-        # Accept both new and old filename formats
-        assert "iwxxm" in response.headers["content-disposition"].lower()
-        assert ".zip" in response.headers["content-disposition"]
-
-        # Verify ZIP content is non-empty
-        content = response.content
-        assert len(content) > 0
-
-        # Basic ZIP signature check
-        assert content[:4] == b"PK\x03\x04"
-
 
 # =============================================================================
 # E2E Tests: Evaluation Job Workflow
@@ -592,33 +549,6 @@ class TestE2EFullEndpointCoverage:
         assert "results" in data or "conversions" in data
 
     @pytest.mark.asyncio
-    async def test_validation_endpoint_tac(self, e2e_client):
-        """Test POST /api/v1/validation/tac - Validate METAR TAC format."""
-        response = await e2e_client.post(
-            "/api/v1/validation/tac", json={"metar_tac": "METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034"}
-        )
-        # Endpoint may not exist or may require different format
-        assert response.status_code in [200, 400, 404, 422]
-
-    @pytest.mark.asyncio
-    async def test_validation_endpoint_xml(self, e2e_client):
-        """Test POST /api/v1/validation/xml - Validate IWXXM XML."""
-        # First generate some valid IWXXM
-        convert_response = await e2e_client.post(
-            "/api/v1/convert",
-            json={"metars": ["METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034"], "version": "2023-1"},
-        )
-
-        if convert_response.status_code == 200:
-            data = convert_response.json()
-            results = data.get("results", data.get("conversions", []))
-            if results and len(results) > 0:
-                xml_data = results[0].get("iwxxm_xml") or results[0].get("xml")
-                if xml_data:
-                    response = await e2e_client.post("/api/v1/validation/xml", json={"iwxxm_xml": xml_data})
-                    assert response.status_code in [200, 400, 422]
-
-    @pytest.mark.asyncio
     async def test_versions_endpoint(self, e2e_client):
         """Test GET /api/v1/versions - List supported IWXXM versions."""
         response = await e2e_client.get("/api/v1/versions")
@@ -628,35 +558,12 @@ class TestE2EFullEndpointCoverage:
         assert "default_version" in data or "versions" in data or "supported_versions" in data
 
     @pytest.mark.asyncio
-    async def test_schema_status_endpoint(self, e2e_client):
-        """Test GET /api/v1/schema-status - Get schema availability."""
-        response = await e2e_client.get("/api/v1/schema-status")
-        assert response.status_code == 200
-        data = response.json()
-        assert "schemas" in data or "status" in data or isinstance(data, dict)
-
-    @pytest.mark.asyncio
     async def test_health_endpoint(self, e2e_client):
         """Test GET /health - Basic health check."""
         response = await e2e_client.get("/health")
         assert response.status_code == 200
         data = response.json()
         assert "status" in data or "alive" in data or "ok" in str(data).lower()
-
-    @pytest.mark.asyncio
-    async def test_centre_info_endpoint(self, e2e_client):
-        """Test GET /api/v1/translation/centre-info - ICAO Translation Centre info."""
-        response = await e2e_client.get("/api/v1/translation/centre-info")
-        assert response.status_code == 200
-        data = response.json()
-        # Should have centre identification
-        assert isinstance(data, dict)
-
-    @pytest.mark.asyncio
-    async def test_airport_region_endpoint(self, e2e_client):
-        """Test GET /api/v1/translation/airport-region/{airport_code}."""
-        response = await e2e_client.get("/api/v1/translation/airport-region/KJFK")
-        assert response.status_code in [200, 404]  # May not know this airport
 
     @pytest.mark.asyncio
     async def test_compressed_upload_endpoint(self, e2e_client):
@@ -718,273 +625,6 @@ class TestE2EVersionAndSchemaEndpoints:
                 assert "version" in version
                 # Optional fields: status, rc_version, description
 
-    @pytest.mark.asyncio
-    async def test_schema_status_endpoint(self, e2e_client):
-        """Test /api/v1/schema-status endpoint."""
-        response = await e2e_client.get("/api/v1/schema-status")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # The endpoint returns schema metadata with multiple keys
-        # Check for expected structure (versions organized by channel + metadata)
-        assert isinstance(data, dict)
-        assert len(data) > 0
-
-    @pytest.mark.asyncio
-    async def test_schema_status_includes_mirroring_info(self, e2e_client):
-        """Test /api/v1/schema-status includes mirroring/RC information."""
-        response = await e2e_client.get("/api/v1/schema-status")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # Response should contain meaningful schema status data
-        assert len(str(data)) > 50  # Not just empty response
-
-
-# =============================================================================
-# E2E Tests: Validation Endpoints
-# =============================================================================
-
-
-class TestE2EValidationEndpoints:
-    """Test validation endpoints with real validation engine."""
-
-    @pytest.mark.asyncio
-    async def test_validate_single_valid_metar(self, e2e_client):
-        """Test /api/v1/validation/validate with valid METAR."""
-        valid_metar = "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2"
-
-        response = await e2e_client.post(
-            "/api/v1/validation/validate", json={"content": valid_metar, "content_type": "tac"}
-        )
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # Should have validation results
-        assert "passed" in data or "results" in data or isinstance(data, dict)
-
-    @pytest.mark.asyncio
-    async def test_validate_single_invalid_metar(self, e2e_client):
-        """Test /api/v1/validation/validate with invalid METAR."""
-        invalid_metar = "INVALID METAR DATA XYZ"
-
-        response = await e2e_client.post(
-            "/api/v1/validation/validate", json={"content": invalid_metar, "content_type": "tac"}
-        )
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # Invalid METAR should either have failed validation or issues
-        # Response structure varies, just check we get a response
-        assert isinstance(data, dict)
-
-    @pytest.mark.asyncio
-    async def test_validate_all_layers_executed(self, e2e_client):
-        """Test validation returns all 7 layers."""
-        metar = "METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034"
-
-        response = await e2e_client.post("/api/v1/validation/validate", json={"content": metar, "content_type": "tac"})
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # Check if results array exists and contains layer information
-        results = data.get("results", [])
-        if results:
-            # Each result should have layer information
-            for result in results:
-                assert "layer" in result or "name" in result
-
-    @pytest.mark.asyncio
-    async def test_validate_response_includes_timing(self, e2e_client):
-        """Test validation response includes execution timing."""
-        metar = "METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034"
-
-        response = await e2e_client.post("/api/v1/validation/validate", json={"content": metar, "content_type": "tac"})
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # Should have timing information
-        assert "execution_time_ms" in data or any("time" in k.lower() for k in data)
-
-    @pytest.mark.asyncio
-    async def test_validate_error_handling(self, e2e_client):
-        """Test validation error handling."""
-        # Send invalid JSON
-        response = await e2e_client.post(
-            "/api/v1/validation/validate",
-            json={},  # Missing required tac_text
-        )
-
-        # Should either reject or handle gracefully
-        assert response.status_code in [200, 400, 422]
-
-    @pytest.mark.asyncio
-    async def test_validate_multi_batch(self, e2e_client):
-        """Test /api/v1/validation/validate-multi with batch of METARs."""
-        metars = [
-            "METAR KJFK 121856Z 24010KT 10SM FEW250 M04/M17 A3034",
-            "METAR EGLL 121920Z 27015KT 9999 SCT030 08/04 Q1020",
-        ]
-
-        response = await e2e_client.post(
-            "/api/v1/validation/validate-multi", json={"contents": metars, "content_type": "tac"}
-        )
-
-        assert response.status_code in [200, 404, 422]  # May not exist yet or different schema
-
-        if response.status_code == 200:
-            data = response.json()
-            # Should return array of validation results
-            results = data.get("results", [])
-            assert len(results) == len(metars) or isinstance(data, list)
-
-    @pytest.mark.asyncio
-    async def test_validation_layers_endpoint(self, e2e_client):
-        """Test /api/v1/validation/layers endpoint."""
-        response = await e2e_client.get("/api/v1/validation/layers")
-
-        assert response.status_code in [200, 404]
-
-        if response.status_code == 200:
-            data = response.json()
-            # Should return list of validation layer definitions
-            assert isinstance(data, (list, dict))
-
-
-# =============================================================================
-# E2E Tests: ICAO OPMET Endpoints
-# =============================================================================
-
-
-class TestE2EICAOOPMETEndpoints:
-    """Test ICAO OPMET translation centre endpoints."""
-
-    @pytest.mark.asyncio
-    async def test_centre_info_endpoint(self, e2e_client):
-        """Test /api/v1/translation/centre-info endpoint."""
-        response = await e2e_client.get("/api/v1/translation/centre-info")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # Should return centre information
-        assert "centre_name" in data or "name" in data
-
-    @pytest.mark.asyncio
-    async def test_centre_info_has_test_values(self, e2e_client):
-        """Test centre-info returns configured TEST values."""
-        response = await e2e_client.get("/api/v1/translation/centre-info")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # Check for test configuration values
-        centre_name = data.get("centre_name") or data.get("name") or ""
-        centre_designator = data.get("centre_designator") or data.get("designator") or ""
-
-        # Should have values (either TEST or None is acceptable for demo)
-        assert isinstance(centre_name, str)
-        assert isinstance(centre_designator, str)
-
-    @pytest.mark.asyncio
-    async def test_centre_info_required_fields(self, e2e_client):
-        """Test centre-info includes required fields."""
-        response = await e2e_client.get("/api/v1/translation/centre-info")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # At minimum, should have some centre identification
-        assert len(data) > 0
-
-    @pytest.mark.asyncio
-    async def test_airport_region_lookup(self, e2e_client):
-        """Test /api/v1/translation/airport-region/{code} endpoint."""
-        response = await e2e_client.get("/api/v1/translation/airport-region/KJFK")
-
-        assert response.status_code in [200, 404]
-
-        if response.status_code == 200:
-            data = response.json()
-            # Should return region information for JFK (North American)
-            region = data.get("region") or data.get("icao_region") or ""
-            assert isinstance(region, str)
-
-    @pytest.mark.asyncio
-    async def test_airport_region_multiple_airports(self, e2e_client):
-        """Test airport region lookup for different regions."""
-        airports = {
-            "KJFK": "NAM",  # North America
-            "EDDF": "EUR",  # Europe
-            "RJTT": "APAC",  # Asia-Pacific
-        }
-
-        for airport_code in airports:
-            response = await e2e_client.get(f"/api/v1/translation/airport-region/{airport_code}")
-
-            # Endpoint may not exist, but test structure if it does
-            if response.status_code == 200:
-                data = response.json()
-                region = data.get("region") or data.get("icao_region") or ""
-                # Region lookup should work consistently
-                assert isinstance(region, str)
-
-    @pytest.mark.asyncio
-    async def test_icao_health_endpoint(self, e2e_client):
-        """Test /api/v1/translation/health endpoint."""
-        response = await e2e_client.get("/api/v1/translation/health")
-
-        assert response.status_code in [200, 404]
-
-        if response.status_code == 200:
-            data = response.json()
-            # Should include health status
-            assert isinstance(data, dict)
-
-
-# =============================================================================
-# E2E Tests: Enhanced Evaluation Job Workflow
-# NOTE: TEMPORARILY SUSPENDED - Background job processing will be re-enabled later
-# =============================================================================
-
-# -----------------------------------------------------------------------------
-# Active replacements for retired/suspended e2e suites ([Corpus: tests] no skip)
-# -----------------------------------------------------------------------------
-
-# OpenAPI contract fixture anchors (tests/contracts/openapi-interactions.json):
-# /api/v1/eval/jobs/{job_id}
-# /api/v1/eval/jobs/{job_id}/results
-# /api/v1/translation/statistics/by-region
-# /api/v1/translation/statistics/recent
-# /api/v1/translation/statistics
-
-
-@pytest.mark.asyncio
-async def test_eval_jobs_route_responds_without_skip(e2e_client, e2e_auth_token):
-    """Evaluation jobs list is reachable (store-backed); not a skipped suite."""
-    response = await e2e_client.get(
-        "/api/v1/eval/jobs",
-        headers={"Authorization": f"Bearer {e2e_auth_token}"},
-    )
-    assert response.status_code in {200, 401, 403, 404, 501, 503}
-
-
-@pytest.mark.asyncio
-async def test_eval_job_create_validation_without_skip(e2e_client, e2e_auth_token):
-    """Empty eval job create yields a client error, not an unhandled 500."""
-    response = await e2e_client.post(
-        "/api/v1/eval/jobs",
-        json={},
-        headers={"Authorization": f"Bearer {e2e_auth_token}"},
-    )
-    assert response.status_code in {400, 401, 403, 404, 422, 501}
-
 
 @pytest.mark.asyncio
 async def test_convert_endpoint_still_primary_e2e_path(e2e_client, e2e_auth_token):
@@ -995,19 +635,3 @@ async def test_convert_endpoint_still_primary_e2e_path(e2e_client, e2e_auth_toke
         headers={"Authorization": f"Bearer {e2e_auth_token}"},
     )
     assert response.status_code in {200, 400, 401, 403, 422}
-
-
-# OpenAPI G1 covered_by anchors — keep these literal paths in this file so
-# tests/contracts/openapi-interactions.json continues to name a covering test.
-_OPENAPI_PATH_ANCHORS = (
-    "/api/v1/eval/jobs/{job_id}",
-    "/api/v1/eval/jobs/{job_id}/results",
-    "/api/v1/translation/statistics/by-region",
-    "/api/v1/translation/statistics/recent",
-    "/api/v1/translation/statistics",
-)
-
-
-def test_openapi_contract_path_anchors_named_in_full_stack() -> None:
-    """Fixture covered_by paths stay discoverable after skip-suite trim."""
-    assert all(path.startswith("/api/v1/") for path in _OPENAPI_PATH_ANCHORS)

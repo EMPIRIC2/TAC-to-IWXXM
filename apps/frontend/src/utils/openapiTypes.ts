@@ -12,9 +12,6 @@ export type {
   LintIssueCatalogEntry,
   LintIssueCatalogResponse,
   LintTacResponse,
-  QualityMetricsIssue,
-  QualityMetricsResidual,
-  QualityMetricsSummary,
   ValidateResponse,
 } from '../models/openapi';
 

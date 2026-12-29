@@ -12,7 +12,6 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { seedBetaDisplay } from './playwright-beta-auth';
-import { dismissPrivacyNoticeIfPresent } from './playwright-e2e-helpers';
 
 /** One station point place with one METAR. */
 const stationPlace = (
@@ -56,7 +55,6 @@ async function openLiveMap(page: Page): Promise<void> {
   const item = page.getByTestId('shell-nav-visuals');
   // A cold dev server can take a while to serve the first page.
   await expect(item).toBeVisible({ timeout: 45_000 });
-  await dismissPrivacyNoticeIfPresent(page);
   await item.click();
   await expect(page.getByTestId('map-page')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('map-canvas')).toBeVisible({ timeout: 15_000 });

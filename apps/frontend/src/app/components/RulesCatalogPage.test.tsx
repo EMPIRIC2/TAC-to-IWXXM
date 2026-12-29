@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as api from '@/utils/api';
 import * as hits from '@/utils/ruleHits';
-import * as analytics from '@/utils/usageAnalytics';
 import { RulesCatalogPage } from './RulesCatalogPage';
 
 const ISSUES = [
@@ -156,9 +155,8 @@ describe('RulesCatalogPage', () => {
     );
   });
 
-  it('searches by code or words and counts the search once', async () => {
+  it('searches by code or words', async () => {
     const user = userEvent.setup();
-    const track = vi.spyOn(analytics, 'trackUsage').mockReturnValue(true);
     render(<RulesCatalogPage onNavigate={onNavigate} />);
     await screen.findByText('1 rule. Each one blocks conversion.');
     await user.type(screen.getByTestId('lint-validation-catalog-search'), 'cloud');
@@ -168,8 +166,6 @@ describe('RulesCatalogPage', () => {
     expect(
       within(group('error')).getByText('None match these filters.'),
     ).toBeInTheDocument();
-    expect(track).toHaveBeenCalledTimes(1);
-    expect(track).toHaveBeenCalledWith('catalog_search', '/rule-catalogs');
     await user.click(head('error'));
     expect(
       within(group('error')).getByText('No errors match these filters.'),

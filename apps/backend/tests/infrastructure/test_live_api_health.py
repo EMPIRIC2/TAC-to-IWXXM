@@ -101,51 +101,6 @@ class TestLiveAPIHealth:
         # Performance check
         assert duration < VERSION_CHECK_THRESHOLD
 
-    @pytest.mark.live_api
-    @pytest.mark.asyncio
-    async def test_schema_status_endpoint(self, live_client_public):
-        """Test /api/v1/schema-status endpoint."""
-        response = await live_client_public.get("/api/v1/schema-status")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert "supported_versions" in data or "stable" in data or "all" in data
-
-    @pytest.mark.live_api
-    @pytest.mark.asyncio
-    async def test_translation_centre_info(self, live_client_public):
-        """Test /api/v1/translation/centre-info endpoint."""
-        response = await live_client_public.get("/api/v1/translation/centre-info")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert "centre_name" in data
-        assert "centre_designator" in data
-        assert "icao_location_indicator" in data
-        assert "supported_iwxxm_versions" in data
-        assert "supported_products" in data
-
-    @pytest.mark.live_api
-    @pytest.mark.asyncio
-    async def test_airport_region_lookup(self, live_client_public):
-        """Test /api/v1/translation/airport-region/{code} endpoint."""
-        test_airports = {
-            "KJFK": "NAM",
-            "EGLL": "EUR",
-            "RJTT": "APAC",
-        }
-
-        for airport_code, expected_region in test_airports.items():
-            response = await live_client_public.get(f"/api/v1/translation/airport-region/{airport_code}")
-
-            assert response.status_code == 200
-            data = response.json()
-
-            assert data["airport_code"] == airport_code
-            assert data["icao_region"] == expected_region
-
 
 class TestLiveAPIAuthentication:
     """Test authenticated endpoints (runtime JWT from login fixture)."""
@@ -194,40 +149,6 @@ class TestLiveAPIAuthentication:
             assert response.status_code == 401, (
                 f"Expected 401 for unauthenticated convert, got {response.status_code}: {response.text}"
             )
-
-    @pytest.mark.live_api
-    @pytest.mark.asyncio
-    async def test_validation_layers_endpoint(self, live_client, verify_live_api_configured):
-        """Test /api/v1/validation/layers endpoint."""
-        response = await live_client.get("/api/v1/validation/layers")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert "layers" in data
-        assert len(data["layers"]) == 7  # All 7 validation layers
-
-    @pytest.mark.live_api
-    @pytest.mark.asyncio
-    async def test_validation_validate_endpoint(self, live_client, verify_live_api_configured):
-        """Test /api/v1/validation/validate endpoint."""
-        start_time = datetime.now()
-        response = await live_client.post(
-            "/api/v1/validation/validate",
-            json={
-                "content": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
-            },
-        )
-        duration = (datetime.now() - start_time).total_seconds()
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert "passed" in data
-        assert "results" in data
-
-        # Performance check
-        assert duration < VALIDATION_THRESHOLD
 
 
 class TestLiveAPIPerformance:
@@ -370,11 +291,10 @@ class TestLiveAPIMonitoring:
     @pytest.mark.live_api
     @pytest.mark.asyncio
     async def test_critical_path_health(self, live_client_public, verify_live_api_configured):
-        """Test critical path: health, version, centre info (no auth required)."""
+        """Test critical path: health and version (no auth required)."""
         endpoints = [
             ("/health", "Health Check"),
             ("/api/v1/versions", "Version Info"),
-            ("/api/v1/translation/centre-info", "Centre Info"),
         ]
 
         failures = []
@@ -395,8 +315,6 @@ class TestLiveAPIMonitoring:
         endpoints = [
             ("/health", HEALTH_CHECK_THRESHOLD),
             ("/api/v1/versions", VERSION_CHECK_THRESHOLD),
-            ("/api/v1/schema-status", VERSION_CHECK_THRESHOLD),
-            ("/api/v1/translation/centre-info", VERSION_CHECK_THRESHOLD),
         ]
 
         slow_endpoints = []

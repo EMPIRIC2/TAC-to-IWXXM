@@ -38,21 +38,15 @@ def test_health_endpoint_via_router(client: TestClient) -> None:
     assert "status" in response.json()
 
 
-def test_conversion_meta_versions_and_schema_status() -> None:
+def test_conversion_meta_versions() -> None:
     versions = conversion_meta.get_supported_versions()
     assert "default_version" in versions
     assert isinstance(versions["supported_versions"], list)
-
-    status = conversion_meta.get_schema_status()
-    assert "stable" in status
-    assert "profile_pins" in status
 
 
 def test_conversion_meta_endpoints(client: TestClient) -> None:
     versions = client.get("/api/v1/versions")
     assert versions.status_code == 200
-    schema = client.get("/api/v1/schema-status")
-    assert schema.status_code == 200
 
 
 @pytest.mark.asyncio

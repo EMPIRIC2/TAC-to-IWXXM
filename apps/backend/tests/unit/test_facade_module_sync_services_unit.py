@@ -14,20 +14,6 @@ def _pulse_delattr(mod: object, name: str, original: object) -> None:
     setattr(mod, name, original)
 
 
-def test_conversion_profiles_service_facade_sync() -> None:
-    from src.services import conversion_profiles_service as mod
-    from src.services import conversion_profiles_service_part_1 as part1
-
-    original = mod._engine
-    try:
-        mod._facade_probe_unsynced = 1
-        delattr(mod, "_facade_probe_unsynced")
-        _pulse_delattr(mod, "_engine", original)
-    finally:
-        mod._engine = original
-        part1._engine = original  # type: ignore[attr-defined]
-
-
 def test_live_map_cache_facade_sync() -> None:
     from src.services import live_map_cache as mod
     from src.services import live_map_cache_part_1 as part1

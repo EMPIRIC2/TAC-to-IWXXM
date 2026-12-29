@@ -135,6 +135,24 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   a compact **Beta** badge; other primary tabs have no nav beta
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
+### Removed
+- **Breaking:** 78 unused API operations are gone and answer 404 (133 operations become
+  55): `/profiles/*`, `/exchange-admin/*`, `/eval/jobs*`, `/quality-metrics*`, `/privacy/*`,
+  `/translation/*`, `/validation/*`, `/convert-zip`, `/ingest-collect`, `/ingest/mass`,
+  `/schema-status`, `/stations/{icao}`, and the unused Live map, Station health and work
+  session reads. `POST /convert` no longer takes `conversion_template_id`, and
+  `DELETE /account` no longer takes `client_id`. The list and the routes to use instead
+  are in `docs/api-contract.md` (FR-102, D-037). [Corpus: api] [Corpus: fr FR-102]
+- The migration `20261228_0044` deletes ten tables and their rows for good: profile
+  presets, overlays, rule packs and templates, evaluation jobs and results, privacy
+  consent, usage events and error reports. Back up first if any row matters.
+- Usage analytics, error reports and the consent prompt are gone from the app. Privacy
+  is a plain page that says what is stored (FR-049). [Corpus: ui-style]
+- Settings that nothing reads any more: `MASS_INGEST_*`, `RATE_LIMIT_MASS_INGEST_PER_MIN`,
+  `PRIVACY_*`, `RATE_LIMIT_PRIVACY_*`, `LIVE_MAP_EVAL_REFRESH_ENABLED`,
+  `PROFILE_OVERLAY_HMAC_SECRET`, `AWC_STATIONS_TTL_SEC`, `AWC_MAP_DATA_API_TTL_SEC`,
+  `OURAIRPORTS_RUNWAYS_TTL_SEC`.
+
 ### Fixed
 - A SIGMET or AIRMET with `TEST` after the FIR or CTA name is now marked non-operational, for
   test. It was marked operational. A message that ends at `TEST`, `EXER` or `THIS IS A TEST

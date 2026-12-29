@@ -4,20 +4,6 @@
 
 import { apiUrl } from './apiBase';
 
-export {
-  fetchStationHealthSeries,
-  fetchStationHealthStationSearch,
-  STATION_HEALTH_SERIES_METRICS,
-} from './stationHealthStationApi';
-export type {
-  StationHealthSeriesMetric,
-  StationHealthSeriesParams,
-  StationHealthSeriesPoint,
-  StationHealthSeriesResponse,
-  StationHealthStationSearchItem,
-  StationHealthStationSearchResponse,
-} from './stationHealthStationApi';
-
 /**
  * Per-product grade row for one station window.
  * @example
@@ -103,49 +89,6 @@ export interface StationHealthListResponse {
 }
 
 /**
- * Detail payload for GET `/api/v1/station-health/{icao}`.
- *
- * @example
- * const _ = true;
- */
-export interface StationHealthDetailResponse {
-  icao: string;
-  name?: string | null;
-  wmo_region: string;
-  record_count: number;
-  windows?: Record<string, StationHealthDetailWindow>;
-}
-
-/**
- * One window block on the station detail payload.
- *
- * @example
- * const _ = true;
- */
-export interface StationHealthDetailWindow {
-  overall_grade: string;
-  overall_score: number;
-  tier1_dimensions?: StationTier1Dimension[];
-  products?: StationProductGrade[];
-  issue_code_counts?: Record<string, number>;
-  tier2_counts?: Record<string, unknown>;
-  grading_profile?: string;
-}
-
-/**
- * Metric definition row for the health dashboard.
- * @example
- * const _ = true;
- */
-export interface StationHealthMetric {
-  id: string;
-  label: string;
-  description: string;
-  unit?: string | null;
-  higher_is_better: boolean;
-}
-
-/**
  * Query parameters for the station health list client.
  * @example
  * const _ = true;
@@ -193,34 +136,6 @@ function listQuerySuffix(params: StationHealthListParams): string {
   const encoded = query.toString();
   return encoded ? `?${encoded}` : '';
 }
-
-/**
- * Fetch one station health detail row (6h window block by default on server).
- *
- * @param icao - ICAO id
- * @param signal - Optional abort signal
- * @returns Detail payload with per-window grades
- * @example
- * const _ = true;
- */
-export async function fetchStationHealthDetail(
-  icao: string,
-  signal?: AbortSignal,
-): Promise<StationHealthDetailResponse> {
-  const code = icao.trim().toUpperCase();
-  if (!/^[A-Z][A-Z0-9]{3}$/.test(code)) {
-    throw new Error('station-health detail requires a valid ICAO code');
-  }
-  const response = await fetch(apiUrl(`/station-health/${code}`), {
-    method: 'GET',
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(`station-health detail failed: ${response.status}`);
-  }
-  return response.json() as Promise<StationHealthDetailResponse>;
-}
-
 /**
  * Fetch station health grades for one time window.
  *
@@ -241,28 +156,6 @@ export async function fetchStationHealthList(
   }
   return response.json() as Promise<StationHealthListResponse>;
 }
-
-/**
- * Fetch the extensible station health metrics registry.
- *
- * @param signal - Optional abort signal
- * @returns Metrics registry payload
- * @example
- * const _ = true;
- */
-export async function fetchStationHealthMetrics(signal?: AbortSignal): Promise<{
-  metrics: StationHealthMetric[];
-}> {
-  const response = await fetch(apiUrl('/station-health/metrics'), {
-    method: 'GET',
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(`station-health metrics failed: ${response.status}`);
-  }
-  return response.json() as Promise<{ metrics: StationHealthMetric[] }>;
-}
-
 /**
  * Live-eval benchmark row from Station health (FR-047).
  * @example

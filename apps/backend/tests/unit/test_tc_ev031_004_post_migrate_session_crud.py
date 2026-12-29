@@ -153,7 +153,7 @@ def test_tc_f30_002_jwt_verify_is_jwks_only() -> None:
 
 @pytest.mark.unit
 def test_tc_ev031_004_session_crud_happy_path(post_migrate_client: TestClient) -> None:
-    """TC-EV031-004 - create / list / get / patch / soft-delete / restore via JWT gate."""
+    """TC-EV031-004 - create / list / patch / soft-delete / restore via JWT gate."""
     headers = {"Authorization": "Bearer test-token"}
     create = post_migrate_client.post(
         "/api/v1/work-sessions",
@@ -172,10 +172,6 @@ def test_tc_ev031_004_session_crud_happy_path(post_migrate_client: TestClient) -
     listed = post_migrate_client.get("/api/v1/work-sessions", headers=headers)
     assert listed.status_code == 200
     assert listed.json()["total"] >= 1
-
-    got = post_migrate_client.get(f"/api/v1/work-sessions/{sid}", headers=headers)
-    assert got.status_code == 200
-    assert got.json()["id"] == sid
 
     patched = post_migrate_client.patch(
         f"/api/v1/work-sessions/{sid}",
@@ -199,7 +195,6 @@ def test_tc_ev031_004_session_crud_happy_path(post_migrate_client: TestClient) -
     fake: _TrackingService = post_migrate_client.fake_service  # type: ignore[attr-defined]
     assert "create" in fake.calls
     assert "list" in fake.calls
-    assert "get" in fake.calls
     assert "update" in fake.calls
     assert "soft_delete" in fake.calls
     assert "restore" in fake.calls

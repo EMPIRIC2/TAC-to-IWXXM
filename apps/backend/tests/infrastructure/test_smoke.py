@@ -58,7 +58,7 @@ class TestSmokeAuthentication:
 
     def test_authenticated_endpoint_accessible(self, client):
         """Test can access authenticated endpoint with valid token."""
-        response = client.get("/api/v1/validation/layers")
+        response = client.get("/api/v1/versions")
 
         assert response.status_code == 200
 
@@ -163,86 +163,6 @@ class TestSmokeConversion:
 
 
 @pytest.mark.smoke
-class TestSmokeValidation:
-    """Smoke test: Validation works."""
-
-    def test_validation_layers_available(self, client):
-        """Test validation layers endpoint works."""
-        response = client.get("/api/v1/validation/layers")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert "layers" in data
-        assert len(data["layers"]) == 7
-
-    def test_basic_validation_request(self, client):
-        """Test can validate a simple METAR."""
-        response = client.post(
-            "/api/v1/validation/validate", json={"content": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015"}
-        )
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert "passed" in data
-        assert "results" in data
-
-
-@pytest.mark.smoke
-class TestSmokeEvaluation:
-    """Smoke test: Evaluation job creation works."""
-
-    def test_create_evaluation_job(self, client):
-        """Test can create an evaluation job."""
-        with (
-            patch("src.routers.evaluation.create_job_in_db", new_callable=AsyncMock) as mock_create_job,
-            patch("src.routers.evaluation.run_evaluation_job", new_callable=AsyncMock),
-        ):
-            mock_create_job.return_value = "test-job-123"
-
-            response = client.post(
-                "/api/v1/eval/jobs",
-                json={
-                    "mode": "single",
-                    "station_ids": ["KJFK"],
-                    "hours": 1,
-                },
-            )
-
-            assert response.status_code == 200
-            data = response.json()
-
-            assert "job_id" in data
-            assert data["status"] == "pending"
-
-
-@pytest.mark.smoke
-class TestSmokeTranslationStats:
-    """Smoke test: Translation Centre endpoints work."""
-
-    def test_centre_info_accessible(self, unauthenticated_client):
-        """Test Translation Centre info is accessible."""
-        response = unauthenticated_client.get("/api/v1/translation/centre-info")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert "centre_name" in data
-        assert "supported_iwxxm_versions" in data
-
-    def test_airport_region_lookup(self, unauthenticated_client):
-        """Test airport region lookup works."""
-        response = unauthenticated_client.get("/api/v1/translation/airport-region/KJFK")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        assert data["airport_code"] == "KJFK"
-        assert data["icao_region"] == "NAM"
-
-
-@pytest.mark.smoke
 class TestSmokeVersions:
     """Smoke test: Version endpoints work."""
 
@@ -258,57 +178,17 @@ class TestSmokeVersions:
         assert isinstance(data["supported_versions"], list)
         assert len(data["supported_versions"]) > 0
 
-    def test_schema_status_endpoint(self, unauthenticated_client):
-        """Test schema status endpoint works."""
-        response = unauthenticated_client.get("/api/v1/schema-status")
-
-        assert response.status_code == 200
-        data = response.json()
-
-        # API returns 'stable', 'rc', 'all', and 'default' keys
-        assert "stable" in data or "all" in data or "default" in data
-
 
 @pytest.mark.smoke
 class TestSmokeCriticalPath:
     """Smoke test: Critical path end-to-end."""
-
-    def test_complete_conversion_workflow(self, client):
-        """Test complete workflow: convert and validate."""
-        # Step 1: Convert METAR
-        convert_response = client.post(
-            "/api/v1/convert",
-            json={
-                "metars": ["METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015"],
-                "version": "2025-2",
-            },
-        )
-
-        assert convert_response.status_code == 200
-        convert_data = convert_response.json()
-
-        # Skip if no results (conversion might fail in some environments)
-        if len(convert_data["results"]) > 0:
-            result = convert_data["results"][0]
-            # ConversionResult has 'content' field with the XML, not 'iwxxm_xml'
-            if "content" in result:
-                # Step 2: Validate the converted IWXXM
-                iwxxm_xml = result["content"]
-                validate_response = client.post("/api/v1/validation/validate", json={"content": iwxxm_xml})
-
-                assert validate_response.status_code == 200
-                validate_data = validate_response.json()
-                assert "passed" in validate_data
-                assert "results" in validate_data
 
     def test_all_public_endpoints_accessible(self, unauthenticated_client):
         """Test all public endpoints are accessible."""
         public_endpoints = [
             "/health",
             "/api/v1/versions",
-            "/api/v1/schema-status",
-            "/api/v1/translation/centre-info",
-            "/api/v1/translation/airport-region/KJFK",
+            "/api/v1/lint-issue-catalog",
         ]
 
         for endpoint in public_endpoints:

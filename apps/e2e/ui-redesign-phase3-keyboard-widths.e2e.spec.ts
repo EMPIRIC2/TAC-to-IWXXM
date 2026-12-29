@@ -8,7 +8,7 @@
  * switch. Widths: at 390, 820, 1280, 1440 and 1920 px no page scrolls
  * sideways (scrollWidth <= innerWidth).
  *
- * [Corpus: fr FR-098 FR-099 FR-100 FR-101 FR-103 FR-104]
+ * [Corpus: fr FR-098 FR-099 FR-101 FR-103 FR-104]
  * [Corpus: tech-spec TR-U03 TR-U05] [Corpus: ui-style §Page frame] [Corpus: tests TC-UIR3-009]
  */
 import { test, type Page } from '@playwright/test';
@@ -18,8 +18,8 @@ import {
   SLOW_MACHINE,
   expect,
   expectNoHorizontalScroll,
-  fakePrivacyApi,
   openPage,
+  openSection,
   sectionHead,
   seedDisplay,
 } from './ui-redesign-phase3-helpers';
@@ -187,7 +187,6 @@ async function tabThrough(page: Page, marker: string): Promise<TabResult> {
 test.describe('UI redesign phase 3 keyboard-only pass', () => {
   test.beforeEach(async ({ page }) => {
     await seedDisplay(page, 'light');
-    await fakePrivacyApi(page);
     await page.setViewportSize({ width: 1440, height: 1000 });
   });
 
@@ -231,16 +230,7 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
     });
   }
 
-  test('TC-UIR3-KB-003 Space turns the Privacy and Beta switches', async ({ page }) => {
-    await openPage(page, '/privacy', 'privacy-page');
-    const usage = page.getByRole('switch', { name: 'Usage analytics', exact: true });
-    await usage.focus();
-    await expect(usage).toHaveAttribute('aria-checked', 'false');
-    await page.keyboard.press('Space');
-    await expect(usage).toHaveAttribute('aria-checked', 'true');
-    await page.keyboard.press('Space');
-    await expect(usage).toHaveAttribute('aria-checked', 'false');
-
+  test('TC-UIR3-KB-003 Space turns the Beta switch', async ({ page }) => {
     await openPage(page, '/preferences', 'preferences-page');
     const betaHead = page
       .getByTestId('prefs-section-b')
@@ -259,14 +249,15 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
   });
 
   // Confirm dialogs take focus (ui/button.tsx forwards refs). [Corpus: tech-spec TR-U03]
-  test('TC-UIR3-KB-004 the Privacy delete dialog takes focus, keeps it inside, and Escape closes it', async ({
+  test('TC-UIR3-KB-004 the Clear data dialog takes focus, keeps it inside, and Escape closes it', async ({
     page,
   }) => {
-    await openPage(page, '/privacy', 'privacy-page');
-    const open = page.getByTestId('privacy-delete');
+    await openPage(page, '/preferences', 'preferences-page');
+    await openSection(page, 'prefs-section-y');
+    const open = page.getByTestId('prefs-clear');
     await open.focus();
     await page.keyboard.press('Enter');
-    const dialog = page.getByTestId('privacy-delete-dialog');
+    const dialog = page.getByTestId('prefs-clear-dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute('role', 'alertdialog');
     const inside = () =>
@@ -294,14 +285,15 @@ test.describe('UI redesign phase 3 keyboard-only pass', () => {
 
   // Regression: ConfirmDialog has no Radix trigger, so it remembers and
   // restores the element that had focus.
-  test('TC-UIR3-KB-005 closing the Privacy delete dialog returns focus to Delete', async ({
+  test('TC-UIR3-KB-005 closing the Clear data dialog returns focus to Clear', async ({
     page,
   }) => {
-    await openPage(page, '/privacy', 'privacy-page');
-    const open = page.getByTestId('privacy-delete');
+    await openPage(page, '/preferences', 'preferences-page');
+    await openSection(page, 'prefs-section-y');
+    const open = page.getByTestId('prefs-clear');
     await open.focus();
     await page.keyboard.press('Enter');
-    const dialog = page.getByTestId('privacy-delete-dialog');
+    const dialog = page.getByTestId('prefs-clear-dialog');
     await expect(dialog).toBeVisible();
     // Escape only reaches the dialog once focus has moved into it.
     await expect(dialog.locator(':focus')).toHaveCount(1);
@@ -316,7 +308,6 @@ test.describe('UI redesign phase 3 reference widths', () => {
   for (const width of REFERENCE_WIDTHS) {
     test(`TC-UIR3-WIDTH-001 ${width}px: no page scrolls sideways`, async ({ page }) => {
       await seedDisplay(page, 'light');
-      await fakePrivacyApi(page);
       await page.setViewportSize({ width, height: 900 });
       for (const target of PAGES) {
         await openPage(page, target.path, target.marker);

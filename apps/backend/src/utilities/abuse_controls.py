@@ -4,9 +4,7 @@ F21 abuse controls - rate limits (slowapi) + max request body.
 Env knobs (env-contract):
 - ``RATE_LIMIT_PUBLIC_PER_MIN`` (default 60)
 - ``RATE_LIMIT_DISSEMINATION_PER_MIN`` (default 10)
-- ``RATE_LIMIT_MASS_INGEST_PER_MIN`` (default 10) - F33 / EV-042
 - ``MAX_REQUEST_BODY_BYTES`` (default 2097152)
-- ``MASS_INGEST_MAX_FILES`` / ``MASS_INGEST_MAX_FILE_BYTES`` / ``MASS_INGEST_MAX_TOTAL_BYTES``
 """
 
 from __future__ import annotations
@@ -30,16 +28,11 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_PUBLIC_PER_MIN = 60
 DEFAULT_DISSEMINATION_PER_MIN = 10
-DEFAULT_MASS_INGEST_PER_MIN = 10
 DEFAULT_API_KEY_ISSUE_PER_MIN = 5
 DEFAULT_MAX_BODY_BYTES = 2_097_152
 #: History import route and its larger body cap (same as ``MAX_IMPORT_BYTES``).
 WORK_SESSION_IMPORT_PATH = "/api/v1/work-sessions/import"
 WORK_SESSION_IMPORT_MAX_BYTES = 5 * 1024 * 1024
-DEFAULT_MASS_INGEST_MAX_FILES = 200
-DEFAULT_MASS_INGEST_MAX_FILE_BYTES = 5_242_880
-DEFAULT_MASS_INGEST_MAX_TOTAL_BYTES = 52_428_800
-MASS_INGEST_PATH_PREFIX = "/api/v1/ingest/mass"
 
 
 def _positive_int(name: str, default: int) -> int:
@@ -94,19 +87,6 @@ def get_rate_limit_dissemination_per_min() -> int:
     return _positive_int("RATE_LIMIT_DISSEMINATION_PER_MIN", DEFAULT_DISSEMINATION_PER_MIN)
 
 
-def get_rate_limit_mass_ingest_per_min() -> int:
-    """
-    Return mass-ingest rate limit (requests/minute/IP).
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return _positive_int("RATE_LIMIT_MASS_INGEST_PER_MIN", DEFAULT_MASS_INGEST_PER_MIN)
-
-
 def get_rate_limit_api_key_issue_per_min() -> int:
     """
     Return public API-key issue rate limit (requests/minute/IP).
@@ -158,45 +138,6 @@ def get_max_request_body_bytes() -> int:
     return _positive_int("MAX_REQUEST_BODY_BYTES", DEFAULT_MAX_BODY_BYTES)
 
 
-def get_mass_ingest_max_files() -> int:
-    """
-    Return max files per mass-ingest request.
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return _positive_int("MASS_INGEST_MAX_FILES", DEFAULT_MASS_INGEST_MAX_FILES)
-
-
-def get_mass_ingest_max_file_bytes() -> int:
-    """
-    Return max bytes per file in mass-ingest.
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return _positive_int("MASS_INGEST_MAX_FILE_BYTES", DEFAULT_MASS_INGEST_MAX_FILE_BYTES)
-
-
-def get_mass_ingest_max_total_bytes() -> int:
-    """
-    Return max total uncompressed bytes for mass-ingest (also mass-route body cap).
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return _positive_int("MASS_INGEST_MAX_TOTAL_BYTES", DEFAULT_MASS_INGEST_MAX_TOTAL_BYTES)
-
-
 def public_limit_string() -> str:
     """
     Slowapi limit string for public API routes.
@@ -221,19 +162,6 @@ def dissemination_limit_string() -> str:
         Return value.
     """
     return f"{get_rate_limit_dissemination_per_min()}/minute"
-
-
-def mass_ingest_limit_string() -> str:
-    """
-    Slowapi limit string for mass-ingest routes.
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return f"{get_rate_limit_mass_ingest_per_min()}/minute"
 
 
 _limiter: Limiter | None = None
@@ -286,7 +214,7 @@ def create_limiter() -> Limiter:
 
 class MaxBodySizeMiddleware:
     """
-    Reject oversized bodies; mass-ingest path uses ``MASS_INGEST_MAX_TOTAL_BYTES`` (D-S050-C1).
+    Reject oversized bodies; the History import route has a larger cap (FR-088).
 
     Attributes
     ----------
@@ -330,8 +258,6 @@ class MaxBodySizeMiddleware:
         object
             Return value.
         """
-        if str(path).startswith(MASS_INGEST_PATH_PREFIX):
-            return get_mass_ingest_max_total_bytes()
         if str(path) == WORK_SESSION_IMPORT_PATH:
             # History files up to 5 MB; the route enforces its own cap (FR-088).
             return max(self.max_bytes, WORK_SESSION_IMPORT_MAX_BYTES)
@@ -426,41 +352,15 @@ def dissemination_limit(limiter: Limiter) -> Callable[..., Any]:
     return cast(Callable[..., Any], limiter_any.limit(dissemination_limit_string()))
 
 
-def mass_ingest_limit(limiter: Limiter) -> Callable[..., Any]:
-    """
-    Decorator factory for mass-ingest rate limits.
-
-
-    Parameters
-    ----------
-    limiter : object
-        Argument ``limiter``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    limiter_any = cast(Any, limiter)
-    return cast(Callable[..., Any], limiter_any.limit(mass_ingest_limit_string()))
-
-
 __all__ = [
-    "MASS_INGEST_PATH_PREFIX",
     "MaxBodySizeMiddleware",
     "create_limiter",
     "dissemination_limit",
     "dissemination_limit_string",
     "get_limiter",
-    "get_mass_ingest_max_file_bytes",
-    "get_mass_ingest_max_files",
-    "get_mass_ingest_max_total_bytes",
     "get_max_request_body_bytes",
     "get_rate_limit_dissemination_per_min",
-    "get_rate_limit_mass_ingest_per_min",
     "get_rate_limit_public_per_min",
     "install_abuse_controls",
-    "mass_ingest_limit",
-    "mass_ingest_limit_string",
     "public_limit_string",
 ]

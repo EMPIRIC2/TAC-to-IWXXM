@@ -33,7 +33,6 @@ def test_staging_smoke_keeps_fr045_live_map_eval() -> None:
     """Do not regress #1711 FR-045 probes while adding FR-064."""
     text = SMOKE.read_text(encoding="utf-8")
     assert "/api/v1/live-map/eval" in text
-    assert "live-map/eval/refresh" in text
 
 
 def test_ci_staging_smoke_runs_live_api_and_eval_benchmark() -> None:

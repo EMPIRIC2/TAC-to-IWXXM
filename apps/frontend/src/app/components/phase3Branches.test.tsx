@@ -1,7 +1,7 @@
 /**
  * Remaining branches of the phase 3 pages and hooks: storage events, empty
  * replies, dialog Escape, deselecting a text size, and a standard with no
- * recorded access. [Corpus: tests TC-UIR3-001 TC-UIR3-003 TC-UIR3-004 TC-UIR3-005]
+ * recorded access. [Corpus: tests TC-UIR3-003 TC-UIR3-004 TC-UIR3-005]
  */
 import {
   act,
@@ -15,10 +15,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useAppPreferences } from '@/hooks/useAppPreferences';
-import { useConsent } from '@/hooks/useConsent';
 import * as api from '@/utils/api';
 import { APP_PREFERENCES_EVENT, defaultAppPreferences } from '@/utils/appPreferences';
-import { CONSENT_STORAGE_KEY, forgetConsent, normalizeConsent } from '@/utils/consent';
 import {
   accountCopyIsNewer,
   appearanceAnswer,
@@ -39,33 +37,6 @@ describe('phase 3 branches', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
-    forgetConsent();
-  });
-
-  it('follows consent from another tab and ignores unrelated storage events', () => {
-    const { result } = renderHook(() => useConsent());
-    expect(result.current).toBeNull();
-    localStorage.setItem(
-      CONSENT_STORAGE_KEY,
-      JSON.stringify({
-        analytics: true,
-        errorReports: false,
-        recordedAt: '2026-12-18T00:00:00Z',
-        source: 'banner',
-      }),
-    );
-    act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: 'other' }));
-    });
-    expect(result.current).toBeNull();
-    act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: CONSENT_STORAGE_KEY }));
-    });
-    expect(result.current).toMatchObject({ analytics: true });
-    act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: null }));
-    });
-    expect(result.current).toMatchObject({ analytics: true });
   });
 
   it('follows app preferences changes', () => {
@@ -85,14 +56,6 @@ describe('phase 3 branches', () => {
   it('covers small model branches', () => {
     expect(accountCopyIsNewer(5)).toBe(false);
     expect(appearanceAnswer('bogus' as never)).toBe('Theme: .');
-    expect(
-      normalizeConsent({
-        analytics: true,
-        errorReports: true,
-        recordedAt: 7,
-        source: 'banner',
-      }),
-    ).toBeNull();
   });
 
   it('keeps the text size when the selected size is pressed again', async () => {

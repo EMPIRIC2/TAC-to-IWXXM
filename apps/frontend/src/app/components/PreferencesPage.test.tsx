@@ -243,7 +243,7 @@ describe('PreferencesPage', () => {
     await waitFor(() => expect(clear).toHaveBeenCalled());
     await waitFor(() => expect(reload).toHaveBeenCalled());
     vi.unstubAllGlobals();
-    await user.click(screen.getByRole('link', { name: 'Privacy settings' }));
+    await user.click(screen.getByRole('link', { name: 'Privacy' }));
     expect(onNavigate).toHaveBeenCalledWith('privacy');
     expect(onCleared).not.toHaveBeenCalled();
   });

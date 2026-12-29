@@ -822,8 +822,8 @@ def test_convert_manual_validation_logging_exceptions_stop_on_error(client, monk
     assert response2.json()["detail"]["total_errors"] == 1
 
 
-def test_convert_and_convert_zip_version_import_fallback(client, monkeypatch):
-    """Cover fallback imports in version resolution for /convert and /convert-zip."""
+def test_convert_version_import_fallback(client, monkeypatch):
+    """Cover fallback imports in version resolution for /convert."""
     original_import = builtins.__import__
 
     def _import(name, globals=None, locals=None, fromlist=(), level=0):
@@ -839,11 +839,19 @@ def test_convert_and_convert_zip_version_import_fallback(client, monkeypatch):
     )
     assert convert_response.status_code == 200
 
-    zip_response = client.post(
-        "/api/v1/convert-zip",
-        data={"manual_text": "METAR KJFK 010000Z 00000KT CAVOK 10/08 Q1013", "iwxxm_version": "2025-2"},
+
+def test_convert_accepts_include_nil_reasons_false(client, caplog):
+    caplog.set_level("INFO")
+    response = client.post(
+        "/api/v1/convert",
+        data={
+            "manual_text": "METAR KJFK 010000Z 00000KT CAVOK 10/08 Q1013",
+            "iwxxm_version": "2025-2",
+            "include_nil_reasons": "false",
+        },
     )
-    assert zip_response.status_code == 200
+    assert response.status_code == 200
+    assert "include_nil_reasons=false accepted" in caplog.text
 
 
 class _CaptureWebhookService:

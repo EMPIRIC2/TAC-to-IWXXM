@@ -657,22 +657,6 @@ async def test_notify_validation_failed_calls_send_webhook(monkeypatch):
     assert send_mock.await_args.kwargs["event"] == "validation.failed"
 
 
-@pytest.mark.asyncio
-async def test_notify_bulk_completed_calls_send_webhook(monkeypatch):
-    service = WebhookService()
-    send_mock = AsyncMock(return_value=True)
-    monkeypatch.setattr(service, "send_webhook", send_mock)
-
-    await service.notify_bulk_completed(
-        total_files=10,
-        successful=9,
-        failed=1,
-        duration_ms=1000,
-    )
-
-    assert send_mock.await_args.kwargs["event"] == "bulk.completed"
-
-
 def test_get_or_create_metric_helpers_reuse_existing_collectors(monkeypatch):
     from prometheus_client import REGISTRY
 

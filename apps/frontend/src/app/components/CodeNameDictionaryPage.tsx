@@ -21,7 +21,6 @@ import {
   type CodeProduct,
   type CodeRow,
 } from '@/utils/codeNamesModel';
-import { trackUsage } from '@/utils/usageAnalytics';
 import { AccordionPanel, PageHead, Tip } from './page/PageParts';
 import { useSingleOpen } from '@/hooks/useSingleOpen';
 import { ShellLink } from './ShellLink';
@@ -176,12 +175,7 @@ export function CodeNameDictionaryPage({ onNavigate }: CodeNameDictionaryPagePro
           maxLength={100}
           value={query}
           data-testid="code-name-dictionary-search"
-          onChange={(event) => {
-            if (!query && event.target.value) {
-              trackUsage('code_search', '/code-names');
-            }
-            setQuery(event.target.value);
-          }}
+          onChange={(event) => setQuery(event.target.value)}
         />
       </PageHead>
       <div
