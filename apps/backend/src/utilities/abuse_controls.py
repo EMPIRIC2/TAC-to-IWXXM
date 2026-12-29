@@ -3,7 +3,6 @@ F21 abuse controls - rate limits (slowapi) + max request body.
 
 Env knobs (env-contract):
 - ``RATE_LIMIT_PUBLIC_PER_MIN`` (default 60)
-- ``RATE_LIMIT_DISSEMINATION_PER_MIN`` (default 10)
 - ``MAX_REQUEST_BODY_BYTES`` (default 2097152)
 """
 
@@ -12,7 +11,6 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-from collections.abc import Callable
 from typing import Any, cast
 
 from fastapi import FastAPI
@@ -27,7 +25,6 @@ from starlette.types import ASGIApp, ExceptionHandler, Receive, Scope, Send
 logger = logging.getLogger(__name__)
 
 DEFAULT_PUBLIC_PER_MIN = 60
-DEFAULT_DISSEMINATION_PER_MIN = 10
 DEFAULT_API_KEY_ISSUE_PER_MIN = 5
 DEFAULT_MAX_BODY_BYTES = 2_097_152
 #: History import route and its larger body cap (same as ``MAX_IMPORT_BYTES``).
@@ -72,19 +69,6 @@ def get_rate_limit_public_per_min() -> int:
         Return value.
     """
     return _positive_int("RATE_LIMIT_PUBLIC_PER_MIN", DEFAULT_PUBLIC_PER_MIN)
-
-
-def get_rate_limit_dissemination_per_min() -> int:
-    """
-    Return dissemination preflight/send rate limit (requests/minute/IP).
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return _positive_int("RATE_LIMIT_DISSEMINATION_PER_MIN", DEFAULT_DISSEMINATION_PER_MIN)
 
 
 def get_rate_limit_api_key_issue_per_min() -> int:
@@ -149,19 +133,6 @@ def public_limit_string() -> str:
         Return value.
     """
     return f"{get_rate_limit_public_per_min()}/minute"
-
-
-def dissemination_limit_string() -> str:
-    """
-    Slowapi limit string for dissemination routes.
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    return f"{get_rate_limit_dissemination_per_min()}/minute"
 
 
 _limiter: Limiter | None = None
@@ -333,33 +304,11 @@ def install_abuse_controls(app: FastAPI, limiter: Limiter | None = None) -> Limi
     return lim
 
 
-def dissemination_limit(limiter: Limiter) -> Callable[..., Any]:
-    """
-    Decorator factory for stricter dissemination rate limits.
-
-
-    Parameters
-    ----------
-    limiter : object
-        Argument ``limiter``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    limiter_any = cast(Any, limiter)
-    return cast(Callable[..., Any], limiter_any.limit(dissemination_limit_string()))
-
-
 __all__ = [
     "MaxBodySizeMiddleware",
     "create_limiter",
-    "dissemination_limit",
-    "dissemination_limit_string",
     "get_limiter",
     "get_max_request_body_bytes",
-    "get_rate_limit_dissemination_per_min",
     "get_rate_limit_public_per_min",
     "install_abuse_controls",
     "public_limit_string",

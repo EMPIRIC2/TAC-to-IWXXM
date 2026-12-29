@@ -42,7 +42,6 @@ export interface ConvertResultPanelProps extends FilesActions {
   onValidate: () => void;
   onCopy: () => void;
   onReview: () => void;
-  onSend: () => void;
   onOpenRule: (code: string) => void;
 }
 
@@ -80,24 +79,14 @@ function StripActions(props: ConvertResultPanelProps) {
         {WORK_COPY.reviewInResults}
       </button>
       {stage === 'valid' ? (
-        <>
-          <button
-            type="button"
-            className="wp-btn wp-btn--on-solid"
-            onClick={() => props.onDownload(props.report)}
-            data-testid="convert-download-xml"
-          >
-            {WORK_COPY.downloadXml}
-          </button>
-          <button
-            type="button"
-            className="wp-btn wp-btn--on-solid"
-            onClick={props.onSend}
-            data-testid="convert-send"
-          >
-            {WORK_COPY.send}
-          </button>
-        </>
+        <button
+          type="button"
+          className="wp-btn wp-btn--on-solid"
+          onClick={() => props.onDownload(props.report)}
+          data-testid="convert-download-xml"
+        >
+          {WORK_COPY.downloadXml}
+        </button>
       ) : (
         <>
           <button

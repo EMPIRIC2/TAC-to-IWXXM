@@ -107,8 +107,6 @@ test.describe('Results (UI redesign phase 2)', () => {
     const download = page.waitForEvent('download');
     await page.getByTestId('results-download-xml').click();
     expect((await download).suggestedFilename()).toMatch(/\.xml$/);
-    await page.getByTestId('results-send').click();
-    await expect(page).toHaveURL(/\/dissemination$/);
   });
 
   test('switches between reports and edits a failed one in Convert', async ({

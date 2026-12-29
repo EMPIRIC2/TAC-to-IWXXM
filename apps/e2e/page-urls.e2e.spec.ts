@@ -48,11 +48,9 @@ const PAGE_MARKER: Record<string, string> = {
   preferences: 'preferences-page',
   results: 'results-page',
   feed: 'feed-page',
-  dissemination: 'dissem-page',
   help: 'help-page',
   profile: 'profile-page',
   privacy: 'privacy-page',
-  wis2: 'wis2-page',
   login: 'login-view',
   register: 'register-view',
 };
@@ -148,11 +146,18 @@ test.describe('Page URLs', () => {
       '/live-map',
       '/live-feed',
       '/station-health',
-      '/dissemination',
     ]);
   });
 
-  for (const path of ['/no-such-page', '/visuals', '/History', '/live-map/extra']) {
+  for (const path of [
+    '/no-such-page',
+    '/visuals',
+    '/History',
+    '/live-map/extra',
+    // TC-ROUTE-004: the removed pages.
+    '/dissemination',
+    '/wis2-setup',
+  ]) {
     test(`TC-EV-PAGEURL-005 unknown URL ${path} shows the not-found page`, async ({
       page,
       baseURL,

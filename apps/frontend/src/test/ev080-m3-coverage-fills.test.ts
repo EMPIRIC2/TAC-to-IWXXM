@@ -3,7 +3,6 @@
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
-import { buildExportCandidates } from '@/utils/exportSelection';
 import { formatCatalogEntryCopy } from '@/utils/lintIssueCatalog';
 import { sanitizeOutputFilename } from '@/utils/outputFilename';
 import {
@@ -13,22 +12,7 @@ import {
   validateIwxxm,
 } from '@/utils/api';
 
-describe('EV-080 exportSelection / lintIssueCatalog / outputFilename edges', () => {
-  it('buildExportCandidates defaults missing sessionOutputs', () => {
-    const list = buildExportCandidates({
-      droppedFiles: [
-        {
-          id: 'd1',
-          name: 'a.xml',
-          source: 'drop',
-          product: 'metar',
-          iwxxmXml: '<x/>',
-        },
-      ],
-    });
-    expect(list.some((c) => c.id === 'd1')).toBe(true);
-  });
-
+describe('EV-080 lintIssueCatalog / outputFilename edges', () => {
   it('formatCatalogEntryCopy omits url when source_url absent', () => {
     const text = formatCatalogEntryCopy({
       code: 'X',

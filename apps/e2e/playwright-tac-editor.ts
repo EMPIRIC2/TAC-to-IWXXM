@@ -1,5 +1,5 @@
 /**
- * CodeMirror TAC editor helpers for Playwright (Results/Dissemination overlays).
+ * CodeMirror TAC editor helpers for Playwright (Results overlays).
  */
 import { expect, type Page } from '@playwright/test';
 

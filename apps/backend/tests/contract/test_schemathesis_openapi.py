@@ -9,9 +9,7 @@ Database routes: with ``SCHEMATHESIS_DATABASE=1`` and a migrated Postgres in
 ``DATABASE_URL`` (CI job ``schemathesis-database`` starts one), the suite runs
 the routes that touch Postgres or a signed-in user, and the caller's ``sub`` is
 a UUID, as Supabase issues. Without it, routes that read or write Postgres are
-left out (work sessions, eval jobs, API keys, dissemination ops, contacts,
-drafts and station defaults, privacy consent / delete / export, WIS2 setup,
-Station health incidents / schedules) and ``sub`` is not a UUID, so the other
+left out (work sessions, API keys, Station health incidents / schedules) and ``sub`` is not a UUID, so the other
 user-scoped routes answer 4xx before they reach a database.
 
 ``/auth/*`` is always left out: removed under F31 FE-direct (belt-and-suspenders).
@@ -51,12 +49,6 @@ _WITH_DATABASE = os.environ.get("SCHEMATHESIS_DATABASE") == "1"
 _DATABASE_PATH_PREFIXES: tuple[str, ...] = (
     "/api/v1/work-sessions",
     "/api/v1/api-keys",
-    "/api/v1/dissemination/contacts",
-    "/api/v1/dissemination/drafts",
-    # Reads the station defaults when a generated report names a station.
-    "/api/v1/dissemination/heading",
-    "/api/v1/dissemination/station-defaults",
-    "/api/v1/wis2-setup",
     "/api/v1/station-health/incidents",
     "/api/v1/station-health/schedules",
 )
@@ -67,7 +59,6 @@ _DATABASE_RUN_PREFIXES: tuple[str, ...] = (
     *_DATABASE_PATH_PREFIXES,
     "/api/v1/account",
     "/api/v1/rule-hits",
-    "/api/v1/dissemination",
     "/api/v1/station-health",
     "/api/v1/live-map",
     "/api/v1/live-feed",

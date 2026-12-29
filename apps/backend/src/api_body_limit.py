@@ -16,8 +16,6 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 MAX_BODY_BYTES: Final[int] = 64 * 1024
 LIMITED_PREFIXES: Final[tuple[str, ...]] = (
-    "/api/v1/dissemination",
-    "/api/v1/wis2-setup",
     "/api/v1/station-health/schedules",
     "/api/v1/station-health/incidents",
 )

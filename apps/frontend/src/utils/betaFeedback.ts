@@ -11,7 +11,7 @@ export const BETA_FEEDBACK_ISSUES_URL =
 /** Short badge label shown next to beta controls. */
 export const BETA_BADGE_LABEL = 'Beta';
 
-/** One-line help near Dissemination / Send controls. */
+/** One-line help near beta controls. */
 export const BETA_FEEDBACK_HELP =
   'This feature is in beta. Share feedback via GitHub Issues.';
 

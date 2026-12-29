@@ -59,7 +59,6 @@ docs.
 | API key issue rate limit | `RATE_LIMIT_API_KEY_ISSUE_PER_MIN` | API / `.env` (default **5** per IP) |
 | Account deletion Admin API key (TR-18) | `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_ROLE_KEY`) | API secret only, never FE; with `SUPABASE_URL`; unset = `DELETE /api/v1/account` answers 503 |
 | Public rate limit (per key+IP) | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **60**) |
-| Dissemination rate limit | `RATE_LIMIT_DISSEMINATION_PER_MIN` | API / `.env` (default **10**) |
 | Shared rate-limit store (Upstash) | `REDIS_URL` | API DOKS secret, Upstash `rediss://…`; unset → in-memory slowapi + warning |
 | Sentry DSN (API / worker) | `SENTRY_DSN` | API + worker env DOKS secret, unset = disabled |
 | Sentry DSN (frontend) | `sentryDsn` in `/config.json` (or `VITE_SENTRY_DSN` local) | Static deploy inject, unset = disabled |

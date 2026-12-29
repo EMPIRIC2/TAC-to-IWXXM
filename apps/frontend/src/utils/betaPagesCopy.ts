@@ -1,6 +1,5 @@
 /**
- * Copy shared by the Beta pages: Live map, Live feed, Station health,
- * Dissemination and WIS2 setup.
+ * Copy shared by the Beta pages: Live map, Live feed and Station health.
  * [Corpus: ui-style §Beta label] [Corpus: fr FR-083]
  */
 

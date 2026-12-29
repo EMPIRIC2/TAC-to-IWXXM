@@ -185,7 +185,7 @@ test.describe('UI redesign shell', () => {
     await page.getByTestId('pref-show-beta').click();
     await save();
     await expect(page.getByTestId('shell-nav-visuals')).toBeVisible();
-    await expect(page.getByTestId('shell-nav-dissemination')).toBeVisible();
+    await expect(page.getByTestId('shell-nav-stations')).toBeVisible();
     await expect(page.getByTestId('shell-nav-beta-off')).toHaveCount(0);
 
     await page.reload({ waitUntil: 'domcontentloaded' });

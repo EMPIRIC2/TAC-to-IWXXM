@@ -106,11 +106,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
  * const _ = true;
  */
 export function AccountAddsPanel() {
-  const items = [
-    'History and drafts sync across your devices',
-    'Station defaults and the address book are kept for you',
-    'Sending from Dissemination, with your name in the sent log. Sending is not available without an account',
-  ];
+  const items = ['History and drafts sync across your devices'];
   return (
     <section
       className="pg-panel pg-edge pg-edge--success pg-card--16"

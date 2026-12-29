@@ -1,18 +1,12 @@
-import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-import {
-  BETA_API,
-  betaAuthAvailable,
-  seedBetaDisplay,
-  signInBeta,
-} from './playwright-beta-auth';
+import { seedBetaDisplay } from './playwright-beta-auth';
 
 /**
- * TC-BETA-SHOTS-001..003: full-page screenshots of the five Beta pages and
+ * TC-BETA-SHOTS-001..003: full-page screenshots of the Beta pages and
  * their design states, for the owner's review against the design canvas.
  *
  * Widths 390, 820, 1280, 1440 and 1920 in the light theme; dark and high
@@ -23,12 +17,8 @@ import {
 
 const SHOTS_DIR = process.env.BETA_SHOTS_DIR ?? '';
 const WIDTHS = [390, 820, 1280, 1440, 1920] as const;
-const METAR = 'METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013 NOSIG=';
-const TAF =
-  'TAF TTPP 111700Z 1118/1218 09012KT 9999 SCT020 TEMPO 1118/1122 5000 SHRA BKN015=';
 
 test.skip(!SHOTS_DIR, 'Set BETA_SHOTS_DIR to save the Beta page screenshots.');
-test.skip(!betaAuthAvailable(), 'Local test signing key missing.');
 test.setTimeout(600_000);
 
 interface Shot {
@@ -38,64 +28,8 @@ interface Shot {
   path: string;
   /** Test id that shows the page is ready. */
   ready: string;
-  /** Needs a signed-in operator with reports. */
-  signedIn?: boolean;
   /** Steps after load. */
   prepare?: (page: Page) => Promise<void>;
-}
-
-/** Call the local API. */
-async function api(
-  request: APIRequestContext,
-  method: 'POST' | 'PATCH',
-  apiPath: string,
-  token: string,
-  data: unknown,
-) {
-  const response = await request.fetch(`${BETA_API}/api/v1${apiPath}`, {
-    method,
-    headers: { Authorization: `Bearer ${token}` },
-    data,
-    timeout: 30_000,
-  });
-  expect(response.ok(), await response.text()).toBe(true);
-}
-
-/** Give a new operator reports, TTPP defaults and a WIS2 setup. */
-async function seedOperator(request: APIRequestContext, token: string): Promise<void> {
-  await api(request, 'POST', '/work-sessions', token, {
-    product: 'METAR',
-    title: 'Screenshots',
-    manual_tac: `${METAR}\n${TAF}`,
-    status: 'finished',
-    converted_results: [
-      { tac_input: METAR, iwxxm_xml: '<iwxxm:METAR/>', ok: true },
-      { tac_input: TAF, iwxxm_xml: '<iwxxm:TAF/>', ok: true },
-    ],
-  });
-  await api(request, 'PATCH', '/dissemination/station-defaults/TTPP', token, {
-    metar_ttaaii: 'SATD31',
-    taf_ttaaii: 'FTTD31',
-    cccc: 'TTPP',
-  });
-  await api(request, 'POST', '/dissemination/contacts', token, {
-    name: 'RTH Washington',
-    channel: 'edis',
-    address: 'edis@example.org',
-    products: ['METAR', 'TAF'],
-  });
-  await api(request, 'PATCH', '/wis2-setup', token, {
-    centre_name: 'Trinidad and Tobago Meteorological Service',
-    country: 'Trinidad and Tobago',
-    centre_id: 'tt-ttms',
-    contact_email: 'wis2@example.org',
-    publish: { products: ['metar_speci', 'taf'], format: 'iwxxm_tac', stations: 'all' },
-    catalogue: {
-      title: 'Aviation weather reports, Trinidad and Tobago',
-      data_policy: 'recommended',
-      description: 'METAR, SPECI and TAF for airports in Trinidad and Tobago.',
-    },
-  });
 }
 
 /** Open a test id's toggle when it is closed. */
@@ -164,31 +98,6 @@ const SHOTS: Shot[] = [
       await expect(page.getByTestId('health-audit')).toBeVisible();
     },
   },
-  { name: 'dissem-locked', path: '/dissemination', ready: 'dissem-locked' },
-  {
-    name: 'dissem',
-    path: '/dissemination',
-    ready: 'dissem-steps',
-    signedIn: true,
-    prepare: async (page) => {
-      await page.getByTestId('dissem-next-2').click();
-      await expect(page.getByTestId('dissem-heading-preview')).toBeVisible();
-    },
-  },
-  {
-    name: 'dissem-confirm',
-    path: '/dissemination?preview=confirm',
-    ready: 'dissem-confirm',
-    signedIn: true,
-  },
-  {
-    name: 'dissem-sent',
-    path: '/dissemination?preview=sent',
-    ready: 'dissem-sent',
-    signedIn: true,
-  },
-  { name: 'wis2-locked', path: '/wis2-setup', ready: 'wis2-locked' },
-  { name: 'wis2', path: '/wis2-setup', ready: 'wis2-verdict', signedIn: true },
 ];
 
 /** Open one shot and save it. */
@@ -205,40 +114,25 @@ async function capture(page: Page, shot: Shot, file: string): Promise<void> {
 /** Run every shot for one theme and set of widths. */
 async function runShots(
   page: Page,
-  request: APIRequestContext,
   theme: string,
   widths: readonly number[],
-  signedIn: boolean,
 ): Promise<void> {
   fs.mkdirSync(SHOTS_DIR, { recursive: true });
   await seedBetaDisplay(page, theme);
-  if (signedIn) {
-    const token = await signInBeta(page, randomUUID());
-    await seedOperator(request, token);
-  }
   for (const width of widths) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const shot of SHOTS.filter((s) => Boolean(s.signedIn) === signedIn)) {
+    for (const shot of SHOTS) {
       await capture(page, shot, `${shot.name}-${width}-${theme}.png`);
     }
   }
 }
 
-for (const signedIn of [false, true]) {
-  const who = signedIn ? 'signed in' : 'guest';
-  test(`TC-BETA-SHOTS-001 light theme at five widths (${who})`, async ({
-    page,
-    request,
-  }) => {
-    await runShots(page, request, 'light', WIDTHS, signedIn);
-  });
-  test(`TC-BETA-SHOTS-002 dark theme at 1440 (${who})`, async ({ page, request }) => {
-    await runShots(page, request, 'dark', [1440], signedIn);
-  });
-  test(`TC-BETA-SHOTS-003 high contrast at 1440 (${who})`, async ({
-    page,
-    request,
-  }) => {
-    await runShots(page, request, 'hc', [1440], signedIn);
-  });
-}
+test('TC-BETA-SHOTS-001 light theme at five widths', async ({ page }) => {
+  await runShots(page, 'light', WIDTHS);
+});
+test('TC-BETA-SHOTS-002 dark theme at 1440', async ({ page }) => {
+  await runShots(page, 'dark', [1440]);
+});
+test('TC-BETA-SHOTS-003 high contrast at 1440', async ({ page }) => {
+  await runShots(page, 'hc', [1440]);
+});

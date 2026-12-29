@@ -25,12 +25,10 @@ export type ShellPrimaryView =
   | 'visuals'
   | 'feed'
   | 'stations'
-  | 'dissemination'
   | 'preferences'
   | 'help'
   | 'profile'
-  | 'privacy'
-  | 'wis2';
+  | 'privacy';
 
 /**
  * Every view the app shell can show.

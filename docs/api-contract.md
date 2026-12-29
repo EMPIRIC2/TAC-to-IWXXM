@@ -136,7 +136,8 @@ text. Other bodies pass through unchanged.
 
 ### Removed routes (FR-102 / D-037)
 
-On 2026-12-28 these 78 operations were removed because nothing called them. They answer
+On 2026-12-28 these 96 operations were removed: 78 that nothing called, and the 18 of
+dissemination and WIS2 setup, which are out of the product for now. They answer
 **404** (or **405** where another method stays on the same path). There is no replacement route unless the table names one.
 
 | Removed | Use instead |
@@ -154,6 +155,8 @@ On 2026-12-28 these 78 operations were removed because nothing called them. They
 | `/privacy/*` (consent, usage events, error reports, export, delete) | |
 | `GET /work-sessions/{session_id}` | `GET /work-sessions` |
 | `POST /live-map/eval/refresh`, `/live-map/providers/status`, `/live-map/stations/*`, `/live-map/metar/flight-categories` | |
+| `/dissemination/*` (contacts, drafts, heading, station defaults, status) | |
+| `/wis2-setup` | |
 | `/station-health/stations`, `/station-health/metrics`, `/station-health/{icao}`, `/station-health/{icao}/series`, `GET /station-health/schedules/{icao}` | `/station-health/overview` |
 
 Paths are under `/api/v1`. Two request fields went with them: `conversion_template_id` on
@@ -901,13 +904,13 @@ depth. UI still renders titles as text nodes). Operators should not rely on stor
 
 **Admin work-sessions list**: Remains removed (`GET /admin/work-sessions`).
 
-**Guest users**: Convert/validate/lint/decode/preview/dissemination without login. history local
+**Guest users**: Convert/validate/lint/decode/preview without login. history local
 
 - persistent loss-of-progress notice.
 
-### Beta pages (Live feed, Station health additions, Dissemination preparation, WIS2 setup)
+### Beta pages (Live feed, Station health additions)
 
-[Corpus: fr FR-090 to FR-097] [Corpus: dissemination-posture] Beta. All routes are under `/api/v1`. Writes and per-operator data need a Bearer token (401 without one); one operator's rows are never visible to another (404, so ids do not leak). Request bodies reject unknown keys (422) and bodies over the stated size (413). There is **no send or publish route**: nothing here sends a bulletin, and no WIS2 credential is collected or stored.
+[Corpus: fr FR-090 to FR-095] Beta. All routes are under `/api/v1`. Writes and per-operator data need a Bearer token (401 without one); one operator's rows are never visible to another (404, so ids do not leak). Request bodies reject unknown keys (422) and bodies over the stated size (413).
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
@@ -916,12 +919,6 @@ depth. UI still renders titles as text nodes). Operators should not rely on stor
 | GET | `/station-health/audit-report` | public | CSV or PDF audit report (`window` 30d, 90d, 365d; `measures`; `include`). Formula-leading CSV cells are escaped. |
 | GET, PATCH, DELETE | `/station-health/schedules` (GET), `/station-health/schedules/{icao}` (PATCH, DELETE) | GET public; writes need sign-in | Expected METAR interval, operating hours and TAF validity per station. Shared station settings; only the last writer can delete. Body limit 4 KB. |
 | GET, POST, PATCH | `/station-health/incidents[/{id}]` | GET public; writes need sign-in | Incident log for below-target metrics; only the opener can edit, close or reopen. Body limit 16 KB. |
-| GET, PATCH, DELETE | `/dissemination/station-defaults[/{icao}]` | sign-in | Bulletin heading defaults per station (METAR and TAF TTAAii, CCCC). |
-| GET, POST, PATCH, DELETE | `/dissemination/contacts[/{id}]` | sign-in | Address book (EDIS, WIS2, email, AMHS). |
-| POST | `/dissemination/heading`, `/dissemination/heading/check` | sign-in | Build the abbreviated heading from reports and defaults; check one. |
-| GET, POST, PATCH, DELETE | `/dissemination/drafts[/{id}]` | sign-in | Saved bulletin drafts. EDIS with IWXXM is refused (EDIS takes TAC only). Body limit 64 KB. |
-| GET | `/dissemination/status` | sign-in | `sending_connected: false`, channel states, empty sent log. |
-| GET, PATCH, DELETE | `/wis2-setup` | sign-in | Centre details, what to publish, catalogue description; computed topics use the `recommended` data policy. Credential-like keys are refused. |
 
 Config values the owner must confirm: `config/station-health/verdict.json` (target, CMO member list, CMO criteria, Schematron in monitoring).
 
@@ -938,61 +935,12 @@ Preflight: `OPTIONS` on `/api/v1/*` and `/auth/*`.
 Frontend and API may be different origins on DOKS. configure `corsOrigins` accordingly. H4–H5
 **required** this cycle after Auth + URL changes.
 
-## Dissemination (drawer / AMHS / SWIM / AFS) — removed (M1)
+## Dissemination — removed
 
-> **Status**: **Removed** for FR-052..056 / DI-008 (epic #1688). HTTP routes under
-> `/api/v1/dissemination/*` are **not mounted** (404). Operator Convert&Send /
-> Disseminate UI stays off (`destinationsEnabled: false`). The `packages/dissemination`
-> library may still provide exchange packaging / allowlist helpers for convert; it is
-> not a public disseminate product surface. PyPI publish wiring cleanup is follow-on
-> (DI-010 / T1.9).
-
-Historical contract below is retained for archaeology only. Do not implement new clients
-against these paths.
-
-### `POST /api/v1/dissemination/preflight` (removed)
-
-| Field   | Notes                                                                                                                                                                                                                                                                                                                                           |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Request | JSON: `sink_type` (`postgres` \| `mysql` \| `sqlserver` \| `sqlite` \| `wis2` \| `edis` \| `amhs` \| `swim` \| `afs`) + sink-specific connection params (DB URI or WIS2/EDIS/AMHS fields) + optional `payload` metadata (product, schema version) + `ddl` flag for create-if-missing + **single** IWXXM/TAC body (or in-session/drop reference) |
-| Success | Structured preflight result: connectivity OK, schema/writer-contract diff (empty when green), optional short-lived opaque `handle`                                                                                                                                                                                                              |
-| Failure | **422** when `sink_type` is omitted/`null` (client error); **400** when `sink_type` is unknown or BYOC params are incomplete (WIS2/EDIS/F19 now wired on this public route); 400/403 structured errors (allowlist/SSRF, auth to dest, schema mismatch, missing columns); secrets redacted                                                       |
-
-### `POST /api/v1/dissemination/send`
-
-| Field   | Notes                                                                                                                                                                                                     |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Request | JSON: either `handle` from green preflight **or** full sink params again + **single** IWXXM/TAC body (or reference to in-session convert result / drag-drop content)                                      |
-| Success | Sink ack + optional `kv_upload_key` metadata for local Finished (no dest secrets stored)                                                                                                                  |
-| Failure | Same structured/redacted errors as preflight (**422** missing/`null` `sink_type` when no valid handle supplies it; **400** unknown sink or incomplete BYOC params); block if preflight would not be green |
-
-### Multi-file selection , client contract
-
-| Rule       | Notes                                                                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| API shape  | **Unchanged** single-payload preflight/send. No `payloads[]` batch endpoint in v1.                                                                                                                           |
-| Client     | For selection size N (1…**20**), **interleaved** per file: preflight → send → next ; continue after failures; aggregate per-file status in the drawer. Primary **Disseminate**; optional **Preflight only**. |
-| Cap        | Selection count **≤20**; existing body/size limits still apply per call.                                                                                                                                     |
-| Candidates | Current-session conversion outputs + dropped files only. Sole candidate auto-selected; panel optional.                                                                                                       |
-| Empty      | UI disables Disseminate / Preflight-only when selection is empty.                                                                                                                                            |
-| Progress   | Per-file UI progress (mail→sink graphic or text-only under reduced-motion) , client-only; no API change (14).                                                                                                |
-
-Encoding: **msgspec** request Struct validation + response encode. thin pydantic OpenAPI
-aliases only (=A). CORS: no new origins. reuse existing
-`METAR_CORS_ORIGINS` / `corsOrigins` (H4–H5 / H6′ for –030).
-
-### / , Dissemination ops + Gateway hooks (JWT)
-
-Public `POST /dissemination/preflight` + `/send` support DB sinks and WIS2/EDIS/F19
-drawer sinks (memory-only BYOC). New **authenticated** routes (Bearer JWT, same
-posture as work-sessions):
-
-### / , Operator UI destinations hidden
-
-Operator Dissemination drawer / Convert&Send destination path is **restored**.
-These `/dissemination/*` routes serve operator UI and tests. Drawer convert-before-send
-uses workbench/`exchange_profile` overlay. send body itself remains IWXXM/TAC payload
-without a separate exchange field.
+No route sends, publishes or prepares a bulletin. `/api/v1/dissemination/*` and
+`/api/v1/wis2-setup` answer 404 (FR-052 to FR-056, FR-096, FR-097, FR-102). Which channel
+carries IWXXM is in [dissemination-posture.md](dissemination-posture.md). The
+`packages/dissemination` library still gives convert its exchange packaging.
 
 ## Error Format
 

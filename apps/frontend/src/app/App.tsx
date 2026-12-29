@@ -15,8 +15,6 @@ import { ProfilePage } from './components/ProfilePage';
 import { LiveFeedPage } from './components/beta/feed/LiveFeedPage';
 import { LiveMapPage } from './components/beta/map/LiveMapPage';
 import { StationHealthBetaPage } from './components/beta/health/StationHealthBetaPage';
-import { DisseminationPage } from './components/beta/dissem/DisseminationPage';
-import { Wis2SetupPage } from './components/beta/wis2/Wis2SetupPage';
 import type { LivePlace } from '@/utils/liveMap';
 import { Login } from './components/auth/Login';
 import { Register } from './components/auth/Register';
@@ -267,7 +265,6 @@ function App() {
         <ResultsPage
           accessToken={isAuthenticated ? accessToken : undefined}
           onEditInConvert={handleSwitchToConverter}
-          onSend={() => setCurrentView('dissemination')}
           onOpenRule={handleOpenRule}
         />
       )}
@@ -333,14 +330,6 @@ function App() {
 
       {currentView === 'feed' && (
         <LiveFeedPage onNavigate={openBetaView} onOpenResults={handleOpenInResults} />
-      )}
-
-      {currentView === 'dissemination' && (
-        <DisseminationPage onNavigate={openBetaView} accessToken={betaToken} />
-      )}
-
-      {currentView === 'wis2' && (
-        <Wis2SetupPage onNavigate={openBetaView} accessToken={betaToken} />
       )}
 
       {currentView === 'notFound' && (

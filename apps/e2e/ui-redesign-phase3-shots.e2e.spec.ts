@@ -110,8 +110,6 @@ test.describe('UI redesign phase 3 screenshots', () => {
       await page.getByTestId('pref-show-beta').click();
       await expect(page.getByTestId('prefs-dirty')).toHaveText('Unsaved changes');
       await snap('preferences', 'dirty');
-      await openSection(page, 'prefs-section-d');
-      await snap('preferences', 'dissemination');
 
       // Profile (signed out)
       await openPage(page, '/profile', 'profile-page');

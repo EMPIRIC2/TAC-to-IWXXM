@@ -2,12 +2,14 @@
   "environment": "local",
   "api": {
     "baseUrl": "http://localhost:18001",
-    "corsOrigins": ["http://localhost:18000"],
+    "corsOrigins": [
+      "http://localhost:18000"
+    ],
     "frontendUrl": "http://localhost:18000"
   },
   "supabase": {
     "url": "https://ktvxijislbtgqapllmuk.supabase.co",
-    "publishableKey": "sb_publishable_v8Hhz6jwqijPMQXZeRfEhQ_t7JFok9X"
+    "publishableKey": "sb_publishable_local_test"
   },
   "validation": {
     "wmoOnline": true,

@@ -41,10 +41,9 @@ const EXPECTED_ORDER: ShellPrimaryView[] = [
   'visuals',
   'feed',
   'stations',
-  'dissemination',
 ];
 
-const BETA_ITEMS: ShellPrimaryView[] = ['visuals', 'feed', 'stations', 'dissemination'];
+const BETA_ITEMS: ShellPrimaryView[] = ['visuals', 'feed', 'stations'];
 
 const NON_BETA_ITEMS: ShellPrimaryView[] = EXPECTED_ORDER.filter(
   (view) => !SHELL_NAV_BETA_VIEWS.has(view),
@@ -107,16 +106,16 @@ describe('Side menu beta + order matrix', () => {
   });
 
   describe('S — success paths', () => {
-    it('lists the five pages, then the four Beta pages, when Beta features are on', () => {
+    it('lists the five pages, then the three Beta pages, when Beta features are on', () => {
       showBeta();
       render(<Nav activeView="converter" />);
       expect(SHELL_NAV_ITEMS).toEqual(EXPECTED_ORDER);
       expect(itemOrder()).toEqual(ids(EXPECTED_ORDER));
-      expect(itemOrder().slice(-4)).toEqual(ids(BETA_ITEMS));
+      expect(itemOrder().slice(-3)).toEqual(ids(BETA_ITEMS));
       expect(screen.queryByTestId('shell-nav-beta-off')).not.toBeInTheDocument();
     });
 
-    it('shows Beta on the four Beta pages only', () => {
+    it('shows Beta on the three Beta pages only', () => {
       showBeta();
       render(<Nav activeView="converter" />);
       for (const view of BETA_ITEMS) {

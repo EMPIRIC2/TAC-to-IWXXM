@@ -5,8 +5,7 @@
  * Proves the theme (with high contrast dark and Match system), each colour
  * vision mode, each text size with the computed root font size, larger
  * report text, underlined links, reduce motion, local time on Profile, the default report type in the Convert storage, the converting
- * switches in `tac-to-iwxxm.app-preferences`, Beta (menu items and the
- * Dissemination section) with channel and format, Reset then Save, the
+ * switches in `tac-to-iwxxm.app-preferences`, Beta (menu items), Reset then Save, the
  * unsaved marker, persistence after a reload, and Clear all local data.
  *
  * [Corpus: fr FR-099 FR-083] [Corpus: tech-spec TR-10]
@@ -55,9 +54,6 @@ test.describe('UI redesign phase 3 Preferences', () => {
         'false',
       );
     }
-    // Dissemination is there only while Beta is on.
-    // Opposite state: turning Beta on shows it (end of this test).
-    await expect(page.getByTestId('prefs-section-d')).toHaveCount(0);
     await expect(page.getByTestId('prefs-dirty')).toHaveText('No unsaved changes');
 
     await page.getByTestId('pref-cv-mono').click();
@@ -79,7 +75,8 @@ test.describe('UI redesign phase 3 Preferences', () => {
 
     await openSection(page, 'prefs-section-b');
     await page.getByTestId('pref-show-beta').click();
-    await expect(page.getByTestId('prefs-section-d')).toBeVisible();
+    await expect(page.getByTestId('pref-show-beta-state')).toHaveText('On');
+    await expect(page.getByTestId('prefs-dirty')).toHaveText('Unsaved changes');
   });
 
   test('TC-UIR3-PREF-002 each theme applies on Save, including high contrast dark', async ({
@@ -252,9 +249,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
     );
   });
 
-  test('TC-UIR3-PREF-009 Beta adds the menu items and Dissemination; channel and format are stored', async ({
-    page,
-  }) => {
+  test('TC-UIR3-PREF-009 Beta adds the menu items after Save', async ({ page }) => {
     await openPreferences(page);
     // Opposite state: the Beta menu items show after Save (checked below), and
     // the "Beta is off" note shows until then.
@@ -263,26 +258,15 @@ test.describe('UI redesign phase 3 Preferences', () => {
     await openSection(page, 'prefs-section-b');
     await page.getByTestId('pref-show-beta').click();
     await expect(page.getByTestId('pref-show-beta-state')).toHaveText('On');
-    // The draft shows Dissemination at once; the menu waits for Save.
-    await expect(page.getByTestId('prefs-section-d')).toBeVisible();
+    // The menu waits for Save.
     await expect(page.getByTestId('shell-nav-visuals')).toHaveCount(0);
 
-    await openSection(page, 'prefs-section-d');
-    await page.getByTestId('pref-channel').selectOption('edis');
-    await page.getByTestId('pref-format').selectOption('both');
     await savePreferences(page);
-    for (const view of ['visuals', 'feed', 'stations', 'dissemination']) {
+    for (const view of ['visuals', 'feed', 'stations']) {
       await expect(page.getByTestId(`shell-nav-${view}`)).toBeVisible();
     }
     // Opposite state: the note was visible at the start of this test.
     await expect(page.getByTestId('shell-nav-beta-off')).toHaveCount(0);
-    expect(await storedJson(page, KEYS.app)).toMatchObject({
-      channel: 'edis',
-      format: 'both',
-    });
-    await expect(page.getByTestId('prefs-section-d')).toContainText(
-      'Send TAC and IWXXM through EDIS email.',
-    );
   });
 
   test('TC-UIR3-PREF-010 saved values survive a reload; Reset then Save puts the defaults back', async ({
@@ -320,8 +304,6 @@ test.describe('UI redesign phase 3 Preferences', () => {
       keepRemarks: true,
       convertOnPaste: false,
       startResultsCollapsed: true,
-      channel: 'wis2',
-      format: 'tac',
     });
   });
 

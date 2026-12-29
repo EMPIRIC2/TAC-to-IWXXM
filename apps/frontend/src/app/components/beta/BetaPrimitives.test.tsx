@@ -17,14 +17,7 @@ import {
   BetaDrawer,
 } from './BetaDialogs';
 import { useFocusReturn, whenClosed } from './betaDialogUtils';
-import {
-  Chevron,
-  CloseIcon,
-  ExternalIcon,
-  FilterIcon,
-  LockIcon,
-  TickIcon,
-} from './BetaIcons';
+import { Chevron, CloseIcon, FilterIcon, LockIcon } from './BetaIcons';
 import {
   BetaAccordion,
   BetaMark,
@@ -61,10 +54,10 @@ describe('BetaPageFrame and BetaPageHead', () => {
 
   it('leaves out the Beta tag, the line and the actions when not given', () => {
     const { container } = render(
-      <BetaPageHead pageId="dissem" title="Dissemination" beta={false} />,
+      <BetaPageHead pageId="feed" title="Live feed" beta={false} />,
     );
-    expect(screen.queryByTestId('dissem-beta-tag')).toBeNull();
-    expect(screen.queryByTestId('dissem-sub')).toBeNull();
+    expect(screen.queryByTestId('feed-beta-tag')).toBeNull();
+    expect(screen.queryByTestId('feed-sub')).toBeNull();
     expect(container.querySelector('.bp-actions')).toBeNull();
   });
 });
@@ -249,16 +242,12 @@ describe('BetaIcons', () => {
         <CloseIcon size={10} />
         <FilterIcon />
         <FilterIcon size={10} />
-        <ExternalIcon />
-        <ExternalIcon size={10} />
         <LockIcon />
         <LockIcon size={10} />
-        <TickIcon />
-        <TickIcon size={10} />
       </div>,
     );
     const icons = container.querySelectorAll('svg');
-    expect(icons).toHaveLength(12);
+    expect(icons).toHaveLength(8);
     icons.forEach((icon) => expect(icon).toHaveAttribute('aria-hidden', 'true'));
     expect(icons[0]).toHaveClass('bp-chev', 'x');
   });
@@ -452,9 +441,9 @@ describe('BetaAlert', () => {
       <BetaAlert
         open
         onClose={onClose}
-        title="Send this bulletin?"
-        description="A sent bulletin cannot be recalled."
-        testId="dissem-confirm"
+        title="Close this incident?"
+        description="You can open it again later."
+        testId="incident-confirm"
         actions={
           <BetaAlertCancel asChild>
             <button type="button">Cancel</button>
@@ -464,8 +453,8 @@ describe('BetaAlert', () => {
         <p>Heading</p>
       </BetaAlert>,
     );
-    const dialog = screen.getByRole('alertdialog', { name: 'Send this bulletin?' });
-    expect(dialog).toHaveAccessibleDescription('A sent bulletin cannot be recalled.');
+    const dialog = screen.getByRole('alertdialog', { name: 'Close this incident?' });
+    expect(dialog).toHaveAccessibleDescription('You can open it again later.');
     expect(dialog).not.toHaveClass('bp-alert--narrow');
     expect(screen.getByText('Heading')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -478,13 +467,13 @@ describe('BetaAlert', () => {
         open
         narrow
         onClose={() => {}}
-        title="Open the WIS2 website?"
+        title="Open the WMO website?"
         description="You are going to wmo.int."
-        testId="wis2-leave"
+        testId="wmo-leave"
         actions={null}
       />,
     );
-    expect(screen.getByTestId('wis2-leave')).toHaveClass('bp-alert--narrow');
+    expect(screen.getByTestId('wmo-leave')).toHaveClass('bp-alert--narrow');
   });
 });
 

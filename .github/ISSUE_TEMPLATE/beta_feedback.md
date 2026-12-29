@@ -7,8 +7,9 @@ labels: ["beta-feedback"]
 
 ## Which beta feature?
 
-- [ ] Dissemination / Send (send converted IWXXM to an approved destination)
-- [ ] Dissemination ops (operations view for send destinations)
+- [ ] Live map
+- [ ] Live feed
+- [ ] Station health
 - [ ] Other (name the feature):
 
 ## What happened?

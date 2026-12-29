@@ -1,6 +1,6 @@
 /**
  * Preferences: Appearance, Accessibility, Time, Converting, Beta features,
- * Dissemination (while Beta is on), and Your data, with a live preview.
+ * and Your data, with a live preview.
  * Changes apply when the operator saves; Reset puts the defaults in.
  * [Corpus: fr FR-099 FR-083] [Corpus: tech-spec TR-10]
  * [Corpus: ui-style §Themes and display preferences]
@@ -33,7 +33,6 @@ import {
   AppearanceSection,
   BetaSection,
   ConvertingSection,
-  DisseminationSection,
   TimeSection,
   type PrefsSectionId,
 } from './PreferencesSections';
@@ -199,16 +198,6 @@ export function PreferencesPage({
             stepsField={<ConversionStepsField onOpenCatalog={onOpenCatalog} />}
           />
           <BetaSection {...sectionProps} />
-          {draft.display.showBeta ? (
-            <DisseminationSection
-              {...sectionProps}
-              stationDefaultsLink={
-                <ShellLink view="dissemination" onNavigate={onNavigate}>
-                  Station defaults for bulletin headings
-                </ShellLink>
-              }
-            />
-          ) : null}
           <PreferencesDataSection
             open={open === 'y'}
             onToggle={() => toggle('y')}

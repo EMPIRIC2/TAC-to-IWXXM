@@ -54,12 +54,12 @@ Apply these norms when you change the operator UI.
 
 - The side menu replaces the primary tab strip and the brand banner. Do not add a top tab strip or a banner back.
 - Width: 260px with labels. From 641 to 1100px it is a 68px icon rail. At 640px and below it is a top bar with the menu button; the button opens the tools block and the page list. The page is a container (`container-type: inline-size`); the rules are container queries in `styles/shell.css`.
-- Order: Convert, Results, History, Rule catalogs, Code names, then the Beta pages Live map, Live feed, Station health, Dissemination.
+- Order: Convert, Results, History, Rule catalogs, Code names, then the Beta pages Live map, Live feed, Station health.
 - Beta pages are not in the menu until "Show Beta features" is on (default off). A Beta page that the operator opens by URL shows the Beta pages in the menu. While they are hidden, the menu shows "Beta features are off. Turn on".
 - The Beta tag sits at the right of the menu label. In the icon rail a dot on the icon replaces the tag. Reuse the `beta` variant of `Badge`.
 - Glossary is not in the menu. `/glossary` stays live.
 - Each menu item is a link with its own URL. The selected item has `aria-current="page"`.
-- Tools block, above the page list: Sign in (or the account card with Sign out), Help, Profile, and the Dark theme switch. Help is a page. Profile is selected on Profile, Preferences, Privacy and WIS2 setup.
+- Tools block, above the page list: Sign in (or the account card with Sign out), Help, Profile, and the Dark theme switch. Help is a page. Profile is selected on Profile, Preferences and Privacy.
 - The Dark theme switch changes light and dark only. High contrast stays high contrast.
 
 ### Page frame
@@ -91,7 +91,7 @@ Apply these norms when you change the operator UI.
 - Live map TAC overlays (precip, temperature, wind vector, wind intensity, thunder, ice) are independent toggles beside product layers; same-station reports share one cluster point then a report picker — not fan-out pins.
 - Live map popups (station, same-station cluster, area shape) open centred in the map pane: one animated pan to the popup midpoint after open; no Leaflet autoPan or keepInView edge nudging.
 - Live map cluster chips (ICAO region at world zoom, ICAO sub-region at mid zoom) reuse the ICAO chip pill style with a station count; a chip click zooms to that cluster's bounds. Station chips appear at zoom 6 and closer.
-- **Preferences** is a first-class **page**: Appearance, Accessibility (with glossary tips), Time, Converting (default report type, remarks, convert on paste, results collapsed, live checks and Live IWXXM, and the Conversion steps library pickers in a disclosure), Beta features, Dissemination while Beta is on, and Your data. The operator opens it from Profile. The display name is on Profile › Your details; the legacy Preferences dialog and the output-extension setting are removed (phase 3).
+- **Preferences** is a first-class **page**: Appearance, Accessibility (with glossary tips), Time, Converting (default report type, remarks, convert on paste, results collapsed, live checks and Live IWXXM, and the Conversion steps library pickers in a disclosure), Beta features, and Your data. The operator opens it from Profile. The display name is on Profile › Your details; the legacy Preferences dialog and the output-extension setting are removed (phase 3).
 - Convert Help dialog covers Convert vs Validate, soft preview, paste tips, product pick, bulletin date/time, and common pitfalls; depth link points at same-origin `/help-files/operator-one-pager.md` (not a broken GitHub guides path).
 - Preferences › Converting owns **Live validation** and **Live IWXXM** (not the Convert options strip). Convert options keep a single **Keep Remarks** control for leftover TAC + national remarks (both wire flags move together).
 - Keep Remarks / Live toggles stay label-first checkboxes; do not reintroduce dual remarks checkboxes on Convert.

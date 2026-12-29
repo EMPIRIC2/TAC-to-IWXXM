@@ -43,7 +43,11 @@ describe('betaJson', () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(jsonResponse({ ok: true }));
-    await betaJson('/wis2-setup', { method: 'PATCH', token: 'jwt', body: { a: 1 } });
+    await betaJson('/station-health/schedules/TTPP', {
+      method: 'PATCH',
+      token: 'jwt',
+      body: { a: 1 },
+    });
     const init = fetchMock.mock.calls[0]![1];
     expect(init?.headers).toEqual({
       Accept: 'application/json',

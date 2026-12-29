@@ -93,7 +93,7 @@ This section mirrors feature ids for quick agent load.
 | F14 | Publish `tac2iwxxm` + validate extras + PyPI/release CI | Implemented |
 | F15 | TAC lint issue registry + METAR/SPECI quality bar | Done |
 | F16 | Dissemination drawer + multi-DB upload (BYOC URI) | Superseded (FR drop M1); posture in docs/dissemination-posture.md |
-| F17 | WIS2 dissemination pathway | Superseded (FR drop M1); supplementary channel posture kept |
+| F17 | WIS2 dissemination pathway | Superseded (FR drop M1; WIS2 setup page removed, FR-102); supplementary channel posture kept |
 | F18 | EDIS → RTH Washington dissemination | Superseded (FR drop M1); TAC/backup posture kept |
 | F19 | AMHS / SWIM / AFS adapters | Superseded (FR drop M1); AMHS FTBP remains official IWXXM route |
 | F20 | TAF + SPECI quality bar | Done |

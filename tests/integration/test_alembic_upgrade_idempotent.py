@@ -150,33 +150,46 @@ def test_alembic_upgrade_head_twice_idempotent(alembic_database_url: str) -> Non
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize(
+    ("before_rev", "drop_rev", "count", "seed"),
+    [
+        (
+            "20261220_0043",
+            "20261228_0044",
+            10,
+            "INSERT INTO tac_profile_overlays (user_id, slug, base_profile_id, signature) "
+            "VALUES (gen_random_uuid(), 'mine', 'annex3', 'x')",
+        ),
+        (
+            "20261228_0044",
+            "20261228_0045",
+            4,
+            "INSERT INTO dissemination_station_defaults (user_id, icao) VALUES ('u', 'TTPP')",
+        ),
+    ],
+)
 def test_tc_route_003_unused_tables_drop_and_come_back_empty(
-    alembic_database_url: str,
+    alembic_database_url: str, before_rev: str, drop_rev: str, count: int, seed: str
 ) -> None:
-    """TC-ROUTE-003: 0044 drops ten tables only; downgrade restores their exact shape."""
+    """TC-ROUTE-003: each revision drops its tables only; downgrade restores their exact shape."""
     url = alembic_database_url
     engine = create_engine(url)
     script = ScriptDirectory.from_config(_alembic_config(url))
-    dropped = set(script.get_revision("20261228_0044").module.DROPPED_TABLES)
-    assert len(dropped) == 10
+    dropped = set(script.get_revision(drop_rev).module.DROPPED_TABLES)
+    assert len(dropped) == count
 
     _empty_database(engine)
-    _run_upgrade(url, "20261220_0043")
+    _run_upgrade(url, before_rev)
     before = _schema(engine)
     assert dropped <= before.keys()
     with engine.begin() as conn:
-        conn.execute(
-            text(
-                "INSERT INTO tac_profile_overlays (user_id, slug, base_profile_id, signature) "
-                "VALUES (gen_random_uuid(), 'mine', 'annex3', 'x')"
-            )
-        )
+        conn.execute(text(seed))
 
-    _run_upgrade(url, "20261228_0044")
+    _run_upgrade(url, drop_rev)
     after = _schema(engine)
     assert after == {name: rows for name, rows in before.items() if name not in dropped}
 
-    command.downgrade(_alembic_config(url), "20261220_0043")
+    command.downgrade(_alembic_config(url), before_rev)
     assert _schema(engine) == before
     with engine.connect() as conn:
         for table in dropped:

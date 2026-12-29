@@ -78,7 +78,7 @@ vi.mock('./components/convert/ConvertPage', async () => {
     }: {
       onRequestLogin: () => void;
       onOpenRule: (code: string) => void;
-      onNavigate: (target: 'results' | 'history' | 'dissemination') => void;
+      onNavigate: (target: 'results' | 'history') => void;
       pendingTac?: string | null;
       onPendingTacConsumed?: () => void;
       pendingOpensResults?: boolean;
@@ -115,13 +115,6 @@ vi.mock('./components/convert/ConvertPage', async () => {
         </button>
         <button
           type="button"
-          data-testid="open-dissemination"
-          onClick={() => onNavigate('dissemination')}
-        >
-          Send
-        </button>
-        <button
-          type="button"
           data-testid="fc-request-login"
           onClick={() => onRequestLogin()}
         >
@@ -142,19 +135,14 @@ vi.mock('./components/convert/ConvertPage', async () => {
 vi.mock('./components/results/ResultsPage', () => ({
   ResultsPage: ({
     onEditInConvert,
-    onSend,
     onOpenRule,
   }: {
     onEditInConvert: () => void;
-    onSend: () => void;
     onOpenRule: (code: string) => void;
   }) => (
     <div data-testid="results-view">
       <button type="button" data-testid="results-edit" onClick={onEditInConvert}>
         Edit
-      </button>
-      <button type="button" data-testid="results-send" onClick={onSend}>
-        Send
       </button>
       <button
         type="button"
@@ -432,6 +420,13 @@ vi.mock('./components/beta/health/StationHealthBetaPage', () => ({
       </button>
       <button
         type="button"
+        data-testid="station-health-open-map-plain"
+        onClick={() => onNavigate('visuals')}
+      >
+        Whole map
+      </button>
+      <button
+        type="button"
         data-testid="station-health-open-feed"
         onClick={() => onNavigate('feed', '?station=TTPP&product=TAF')}
       >
@@ -452,32 +447,6 @@ vi.mock('./components/beta/feed/LiveFeedPage', () => ({
         }
       >
         Open in Results
-      </button>
-    </div>
-  ),
-}));
-
-vi.mock('./components/beta/dissem/DisseminationPage', () => ({
-  DisseminationPage: ({ accessToken }: { accessToken?: string }) => (
-    <div data-testid="dissem-page" data-token={accessToken ?? ''} />
-  ),
-}));
-
-vi.mock('./components/beta/wis2/Wis2SetupPage', () => ({
-  Wis2SetupPage: ({
-    accessToken,
-    onNavigate,
-  }: {
-    accessToken?: string;
-    onNavigate: (view: string, search?: string) => void;
-  }) => (
-    <div data-testid="wis2-page" data-token={accessToken ?? ''}>
-      <button
-        type="button"
-        data-testid="wis2-open-map"
-        onClick={() => onNavigate('visuals')}
-      >
-        Map
       </button>
     </div>
   ),
@@ -735,25 +704,13 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('help-page')).toBeInTheDocument();
   });
 
-  it('opens Privacy and WIS2 setup from the Profile page', async () => {
+  it('opens Privacy from the Profile page', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByTestId('shell-tool-profile'));
-    expect(screen.getByTestId('profile-wis2-out')).toBeInTheDocument();
     await user.click(screen.getByTestId('profile-open-privacy'));
     expect(screen.getByTestId('privacy-page')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/privacy');
-  });
-
-  it('opens WIS2 setup from the Profile page when signed in', async () => {
-    const user = userEvent.setup();
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('jwt-profile');
-    render(<App />);
-    await user.click(screen.getByTestId('shell-tool-profile'));
-    await user.click(screen.getByTestId('profile-open-wis2'));
-    expect(screen.getByTestId('wis2-page')).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/wis2-setup');
   });
 
   it('hides the Beta pages from the menu until Show Beta features is on', async () => {
@@ -911,9 +868,9 @@ describe('App Component (F31 optional Auth)', () => {
 
   it('opens the Live map with no station when no station is given', async () => {
     const user = userEvent.setup();
-    window.history.replaceState({}, '', '/wis2-setup');
+    window.history.replaceState({}, '', '/station-health');
     render(<App />);
-    await user.click(screen.getByTestId('wis2-open-map'));
+    await user.click(screen.getByTestId('station-health-open-map-plain'));
     expect(screen.getByTestId('map-page')).toHaveAttribute('data-focus-station', '');
   });
 
@@ -1029,11 +986,19 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.queryByTestId('consume-pending-map-tac')).not.toBeInTheDocument();
   });
 
-  it('omits Dissemination ops from the shell nav', () => {
-    render(<App />);
-    expect(screen.queryByTestId('shell-nav-dissemination-ops')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('dissemination-ops-page')).not.toBeInTheDocument();
-  });
+  it.each(['/dissemination', '/wis2-setup'])(
+    'TC-ROUTE-004: %s shows Page not found and no link leads to it',
+    (path) => {
+      showBetaPages();
+      window.history.replaceState({}, '', path);
+      render(<App />);
+      expect(screen.getByTestId('not-found-page')).toBeInTheDocument();
+      const hrefs = screen
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'));
+      expect(hrefs).not.toContain(path);
+    },
+  );
 
   it('shows the not-found page, not Convert, for an unknown URL', async () => {
     window.history.replaceState({}, '', '/quality/foo-stem');
@@ -1057,7 +1022,6 @@ describe('App Component (F31 optional Auth)', () => {
     ['/station-health', 'health-page', 'stations'],
     ['/results', 'results-view', 'results'],
     ['/live-feed', 'feed-page', 'feed'],
-    ['/dissemination', 'dissem-page', 'dissemination'],
   ])(
     'opens %s directly on its page with its menu item selected',
     (path, marker, tab) => {
@@ -1080,7 +1044,6 @@ describe('App Component (F31 optional Auth)', () => {
     ['/glossary', 'annex3-glossary-page'],
     ['/profile', 'profile-page'],
     ['/privacy', 'privacy-page'],
-    ['/wis2-setup', 'wis2-page'],
     ['/help', 'help-page'],
   ])('opens %s directly with no menu item selected', (path, marker) => {
     window.history.replaceState({}, '', path);
@@ -1412,7 +1375,7 @@ describe('App Component (F31 optional Auth)', () => {
     // Re-enter callback via layout path is already covered; drive register/verified via remount
   });
 
-  it('opens Results, Dissemination and rules from Convert, Results and History', async () => {
+  it('opens Results and rules from Convert, Results and History', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByTestId('open-results'));
@@ -1424,13 +1387,8 @@ describe('App Component (F31 optional Auth)', () => {
       'X_RULE',
     );
     await user.click(screen.getByTestId('shell-nav-results'));
-    await user.click(screen.getByTestId('results-send'));
-    expect(window.location.pathname).toBe('/dissemination');
-    await user.click(screen.getByTestId('shell-nav-results'));
     await user.click(screen.getByTestId('results-edit'));
     expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    await user.click(screen.getByTestId('open-dissemination'));
-    expect(window.location.pathname).toBe('/dissemination');
     await user.click(screen.getByTestId('shell-nav-history'));
     await user.click(screen.getByTestId('history-rule'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(

@@ -1,6 +1,6 @@
 /**
  * Locked panel inside a Station health drawer for a signed-out operator,
- * drawn like the design's Dissemination sign-in panel.
+ * drawn like the design's sign-in panel.
  * [Corpus: ui-style §Sign-in] [Corpus: fr FR-090..FR-097]
  */
 

@@ -1,6 +1,6 @@
 /**
- * Time, converting and dissemination preferences as React state that
- * follows browser storage. [Corpus: fr FR-099]
+ * Time and converting preferences as React state that follows browser
+ * storage. [Corpus: fr FR-099]
  */
 
 import { useEffect, useState } from 'react';

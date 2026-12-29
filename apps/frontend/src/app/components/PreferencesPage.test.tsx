@@ -1,6 +1,6 @@
 /**
  * Preferences page: every section and state of the design, the live
- * preview, Save, Reset, Beta and Dissemination, Your data, and account sync.
+ * preview, Save, Reset, Beta, Your data, and account sync.
  * [Corpus: fr FR-099 FR-083] [Corpus: tech-spec TR-10] [Corpus: tests TC-UIR3-PREFS]
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
@@ -172,7 +172,7 @@ describe('PreferencesPage', () => {
     await waitFor(() => expect(readDisplayPreferences().colourVision).toBe('std'));
   });
 
-  it('turns Beta on, shows Dissemination with its defaults, and lists what Beta adds', async () => {
+  it('turns Beta on and lists what Beta adds', async () => {
     const user = userEvent.setup();
     renderPage();
     await openSection(user, 'b');
@@ -181,23 +181,12 @@ describe('PreferencesPage', () => {
     ).toBeInTheDocument();
     expect(
       within(screen.getByTestId('pref-beta-adds')).getAllByRole('listitem'),
-    ).toHaveLength(4);
+    ).toHaveLength(3);
     await user.click(screen.getByTestId('pref-show-beta'));
     expect(screen.getByTestId('pref-show-beta-state')).toHaveTextContent('On');
     expect(screen.getByText('On. Beta pages are in the menu.')).toBeInTheDocument();
-    await openSection(user, 'd');
-    await user.selectOptions(screen.getByTestId('pref-channel'), 'edis');
-    await user.selectOptions(screen.getByTestId('pref-format'), 'both');
-    expect(
-      screen.getByText('Send TAC and IWXXM through EDIS email.'),
-    ).toBeInTheDocument();
-    await user.click(
-      screen.getByRole('link', { name: 'Station defaults for bulletin headings' }),
-    );
-    expect(onNavigate).toHaveBeenCalledWith('dissemination');
     await user.click(screen.getByTestId('prefs-save'));
     await waitFor(() => expect(readDisplayPreferences().showBeta).toBe(true));
-    expect(readAppPreferences()).toMatchObject({ channel: 'edis', format: 'both' });
   });
 
   it('exports history, confirms before clearing local data, and links to Privacy', async () => {

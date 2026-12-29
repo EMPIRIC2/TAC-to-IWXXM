@@ -43,10 +43,6 @@ export const PROFILE_COPY = {
   signOutEverywhere: 'Sign out everywhere',
   preferencesLabel: 'Preferences',
   betaLabel: 'Beta features',
-  wis2Label: 'WIS2 setup',
-  wis2In: 'Not connected yet.',
-  wis2Out: 'Sign in to set up publishing to WIS2.',
-  beta: 'Beta',
   privacyLabel: 'Privacy',
   privacyAnswer: 'What the app stores. No usage analytics.',
   dataLabel: 'Your data',
@@ -69,16 +65,14 @@ export const PROFILE_COPY = {
   setupHeading: 'Setup',
   setupSignedIn: 'Signed in',
   setupDetails: 'Your details',
-  setupWis2: 'WIS2 connected',
   done: 'Done',
   todo: 'To do',
-  setupNoteIn: 'WIS2 is only needed if you send bulletins.',
-  setupNoteOut: 'Sign in to sync settings and to send bulletins.',
+  setupNoteOut: 'Sign in to sync settings.',
   loadFailed: 'Your account details could not be loaded. Try again in a moment.',
 } as const;
 
 /** Beta pages, in the order the summary names them. */
-const BETA_PAGES = 'Live map, Live feed, Station health and Dissemination';
+const BETA_PAGES = 'Live map, Live feed and Station health';
 
 /**
  * Preferences summary, such as "Standard colours and text · UTC · auto-detect report type."
@@ -134,7 +128,7 @@ export interface SetupItem {
  *
  * @param signedIn - Signed in
  * @param hasName - Name is set
- * @returns Three lines
+ * @returns Two lines
  * @example
  * const _ = true;
  */
@@ -142,6 +136,5 @@ export function setupItems(signedIn: boolean, hasName: boolean): SetupItem[] {
   return [
     { text: PROFILE_COPY.setupSignedIn, done: signedIn },
     { text: PROFILE_COPY.setupDetails, done: signedIn && hasName },
-    { text: PROFILE_COPY.setupWis2, done: false },
   ];
 }

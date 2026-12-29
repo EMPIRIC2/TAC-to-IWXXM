@@ -12,6 +12,15 @@ from src.api import app
 
 REMOVED: dict[str, str] = {
     "/api/v1/convert-zip": "POST",
+    "/api/v1/dissemination/contacts": "GET POST",
+    "/api/v1/dissemination/contacts/{contact_id}": "DELETE PATCH",
+    "/api/v1/dissemination/drafts": "GET POST",
+    "/api/v1/dissemination/drafts/{draft_id}": "DELETE GET PATCH",
+    "/api/v1/dissemination/heading": "POST",
+    "/api/v1/dissemination/heading/check": "POST",
+    "/api/v1/dissemination/station-defaults": "GET",
+    "/api/v1/dissemination/station-defaults/{icao}": "DELETE PATCH",
+    "/api/v1/dissemination/status": "GET",
     "/api/v1/eval/jobs": "GET POST",
     "/api/v1/eval/jobs/{job_id}": "GET",
     "/api/v1/eval/jobs/{job_id}/results": "GET",
@@ -67,6 +76,7 @@ REMOVED: dict[str, str] = {
     "/api/v1/validation/layers": "GET",
     "/api/v1/validation/validate": "POST",
     "/api/v1/validation/validate-multi": "POST",
+    "/api/v1/wis2-setup": "DELETE GET PATCH",
     "/api/v1/work-sessions/{session_id}": "GET",
 }
 
@@ -78,15 +88,6 @@ OPERATIONS: dict[str, str] = {
     "/api/v1/convert": "POST",
     "/api/v1/convert-bulletin": "POST",
     "/api/v1/decode-tac": "POST",
-    "/api/v1/dissemination/contacts": "GET POST",
-    "/api/v1/dissemination/contacts/{contact_id}": "DELETE PATCH",
-    "/api/v1/dissemination/drafts": "GET POST",
-    "/api/v1/dissemination/drafts/{draft_id}": "DELETE GET PATCH",
-    "/api/v1/dissemination/heading": "POST",
-    "/api/v1/dissemination/heading/check": "POST",
-    "/api/v1/dissemination/station-defaults": "GET",
-    "/api/v1/dissemination/station-defaults/{icao}": "DELETE PATCH",
-    "/api/v1/dissemination/status": "GET",
     "/api/v1/lint-issue-catalog": "GET",
     "/api/v1/lint-tac": "POST",
     "/api/v1/live-check": "GET",
@@ -106,7 +107,6 @@ OPERATIONS: dict[str, str] = {
     "/api/v1/station-health/schedules/{icao}": "DELETE PATCH",
     "/api/v1/validate": "POST",
     "/api/v1/versions": "GET",
-    "/api/v1/wis2-setup": "DELETE GET PATCH",
     "/api/v1/work-sessions": "GET POST",
     "/api/v1/work-sessions/export": "GET",
     "/api/v1/work-sessions/import": "POST",
@@ -137,8 +137,8 @@ def test_tc_route_001_removed_route_is_gone(client: TestClient, method: str, pat
 
 
 def test_tc_route_001_counts() -> None:
-    assert len(_pairs(REMOVED)) == 78
-    assert len(_pairs(OPERATIONS)) == 55
+    assert len(_pairs(REMOVED)) == 96
+    assert len(_pairs(OPERATIONS)) == 37
 
 
 def test_tc_route_002_operation_list_is_exact() -> None:

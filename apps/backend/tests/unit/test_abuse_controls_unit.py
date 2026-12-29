@@ -8,9 +8,7 @@ from fastapi.testclient import TestClient
 from utilities.abuse_controls import (
     MaxBodySizeMiddleware,
     create_limiter,
-    dissemination_limit,
     get_max_request_body_bytes,
-    get_rate_limit_dissemination_per_min,
     get_rate_limit_public_per_min,
     install_abuse_controls,
 )
@@ -18,19 +16,15 @@ from utilities.abuse_controls import (
 
 def test_env_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RATE_LIMIT_PUBLIC_PER_MIN", raising=False)
-    monkeypatch.delenv("RATE_LIMIT_DISSEMINATION_PER_MIN", raising=False)
     monkeypatch.delenv("MAX_REQUEST_BODY_BYTES", raising=False)
     assert get_rate_limit_public_per_min() == 60
-    assert get_rate_limit_dissemination_per_min() == 10
     assert get_max_request_body_bytes() == 2_097_152
 
 
 def test_env_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RATE_LIMIT_PUBLIC_PER_MIN", "5")
-    monkeypatch.setenv("RATE_LIMIT_DISSEMINATION_PER_MIN", "2")
     monkeypatch.setenv("MAX_REQUEST_BODY_BYTES", "1024")
     assert get_rate_limit_public_per_min() == 5
-    assert get_rate_limit_dissemination_per_min() == 2
     assert get_max_request_body_bytes() == 1024
 
 
@@ -68,24 +62,4 @@ def test_public_rate_limit_returns_429(monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.get("/api/v1/ping").status_code == 200
     assert client.get("/api/v1/ping").status_code == 200
     limited = client.get("/api/v1/ping")
-    assert limited.status_code == 429
-
-
-def test_dissemination_limit_stricter_than_public(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("RATE_LIMIT_PUBLIC_PER_MIN", "60")
-    monkeypatch.setenv("RATE_LIMIT_DISSEMINATION_PER_MIN", "1")
-    app = FastAPI()
-    limiter = create_limiter()
-    install_abuse_controls(app, limiter=limiter)
-
-    @app.post("/api/v1/dissemination/preflight")
-    @dissemination_limit(limiter)
-    async def preflight(request: Request) -> dict[str, str]:
-        return {"ok": "true"}
-
-    client = TestClient(app)
-    assert client.post("/api/v1/dissemination/preflight").status_code == 200
-    limited = client.post("/api/v1/dissemination/preflight")
     assert limited.status_code == 429
