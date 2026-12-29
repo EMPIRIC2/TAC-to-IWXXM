@@ -58,6 +58,11 @@ invent phenomenon tokens, encode illegal geometry, or pretend parse succeeded.
 The schema gives a VONA no `@translationFailedTAC`, so an untranslated VONA has the
 TAC in `remarks`, after the text `translationFailedTAC:` ([Corpus: product §F32]).
 
+A TAC that says it is a test or an exercise keeps `permissibleUsage="NON-OPERATIONAL"`
+and its reason when the translation fails (D-036). A SIGMET or AIRMET can end at `TEST`
+or `EXER` after the FIR or CTA name. That is a complete test report, not a failed
+translation: the IWXXM has the header and the valid period, and no phenomenon.
+
 | Layer | Policy |
 |-------|--------|
 | Convert | Soft-ok (`ok=true`) with issue code `TRANSLATION_FAILED` (warning); XML present |

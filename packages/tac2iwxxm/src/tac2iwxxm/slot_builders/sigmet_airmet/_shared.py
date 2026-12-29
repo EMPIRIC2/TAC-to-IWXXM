@@ -15,6 +15,7 @@ from tac2iwxxm.slot_builders.sigmet_body import (
     unwrap_wrapped_coordinates,
     use_volcanic_ash_locations,
     without_cancellation_remark,
+    without_usage_marker,
 )
 from tac2iwxxm.unread_text import TacReader
 
@@ -354,7 +355,7 @@ _REPORT_END = re.compile(
 _REGION = re.compile(r"^\s*(?:[A-Z]{4}\s+)?(?:[A-Z]{2,}\s+){1,4}?FIR(?:/UIR)?\b", re.IGNORECASE)
 
 # Words that carry no value of their own once the groups around them are read.
-_JOINING = re.compile(r"AND|WI|OF|AT|OBS|FCST|VA|CLD|ASH|TOP|LINE", re.IGNORECASE)
+_JOINING = re.compile(r"AND|WI|OF|AT|OBS|FCST|VA|CLD|ASH|TOP|LINE|EXER(?:CISE)?", re.IGNORECASE)
 
 _JOINING_TC = re.compile(rf"{_JOINING.pattern}|CB|TC|CENT(?:RE|ER)|PSN", re.IGNORECASE)
 

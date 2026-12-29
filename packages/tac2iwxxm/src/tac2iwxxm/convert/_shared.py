@@ -51,6 +51,7 @@ from tac2iwxxm.profiles.annex3_emit import (
 from tac2iwxxm.profiles.ca_eccc import CA_IWXXM_VERSION
 from tac2iwxxm.slot_builders.metar_speci import fold_observation_case, parse_metar_speci
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_airmet, parse_sigmet
+from tac2iwxxm.slot_builders.sigmet_body import usage_marker
 from tac2iwxxm.slot_builders.swxa import parse_swxa
 from tac2iwxxm.slot_builders.taf import parse_taf
 from tac2iwxxm.slot_builders.vaa_tca import parse_tca, parse_vaa

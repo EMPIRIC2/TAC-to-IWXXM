@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import re
 
+import pytest
+from iwxxm_validate import validate_iwxxm
+
 from tac2iwxxm import convert
 
 _SWX = """SWX ADVISORY
@@ -120,10 +123,31 @@ def test_tc_f6_037_va_test_source_text_stays_operational() -> None:
     assert "permissibleUsageReason" not in xml
 
 
-def test_tc_f6_037_failed_translation_stays_operational() -> None:
-    """A failed translation stays operational even when the TAC says TEST."""
-    result = convert(_FAILED, product="METAR", profile="ICAO_2025", iwxxm_version="2025-2")
+@pytest.mark.parametrize(
+    ("tac", "product"),
+    [
+        (_FAILED, "METAR"),
+        ("STATUS: TEST\nTAF KJFK 121130Z INVALID 1212/1312 18012KT 9999 FEW020=\n", "TAF"),
+        (_SWX.replace("NXT ADVISORY:", "STATUS: TEST\nRMK: INVALID\nNXT ADVISORY:"), "SWXA"),
+    ],
+)
+def test_tc_f6_037_failed_translation_keeps_the_test_marker(tac: str, product: str) -> None:
+    """A failed translation of a marked test is not operational (D-036)."""
+    result = convert(tac, product=product, profile="ICAO_2025", iwxxm_version="2025-2")
     assert result.ok is True, result.issues
+    xml = result.xml or ""
+    assert "translationFailedTAC" in xml
+    assert _attr(xml, "permissibleUsage") == "NON-OPERATIONAL"
+    assert _attr(xml, "permissibleUsageReason") == "TEST"
+    report = validate_iwxxm(xml, iwxxm_version="2025-2", profile="annex3", product=product)
+    assert [issue.message for issue in report.issues if issue.severity == "error"] == []
+
+
+def test_tc_f6_037_failed_translation_without_a_marker_stays_operational() -> None:
+    """A failed translation of an ordinary report stays operational."""
+    result = convert(
+        _FAILED.replace("STATUS: TEST\n", ""), product="METAR", profile="ICAO_2025", iwxxm_version="2025-2"
+    )
     xml = result.xml or ""
     assert "translationFailedTAC" in xml
     assert _attr(xml, "permissibleUsage") == "OPERATIONAL"

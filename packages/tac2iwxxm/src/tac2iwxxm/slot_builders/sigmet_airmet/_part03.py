@@ -251,7 +251,8 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
         if ahl_tt is not None:
             domestic["ahl_tt"] = ahl_tt
         return domestic
-    match = _SIGMET.match(text)
+    unmarked, no_weather = without_usage_marker(text)
+    match = _SIGMET.match(unmarked)
     if match is None:
         raise ValueError("unable to parse SIGMET header")
 
@@ -294,6 +295,8 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
     }
     if phenomenon is not None:
         ir["phenomenon"] = phenomenon
+    if no_weather:
+        ir["no_weather"] = True
     if seq_label != str(seq_num):
         ir["sequence_label"] = seq_label
     fir_extra = match.groupdict().get("fir_extra")
@@ -305,7 +308,7 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
         ir["ahl_tt"] = ahl_tt
     _enrich_hazard_body(ir, body)
     _collect_unread(ir, header=[*header_unread, second_report])
-    if not ir.get("cancel") and not ir.get("phenomenon"):
+    if not ir.get("cancel") and not ir.get("phenomenon") and not no_weather:
         # AirWx tokens such as MOD TURB belong on AIRMET; SigWx uses SEV TURB.
         if re.search(r"\bMOD\s+TURB\b", body, flags=re.IGNORECASE):
             raise ValueError(
@@ -327,9 +330,15 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
         raise ValueError("SIGMET body missing location / geometry")
     # Content-selected IWXXM root under product=sigmet (E19-13 / F23 V2 / TC-EV029-004).
     # WC/WV AHL select family roots for CNL when the body omits phenomenon.
-    if ir.get("phenomenon") == "TC" or ahl_tt == "WC":
+    # TropicalCycloneSIGMET-2 and -3 ask even a test for a cyclone and an analysis, so a test that
+    # ends at its marker is a plain SIGMET.
+    if ir.get("phenomenon") == "TC" or (ahl_tt == "WC" and not no_weather):
         ir["iwxxm_root"] = "TropicalCycloneSIGMET"
-    elif ir.get("phenomenon") == "VA" or ir.get("va_cnl_fir_moved") or (ahl_tt == "WV" and ir.get("cancel")):
+    elif (
+        ir.get("phenomenon") == "VA"
+        or ir.get("va_cnl_fir_moved")
+        or (ahl_tt == "WV" and (ir.get("cancel") or no_weather))
+    ):
         ir["iwxxm_root"] = "VolcanicAshSIGMET"
     return ir
 
@@ -374,7 +383,8 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
             **conus,
         }
     else:
-        match = _AIRMET.match(text)
+        unmarked, no_weather = without_usage_marker(text)
+        match = _AIRMET.match(unmarked)
         if match is None:
             raise ValueError("unable to parse AIRMET header")
 
@@ -402,6 +412,8 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
         }
         if phenomenon is not None:
             ir["phenomenon"] = phenomenon
+        if no_weather:
+            ir["no_weather"] = True
         if seq_label != str(seq_num):
             ir["sequence_label"] = seq_label
     main_body, outlook_body = _split_airmet_main_and_outlook(body)
@@ -452,7 +464,7 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
             outlook["valid_to_day"] = ir["valid_to_day"]
         ir["outlook"] = outlook
         us_only_text.append(outlook_body)
-    if not ir.get("cancel") and not ir.get("phenomenon") and not ir.get("ca_gfa_phenomenon"):
+    if not any(ir.get(key) for key in ("cancel", "phenomenon", "ca_gfa_phenomenon", "no_weather")):
         raise ValueError("AIRMET body missing phenomenon")
     _attach_us_airmet_hazard(ir)
     _collect_unread(ir, header=header_unread)

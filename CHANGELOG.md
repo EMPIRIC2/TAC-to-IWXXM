@@ -136,6 +136,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Fixed
+- A SIGMET or AIRMET with `TEST` after the FIR or CTA name is now marked non-operational, for
+  test. It was marked operational. A message that ends at `TEST`, `EXER` or `THIS IS A TEST
+  SIGMET, PLEASE DISREGARD` is now a short valid report, not a failed translation. When the
+  translation of any marked test or exercise fails, the IWXXM keeps the marking (TC-F6-037,
+  D-036). [Corpus: product §F6] [Corpus: domain]
 - An advisory with `STATUS: EXER` is now marked non-operational, for exercise. It was marked
   operational (TC-VAL-STRICT-024). [Corpus: domain]
 - A METAR or SPECI bulletin with no trailing `=` converts again when the bulletin fields are
