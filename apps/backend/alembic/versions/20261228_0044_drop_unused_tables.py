@@ -108,7 +108,7 @@ def _json(name: str, default: str) -> sa.Column[object]:
     sa.Column
         JSONB column.
     """
-    return sa.Column(name, postgresql.JSONB(), nullable=False, server_default=sa.text(f"'{default}'::jsonb"))
+    return sa.Column(name, postgresql.JSONB(), nullable=False, server_default=default)
 
 
 def _flag(name: str) -> sa.Column[object]:
@@ -172,7 +172,7 @@ def _profile_table(name: str, *columns: sa.schema.SchemaItem) -> None:
 def upgrade() -> None:
     """Drop the ten tables and their rows."""
     for table in DROPPED_TABLES:
-        op.execute(f"DROP TABLE IF EXISTS {table}")
+        op.drop_table(table, if_exists=True)
 
 
 def _create_profile_tables() -> None:
