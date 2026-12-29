@@ -1022,7 +1022,9 @@ describe('LiveWorldMap', () => {
   });
 
   it('clusters same-station products into one point with a count chip', async () => {
-    const observedAt = new Date().toISOString();
+    // The TAF names days 13 and 14, so the Active reports default follows the clock.
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-20T18:30:00Z'));
+    const observedAt = '2026-11-20T18:00:00Z';
     const stationMetar: LivePlace = {
       ...place,
       reports: place.reports.map((report) => ({
