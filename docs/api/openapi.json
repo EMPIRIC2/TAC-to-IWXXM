@@ -3522,6 +3522,12 @@
                     "title": "Iwxxm Version",
                     "type": "string"
                   },
+                  "keep_remarks": {
+                    "default": false,
+                    "description": "METAR and SPECI: write the text after RMK as a comment at the end of the IWXXM",
+                    "title": "Keep Remarks",
+                    "type": "boolean"
+                  },
                   "product": {
                     "description": "TAC product",
                     "enum": [
@@ -3607,6 +3613,12 @@
                     ],
                     "title": "Iwxxm Version",
                     "type": "string"
+                  },
+                  "keep_remarks": {
+                    "default": false,
+                    "description": "METAR and SPECI: write the text after RMK as a comment at the end of the IWXXM",
+                    "title": "Keep Remarks",
+                    "type": "boolean"
                   },
                   "product": {
                     "description": "TAC product",
@@ -3840,7 +3852,7 @@
     },
     "/api/v1/lint-tac": {
       "post": {
-        "description": "Check TAC against the ICAO and WMO rules, without converting it.",
+        "description": "Check TAC against the ICAO and WMO rules, and tell what a conversion would leave out.\n\nNothing is recorded: a check is not a conversion.",
         "operationId": "lint_tac_api_v1_lint_tac_post",
         "requestBody": {
           "content": {

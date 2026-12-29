@@ -77,10 +77,9 @@ def test_lint_airmet_underscore_phenomenon_membership_ok() -> None:
 def test_lint_airmet_unknown_phenomenon_membership() -> None:
     tac = "YUDD AIRMET 1 VALID 151520/151800 YUSO-\nYUDD SHANLON FIR ISOL_ZZ OBS N OF S50 TOP ABV FL100 STNR WKN="
     report = lint(tac, product="AIRMET")
-    membership_issues = [i for i in report.issues if i.code == "UNKNOWN_WMO_MEMBERSHIP"]
-    assert membership_issues
-    assert any("airwx_phenomena" in i.message for i in membership_issues)
-    assert not report.ok
+    marks = [i for i in report.issues if i.code == "VALUE_NOT_LISTED"]
+    assert [tac[i.start : i.end] for i in marks] == ["ISOL_ZZ"]
+    assert report.ok
 
 
 def test_lint_sigmet_va_membership_ok() -> None:

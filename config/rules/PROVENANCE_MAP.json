@@ -3011,6 +3011,246 @@
       "dig": null,
       "ticket": null,
       "note": "checks that run before and after conversion"
+    },
+    {
+      "code": "TIME_IMPOSSIBLE",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Calendar and clock check"
+    },
+    {
+      "code": "PERIOD_END_BEFORE_START",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Order of times; a period may run into the next month"
+    },
+    {
+      "code": "CHANGE_OUTSIDE_PERIOD",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Order of times; a period may run into the next month"
+    },
+    {
+      "code": "NEXT_ISSUE_BEFORE_THIS",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Order of times"
+    },
+    {
+      "code": "WIND_DIRECTION_IMPOSSIBLE",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "A circle has 360 degrees"
+    },
+    {
+      "code": "WIND_GUST_NOT_ABOVE_MEAN",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "A gust is the maximum above the mean"
+    },
+    {
+      "code": "WIND_SPEED_IMPOSSIBLE",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Limit of this product: 250 kt at an aerodrome, 200 kt in a cyclone"
+    },
+    {
+      "code": "TEMPERATURE_IMPOSSIBLE",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Limit of this product, outside the temperatures on record"
+    },
+    {
+      "code": "PRESSURE_IMPOSSIBLE",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8 gives 850 to 1050 hPa for a cyclone. 850 to 1100 hPa for QNH is a limit of this product"
+    },
+    {
+      "code": "RUNWAY_IMPOSSIBLE",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Runway designators are 01 to 36; 88 and 99 are used in runway state groups"
+    },
+    {
+      "code": "POSITION_IMPOSSIBLE",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8: latitude 0 to 90, longitude 0 to 180"
+    },
+    {
+      "code": "LEVELS_REVERSED",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Order of levels"
+    },
+    {
+      "code": "ELEVATION_IMPOSSIBLE",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8: volcano summit up to 8100 m or 27000 ft"
+    },
+    {
+      "code": "ADVISORY_NUMBER_FORMAT",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8: year and number"
+    },
+    {
+      "code": "SEQUENCE_NUMBER_FORMAT",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Form that this product accepts"
+    },
+    {
+      "code": "TAF_PERIOD_UNUSUAL",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "A TAF period is up to 30 hours"
+    },
+    {
+      "code": "WIND_SPEED_UNUSUAL",
+      "status": "paywall",
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Speeds of 100 kt or more are written as P99"
+    },
+    {
+      "code": "CLOUD_BASE_UNUSUAL",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8: cloud top up to 60000 ft"
+    },
+    {
+      "code": "POSITION_MINUTES_UNUSUAL",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8: minutes 00 to 59"
+    },
+    {
+      "code": "LEVEL_UNUSUAL",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8: flight levels up to 650"
+    },
+    {
+      "code": "MOVEMENT_SPEED_UNUSUAL",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8: movement up to 150 kt or 300 km/h"
+    },
+    {
+      "code": "MOVEMENT_WITHOUT_SPEED",
+      "status": "ok",
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Appendix 8 gives the movement with its speed"
+    },
+    {
+      "code": "CB_RADIUS_UNUSUAL",
+      "status": "gap",
+      "source_id": null,
+      "source_url": null,
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": "docs/decisions.csv D-039",
+      "note": "Limit of this product"
+    },
+    {
+      "code": "VALUE_NOT_LISTED",
+      "status": "ok",
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "consumer": "tac-validate",
+      "dig": null,
+      "ticket": null,
+      "note": "Code tables 49-2 SigWxPhenomena, AirWxPhenomena, SpaceWxPhenomena, WeatherCausingVisibilityReduction"
     }
   ],
   "matrix_cells": [

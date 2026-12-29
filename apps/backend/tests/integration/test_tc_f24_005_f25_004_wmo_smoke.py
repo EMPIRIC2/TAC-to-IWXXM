@@ -71,8 +71,8 @@ def test_tc_f24_005_f25_004_lint_convert_decode_smoke(
     lint_body = lint.json()
     # Registry-shaped issues always; WMO vendor TAC may still trip research rows
     # (e.g. INVALID_RVR on R12/1000U) so ok=False is allowed for METAR/SPECI smoke.
-    for issue in lint_body.get("issues", []):
-        assert issue["code"] in {spec.code for spec in ISSUES}
+    catalog = {row["code"] for row in smoke_client.get("/api/v1/lint-issue-catalog").json()["issues"]}
+    assert {issue["code"] for issue in lint_body.get("issues", [])} <= catalog
     if product in {"AIRMET", "TAF"}:
         assert lint_body["ok"] is True
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "vendor/schemas/iwxxm-codelists (+ pin RDF for nil)",
+  "source": "vendor/schemas/iwxxm-codelists (+ pin RDF)",
   "iwxxm_version": "2025-2",
   "offline_only": true,
   "families": {
@@ -24,6 +24,16 @@
       "SFC_VIS",
       "SFC_WIND"
     ],
+    "aviation_colours": [
+      "GREEN",
+      "NIL",
+      "NOT_GIVEN",
+      "ORANGE",
+      "RED",
+      "UNKNOWN",
+      "YELLOW"
+    ],
+    "aviation_colours_iwxxm": ["GREEN", "ORANGE", "RED", "UNASSIGNED", "YELLOW"],
     "cloud_amount": [
       "BKN",
       "EMBD",
@@ -527,6 +537,17 @@
       "TC",
       "VA"
     ],
+    "spacewx_locations": [
+      "DAYLIGHT_SIDE",
+      "DAYSIDE",
+      "EQN",
+      "EQS",
+      "HNH",
+      "HSH",
+      "MNH",
+      "MSH",
+      "NIGHTSIDE"
+    ],
     "spacewx_phenomena": [
       "GNSS_MOD",
       "GNSS_SEV",
@@ -536,6 +557,27 @@
       "RADIATION_SEV",
       "SATCOM_MOD",
       "SATCOM_SEV"
+    ],
+    "visibility_causes": [
+      "BR",
+      "DS",
+      "DU",
+      "DZ",
+      "FC",
+      "FG",
+      "FU",
+      "GR",
+      "GS",
+      "HZ",
+      "PL",
+      "PO",
+      "RA",
+      "SA",
+      "SG",
+      "SN",
+      "SQ",
+      "SS",
+      "VA"
     ],
     "weather_306_4678": [
       "+DS",

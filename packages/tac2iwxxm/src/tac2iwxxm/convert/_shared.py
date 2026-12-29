@@ -289,7 +289,9 @@ def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[Con
 def append_unread_text_issues(
     *, tac: str, product_u: str, profile_l: str, ir: dict[str, Any], issues: list[ConvertIssue]
 ) -> None:
-    """Append one warning for each part of the report that is not in the IWXXM.
+    """Append one issue for each part of the report that is not in the IWXXM.
+
+    An advisory line that cannot be read is an error, other text a warning.
 
     Parameters
     ----------
@@ -343,13 +345,13 @@ def append_unread_text_issues(
             what = (
                 f'"{text}" could not be read and was left out of the IWXXM' if text else "has no value that can be read"
             )
-            code, message = f"{product_u}_LINE_UNREADABLE", f"{product_u} line {label}: {what}."
+            severity, code, message = "error", f"{product_u}_LINE_UNREADABLE", f"{product_u} line {label}: {what}."
         else:
-            code = "TAC_TEXT_LEFT_OUT"
+            severity, code = "warning", "TAC_TEXT_LEFT_OUT"
             message = f'{product_u} text "{text}" was left out of the IWXXM: it could not be read or IWXXM has no place for it.'
         issues.append(
             ConvertIssue(
-                severity="warning",
+                severity=severity,
                 code=code,
                 message=message,
                 location=label.lower() or "report text",

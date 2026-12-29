@@ -1,70 +1,17 @@
-"""Phenomenon, cloud-candidate, and remark helper checks."""
+"""Cloud-candidate and remark helper checks."""
 
 # ruff: noqa: F403, F405
 # pyright: reportWildcardImportFromLibrary=false, reportConstantRedefinition=false, reportUnknownVariableType=false, reportUnknownParameterType=false, reportUnknownArgumentType=false, reportInvalidTypeForm=false, reportUnusedImport=false, reportPrivateUsage=false, reportGeneralTypeIssues=false
 from __future__ import annotations
 
-from tac_validate import membership
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common.helpers import (
     _is_valid_weather_token,
     _issue,
-    _membership_issue,
     _token_index,
     _token_span_in_core,
 )
 from tac_validate.product_rules_pkg._common.patterns import *
-
-
-def _check_phenomenon_membership(
-    upper: str,
-    *,
-    product: str,
-    start: int,
-    end: int,
-) -> list[Issue]:
-    """
-    Emit membership issues for SIGMET/AIRMET phenomenon candidates in ``upper``.
-
-    Parameters
-    ----------
-    upper : str
-        Uppercased TAC body slice.
-    product : str
-        ``SIGMET`` or ``AIRMET``.
-    start : int
-        Absolute start offset of ``upper`` in the source TAC.
-    end : int
-        Absolute end offset of ``upper`` in the source TAC.
-
-    Returns
-    -------
-    list[Issue]
-        Membership findings for unknown phenomenon tokens.
-    """
-    family = "airwx_phenomena" if product == "AIRMET" else "sigwx_phenomena"
-    pattern = _AIRMET_PHENOM_CANDIDATE if product == "AIRMET" else _SIGMET_PHENOM_CANDIDATE
-    issues: list[Issue] = []
-    seen: set[str] = set()
-    for match in pattern.finditer(upper):
-        raw = match.group(1)
-        key = membership.normalize_register_notation(raw)
-        if key in seen:
-            continue
-        seen.add(key)
-        if membership.is_member_normalized(family, raw):
-            continue
-        issues.append(
-            _membership_issue(
-                product=product,
-                token=raw,
-                family=family,
-                start=start + match.start(1),
-                end=start + match.end(1),
-                location="phenomenon",
-            )
-        )
-    return issues
 
 
 def _cloud_candidate_tokens(tokens: list[str]) -> list[tuple[int, str]]:
@@ -139,6 +86,5 @@ def _append_remark_issue(
 
 __all__ = [
     "_append_remark_issue",
-    "_check_phenomenon_membership",
     "_cloud_candidate_tokens",
 ]

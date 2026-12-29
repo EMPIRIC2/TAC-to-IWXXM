@@ -1463,28 +1463,6 @@
       "ok": false,
       "expected_codes": ["UNKNOWN_WMO_MEMBERSHIP"],
       "require_spans": true
-    },
-    {
-      "id": "airmet_unknown_phenomenon_underscore",
-      "product": "AIRMET",
-      "theme": "EV050",
-      "depth": "full_checklist",
-      "cite": "EV-050 / #959 unknown ISOL_ZZ \u2192 UNKNOWN_WMO_MEMBERSHIP",
-      "tac": "negative/airmet/unknown_phenomenon_underscore.tac",
-      "ok": false,
-      "expected_codes": ["UNKNOWN_WMO_MEMBERSHIP"],
-      "require_spans": true
-    },
-    {
-      "id": "swxa_unknown_effect",
-      "product": "SWXA",
-      "theme": "EV050",
-      "depth": "template_gate",
-      "cite": "A2-3 / A7 SpaceWxPhenomena; EV-050 / #959 unknown SWX EFFECT \u2192 UNKNOWN_WMO_MEMBERSHIP",
-      "tac": "negative/swxa/unknown_effect.tac",
-      "ok": false,
-      "expected_codes": ["UNKNOWN_WMO_MEMBERSHIP"],
-      "require_spans": true
     }
   ],
   "order_warnings": [
@@ -3251,6 +3229,52 @@
       "tac": "negative/sigmet/dvlpg_area_qualifier.tac",
       "ok": false,
       "expected_codes": ["DVLPG_AREA_QUALIFIER"],
+      "require_spans": true
+    }
+  ],
+  "value_checks": [
+    {
+      "id": "taf_change_outside_period",
+      "product": "TAF",
+      "theme": "T2",
+      "depth": "full_checklist",
+      "cite": "Change group inside the TAF period",
+      "tac": "negative/taf/change_outside_period.tac",
+      "ok": false,
+      "expected_codes": ["CHANGE_OUTSIDE_PERIOD"],
+      "require_spans": true
+    },
+    {
+      "id": "taf_period_over_30_hours",
+      "product": "TAF",
+      "theme": "T2",
+      "cite": "TAF period up to 30 h",
+      "tac": "negative/taf/period_over_30_hours.tac",
+      "ok": true,
+      "expected_codes": ["TAF_PERIOD_UNUSUAL"],
+      "expected_severity": "warning",
+      "require_spans": true
+    },
+    {
+      "id": "airmet_unknown_phenomenon_underscore",
+      "product": "AIRMET",
+      "theme": "EV050",
+      "depth": "full_checklist",
+      "cite": "EV-050 / #959 - a typed value that is not in the WMO list",
+      "tac": "negative/airmet/unknown_phenomenon_underscore.tac",
+      "ok": true,
+      "expected_codes": ["VALUE_NOT_LISTED"],
+      "require_spans": true
+    },
+    {
+      "id": "swxa_unknown_effect",
+      "product": "SWXA",
+      "theme": "EV050",
+      "depth": "template_gate",
+      "cite": "A2-3 / A7 SpaceWxPhenomena; EV-050 / #959 - a typed value that is not in the WMO list",
+      "tac": "negative/swxa/unknown_effect.tac",
+      "ok": true,
+      "expected_codes": ["VALUE_NOT_LISTED"],
       "require_spans": true
     }
   ]

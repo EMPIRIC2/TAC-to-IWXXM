@@ -110,6 +110,7 @@ value of each TAC group in the document (`tac2iwxxm.completeness`). A group with
 other issue names gives a `TAC_GROUP_NOT_CONVERTED` warning, with the text and its place.
 
 - METAR and SPECI remarks are not part of the international report. `REMARKS_EXCLUDED` tells the user.
+  With `keep_remarks` the text stays in the file as an XML comment, and `REMARKS_RETAINED` tells the user (D-041).
 - Remarks of other products are text like the rest, and must be in the document or in an issue.
 - Headings, line labels, `NNNN`, separators and joining words (`WI`, `OF`, `AND`) have no value.
 - A group of solidi (`////`) was not observed and has no value to lose.
@@ -193,8 +194,25 @@ aerodrome report handbook code format. Key behaviors:
 6. Visibility reporting steps, directional minimum format, AUTO `////`, RVR
    limits, weather pairing, cloud height order, TREND limits, and wind calm /
    gust / high-speed forms emit registry codes.
-7. A remarks section after RMK is national. The API and the app leave it out of the
-   IWXXM and say so with the issue `REMARKS_EXCLUDED`.
+7. A remarks section after RMK is national. The API leaves it out of the IWXXM data and says
+   so with the issue `REMARKS_EXCLUDED`. `keep_remarks` keeps the text as an XML comment (D-041).
+
+## Values that cannot be true
+
+These rules read the values of each product, after the rules on the form of a group (D-039).
+The issue covers only the value, so the user sees what to correct.
+
+- An `error` is a value that cannot be true: a time of 25 hours, a direction above 360 degrees, a
+  dew point above the temperature, an end before its start, a latitude above 90 degrees.
+- A `warning` is a value that is possible but unusual, for example a TAF of more than 30 hours.
+- Limits with no published source are limits of this product. `config/rules/PROVENANCE_MAP.json`
+  says so for each of them.
+- A hazard, cause, status, effect, area or colour that is not in its WMO list gives
+  `VALUE_NOT_LISTED`, a `warning` (D-040). The text stays as typed, and a value with no place in
+  the schema is left out of the IWXXM with its own issue.
+- Two typed values are errors: a `PROB` number that is not 30 or 40, and an intensity change of a
+  tropical cyclone that is not in the list. The schema needs that element.
+- `VAA_LINE_UNREADABLE` and `TCA_LINE_UNREADABLE` are errors (D-042).
 
 Operator catalog examples for each code live in the frontend rule-catalog
 example map. Session extraction notes are not a substitute for this contract.

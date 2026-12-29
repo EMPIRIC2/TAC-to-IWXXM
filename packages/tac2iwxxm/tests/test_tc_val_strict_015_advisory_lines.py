@@ -3,7 +3,7 @@
 - 015: values in real centre forms (``+6HR:``, feet, knots, ``NOT AVBL``,
   ``EST VA``, no ``Z``) reach the IWXXM, which passes XSD and Schematron.
 - 016: text that cannot be read gives a ``VAA_LINE_UNREADABLE`` or
-  ``TCA_LINE_UNREADABLE`` warning that quotes it.
+  ``TCA_LINE_UNREADABLE`` error that quotes it.
 
 Spec: docs/test-plan.csv TC-VAL-STRICT-015 and 016.
 [Corpus: product §F26] [Corpus: product §F27] [Corpus: domain] [Corpus: tests]
@@ -277,7 +277,7 @@ def test_tc_val_strict_016_unreadable_text_is_quoted(tac: str, label: str, line:
     changed = tac.replace("ADVISORY\n", f"ADVISORY\n{line}\n", 1) if label == "STATUS" else with_line(tac, label, line)
     notes = line_warnings(convert(changed, product=product_of(tac)))
     assert notes
-    assert all(note.severity == "warning" for note in notes)
+    assert all(note.severity == "error" for note in notes)
     (note,) = [note for note in notes if quoted in note.message]
     assert note.start is not None
     assert note.end is not None

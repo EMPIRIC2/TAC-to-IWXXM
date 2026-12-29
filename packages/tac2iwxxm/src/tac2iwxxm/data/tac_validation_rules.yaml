@@ -1,6 +1,18 @@
 schema_version: 1
 source: tac_validate.issue_registry.catalog_entries
 rules:
+- id: TAC.ADVISORY_NUMBER_FORMAT
+  code: ADVISORY_NUMBER_FORMAT
+  label: Advisory Number Format
+  severity: error
+  message_template: The number {token} needs the year, a solidus and the number, like 2024/4.
+  product: null
+  tags:
+  - number
+  - vaa
+  - tca
+  - swxa
+  - vona
 - id: TAC.AMD_PRESENT
   code: AMD_PRESENT
   label: Amd Present
@@ -270,6 +282,15 @@ rules:
   - ca_eccc
   - manair
   - nclws
+- id: TAC.CB_RADIUS_UNUSUAL
+  code: CB_RADIUS_UNUSUAL
+  label: Cb Radius Unusual
+  severity: warning
+  message_template: The distance {token} is over 1000 NM. Check it.
+  product: tca
+  tags:
+  - cloud
+  - tca
 - id: TAC.CHANGE_GROUP_EMPTY
   code: CHANGE_GROUP_EMPTY
   label: Change Group Empty
@@ -297,6 +318,27 @@ rules:
   - becmg
   - fm
   - cmo-testlog
+- id: TAC.CHANGE_OUTSIDE_PERIOD
+  code: CHANGE_OUTSIDE_PERIOD
+  label: Change Outside Period
+  severity: error
+  message_template: '{token} is outside the period of the TAF.'
+  product: taf
+  tags:
+  - time
+  - taf
+  - change
+- id: TAC.CLOUD_BASE_UNUSUAL
+  code: CLOUD_BASE_UNUSUAL
+  label: Cloud Base Unusual
+  severity: warning
+  message_template: The cloud base in {token} is above 60000 ft. Check it.
+  product: null
+  tags:
+  - cloud
+  - metar
+  - speci
+  - taf
 - id: TAC.CLOUD_CB_OR_TCU
   code: CLOUD_CB_OR_TCU
   label: Cloud Cb Or Tcu
@@ -435,6 +477,16 @@ rules:
   - convective
   - sigmet
   - us_nws
+- id: TAC.ELEVATION_IMPOSSIBLE
+  code: ELEVATION_IMPOSSIBLE
+  label: Elevation Impossible
+  severity: error
+  message_template: The volcano height {token} is over 8100 m (27000 ft).
+  product: null
+  tags:
+  - level
+  - vaa
+  - vona
 - id: TAC.EMPTY_CHANGE_GROUP
   code: EMPTY_CHANGE_GROUP
   label: Empty Change Group
@@ -705,6 +757,30 @@ rules:
   - in_imd
   - temperature
   - tx_tn
+- id: TAC.LEVELS_REVERSED
+  code: LEVELS_REVERSED
+  label: Levels Reversed
+  severity: error
+  message_template: The lower level in {token} is above the upper level.
+  product: null
+  tags:
+  - level
+  - sigmet
+  - airmet
+  - vaa
+  - tca
+- id: TAC.LEVEL_UNUSUAL
+  code: LEVEL_UNUSUAL
+  label: Level Unusual
+  severity: warning
+  message_template: '{token} is above FL650. Check it.'
+  product: null
+  tags:
+  - level
+  - sigmet
+  - airmet
+  - vaa
+  - tca
 - id: TAC.MALFORMED_SOURCE_TOKEN
   code: MALFORMED_SOURCE_TOKEN
   label: Malformed Source Token
@@ -989,6 +1065,30 @@ rules:
   - wind
   - metar
   - speci
+- id: TAC.MOVEMENT_SPEED_UNUSUAL
+  code: MOVEMENT_SPEED_UNUSUAL
+  label: Movement Speed Unusual
+  severity: warning
+  message_template: The movement speed {token} is over 150 kt (300 km/h). Check it.
+  product: null
+  tags:
+  - movement
+  - sigmet
+  - airmet
+  - vaa
+  - tca
+- id: TAC.MOVEMENT_WITHOUT_SPEED
+  code: MOVEMENT_WITHOUT_SPEED
+  label: Movement Without Speed
+  severity: warning
+  message_template: '{token} has no speed.'
+  product: null
+  tags:
+  - movement
+  - sigmet
+  - airmet
+  - vaa
+  - tca
 - id: TAC.MULTIPLE_PHENOMENA
   code: MULTIPLE_PHENOMENA
   label: Multiple Phenomena
@@ -1060,6 +1160,18 @@ rules:
   - speci
   - wmo782
   - modifier
+- id: TAC.NEXT_ISSUE_BEFORE_THIS
+  code: NEXT_ISSUE_BEFORE_THIS
+  label: Next Issue Before This
+  severity: error
+  message_template: The next issue time {token} is before the time of this report.
+  product: null
+  tags:
+  - time
+  - vaa
+  - tca
+  - swxa
+  - vona
 - id: TAC.NIL_AUTO_CONFLICT
   code: NIL_AUTO_CONFLICT
   label: Nil Auto Conflict
@@ -1183,6 +1295,17 @@ rules:
   tags:
   - decode
   - residual
+- id: TAC.PERIOD_END_BEFORE_START
+  code: PERIOD_END_BEFORE_START
+  label: Period End Before Start
+  severity: error
+  message_template: '{token} ends before it starts.'
+  product: null
+  tags:
+  - time
+  - taf
+  - sigmet
+  - airmet
 - id: TAC.POINT_LOCATION
   code: POINT_LOCATION
   label: Point Location
@@ -1203,6 +1326,34 @@ rules:
   - geometry
   - polygon
   - sigmet
+- id: TAC.POSITION_IMPOSSIBLE
+  code: POSITION_IMPOSSIBLE
+  label: Position Impossible
+  severity: error
+  message_template: '{token} is not on the globe. Latitude is up to 90 degrees and longitude up to 180.'
+  product: null
+  tags:
+  - position
+  - vona
+  - swxa
+  - sigmet
+  - airmet
+  - vaa
+  - tca
+- id: TAC.POSITION_MINUTES_UNUSUAL
+  code: POSITION_MINUTES_UNUSUAL
+  label: Position Minutes Unusual
+  severity: warning
+  message_template: The minutes in {token} are 60 or more. Check them.
+  product: null
+  tags:
+  - position
+  - vona
+  - swxa
+  - sigmet
+  - airmet
+  - vaa
+  - tca
 - id: TAC.PRECIP_INTENSITY_VIS_PLAUSIBILITY
   code: PRECIP_INTENSITY_VIS_PLAUSIBILITY
   label: Precip Intensity Vis Plausibility
@@ -1214,6 +1365,17 @@ rules:
   - speci
   - wmo782
   - visibility
+- id: TAC.PRESSURE_IMPOSSIBLE
+  code: PRESSURE_IMPOSSIBLE
+  label: Pressure Impossible
+  severity: error
+  message_template: The pressure {token} is outside the range that can occur.
+  product: null
+  tags:
+  - pressure
+  - metar
+  - speci
+  - tca
 - id: TAC.PROB_PERIOD_WITHOUT_TEMPO
   code: PROB_PERIOD_WITHOUT_TEMPO
   label: Prob Period Without Tempo
@@ -1304,6 +1466,16 @@ rules:
   - speci
   - wmo782
   - modifier
+- id: TAC.RUNWAY_IMPOSSIBLE
+  code: RUNWAY_IMPOSSIBLE
+  label: Runway Impossible
+  severity: error
+  message_template: The runway in {token} does not exist. Runways are 01 to 36.
+  product: null
+  tags:
+  - runway
+  - metar
+  - speci
 - id: TAC.RVR_MAX_GROUPS
   code: RVR_MAX_GROUPS
   label: Rvr Max Groups
@@ -1372,6 +1544,16 @@ rules:
   - speci
   - wmo782
   - sea
+- id: TAC.SEQUENCE_NUMBER_FORMAT
+  code: SEQUENCE_NUMBER_FORMAT
+  label: Sequence Number Format
+  severity: error
+  message_template: The sequence number {token} is not like 2 or T01.
+  product: null
+  tags:
+  - number
+  - sigmet
+  - airmet
 - id: TAC.SIGMET_CNL
   code: SIGMET_CNL
   label: Sigmet Cnl
@@ -1439,6 +1621,15 @@ rules:
   - remarks
   - nil
   - swxa
+- id: TAC.TAF_PERIOD_UNUSUAL
+  code: TAF_PERIOD_UNUSUAL
+  label: Taf Period Unusual
+  severity: warning
+  message_template: The period {token} is longer than 30 hours.
+  product: taf
+  tags:
+  - time
+  - taf
 - id: TAC.TCA_CB_NIL
   code: TCA_CB_NIL
   label: Tca Cb Nil
@@ -1498,6 +1689,17 @@ rules:
   - tc
   - cyclone
   - sigmet
+- id: TAC.TEMPERATURE_IMPOSSIBLE
+  code: TEMPERATURE_IMPOSSIBLE
+  label: Temperature Impossible
+  severity: error
+  message_template: The temperature in {token} is outside -90 to 60 °C.
+  product: null
+  tags:
+  - temperature
+  - metar
+  - speci
+  - taf
 - id: TAC.TEMPO_PRESENT
   code: TEMPO_PRESENT
   label: Tempo Present
@@ -1522,6 +1724,23 @@ rules:
   - speci
   - wmo782
   - temperature
+- id: TAC.TIME_IMPOSSIBLE
+  code: TIME_IMPOSSIBLE
+  label: Time Impossible
+  severity: error
+  message_template: '{token} is not a real date or time.'
+  product: null
+  tags:
+  - time
+  - metar
+  - speci
+  - taf
+  - sigmet
+  - airmet
+  - vaa
+  - tca
+  - swxa
+  - vona
 - id: TAC.TL_PRESENT
   code: TL_PRESENT
   label: Tl Present
@@ -1813,6 +2032,20 @@ rules:
   - volcano
   - unnamed
   - vaa
+- id: TAC.VALUE_NOT_LISTED
+  code: VALUE_NOT_LISTED
+  label: Value Not Listed
+  severity: warning
+  message_template: '{token} is not in the WMO list for this group. It stays as typed, and it can be left
+    out of the IWXXM.'
+  product: null
+  tags:
+  - membership
+  - wmo
+  - phenomenon
+  - sigmet
+  - airmet
+  - swxa
 - id: TAC.VA_ASH_GEOMETRY
   code: VA_ASH_GEOMETRY
   label: Va Ash Geometry
@@ -2047,6 +2280,17 @@ rules:
   - speci
   - wmo782
   - wind
+- id: TAC.WIND_DIRECTION_IMPOSSIBLE
+  code: WIND_DIRECTION_IMPOSSIBLE
+  label: Wind Direction Impossible
+  severity: error
+  message_template: The wind direction in {token} is over 360 degrees.
+  product: null
+  tags:
+  - wind
+  - metar
+  - speci
+  - taf
 - id: TAC.WIND_DIR_VARIATION
   code: WIND_DIR_VARIATION
   label: Wind Dir Variation
@@ -2069,6 +2313,17 @@ rules:
   - speci
   - wmo782
   - wind
+- id: TAC.WIND_GUST_NOT_ABOVE_MEAN
+  code: WIND_GUST_NOT_ABOVE_MEAN
+  label: Wind Gust Not Above Mean
+  severity: error
+  message_template: The gust in {token} is not above the mean wind speed.
+  product: null
+  tags:
+  - wind
+  - metar
+  - speci
+  - taf
 - id: TAC.WIND_HIGH_SPEED_P_INDICATOR
   code: WIND_HIGH_SPEED_P_INDICATOR
   label: Wind High Speed P Indicator
@@ -2104,6 +2359,29 @@ rules:
   - speci
   - wmo782
   - wind
+- id: TAC.WIND_SPEED_IMPOSSIBLE
+  code: WIND_SPEED_IMPOSSIBLE
+  label: Wind Speed Impossible
+  severity: error
+  message_template: The wind speed {token} is higher than any wind on record.
+  product: null
+  tags:
+  - wind
+  - tca
+  - metar
+  - speci
+  - taf
+- id: TAC.WIND_SPEED_UNUSUAL
+  code: WIND_SPEED_UNUSUAL
+  label: Wind Speed Unusual
+  severity: warning
+  message_template: The wind speed in {token} is 100 kt or more. Check it.
+  product: null
+  tags:
+  - wind
+  - metar
+  - speci
+  - taf
 - id: TAC.WIND_VARIATION_SPAN
   code: WIND_VARIATION_SPAN
   label: Wind Variation Span

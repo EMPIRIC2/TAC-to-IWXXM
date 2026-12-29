@@ -5,6 +5,14 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- TAC checks now find values that cannot be true, such as a wind direction of 370 degrees, a dew
+  point above the temperature or an end before its start. Each one is an error on that value only.
+  Unusual values are warnings. **A report with such an error now answers `ok: false`** (D-039).
+  A hazard, cause, status, effect, area or colour that is not in its WMO list is the warning
+  `VALUE_NOT_LISTED` and stays as typed (D-040). For one report, `POST /api/v1/lint-tac` also tells
+  what a conversion would leave out. [Corpus: product §F15] [Corpus: api] [Corpus: domain]
+- `POST /api/v1/convert` has the option `keep_remarks`. It keeps the text from `RMK` in the IWXXM
+  file as an XML comment (D-041). [Corpus: api]
 - Every conversion now checks that each part of the TAC is in the IWXXM. Text that no part
   of the converter accounts for gives a `TAC_GROUP_NOT_CONVERTED` warning that quotes it and
   gives its place, for example the mistyped `NOISG`. `POST /api/v1/convert` has a new field

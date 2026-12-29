@@ -8,6 +8,7 @@ A single report, several reports and a bulletin all come through
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -18,9 +19,10 @@ from tac2iwxxm.models import INCOMPLETE_CODES
 
 from src.api_errors import api_error
 from src.config.icao_opmet import get_icao_region
-from src.models.public_api import ConvertedReport, ConvertOptions
+from src.models.public_api import ConvertedReport, ConvertOptions, Product
 from src.schemas.icao_opmet import TranslationStatus
 from src.schemas.validation import ValidationIssue, ValidationLayer
+from src.services.remark_comment import keep_remarks
 from src.services.station_health_recorder import record_tac_observation
 from src.services.statistics import statistics_service
 from src.services.tac_findings import ICAO_PROFILE, Finding, lint_findings, severity_of
@@ -150,6 +152,8 @@ def _check_findings(tac: str, product: str) -> tuple[bool, list[Finding]]:
     if layers is None:
         return True, []
     result = ValidationService().validate_all_layers(tac, layers=layers)
+    station = re.search(rf"\b{re.escape(extract_airport_code(tac) or '')}\b", tac)
+    start, end = station.span() if station and station[0] else (None, None)
     return result.passed, [
         Finding(
             code=_check_code(item),
@@ -158,6 +162,8 @@ def _check_findings(tac: str, product: str) -> tuple[bool, list[Finding]]:
             step="lint",
             hint=item.suggestion,
             location=item.layer.value,
+            start=start if item.layer is ValidationLayer.AIRPORT_ICAO else None,
+            end=end if item.layer is ValidationLayer.AIRPORT_ICAO else None,
         )
         for layer in result.results
         for item in layer.issues
@@ -217,8 +223,32 @@ def _engine(report: SourceReport, options: ConvertOptions) -> tuple[str | None, 
     ]
     if not result.ok or not result.xml:
         return None, findings
-    xml = result.xml
-    return xml if xml.lstrip().startswith("<?xml") else _XML_DECLARATION + xml, findings
+    xml = result.xml if result.xml.lstrip().startswith("<?xml") else _XML_DECLARATION + result.xml
+    if options.keep_remarks:
+        return keep_remarks(xml, report.tac, findings)
+    return xml, findings
+
+
+def converter_findings(tac: str, product: Product) -> list[Finding]:
+    """
+    Tell what a conversion of one report would leave out, without recording a conversion.
+
+    Parameters
+    ----------
+    tac : str
+        One report.
+    product : Product
+        TAC product.
+
+    Returns
+    -------
+    list[Finding]
+        Errors and warnings of the checks and the converter.
+    """
+    may_convert, findings = _check_findings(tac, product.upper())
+    if may_convert:
+        findings += _engine(SourceReport(tac), ConvertOptions(product=product))[1]
+    return [item for item in findings if item.severity != "info"]
 
 
 async def _record(report: ConvertedReport, options: ConvertOptions, duration_ms: int) -> None:
@@ -281,7 +311,7 @@ async def _record(report: ConvertedReport, options: ConvertOptions, duration_ms:
         )
 
 
-def _unique(findings: list[Finding]) -> list[Finding]:
+def unique_findings(findings: list[Finding]) -> list[Finding]:
     """
     Keep the first of findings that say the same.
 
@@ -326,7 +356,7 @@ async def convert_report(report: SourceReport, options: ConvertOptions) -> Conve
     has_error = any(item.severity == "error" for item in findings)
     if iwxxm is None and not has_error:
         findings.append(Finding("PARSE_ERROR", "error", "The report could not be converted.", "convert"))
-    findings = _unique(findings)
+    findings = unique_findings(findings)
     answer = ConvertedReport(
         ok=iwxxm is not None and not has_error,
         tac=report.tac,
@@ -339,4 +369,11 @@ async def convert_report(report: SourceReport, options: ConvertOptions) -> Conve
     return answer
 
 
-__all__ = ["MAX_REPORTS", "SourceReport", "convert_report", "split_reports"]
+__all__ = [
+    "MAX_REPORTS",
+    "SourceReport",
+    "convert_report",
+    "converter_findings",
+    "split_reports",
+    "unique_findings",
+]
