@@ -68,8 +68,6 @@ def _should_skip(path: Path) -> bool:
         return True
     if "_part_" in name or "_mixin_" in name or name.endswith("_continue.py") or "_continue_part" in name:
         return True
-    if name == "api_http_helpers.py":
-        return True
     return any(name in path.parts for name in SKIP_DIR_NAMES)
 
 

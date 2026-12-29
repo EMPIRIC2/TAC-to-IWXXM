@@ -364,6 +364,10 @@ def test_non_json_request_bodies_are_outside_the_scan_surface(checker: Any) -> N
     assert checker.json_media_schema(
         {"application/json": {"schema": {"type": "object"}}}
     ) == {"type": "object"}
+    # A JSON type with a suffix counts, also after a type that is not JSON.
+    assert checker.json_media_schema(
+        {"text/plain": {}, "application/problem+json": {"schema": {"type": "object"}}}
+    ) == {"type": "object"}
 
 
 @pytest.mark.unit
