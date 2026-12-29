@@ -737,7 +737,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ConvertResponse"
         400:
-          description: A file cannot be read
+          description: A file or the form cannot be read
           content:
             application/json:
               schema:

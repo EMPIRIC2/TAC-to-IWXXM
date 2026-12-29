@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Request, Response
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ValidationError
+from python_multipart.exceptions import FormParserError
 from starlette.datastructures import UploadFile
 
 from src.api_errors import api_error
@@ -112,7 +113,7 @@ async def _read_form(request: Request) -> tuple[ConvertOptions, list[str]]:
     response_model=ConvertResponse,
     summary="Convert TAC to IWXXM",
     responses={
-        400: {"description": "A file cannot be read"},
+        400: {"description": "A file or the form cannot be read"},
         415: {"description": "The request is neither JSON nor a form with files"},
         422: {"description": "An input is unknown, missing or not valid"},
     },
@@ -155,7 +156,10 @@ async def convert(request: Request) -> Response:
         body = _parse(ConvertRequest, await request.body())
         options, texts = body, [body.tac]
     elif content_type == "multipart/form-data":
-        options, texts = await _read_form(request)
+        try:
+            options, texts = await _read_form(request)
+        except FormParserError as exc:
+            raise api_error(400, "bad_request", "The multipart form is not valid.", "Or send tac as JSON.") from exc
     else:
         raise api_error(
             415,

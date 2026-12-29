@@ -139,6 +139,13 @@ def test_tc_api_001_form_text_is_refused(route: str) -> None:
     assert "application/json" in response.json()["hint"]
 
 
+def test_tc_api_001_broken_form_is_refused() -> None:
+    """A form that cannot be read answers 400, not a server error."""
+    headers = {"Content-Type": "multipart/form-data; boundary=b"}
+    response = client.post("/api/v1/convert", content=b"--b\r\n[]--b--\r\n", headers=headers)
+    assert (response.status_code, response.json()["code"]) == (400, "bad_request")
+
+
 def test_tc_api_001_form_needs_files_and_takes_no_tac() -> None:
     """A form is for files only: ``tac`` in a form is an unknown input."""
     no_file = client.post("/api/v1/convert", files={"product": (None, "metar")})

@@ -302,6 +302,7 @@ still carry an IWXXM document with `translationFailedTAC` (see
 | 422 | `empty_bulletin` | There is no report after the heading |
 | 422 | `too_many_reports` | More than 100 reports |
 | 400 | `unreadable_file` | A file that is not text |
+| 400 | `bad_request` | A multipart form that is not valid |
 | 415 | `unsupported_media_type` | The body is not JSON or form data |
 
 ### Issues

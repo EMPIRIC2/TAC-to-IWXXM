@@ -2505,7 +2505,7 @@ export interface operations {
                     "application/json": components["schemas"]["ConvertResponse"];
                 };
             };
-            /** @description A file cannot be read */
+            /** @description A file or the form cannot be read */
             400: {
                 headers: {
                     [name: string]: unknown;

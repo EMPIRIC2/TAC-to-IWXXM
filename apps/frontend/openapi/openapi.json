@@ -3655,7 +3655,7 @@
                 }
               }
             },
-            "description": "A file cannot be read"
+            "description": "A file or the form cannot be read"
           },
           "401": {
             "content": {
