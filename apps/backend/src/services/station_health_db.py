@@ -16,6 +16,7 @@ from sqlalchemy import (
     TIMESTAMP,
     CheckConstraint,
     Column,
+    Connection,
     Engine,
     Index,
     MetaData,
@@ -26,7 +27,10 @@ from sqlalchemy import (
     Uuid,
     create_engine,
     func,
+    text,
 )
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.pool import StaticPool
 
 from src.services.station_health_postgres_url import sync_database_url
@@ -161,12 +165,60 @@ def reset_engine() -> None:
         _engine_url = None
 
 
+def lock_user(conn: Connection, user_id: str) -> None:
+    """Serialise one user's count-then-insert for the rest of the transaction.
+
+    On Postgres this takes ``pg_advisory_xact_lock(hashtext(user_id))``, so
+    parallel requests of one user cannot pass a per-user limit. SQLite runs
+    one writer at a time and needs nothing.
+
+    Parameters
+    ----------
+    conn : Connection
+        Connection inside a transaction.
+    user_id : str
+        Owner.
+    """
+    if conn.dialect.name == "postgresql":
+        conn.execute(text("SELECT pg_advisory_xact_lock(hashtext(:user))"), {"user": user_id})
+
+
+def upsert(
+    conn: Connection,
+    table: Table,
+    *,
+    keys: tuple[str, ...],
+    values: dict[str, object],
+    changes: dict[str, object],
+) -> None:
+    """Insert a row, or change it when its key exists (``INSERT ... ON CONFLICT DO UPDATE``).
+
+    Parameters
+    ----------
+    conn : Connection
+        Connection inside a transaction.
+    table : Table
+        Target table.
+    keys : tuple[str, ...]
+        Primary key column names.
+    values : dict[str, object]
+        Full row for a new insert.
+    changes : dict[str, object]
+        Columns to set when the row exists (never empty).
+    """
+    builder = pg_insert if conn.dialect.name == "postgresql" else sqlite_insert
+    stmt = builder(table).values(**values).on_conflict_do_update(index_elements=list(keys), set_=changes)
+    conn.execute(stmt)
+
+
 __all__ = [
     "as_utc",
     "get_engine",
+    "lock_user",
     "metadata",
     "reset_engine",
     "station_incidents",
     "station_report_schedules",
+    "upsert",
     "utc_now",
 ]

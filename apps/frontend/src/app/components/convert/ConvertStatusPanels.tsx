@@ -241,11 +241,7 @@ export function ConvertOfflinePanel({
     [
       '○ ',
       WORK_COPY.needsConnection,
-      [
-        WORK_COPY.needsConnection1,
-        WORK_COPY.needsConnection2,
-        WORK_COPY.needsConnection3,
-      ],
+      [WORK_COPY.needsConnection1, WORK_COPY.needsConnection2],
     ],
   ] as const;
   return (

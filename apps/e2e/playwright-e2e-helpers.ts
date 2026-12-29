@@ -221,7 +221,7 @@ export async function openHelpPage(page: Page): Promise<void> {
  */
 export async function openBetaNavItem(
   page: Page,
-  view: 'visuals' | 'feed' | 'stations' | 'dissemination',
+  view: 'visuals' | 'feed' | 'stations',
 ): Promise<void> {
   const item = page.getByTestId(`shell-nav-${view}`);
   if ((await item.count()) === 0) {

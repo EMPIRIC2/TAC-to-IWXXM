@@ -40,12 +40,10 @@ The codebase is one Git monorepo:
 - Hosting is DigitalOcean Kubernetes Service (**DOKS**). Render is retired after soak.
 - Product database is **DigitalOcean Postgres** via `DATABASE_URL`.
 - **Supabase** verifies Auth JSON Web Tokens (JWTs) only. It is not the product database.
-- Public convert, lint, validate, and disseminate routes need no JWT.
+- Public convert, lint and validate routes need no JWT.
 - Optional Supabase Auth gates long-term work sessions (`/api/v1/work-sessions*`).
 - A near-realtime ingest worker writes to the same product Postgres.
-- Dissemination uses one-shot Bring Your Own Credentials (**BYOC**): pasted secrets
- stay in memory only, with Server-Side Request Forgery (SSRF) controls and a required
- egress allowlist.
+- The app does not send bulletins. Outbound calls use a required egress allowlist.
 - The multi-product operator UI is the umbrella product track. Quality
  metrics are a CI output only (FR-072).
 
@@ -57,7 +55,7 @@ The codebase is one Git monorepo:
 Browser
  guest: IndexedDB (privacy-gated) + loss-of-progress notice
  login: Supabase Auth → JWT
- │ public /api/v1 convert/lint/validate/disseminate — no JWT
+ │ public /api/v1 convert/lint/validate — no JWT
  │ /api/v1/work-sessions* — Bearer JWT (logged-in only)
  ▼
 apps/frontend (static — DOKS/CDN or Vite dev)
@@ -65,7 +63,7 @@ apps/frontend (static — DOKS/CDN or Vite dev)
  ▼
 apps/backend (FastAPI — DOKS)
  ├── packages/auth — Supabase Auth JWT verify (JWKS); FE-direct login
- ├── public /api/v1/* (convert/validate/lint/decode/preview/dissemination) + abuse controls
+ ├── public /api/v1/* (convert/validate/lint/decode/preview) + abuse controls
  ├── /api/v1/work-sessions* → DigitalOcean Postgres (owner = Supabase user id)
  ├── packages/tac-validate | tac2iwxxm | iwxxm-validate | dissemination
  └── schema cache (official pins) → optional vendor/schemas materialization
@@ -120,8 +118,8 @@ dependencies. Later sections (**Component Details**) expand each row.
 
 | Component | Purpose | Location | Dependencies |
 |-----------|---------|----------|--------------|
-| Backend API | Conversion, validation, auth; **Done** dissemination drawer through AMHS SWIM AFS adapters dissemination preflight/send (BYOC, memory-only); rule-catalog aggregator | `apps/backend/` | tac2iwxxm, tac-decoding, tac-validate, iwxxm-validate, dissemination, auth, shared, vendor |
-| Frontend | Operator UI (workbench, decode, operator workbench sessions, five trust catalogs; dissemination drawer through AMHS SWIM AFS adapters drawer; **** Profile Builder authoring retired → dropdowns) | `apps/frontend/` | shared (types); CodeMirror 6 |
+| Backend API | Conversion, validation, auth; rule-catalog aggregator | `apps/backend/` | tac2iwxxm, tac-decoding, tac-validate, iwxxm-validate, dissemination, auth, shared, vendor |
+| Frontend | Operator UI (workbench, decode, operator workbench sessions, five trust catalogs; **** Profile Builder authoring retired → dropdowns) | `apps/frontend/` | shared (types); CodeMirror 6 |
 | E2E workspace | Cross-app tests | `apps/e2e/` | backend, frontend |
 | Auth library | Supabase Auth JWT verify (Auth-only, JWKS) | `packages/auth/` | PyJWT + httpx JWKS |
 | tac2iwxxm | TAC → IWXXM (7 products, bulletin split, profiles); decode re-export window | `packages/tac2iwxxm/` | tac-validate (optional), tac-decoding (re-export), reference-lookup, vendor; PyO3 required at cutover |
@@ -175,7 +173,7 @@ Context: epic-922-synthesis (archived. see session-store `~/.cursor/workflow/EMP
 
 - **Purpose**: Single HTTP API for health, conversion, validation, lint, decode, soft-preview,
  dissemination, **optional Auth** (FE Supabase + BE JWKS via `packages/auth`), and **JWT-gated**
- `/api/v1/work-sessions*` (hybrid operator sessions). Convert/lint/validate/disseminate remain **public** (no JWT)
+ `/api/v1/work-sessions*` (hybrid operator sessions). Convert/lint/validate remain **public** (no JWT)
  with abuse controls (public operator app Amended). **No** `/admin/*` (operator workbench).
 - **Data**: Product DB = **DigitalOcean Postgres** (`DATABASE_URL`). Supabase used only to
  **verify** Auth JWTs. no product PostgREST writes.
@@ -384,16 +382,14 @@ with aliases during one CalVer window. DX tests: ``…``.
 
 - **Purpose**: Public converter UI (product/profile/version), CodeMirror 6 workbench, decode
  panel, Failed-TAC / soft-preview UX, **IndexedDB** work history My METARs + operator workbench multi-product sessions
- (operator workbench), and a plain Privacy page. **Done (dissemination drawer through AMHS SWIM AFS adapters)**: Dissemination drawer + APIs
- remain for harness. : Operator Dissemination sink chooser /
- Convert&Send / Upload to Database **restored** . drawer exchange overlay .
+ (operator workbench), and a plain Privacy page.
  **operator workbench deepen **: Queue + keyboard + batch convert/validate . **No**
  AdminDashboard, `/admin/*` (public operator app public convert. Auth optional for hybrid operator sessions/mass file ingest mass).
 - **operator workbench accumulate ZIP **: Workbench accumulates sequential successful IWXXM
  results. Download all → one ZIP with **IWXXM `.xml`** members plus matching **TAC source**
  members (`.txt` / `.tac` / `.metar`). IWXXM download names never keep TAC extensions.
  default stem ≈ first 8 sanitized TAC chars of first
- success + timestamp. clear/reset. soft cap **≤200**. Dissemination multi-select unchanged.
+ success + timestamp. clear/reset. soft cap **≤200**.
 - **operator workbench validate-only **: Dedicated Validate mode: paste or single `.xml`
  upload via existing `POST /api/v1/validate` (reuse unless 04 finds a gap). IWXXM version handling
  version/profile parity. guest-usable.
@@ -459,11 +455,9 @@ build, the sitemap check, and the live gate.
 | Preferences | `/preferences` | no |
 | Results | `/results` | no |
 | Live feed | `/live-feed` | no |
-| Dissemination | `/dissemination` | no |
 | Help | `/help` | no |
 | Profile | `/profile` | no |
 | Privacy | `/privacy` | no |
-| WIS2 setup | `/wis2-setup` | no |
 | Sign in / Create account / Reset password | `/login`, `/register`, `/reset-password` | no |
 
 - **App**: `useAppRoute` reads the view from the path, writes the path on
@@ -480,9 +474,7 @@ build, the sitemap check, and the live gate.
   gets the app shell. There is no catch-all fallback to the Convert shell.
 - **Sitemap**: `public/sitemap.xml` lists the indexed pages only. Canonical
   URLs always use the production origin `https://app.tac-to-iwxxm.com`.
-- **Not built yet**: Results, Live feed, Dissemination, Help, Profile, Privacy
-  and WIS2 setup show a heading and one sentence, and are not indexed. The
-  operator one-pager and handbook are static files under `/help-files/`, so
+- **Static help files**: the operator one-pager and handbook are static files under `/help-files/`, so
   that `/help` is free for the Help page. [Corpus: tech-spec TR-U07]
 - **Shell**: every page except the auth callback renders in `AppShell` (side
   menu, page, page footer). [Corpus: fr FR-082] [Corpus: ui-style §Side menu]
@@ -512,9 +504,6 @@ build, the sitemap check, and the live gate.
 - **Frontend**: Static host serves `/config.json` (prod copy + publishable key injected at deploy).
 - **BYO (R6)**: Operator deploy env supplies Supabase URL/keys (and optional app
  `DATABASE_URL` for legacy primary upload). **No** in-app paste of **Supabase auth** keys.
-- **Dissemination BYOC **: Users may paste **one-shot destination** credentials
- (DB URI / WIS2 / EDIS SMTP / AMHS params) in the dissemination drawer. API memory-only.
- required `DISSEMINATION_EGRESS_ALLOWLIST` .
 - **Source**: [env-variable.md](env-variable.md), session. / 
 
 ### User METAR work history
@@ -563,7 +552,7 @@ build, the sitemap check, and the live gate.
 
 ### Public convert + optional Auth
 
-- **Purpose**: Keep convert/validate/lint/decode/preview/dissemination public. optional Supabase
+- **Purpose**: Keep convert/validate/lint/decode/preview public. optional Supabase
  Auth only for long-term server sessions (hybrid operator sessions). Abuse controls remain.
 - **Source**: . **public operator app Amended**hybrid operator sessions. [AGENTS.md](../AGENTS.md).
 
@@ -579,7 +568,7 @@ build, the sitemap check, and the live gate.
 - **Deploy**: DOKS Background/Deployment worker (`apps/worker/`). **DO Postgres** via
  `DATABASE_URL` (co-located with work sessions). No Supabase service-role DB writers.
 - **Non-goals (ingest worker worker path)**: public machine-ingest auth UX. **automatic** push of ingest
- results (operator dissemination sinks are **dissemination drawer through AMHS SWIM AFS adapters**, not ingest worker auto-push).
+ results.
 - **Source**: . **platform independence**. [AGENTS.md](../AGENTS.md) ingest worker.
 - : Cut over to `packages/workflows.execute` + `workflows/f8-metar-ingest-default.yaml`
  . See Context: workflows-runtime-1132 (archived. see session-store `~/.cursor/workflow/EMPIRIC2/TAC-to-IWXXM/sessions/` or orphan branch `docs-archive`. not a design document set design gate).
@@ -659,47 +648,13 @@ build, the sitemap check, and the live gate.
 - **Purpose**: Guest local + notice. logged-in DO sessions. auto-upload. privacy preference center interaction.
 - **Source**: [AGENTS.md](../AGENTS.md) hybrid operator sessions.
 
-### dissemination drawer through AMHS SWIM AFS adapters deepen
+### Dissemination (removed)
 
-- **Purpose**: Runtime **DisseminationGateway** façade (`validate` / `send` / `health`) over
- existing sinks. **DisseminationPlan** execute + delivery audit on product Postgres. operator
- **Dissemination ops** surface (plan/audit/SQL mapping/gateway health) alongside the destinations
- drawer. JWT for ops/plan/audit/mapping/health. public preflight/send unchanged (public operator app).
-- **Non-goals**: . live AFTN/failover features. secrets in audit UI. new packages.
-- **Source**: [AGENTS.md](../AGENTS.md) §dissemination drawer through AMHS SWIM AFS adapters deepen .
- Context: dissemination-ops-936 (archived. see session-store `~/.cursor/workflow/EMPIRIC2/TAC-to-IWXXM/sessions/` or orphan branch `docs-archive`. not a design document set design gate). / .
- [evolve-decisions.md](decisions/evolve-decisions.md) §. .
-
-### dissemination drawer through AMHS SWIM AFS adapters
-
-- **Purpose**: Unified dissemination **drawer** for sending converted (or drag-dropped) IWXXM/TAC
- to operator-chosen destinations with schema/connectivity preflight.
-- **dissemination drawer**: Multi-DB upload (Postgres, MySQL/MariaDB, SQL Server, SQLite) via one-shot URI.
- DDL/create-if-missing vs versioned writer contract. SSRF + allowlist.
-- **dissemination drawer deepen **: **Export selection** multi-select for current-session
- outputs + dropped files. select-all/clear. empty selection disables Preflight/Send. client
- **N sequential** `/preflight`+`/send` with per-file aggregated results. selection count
- **≤20**. Finished IndexedDB history and batched multi-payload API **out of scope** v1.
- WIS2 dissemination through AMHS SWIM AFS adapters reuse the same selection UI contract.
-- **dissemination drawer deepen **: Live local multi-DB SQL ingest via Playwright against
- `docker-compose.yml` profile `mock-byoc` (Postgres / MySQL / SQL Server + disposable SQLite). separate
- from mocked H6′. mandatory teardown across integration / e2e / local Compose. No new
- components. test/harness deepen of existing drawer + `packages/dissemination`.
- 
-- **WIS2 dissemination**: WIS2 publish. staging wis2box harness for test. live BYOC waived at close (Q15).
-- **EDIS dissemination**: EDIS-compliant submit to RTH Washington. BYOC SMTP/gateway in drawer. live waived (Q15).
-- **AMHS SWIM AFS adapters**: AMHS / SWIM / AFS adapters in the same drawer (staging stubs. live optional).
-- **Auth / work history**: Public dissemination (public operator app. no operator JWT). Local session may record
- `kv_upload_key` on Finished in IndexedDB only. never store destination secrets.
-- **Status**: **Done** ( closed 2026-07-21. PR ). Multi-select deepen .
- live local SQL e2e deepen / : Operator UI destinations
- **restored** (URI-BYOC + WIS2 dissemination through AMHS SWIM AFS adapters sinks). drawer exchange overlay. APIs +
- `packages/dissemination` unchanged. connection-first preflight retained.
-- **ADRs**: amend (destination paste). (SSRF / allowlist). 
- (`packages/dissemination` + sink/API/wis2box/EDIS).
-- **Source**: [AGENTS.md](../AGENTS.md) dissemination drawer through AMHS SWIM AFS adapters. / #2 / #6. evolve-decisions .
- **. evolve-decisions **. **evolve-decisions **. **/ **.
- **/ **.
+- **Status**: Superseded (FR-052 to FR-056, FR-096, FR-097, FR-102). The app has no
+  Dissemination or WIS2 setup page, the API has no route for them, and migration
+  `20261228_0045` drops their four tables. WIS2 can come back later as new work.
+- **What stays**: `packages/dissemination` gives convert its exchange packaging and the
+  egress allowlist for live check. Channel rules: [dissemination-posture.md](dissemination-posture.md).
 
 ### Secure mass file/folder ingest
 
@@ -959,7 +914,6 @@ build, the sitemap check, and the live gate.
 | U6. Persist (guest) | Any of 7 products + results | **IndexedDB** upsert (operator workbench / hybrid operator sessions) + loss-of-progress notice | Draft/WIP/Finished/Failed |
 | U6c. Persist (logged-in) | Eligible drafts + server CRUD | JWT → `work-sessions*` on DO Postgres (platform independence/hybrid operator sessions) | Long-term history |
 | U6b. My METARs | Filter view | `product IN (metar, speci)` (local or server) | work history UX preserved |
-| U7. Send link | Dissemination success | Store `kv_upload_key` locally (guest) or on server session | Finished status |
 
 ## Monorepo Migration
 
@@ -1006,20 +960,19 @@ Separate GitHub repos (Metartoiwxxmfrontend, GIFTs fork, iwxxm forks) will be **
 
 - wmo-im continues publishing tagged releases on GitHub.
 - NOAA/MDL continues to publish IWXXM-US schemas suitable for vendor pinning.
-- Convert/lint/validate/disseminate stay public. JWT only for work-session APIs (public operator app Amended).
+- Convert/lint/validate stay public. JWT only for work-session APIs (public operator app Amended).
 - ingest worker worker uses `DATABASE_URL` (DO), not Supabase service-role DB writers (platform independence).
 - `DISABLE_AUTH` dual path remains **retired**. no local/CI JWT bypass that weakens abuse controls.
 
 ## Security & Privacy
 
-- **Public convert API** (public operator app Amended): no JWT on convert/lint/validate/disseminate. abuse controls.
+- **Public convert API** (public operator app Amended): no JWT on convert/lint/validate. abuse controls.
 - **Optional Auth** (hybrid operator sessions): Supabase Auth in browser; BE JWKS for `/api/v1/work-sessions*`. disclose
  Auth cookies in privacy preference center. guest IndexedDB gated by privacy prefs where classified non-necessary.
 - **Admin API / `is_admin` product surface removed** (operator workbench).
 - CORS from `config.*.api.corsOrigins` on backend.
 - Secrets: Supabase Auth keys. DO `DATABASE_URL` + DOKS secrets. dissemination allowlist.
  ingest worker poller URL. **No** Supabase service-role for product data plane.
-- Dissemination destination credentials remain **memory-only** (029).
 - Legacy Supabase product rows: **one-time migrate** into DO Postgres this cycle. then no runtime
  Supabase DB dependency.
 

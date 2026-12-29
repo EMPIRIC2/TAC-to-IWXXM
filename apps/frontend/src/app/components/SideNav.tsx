@@ -20,7 +20,6 @@ import {
   Map as MapIcon,
   Menu,
   Rss,
-  Send,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -55,7 +54,6 @@ const NAV_ICONS: Partial<Record<ShellPrimaryView, LucideIcon>> = {
   visuals: MapIcon,
   feed: Rss,
   stations: Activity,
-  dissemination: Send,
 };
 
 /**

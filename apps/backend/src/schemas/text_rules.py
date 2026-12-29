@@ -1,4 +1,4 @@
-"""Shared text and code rules for the Beta page request schemas [Corpus: api] [Corpus: tests].
+"""Shared text rules for the Beta page request schemas [Corpus: api] [Corpus: tests].
 
 - Control characters (C0, DEL, C1) and lone surrogates are refused; line
   breaks and tabs only where a field is multi-line.
@@ -6,8 +6,6 @@
   refused in names, titles and subjects.
 - A name or title that holds only spaces, zero-width or other format
   characters counts as empty.
-- Codes (ICAO, TTAAii, CCCC) must be ASCII before they are upper-cased, so
-  a ligature (U+FB00) or a dotless i (U+0131) cannot turn into ASCII letters.
 """
 
 from __future__ import annotations
@@ -16,7 +14,6 @@ import re
 import unicodedata
 from typing import Final
 
-ICAO_RE: Final[re.Pattern[str]] = re.compile(r"^[A-Z][A-Z0-9]{3}$")
 _CONTROL: Final[re.Pattern[str]] = re.compile("[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
 _CONTROL_KEEP_LINES: Final[re.Pattern[str]] = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff]")
 _BIDI: Final[re.Pattern[str]] = re.compile("[\u202a-\u202e\u2066-\u2069]")
@@ -113,52 +110,4 @@ def line_text(value: str, *, required: bool) -> str:
     return trimmed
 
 
-def upper_ascii(value: str) -> str:
-    """Trim and upper-case a code after checking it is ASCII.
-
-    Parameters
-    ----------
-    value : str
-        Candidate code.
-
-    Returns
-    -------
-    str
-        Upper-case ASCII code.
-
-    Raises
-    ------
-    ValueError
-        When the code holds a character that is not ASCII.
-    """
-    code = value.strip()
-    if not code.isascii():
-        raise ValueError("Use ASCII letters and digits only.")
-    return code.upper()
-
-
-def normalize_icao(value: str) -> str:
-    """Return an upper-case ICAO location indicator.
-
-    Parameters
-    ----------
-    value : str
-        Candidate indicator.
-
-    Returns
-    -------
-    str
-        Upper-case indicator.
-
-    Raises
-    ------
-    ValueError
-        When it is not an ASCII letter then three ASCII letters or digits.
-    """
-    code = value.strip().upper() if value.isascii() else ""
-    if not ICAO_RE.fullmatch(code):
-        raise ValueError("Use a four-character ICAO location indicator.")
-    return code
-
-
-__all__ = ["ICAO_RE", "has_visible", "line_text", "normalize_icao", "reject_bidi", "reject_control", "upper_ascii"]
+__all__ = ["has_visible", "line_text", "reject_bidi", "reject_control"]

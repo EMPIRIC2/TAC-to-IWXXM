@@ -4,13 +4,7 @@
  * [Corpus: fr FR-098] [Corpus: tech-spec TR-18] [Corpus: ui-style §Profile]
  */
 
-import {
-  ChevronRight,
-  FlaskConical,
-  Globe,
-  Shield,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { ChevronRight, FlaskConical, Shield, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { useAppPreferences } from '@/hooks/useAppPreferences';
@@ -61,7 +55,6 @@ function LinkRow(props: {
   label: string;
   answer: string;
   testId: string;
-  tag?: string;
 }) {
   return (
     <section className="pg-panel pg-edge">
@@ -76,7 +69,6 @@ function LinkRow(props: {
           <span className="pg-acc-label">{props.label}</span>
           <span className="pg-acc-answer">{props.answer}</span>
         </span>
-        {props.tag ? <span className="pg-tag pg-tag--beta">{props.tag}</span> : null}
         <ChevronRight size={18} aria-hidden="true" className="pg-muted" />
       </ShellLink>
     </section>
@@ -221,9 +213,11 @@ function SetupPanel({ signedIn, hasName }: { signedIn: boolean; hasName: boolean
             </li>
           ))}
         </ul>
-        <p className="pg-hint" style={{ marginTop: 'calc(10 * var(--px))' }}>
-          {signedIn ? PROFILE_COPY.setupNoteIn : PROFILE_COPY.setupNoteOut}
-        </p>
+        {signedIn ? null : (
+          <p className="pg-hint" style={{ marginTop: 'calc(10 * var(--px))' }}>
+            {PROFILE_COPY.setupNoteOut}
+          </p>
+        )}
       </section>
     </aside>
   );
@@ -361,30 +355,6 @@ export function ProfilePage(props: ProfilePageProps) {
             label={PROFILE_COPY.betaLabel}
             answer={betaSummary(display.showBeta)}
           />
-          {signedIn ? (
-            <LinkRow
-              view="wis2"
-              onNavigate={props.onNavigate}
-              testId="profile-open-wis2"
-              icon={<Globe size={18} aria-hidden="true" />}
-              label={PROFILE_COPY.wis2Label}
-              answer={PROFILE_COPY.wis2In}
-              tag={PROFILE_COPY.beta}
-            />
-          ) : (
-            <section className="pg-panel pg-edge" data-testid="profile-wis2-out">
-              <div className="pg-plink pg-plink--off">
-                <RowIcon>
-                  <Globe size={18} aria-hidden="true" />
-                </RowIcon>
-                <span className="pg-acc-text">
-                  <span className="pg-acc-label">{PROFILE_COPY.wis2Label}</span>
-                  <span className="pg-acc-answer">{PROFILE_COPY.wis2Out}</span>
-                </span>
-                <span className="pg-tag pg-tag--beta">{PROFILE_COPY.beta}</span>
-              </div>
-            </section>
-          )}
           <LinkRow
             view="privacy"
             onNavigate={props.onNavigate}

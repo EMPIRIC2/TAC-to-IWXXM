@@ -7,7 +7,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 
 /**
  * Local sign-in for the Beta page specs (Station health schedules and
- * incidents, Dissemination, WIS2 setup).
+ * incidents).
  *
  * The local API verifies tokens against `SUPABASE_JWKS_URL`. For these specs
  * it points at a JWKS made for local testing only, and this helper signs

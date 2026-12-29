@@ -15,7 +15,7 @@ describe('ShellLink', () => {
     ['converter', '/'],
     ['catalog', '/rule-catalogs'],
     ['feed', '/live-feed'],
-    ['wis2', '/wis2-setup'],
+    ['privacy', '/privacy'],
   ] as const)('links %s to its own URL %s', (view, path) => {
     render(
       <ShellLink view={view} onNavigate={vi.fn()}>

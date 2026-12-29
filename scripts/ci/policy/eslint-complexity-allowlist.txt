@@ -1,7 +1,6 @@
 # — grandfather FE complexity/max-lines until splits
 src/app/App.tsx
 src/app/components/DecodePanel.tsx
-src/app/components/DisseminationProgressRow.tsx
 src/app/components/IcaoAutocomplete.tsx
 src/app/components/MappingBridge.tsx
 src/app/components/WorkbenchConsole.tsx
@@ -12,7 +11,6 @@ src/app/components/auth/Register.tsx
 src/fixtures/examples/examplesCatalog.test.ts
 src/hooks/useLiveWorkbenchAssist.ts
 src/utils/conversionExportMetadata.ts
-src/utils/disseminationQueue.ts
 src/utils/groupDecodeSegments.ts
 src/utils/issueDetail.ts
 src/utils/liveConvertTrace.ts

@@ -237,7 +237,6 @@ describe('page copy', () => {
       'paste-tac',
       'product-pick',
       'notes',
-      'sending',
       'beta',
     ]);
   });
@@ -256,16 +255,8 @@ describe('page copy', () => {
     ).toBe('Shades only colours, large text · UTC · TAF by default.');
     expect(betaSummary(true)).toMatch(/^On\./);
     expect(betaSummary(false)).toMatch(/are hidden\.$/);
-    expect(setupItems(true, true).map((item) => item.done)).toEqual([
-      true,
-      true,
-      false,
-    ]);
-    expect(setupItems(false, true).map((item) => item.done)).toEqual([
-      false,
-      false,
-      false,
-    ]);
+    expect(setupItems(true, true).map((item) => item.done)).toEqual([true, true]);
+    expect(setupItems(false, true).map((item) => item.done)).toEqual([false, false]);
   });
 
   it('keeps every phase 3 string free of internal references', () => {

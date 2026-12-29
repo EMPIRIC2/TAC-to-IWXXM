@@ -35,7 +35,7 @@ const NON_BETA: ShellPrimaryView[] = [
   'catalog',
   'dictionary',
 ];
-const BETA: ShellPrimaryView[] = ['visuals', 'feed', 'stations', 'dissemination'];
+const BETA: ShellPrimaryView[] = ['visuals', 'feed', 'stations'];
 
 describe('side menu data', () => {
   it('names every shell page', () => {
@@ -49,16 +49,14 @@ describe('side menu data', () => {
       visuals: 'Live map',
       feed: 'Live feed',
       stations: 'Station health',
-      dissemination: 'Dissemination',
       preferences: 'Preferences',
       help: 'Help',
       profile: 'Profile',
       privacy: 'Privacy',
-      wis2: 'WIS2 setup',
     });
   });
 
-  it('orders the menu: five pages, then the four Beta pages, with no Glossary', () => {
+  it('orders the menu: five pages, then the three Beta pages, with no Glossary', () => {
     expect(SHELL_NAV_ITEMS).toEqual([...NON_BETA, ...BETA]);
     expect(SHELL_NAV_ITEMS).not.toContain('glossary');
     expect([...SHELL_NAV_BETA_VIEWS]).toEqual(BETA);
@@ -76,7 +74,6 @@ describe('side menu data', () => {
       'profile',
       'preferences',
       'privacy',
-      'wis2',
     ]);
   });
 
@@ -162,7 +159,7 @@ describe('visibleShellNavItems', () => {
     const items = visibleShellNavItems(true, 'converter');
     expect(items).not.toBe(SHELL_NAV_ITEMS);
     items.pop();
-    expect(SHELL_NAV_ITEMS).toHaveLength(9);
+    expect(SHELL_NAV_ITEMS).toHaveLength(8);
   });
 });
 
@@ -175,7 +172,6 @@ describe('shellNavItemName', () => {
     ['visuals', 'Live map, Beta'],
     ['feed', 'Live feed, Beta'],
     ['stations', 'Station health, Beta'],
-    ['dissemination', 'Dissemination, Beta'],
   ] as const)('adds Beta to the name of %s', (view, name) => {
     expect(shellNavItemName(view)).toBe(name);
   });

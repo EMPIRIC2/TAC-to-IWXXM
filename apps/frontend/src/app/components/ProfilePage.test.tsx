@@ -46,7 +46,7 @@ describe('ProfilePage signed out', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows the not-signed-in panel, links, WIS2 locked, and setup to do', async () => {
+  it('shows the not-signed-in panel, links, and setup to do', async () => {
     const user = userEvent.setup();
     renderProfile(false);
     expect(
@@ -61,9 +61,6 @@ describe('ProfilePage signed out', () => {
     expect(onNavigate).toHaveBeenCalledWith('register');
     expect(screen.queryByTestId('profile-details')).toBeNull();
     expect(screen.queryByTestId('profile-security')).toBeNull();
-    expect(screen.getByTestId('profile-wis2-out')).toHaveTextContent(
-      'Sign in to set up publishing to WIS2.',
-    );
     expect(screen.getByTestId('workbench-open-preferences')).toHaveTextContent(
       'Standard colours and text · UTC with local time · auto-detect report type.',
     );
@@ -71,8 +68,8 @@ describe('ProfilePage signed out', () => {
       'What the app stores. No usage analytics.',
     );
     const setup = screen.getByTestId('profile-setup');
-    expect(within(setup).getAllByText('To do')).toHaveLength(3);
-    expect(setup).toHaveTextContent('Sign in to sync settings and to send bulletins.');
+    expect(within(setup).getAllByText('To do')).toHaveLength(2);
+    expect(setup).toHaveTextContent('Sign in to sync settings.');
     await user.click(head('profile-data'));
     expect(screen.getByTestId('profile-delete-account')).toBeDisabled();
     expect(screen.getByText(/Sign in to delete your account/)).toBeInTheDocument();
@@ -130,12 +127,9 @@ describe('ProfilePage signed in', () => {
     expect(panel).toHaveTextContent('AF');
     expect(panel).toHaveTextContent('ana@met.example · Met Service');
     expect(panel).toHaveTextContent(/Signed in · synced \d\d:\d\d UTC/);
-    expect(
-      within(screen.getByTestId('profile-setup')).getAllByText('Done'),
-    ).toHaveLength(2);
-    expect(screen.getByTestId('profile-open-wis2')).toHaveTextContent(
-      'Not connected yet.',
-    );
+    const setup = screen.getByTestId('profile-setup');
+    expect(within(setup).getAllByText('Done')).toHaveLength(2);
+    expect(setup).not.toHaveTextContent('Sign in to sync settings.');
   });
 
   it('says when the account cannot be loaded', async () => {
@@ -294,11 +288,9 @@ describe('ProfilePage signed in', () => {
     renderProfile(true);
     await screen.findByTestId('profile-name');
     await user.click(screen.getByTestId('workbench-open-preferences'));
-    await user.click(screen.getByTestId('profile-open-wis2'));
     await user.click(screen.getByTestId('profile-open-privacy'));
     expect(onNavigate.mock.calls.map((call) => call[0])).toEqual([
       'preferences',
-      'wis2',
       'privacy',
     ]);
   });

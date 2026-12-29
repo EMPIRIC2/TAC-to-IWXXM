@@ -1,5 +1,5 @@
 /**
- * Time, converting and dissemination preferences, the Preferences draft, and
+ * Time and converting preferences, the Preferences draft, and
  * account sync. [Corpus: fr FR-099] [Corpus: tech-spec TR-10]
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,7 +23,6 @@ import {
   coerceTheme,
   convertingAnswer,
   defaultDraft,
-  disseminationAnswer,
   draftsDiffer,
   newerAccountDraft,
   pushDraftToAccount,
@@ -50,15 +49,11 @@ describe('app preferences', () => {
       normalizeAppPreferences({
         showLocalTime: 'yes',
         defaultReportType: 'BOGUS',
-        channel: 'fax',
-        format: 'both',
         keepRemarks: false,
       }),
     ).toMatchObject({
       showLocalTime: true,
       defaultReportType: 'auto',
-      channel: 'wis2',
-      format: 'both',
       keepRemarks: false,
     });
     expect(normalizeAppPreferences(null)).toEqual(defaultAppPreferences());
@@ -165,10 +160,6 @@ describe('preferences draft', () => {
     expect(
       convertingAnswer({ ...d.app, defaultReportType: 'TAF', keepRemarks: false }),
     ).toBe('TAF by default. Leave out remarks.');
-    expect(disseminationAnswer(d.app)).toBe('Send TAC through the CMO WIS2 node.');
-    expect(disseminationAnswer({ ...d.app, channel: 'edis', format: 'both' })).toBe(
-      'Send TAC and IWXXM through EDIS email.',
-    );
   });
 
   it('pushes to the account only when signed in', async () => {

@@ -24,7 +24,7 @@ import type { SideNavToolsProps } from './SideNavTools';
 
 const DEFAULT_WIDTH = window.innerWidth;
 const STABLE_VIEWS = ['converter', 'results', 'history', 'catalog', 'dictionary'];
-const BETA_VIEWS = ['visuals', 'feed', 'stations', 'dissemination'];
+const BETA_VIEWS = ['visuals', 'feed', 'stations'];
 
 function setWidth(width: number) {
   window.innerWidth = width;
@@ -103,7 +103,6 @@ describe('SideNav', () => {
         '/live-map',
         '/live-feed',
         '/station-health',
-        '/dissemination',
       ]);
       expect(screen.queryByRole('tab')).not.toBeInTheDocument();
       expect(screen.queryByTestId('shell-nav-glossary')).not.toBeInTheDocument();
@@ -124,7 +123,7 @@ describe('SideNav', () => {
       expect(screen.getByTestId('shell-nav-stations-beta')).toHaveTextContent('Beta');
     });
 
-    it.each<AppView>(['converter', 'history', 'catalog', 'feed', 'dissemination'])(
+    it.each<AppView>(['converter', 'history', 'catalog', 'feed'])(
       'marks only %s as the open page',
       (activeView) => {
         turnOnBeta();
@@ -219,7 +218,7 @@ describe('SideNav', () => {
       }
     });
 
-    it.each<AppView>(['visuals', 'feed', 'stations', 'dissemination'])(
+    it.each<AppView>(['visuals', 'feed', 'stations'])(
       'shows Beta pages while the Beta page %s is open, with the preference off',
       (activeView) => {
         renderNav({ activeView });

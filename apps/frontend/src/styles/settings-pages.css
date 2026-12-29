@@ -785,16 +785,6 @@
     color: var(--foreground);
   }
 
-  .pg-plink--off {
-    color: var(--muted-foreground);
-    font-weight: 400;
-    cursor: default;
-  }
-
-  .pg-plink--off:hover {
-    background: transparent;
-  }
-
   .pg-ic {
     display: inline-flex;
     flex-shrink: 0;

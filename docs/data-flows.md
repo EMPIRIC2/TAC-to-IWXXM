@@ -40,14 +40,6 @@ No JWT is required on this path.
 3. Good results store in product Postgres. Failures go to quarantine.
 4. The worker does not disseminate.
 
-## Dissemination path
-
-1. The operator selects a sink and pastes one-shot credentials in the UI.
-2. The browser posts the payload and credentials to the API.
-3. The API checks the egress allowlist and SSRF rules.
-4. The API sends through `packages/dissemination` and returns the result.
-5. Credentials leave memory when the request ends.
-
 ## Schema path
 
 1. Acquisition SoT is `config/schemas/iwxxm-official-pins.json` (official WMO tags + hashes).

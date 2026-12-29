@@ -17,7 +17,6 @@ function StripActions(props: {
   onValidate: () => void;
   onEdit: () => void;
   onDownload: () => void;
-  onSend: () => void;
 }) {
   const { report } = props;
   if (report.outcome === 'failed') {
@@ -29,24 +28,14 @@ function StripActions(props: {
   }
   if (resultStage(report) === 'valid') {
     return (
-      <>
-        <button
-          type="button"
-          className="wp-btn wp-btn--on-solid"
-          onClick={props.onDownload}
-          data-testid="results-download-xml"
-        >
-          {WORK_COPY.downloadXml}
-        </button>
-        <button
-          type="button"
-          className="wp-btn wp-btn--on-solid"
-          onClick={props.onSend}
-          data-testid="results-send"
-        >
-          {WORK_COPY.send}
-        </button>
-      </>
+      <button
+        type="button"
+        className="wp-btn wp-btn--on-solid"
+        onClick={props.onDownload}
+        data-testid="results-download-xml"
+      >
+        {WORK_COPY.downloadXml}
+      </button>
     );
   }
   return (

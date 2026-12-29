@@ -17,10 +17,11 @@ INTERACTIONS = REPO_ROOT / "tests" / "contracts" / "openapi-interactions.json"
 # 2026-12-18: + work-session trash, export and import routes; stopped_at, trashed_at,
 # purge_after and decode include_iwxxm (FR-086 FR-088 FR-089).
 # 2026-12-20: + UI redesign phases 3-4 routes (privacy, account, Beta pages).
-# 2026-12-28: 78 unused operations removed (FR-102 / D-037).
-SCAN_OPERATIONS = 55
-SCAN_STATUSES = 114
-SCAN_REQUEST_FIELDS = 13
+# 2026-12-28: 78 unused operations, then the 18 of dissemination and WIS2 setup, removed
+# (FR-102 / D-037).
+SCAN_OPERATIONS = 37
+SCAN_STATUSES = 84
+SCAN_REQUEST_FIELDS = 8
 SCAN_RESPONSE_FIELDS = 124
 
 

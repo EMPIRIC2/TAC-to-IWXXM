@@ -40,7 +40,6 @@ test.describe('UI redesign phase 3 Profile (guest)', () => {
     await expect(page.getByTestId('profile-account-out')).toBeVisible();
     // Opposite state: all three signed-in sections show after sign-in (end of test).
     await expect(page.getByTestId('profile-account-in')).toHaveCount(0);
-    await expect(page.getByTestId('profile-wis2-out')).toBeVisible();
     await expect(page.getByTestId('profile-setup')).toBeVisible();
     // Signed-in sections are not offered to a guest.
     await expect(page.getByTestId('profile-details')).toHaveCount(0);

@@ -210,7 +210,6 @@ describe('SideNavTools', () => {
       ['profile', 'true', 'page'],
       ['preferences', 'true', null],
       ['privacy', 'true', null],
-      ['wis2', 'true', null],
     ])('on %s: Profile selected=%s current=%s', (activeView, selected, current) => {
       renderTools({ activeView });
       const profile = screen.getByTestId('shell-tool-profile');

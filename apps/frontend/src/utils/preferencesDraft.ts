@@ -243,20 +243,6 @@ export function convertingAnswer(app: AppPreferences): string {
 }
 
 /**
- * Answer line for Dissemination.
- *
- * @param app - Dissemination settings
- * @returns One line
- * @example
- * const _ = true;
- */
-export function disseminationAnswer(app: AppPreferences): string {
-  const format = app.format === 'both' ? 'TAC and IWXXM' : app.format.toUpperCase();
-  const channel = app.channel === 'wis2' ? 'the CMO WIS2 node' : 'EDIS email';
-  return `Send ${format} through ${channel}.`;
-}
-
-/**
  * Preview sizes in px for a root text size, as drawn.
  *
  * @param draft - Draft settings

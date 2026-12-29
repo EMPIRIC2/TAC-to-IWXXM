@@ -38,7 +38,7 @@ async function storedReport(
 
 /** Render the page with spies. */
 function renderPage() {
-  const callbacks = { onEditInConvert: vi.fn(), onSend: vi.fn(), onOpenRule: vi.fn() };
+  const callbacks = { onEditInConvert: vi.fn(), onOpenRule: vi.fn() };
   render(<ResultsPage {...callbacks} />);
   return callbacks;
 }
@@ -76,7 +76,7 @@ describe('Results page', () => {
     installWorkApi();
     await storedReport(GOOD_METAR, 'good');
     const user = userEvent.setup();
-    const { onOpenRule, onSend } = renderPage();
+    const { onOpenRule } = renderPage();
     const status = screen.getByTestId('results-status');
     expect(within(status).getByRole('status')).toHaveTextContent(
       'Converted. IWXXM is not validated yet',
@@ -173,8 +173,6 @@ describe('Results page', () => {
     const save = vi.spyOn(api, 'downloadBlob').mockImplementation(() => undefined);
     await user.click(screen.getByTestId('results-download-xml'));
     expect(save).toHaveBeenCalled();
-    await user.click(screen.getByTestId('results-send'));
-    expect(onSend).toHaveBeenCalled();
   });
 
   it('validates from the status strip and picks another report', async () => {

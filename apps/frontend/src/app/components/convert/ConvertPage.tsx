@@ -52,7 +52,7 @@ const RECENT_COUNT = 4;
  * @example
  * const target = 'results';
  */
-export type ConvertTarget = 'results' | 'history' | 'dissemination';
+export type ConvertTarget = 'results' | 'history';
 
 /**
  * Props for {@link ConvertPage}.
@@ -270,7 +270,6 @@ export function ConvertPage(props: ConvertPageProps) {
             onValidate={() => void run.validate(item)}
             onCopy={() => void copy(item)}
             onReview={() => props.onNavigate('results')}
-            onSend={() => props.onNavigate('dissemination')}
             onOpenRule={props.onOpenRule}
             onDownload={downloadReportXml}
             onRemove={removeReport}

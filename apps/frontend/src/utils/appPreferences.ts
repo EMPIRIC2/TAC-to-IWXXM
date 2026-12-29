@@ -1,5 +1,5 @@
 /**
- * Time, converting and dissemination preferences.
+ * Time and converting preferences.
  *
  * Kept in browser storage. The default report type is also written to the
  * Convert preferences (`metar_converter_preferences.product`), which Convert
@@ -36,19 +36,6 @@ export const REPORT_TYPE_OPTIONS = [
   { id: 'VONA', label: 'VONA' },
 ] as const;
 
-/** Dissemination channel choices. */
-export const CHANNEL_OPTIONS = [
-  { id: 'wis2', label: 'WIS2 (CMO central node)' },
-  { id: 'edis', label: 'EDIS (email)' },
-] as const;
-
-/** Dissemination format choices. */
-export const FORMAT_OPTIONS = [
-  { id: 'tac', label: 'TAC' },
-  { id: 'iwxxm', label: 'IWXXM' },
-  { id: 'both', label: 'Both' },
-] as const;
-
 /**
  * Report type id.
  * @example
@@ -72,10 +59,6 @@ export interface AppPreferences {
   convertOnPaste: boolean;
   /** Results open with only status and actions. */
   startResultsCollapsed: boolean;
-  /** Default dissemination channel. */
-  channel: (typeof CHANNEL_OPTIONS)[number]['id'];
-  /** Default dissemination format. */
-  format: (typeof FORMAT_OPTIONS)[number]['id'];
   /** Glossary tips on hover over terms. */
   glossaryTips: boolean;
   /** TAC checks and decode while typing on Convert. */
@@ -96,8 +79,6 @@ export function defaultAppPreferences(): AppPreferences {
     keepRemarks: true,
     convertOnPaste: false,
     startResultsCollapsed: true,
-    channel: 'wis2',
-    format: 'tac',
     glossaryTips: true,
     liveValidation: true,
     liveIwxxm: true,
@@ -146,8 +127,6 @@ export function normalizeAppPreferences(input: unknown): AppPreferences {
     keepRemarks: flag(raw.keepRemarks, d.keepRemarks),
     convertOnPaste: flag(raw.convertOnPaste, d.convertOnPaste),
     startResultsCollapsed: flag(raw.startResultsCollapsed, d.startResultsCollapsed),
-    channel: pick(CHANNEL_OPTIONS, raw.channel, d.channel),
-    format: pick(FORMAT_OPTIONS, raw.format, d.format),
     glossaryTips: flag(raw.glossaryTips, d.glossaryTips),
     liveValidation: flag(raw.liveValidation, d.liveValidation),
     liveIwxxm: flag(raw.liveValidation, true) && flag(raw.liveIwxxm, d.liveIwxxm),

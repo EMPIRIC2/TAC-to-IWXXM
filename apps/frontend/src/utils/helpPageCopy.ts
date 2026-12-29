@@ -41,7 +41,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
   {
     id: 'quick-path',
     label: 'Quick path',
-    answer: 'Paste, convert, validate, then download or send.',
+    answer: 'Paste, convert, validate, then download.',
     ordered: true,
     lines: [
       [
@@ -50,11 +50,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         ', or upload a file from Options.',
       ],
       ['Select Convert, then Validate IWXXM.'],
-      [
-        'Download the .xml, or send it from ',
-        { link: 'dissemination', text: 'Dissemination' },
-        '.',
-      ],
+      ['Download the .xml.'],
     ],
   },
   {
@@ -110,22 +106,6 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       ],
       [
         'Select a note to go to the part of the report it is about. When a note has no place in the report, it says so.',
-      ],
-    ],
-  },
-  {
-    id: 'sending',
-    label: 'Sending reports',
-    answer: 'WIS2 gives you a link. EDIS sends an email.',
-    ordered: false,
-    lines: [
-      [
-        { bold: 'WIS2' },
-        ' publishes to the CMO central WIS2 node and gives you a link to share.',
-      ],
-      [{ bold: 'EDIS' }, ' emails the bulletin as plain text to RTH Washington.'],
-      [
-        'The bulletin heading fills in from station defaults. You can override any part for one send.',
       ],
     ],
   },

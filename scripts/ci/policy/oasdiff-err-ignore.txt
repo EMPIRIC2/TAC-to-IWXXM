@@ -1,17 +1,27 @@
 # API changes that the oasdiff gate must accept: "METHOD path text", one per line.
 #
-# FR-102 / D-037: 78 unused operations removed in one pull request (breaking on
-# purpose, no deprecation period). Clear these lines after that pull request is
-# on stage; later pull requests do not see the difference.
+# FR-102 / D-037: 96 operations removed in two pull requests (breaking on
+# purpose, no deprecation period): 78 unused ones, then the 18 of dissemination
+# and WIS2 setup. Clear these lines after both pull requests are on stage;
+# later pull requests do not see the difference.
 #
 # [Corpus: fr FR-102] [Corpus: api]
 
+DELETE /api/v1/dissemination/contacts/{contact_id} API path removed without deprecation
+DELETE /api/v1/dissemination/drafts/{draft_id} API path removed without deprecation
+DELETE /api/v1/dissemination/station-defaults/{icao} API path removed without deprecation
 DELETE /api/v1/profiles/conversion-templates/{template_id} API path removed without deprecation
 DELETE /api/v1/profiles/library-assets/{asset_id} API path removed without deprecation
 DELETE /api/v1/profiles/overlays/{overlay_id} API path removed without deprecation
 DELETE /api/v1/profiles/presets/{preset_id} API path removed without deprecation
 DELETE /api/v1/profiles/rule-packs/{pack_id} API path removed without deprecation
 DELETE /api/v1/profiles/templates/{template_id} API path removed without deprecation
+DELETE /api/v1/wis2-setup API path removed without deprecation
+GET /api/v1/dissemination/contacts API path removed without deprecation
+GET /api/v1/dissemination/drafts API path removed without deprecation
+GET /api/v1/dissemination/drafts/{draft_id} API path removed without deprecation
+GET /api/v1/dissemination/station-defaults API path removed without deprecation
+GET /api/v1/dissemination/status API path removed without deprecation
 GET /api/v1/eval/jobs API path removed without deprecation
 GET /api/v1/eval/jobs/{job_id} API path removed without deprecation
 GET /api/v1/eval/jobs/{job_id}/results API path removed without deprecation
@@ -52,14 +62,23 @@ GET /api/v1/translation/health API path removed without deprecation
 GET /api/v1/translation/statistics/by-region API path removed without deprecation
 GET /api/v1/translation/statistics/recent API path removed without deprecation
 GET /api/v1/validation/layers API path removed without deprecation
+GET /api/v1/wis2-setup API path removed without deprecation
 GET /api/v1/work-sessions/{session_id} API removed without deprecation
+PATCH /api/v1/dissemination/contacts/{contact_id} API path removed without deprecation
+PATCH /api/v1/dissemination/drafts/{draft_id} API path removed without deprecation
+PATCH /api/v1/dissemination/station-defaults/{icao} API path removed without deprecation
 PATCH /api/v1/profiles/conversion-templates/{template_id} API path removed without deprecation
 PATCH /api/v1/profiles/library-assets/{asset_id} API path removed without deprecation
 PATCH /api/v1/profiles/overlays/{overlay_id} API path removed without deprecation
 PATCH /api/v1/profiles/presets/{preset_id} API path removed without deprecation
 PATCH /api/v1/profiles/rule-packs/{pack_id} API path removed without deprecation
 PATCH /api/v1/profiles/templates/{template_id} API path removed without deprecation
+PATCH /api/v1/wis2-setup API path removed without deprecation
 POST /api/v1/convert-zip API path removed without deprecation
+POST /api/v1/dissemination/contacts API path removed without deprecation
+POST /api/v1/dissemination/drafts API path removed without deprecation
+POST /api/v1/dissemination/heading API path removed without deprecation
+POST /api/v1/dissemination/heading/check API path removed without deprecation
 POST /api/v1/eval/jobs API path removed without deprecation
 POST /api/v1/ingest-collect API path removed without deprecation
 POST /api/v1/ingest/mass API path removed without deprecation

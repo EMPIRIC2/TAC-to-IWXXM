@@ -209,7 +209,6 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         "utilities.abuse_controls",
         install_abuse_controls=lambda *_a, **_k: None,
         get_limiter=lambda: None,
-        dissemination_limit=lambda *_a, **_k: lambda f: f,
         public_limit=lambda *_a, **_k: lambda f: f,
     )
     fake_util_security = _stub_module("utilities.security", verify_supabase_token=verify_supabase_token)
@@ -283,8 +282,6 @@ def test_api_module_top_level_fallback_imports(monkeypatch):
         conversion=fake_conversion_router,
         conversion_meta=fake_conversion_meta_router,
         conversion_profiles=fake_router_module,
-        dissemination=fake_router_module,
-        dissemination_ops=fake_router_module,
         evaluation=fake_router_module,
         exchange_admin=fake_router_module,
         health=fake_health_router,

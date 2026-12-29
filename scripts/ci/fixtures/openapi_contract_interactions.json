@@ -336,7 +336,7 @@
         "tac2iwxxm_available",
         "version"
       ],
-      "covered_by": "apps/backend/tests/unit/test_dissemination_ops_router.py"
+      "covered_by": "apps/backend/tests/unit/test_tc_val_strict_007_api_validation.py"
     }
   ]
 }

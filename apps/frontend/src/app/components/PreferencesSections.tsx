@@ -1,6 +1,6 @@
 /**
  * Preferences sections: Appearance, Accessibility, Time, Converting, Beta
- * features and Dissemination. Each edits the page draft.
+ * features. Each edits the page draft.
  * [Corpus: fr FR-099 FR-083] [Corpus: ui-style §Themes and display preferences]
  */
 
@@ -8,12 +8,7 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group';
 import type { ChangeEvent, ReactNode } from 'react';
 
-import {
-  CHANNEL_OPTIONS,
-  FORMAT_OPTIONS,
-  REPORT_TYPE_OPTIONS,
-  type AppPreferences,
-} from '@/utils/appPreferences';
+import { REPORT_TYPE_OPTIONS, type AppPreferences } from '@/utils/appPreferences';
 import {
   BETA_FEATURE_NOTES,
   COLOUR_VISION_OPTIONS,
@@ -27,7 +22,6 @@ import {
   accessibilityAnswer,
   appearanceAnswer,
   convertingAnswer,
-  disseminationAnswer,
   type PreferencesDraft,
   type ThemeId,
 } from '@/utils/preferencesDraft';
@@ -451,39 +445,6 @@ export function BetaSection(props: SectionProps) {
           ))}
         </ul>
       </div>
-    </Section>
-  );
-}
-
-/**
- * Dissemination defaults (only while Beta is on in the draft).
- *
- * @param props - Section props plus a link to the station defaults
- * @example
- * const _ = true;
- */
-export function DisseminationSection(
-  props: SectionProps & { stationDefaultsLink: ReactNode },
-) {
-  const setApp = appSetter(props);
-  const { app } = props.draft;
-  return (
-    <Section {...props} id="d" label="Dissemination" answer={disseminationAnswer(app)}>
-      <SelectField
-        id="pref-channel"
-        label="Default channel"
-        value={app.channel}
-        options={CHANNEL_OPTIONS}
-        onChange={(value) => setApp({ channel: value as AppPreferences['channel'] })}
-      />
-      <SelectField
-        id="pref-format"
-        label="Default format"
-        value={app.format}
-        options={FORMAT_OPTIONS}
-        onChange={(value) => setApp({ format: value as AppPreferences['format'] })}
-      />
-      {props.stationDefaultsLink}
     </Section>
   );
 }

@@ -41,14 +41,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   pause, filters and lateness (`GET /api/v1/live-feed`); Station health rebuilt
   around the "met WMO standards" verdict with five column views, compare up to
   four stations, CSV and PDF audit report, expected METAR and TAF schedules and
-  an incident log (sign-in to write); Dissemination at `/dissemination` to
-  choose reports, build the bulletin heading with station defaults and
-  overrides, keep an address book and save drafts, with sending not connected;
-  WIS2 setup at `/wis2-setup` for centre details, what to publish and the
-  catalogue description, with no credentials collected. Grade letters are gone
-  from Station health. New tables by migrations `20261218_0040` to
-  `20261218_0042` (FR-090 to FR-097, TC-BETA-001..008). [Corpus: fr] [Corpus: api]
-  [Corpus: dissemination-posture]
+  an incident log (sign-in to write). Grade letters are gone from Station
+  health. New tables by migrations `20261218_0040` and `20261218_0041`
+  (FR-090 to FR-095, TC-BETA-001..008). [Corpus: fr] [Corpus: api]
 - Each page has its own URL: `/history`, `/rule-catalogs`, `/code-names`,
   `/glossary`, `/live-map`, `/station-health`, `/preferences`, `/login`,
   `/register`, `/reset-password` (Convert stays at `/`). Tab clicks change the
@@ -136,6 +131,15 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Removed
+- **Breaking:** Dissemination and WIS2 setup are gone from the app and the API. The pages
+  `/dissemination` and `/wis2-setup` show "Page not found" (HTTP 404); 18 operations under
+  `/api/v1/dissemination/*` and `/api/v1/wis2-setup` answer 404 (55 operations become 37).
+  Convert and Results no longer have a Send button; Preferences no longer has a default
+  channel and format. The setting `RATE_LIMIT_DISSEMINATION_PER_MIN` is gone. WIS2 can
+  come back later as new work (FR-096, FR-097, FR-102, D-037, TC-ROUTE-004).
+  [Corpus: api] [Corpus: fr FR-102] [Corpus: dissemination-posture]
+- The migration `20261228_0045` deletes four tables and their rows for good: bulletin
+  station defaults, the address book, drafts and WIS2 setup. Back up first if any row matters.
 - **Breaking:** 78 unused API operations are gone and answer 404 (133 operations become
   55): `/profiles/*`, `/exchange-admin/*`, `/eval/jobs*`, `/quality-metrics*`, `/privacy/*`,
   `/translation/*`, `/validation/*`, `/convert-zip`, `/ingest-collect`, `/ingest/mass`,
@@ -218,7 +222,7 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `summitElevation` and status `IDENTIFIABLE` (D-034, TC-SCH-FULL-001 to
   TC-SCH-FULL-005). [Corpus: domain] [Corpus: product §F6]
 - Pages no longer show owner to-dos such as "[Confirm with CMO]" (Live map, Live feed,
-  Station health, Dissemination, WIS2 setup, Sign in). The Station health target now
+  Station health, Sign in). The Station health target now
   reads "provisional" and the CMO criteria "not set up", on the page and in the audit
   report (TC-UIR-COPY-001). [Corpus: ui-style] [Corpus: product §F39]
 - CI jobs no longer receive the `DATABASE_URL` secret. The browser jobs wrote convert

@@ -15,8 +15,7 @@ from typing import Final, cast
 from sqlalchemy import Connection, case, func, insert, select, update
 from sqlalchemy.engine import RowMapping
 
-from src.services.dissemination_prep_db import lock_user
-from src.services.station_health_db import as_utc, get_engine, station_incidents, utc_now
+from src.services.station_health_db import as_utc, get_engine, lock_user, station_incidents, utc_now
 
 MAX_LIST: Final[int] = 500
 MAX_OPEN_PER_USER: Final[int] = 20

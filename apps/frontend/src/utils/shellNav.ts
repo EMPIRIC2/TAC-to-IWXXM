@@ -2,9 +2,8 @@
  * Side menu contents and shell copy.
  *
  * Menu order: Convert, Results, History, Rule catalogs, Code names, then the
- * Beta pages Live map, Live feed, Station health, Dissemination. Beta pages
- * stay out of the menu until "Show Beta features" is on, except the Beta
- * page that is open. Glossary has a URL but no menu item.
+ * Beta pages Live map, Live feed, Station health. Beta pages stay out of the
+ * menu until "Show Beta features" is on, except the Beta page that is open. Glossary has a URL but no menu item.
  * [Corpus: fr FR-082 FR-083 FR-084] [Corpus: ui-style §Side menu]
  */
 
@@ -22,12 +21,10 @@ export const SHELL_NAV_LABELS: Record<ShellPrimaryView, string> = {
   visuals: DECODE_VISUALS_TITLE,
   feed: 'Live feed',
   stations: 'Station health',
-  dissemination: 'Dissemination',
   preferences: 'Preferences',
   help: 'Help',
   profile: 'Profile',
   privacy: 'Privacy',
-  wis2: 'WIS2 setup',
 };
 
 /** Menu items in display order. */
@@ -40,23 +37,16 @@ export const SHELL_NAV_ITEMS: ShellPrimaryView[] = [
   'visuals',
   'feed',
   'stations',
-  'dissemination',
 ];
 
 /** Menu items that carry the Beta tag. */
-export const SHELL_NAV_BETA_VIEWS = new Set<AppView>([
-  'visuals',
-  'feed',
-  'stations',
-  'dissemination',
-]);
+export const SHELL_NAV_BETA_VIEWS = new Set<AppView>(['visuals', 'feed', 'stations']);
 
 /** Pages reached from Profile. They select the Profile tool. */
 export const SHELL_PROFILE_AREA_VIEWS = new Set<AppView>([
   'profile',
   'preferences',
   'privacy',
-  'wis2',
 ]);
 
 /** Sentence on a page that is not built yet. */

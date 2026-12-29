@@ -1,5 +1,5 @@
 /**
- * Convert page from paste to send: draft, working (cancel), failed (where it
+ * Convert page from paste to download: draft, working (cancel), failed (where it
  * stopped), converted, validated, offline, input checks, terms, files.
  * [Corpus: fr FR-085 FR-086] [Corpus: ui-style §Convert] [Corpus: tests TC-UIR-220]
  */
@@ -117,7 +117,7 @@ describe('Convert page', () => {
     expect(screen.queryByTestId('convert-input-error')).not.toBeInTheDocument();
   });
 
-  it('converts an example, opens each section, validates, downloads and sends', async () => {
+  it('converts an example, opens each section, validates and downloads', async () => {
     const fetchMock = installWorkApi();
     const save = vi.spyOn(api, 'downloadBlob').mockImplementation(() => undefined);
     const user = userEvent.setup();
@@ -189,8 +189,6 @@ describe('Convert page', () => {
     );
     await user.click(screen.getByTestId('convert-download-xml'));
     expect(save).toHaveBeenCalledTimes(2);
-    await user.click(screen.getByTestId('convert-send'));
-    expect(onNavigate).toHaveBeenCalledWith('dissemination');
     await user.click(screen.getByTestId('convert-review-results'));
     expect(onNavigate).toHaveBeenCalledWith('results');
     await waitFor(() =>

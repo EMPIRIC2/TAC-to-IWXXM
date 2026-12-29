@@ -307,10 +307,6 @@ try:
 except Exception as e:  # pragma: no cover - defensive
     logger.error(f"DEBUG: Failed to include work_sessions router: {e}", exc_info=True)
 
-# FR-052..056 / DI-008: dissemination HTTP surface removed (M1). Package
-# ``dissemination`` may still supply exchange packaging / allowlist helpers.
-logger.info("DEBUG: dissemination and dissemination_ops routers not mounted (FR drop)")
-
 try:
     app.include_router(api_keys.router)
     app.include_router(rule_hits.router)

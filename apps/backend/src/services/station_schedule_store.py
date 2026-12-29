@@ -19,8 +19,7 @@ from typing import Final, cast
 from sqlalchemy import delete, select
 from sqlalchemy.engine import RowMapping
 
-from src.services.dissemination_prep_db import upsert
-from src.services.station_health_db import as_utc, get_engine, station_report_schedules, utc_now
+from src.services.station_health_db import as_utc, get_engine, station_report_schedules, upsert, utc_now
 from src.services.station_health_schedule import StationSchedule
 
 logger = logging.getLogger(__name__)

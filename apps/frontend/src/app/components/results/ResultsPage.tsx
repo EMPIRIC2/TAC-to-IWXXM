@@ -47,7 +47,6 @@ export type ResultsSection = 'val' | 'notes' | 'grp' | 'files';
 export interface ResultsPageProps {
   accessToken?: string;
   onEditInConvert: () => void;
-  onSend: () => void;
   onOpenRule: (code: string) => void;
 }
 
@@ -146,12 +145,11 @@ function countLevel(notes: WorkNote[], level: WorkNote['level']): number {
 /**
  * Results page.
  * @example
- * // <ResultsPage onEditInConvert={() => {}} onSend={() => {}} onOpenRule={() => {}} />
+ * // <ResultsPage onEditInConvert={() => {}} onOpenRule={() => {}} />
  */
 export function ResultsPage({
   accessToken,
   onEditInConvert,
-  onSend,
   onOpenRule,
 }: ResultsPageProps) {
   const store = useWorkStore();
@@ -220,7 +218,6 @@ export function ResultsPage({
         onValidate={validate}
         onEdit={onEditInConvert}
         onDownload={() => downloadReportXml(report)}
-        onSend={onSend}
       />
       <div className="flex flex-col gap-2">
         <section className={edge(open === 'val')}>

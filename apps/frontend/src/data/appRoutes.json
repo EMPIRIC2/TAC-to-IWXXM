@@ -74,14 +74,6 @@
       "index": false
     },
     {
-      "view": "dissemination",
-      "path": "/dissemination",
-      "heading": "Dissemination",
-      "title": "Dissemination (beta) — TAC to IWXXM",
-      "description": "Prepare bulletins from your converted reports. Beta.",
-      "index": false
-    },
-    {
       "view": "preferences",
       "path": "/preferences",
       "heading": "Preferences",
@@ -111,14 +103,6 @@
       "heading": "Privacy",
       "title": "Privacy — TAC to IWXXM",
       "description": "What TAC to IWXXM stores in your browser and account, and how to remove it.",
-      "index": false
-    },
-    {
-      "view": "wis2",
-      "path": "/wis2-setup",
-      "heading": "WIS2 setup",
-      "title": "WIS2 setup (beta) — TAC to IWXXM",
-      "description": "Describe your centre and what it publishes for WIS2. Beta.",
       "index": false
     },
     {

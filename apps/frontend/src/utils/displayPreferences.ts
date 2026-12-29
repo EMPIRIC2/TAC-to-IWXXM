@@ -82,11 +82,6 @@ export const BETA_FEATURE_NOTES = [
     label: 'Station health',
     hint: 'Which stations met ICAO and WMO standards, and compare them.',
   },
-  {
-    id: 'dissemination',
-    label: 'Dissemination and WIS2 setup',
-    hint: 'Send bulletins through the CMO WIS2 node or EDIS. Needs sign-in.',
-  },
 ] as const;
 
 /**

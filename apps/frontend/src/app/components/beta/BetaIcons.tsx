@@ -85,30 +85,6 @@ export function FilterIcon({ size = 14 }: BetaIconProps) {
 }
 
 /**
- * Arrow out of a box for links that open in a new tab.
- *
- * @param props.size - Size in px
- * @example
- * const _ = true;
- */
-export function ExternalIcon({ size = 14 }: BetaIconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
-    </svg>
-  );
-}
-
-/**
  * Padlock for pages that need sign-in.
  *
  * @param props.size - Size in px
@@ -128,30 +104,6 @@ export function LockIcon({ size = 28 }: BetaIconProps) {
       style={{ flexShrink: 0 }}
     >
       <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
-    </svg>
-  );
-}
-
-/**
- * Tick for a done state.
- *
- * @param props.size - Size in px
- * @example
- * const _ = true;
- */
-export function TickIcon({ size = 22 }: BetaIconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.4}
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <path d="M5 12l5 5L20 7" />
     </svg>
   );
 }

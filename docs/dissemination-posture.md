@@ -3,7 +3,7 @@
 > Index: [README.md](README.md) · [ops-contract.md](ops-contract.md) · [integration-contract.md](integration-contract.md) · [product-requirements.md](product-requirements.md)
 > Last updated: 2026-12-05
 >
-> **Ship-list note.** Multi-database upload, WIS2 publish, eDIS IWXXM, and AMHS/SWIM/AFS adapter product features (F16–F19) are **Superseded** for the current rebaseline (FR drop M1). This document is still normative for exchange posture, AMHS-ready IWXXM emit rules, and future connector design. It does not re-authorize shipping those drawers as primary scope.
+> **Ship-list note.** Multi-database upload, WIS2 publish, eDIS IWXXM, and AMHS/SWIM/AFS adapter product features (F16–F19) are **Superseded** for the current rebaseline (FR drop M1). This document is still normative for exchange posture, AMHS-ready IWXXM emit rules, and future connector design. It does not re-authorize shipping those drawers as primary scope. The preparation pages (Dissemination, WIS2 setup) are removed too (FR-102, D-037); WIS2 can come back later as new work.
 
 For IWXXM, the only channel that ICAO recognises for international operational exchange is AMHS (Extended service, with File Transfer Body Part). WIS2 is a supplementary, aviation-use-only WMO channel. eDIS (the US National Weather Service's eMail Data Input System) is a documented TAC route into the Washington gateway, but it has no documented IWXXM ingest. T2I should therefore produce standards-compliant IWXXM bulletins and hand them to each State's AMHS, publish to WIS2box as a secondary output, and keep eDIS only as a TAC/backup path until NWS confirms otherwise in writing.
 

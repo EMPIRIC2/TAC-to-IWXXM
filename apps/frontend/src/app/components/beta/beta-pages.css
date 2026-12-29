@@ -1,7 +1,6 @@
 /*
- * Shared look of the Beta pages: Live map, Live feed, Station health,
- * Dissemination and WIS2 setup. Values are the design's px at the 14px
- * root, written with `--px` (set on `.shell-page`) so that they follow the
+ * Shared look of the Beta pages: Live map, Live feed and Station health.
+ * Values are the design's px at the 14px root, written with `--px` (set on `.shell-page`) so that they follow the
  * text-size preference. Every colour is a token from `styles/theme.css`.
  * Container rules use the page (`.shell-page`) as the container, as the
  * design does.
@@ -467,13 +466,6 @@
     gap: calc(8 * var(--px));
   }
 
-  .bp-body {
-    display: flex;
-    flex-direction: column;
-    gap: calc(12 * var(--px));
-    padding: 0 calc(16 * var(--px)) calc(16 * var(--px));
-  }
-
   /* Segmented buttons. */
   .bp-segs {
     display: flex;
@@ -554,22 +546,6 @@
     grid-template-columns: repeat(auto-fit, minmax(calc(180 * var(--px)), 1fr));
     gap: calc(12 * var(--px));
     align-items: end;
-  }
-
-  .bp-grid--220 {
-    grid-template-columns: repeat(auto-fit, minmax(calc(220 * var(--px)), 1fr));
-    gap: calc(12 * var(--px)) calc(16 * var(--px));
-    align-items: start;
-  }
-
-  .bp-grid--240 {
-    grid-template-columns: repeat(auto-fit, minmax(calc(240 * var(--px)), 1fr));
-    gap: calc(8 * var(--px));
-  }
-
-  .bp-grid--260 {
-    grid-template-columns: repeat(auto-fit, minmax(calc(260 * var(--px)), 1fr));
-    align-items: start;
   }
 
   /* Tiles under a verdict. */
@@ -803,24 +779,6 @@
     color: var(--text-secondary);
   }
 
-  /* Two columns with a side panel. */
-  .bp-cols {
-    display: flex;
-    gap: calc(16 * var(--px));
-    align-items: flex-start;
-  }
-
-  .bp-maincol {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .bp-side {
-    flex: 0 0 calc(400 * var(--px));
-    box-sizing: border-box;
-    min-width: 0;
-  }
-
   /* Dialogs: a drawer from the right and a centred alert. */
   .bp-overlay {
     position: fixed;
@@ -943,91 +901,11 @@
       calc(12 * var(--px));
   }
 
-  /* Dissemination heading fields and report picks. */
-  .bp-fld {
-    display: flex;
-    flex-direction: column;
-    gap: calc(6 * var(--px));
-    padding: calc(12 * var(--px));
-    border: 1px solid var(--rule);
-    background: var(--background);
-  }
-
-  .bp-fld--over {
-    border-color: var(--warning-solid);
-    background: var(--warning-surface);
-  }
-
-  .bp-fld__lbl {
-    overflow: hidden;
-    font-size: 0.875rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .bp-flds {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: calc(8 * var(--px));
-  }
-
-  .bp-pick {
-    display: flex;
-    align-items: center;
-    gap: calc(12 * var(--px));
-    min-height: calc(44 * var(--px));
-    padding: calc(8 * var(--px)) calc(12 * var(--px));
-    border: 1px solid var(--rule);
-    font-size: 1rem;
-    font-weight: 400;
-  }
-
-  .bp-pick--on {
-    border-color: var(--info-border);
-    background: var(--info-surface);
-  }
-
-  /* WIS2 step body. */
-  .bp-wbody {
-    display: flex;
-    flex-direction: column;
-    gap: calc(14 * var(--px));
-    padding: calc(4 * var(--px)) calc(16 * var(--px)) calc(16 * var(--px))
-      calc(68 * var(--px));
-  }
-
   .bp-mbody {
     display: flex;
     flex-direction: column;
     gap: calc(12 * var(--px));
     padding: 0 calc(16 * var(--px)) calc(16 * var(--px)) calc(68 * var(--px));
-  }
-
-  @container (min-width: 1600px) {
-    .bp-side {
-      flex-basis: calc(480 * var(--px));
-    }
-
-    .bp-flds {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-  }
-
-  @container (max-width: 1100px) {
-    .bp-side {
-      flex-basis: calc(340 * var(--px));
-    }
-  }
-
-  @container (max-width: 900px) {
-    .bp-cols {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .bp-side {
-      flex: none;
-    }
   }
 
   @container (max-width: 640px) {
@@ -1076,11 +954,6 @@
       flex: 1 1 auto;
     }
 
-    .bp-flds {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .bp-wbody,
     .bp-mbody {
       padding-left: calc(16 * var(--px));
     }
