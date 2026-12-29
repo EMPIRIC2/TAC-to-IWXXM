@@ -134,7 +134,7 @@ def test_missing_key_hard_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     client = _mini_app(monkeypatch, required=True)
     response = client.get("/api/v1/ping")
     assert response.status_code == 401
-    assert response.json()["detail"] == "API key required"
+    assert response.json()["message"] == "API key required"
 
 
 def test_invalid_key_hard_failure(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -144,14 +144,14 @@ def test_invalid_key_hard_failure(monkeypatch: pytest.MonkeyPatch) -> None:
         headers={"X-API-Key": "not-a-real-key"},
     )
     assert response.status_code == 401
-    assert response.json()["detail"] == "Invalid API key"
+    assert response.json()["message"] == "Invalid API key"
 
 
 def test_empty_key_validation_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     client = _mini_app(monkeypatch, required=True)
     response = client.get("/api/v1/ping", headers={"X-API-Key": "   "})
     assert response.status_code == 401
-    assert response.json()["detail"] == "API key required"
+    assert response.json()["message"] == "API key required"
 
 
 def test_enforcement_off_allows_anonymous(monkeypatch: pytest.MonkeyPatch) -> None:

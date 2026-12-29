@@ -92,12 +92,12 @@ class TestH0iPublicConversionWiring:
     def test_convert_succeeds_without_authorization(self, h0i_client: TestClient) -> None:
         response = h0i_client.post(
             "/api/v1/convert",
-            data={"manual_text": SAMPLE_METAR},
+            json={"tac": SAMPLE_METAR, "product": "metar"},
         )
         assert response.status_code == 200
         payload = response.json()
-        assert payload["successful"] >= 1
-        assert "<iwxxm" in payload["results"][0]["content"].lower()
+        assert payload["ok"] is True
+        assert "<iwxxm" in payload["reports"][0]["iwxxm"].lower()
 
     def test_auth_login_route_absent(self, h0i_client: TestClient) -> None:
         response = h0i_client.post(

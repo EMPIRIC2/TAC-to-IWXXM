@@ -1,8 +1,6 @@
 /**
- * API error types and fetch helpers shared by client modules.
+ * API error text and fetch helpers shared by client modules.
  */
-import type { ConversionIssue } from '@/models/openapi';
-
 /**
  * Timeout wrapper for fetch requests
  */
@@ -11,10 +9,7 @@ import type { ConversionIssue } from '@/models/openapi';
  * @example
  * const _ = true;
  */
-export function withTimeout<T>(
-  promise: Promise<T>,
-  timeoutMs: number = 30000,
-): Promise<T> {
+export function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   return Promise.race([
     promise,
     new Promise<T>((_, reject) =>
@@ -32,76 +27,13 @@ export function withTimeout<T>(
 }
 
 /**
- * Type `HealthResponse`.
+ * Message of an API error answer (`{ code, message, hint }`).
+ * @param error - Parsed error body
+ * @param fallback - Text when the body has no message
  * @example
- * const _ = true;
+ * // apiErrorMessage({ message: 'x' }, 'HTTP 422'); // 'x'
  */
-
-/**
- * Structured hard-convert failure surfaced by the backend.
- *
- * Preserves ``detail.errors`` / ``detail.issues`` from non-2xx convert responses so
- * the workbench can render the same operator-facing log panel it uses for 200 responses
- * with partial or failed conversion details.
- * @example
- * const _ = true;
- */
-export class ConvertApiError extends Error {
-  status: number;
-  errors: string[];
-  issues: ConversionIssue[];
-  /** Stable API detail code when present (for example INVALID_AHL). */
-  code?: string;
-
-  constructor(
-    message: string,
-    {
-      status,
-      errors = [],
-      issues = [],
-      code,
-    }: {
-      status: number;
-      errors?: string[];
-      issues?: ConversionIssue[];
-      code?: string;
-    },
-  ) {
-    super(message);
-    this.name = 'ConvertApiError';
-    this.status = status;
-    this.errors = errors;
-    this.issues = issues;
-    if (code?.trim()) {
-      this.code = code.trim();
-    }
-  }
-}
-
-/** Prefer FastAPI string ``detail``, then nested message, then ``message``. */
-
-/**
- * apiErrorMessage.
- * @example
- * const _ = true;
- */
-export function apiErrorMessage(
-  error: { detail?: unknown; message?: unknown },
-  fallback: string,
-): string {
-  if (typeof error.detail === 'string' && error.detail) {
-    return error.detail;
-  }
-  if (
-    error.detail &&
-    typeof error.detail === 'object' &&
-    'message' in error.detail &&
-    typeof (error.detail as { message: unknown }).message === 'string'
-  ) {
-    return (error.detail as { message: string }).message;
-  }
-  if (typeof error.message === 'string' && error.message) {
-    return error.message;
-  }
-  return fallback;
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  const message = (error as { message?: unknown } | null)?.message;
+  return typeof message === 'string' && message ? message : fallback;
 }

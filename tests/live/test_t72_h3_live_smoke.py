@@ -1,4 +1,4 @@
-"""H3 live smoke - convert / lint-tac / convert-bulletin (T7.2).
+"""H3 live smoke - convert / lint-tac (T7.2).
 
 Uses LIVE_API_URL (default staging API). Skips when URL unset or auth fails.
 """
@@ -53,10 +53,7 @@ def test_h3_lint_tac(live_api: str, live_headers: dict[str, str]) -> None:
         resp = client.post(
             f"{live_api}/api/v1/lint-tac",
             headers=live_headers,
-            files={
-                "manual_text": (None, SAMPLE_METAR),
-                "product": (None, "METAR"),
-            },
+            json={"tac": SAMPLE_METAR, "product": "metar"},
         )
     if resp.status_code in {401, 403} and "Authorization" not in live_headers:
         pytest.skip("lint-tac requires auth")
@@ -71,17 +68,10 @@ def test_h3_convert(live_api: str, live_headers: dict[str, str]) -> None:
         resp = client.post(
             f"{live_api}/api/v1/convert",
             headers=live_headers,
-            data={
-                "manual_text": SAMPLE_METAR,
-                "product": "METAR",
-                "iwxxm_version": "2025-2",
-                "lint": "false",
-            },
+            json={"tac": SAMPLE_METAR, "product": "metar"},
         )
     if resp.status_code in {401, 403} and "Authorization" not in live_headers:
         pytest.skip("convert requires auth")
     assert resp.status_code == 200, resp.text[:500]
-    body = resp.json()
-    assert body.get("successful", body.get("total_processed", 0)) >= 1 or body.get(
-        "results"
-    )
+    (report,) = resp.json()["reports"]
+    assert report["iwxxm"], report["issues"]

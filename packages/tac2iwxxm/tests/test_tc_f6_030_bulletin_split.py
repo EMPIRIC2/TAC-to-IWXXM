@@ -1,6 +1,6 @@
 """TC-F6-030 T0: WMO AHL bulletin split → N TAC reports (UJ-011 / F6.bulletin).
 
-Spec: docs/test-plan.md TC-F6-030; docs/api-contract.md convert-bulletin bulletin_meta;
+Spec: docs/test-plan.md TC-F6-030; docs/api-contract.md §Conversion;
 docs/feature-list.md F6.bulletin; Q4=A (with/before F6.a).
 """
 

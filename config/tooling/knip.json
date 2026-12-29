@@ -126,7 +126,6 @@
     "apps/frontend/src/app/components/ui/table.tsx",
     "apps/frontend/src/app/components/ui/tabs.tsx",
     "apps/frontend/src/app/components/ui/tooltip.tsx",
-    "apps/frontend/src/app/components/ui/use-mobile.ts",
-    "apps/frontend/src/utils/openapiTypes.ts"
+    "apps/frontend/src/app/components/ui/use-mobile.ts"
   ]
 }

@@ -37,26 +37,6 @@
       }
     },
     {
-      "description": "GET /api/v1/rule-catalogs",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/rule-catalogs"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "GET /api/v1/selection-options",
-      "request": {
-        "method": "GET",
-        "path": "/api/v1/selection-options"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
       "description": "GET /api/v1/versions",
       "request": {
         "method": "GET",
@@ -101,16 +81,6 @@
       "request": {
         "method": "POST",
         "path": "/api/v1/convert"
-      },
-      "response": {
-        "status": 200
-      }
-    },
-    {
-      "description": "POST /api/v1/convert-bulletin",
-      "request": {
-        "method": "POST",
-        "path": "/api/v1/convert-bulletin"
       },
       "response": {
         "status": 200

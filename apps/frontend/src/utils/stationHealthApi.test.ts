@@ -33,9 +33,7 @@ describe('stationHealthApi', () => {
 
     const payload = await fetchStationHealthList({
       window: '90d',
-      product: 'metar',
-      grade: 'A',
-      region: 'IV',
+      icao: 'MK*',
       limit: 5000,
     });
     expect(payload.window).toBe('90d');
@@ -45,9 +43,7 @@ describe('stationHealthApi', () => {
     );
     const url = String(fetchMock.mock.calls[0]?.[0]);
     expect(url).toContain('window=90d');
-    expect(url).toContain('product=metar');
-    expect(url).toContain('grade=A');
-    expect(url).toContain('region=IV');
+    expect(url).toContain('icao=MK*');
     expect(url).toContain('limit=5000');
   });
 

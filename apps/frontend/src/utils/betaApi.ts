@@ -6,6 +6,7 @@
  */
 
 import { apiUrl } from './apiBase';
+import { apiErrorMessage } from './apiErrors';
 
 /** Default time a Beta page waits for the API. */
 export const BETA_API_TIMEOUT_MS = 20_000;
@@ -53,28 +54,18 @@ export interface BetaRequestOptions {
 }
 
 /**
- * Read the `detail` the API sends with an error, or fall back to the status.
+ * Read the `message` the API sends with an error, or fall back to the status.
  *
  * @param response - Failed response
  * @returns Message for the operator
  * @example
  * const _ = true;
  */
-async function errorDetail(response: Response): Promise<string> {
+async function errorMessage(response: Response): Promise<string> {
   const fallback = `HTTP ${response.status}`;
-  try {
-    const body = (await response.json()) as { detail?: unknown };
-    if (typeof body.detail === 'string' && body.detail) {
-      return body.detail;
-    }
-    if (Array.isArray(body.detail) && body.detail.length > 0) {
-      const first = body.detail[0] as { msg?: unknown };
-      return typeof first.msg === 'string' ? first.msg : fallback;
-    }
-  } catch {
-    // Not JSON: keep the fallback.
-  }
-  return fallback;
+  // An answer that is not JSON keeps the fallback.
+  const body: unknown = await response.json().catch(() => null);
+  return apiErrorMessage(body, fallback);
 }
 
 /**
@@ -113,7 +104,7 @@ export async function betaRequest(
 ): Promise<Response> {
   const response = await fetchWithTimeout(path, options);
   if (!response.ok) {
-    throw new BetaApiError(response.status, await errorDetail(response));
+    throw new BetaApiError(response.status, await errorMessage(response));
   }
   return response;
 }

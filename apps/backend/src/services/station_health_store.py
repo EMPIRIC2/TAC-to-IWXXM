@@ -14,19 +14,18 @@ from src.services.station_health_metrics import (
     count_solidus_signals,
     window_timedelta,
 )
-from src.services.station_health_search import icao_matches, query_matches, rank_search_matches
+from src.services.station_health_search import icao_matches, rank_search_matches
 from src.services.station_health_signals import (
     detect_file_format,
     extract_maintenance_tags,
     normalize_issue_codes,
 )
-from src.services.station_health_store_rows import region_filter_key, station_list_row
+from src.services.station_health_store_rows import station_list_row
 from src.services.station_health_types import (
     StationHealthStoreProtocol,
     StationMeta,
     StationRecord,
 )
-from src.services.station_health_wmo_region import wmo_region_for_icao
 
 logger = logging.getLogger(__name__)
 
@@ -157,12 +156,8 @@ class StationHealthStore:
         self,
         *,
         window_key: str = "6h",
-        product: str | None = None,
-        grade: str | None = None,
-        region: str | None = None,
         limit: int = 100,
         icao_filter: tuple[str, ...] | None = None,
-        query: str | None = None,
     ) -> dict[str, Any]:
         """
         Build the public list payload for one window.
@@ -171,18 +166,10 @@ class StationHealthStore:
         ----------
         window_key : object
             Window id such as ``6h``.
-        product : object
-            Optional product filter.
-        grade : object
-            Optional letter-grade filter.
-        region : object
-            Optional WMO region filter (``I``-``VI`` or ``unknown``).
         limit : object
             Max stations to return.
         icao_filter : tuple[str, ...] | None
             Parsed ``icao`` list filter (exact codes or ``MK*`` prefixes).
-        query : str | None
-            Normalised ``q`` filter (ICAO prefix or name substring).
 
         Returns
         -------
@@ -191,44 +178,29 @@ class StationHealthStore:
         """
         if window_key not in WINDOW_SECONDS:
             window_key = "6h"
-        # Region- or station-scoped loads may need every station in that scope.
-        max_limit = 5000 if (region or icao_filter or query) else 500
+        max_limit = 5000 if icao_filter else 500
         limit = max(1, min(int(limit), max_limit))
         now = datetime.now(UTC)
         retention_cutoff = now - window_timedelta("90d")
         cutoff = max(now - window_timedelta(window_key), retention_cutoff)
-        product_filter = product.strip().lower() if product else None
-        grade_filter = grade.strip().upper() if grade else None
-        region_key = region_filter_key(region)
 
         with self._lock:
             # Station filters apply before grading. [Corpus: api §Station health]
-            stations = {
-                icao: meta
-                for icao, meta in self._stations.items()
-                if icao_matches(icao, icao_filter) and query_matches(icao, meta.name, query)
-            }
+            stations = {icao: meta for icao, meta in self._stations.items() if icao_matches(icao, icao_filter)}
             records = [row for row in self._records if row.observed_at >= cutoff and row.icao in stations]
 
         by_icao: dict[str, list[StationRecord]] = {}
         for row in records:
-            if product_filter and row.product != product_filter:
-                continue
             by_icao.setdefault(row.icao, []).append(row)
 
         station_rows: list[dict[str, Any]] = []
         grade_counts = {"A": 0, "B": 0, "C": 0, "D": 0, "F": 0}
         for icao, meta in sorted(stations.items()):
-            wmo_region = wmo_region_for_icao(icao, country=meta.country)
-            if region_key is not None and wmo_region != region_key:
-                continue
             row = station_list_row(
                 icao=icao,
                 meta=meta,
                 icao_rows=by_icao.get(icao, []),
                 window_key=window_key,
-                product_filter=product_filter,
-                grade_filter=grade_filter,
             )
             if row is None:
                 continue

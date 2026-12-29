@@ -343,23 +343,3 @@ class ValidationService:
             return match.group(1)
 
         return None
-
-
-# Global validation service instance
-_validation_service: ValidationService | None = None
-
-
-def get_validation_service() -> ValidationService:
-    """
-    Get or create the global ValidationService instance.
-
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    global _validation_service
-    if _validation_service is None:
-        _validation_service = ValidationService()
-    return _validation_service

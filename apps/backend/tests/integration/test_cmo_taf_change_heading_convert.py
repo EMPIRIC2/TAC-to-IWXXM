@@ -32,22 +32,16 @@ def convert_client() -> Iterator[TestClient]:
 def _post(client: TestClient, tac: str, *, lint: str = "false"):
     return client.post(
         "/api/v1/convert",
-        files={
-            "manual_text": (None, tac),
-            "product": (None, "TAF"),
-            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-            "lint": (None, lint),
-            "bulletin_date": (None, "2026-06-08"),
-        },
+        json={"tac": tac, "product": "TAF", "date": "2026-06-08"},
     )
 
 
 def _xml(body: dict) -> str:
-    results = body.get("results") or []
+    results = body["reports"]
     if not results:
         return ""
     row = results[0]
-    return row.get("content") or row.get("xml") or row.get("iwxxm_xml") or ""
+    return row["iwxxm"] or ""
 
 
 @pytest.mark.parametrize(
@@ -67,9 +61,11 @@ def test_s_api_heading_on_converts(convert_client: TestClient, name: str) -> Non
     response = _post(convert_client, tac)
     assert response.status_code == 200, response.text[:800]
     body = response.json()
-    assert body.get("successful", 0) >= 1 or body.get("ok") is True
+    codes = {issue["code"] for issue in body["reports"][0]["issues"] if issue["severity"] == "error"}
+    assert codes == ({"MISSING_CHANGE_PERIOD"} if "missing_period" in name else set())
+    assert body["ok"] is (not codes)
     xml = _xml(body)
-    assert "iwxxm" in xml.lower() or "TAF" in xml
+    assert "<iwxxm:TAF" in xml
     assert "changeForecast" in xml or "TEMPORARY" in xml or "BECOMING" in xml or "FROM" in xml
 
 
@@ -83,11 +79,10 @@ def test_s_api_heading_off_ttpp(convert_client: TestClient) -> None:
 
 
 def test_f_api_heading_only_rejected(convert_client: TestClient) -> None:
-    """F / create+validation fail: heading with no report → 400 empty_bulletin."""
+    """F / create+validation fail: heading with no report → 422 empty_bulletin."""
     response = _post(convert_client, "FTCA31 TTPP 081600\n")
-    assert response.status_code == 400
-    detail = response.json()["detail"]
-    assert detail["code"] == "empty_bulletin"
+    assert response.status_code == 422
+    assert response.json()["code"] == "empty_bulletin"
 
 
 def test_s_api_tupj_change_indicators(convert_client: TestClient) -> None:
@@ -106,8 +101,8 @@ def test_f_api_lint_flags_missing_period(convert_client: TestClient) -> None:
     response = _post(convert_client, tac, lint="true")
     assert response.status_code == 200, response.text[:800]
     body = response.json()
-    issues = body.get("issues") or []
-    for row in body.get("results") or []:
+    issues = body.get("issues", [])
+    for row in body["reports"]:
         if isinstance(row, dict) and row.get("issues"):
             issues = list(issues) + list(row["issues"])
     codes = {str(i.get("code")) for i in issues if isinstance(i, dict)}
@@ -124,8 +119,8 @@ def test_f_api_lint_flags_empty_tempo(convert_client: TestClient) -> None:
     response = _post(convert_client, tac, lint="true")
     assert response.status_code == 200, response.text[:800]
     body = response.json()
-    issues = body.get("issues") or []
-    for row in body.get("results") or []:
+    issues = body.get("issues", [])
+    for row in body["reports"]:
         if isinstance(row, dict) and row.get("issues"):
             issues = list(issues) + list(row["issues"])
     codes = {str(i.get("code")) for i in issues if isinstance(i, dict)}

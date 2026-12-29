@@ -15,7 +15,6 @@ const decodeMock = vi.hoisted(() =>
       loading: false,
       error: null,
       result: {
-        product: 'metar',
         segments: [
           { start: 0, end: 4, code: 'METAR', explanation: 'Aviation routine' },
         ],
@@ -80,7 +79,6 @@ describe('StationDrilldownPanel matrix', () => {
         loading: false,
         error: null,
         result: {
-          product: 'metar',
           segments: [
             { start: 0, end: 4, code: 'METAR', explanation: 'Aviation routine' },
           ],

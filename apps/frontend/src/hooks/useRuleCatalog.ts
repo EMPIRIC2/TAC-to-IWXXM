@@ -1,22 +1,12 @@
 /**
- * Load the rules for the Rule catalogs page: the TAC and IWXXM issue
- * catalog at once, and the conversion, dissemination or decoding catalog
- * when that family is picked. [Corpus: api §Lint issue catalog §Rule catalogs]
+ * Load the TAC and IWXXM rules for the Rule catalogs page.
+ * [Corpus: api §Lint issue catalog]
  */
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { fetchLintIssueCatalog, fetchRuleCatalog } from '@/utils/api';
-import {
-  fromIssueCatalog,
-  fromRuleCatalog,
-  type RuleFamily,
-  type RuleRow,
-} from '@/utils/rulesCatalogModel';
-
-/** Families served by GET /rule-catalogs. */
-type ExtraFamily = 'conversion' | 'dissemination' | 'decoding';
-const EXTRA_FAMILIES = new Set<RuleFamily>(['conversion', 'dissemination', 'decoding']);
+import { fetchLintIssueCatalog } from '@/utils/api';
+import { fromIssueCatalog, type RuleRow } from '@/utils/rulesCatalogModel';
 
 /**
  * Catalog load state.
@@ -31,57 +21,41 @@ export interface RuleCatalogState {
 }
 
 /**
- * Rows for a family choice.
+ * The rules.
  *
- * @param family - Family filter
  * @returns Rows, load state and a retry
  * @example
  * const _ = true;
  */
-export function useRuleCatalog(family: RuleFamily): RuleCatalogState {
+export function useRuleCatalog(): RuleCatalogState {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
-    key: string;
+    attempt: number;
     rows: RuleRow[];
     failed: boolean;
   } | null>(null);
-  const source: ExtraFamily | 'issues' = EXTRA_FAMILIES.has(family)
-    ? (family as ExtraFamily)
-    : 'issues';
-  const key = `${source}:${attempt}`;
 
   useEffect(() => {
     let live = true;
-    const load = async (): Promise<RuleRow[]> => {
-      if (source === 'issues') {
-        const response = await fetchLintIssueCatalog({});
-        return (response.issues ?? []).map((row, index) =>
-          fromIssueCatalog(row as unknown as Record<string, unknown>, index),
-        );
-      }
-      const response = await fetchRuleCatalog({ family: source });
-      return (response.items ?? []).map((item, index) =>
-        fromRuleCatalog(item as unknown as Record<string, unknown>, source, index),
-      );
-    };
-    load()
-      .then((rows) => {
+    fetchLintIssueCatalog()
+      .then((response) => {
+        const rows = (response.issues ?? []).map(fromIssueCatalog);
         if (live) {
-          setResult({ key, rows, failed: false });
+          setResult({ attempt, rows, failed: false });
         }
       })
       .catch(() => {
         if (live) {
-          setResult({ key, rows: [], failed: true });
+          setResult({ attempt, rows: [], failed: true });
         }
       });
     return () => {
       live = false;
     };
-  }, [source, key]);
+  }, [attempt]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
-  const current = result?.key === key;
+  const current = result?.attempt === attempt;
   return {
     rows: result?.rows ?? [],
     loading: !current,

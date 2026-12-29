@@ -14,10 +14,7 @@ _MWCR_TS_WITH_CB = "TAF MWCR 081100Z 0812/0912 08009KT 9999 FEW018 SCT040 PROB30
 def _lint(client: TestClient, tac: str, product: str = "TAF") -> dict:
     response = client.post(
         "/api/v1/lint-tac",
-        files={
-            "manual_text": (None, tac),
-            "product": (None, product),
-        },
+        json={"tac": tac, "product": product},
     )
     assert response.status_code == 200
     return response.json()

@@ -25,7 +25,7 @@ export type HelpPart =
  */
 export interface HelpSection {
   /** Stable id; also the test id suffix. */
-  id: 'quick-path' | 'paste-tac' | 'product-pick' | 'notes' | 'sending' | 'beta';
+  id: 'quick-path' | 'paste-tac' | 'product-pick' | 'notes' | 'beta';
   /** Small label in the head. */
   label: string;
   /** One-line answer in the head. */

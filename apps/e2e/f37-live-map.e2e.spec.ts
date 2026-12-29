@@ -86,7 +86,7 @@ test.describe('F37 Live map', () => {
       await route.fulfill({
         status: 401,
         contentType: 'application/json',
-        body: JSON.stringify({ detail: 'API key required' }),
+        body: JSON.stringify({ message: 'API key required' }),
       });
     });
     await openLiveMap(page);

@@ -8,32 +8,21 @@ import type { components } from '@/generated/openapi';
 import type {
   ConvertOptions,
   DecodedGroup,
-  NoteLevel,
   StopPoint,
   WorkNote,
   WorkReport,
 } from '@/models/workReport';
 import { VALIDATION_NOT_RUN } from '@/models/workReport';
 import { detectTacProduct, splitManualEntries } from './tacProduct';
-import { readWmoLibraryDefaultsSync } from './wmoLibraryDefaultsSync';
-import { WORK_TIMEOUTS, formOf, postForm } from './workApi';
+import { WORK_TIMEOUTS, postJson } from './workApi';
 import { WORK_COPY } from './workPagesCopy';
 
 type Schemas = components['schemas'];
-type DecodeWire = Schemas['DecodeTacResponse'];
-type LintWire = Schemas['LintTacResponse'];
-/** A 400 answer and an older server do not send `complete`. */
-type ConvertWire = Omit<Schemas['ConversionResponse'], 'complete'> & {
-  complete?: boolean;
-};
+type DecodeWire = Schemas['DecodeResponse'];
+type LintWire = Schemas['LintResponse'];
+type ConvertWire = Schemas['ConvertResponse'];
+type IssueWire = Schemas['Issue'];
 type StopWire = Schemas['ConvertStopPoint'];
-/** Body of a 400 "All conversions failed" answer (`detail`). */
-interface ErrorDetailWire {
-  message: string;
-  errors?: string[];
-  issues?: Schemas['ConversionIssue'][];
-  stopped_at?: StopWire | null;
-}
 
 /** Steps of the convert, in order. */
 export const CONVERT_STEPS = ['decode', 'syntax', 'convert'] as const;
@@ -47,82 +36,96 @@ export type ConvertStep = (typeof CONVERT_STEPS)[number];
 /** Largest report the page sends. */
 export const MAX_TAC_CHARS = 100_000;
 
+/** Item with an optional character span. */
+type Spanned = { start?: number | null; end?: number | null };
+/** Moves the span of an item from API offsets to page offsets. */
+type SpanMapper = <T extends Spanned>(item: T) => T;
+
 /**
- * Note level of an API severity.
- * @example
- * // noteLevel('critical'); // 'error'
+ * Apply an offset change to an item that has a span; others stay as they are.
  */
-export function noteLevel(severity: string | null | undefined): NoteLevel {
-  const value = (severity ?? '').toLowerCase();
-  if (value === 'critical' || value === 'error') {
-    return 'error';
-  }
-  return value === 'warning' ? 'warning' : 'info';
+function mapSpan(
+  move: (start: number, end: number) => { start: number; end: number },
+): SpanMapper {
+  return (item) =>
+    typeof item.start === 'number' && typeof item.end === 'number'
+      ? { ...item, ...move(item.start, item.end) }
+      : item;
 }
 
 /**
- * Map character offsets from the API back to the report text. Form fields
- * travel with CRLF line ends, so each line break before an offset counts twice,
- * and the API counts code points where the page counts UTF-16 units, so an
- * emoji is one character there and two here (ADV-FE-05).
- * @param tac - Report text as the operator typed it
+ * Map character offsets from the API back to the report text. The API counts
+ * code points where the page counts UTF-16 units, so an emoji is one character
+ * there and two here (ADV-FE-05).
+ * @param tac - Report text as sent
  * @example
- * // wireOffsets('A\nB')(3); // 2
+ * // spanMapper('😀 A')({ start: 2, end: 3 }); // { start: 3, end: 4 }
  */
-export function wireOffsets(tac: string): (offset: number) => number {
-  // at[n] = page index of the API's n-th character.
-  const at: number[] = [];
-  let index = 0;
-  for (const char of tac) {
-    if (char === '\n' && tac[index - 1] !== '\r') {
-      at.push(index);
-    }
-    at.push(index);
-    index += char.length;
+export function spanMapper(tac: string): SpanMapper {
+  const before = unitsBefore(tac, /^/);
+  return mapSpan((start, end) => ({ start: before(start), end: before(end) }));
+}
+
+/** Count the UTF-16 units of matching characters before a code point offset. */
+function unitsBefore(text: string, matching: RegExp): (offset: number) => number {
+  const counts: number[] = [];
+  let count = 0;
+  for (const char of text) {
+    counts.push(count);
+    count += matching.test(char) ? char.length : 0;
   }
-  const last = at.length;
-  return (offset: number) =>
-    offset >= 0 && offset < last ? (at[offset] as number) : index + offset - last;
+  return (offset) => counts[offset] ?? count;
 }
 
 /**
- * Lint findings (with spans) then convert-only findings, one per code and message.
+ * One span mapper per report of a convert answer. The API trims each report
+ * and joins its lines with one space, so the reports are found in the page
+ * text, and their offsets counted, without white space.
+ * @param page - Text as sent
+ * @param reports - Report texts of the answer, in order
+ * @example
+ * // reportSpanMappers('TAF A\n  B=', ['TAF A B='])[0]({ start: 6, end: 7 }); // { start: 8, end: 9 }
+ */
+export function reportSpanMappers(page: string, reports: string[]): SpanMapper[] {
+  const ink = (text: string) => text.replace(/\s/g, '');
+  const pageInk = ink(page);
+  // Page index of each character that is not white space.
+  const at = Array.from(page.matchAll(/\S/g), (match) => match.index);
+  let next = 0;
+  return reports.map((report) => {
+    const base = Math.max(next, pageInk.indexOf(ink(report), next));
+    next = base + ink(report).length;
+    const before = unitsBefore(report, /\S/);
+    return mapSpan((start, end) => ({
+      start: at[base + before(start)] ?? page.length,
+      end: (at[base + before(end) - 1] ?? page.length - 1) + 1,
+    }));
+  });
+}
+
+/**
+ * Lint findings, then the findings only Convert has, once each.
+ * @param lint - Findings of the TAC syntax step
+ * @param converted - Findings of the convert answer
  * @example
  * // toNotes([], []);
  */
-export function toNotes(
-  lint: Schemas['LintIssueModel'][],
-  convert: Schemas['ConversionIssue'][],
-): WorkNote[] {
-  const seen = new Set<string>();
-  const out: WorkNote[] = [];
-  const add = (note: WorkNote) => {
-    const key = `${note.code}|${note.message}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      out.push(note);
-    }
-  };
-  for (const issue of lint) {
-    add({
-      code: issue.code,
-      message: issue.message,
-      level: noteLevel(issue.severity),
-      ...(typeof issue.start === 'number' && typeof issue.end === 'number'
-        ? { start: issue.start, end: issue.end }
-        : {}),
-    });
-  }
-  for (const issue of convert) {
-    if (issue.source !== 'lint') {
-      add({
-        code: issue.code ?? 'CONVERT',
-        message: issue.message,
-        level: noteLevel(issue.severity),
-      });
-    }
-  }
-  return out;
+export function toNotes(lint: IssueWire[], converted: IssueWire[]): WorkNote[] {
+  const keyOf = (issue: IssueWire) => `${issue.code}|${issue.message}`;
+  const seen = new Set(lint.map(keyOf));
+  const extra = converted.filter((issue) => {
+    const known = issue.step === 'lint' || seen.has(keyOf(issue));
+    seen.add(keyOf(issue));
+    return !known;
+  });
+  return [...lint, ...extra].map((issue) => ({
+    code: issue.code,
+    message: issue.message,
+    level: issue.severity,
+    ...(typeof issue.start === 'number' && typeof issue.end === 'number'
+      ? { start: issue.start, end: issue.end }
+      : {}),
+  }));
 }
 
 /**
@@ -134,7 +137,7 @@ export function toNotes(
  */
 export function mergeGroups(
   tac: string,
-  segments: Schemas['DecodeSegmentModel'][],
+  segments: Schemas['DecodeSegment'][],
 ): DecodedGroup[] {
   const groups: DecodedGroup[] = [];
   for (const seg of segments) {
@@ -173,7 +176,7 @@ export function mergeGroups(
  */
 export function withResiduals(
   groups: DecodedGroup[],
-  residuals: Schemas['DecodeResidualModel'][],
+  residuals: Schemas['DecodeResidual'][],
 ): DecodedGroup[] {
   const extra = residuals
     .filter((residual) => residual.text.trim())
@@ -259,15 +262,7 @@ export interface ConvertCall {
  */
 export type ConvertedFields = Pick<
   WorkReport,
-  | 'outcome'
-  | 'xml'
-  | 'complete'
-  | 'notes'
-  | 'groups'
-  | 'stop'
-  | 'failure'
-  | 'semanticProfile'
-  | 'product'
+  'outcome' | 'xml' | 'complete' | 'notes' | 'groups' | 'stop' | 'failure' | 'product'
 >;
 
 /**
@@ -286,32 +281,22 @@ export async function convertReport(
   const product = resolveProduct(tac, options.product);
   const base = { signal: call.signal, token: call.token };
   call.onStep?.('decode');
-  const decoded = await postForm<DecodeWire>(
+  const decoded = await postJson<DecodeWire>(
     '/decode-tac',
-    formOf({ manual_text: tac, product, include_iwxxm: 'true' }),
+    { tac, product },
     { ...base, timeoutMs: WORK_TIMEOUTS.decode },
   );
   call.onStep?.('syntax');
-  const lint = await postForm<LintWire>(
+  const lint = await postJson<LintWire>(
     '/lint-tac',
-    formOf({ manual_text: tac, product }),
-    {
-      ...base,
-      timeoutMs: WORK_TIMEOUTS.lint,
-    },
+    { tac, product },
+    { ...base, timeoutMs: WORK_TIMEOUTS.lint },
   );
   call.onStep?.('convert');
-  const converted = await postForm<ConvertWire & { detail?: ErrorDetailWire }>(
+  const converted = await postJson<ConvertWire>(
     '/convert',
-    formOf({
-      manual_text: tac,
-      product,
-      // Keep remarks moves both wire flags together (leftover TAC and national remarks).
-      include_national_remarks: options.keepRemarks ? 'true' : 'false',
-      propagate_residuals_to_remarks: options.keepRemarks ? 'true' : 'false',
-      ...storedLibraryFields(),
-    }),
-    { ...base, timeoutMs: WORK_TIMEOUTS.convert, accept: [400] },
+    { tac, product },
+    { ...base, timeoutMs: WORK_TIMEOUTS.convert },
   );
   return convertedFields(tac, product, decoded, lint, converted);
 }
@@ -326,129 +311,75 @@ export function convertedFields(
   product: string,
   decoded: DecodeWire,
   lint: LintWire,
-  converted: ConvertWire & { detail?: ErrorDetailWire },
+  converted: ConvertWire,
 ): ConvertedFields {
   const span = spanMapper(tac);
-  const outcome = convertOutcome(converted, span);
-  const lists = wireLists(decoded, lint);
-  const failed = outcome.stop !== null || !outcome.xml;
+  const outcome = convertOutcome(tac, converted);
   return {
     product,
-    outcome: failed ? 'failed' : 'converted',
-    xml: failed ? null : outcome.xml,
+    outcome: outcome.xml === null ? 'failed' : 'converted',
+    xml: outcome.xml,
     complete: outcome.complete,
-    notes: toNotes(lists.lintIssues.map(span), outcome.issues),
+    notes: toNotes(lint.issues.map(span), outcome.issues),
     groups: withResiduals(
-      mergeGroups(tac, lists.segments.map(span)),
-      lists.residuals.map(span),
+      mergeGroups(tac, decoded.segments.map(span)),
+      decoded.residuals.map(span),
     ),
     stop: outcome.stop,
-    failure: failed && !outcome.stop ? outcome.failure : null,
-    semanticProfile: outcome.semanticProfile,
+    failure: outcome.failure,
   };
 }
 
 /**
- * Lists of the decode and lint answers, empty when absent.
+ * Outcome of one convert answer. `xml` is null when a report failed.
  * @example
- * // wireLists({ product: 'METAR', summary: '' }, { ok: true, product: 'METAR' });
- */
-export function wireLists(decoded: DecodeWire, lint: LintWire) {
-  return {
-    segments: decoded.segments ?? [],
-    residuals: decoded.residuals ?? [],
-    lintIssues: lint.issues ?? [],
-  };
-}
-
-/** Item with an optional character span. */
-type Spanned = { start?: number | null; end?: number | null };
-
-/**
- * Function that moves an item's span from API offsets to report offsets.
- * @example
- * // spanMapper('A\nB')({ start: 3, end: 4 });
- */
-export function spanMapper(tac: string): <T extends Spanned>(item: T) => T {
-  const at = wireOffsets(tac);
-  return (item) =>
-    typeof item.start === 'number' && typeof item.end === 'number'
-      ? { ...item, start: at(item.start), end: at(item.end) }
-      : item;
-}
-
-/**
- * Stop point, failure text and findings of a convert answer (200 or 400).
- * @example
- * // convertOutcome(converted, (x) => x);
- */
-export function convertOutcome(
-  converted: ConvertWire & { detail?: ErrorDetailWire },
-  span: <T extends Spanned>(item: T) => T,
-): ConvertOutcome {
-  const metadata = (converted.metadata ?? {}) as { semantic_profile?: string };
-  const common = {
-    xml: converted.results?.[0]?.content ?? null,
-    semanticProfile: metadata.semantic_profile ?? null,
-    complete: converted.complete,
-  };
-  const part = converted.detail
-    ? detailPart(converted.detail, span)
-    : okPart(converted, span);
-  return { ...common, ...part };
-}
-
-/**
- * Outcome of one convert answer.
- * @example
- * const outcome = { stop: null, failure: null, issues: [], xml: '<iwxxm:METAR/>', semanticProfile: null, complete: true };
+ * const outcome = { stop: null, failure: null, issues: [], xml: '<iwxxm:METAR/>', complete: true };
  */
 export interface ConvertOutcome {
   stop: StopPoint | null;
   failure: string | null;
-  issues: Schemas['ConversionIssue'][];
+  issues: IssueWire[];
   xml: string | null;
-  semanticProfile: string | null;
-  complete: boolean | undefined;
-}
-
-/** Stop, failure and findings of a 400 answer. */
-function detailPart(detail: ErrorDetailWire, span: <T extends Spanned>(item: T) => T) {
-  return {
-    stop: toStop(detail.stopped_at ? span(detail.stopped_at) : null),
-    failure: detail.errors?.[0] ?? detail.message,
-    issues: detail.issues ?? [],
-  };
-}
-
-/** Stop, failure and findings of a 200 answer. */
-function okPart(converted: ConvertWire, span: <T extends Spanned>(item: T) => T) {
-  return {
-    stop: toStop(converted.stopped_at ? span(converted.stopped_at) : null),
-    failure: converted.errors?.[0] ?? null,
-    issues: converted.issues ?? [],
-  };
+  complete: boolean;
 }
 
 /**
- * Library ids the operator saved in Preferences, as convert form fields; none when not saved.
+ * Document, stop point and findings of a convert answer. The page shows one
+ * document, so text with more than one report is not complete in it.
+ * @param tac - Text as sent
+ * @param converted - Convert answer
  * @example
- * // storedLibraryFields();
+ * // convertOutcome('METAR TTPP 111800Z=', converted);
  */
-export function storedLibraryFields(): Record<string, string> {
-  const ids = readWmoLibraryDefaultsSync()?.libraryIds;
-  if (!ids) {
-    return {};
-  }
+export function convertOutcome(tac: string, converted: ConvertWire): ConvertOutcome {
+  const spans = reportSpanMappers(
+    tac,
+    converted.reports.map((report) => report.tac),
+  );
+  const reports = converted.reports.map((report, index) => {
+    const span = spans[index] as SpanMapper;
+    return {
+      ...report,
+      issues: report.issues.map(span),
+      stop: toStop(report.stopped_at && span(report.stopped_at)),
+    };
+  });
+  const failing = reports.find((report) => !report.ok);
   return {
-    conversion_library_id: ids.conversionLibraryId,
-    tac_validation_library_id: ids.tacValidationLibraryId,
-    iwxxm_validation_library_id: ids.iwxxmValidationLibraryId,
-    decoding_library_id: ids.decodingLibraryId,
+    stop: failing?.stop ?? null,
+    failure: failing && !failing.stop ? firstError(failing.issues) : null,
+    issues: reports.flatMap((report) => report.issues),
+    xml: failing ? null : (reports[0]?.iwxxm ?? null),
+    complete: reports.length === 1 && reports.every((report) => report.complete),
   };
 }
 
-export { layerState, stepsDone, validateReport } from './validateFlow';
+/** Message of the first error in a list of findings. */
+function firstError(issues: IssueWire[]): string | null {
+  return issues.find((issue) => issue.severity === 'error')?.message ?? null;
+}
+
+export { checkState, stepsDone, validateReport } from './validateFlow';
 
 /** Re-export for callers that reset validation. */
 export { VALIDATION_NOT_RUN };

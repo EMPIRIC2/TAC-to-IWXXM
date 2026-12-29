@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from src import api as api_module
+from src import api_cors
 
 import metar_shared.config_loader as config_loader
 
@@ -12,20 +12,20 @@ import metar_shared.config_loader as config_loader
 def test_is_dev_cors_relaxation_enabled_true_variants(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
     monkeypatch.setenv("ENABLE_DEV_CORS_RELAXATION", value)
 
-    assert api_module.is_dev_cors_relaxation_enabled() is True
+    assert api_cors.is_dev_cors_relaxation_enabled() is True
 
 
 @pytest.mark.parametrize("value", ["false", "0", "", "off", "no"])
 def test_is_dev_cors_relaxation_enabled_false_variants(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
     monkeypatch.setenv("ENABLE_DEV_CORS_RELAXATION", value)
 
-    assert api_module.is_dev_cors_relaxation_enabled() is False
+    assert api_cors.is_dev_cors_relaxation_enabled() is False
 
 
 def test_add_loopback_origin_variants_adds_missing_pairs() -> None:
     origins = ["http://localhost:8000", "http://127.0.0.1:3000"]
 
-    expanded = api_module.add_loopback_origin_variants(origins)
+    expanded = api_cors.add_loopback_origin_variants(origins)
 
     assert "http://127.0.0.1:8000" in expanded
     assert "http://localhost:3000" in expanded
@@ -34,7 +34,7 @@ def test_add_loopback_origin_variants_adds_missing_pairs() -> None:
 def test_add_loopback_origin_variants_does_not_duplicate() -> None:
     origins = ["http://localhost:8000", "http://127.0.0.1:8000"]
 
-    expanded = api_module.add_loopback_origin_variants(origins)
+    expanded = api_cors.add_loopback_origin_variants(origins)
 
     assert expanded.count("http://localhost:8000") == 1
     assert expanded.count("http://127.0.0.1:8000") == 1
@@ -45,7 +45,7 @@ def test_get_cors_origins_from_config_and_relaxation(monkeypatch: pytest.MonkeyP
     monkeypatch.setenv("ENABLE_DEV_CORS_RELAXATION", "true")
     monkeypatch.delenv("METAR_CORS_ORIGINS", raising=False)
 
-    origins = api_module.get_cors_origins()
+    origins = api_cors.get_cors_origins()
 
     assert "http://localhost:18000" in origins
     assert "http://127.0.0.1:18000" in origins
@@ -57,7 +57,7 @@ def test_get_cors_origins_defaults_use_config_frontend_url(monkeypatch: pytest.M
     monkeypatch.delenv("METAR_CORS_ORIGINS", raising=False)
     monkeypatch.setenv("ENABLE_DEV_CORS_RELAXATION", "false")
 
-    origins = api_module.get_cors_origins()
+    origins = api_cors.get_cors_origins()
 
     assert "http://localhost:18000" in origins
 
@@ -67,7 +67,7 @@ def test_get_cors_origins_defaults_with_relaxation(monkeypatch: pytest.MonkeyPat
     monkeypatch.delenv("METAR_CORS_ORIGINS", raising=False)
     monkeypatch.setenv("ENABLE_DEV_CORS_RELAXATION", "true")
 
-    origins = api_module.get_cors_origins()
+    origins = api_cors.get_cors_origins()
 
     assert "http://localhost:5173" in origins
     assert "http://127.0.0.1:5173" in origins
@@ -84,7 +84,7 @@ def test_get_cors_origins_merges_deprecated_env_with_config(
     )
 
     with pytest.warns(DeprecationWarning, match="supplements config"):
-        origins = api_module.get_cors_origins()
+        origins = api_cors.get_cors_origins()
 
     assert "http://from-config.example" in origins
     assert "http://extra.example" in origins
@@ -97,7 +97,7 @@ def test_get_cors_origins_uses_deprecated_env_when_config_empty(
     monkeypatch.setattr(config_loader, "get_cors_origins_from_config", lambda env=None: [])
 
     with pytest.warns(DeprecationWarning, match="deprecated"):
-        origins = api_module.get_cors_origins()
+        origins = api_cors.get_cors_origins()
 
     assert "http://legacy.example" in origins
     assert "http://legacy2.example" in origins
@@ -112,7 +112,7 @@ def test_get_cors_origins_falls_back_to_localhost_defaults(
     monkeypatch.setattr(config_loader, "get_cors_origins_from_config", lambda env=None: [])
     monkeypatch.setattr(config_loader, "get_frontend_url_from_config", lambda env=None: "")
 
-    origins = api_module.get_cors_origins()
+    origins = api_cors.get_cors_origins()
 
     assert "http://localhost:18000" in origins
     assert "http://localhost:3000" in origins
@@ -131,7 +131,7 @@ def test_get_cors_origins_uses_config_frontend_url_when_cors_missing(
         lambda env=None: "http://frontend-config.example",
     )
 
-    origins = api_module.get_cors_origins()
+    origins = api_cors.get_cors_origins()
 
     assert "http://frontend-config.example" in origins
 
@@ -143,7 +143,7 @@ def test_get_cors_origins_prefers_frontend_url_env(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(config_loader, "get_cors_origins_from_config", lambda env=None: [])
     monkeypatch.setattr(config_loader, "get_frontend_url_from_config", lambda env=None: "")
 
-    origins = api_module.get_cors_origins()
+    origins = api_cors.get_cors_origins()
 
     assert "http://frontend-env.example" in origins
 
@@ -151,7 +151,7 @@ def test_get_cors_origins_prefers_frontend_url_env(monkeypatch: pytest.MonkeyPat
 def test_get_cors_allowed_headers_strict_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ENABLE_DEV_CORS_RELAXATION", "false")
 
-    assert api_module.get_cors_allowed_headers() == [
+    assert api_cors.get_cors_allowed_headers() == [
         "Authorization",
         "Content-Type",
         "X-API-Key",
@@ -161,4 +161,4 @@ def test_get_cors_allowed_headers_strict_mode(monkeypatch: pytest.MonkeyPatch) -
 def test_get_cors_allowed_headers_relaxed_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ENABLE_DEV_CORS_RELAXATION", "true")
 
-    assert api_module.get_cors_allowed_headers() == ["*"]
+    assert api_cors.get_cors_allowed_headers() == ["*"]

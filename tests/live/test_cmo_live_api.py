@@ -72,83 +72,51 @@ def live_headers(live_base: str) -> dict[str, str]:
     return headers
 
 
-def _codes_from_issues(issues: list[dict[str, Any]] | None) -> set[str]:
-    return {str(i.get("code") or "") for i in (issues or []) if i.get("code")}
-
-
-def _post_multipart(
-    live_base: str,
-    headers: dict[str, str],
-    path: str,
-    fields: dict[str, str],
-) -> httpx.Response:
-    # FastAPI multipart routes require files= (not data=) so Content-Type is multipart.
-    files = {key: (None, value) for key, value in fields.items()}
-    with httpx.Client(timeout=_TIMEOUT, follow_redirects=True) as client:
-        return client.post(f"{live_base}{path}", headers=headers, files=files)
-
-
-def _lint(
-    live_base: str, headers: dict[str, str], *, tac: str, product: str
+def _post(
+    live_base: str, headers: dict[str, str], path: str, body: dict[str, str]
 ) -> dict[str, Any]:
-    resp = _post_multipart(
-        live_base,
-        headers,
-        "/api/v1/lint-tac",
-        {"manual_text": tac, "product": product},
+    with httpx.Client(timeout=_TIMEOUT, follow_redirects=True) as client:
+        resp = client.post(f"{live_base}{path}", headers=headers, json=body)
+    assert resp.status_code == 200, f"{path} → {resp.status_code}: {resp.text[:500]}"
+    return resp.json()
+
+
+def _lint_codes(
+    live_base: str, headers: dict[str, str], *, tac: str, product: str
+) -> set[str]:
+    body = _post(
+        live_base, headers, "/api/v1/lint-tac", {"tac": tac, "product": product}
     )
-    assert resp.status_code == 200, f"lint-tac → {resp.status_code}: {resp.text[:500]}"
-    body = resp.json()
-    assert "issues" in body
-    return body
+    return {issue["code"] for issue in body["issues"]}
 
 
 def _convert(
-    live_base: str,
-    headers: dict[str, str],
-    *,
-    tac: str,
-    product: str,
-    lint: str = "true",
+    live_base: str, headers: dict[str, str], *, tac: str, product: str
 ) -> dict[str, Any]:
-    resp = _post_multipart(
+    """Convert one report and return its entry of the answer."""
+    body = _post(
         live_base,
         headers,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": product,
-            "iwxxm_version": "2025-2",
-            "lint": lint,
-            "bulletin_date": "2026-06-08",
-        },
+        {"tac": tac, "product": product, "date": "2026-06-08"},
     )
-    if resp.status_code in {401, 403}:
-        pytest.skip(
-            f"convert auth required and credentials missing: {resp.status_code}"
-        )
-    assert resp.status_code == 200, f"convert → {resp.status_code}: {resp.text[:500]}"
-    return resp.json()
+    assert len(body["reports"]) == 1, body
+    return body["reports"][0]
 
 
 def test_live_cmo01_heading_taf_converts(
     live_base: str, live_headers: dict[str, str]
 ) -> None:
     """CMO-01: WMO AHL + TAF converts on live host."""
-    body = _convert(live_base, live_headers, tac=_HEADING_TAF, product="taf")
-    results = body.get("results") or []
-    assert results, body
-    xml = results[0].get("content") or ""
-    assert "iwxxm" in xml.lower()
-    assert "TTPP" in xml or body.get("successful", 0) >= 1
+    report = _convert(live_base, live_headers, tac=_HEADING_TAF, product="taf")
+    assert "TTPP" in (report["iwxxm"] or ""), report
 
 
 def test_live_cmo04_empty_tempo_lint(
     live_base: str, live_headers: dict[str, str]
 ) -> None:
     """CMO-04: empty TEMPO flagged via lint-tac."""
-    body = _lint(live_base, live_headers, tac=_EMPTY_TEMPO, product="taf")
-    codes = _codes_from_issues(body.get("issues"))
+    codes = _lint_codes(live_base, live_headers, tac=_EMPTY_TEMPO, product="taf")
     assert "EMPTY_CHANGE_GROUP" in codes or "CHANGE_GROUP_EMPTY" in codes, codes
 
 
@@ -156,25 +124,21 @@ def test_live_cmo08_vcsh_not_invalid_weather(
     live_base: str, live_headers: dict[str, str]
 ) -> None:
     """CMO-08: VCSH must not raise INVALID_WEATHER on live lint."""
-    body = _lint(live_base, live_headers, tac=_VCSH_METAR, product="metar")
-    codes = _codes_from_issues(body.get("issues"))
+    codes = _lint_codes(live_base, live_headers, tac=_VCSH_METAR, product="metar")
     assert "INVALID_WEATHER" not in codes, codes
 
 
 def test_live_cmo09_rmks_convert(live_base: str, live_headers: dict[str, str]) -> None:
     """CMO-09: RMKS METAR reaches convert without hard fail."""
-    body = _convert(
-        live_base, live_headers, tac=_RMKS_METAR, product="metar", lint="false"
-    )
-    assert (body.get("results") or []) or body.get("successful", 0) >= 0
+    report = _convert(live_base, live_headers, tac=_RMKS_METAR, product="metar")
+    assert report["iwxxm"], report
 
 
 def test_live_cmo15_ts_without_cb_lint(
     live_base: str, live_headers: dict[str, str]
 ) -> None:
     """CMO-15: TS without CB → TS_WITHOUT_CB on live lint."""
-    body = _lint(live_base, live_headers, tac=_TS_NO_CB, product="taf")
-    codes = _codes_from_issues(body.get("issues"))
+    codes = _lint_codes(live_base, live_headers, tac=_TS_NO_CB, product="taf")
     assert "TS_WITHOUT_CB" in codes, codes
 
 
@@ -182,37 +146,22 @@ def test_live_cmo16_sigmet_cnl_converts(
     live_base: str, live_headers: dict[str, str]
 ) -> None:
     """CMO-16: SIGMET CNL converts; no false INVALID_SIGMET_CNL as sole blocker."""
-    body = _convert(
-        live_base, live_headers, tac=_SIGMET_CNL, product="sigmet", lint="true"
-    )
-    codes = _codes_from_issues(body.get("issues"))
-    # Cancel forms must not be the only hard INVALID_SIGMET_CNL failure when parseable.
-    results = body.get("results") or []
-    if results and (results[0].get("content") or "").strip():
-        return
-    assert "INVALID_SIGMET_CNL" not in codes or body.get("successful", 0) >= 1, codes
+    report = _convert(live_base, live_headers, tac=_SIGMET_CNL, product="sigmet")
+    codes = {issue["code"] for issue in report["issues"]}
+    assert report["iwxxm"] or "INVALID_SIGMET_CNL" not in codes, codes
 
 
 def test_live_cmo25_incomplete_cloud_soft_path(
     live_base: str, live_headers: dict[str, str]
 ) -> None:
-    """CMO-25: incomplete cloud group still accepted on convert (soft-preview honesty)."""
-    body = _convert(
-        live_base, live_headers, tac=_INCOMPLETE_CLOUD, product="metar", lint="false"
-    )
-    # Soft path: HTTP 200 with either XML or catalogued incomplete issues — not silent 5xx.
-    assert body.get("results") is not None or body.get("issues") is not None
+    """CMO-25: an incomplete cloud group gives IWXXM or named issues, not a server error."""
+    report = _convert(live_base, live_headers, tac=_INCOMPLETE_CLOUD, product="metar")
+    assert report["iwxxm"] or report["issues"], report
 
 
 def test_live_cmo28_caps_metar_converts(
     live_base: str, live_headers: dict[str, str]
 ) -> None:
     """CMO-28: all-caps METAR converts on live host."""
-    body = _convert(
-        live_base, live_headers, tac=_CAPS_METAR, product="metar", lint="false"
-    )
-    results = body.get("results") or []
-    assert results, body
-    xml = results[0].get("content") or ""
-    assert "iwxxm" in xml.lower()
-    assert "meanWind" in xml or "Wind" in xml
+    report = _convert(live_base, live_headers, tac=_CAPS_METAR, product="metar")
+    assert "Wind" in (report["iwxxm"] or ""), report

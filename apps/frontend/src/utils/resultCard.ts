@@ -114,7 +114,7 @@ export function xmlBlocksPublish(xml: string | null | undefined): boolean {
   }
   // Require a tag-shaped payload. Do not use DOMParser here: prefixed IWXXM
   // without xmlns (common in stubs) is still downloadable; schema failures
-  // arrive as OUTPUT_VALIDATION_WARNING / ok=false instead.
+  // arrive as XML_SCHEMA findings instead.
   if (!trimmed.includes('<') || !trimmed.includes('>')) {
     return true;
   }

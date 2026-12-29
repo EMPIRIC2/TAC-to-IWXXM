@@ -185,37 +185,3 @@ def extract_iwxxm_namespace_version(namespace_uri: str) -> str:
         raise ValueError(f"Unsupported IWXXM version: {version}")
 
     return version
-
-
-def get_namespace_version(xml_string: str) -> str:
-    """
-    Extract IWXXM version from XML string namespace declaration.
-
-    Returns
-    -------
-        Version string (e.g., "2023-1" or "3.0")
-
-    Raises:orted
-
-    Parameters
-    ----------
-    xml_string : object
-        XML content containing IWXXM namespace
-
-    Returns
-    -------
-    object
-        Version string (e.g., "2023-1" or "3.0")
-    """
-    import re
-
-    # Accept either valid XML quote style for the IWXXM namespace declaration.
-    match = re.search(r"""xmlns:iwxxm=['"]http://icao\.int/iwxxm/([0-9]+(?:\.[0-9]|-[0-9])?)['"]""", xml_string[:500])
-    if not match:
-        raise ValueError("IWXXM namespace not found in XML")
-
-    version = match.group(1)
-    if not is_supported_iwxxm_version(version):
-        raise ValueError(f"Unsupported IWXXM version: {version}")
-
-    return version

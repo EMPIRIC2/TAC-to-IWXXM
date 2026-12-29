@@ -92,6 +92,6 @@ def test_catalog_rows_carry_additive_fields() -> None:
 
 
 def test_catalog_family_filter_keeps_examples() -> None:
-    rows = client.get("/api/v1/lint-issue-catalog", params={"family": "lint"}).json()["issues"]
+    rows = client.get("/api/v1/lint-issue-catalog").json()["issues"]
     assert any(row["example_fail"] for row in rows)
     assert any(row["example_fail"] is None for row in rows)

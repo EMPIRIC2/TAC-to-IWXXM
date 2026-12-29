@@ -208,7 +208,6 @@ test.describe('Convert (UI redesign phase 2)', () => {
     await drawer.getByTestId('multiple-reports-toggle').check();
     await drawer.getByTestId('output-filename-input').fill('BATCH');
     await expect(drawer.getByText('Saves as BATCH.xml')).toBeVisible();
-    await drawer.getByTestId('keep-remarks-toggle').uncheck();
     await drawer.getByTestId('convert-options-done').click();
     await typeReport(
       page,

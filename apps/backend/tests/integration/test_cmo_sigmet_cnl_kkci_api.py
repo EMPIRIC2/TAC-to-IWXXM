@@ -34,7 +34,7 @@ def api_client() -> Iterator[TestClient]:
 
 
 def _post(client: TestClient, path: str, fields: dict[str, str]):
-    return client.post(path, files={k: (None, v) for k, v in fields.items()})
+    return client.post(path, json=fields)
 
 
 def test_api_lint_accepts_cnl_with_rmk(api_client: TestClient) -> None:
@@ -42,7 +42,7 @@ def test_api_lint_accepts_cnl_with_rmk(api_client: TestClient) -> None:
     response = _post(
         api_client,
         "/api/v1/lint-tac",
-        {"manual_text": CNL_RMK, "product": "SIGMET"},
+        {"tac": CNL_RMK, "product": "SIGMET"},
     )
     assert response.status_code == 200, response.text[:500]
     body = response.json()
@@ -57,18 +57,13 @@ def test_api_convert_kkci_oceanic_succeeds(api_client: TestClient) -> None:
     response = _post(
         api_client,
         "/api/v1/convert",
-        {
-            "manual_text": KKCI,
-            "product": "SIGMET",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        {"tac": KKCI, "product": "SIGMET"},
     )
     assert response.status_code == 200, response.text[:800]
     body = response.json()
-    results = body.get("results") or []
+    results = body["reports"]
     assert results, body
-    xml = results[0].get("content") or results[0].get("xml") or ""
+    xml = results[0]["iwxxm"] or ""
     assert "sequenceNumber>ALFA 12<" in xml
     assert 'speedOfMotion uom="[kn_i]">10</iwxxm:speedOfMotion>' in xml
 
@@ -78,12 +73,7 @@ def test_api_convert_thin_sigmet_surfaces_failure(api_client: TestClient) -> Non
     response = _post(
         api_client,
         "/api/v1/convert",
-        {
-            "manual_text": THIN,
-            "product": "SIGMET",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        {"tac": THIN, "product": "SIGMET"},
     )
     assert response.status_code in {200, 400, 422}, response.text[:800]
     body = response.json()
@@ -95,11 +85,11 @@ def test_api_convert_thin_sigmet_surfaces_failure(api_client: TestClient) -> Non
         or body.get("successful", 1) == 0
         or any(
             (issue.get("code") or "").upper() in {"PARSE_ERROR", "TRANSLATION_FAILED", "CONVERSION_ERROR"}
-            for result in (body.get("results") or [])
-            for issue in (result.get("issues") or [])
+            for result in (body["reports"])
+            for issue in (result.get("issues", []))
         )
         or any(
             (issue.get("code") or "").upper() in {"PARSE_ERROR", "TRANSLATION_FAILED"}
-            for issue in (body.get("issues") or [])
+            for issue in (body.get("issues", []))
         )
     )

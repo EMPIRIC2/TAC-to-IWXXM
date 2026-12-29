@@ -10,18 +10,15 @@ missing data. [Corpus: fr FR-090..FR-097] [Corpus: api]
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Final
 
 from src.services.station_health_metrics import window_timedelta
 from src.services.station_health_overview_rows import (
-    STATUS_FILTERS,
-    ScopeFilter,
     StationRow,
     below_target,
     build_station_row,
-    in_scope,
     rank_key,
     summarize,
 )
@@ -76,20 +73,14 @@ class OverviewQuery:
     ----------
     period : Period
         Resolved period.
-    scope : ScopeFilter
-        Station filters.
     product : str | None
         ``metar`` or ``taf``, or ``None`` for both.
-    status : str
-        Status filter key.
     limit : int
         Maximum stations listed.
     """
 
     period: Period
-    scope: ScopeFilter = field(default_factory=ScopeFilter)
     product: str | None = None
-    status: str = "all"
     limit: int = 5000
 
 
@@ -264,8 +255,7 @@ def build_overview(query: OverviewQuery, *, now: datetime) -> dict[str, Any]:
     """
     config = load_verdict_config()
     rows, countries = station_rows(query, config)
-    scope_rows = [row for row in rows if in_scope(row, query.scope)]
-    listed = sorted(filter(STATUS_FILTERS[query.status], scope_rows), key=rank_key)[: query.limit]
+    listed = sorted(rows, key=rank_key)[: query.limit]
     return {
         "window": query.period.label,
         "range": {"start": _iso(query.period.start), "end": _iso(query.period.end)},
@@ -275,11 +265,11 @@ def build_overview(query: OverviewQuery, *, now: datetime) -> dict[str, Any]:
         "cmo_criteria": {"label": config.cmo_label, "configured": config.cmo_configured, "note": config.cmo_note},
         "schematron_in_monitoring": config.schematron_in_monitoring,
         "stations": listed,
-        "summary": summarize(scope_rows),
+        "summary": summarize(rows),
         "needs_action": {
-            "below_target": below_target(scope_rows, config.target_pct),
-            "stations_without_schedule": sum(1 for row in scope_rows if not row["has_schedule"]),
-            "open_incidents": _open_incident_count({str(row["icao"]) for row in scope_rows}),
+            "below_target": below_target(rows, config.target_pct),
+            "stations_without_schedule": sum(1 for row in rows if not row["has_schedule"]),
+            "open_incidents": _open_incident_count({str(row["icao"]) for row in rows}),
             "schematron_not_run": not config.schematron_in_monitoring,
         },
         "countries": countries,

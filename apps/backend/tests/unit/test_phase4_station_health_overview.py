@@ -120,20 +120,8 @@ def test_overview_rows_sorting_summary_and_needs_action(seeded) -> None:
 @pytest.mark.parametrize(
     ("params", "expected"),
     [
-        ({"icao_region": "NAM"}, ["KJFK"]),
-        ({"wmo_region": "VI"}, ["EGLL"]),
-        ({"country": "barbados"}, ["TBPB"]),
-        ({"q": "piarco"}, ["TTPP"]),
-        ({"q": "kj"}, ["KJFK"]),
-        ({"q": "guyana"}, ["SYCJ"]),
-        ({"status": "ok"}, ["TBPB", "EGLL"]),
-        ({"status": "bad"}, ["TTPP", "SYCJ", "KJFK"]),
-        ({"status": "rep"}, ["TTPP", "SYCJ"]),
-        ({"status": "qual"}, ["SYCJ", "KJFK"]),
-        ({"status": "conv"}, ["SYCJ", "KJFK"]),
         ({"limit": 1}, ["TTPP"]),
         ({"product": "taf"}, ["TTPP"]),
-        ({"group": "cmo"}, []),
     ],
 )
 def test_overview_filters(seeded, params, expected) -> None:
@@ -141,19 +129,14 @@ def test_overview_filters(seeded, params, expected) -> None:
     assert _icaos(payload) == expected
 
 
-def test_status_filter_keeps_scope_summary(seeded) -> None:
-    payload = seeded.client.get(URL, params={"status": "ok"}).json()
-    assert payload["summary"]["station_count"] == 5
-
-
-def test_group_cmo_uses_config(seeded, monkeypatch, tmp_path) -> None:
+def test_cmo_members_come_from_config(seeded, monkeypatch, tmp_path) -> None:
     path = tmp_path / "v.json"
     path.write_text(json.dumps({"cmo_members": ["TTPP"], "schematron_in_monitoring": True}), encoding="utf-8")
     monkeypatch.setenv("STATION_HEALTH_VERDICT_CONFIG_PATH", str(path))
     clear_verdict_config_cache()
-    payload = seeded.client.get(URL, params={"group": "cmo"}).json()
-    assert _icaos(payload) == ["TTPP"]
-    assert payload["stations"][0]["cmo_member"] is True
+    payload = seeded.client.get(URL, params={"window": "30d"}).json()
+    assert [row["icao"] for row in payload["stations"] if row["cmo_member"]] == ["TTPP"]
+    assert payload["stations"][0]["icao"] == "TTPP"
     assert payload["stations"][0]["metrics"]["iwxxm_schematron_pass"] == 99.0
     assert payload["needs_action"]["schematron_not_run"] is False
 
@@ -195,15 +178,8 @@ def test_record_without_registry_row_is_skipped(seeded) -> None:
         {"window": "7d"},
         {"limit": 5001},
         {"limit": 0},
-        {"q": "x" * 33},
-        {"q": "<script>"},
-        {"status": "x"},
-        {"icao_region": "XX"},
-        {"wmo_region": "VII"},
-        {"group": "all"},
         {"product": "speci"},
         {"from": "2026/12/01", "to": "2026-12-02"},
-        {"country": "a" * 81},
     ],
 )
 def test_overview_422(clients, params) -> None:

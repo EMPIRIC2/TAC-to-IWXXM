@@ -1,12 +1,7 @@
-import type { ConversionIssue } from './openapi';
 /** FileConverter workbench models. */
 
 import type { WorkSession } from '@metar/shared';
-import type { TacProductSelection } from '@/utils/tacProduct';
-import type { IwxxmProfile } from '@/utils/tacProduct';
-import type { ExchangeProfileId } from '@/utils/exchangeProfile';
 import type { ConversionExportContext } from '@/utils/conversionExportMetadata';
-import type { IwxxmVersionId } from '@/utils/iwxxmVersions';
 import type { ResultIssueInput } from '@/utils/resultCard';
 
 /**
@@ -100,62 +95,6 @@ export interface FileConverterProps {
 }
 
 /**
- * Type `ConversionParams`.
- * @example
- * const _ = true;
- */
-export interface ConversionParams {
-  bulletinId: string;
-  issuingCenter: string;
-  /** Full WMO AHL line (TTAAii CCCC YYGGgg [BBB]); syncs bulletinId / issuingCenter. */
-  ahlHeading: string;
-  product: TacProductSelection;
-  profile: IwxxmProfile;
-  reportVariant: string;
-  exchangeProfile: ExchangeProfileId;
-  /** Optional saved semantic preset UUID (empty = none). */
-  presetId: string;
-  /** Optional saved dissemination template UUID (empty = none). */
-  disseminationTemplateId: string;
-  /** Optional signed ConversionProfile overlay UUID (empty = none). */
-  overlayId: string;
-  conversionLibraryId: string;
-  tacValidationLibraryId: string;
-  iwxxmValidationLibraryId: string;
-  disseminationLibraryId: string;
-  decodingLibraryId: string;
-  iwxxmVersion: IWXXMVersion;
-  strictValidation: boolean;
-  strictLint: boolean;
-  strictConvert: boolean;
-  strictValidate: boolean;
-  includeNilReasons: boolean;
-  onError: OnErrorBehavior;
-  logLevel: LogLevel;
-}
-
-/**
- * Type `IWXXMVersion`.
- * @example
- * const _ = true;
- */
-export type IWXXMVersion = IwxxmVersionId;
-
-/**
- * Type `OnErrorBehavior`.
- * @example
- * const _ = true;
- */
-export type OnErrorBehavior = 'skip' | 'fail' | 'warn';
-
-/**
- * Type `LogLevel`.
- * @example
- * const _ = true;
- */
-export type LogLevel = 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR' | 'CRITICAL';
-
-/**
  * Converter preferences blob read from storage / preference center.
  * @example
  * const _ = true;
@@ -175,14 +114,4 @@ export interface StoredConverterPreferences {
   onError?: string;
   logLevel?: string;
   [key: string]: unknown;
-}
-
-/**
- * Operator-facing conversion log panel payload.
- * @example
- * const _ = true;
- */
-export interface ConversionLog {
-  errors: string[];
-  issues: ConversionIssue[];
 }

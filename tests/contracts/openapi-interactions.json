@@ -2,20 +2,37 @@
   "kind": "openapi-status-and-required-field-interactions",
   "interactions": [
     {
-      "method": "POST",
-      "path": "/api/v1/api-keys",
-      "status": 201,
+      "method": "DELETE",
+      "path": "/api/v1/account",
+      "status": 200,
       "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+      "response_fields": [
+        "deleted",
+        "deleted_work_sessions"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_account_delete_tr18.py"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/api-keys",
-      "status": 422,
+      "method": "DELETE",
+      "path": "/api/v1/account",
+      "status": 401,
       "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_account_delete_tr18.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/account",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_account_delete_tr18.py"
     },
     {
       "method": "DELETE",
@@ -28,10 +45,170 @@
     {
       "method": "DELETE",
       "path": "/api/v1/api-keys/{key_id}",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/api-keys/{key_id}",
       "status": 422,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/api-keys/{key_id}",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 204,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 404,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/trash",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "purged"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/trash",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/trash",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "product",
+        "purge_after",
+        "status",
+        "title",
+        "trashed_at",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
     },
     {
       "method": "GET",
@@ -47,91 +224,24 @@
     {
       "method": "GET",
       "path": "/api/v1/code-name-dictionary",
-      "status": 422,
+      "status": 401,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_code_name_dictionary_integration.py"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/convert",
-      "status": 200,
+      "method": "GET",
+      "path": "/api/v1/code-name-dictionary",
+      "status": 429,
       "request_fields": [],
       "response_fields": [
-        "complete",
-        "failed",
-        "successful",
-        "total_processed"
+        "code",
+        "message"
       ],
-      "covered_by": "apps/backend/tests/unit/test_api_endpoint_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/convert",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_api_endpoint_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/convert-bulletin",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "bulletin_meta"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev063_exchange_api.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/convert-bulletin",
-      "status": 400,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev063_exchange_api.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/convert-bulletin",
-      "status": 415,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev063_exchange_api.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/convert-bulletin",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev063_exchange_api.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/decode-tac",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "product"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_ev080_m2b_coverage_gaps.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/decode-tac",
-      "status": 415,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_ev080_m2b_coverage_gaps.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/decode-tac",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_ev080_m2b_coverage_gaps.py"
+      "covered_by": "apps/backend/tests/unit/test_code_name_dictionary_integration.py"
     },
     {
       "method": "GET",
@@ -139,41 +249,29 @@
       "status": 200,
       "request_fields": [],
       "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_td3b_router_extraction_unit.py"
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
     },
     {
       "method": "GET",
       "path": "/api/v1/lint-issue-catalog",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_td3b_router_extraction_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/lint-tac",
-      "status": 200,
+      "status": 401,
       "request_fields": [],
       "response_fields": [
-        "ok"
+        "code",
+        "message"
       ],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/lint-tac",
-      "status": 415,
+      "method": "GET",
+      "path": "/api/v1/lint-issue-catalog",
+      "status": 429,
       "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/lint-tac",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
     },
     {
       "method": "GET",
@@ -194,485 +292,35 @@
     {
       "method": "GET",
       "path": "/api/v1/live-check",
-      "status": 422,
+      "status": 401,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_live_check_router.py"
     },
     {
       "method": "GET",
-      "path": "/api/v1/live-map",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/live-map",
+      "path": "/api/v1/live-check",
       "status": 422,
       "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_live_check_router.py"
     },
     {
       "method": "GET",
-      "path": "/api/v1/live-map/eval",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_live_map_eval.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/rule-catalogs",
-      "status": 200,
+      "path": "/api/v1/live-check",
+      "status": 429,
       "request_fields": [],
       "response_fields": [
-        "family",
-        "items"
+        "code",
+        "message"
       ],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/rule-catalogs",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/selection-options",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "kind",
-        "options"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/selection-options",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_evrpc_rule_catalogs.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/station-health",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "window",
-        "computed_at",
-        "stations",
-        "summary"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/station-health",
-      "status": 400,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/station-health",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/station-health/eval-benchmark",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "computed_at",
-        "window_hours",
-        "products",
-        "partial_decode_count",
-        "lint_count",
-        "top_lint_codes",
-        "convert_failure_count",
-        "iwxxm_validation",
-        "failure_locations",
-        "product_breakdown"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/station-health/eval-benchmark",
-      "status": 400,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/station-health/eval-benchmark",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/validate",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "is_valid",
-        "version"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev063_profile_wire.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/validate",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_ev063_profile_wire.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/versions",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_api_routes_validation_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/work-sessions",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "items",
-        "limit",
-        "page",
-        "total"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/work-sessions",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions",
-      "status": 201,
-      "request_fields": [
-        "product"
-      ],
-      "response_fields": [
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id",
-        "purge_after",
-        "trashed_at"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions",
-      "status": 422,
-      "request_fields": [
-        "product"
-      ],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id",
-        "purge_after",
-        "trashed_at"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id",
-        "purge_after",
-        "trashed_at"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions/{session_id}/restore",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id",
-        "purge_after",
-        "trashed_at"
-      ],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions/{session_id}/restore",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "tests/bugs/qa_gap/test_qa_gap_2026_10_19_openapi_path_templates.py"
-    },
-    {
-      "method": "GET",
-      "path": "/health",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "status",
-        "tac2iwxxm_available",
-        "version"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_api_helpers_middleware_unit.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/work-sessions/trash",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "purged"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/work-sessions/export",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "exported_at",
-        "sessions"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions/import",
-      "status": 200,
-      "request_fields": [
-        "schema",
-        "sessions"
-      ],
-      "response_fields": [
-        "imported"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions/import",
-      "status": 413,
-      "request_fields": [
-        "schema",
-        "sessions"
-      ],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions/import",
-      "status": 422,
-      "request_fields": [
-        "schema",
-        "sessions"
-      ],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "purge_after",
-        "trashed_at",
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/work-sessions/{session_id}",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "purge_after",
-        "trashed_at",
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions",
-      "status": 201,
-      "request_fields": [
-        "product"
-      ],
-      "response_fields": [
-        "purge_after",
-        "trashed_at",
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/work-sessions/{session_id}/restore",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "purge_after",
-        "trashed_at",
-        "created_at",
-        "id",
-        "product",
-        "status",
-        "title",
-        "updated_at",
-        "user_id"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/account",
-      "status": 200,
-      "request_fields": [],
-      "response_fields": [
-        "deleted",
-        "deleted_work_sessions"
-      ],
-      "covered_by": "apps/backend/tests/unit/test_account_delete_tr18.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/account",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_account_delete_tr18.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/station-health/schedules/{icao}",
-      "status": 204,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/station-health/schedules/{icao}",
-      "status": 401,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/station-health/schedules/{icao}",
-      "status": 404,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/station-health/schedules/{icao}",
-      "status": 422,
-      "request_fields": [],
-      "response_fields": [],
-      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+      "covered_by": "apps/backend/tests/unit/test_live_check_router.py"
     },
     {
       "method": "GET",
@@ -695,10 +343,84 @@
     {
       "method": "GET",
       "path": "/api/v1/live-feed",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_live_feed_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-feed",
       "status": 422,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_live_feed_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-feed",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_live_feed_router.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_live_map_cache.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/eval",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_live_map_eval.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/live-map/eval",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_live_map_eval.py"
     },
     {
       "method": "GET",
@@ -713,8 +435,66 @@
       "path": "/api/v1/rule-hits",
       "status": 401,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_rule_hits_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/rule-hits",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_rule_hits_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "computed_at",
+        "window"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_api.py"
     },
     {
       "method": "GET",
@@ -729,8 +509,65 @@
       "path": "/api/v1/station-health/audit-report",
       "status": 422,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_audit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/audit-report",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_audit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/eval-benchmark",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "computed_at"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/eval-benchmark",
+      "status": 400,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/eval-benchmark",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/eval-benchmark",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_station_health_eval_benchmark.py"
     },
     {
       "method": "GET",
@@ -747,7 +584,21 @@
       "path": "/api/v1/station-health/incidents",
       "status": 422,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/incidents",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
     },
     {
@@ -775,7 +626,10 @@
       "path": "/api/v1/station-health/overview",
       "status": 400,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_overview.py"
     },
     {
@@ -783,7 +637,21 @@
       "path": "/api/v1/station-health/overview",
       "status": 422,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_overview.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/overview",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_overview.py"
     },
     {
@@ -795,6 +663,152 @@
         "schedules"
       ],
       "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/station-health/schedules",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/versions",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "default_version",
+        "supported_versions"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/versions",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/versions",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "items",
+        "limit",
+        "page",
+        "total"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/export",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "exported_at",
+        "sessions"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/export",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/work-sessions/export",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "status",
+        "tac2iwxxm_available",
+        "version"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_api_helpers_middleware_unit.py"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_api_helpers_middleware_unit.py"
     },
     {
       "method": "PATCH",
@@ -820,7 +834,10 @@
       "path": "/api/v1/station-health/incidents/{incident_id}",
       "status": 401,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
     },
     {
@@ -828,7 +845,21 @@
       "path": "/api/v1/station-health/incidents/{incident_id}",
       "status": 404,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/incidents/{incident_id}",
+      "status": 413,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
     },
     {
@@ -836,7 +867,21 @@
       "path": "/api/v1/station-health/incidents/{incident_id}",
       "status": 422,
       "request_fields": [],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/incidents/{incident_id}",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_incidents.py"
     },
     {
@@ -867,7 +912,10 @@
         "metar_interval_minutes",
         "operating"
       ],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
@@ -878,7 +926,10 @@
         "metar_interval_minutes",
         "operating"
       ],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
     },
     {
@@ -889,8 +940,395 @@
         "metar_interval_minutes",
         "operating"
       ],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/station-health/schedules/{icao}",
+      "status": 429,
+      "request_fields": [
+        "metar_interval_minutes",
+        "operating"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_station_health_schedules.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "product",
+        "purge_after",
+        "status",
+        "title",
+        "trashed_at",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 413,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/work-sessions/{session_id}",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-keys",
+      "status": 201,
+      "request_fields": [],
+      "response_fields": [],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-keys",
+      "status": 413,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-keys",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/api-keys",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_api_key_auth_nfr007.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/convert",
+      "status": 200,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "ok",
+        "reports"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/convert",
+      "status": 400,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/convert",
+      "status": 401,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/convert",
+      "status": 413,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/convert",
+      "status": 415,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/convert",
+      "status": 422,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/convert",
+      "status": 429,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr105_json_api.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/decode-tac",
+      "status": 200,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "residuals",
+        "segments",
+        "summary"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/decode-tac",
+      "status": 401,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/decode-tac",
+      "status": 413,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/decode-tac",
+      "status": 415,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/decode-tac",
+      "status": 422,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/decode-tac",
+      "status": 429,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lint-tac",
+      "status": 200,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "issues",
+        "ok"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lint-tac",
+      "status": 401,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lint-tac",
+      "status": 413,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lint-tac",
+      "status": 415,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lint-tac",
+      "status": 422,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lint-tac",
+      "status": 429,
+      "request_fields": [
+        "product",
+        "tac"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_tc_f21_auth_gone_unit.py"
     },
     {
       "method": "POST",
@@ -924,7 +1362,10 @@
         "metric_id",
         "title"
       ],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
     },
     {
@@ -936,7 +1377,10 @@
         "metric_id",
         "title"
       ],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
     },
     {
@@ -948,7 +1392,10 @@
         "metric_id",
         "title"
       ],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
     },
     {
@@ -960,8 +1407,298 @@
         "metric_id",
         "title"
       ],
-      "response_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
       "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/station-health/incidents",
+      "status": 429,
+      "request_fields": [
+        "icao",
+        "metric_id",
+        "title"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_phase4_adversarial_regressions.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/validate",
+      "status": 200,
+      "request_fields": [
+        "iwxxm"
+      ],
+      "response_fields": [
+        "issues",
+        "ok",
+        "steps",
+        "values"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/validate",
+      "status": 401,
+      "request_fields": [
+        "iwxxm"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/validate",
+      "status": 413,
+      "request_fields": [
+        "iwxxm"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/validate",
+      "status": 415,
+      "request_fields": [
+        "iwxxm"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/validate",
+      "status": 422,
+      "request_fields": [
+        "iwxxm"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/validate",
+      "status": 429,
+      "request_fields": [
+        "iwxxm"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_fr102_route_removal.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions",
+      "status": 201,
+      "request_fields": [
+        "product"
+      ],
+      "response_fields": [
+        "created_at",
+        "id",
+        "product",
+        "purge_after",
+        "status",
+        "title",
+        "trashed_at",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions",
+      "status": 401,
+      "request_fields": [
+        "product"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions",
+      "status": 413,
+      "request_fields": [
+        "product"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions",
+      "status": 422,
+      "request_fields": [
+        "product"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions",
+      "status": 429,
+      "request_fields": [
+        "product"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 200,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [
+        "imported"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 401,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 413,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 422,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/import",
+      "status": 429,
+      "request_fields": [
+        "schema",
+        "sessions"
+      ],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_sessions_trash_router_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/{session_id}/restore",
+      "status": 200,
+      "request_fields": [],
+      "response_fields": [
+        "created_at",
+        "id",
+        "product",
+        "purge_after",
+        "status",
+        "title",
+        "trashed_at",
+        "updated_at",
+        "user_id"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/{session_id}/restore",
+      "status": 401,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/{session_id}/restore",
+      "status": 422,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/work-sessions/{session_id}/restore",
+      "status": 429,
+      "request_fields": [],
+      "response_fields": [
+        "code",
+        "message"
+      ],
+      "covered_by": "apps/backend/tests/unit/test_work_session_trash_unit.py"
     }
   ],
   "source": "consumer-tests"

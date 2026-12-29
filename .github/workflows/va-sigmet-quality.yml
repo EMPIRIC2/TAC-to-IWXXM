@@ -22,9 +22,9 @@ on:
       - "packages/tac-validate/src/tac_validate/**"
       - "packages/tac-validate/tests/**/sigmet*"
       - "packages/tac-validate/tests/test_tc_f23_v1_va_sigmet.py"
-      - "apps/backend/src/utilities/conversion.py"
+      - "apps/backend/src/services/convert_reports.py"
       - "apps/backend/src/api.py"
-      - "apps/backend/tests/unit/test_tc_f6_030_convert_bulletin_unit.py"
+      - "apps/backend/tests/unit/test_bulletin_report_status.py"
       - "scripts/ci/run_va_sigmet_quality.sh"
       - ".github/workflows/va-sigmet-quality.yml"
   workflow_dispatch:

@@ -118,36 +118,6 @@ def test_schema_mirror_service_facade_sync() -> None:
         part2.httpx = original  # type: ignore[attr-defined]
 
 
-def test_conversion_append_lint_warning_and_info_severity() -> None:
-    from src.routers.conversion_part_2 import _append_pre_convert_lint_issues
-    from src.schemas.conversion import ConversionIssueSeverity
-
-    class _Acc:
-        def __init__(self) -> None:
-            self.issues: list[object] = []
-
-        def add_issue(self, **kwargs: object) -> None:
-            self.issues.append(kwargs)
-
-    acc = _Acc()
-    report = SimpleNamespace(
-        ok=True,
-        issues=[
-            SimpleNamespace(severity="warning", message="w", code="W1", location=None),
-            SimpleNamespace(severity="note", message="i", code="I1", location=None),
-            SimpleNamespace(severity="error", message="e", code="E1", location=None),
-        ],
-    )
-    _append_pre_convert_lint_issues(report, acc=acc)  # type: ignore[arg-type]
-    severities = {item["severity"] for item in acc.issues}  # type: ignore[index]
-    assert ConversionIssueSeverity.WARNING in severities
-    assert ConversionIssueSeverity.INFO in severities
-    assert ConversionIssueSeverity.ERROR in severities
-    _append_pre_convert_lint_issues(None, acc=acc)  # type: ignore[arg-type]
-    soft = SimpleNamespace(ok=False, issues=report.issues)
-    _append_pre_convert_lint_issues(soft, acc=acc)  # type: ignore[arg-type]
-
-
 def test_codelist_resolve_settings_without_facade(monkeypatch: pytest.MonkeyPatch) -> None:
     import sys
 

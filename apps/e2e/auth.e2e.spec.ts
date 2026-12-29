@@ -43,9 +43,8 @@ test.describe('F31 — optional Auth + public convert', () => {
   test('convert succeeds without Authorization header', async ({ request }) => {
     const response = await playwrightApiFetch(request, '/api/v1/convert', {
       method: 'POST',
-      multipart: {
-        manual_text:
-          'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990',
+      data: {
+        tac: 'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990',
         product: 'METAR',
       },
       timeout: 45_000,

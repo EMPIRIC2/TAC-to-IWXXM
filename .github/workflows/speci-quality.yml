@@ -19,9 +19,9 @@ on:
       - "packages/tac2iwxxm/tests/fixtures/annex3_golden/speci*"
       - "packages/tac-validate/src/tac_validate/**"
       - "packages/tac-validate/tests/**/speci*"
-      - "apps/backend/src/utilities/conversion.py"
+      - "apps/backend/src/services/convert_reports.py"
       - "apps/backend/src/api.py"
-      - "apps/backend/tests/unit/test_tc_f6_030_convert_bulletin_unit.py"
+      - "apps/backend/tests/unit/test_bulletin_report_status.py"
       - "scripts/ci/run_speci_quality.sh"
       - ".github/workflows/speci-quality.yml"
   workflow_dispatch:

@@ -40,7 +40,6 @@ describe('app preferences', () => {
     expect(defaultAppPreferences()).toMatchObject({
       showLocalTime: true,
       defaultReportType: 'auto',
-      keepRemarks: true,
     });
   });
 
@@ -49,12 +48,10 @@ describe('app preferences', () => {
       normalizeAppPreferences({
         showLocalTime: 'yes',
         defaultReportType: 'BOGUS',
-        keepRemarks: false,
       }),
     ).toMatchObject({
       showLocalTime: true,
       defaultReportType: 'auto',
-      keepRemarks: false,
     });
     expect(normalizeAppPreferences(null)).toEqual(defaultAppPreferences());
     localStorage.setItem(APP_PREFERENCES_STORAGE_KEY, '{oops');
@@ -156,10 +153,10 @@ describe('preferences draft', () => {
     expect(
       accessibilityAnswer({ ...d.display, colourVision: 'rg', largerReportText: true }),
     ).toBe('Red-green safe colours. Standard text, larger report text.');
-    expect(convertingAnswer(d.app)).toBe('Auto-detect the report type. Keep remarks.');
-    expect(
-      convertingAnswer({ ...d.app, defaultReportType: 'TAF', keepRemarks: false }),
-    ).toBe('TAF by default. Leave out remarks.');
+    expect(convertingAnswer(d.app)).toBe('Auto-detect the report type.');
+    expect(convertingAnswer({ ...d.app, defaultReportType: 'TAF' })).toBe(
+      'TAF by default.',
+    );
   });
 
   it('pushes to the account only when signed in', async () => {

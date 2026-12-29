@@ -5,7 +5,7 @@
  * Retention: ensure stale localStorage tokens are not sent.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { lintTac, decodeTac } from '@/utils/api';
+import { decodeTac } from '@/utils/api';
 import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
 
 global.fetch = vi.fn();
@@ -24,16 +24,6 @@ describe('BUG-2026-07-15 superseded by F21 (no Bearer)', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-  });
-
-  it('lintTac does not send Authorization when access_token is present', async () => {
-    localStorage.setItem('access_token', 'stale-jwt');
-    await lintTac({ manualText: 'fjgfjf', product: 'METAR' });
-    const init = (global.fetch as ReturnType<typeof vi.fn>).mock
-      .calls[0]![1] as RequestInit;
-    expect(
-      (init.headers as Record<string, string> | undefined)?.Authorization,
-    ).toBeUndefined();
   });
 
   it('decodeTac does not send Authorization when access_token is present', async () => {

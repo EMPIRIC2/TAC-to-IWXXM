@@ -73,12 +73,10 @@ def test_convert_succeeds_without_authorization() -> None:
     client = TestClient(api_module.app)
     response = client.post(
         "/api/v1/convert",
-        data={
-            "manual_text": "METAR KJFK 121851Z 09014KT 10SM FEW250 22/14 A3015=",
+        json={
+            "tac": "METAR KJFK 121851Z 09014KT 10SM FEW250 22/14 A3015=",
             "product": "METAR",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
             "iwxxm_version": "2025-2",
-            "validate_output": "false",
         },
     )
     assert response.status_code != 401
@@ -97,10 +95,7 @@ def test_lint_and_validate_succeed_without_authorization() -> None:
 
     lint = client.post(
         "/api/v1/lint-tac",
-        files={
-            "manual_text": (None, metar),
-            "product": (None, "METAR"),
-        },
+        json={"tac": metar, "product": "METAR"},
     )
     assert lint.status_code not in {401, 403}
     assert lint.status_code == 200, lint.text

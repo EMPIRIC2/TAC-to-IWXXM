@@ -114,20 +114,18 @@ export interface WorkReport {
   /** Failure message when the convert failed without a stop point. */
   failure: string | null;
   validation: ValidationResult;
-  semanticProfile: string | null;
   createdAt: string;
 }
 
 /**
  * Report options from the Options drawer.
  * @example
- * const options = { product: 'auto', outputName: '', keepRemarks: true, multiple: false };
+ * const options = { product: 'auto', outputName: '', multiple: false };
  */
 export interface ConvertOptions {
   /** `auto` or a product id. */
   product: string;
   outputName: string;
-  keepRemarks: boolean;
   multiple: boolean;
 }
 
@@ -148,7 +146,6 @@ export const REPORT_TYPES = [
 export const DEFAULT_CONVERT_OPTIONS: ConvertOptions = {
   product: 'auto',
   outputName: '',
-  keepRemarks: true,
   multiple: false,
 };
 

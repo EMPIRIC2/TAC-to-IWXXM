@@ -5,8 +5,6 @@ No grade letters. [Corpus: fr FR-090..FR-097] [Corpus: api] [Corpus: ui-style]
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final
 
@@ -22,32 +20,6 @@ from src.services.station_health_wmo_region import wmo_region_for_icao
 MAX_BELOW_TARGET: Final[int] = 20
 
 StationRow = dict[str, Any]
-
-
-@dataclass(frozen=True, slots=True)
-class ScopeFilter:
-    """
-    Station filters that narrow the scope (applied before the status filter).
-
-    Attributes
-    ----------
-    icao_region : str | None
-        ICAO region group, such as ``CAR``.
-    wmo_region : str | None
-        WMO region ``I`` to ``VI``.
-    country : str | None
-        Country name, as ``country_for_icao`` gives it.
-    group : str | None
-        ``cmo`` for CMO members only.
-    q : str | None
-        Case-insensitive text in ICAO, name or country.
-    """
-
-    icao_region: str | None = None
-    wmo_region: str | None = None
-    country: str | None = None
-    group: str | None = None
-    q: str | None = None
 
 
 def build_station_row(
@@ -111,62 +83,6 @@ def build_station_row(
         "top_issue": None if top is None else {"code": top.code, "label": top.label, "count": top.count},
         "has_schedule": schedule is not None,
     }
-
-
-def _text_match(row: StationRow, q: str) -> bool:
-    """
-    Return True when ``q`` is in the ICAO, name or country (any case).
-
-    Parameters
-    ----------
-    row : StationRow
-        Station row.
-    q : str
-        Lower-case search text.
-
-    Returns
-    -------
-    bool
-        Match flag.
-    """
-    hay = " ".join(str(row.get(key) or "") for key in ("icao", "name", "country")).lower()
-    return q in hay
-
-
-def in_scope(row: StationRow, scope: ScopeFilter) -> bool:
-    """
-    Return True when the row passes every scope filter.
-
-    Parameters
-    ----------
-    row : StationRow
-        Station row.
-    scope : ScopeFilter
-        Filters.
-
-    Returns
-    -------
-    bool
-        Scope flag.
-    """
-    checks = (
-        scope.icao_region is None or row["icao_region"] == scope.icao_region,
-        scope.wmo_region is None or row["wmo_region"] == scope.wmo_region,
-        scope.country is None or (row["country"] or "").lower() == scope.country.lower(),
-        scope.group is None or bool(row["cmo_member"]),
-        not scope.q or _text_match(row, scope.q.strip().lower()),
-    )
-    return all(checks)
-
-
-STATUS_FILTERS: Final[dict[str, Callable[[StationRow], bool]]] = {
-    "all": lambda row: True,
-    "ok": lambda row: bool(row["wmo_met"]),
-    "bad": lambda row: not row["wmo_met"],
-    "rep": lambda row: not row["reporting_met"],
-    "qual": lambda row: not row["quality_met"],
-    "conv": lambda row: int(row["errors"]) > 0,
-}
 
 
 def rank_key(row: StationRow) -> tuple[bool, float, str]:
@@ -245,12 +161,9 @@ def below_target(scope_rows: list[StationRow], target: float, *, limit: int = MA
 
 __all__ = [
     "MAX_BELOW_TARGET",
-    "STATUS_FILTERS",
-    "ScopeFilter",
     "StationRow",
     "below_target",
     "build_station_row",
-    "in_scope",
     "rank_key",
     "summarize",
 ]

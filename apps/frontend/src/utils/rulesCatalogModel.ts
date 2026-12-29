@@ -1,6 +1,6 @@
 /**
- * Rule catalogs page model: one row shape for every catalog, filters,
- * sort, groups by level, and the per-report hit sentence.
+ * Rule catalogs page model: one row shape for every rule, filters, sort,
+ * groups by level, and the per-report hit sentence.
  * [Corpus: fr FR-044] [Corpus: api §Lint issue catalog §Rule hits]
  * [Corpus: ui-style §Rule catalogs]
  */
@@ -15,14 +15,11 @@ export const RULE_LEVELS = ['error', 'warning', 'info'] as const;
  */
 export type RuleLevel = (typeof RULE_LEVELS)[number];
 
-/** Family filter choices. `all` is TAC and IWXXM validation. */
+/** Family filter choices. */
 export const RULE_FAMILIES = [
   { id: 'all', label: 'All' },
   { id: 'lint', label: 'TAC validation' },
   { id: 'iwxxm', label: 'IWXXM validation' },
-  { id: 'conversion', label: 'Conversion' },
-  { id: 'dissemination', label: 'Dissemination' },
-  { id: 'decoding', label: 'Decoding' },
 ] as const;
 
 /**
@@ -196,41 +193,6 @@ export function fromIssueCatalog(raw: Record<string, unknown>, order: number): R
     passWhy: pass ? text(raw.example_pass_why) : null,
     fail,
     failWhy: fail ? text(raw.example_fail_why) : null,
-    order,
-  };
-}
-
-/**
- * Map a row of GET /rule-catalogs (conversion, dissemination, decoding).
- *
- * @param raw - Catalog item
- * @param family - Catalog family
- * @param order - Position in the catalog
- * @returns Page row
- * @example
- * const _ = true;
- */
-export function fromRuleCatalog(
-  raw: Record<string, unknown>,
-  family: 'conversion' | 'dissemination' | 'decoding',
-  order: number,
-): RuleRow {
-  const summary = text(raw.summary);
-  const title = text(raw.title) ?? String(raw.id);
-  return {
-    code: String(raw.id),
-    level: levelOf(raw.severity),
-    title: summary ? firstSentence(summary) : title,
-    description: [summary ?? title, text(raw.conform_note)].filter(Boolean).join(' '),
-    family,
-    product: null,
-    access: accessOf(raw.source_access),
-    sourceName: text(raw.source_attribution)?.split(' - ')[0] ?? null,
-    sourceUrl: text(raw.source_url),
-    pass: null,
-    passWhy: null,
-    fail: null,
-    failWhy: null,
     order,
   };
 }

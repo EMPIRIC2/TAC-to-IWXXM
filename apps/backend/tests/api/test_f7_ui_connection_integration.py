@@ -2,10 +2,9 @@
 
 Mirrors shapes consumed by ``apps/frontend/src/utils/api.ts`` and
 ``workSessionApi.ts`` so each workbench wiring surface stays aligned with the
-backend. Complements ``test_frontend_contract_integration.py`` (legacy convert)
-and H0i CORS tests.
+backend. Complements the H0i CORS tests.
 
-Spec: docs/api-contract.md (lint-tac, decode-tac, soft-preview, work-sessions);
+Spec: docs/api-contract.md (lint-tac, decode-tac, work-sessions);
 docs/test-plan.md TC-F7-002-005; connectivity-gates H0i.
 """
 
@@ -40,104 +39,6 @@ def client() -> TestClient:
     test_client = TestClient(app)
     yield test_client
     app.dependency_overrides.clear()
-
-
-def _assert_optional_offsets(item: dict[str, Any]) -> None:
-    """Frontend LintIssue / FailedSpan may include optional character offsets."""
-    if "start" in item and item["start"] is not None:
-        assert isinstance(item["start"], int)
-    if "end" in item and item["end"] is not None:
-        assert isinstance(item["end"], int)
-        if item.get("start") is not None:
-            assert item["start"] <= item["end"]
-
-
-class TestUiLintTacConnection:
-    """UI connection: live workbench → POST /api/v1/lint-tac."""
-
-    def test_lint_tac_response_matches_frontend_lint_tac_response(self, client: TestClient) -> None:
-        response = client.post(
-            "/api/v1/lint-tac",
-            files={
-                "manual_text": (None, VALID_METAR),
-                "product": (None, "METAR"),
-            },
-        )
-        assert response.status_code == 200
-        payload = response.json()
-        assert isinstance(payload["ok"], bool)
-        assert isinstance(payload["issues"], list)
-        assert isinstance(payload["fixes"], list)
-        for issue in payload["issues"]:
-            assert isinstance(issue["severity"], str)
-            assert isinstance(issue["code"], str)
-            assert isinstance(issue["message"], str)
-            _assert_optional_offsets(issue)
-        for fix in payload["fixes"]:
-            assert isinstance(fix["code"], str)
-            assert isinstance(fix["message"], str)
-            assert "replacement" in fix
-
-
-class TestUiDecodeTacConnection:
-    """UI connection: decode panel → POST /api/v1/decode-tac."""
-
-    def test_decode_tac_response_matches_frontend_decode_tac_response(self, client: TestClient) -> None:
-        tac = (FIXTURES / "metar_basic.tac").read_text(encoding="utf-8").strip()
-        response = client.post(
-            "/api/v1/decode-tac",
-            files={
-                "manual_text": (None, tac),
-                "product": (None, "METAR"),
-            },
-        )
-        assert response.status_code == 200
-        payload = response.json()
-        assert isinstance(payload["product"], str)
-        assert isinstance(payload["segments"], list)
-        assert isinstance(payload["residuals"], list)
-        assert payload["segments"], "golden METAR must yield decode segments for UI"
-        for seg in payload["segments"]:
-            assert isinstance(seg["start"], int)
-            assert isinstance(seg["end"], int)
-            assert isinstance(seg["code"], str)
-            assert isinstance(seg["explanation"], str)
-        for residual in payload["residuals"]:
-            assert isinstance(residual["start"], int)
-            assert isinstance(residual["end"], int)
-            assert isinstance(residual["text"], str)
-
-
-class TestUiSoftPreviewConnection:
-    """UI connection: soft-preview toggle → convert preview=true + Failed-TAC cue."""
-
-    def test_convert_preview_envelope_matches_frontend_conversion_response(self, client: TestClient) -> None:
-        response = client.post(
-            "/api/v1/convert",
-            files={
-                "manual_text": (None, BAD_METAR_TAC),
-                "product": (None, "METAR"),
-                "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-                "lint": (None, "false"),
-                "preview": (None, "true"),
-            },
-        )
-        assert response.status_code == 200
-        payload = response.json()
-        # Core ConversionResponse fields (api.ts)
-        assert isinstance(payload["results"], list)
-        assert isinstance(payload["errors"], list)
-        assert isinstance(payload["total_processed"], int)
-        assert isinstance(payload["successful"], int)
-        assert isinstance(payload["failed"], int)
-        # Soft-preview envelope (FailedTacCue)
-        assert "ok" in payload
-        assert isinstance(payload["failed_spans"], list)
-        assert payload["ok"] is False or len(payload["failed_spans"]) >= 1
-        for span in payload["failed_spans"]:
-            assert isinstance(span["start"], int)
-            assert isinstance(span["end"], int)
-            _assert_optional_offsets(span)
 
 
 class TestUiWorkSessionsConnection:

@@ -1,5 +1,4 @@
 {
- "product": "METAR",
  "segments": [
   {
    "start": 0,
@@ -7,7 +6,7 @@
    "code": "METAR",
    "explanation": "Report type (routine meteorological aerodrome report)",
    "iwxxm_element": "METAR",
-   "iwxxm_fragment": "<iwxxm:METAR gml:id=\"metar.nosig.ttpp\" reportStatus=\"NORMAL\" permissibleUsage=\"OPERATIONAL\" automatedStation=\"false\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"t.issue\">\n      <gml:timePosition>2023-06-11T18:00:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"ad.ttpp\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"ad.ts.ttpp\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n\u2026"
+   "iwxxm_fragment": "<iwxxm:METAR gml:id=\"uuid.82fed6ab-0eec-4f6b-a4c9-11b9581e72b0\" reportStatus=\"NORMAL\" permissibleUsage=\"OPERATIONAL\" automatedStation=\"false\">\n  <iwxxm:issueTime>\n    <gml:TimeInstant gml:id=\"uuid.922da785-1349-470a-864b-24ac351520c7\">\n      <gml:timePosition>2023-06-11T18:00:00Z</gml:timePosition>\n    </gml:TimeInstant>\n  </iwxxm:issueTime>\n  <iwxxm:aerodrome>\n    <aixm:AirportHeliport gml:id=\"uuid.fca73ebc-6f9d-4332-b9b9-6659f78baa1f\">\n      <aixm:timeSlice>\n        <aixm:AirportHeliportTimeSlice gml:id=\"uuid.edf87fc8-980f-453d-a506-00f7a44cd2dd\">\n          <gml:validTime/>\n          <aixm:interpretation>SNAPSHOT</aixm:interpretation>\n\u2026"
   },
   {
    "start": 6,
@@ -23,7 +22,7 @@
    "code": "111800Z",
    "explanation": "Observation time on day 11 at 18:00 UTC",
    "iwxxm_element": "observationTime",
-   "iwxxm_fragment": "<iwxxm:observationTime>\n  <gml:TimeInstant gml:id=\"t.obs\">\n    <gml:timePosition>2023-06-11T18:00:00Z</gml:timePosition>\n  </gml:TimeInstant>\n</iwxxm:observationTime>"
+   "iwxxm_fragment": "<iwxxm:observationTime>\n  <gml:TimeInstant gml:id=\"uuid.d48fc87b-b347-49fa-8667-9384d97f0a65\">\n    <gml:timePosition>2023-06-11T18:00:00Z</gml:timePosition>\n  </gml:TimeInstant>\n</iwxxm:observationTime>"
   },
   {
    "start": 19,

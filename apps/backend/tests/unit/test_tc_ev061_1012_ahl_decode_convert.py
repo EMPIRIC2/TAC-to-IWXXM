@@ -1,4 +1,4 @@
-"""TC-EV061-1012 - AHL decode + convert-bulletin (#1012).
+"""TC-EV061-1012 - AHL decode + convert (#1012).
 
 [Corpus: product §F6] [Corpus: api] [Corpus: tests §TC-EV061-1012] UJ-065
 """
@@ -42,7 +42,7 @@ def client() -> TestClient:
 
 
 def _multipart(client: TestClient, path: str, fields: dict[str, str]):
-    return client.post(path, files={k: (None, v) for k, v in fields.items()})
+    return client.post(path, json=fields)
 
 
 def _assert_no_internal_doc_refs(text: str) -> None:
@@ -55,7 +55,7 @@ def test_tc_ev061_1012_001_decode_tac_golden_ahl_rows(client: TestClient) -> Non
     response = _multipart(
         client,
         "/api/v1/decode-tac",
-        {"manual_text": GOLDEN, "product": "METAR"},
+        {"tac": GOLDEN, "product": "METAR"},
     )
     assert response.status_code == 200, response.text[:400]
     payload = response.json()
@@ -76,49 +76,36 @@ def test_tc_ev061_1012_001_decode_tac_golden_ahl_rows(client: TestClient) -> Non
 
 
 def test_tc_ev061_1012_002_convert_bulletin_golden(client: TestClient) -> None:
-    """POST /convert-bulletin succeeds with per-report IWXXM (not 5xx)."""
+    """POST /convert succeeds with per-report IWXXM (not 5xx)."""
     response = _multipart(
         client,
-        "/api/v1/convert-bulletin",
-        {
-            "manual_text": GOLDEN,
-            "product": "METAR",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        "/api/v1/convert",
+        {"tac": GOLDEN, "product": "METAR"},
     )
     assert response.status_code == 200, response.text[:500]
     payload = response.json()
-    meta = payload["bulletin_meta"]
-    assert meta["ahl"] == "SAUS31 KZNY 121200"
-    assert meta["cccc"] == "KZNY"
-    assert meta["report_count"] == 2
-    results = payload["results"]
+    results = payload["reports"]
     assert len(results) == 2
     assert results[0]["ok"] is True
     assert results[1]["ok"] is True
-    assert results[0]["tac_input"].startswith("METAR KJFK")
-    assert results[1]["tac_input"].startswith("METAR KLGA")
-    assert results[0]["xml"]
-    assert "iwxxm" in results[0]["xml"].lower()
-    assert results[1]["xml"]
-    assert "iwxxm" in results[1]["xml"].lower()
+    assert results[0]["tac"].startswith("METAR KJFK")
+    assert results[1]["tac"].startswith("METAR KLGA")
+    assert results[0]["iwxxm"]
+    assert "iwxxm" in results[0]["iwxxm"].lower()
+    assert results[1]["iwxxm"]
+    assert "iwxxm" in results[1]["iwxxm"].lower()
 
 
 def test_tc_ev061_1012_004_malformed_ahl_invalid_ahl(client: TestClient) -> None:
-    """Malformed heading → INVALID_AHL; heading-only → empty_bulletin; no silent 200."""
+    """Malformed heading → invalid_heading; heading-only → empty_bulletin; no silent 200."""
     malformed = _multipart(
         client,
-        "/api/v1/convert-bulletin",
-        {
-            "manual_text": "NOTANAHL XXXX 999999\nMETAR KJFK 121151Z 18008KT=\n",
-            "product": "METAR",
-            "lint": "false",
-        },
+        "/api/v1/convert",
+        {"tac": "QQXX31 KZNY 121200\nMETAR KJFK 121151Z 18008KT=\n", "product": "METAR"},
     )
-    assert malformed.status_code in {400, 422}
-    detail = malformed.json()["detail"]
-    assert detail["code"] == "INVALID_AHL"
+    assert malformed.status_code == 422
+    detail = malformed.json()
+    assert detail["code"] == "invalid_heading"
     message = detail.get("message") or ""
     assert message
     _assert_no_internal_doc_refs(message)
@@ -126,10 +113,10 @@ def test_tc_ev061_1012_004_malformed_ahl_invalid_ahl(client: TestClient) -> None
 
     heading_only = _multipart(
         client,
-        "/api/v1/convert-bulletin",
-        {"manual_text": "SAUS31 KZNY 121200\n", "product": "METAR", "lint": "false"},
+        "/api/v1/convert",
+        {"tac": "SAUS31 KZNY 121200\n", "product": "METAR"},
     )
-    assert heading_only.status_code == 400
-    empty = heading_only.json()["detail"]
+    assert heading_only.status_code == 422
+    empty = heading_only.json()
     assert empty["code"] == "empty_bulletin"
     _assert_no_internal_doc_refs(empty.get("message") or "")

@@ -18,8 +18,6 @@ SHARED_VITEST = ROOT / "packages/shared/vitest.config.ts"
 FORBIDDEN_FE_EXCLUDES = (
     "tacEditorSpans.ts",
     "ConvertInputPanel.tsx",
-    "liveAssist.ts",
-    "useLiveWorkbenchAssist.ts",
     "gunzip.ts",
     "App.tsx",
 )

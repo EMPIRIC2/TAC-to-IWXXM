@@ -63,8 +63,7 @@ _KIT_PATHS = (
     "packages/tac-validate/tests/test_tc_f15_006_unobserved_visibility.py",
     "packages/tac-validate/tests/test_tc_f6_050_unknown_cloud_base.py",
     "packages/tac-validate/tests/test_taf_amd_not_sked.py",
-    "apps/backend/tests/unit/test_tc_f6_054_heading_convert.py",
-    "apps/backend/tests/unit/test_tc_f6_051_output_validation_warning_catalog.py",
+    "apps/backend/tests/unit/test_fr105_json_api.py",
     "src/app/components/convert/ConvertPage.test.tsx",
     "src/app/components/results/ResultsPage.test.tsx",
 )

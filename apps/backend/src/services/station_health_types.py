@@ -123,12 +123,8 @@ class StationHealthStoreProtocol(Protocol):
         self,
         *,
         window_key: str = "6h",
-        product: str | None = None,
-        grade: str | None = None,
-        region: str | None = None,
         limit: int = 100,
         icao_filter: tuple[str, ...] | None = None,
-        query: str | None = None,
     ) -> dict[str, Any]:
         """Build the public list payload."""
         ...

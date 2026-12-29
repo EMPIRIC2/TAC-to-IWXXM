@@ -64,7 +64,7 @@ class TestSmokeAuthentication:
 
     def test_unauthenticated_convert_is_public(self, unauthenticated_client):
         """F21: convert is public - missing Authorization must not yield 401."""
-        response = unauthenticated_client.post("/api/v1/convert", json={"metars": ["METAR TEST"]})
+        response = unauthenticated_client.post("/api/v1/convert", json={"tac": "METAR TEST", "product": "metar"})
 
         assert response.status_code != 401
         assert response.status_code != 403
@@ -79,21 +79,17 @@ class TestSmokeConversion:
         response = client.post(
             "/api/v1/convert",
             json={
-                "metars": ["METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015"],
-                "version": "2025-2",
+                "tac": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
+                "iwxxm_version": "2025-2",
+                "product": "metar",
             },
         )
 
         assert response.status_code == 200
         data = response.json()
 
-        assert "results" in data
-        # Skip if empty results (conversion might fail in some environments)
-        if len(data["results"]) > 0:
-            result = data["results"][0]
-            # ConversionResult has 'content' field with the XML, not 'iwxxm_xml'
-            assert "content" in result
-            assert len(result["content"]) > 0
+        assert data["ok"] is True
+        assert data["reports"][0]["iwxxm"]
 
     def test_multiline_manual_input_is_processed_as_individual_entries(self, client):
         """Each non-empty manual input line is treated as an individual TAC entry."""
@@ -107,59 +103,31 @@ class TestSmokeConversion:
 
         response = client.post(
             "/api/v1/convert",
-            data={
-                "manual_text": multiline,
-                "iwxxm_version": "2025-2",
-                "bulletin_id": "saaa00",
-                "issuing_center": "kwbc",
-                "validation_level": "comprehensive",
-                "stop_on_error": "false",
-            },
+            json={"tac": multiline, "iwxxm_version": "2025-2", "product": "metar"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert data["total_processed"] >= 2
-        assert "metadata" in data
-        assert data["metadata"]["bulletin_id"] == "SAAA00"
-        assert data["metadata"]["issuing_center"] == "KWBC"
-
-    def test_bulletin_fields_accept_report_without_terminator(self, client):
-        """MISSING_TERMINATOR is advisory, so filling the bulletin fields must not reject the report."""
-        response = client.post(
-            "/api/v1/convert",
-            data={
-                "manual_text": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
-                "bulletin_id": "SAAA00",
-                "issuing_center": "KWBC",
-            },
-        )
-        assert response.status_code == 200, response.text[:300]
-        data = response.json()
-        assert data["total_processed"] == 1
-        assert "KJFK" in str(data["results"])
+        assert [report["ok"] for report in data["reports"]] == [True, True]
 
     def test_manual_cor_input_converts_successfully(self, client):
         """Corrected METAR should pass manual-input validation and conversion."""
         response = client.post(
             "/api/v1/convert",
-            data={
-                "manual_text": "METAR COR FAOR 101200Z 12012KT 9999 FEW020 22/14 Q1018",
+            json={
+                "tac": "METAR COR FAOR 101200Z 12012KT 9999 FEW020 22/14 Q1018",
                 "iwxxm_version": "2025-2",
-                "validation_level": "comprehensive",
-                "stop_on_error": "true",
+                "product": "metar",
             },
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert data["total_processed"] >= 1
-        assert len(data["results"]) == 1
-        result = data["results"][0]
-        assert "content" in result
-        assert 'reportStatus="CORRECTION"' in result["content"]
-        assert "translationFailedTAC" not in result["content"]
-        assert data.get("errors") in ([], None)
+        assert len(data["reports"]) == 1
+        result = data["reports"][0]
+        assert 'reportStatus="CORRECTION"' in result["iwxxm"]
+        assert "translationFailedTAC" not in result["iwxxm"]
+        assert data["ok"] is True
 
 
 @pytest.mark.smoke
@@ -206,23 +174,14 @@ class TestSmokeErrorHandling:
 
         assert response.status_code == 404
 
-    def test_malformed_conversion_request(self, client):
-        """Test malformed conversion request is handled."""
-        response = client.post(
-            "/api/v1/convert",
-            json={},  # Missing required fields
-        )
-
-        # Should return error (200 with error or 400/422)
-        assert response.status_code in [200, 400, 422]
-
     def test_invalid_iwxxm_version(self, client):
         """Test invalid IWXXM version is handled."""
         response = client.post(
             "/api/v1/convert",
             json={
-                "metars": ["METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015"],
-                "version": "99.99.99",  # Invalid version
+                "tac": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015",
+                "iwxxm_version": "99.99.99",
+                "product": "metar",
             },
         )
 

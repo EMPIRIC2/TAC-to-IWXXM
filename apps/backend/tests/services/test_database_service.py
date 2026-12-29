@@ -2,7 +2,7 @@
 Tests for the database connection service.
 """
 
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from src.services.database import (
@@ -103,7 +103,7 @@ class TestInitDbEngine:
             patch("src.services.database.get_database_url", return_value="postgresql+asyncpg://localhost/test"),
             patch("src.services.database.create_async_engine") as mock_create,
         ):
-            mock_engine = AsyncMock()
+            mock_engine = MagicMock()
             mock_create.return_value = mock_engine
 
             engine = await init_db_engine()

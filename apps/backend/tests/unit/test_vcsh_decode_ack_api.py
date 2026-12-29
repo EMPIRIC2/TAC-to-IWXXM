@@ -28,10 +28,7 @@ def client() -> TestClient:
 def _decode(client: TestClient, tac: str) -> dict[str, object]:
     response = client.post(
         "/api/v1/decode-tac",
-        files={
-            "manual_text": (None, tac),
-            "product": (None, "METAR"),
-        },
+        json={"tac": tac, "product": "METAR"},
     )
     assert response.status_code == 200
     return response.json()
@@ -70,7 +67,7 @@ def test_decode_tac_invalid_vcsh_remark_failure(client: TestClient) -> None:
 
 def test_code_name_dictionary_lists_vcsh(client: TestClient) -> None:
     """Read/query: GET /code-name-dictionary includes VCSH for operator lookup."""
-    response = client.get("/api/v1/code-name-dictionary", params={"q": "VCSH"})
+    response = client.get("/api/v1/code-name-dictionary")
     assert response.status_code == 200
     rows = response.json()["items"]
     codes = {row["code"] for row in rows}
@@ -83,10 +80,7 @@ def test_code_name_dictionary_lists_vcsh(client: TestClient) -> None:
 def _lint(client: TestClient, tac: str, *, product: str = "METAR") -> dict[str, object]:
     response = client.post(
         "/api/v1/lint-tac",
-        files={
-            "manual_text": (None, tac),
-            "product": (None, product),
-        },
+        json={"tac": tac, "product": product},
     )
     assert response.status_code == 200
     return response.json()
@@ -125,19 +119,12 @@ def test_convert_cmo_vcsh_emits_present_weather(client: TestClient) -> None:
     tac = "METAR TTPP 080700Z 00000KT 9000 VCSH FEW015 27/24 Q1013 NOSIG="
     response = client.post(
         "/api/v1/convert",
-        files={
-            "manual_text": (None, tac),
-            "product": (None, "METAR"),
-            "conversion_library_id": (None, "LIB.CONVERSION.ICAO_2025"),
-            "iwxxm_version": (None, "2025-2"),
-            "bulletin_date": (None, "2026-10-08"),
-            "lint": (None, "false"),
-        },
+        json={"tac": tac, "product": "METAR", "iwxxm_version": "2025-2", "date": "2026-10-08"},
     )
     assert response.status_code == 200, response.text[:500]
     payload = response.json()
-    xml = (payload.get("results") or [{}])[0].get("content") or ""
+    xml = payload["reports"][0]["iwxxm"] or ""
     assert "4678/VCSH" in xml
-    issue_codes = {i.get("code") for i in (payload.get("issues") or [])}
+    issue_codes = {i.get("code") for i in (payload.get("issues", []))}
     assert "INVALID_WEATHER" not in issue_codes
     assert "PARTIAL_DECODE" not in issue_codes

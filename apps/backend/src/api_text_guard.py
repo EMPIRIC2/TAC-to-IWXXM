@@ -16,6 +16,8 @@ from urllib.parse import unquote_to_bytes
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from src.api_errors import error_body
+
 WRITE_METHODS: Final[frozenset[str]] = frozenset({"POST", "PUT", "PATCH"})
 NUL_MESSAGE: Final[str] = "Text cannot contain the NUL character (\\u0000)."
 
@@ -123,7 +125,7 @@ async def _send_nul_error(send: Send) -> None:
     send : Send
         ASGI send.
     """
-    body = json.dumps({"detail": NUL_MESSAGE}).encode()
+    body = json.dumps(error_body(422, NUL_MESSAGE, "invalid_input")).encode()
     headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
     await send({"type": "http.response.start", "status": 422, "headers": headers})
     await send({"type": "http.response.body", "body": body})

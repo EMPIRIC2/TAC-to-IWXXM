@@ -23,7 +23,6 @@ import {
   defaultRuleFilters,
   firstSentence,
   fromIssueCatalog,
-  fromRuleCatalog,
   groupHint,
   groupRules,
   hitsText,
@@ -107,33 +106,6 @@ describe('rule catalogs model', () => {
       title: 'Y',
       sourceName: 'wmo-306',
       pass: null,
-    });
-  });
-
-  it('maps a rule catalog item', () => {
-    expect(
-      fromRuleCatalog(
-        {
-          id: 'au_bom',
-          title: 'au_bom',
-          summary: 'Profile for BOM. More.',
-          source_attribution: 'BOM - x',
-          conform_note: 'Note.',
-        },
-        'conversion',
-        1,
-      ),
-    ).toMatchObject({
-      code: 'au_bom',
-      title: 'Profile for BOM',
-      description: 'Profile for BOM. More. Note.',
-      sourceName: 'BOM',
-      level: 'info',
-    });
-    expect(fromRuleCatalog({ id: 'z' }, 'decoding', 0)).toMatchObject({
-      title: 'z',
-      description: 'z',
-      sourceName: null,
     });
   });
 

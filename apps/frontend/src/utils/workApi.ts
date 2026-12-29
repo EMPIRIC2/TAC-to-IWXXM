@@ -6,6 +6,7 @@
  * [Corpus: fr FR-086]
  */
 import { apiUrl, productApiHeaders } from './apiBase';
+import { apiErrorMessage } from './apiErrors';
 import { WORK_COPY } from './workPagesCopy';
 
 /**
@@ -66,31 +67,6 @@ export const WORK_TIMEOUTS = {
 } as const;
 
 /**
- * Message text from a FastAPI error body.
- * @param body - Parsed JSON body
- * @param fallback - Text when the body has none
- * @example
- * // errorText({ detail: 'x' }, 'y'); // 'x'
- */
-export function errorText(body: unknown, fallback: string): string {
-  if (body && typeof body === 'object') {
-    const detail = (body as { detail?: unknown }).detail;
-    if (typeof detail === 'string') {
-      return detail;
-    }
-    // FastAPI validation errors: a list of { msg }.
-    const first: unknown = Array.isArray(detail) ? detail[0] : detail;
-    const text =
-      (first as { message?: unknown } | undefined)?.message ??
-      (first as { msg?: unknown } | undefined)?.msg;
-    if (typeof text === 'string') {
-      return text;
-    }
-  }
-  return fallback;
-}
-
-/**
  * Plain message for a refused request: rate limit, size limit and server
  * errors get fixed words; other refusals keep the service's own text.
  * @param status - HTTP status
@@ -108,7 +84,7 @@ export function refusalText(status: number, body: unknown): string {
   if (status >= 500) {
     return WORK_COPY.serviceError;
   }
-  return errorText(body, WORK_COPY.requestRefused);
+  return apiErrorMessage(body, WORK_COPY.requestRefused);
 }
 
 /**
@@ -165,22 +141,20 @@ export function classifyFetchError(error: unknown, timedOut: boolean): WorkApiEr
 }
 
 /**
- * POST a form and read JSON; throws {@link WorkApiError}.
+ * POST JSON and read JSON; throws {@link WorkApiError}.
  * @param path - API path under `/api/v1`
- * @param form - Multipart body
+ * @param body - Request body
  * @param options.signal - Cancel signal
  * @param options.timeoutMs - Timeout
- * @param options.accept - Statuses to read as a normal answer (default 2xx)
  * @example
- * // await postForm('/lint-tac', new FormData(), { timeoutMs: 1000 });
+ * // await postJson('/lint-tac', { tac: 'METAR TTPP=', product: 'METAR' }, { timeoutMs: 1000 });
  */
-export async function postForm<T>(
+export async function postJson<T>(
   path: string,
-  form: FormData,
+  body: object,
   options: {
     signal?: AbortSignal;
     timeoutMs: number;
-    accept?: number[];
     token?: string;
   },
 ): Promise<T> {
@@ -190,13 +164,14 @@ export async function postForm<T>(
   const link = linkedSignal(options.signal, options.timeoutMs);
   let response: Response;
   try {
-    const auth: Record<string, string> = options.token
-      ? { Authorization: `Bearer ${options.token}` }
-      : {};
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (options.token) {
+      headers.Authorization = `Bearer ${options.token}`;
+    }
     response = await fetch(apiUrl(path), {
       method: 'POST',
-      body: form,
-      headers: productApiHeaders(auth),
+      body: JSON.stringify(body),
+      headers: productApiHeaders(headers),
       signal: link.signal,
     });
   } catch (error) {
@@ -204,18 +179,18 @@ export async function postForm<T>(
   } finally {
     link.dispose();
   }
-  return readAnswer<T>(response, options.accept);
+  return readAnswer<T>(response);
 }
 
 /**
- * Read a service answer: a JSON object on success or an accepted status,
- * else a {@link WorkApiError} with plain words.
+ * Read a service answer: a JSON object on success, else a
+ * {@link WorkApiError} with plain words.
  * @example
  * // await readAnswer(new Response('{}'));
  */
-export async function readAnswer<T>(response: Response, accept?: number[]): Promise<T> {
+export async function readAnswer<T>(response: Response): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
-  if (response.ok || accept?.includes(response.status)) {
+  if (response.ok) {
     // Every answer the flow reads is a JSON object (ADV-FE-06).
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw new WorkApiError('http', WORK_COPY.unreadableAnswer, response.status);
@@ -226,25 +201,9 @@ export async function readAnswer<T>(response: Response, accept?: number[]): Prom
   throw new WorkApiError(
     down ? 'offline' : 'http',
     down
-      ? errorText(body, `HTTP ${response.status}`)
+      ? apiErrorMessage(body, `HTTP ${response.status}`)
       : refusalText(response.status, body),
     response.status,
     body,
   );
-}
-
-/**
- * Build a multipart form from string fields, skipping empty values.
- * @param fields - Field name to value
- * @example
- * // formOf({ product: 'METAR' });
- */
-export function formOf(fields: Record<string, string | undefined>): FormData {
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) {
-    if (value !== undefined && value !== '') {
-      form.append(name, value);
-    }
-  }
-  return form;
 }

@@ -110,7 +110,7 @@ test.describe('Convert, Results and History hold up (adversarial regressions)', 
       route.fulfill({
         status: 429,
         contentType: 'application/json',
-        body: '{"detail":"x"}',
+        body: '{"code":"rate_limited","message":"x","hint":null}',
       }),
     );
     await openPublicConverter(page);

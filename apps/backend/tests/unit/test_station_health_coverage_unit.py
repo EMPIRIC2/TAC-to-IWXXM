@@ -100,7 +100,7 @@ def test_router_list_tolerates_malformed_payloads(monkeypatch: pytest.MonkeyPatc
             }
 
     monkeypatch.setattr(router_mod, "get_station_health_store", lambda: _WeirdStore())
-    listed = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100, icao=None, q=None)
+    listed = router_mod.list_station_health(window="6h", limit=100, icao=None)
     assert listed.stations[0].icao == "KJFK"
     assert listed.summary.station_count == 0
 
@@ -114,7 +114,7 @@ def test_router_list_tolerates_malformed_payloads(monkeypatch: pytest.MonkeyPatc
             }
 
     monkeypatch.setattr(router_mod, "get_station_health_store", lambda: _NonCollectionStore())
-    empty_list = router_mod.list_station_health(window="6h", product=None, grade=None, limit=100, icao=None, q=None)
+    empty_list = router_mod.list_station_health(window="6h", limit=100, icao=None)
     assert empty_list.stations == []
 
 
@@ -239,10 +239,8 @@ def test_memory_store_invalid_icao_and_filters() -> None:
         observed_at=earlier,
         name="JFK",
     )
-    payload = store.list_stations(window_key="bogus", product="speci")
-    assert payload["stations"] == []
-    payload = store.list_stations(window_key="6h", grade="Z")
-    assert payload["stations"] == []
+    assert store.list_stations(window_key="bogus", icao_filter=("MK*",))["stations"] == []
+    assert [row["icao"] for row in store.list_stations(window_key="bogus")["stations"]] == ["KJFK"]
 
 
 def test_get_store_falls_back_without_database(
@@ -355,7 +353,7 @@ def test_postgres_store_paths_and_exceptions() -> None:
     assert row is not None
     assert conn.execute.call_count >= 2
 
-    # list_stations with product filter
+    # An unknown window reads the last 6 hours.
     station_result = MagicMock()
     station_result.mappings.return_value = [{"icao": "KJFK", "name": "JFK"}]
     record_result = MagicMock()
@@ -376,35 +374,23 @@ def test_postgres_store_paths_and_exceptions() -> None:
         }
     ]
     conn.execute.side_effect = [station_result, record_result]
-    listed = store.list_stations(window_key="bogus", product="metar", grade="Z", limit=1)
-    assert listed["stations"] == []
-    # Product filter with matching rows, then grade pass.
-    conn.execute.side_effect = [station_result, record_result]
-    listed = store.list_stations(window_key="6h", product="metar", limit=1)
-    assert listed["summary"]["station_count"] >= 0
-    # Product filter with no matching product rows skips the station.
+    listed = store.list_stations(window_key="bogus", limit=1)
+    assert listed["window"] == "6h"
+    assert listed["summary"]["station_count"] == 1
+    # A station without reports in the window is left out.
     empty_records = MagicMock()
     empty_records.mappings.return_value = []
     conn.execute.side_effect = [station_result, empty_records]
-    listed = store.list_stations(window_key="6h", product="speci")
+    listed = store.list_stations(window_key="6h")
     assert listed["stations"] == []
 
     # load_window_rows exception path
     from src.services.station_health_postgres_load import load_window_rows
 
     conn.execute.side_effect = RuntimeError("list down")
-    stations, rows = load_window_rows(engine, cutoff=now - timedelta(hours=1), product_filter=None)
+    stations, rows = load_window_rows(engine, cutoff=now - timedelta(hours=1))
     assert stations == {}
     assert rows == []
-
-    # product filter query path
-    station_result = MagicMock()
-    station_result.mappings.return_value = [{"icao": "KJFK", "name": None}]
-    record_result = MagicMock()
-    record_result.mappings.return_value = []
-    conn.execute.side_effect = [station_result, record_result]
-    stations, rows = load_window_rows(engine, cutoff=now - timedelta(hours=1), product_filter="metar")
-    assert "KJFK" in stations
 
 
 def test_sync_database_url_from_env(monkeypatch: pytest.MonkeyPatch) -> None:

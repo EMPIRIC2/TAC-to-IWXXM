@@ -9,7 +9,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DRAFT_SAVE_DELAY_MS } from '@/hooks/useConvertDraft';
-import { GOOD_METAR, installWorkApi, jsonResponse } from '@/test/workApiFake';
+import {
+  GOOD_METAR,
+  WORK_FIXTURES,
+  installWorkApi,
+  jsonResponse,
+  sentBody,
+} from '@/test/workApiFake';
 import { sampleSession } from '@/test/workSamples';
 import { draftPayload, historyBackend, reportPayload } from '@/utils/historyBackend';
 import {
@@ -56,7 +62,7 @@ afterEach(() => {
 });
 
 describe('Report options drawer', () => {
-  it('sets the type, file name, Keep remarks and sign-in, then closes', async () => {
+  it('sets the type, file name and sign-in, then closes', async () => {
     const fetchMock = installWorkApi();
     const user = userEvent.setup();
     const { onRequestLogin } = renderPage();
@@ -77,7 +83,6 @@ describe('Report options drawer', () => {
     expect(within(drawer).getByText('Saves as METARTTP.xml')).toBeInTheDocument();
     await user.type(within(drawer).getByTestId('output-filename-input'), 'MYFILE');
     expect(within(drawer).getByText('Saves as MYFILE.xml')).toBeInTheDocument();
-    await user.click(within(drawer).getByTestId('keep-remarks-toggle'));
     expect(within(drawer).getByText('Drafts stay on this device')).toBeInTheDocument();
     await user.click(within(drawer).getByTestId('convert-sign-in'));
     expect(onRequestLogin).toHaveBeenCalled();
@@ -85,9 +90,7 @@ describe('Report options drawer', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('convert-button'));
     await screen.findByTestId('convert-result');
-    const form = fetchMock.mock.calls[2]![1]!.body as FormData;
-    expect(form.get('product')).toBe('SPECI');
-    expect(form.get('include_national_remarks')).toBe('false');
+    expect(sentBody(fetchMock, 2)).toEqual({ tac: GOOD_METAR, product: 'SPECI' });
     expect(getWorkState().reports[0]!.outputName).toBe('MYFILE');
   });
 
@@ -154,9 +157,8 @@ describe('Report options drawer', () => {
     installWorkApi({
       validate: {
         body: {
-          is_valid: true,
-          layers_passed: [],
-          segments: [{ start: 0, end: 0, code: 'TTPP', explanation: 'Aerodrome' }],
+          ...WORK_FIXTURES.validateGood,
+          values: [{ value: 'TTPP', explanation: 'Aerodrome' }],
         },
       },
     });
@@ -221,7 +223,6 @@ describe('Report options drawer', () => {
 
   it('shows the report count while converting several', async () => {
     let release: () => void = () => undefined;
-    const { WORK_FIXTURES } = await import('@/test/workApiFake');
     installWorkApi({
       convert: () =>
         new Promise<Response>((resolve) => {

@@ -103,4 +103,4 @@ def test_issue_catalog_md_lists_every_code() -> None:
     for spec in ISSUES:
         assert f"`{spec.code}`" in text, f"catalog MD missing {spec.code}"
         assert f"`{spec.severity}`" in text
-    assert "`OUTPUT_VALIDATION_WARNING`" in text
+    assert "`TAC_GROUP_NOT_CONVERTED`" in text

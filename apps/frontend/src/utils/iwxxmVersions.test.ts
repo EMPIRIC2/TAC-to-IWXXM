@@ -7,6 +7,7 @@ import {
   coerceIwxxmVersion,
   coerceIwxxmVersionForProfile,
   isMscOperationalLine,
+  iwxxmVersionOfXml,
   iwxxmVersionOptionsForProfile,
   roleLabel,
   versionOptionLabel,
@@ -61,5 +62,14 @@ describe('iwxxmVersions SoT (#851 / #854)', () => {
     );
     expect(coerceIwxxmVersionForProfile('ICAO_2025', '2023-1')).toBe('2023-1');
     expect(iwxxmVersionOptionsForProfile('ICAO_2025')).toEqual(IWXXM_VERSION_OPTIONS);
+  });
+
+  it('reads the version of a document, or the default without a supported one', () => {
+    const doc = (version: string) =>
+      `<iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/${version}"/>`;
+    expect(iwxxmVersionOfXml(doc('2023-1'))).toBe('2023-1');
+    expect(iwxxmVersionOfXml(doc('2025-2'))).toBe('2025-2');
+    expect(iwxxmVersionOfXml(doc('2021-2'))).toBe(DEFAULT_IWXXM_VERSION);
+    expect(iwxxmVersionOfXml('<x/>')).toBe(DEFAULT_IWXXM_VERSION);
   });
 });

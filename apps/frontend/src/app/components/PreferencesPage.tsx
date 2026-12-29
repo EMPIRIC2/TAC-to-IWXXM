@@ -25,7 +25,6 @@ import {
 } from '@/utils/preferencesDraft';
 import { PageHead } from './page/PageParts';
 import { useSingleOpen } from '@/hooks/useSingleOpen';
-import { ConversionStepsField } from './ConversionStepsField';
 import { PreferencesAside } from './PreferencesPreview';
 import { PreferencesDataSection } from './PreferencesData';
 import {
@@ -49,8 +48,6 @@ export interface PreferencesPageProps {
   signedIn: boolean;
   /** Bearer token for the export when signed in. */
   accessToken?: string;
-  /** Open Rule catalogs for a conversion step's family. */
-  onOpenCatalog: (family: 'conversion' | 'lint' | 'iwxxm' | 'decoding') => void;
 }
 
 /**
@@ -98,7 +95,6 @@ export function PreferencesPage({
   onNavigate,
   signedIn,
   accessToken,
-  onOpenCatalog,
 }: PreferencesPageProps) {
   const { theme, setTheme } = useTheme();
   const [saved, setSaved] = useState<PreferencesDraft>(() => savedDraft(theme));
@@ -193,10 +189,7 @@ export function PreferencesPage({
           <AppearanceSection {...sectionProps} />
           <AccessibilitySection {...sectionProps} />
           <TimeSection {...sectionProps} />
-          <ConvertingSection
-            {...sectionProps}
-            stepsField={<ConversionStepsField onOpenCatalog={onOpenCatalog} />}
-          />
+          <ConvertingSection {...sectionProps} />
           <BetaSection {...sectionProps} />
           <PreferencesDataSection
             open={open === 'y'}

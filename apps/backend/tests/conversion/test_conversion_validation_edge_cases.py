@@ -16,8 +16,8 @@ These tests are meant to be fixed as solutions are implemented.
 from io import BytesIO
 
 import pytest
+from _integration_helpers import convert_tac
 from lxml import etree
-from src.utilities.conversion import convert_metar_tac_with_metadata
 
 
 class TestEdgeCasesCavok:
@@ -44,10 +44,9 @@ class TestEdgeCasesCavok:
         # Test CAVOK METAR
         cavok_metar = "METAR KJFK 231751Z 18012KT CAVOK 23/14 A3012 RMK AO2 SLP201"
 
-        iwxxm_xml, _validation_result = convert_metar_tac_with_metadata(
-            tac_text=cavok_metar,
+        iwxxm_xml = convert_tac(
+            tac=cavok_metar,
             iwxxm_version="2025-2",
-            use_test_overrides=False,
         )
 
         # Parse and check for visibility element
@@ -86,10 +85,9 @@ class TestEdgeCasesCloudLayers:
         """
         metar_with_clouds = "METAR KJFK 231751Z 18012KT 10SM FEW050 SCT100 BKN200 23/14 A3012"
 
-        iwxxm_xml, _ = convert_metar_tac_with_metadata(
-            tac_text=metar_with_clouds,
+        iwxxm_xml = convert_tac(
+            tac=metar_with_clouds,
             iwxxm_version="2025-2",
-            use_test_overrides=False,
         )
 
         parser = etree.XMLParser(remove_blank_text=True)
@@ -126,10 +124,9 @@ class TestEdgeCasesTempoTrend:
         """
         metar_with_trend = "METAR KJFK 231751Z 18012KT 10SM FEW050 23/14 A3012 NOSIG"
 
-        iwxxm_xml, _ = convert_metar_tac_with_metadata(
-            tac_text=metar_with_trend,
+        iwxxm_xml = convert_tac(
+            tac=metar_with_trend,
             iwxxm_version="2025-2",
-            use_test_overrides=False,
         )
 
         # Should produce valid XML
@@ -167,10 +164,9 @@ class TestEdgeCasesRVR:
         metar_with_rvr = "METAR KJFK 231751Z 18012KT R32L/1500U 10SM FEW050 23/14 A3012"
 
         try:
-            iwxxm_xml, _ = convert_metar_tac_with_metadata(
-                tac_text=metar_with_rvr,
+            iwxxm_xml = convert_tac(
+                tac=metar_with_rvr,
                 iwxxm_version="2025-2",
-                use_test_overrides=False,
             )
             assert iwxxm_xml is not None
         except Exception:
@@ -193,10 +189,9 @@ class TestEdgeCasesRVR:
         metar_variable_rvr = "METAR KJFK 231751Z 18012KT R32L/1000V1500U 10SM FEW050 23/14 A3012"
 
         try:
-            iwxxm_xml, _ = convert_metar_tac_with_metadata(
-                tac_text=metar_variable_rvr,
+            iwxxm_xml = convert_tac(
+                tac=metar_variable_rvr,
                 iwxxm_version="2025-2",
-                use_test_overrides=False,
             )
             assert iwxxm_xml is not None
         except Exception:
@@ -227,10 +222,9 @@ class TestEdgeCasesWeather:
         """
         metar_heavy_rain = "METAR KJFK 231751Z 18012KT +RA 10SM FEW050 23/14 A3012"
 
-        iwxxm_xml, _ = convert_metar_tac_with_metadata(
-            tac_text=metar_heavy_rain,
+        iwxxm_xml = convert_tac(
+            tac=metar_heavy_rain,
             iwxxm_version="2025-2",
-            use_test_overrides=False,
         )
 
         assert iwxxm_xml is not None
@@ -251,10 +245,9 @@ class TestEdgeCasesWeather:
         """
         metar_ts_rain = "METAR KJFK 231751Z 18012KT +TSRA 10SM FEW050CB 23/14 A3012"
 
-        iwxxm_xml, _ = convert_metar_tac_with_metadata(
-            tac_text=metar_ts_rain,
+        iwxxm_xml = convert_tac(
+            tac=metar_ts_rain,
             iwxxm_version="2025-2",
-            use_test_overrides=False,
         )
 
         assert iwxxm_xml is not None
@@ -284,10 +277,9 @@ class TestEdgeCasesAltimeter:
         """
         metar_altimeter = "METAR KJFK 231751Z 18012KT 10SM FEW050 23/14 A3012 RMK AO2"
 
-        iwxxm_xml, _ = convert_metar_tac_with_metadata(
-            tac_text=metar_altimeter,
+        iwxxm_xml = convert_tac(
+            tac=metar_altimeter,
             iwxxm_version="2025-2",
-            use_test_overrides=False,
         )
 
         # Parse and verify QNH/altimeter is present
@@ -325,10 +317,9 @@ class TestEdgeCasesWindShear:
         metar_with_remark = "METAR KJFK 231751Z 18012KT 10SM FEW050 23/14 A3012 RMK AO2 WS ALL RWY"
 
         try:
-            iwxxm_xml, _ = convert_metar_tac_with_metadata(
-                tac_text=metar_with_remark,
+            iwxxm_xml = convert_tac(
+                tac=metar_with_remark,
                 iwxxm_version="2025-2",
-                use_test_overrides=False,
             )
             assert iwxxm_xml is not None
         except Exception:
@@ -359,10 +350,9 @@ class TestEdgeCasesAmendmentVersions:
         """
         metar = "METAR KJFK 231751Z 18012KT 10SM FEW050 23/14 A3012"
 
-        iwxxm_xml, _ = convert_metar_tac_with_metadata(
-            tac_text=metar,
+        iwxxm_xml = convert_tac(
+            tac=metar,
             iwxxm_version="2023-1",  # Test with 2023-1 which is post-2018
-            use_test_overrides=False,
         )
 
         assert iwxxm_xml is not None
@@ -384,10 +374,9 @@ class TestEdgeCasesAmendmentVersions:
         # Test both versions
         for version in ["2021-2", "2023-1"]:
             try:
-                iwxxm_xml, _ = convert_metar_tac_with_metadata(
-                    tac_text=metar,
+                iwxxm_xml = convert_tac(
+                    tac=metar,
                     iwxxm_version=version,
-                    use_test_overrides=False,
                 )
                 assert iwxxm_xml is not None
             except Exception:

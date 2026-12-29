@@ -10,6 +10,9 @@ from typing import Any, cast
 from fastapi import FastAPI
 from starlette.types import Message, Receive, Scope, Send
 
+from src.models.public_api import ErrorResponse
+from src.utilities.api_key_auth import path_is_api_key_exempt
+
 logger = logging.getLogger("src.api")
 
 
@@ -135,6 +138,59 @@ def _trim_operator_descriptions(node: object) -> None:
             _trim_operator_descriptions(item)
 
 
+# Routes for the website only. They can change without notice.
+INTERNAL_OPERATIONS = frozenset(
+    {
+        ("post", "/api/v1/work-sessions"),
+        ("get", "/api/v1/work-sessions"),
+        ("patch", "/api/v1/work-sessions/{session_id}"),
+        ("delete", "/api/v1/work-sessions/{session_id}"),
+        ("delete", "/api/v1/work-sessions/trash"),
+        ("get", "/api/v1/work-sessions/export"),
+        ("post", "/api/v1/work-sessions/import"),
+        ("post", "/api/v1/work-sessions/{session_id}/restore"),
+        ("delete", "/api/v1/account"),
+        ("patch", "/api/v1/station-health/schedules/{icao}"),
+        ("delete", "/api/v1/station-health/schedules/{icao}"),
+        ("post", "/api/v1/station-health/incidents"),
+        ("patch", "/api/v1/station-health/incidents/{incident_id}"),
+        ("get", "/api/v1/live-map/eval"),
+        ("get", "/api/v1/station-health/eval-benchmark"),
+        ("get", "/api/v1/rule-hits"),
+        ("get", "/api/v1/live-check"),
+    }
+)
+
+
+def _describe_errors(schema: dict[str, Any]) -> None:
+    """
+    Give every error answer of the schema the shared shape.
+
+    Parameters
+    ----------
+    schema : dict[str, Any]
+        OpenAPI schema, changed in place.
+    """
+    schemas = schema["components"]["schemas"]
+    schemas.pop("HTTPValidationError", None)
+    schemas.pop("ValidationError", None)
+    schemas["ErrorResponse"] = ErrorResponse.model_json_schema()
+    content = {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+    for path, operations in schema["paths"].items():
+        for method, operation in operations.items():
+            answers = operation["responses"]
+            if not path_is_api_key_exempt(method, path):
+                answers["401"] = {"description": "The API key is missing or not valid, when the server needs one"}
+            if "requestBody" in operation:
+                answers.setdefault("413", {"description": "The request is too large"})
+            if "422" in answers:
+                answers["422"]["description"] = "An input is unknown, missing or not valid"
+            answers.setdefault("429", {"description": "Too many requests"})
+            for status, answer in answers.items():
+                if status.startswith("4"):
+                    answer["content"] = content
+
+
 def make_custom_openapi(app: FastAPI) -> Callable[[], dict[str, Any]]:
     """Return an OpenAPI factory bound to ``app`` (avoids import cycles)."""
 
@@ -156,6 +212,11 @@ def make_custom_openapi(app: FastAPI) -> Callable[[], dict[str, Any]]:
         components = openapi_schema.setdefault("components", {})
         components.pop("securitySchemes", None)
         openapi_schema.pop("security", None)
+        _describe_errors(openapi_schema)
+        for path, operations in openapi_schema["paths"].items():
+            for method, operation in operations.items():
+                if (method, path) in INTERNAL_OPERATIONS:
+                    operation["x-internal"] = True
         app.openapi_schema = openapi_schema
         return openapi_schema
 

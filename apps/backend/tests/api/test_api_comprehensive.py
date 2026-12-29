@@ -214,38 +214,6 @@ class TestDependencyInjection:
         assert len(app.dependency_overrides) == initial_count
 
 
-class TestRequestValidation:
-    """Test request validation in API."""
-
-    def test_malformed_json_request(self):
-        """Test handling of malformed JSON in request."""
-        client = TestClient(app)
-
-        # Manually create invalid JSON request
-        response = client.post("/api/v1/convert", content="{invalid json", headers={"Content-Type": "application/json"})
-
-        # Should return 422 or 400 (or 401 if auth required)
-        assert response.status_code in [400, 401, 422]
-
-    def test_missing_content_type_header(self):
-        """Test request without Content-Type header."""
-        client = TestClient(app)
-
-        response = client.post("/api/v1/convert", content="some data")
-
-        # Should handle gracefully
-        assert response.status_code in [200, 400, 401, 415, 422]
-
-    def test_unsupported_content_type(self):
-        """Test request with unsupported Content-Type."""
-        client = TestClient(app)
-
-        response = client.post("/api/v1/convert", content="some data", headers={"Content-Type": "application/xml"})
-
-        # Should handle or reject
-        assert response.status_code in [200, 400, 401, 415, 422]
-
-
 class TestErrorResponses:
     """Test error response formatting."""
 
@@ -256,8 +224,7 @@ class TestErrorResponses:
         response = client.get("/nonexistent-endpoint")
 
         assert response.status_code == 404
-        # Response should be JSON
-        assert "detail" in response.json() or response.content
+        assert response.json()["code"] == "not_found"
 
     def test_method_not_allowed_response(self):
         """Test 405 Method Not Allowed response."""
@@ -275,9 +242,8 @@ class TestErrorResponses:
         # Send request missing required field
         response = client.post("/api/v1/convert", json={})
 
-        if response.status_code == 422:
-            data = response.json()
-            assert "detail" in data
+        assert response.status_code == 422
+        assert set(response.json()) == {"code", "message", "hint"}
 
 
 class TestResponseHeaders:
@@ -290,22 +256,3 @@ class TestResponseHeaders:
         response = client.get("/health")
 
         assert response.headers["content-type"] == "application/json"
-
-    def test_response_has_server_header(self):
-        """Test response includes server header."""
-        client = TestClient(app)
-
-        response = client.get("/health")
-
-        # Should have a server header (could be Uvicorn or similar)
-        assert True  # Optional header
-
-    def test_cors_headers_present(self):
-        """Test CORS headers in response."""
-        client = TestClient(app)
-
-        response = client.get("/health")
-
-        # CORS headers may be present depending on configuration
-        # Just ensure request succeeds
-        assert response.status_code == 200

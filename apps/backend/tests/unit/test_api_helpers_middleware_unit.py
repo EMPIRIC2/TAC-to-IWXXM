@@ -7,6 +7,11 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from src import api as api_module
+from src.utilities.tac_input import manual_entries_with_offsets, read_uploaded_text
+
+
+def _split(text: str, product: str | None = None) -> list[str]:
+    return [entry for entry, _ in manual_entries_with_offsets(text, product)]
 
 
 class _FakeUploadFile:
@@ -28,38 +33,38 @@ class _FakeUploadFile:
     ],
 )
 def test_split_manual_entries_cases(manual_text: str, expected: list[str]) -> None:
-    assert api_module.split_manual_entries(manual_text) == expected
+    assert _split(manual_text) == expected
 
 
 def test_split_manual_entries_vaa_tca_swxa_vona_keep_multiline() -> None:
     vaa = "VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\n"
-    assert api_module.split_manual_entries(vaa, product="VAA") == [vaa.strip()]
+    assert _split(vaa, product="VAA") == [vaa.strip()]
     tca = "TC ADVISORY\nDTG: 20040925/1900Z\nMAX WIND: 22MPS\n"
-    assert api_module.split_manual_entries(tca, product="tca") == [tca.strip()]
+    assert _split(tca, product="tca") == [tca.strip()]
     swxa = "SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\n"
-    assert api_module.split_manual_entries(swxa, product="swxa") == [swxa.strip()]
+    assert _split(swxa, product="swxa") == [swxa.strip()]
     vona = "VONA\nDTG: 20240216/0130Z\nVOLCANO: KARYMSKY 300130\n"
-    assert api_module.split_manual_entries(vona, product="vona") == [vona.strip()]
+    assert _split(vona, product="vona") == [vona.strip()]
 
 
 def test_split_manual_entries_joins_taf_continuation_lines() -> None:
     taf = "TAF MKJP 081700Z 0818/0918 09012KT 9999 SCT018\nBECMG 0902/0904 14008KT\nTEMPO 0906/0912 4000 -SHRA="
-    joined = api_module.split_manual_entries(taf, product="taf")
+    joined = _split(taf, product="taf")
     assert joined == [
         "TAF MKJP 081700Z 0818/0918 09012KT 9999 SCT018 BECMG 0902/0904 14008KT TEMPO 0906/0912 4000 -SHRA="
     ]
-    offsets = api_module.manual_entries_with_offsets(f"\n{taf}", product="TAF")
+    offsets = manual_entries_with_offsets(f"\n{taf}", product="TAF")
     assert len(offsets) == 1
     assert offsets[0][1] == 1
     assert "BECMG 0902/0904 14008KT" in offsets[0][0]
-    noise = api_module.split_manual_entries("HELLO WORLD", product="TAF")
+    noise = _split("HELLO WORLD", product="TAF")
     assert noise == ["HELLO WORLD"]
     belize = (
         "TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023\n"
         "PROB30 TEMPO 3018/3021 TS FEW012CB\n"
         "PROB30 TEMPO 0106/0115 5000 SHRA BKN015="
     )
-    assert api_module.split_manual_entries(belize, product="TAF") == [
+    assert _split(belize, product="TAF") == [
         "TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 "
         "PROB30 TEMPO 3018/3021 TS FEW012CB "
         "PROB30 TEMPO 0106/0115 5000 SHRA BKN015="
@@ -71,84 +76,42 @@ def test_split_manual_entries_sigmet_airmet_keep_multiline() -> None:
         "YUDD SIGMET 2 VALID 101200/101600 YUSO-\n"
         "YUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=\n"
     )
-    assert api_module.split_manual_entries(sigmet, product="SIGMET") == [sigmet.strip()]
+    assert _split(sigmet, product="SIGMET") == [sigmet.strip()]
     airmet = (
         "YUDD AIRMET 1 VALID 101200/101600 YUSO-\n"
         "YUDD SHANLON FIR/UIR ISOL TS FCST N OF S50 TOP FL350 MOV E 20KT WKN=\n"
     )
-    assert api_module.split_manual_entries(airmet, product="airmet") == [airmet.strip()]
-
-
-@pytest.mark.parametrize(
-    ("value", "max_length", "expected"),
-    [
-        (None, 4, None),
-        ("", 4, None),
-        ("   ", 4, None),
-        (" kjfk ", 4, "KJFK"),
-        ("abcdef", 4, "ABCD"),
-    ],
-)
-def test_normalize_code_cases(value: str | None, max_length: int, expected: str | None) -> None:
-    assert api_module.normalize_code(value, max_length) == expected
-
-
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [
-        (None, "basic"),
-        ("schema", "schema"),
-        ("SCHEMATRON", "schematron"),
-        ("icao-opmet", "icao_opmet"),
-        ("invalid", "basic"),
-    ],
-)
-def test_normalize_validation_level_cases(value: str | None, expected: str) -> None:
-    assert api_module.normalize_validation_level(value) == expected
-
-
-@pytest.mark.parametrize(
-    ("filename", "content", "expected"),
-    [
-        ("sample.xml", "text", True),
-        ("SAMPLE.XML", "text", True),
-        ("sample.xml.txt", "text", False),
-        (None, "   <root/>", True),
-        ("sample.txt", "plain", False),
-    ],
-)
-def test_is_xml_input_cases(filename: str | None, content: str, expected: bool) -> None:
-    assert api_module.is_xml_input(filename, content) is expected
+    assert _split(airmet, product="airmet") == [airmet.strip()]
 
 
 @pytest.mark.asyncio
 async def test_read_uploaded_text_cases() -> None:
     import gzip
 
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(b"METAR KJFK"))
+    content, error = await read_uploaded_text(_FakeUploadFile(b"METAR KJFK"))
     assert content == "METAR KJFK"
     assert error is None
 
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(b""))
+    content, error = await read_uploaded_text(_FakeUploadFile(b""))
     assert content is None
     assert error == "empty file"
 
     too_big = b"x" * ((10 * 1024 * 1024) + 1)
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(too_big))
+    content, error = await read_uploaded_text(_FakeUploadFile(too_big))
     assert content is None
     assert "file too large" in error
 
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(b"\xff\xfe"))
+    content, error = await read_uploaded_text(_FakeUploadFile(b"\xff\xfe"))
     assert content is None
     assert "UTF-8" in error
 
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(b"   \n\t  "))
+    content, error = await read_uploaded_text(_FakeUploadFile(b"   \n\t  "))
     assert content is None
     assert error == "empty file"
 
     # Valid small gzip of TAC text
     gz_ok = gzip.compress(b"METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=")
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(gz_ok, filename="metar.txt.gz"))
+    content, error = await read_uploaded_text(_FakeUploadFile(gz_ok, filename="metar.txt.gz"))
     assert error is None
     assert content is not None
     assert content.startswith("METAR KJFK")
@@ -156,7 +119,7 @@ async def test_read_uploaded_text_cases() -> None:
     # High-ratio bomb: tiny gzip that expands past 10 MiB → reject via max_length
     bomb = gzip.compress(b"A" * (11 * 1024 * 1024), compresslevel=9)
     assert len(bomb) < 10 * 1024 * 1024
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(bomb, filename="bomb.gz"))
+    content, error = await read_uploaded_text(_FakeUploadFile(bomb, filename="bomb.gz"))
     assert content is None
     assert error is not None
     assert "decompressed file too large" in error
@@ -164,14 +127,14 @@ async def test_read_uploaded_text_cases() -> None:
 
 @pytest.mark.asyncio
 async def test_read_uploaded_text_corrupt_gzip() -> None:
-    content, error = await api_module.read_uploaded_text(_FakeUploadFile(b"\x1f\x8bCorruptNotGzip", filename="bad.gz"))
+    content, error = await read_uploaded_text(_FakeUploadFile(b"\x1f\x8bCorruptNotGzip", filename="bad.gz"))
     assert content is None
     assert error is not None
     assert "gzip decompress failed" in error
 
 
 def test_manual_entries_with_offsets_crlf() -> None:
-    pairs = api_module.manual_entries_with_offsets("METAR AA\r\nMETAR BB\r\n")
+    pairs = manual_entries_with_offsets("METAR AA\r\nMETAR BB\r\n")
     assert [e for e, _ in pairs] == ["METAR AA", "METAR BB"]
     assert pairs[0][1] == 0
     assert pairs[1][1] == len("METAR AA\r\n")
@@ -246,17 +209,3 @@ def test_custom_openapi_caches_schema() -> None:
         assert not first.get("components", {}).get("securitySchemes")
     finally:
         api_module.app.openapi_schema = previous
-
-
-def test_health_degraded_when_converter_raises(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail_convert(*_args: Any, **_kwargs: Any):
-        raise RuntimeError("converter unavailable")
-
-    monkeypatch.setattr(api_module, "convert_metar_tac_with_metadata", fail_convert)
-
-    from starlette.responses import Response as _Response
-
-    response = api_module.health(_Response())
-
-    assert response.status == "degraded"
-    assert response.tac2iwxxm_available is False

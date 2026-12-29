@@ -35,9 +35,9 @@ def test_high_churn_schemas_present_in_snapshot() -> None:
     schema = json.loads(OPENAPI_SNAPSHOT.read_text(encoding="utf-8"))
     comps = schema.get("components", {}).get("schemas", {})
     for name in (
-        "ConversionResponse",
-        "ConversionResult",
+        "ConvertResponse",
+        "ConvertedReport",
         "ValidateResponse",
-        "LintTacResponse",
+        "LintResponse",
     ):
         assert name in comps, f"missing schema {name} in OpenAPI snapshot"

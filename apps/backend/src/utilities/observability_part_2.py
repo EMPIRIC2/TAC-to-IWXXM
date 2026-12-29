@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextlib
 import logging
 import os
 import re
@@ -14,9 +13,7 @@ from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from .observability_part_1 import (
-    _ALLOWED_LOG_LEVELS,
     _JWT_RE,
-    _REQUEST_LOG_LEVEL,
     HTTP_REQUEST_DURATION_SECONDS,
     HTTP_REQUESTS_TOTAL,
     JsonLogFormatter,
@@ -26,37 +23,6 @@ from .observability_part_1 import (
 _AUTH_RE = re.compile(r"(?i)(authorization\s*[:=]\s*)(\S+)")
 
 _filters_installed = False
-
-
-class RequestLogLevelFilter(logging.Filter):
-    """
-    Drop records below the per-request convert ``log_level`` ContextVar.
-
-    Attributes
-    ----------
-    _ : object
-        See implementation.
-    """
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        """
-        Allow records at or above the per-request convert log level.
-
-
-        Parameters
-        ----------
-        record : object
-            Argument ``record``.
-
-        Returns
-        -------
-        object
-            Return value.
-        """
-        minimum = _REQUEST_LOG_LEVEL.get()
-        if minimum is None:
-            return True
-        return record.levelno >= minimum
 
 
 class SecretRedactFilter(logging.Filter):
@@ -98,79 +64,17 @@ class SecretRedactFilter(logging.Filter):
 
 def ensure_request_log_filters() -> None:
     """
-    Attach request-level and secret filters once (safe for tests).
+    Attach the secret filter once (safe for tests).
     """
     global _filters_installed
     if _filters_installed:
         return
-    level_filter = RequestLogLevelFilter()
     redact_filter = SecretRedactFilter()
     names = ("", "src", "src.api", "tac2iwxxm", "tac_validate", "iwxxm_validate")
     for name in names:
         target = logging.getLogger(name)
-        target.addFilter(level_filter)
         target.addFilter(redact_filter)
     _filters_installed = True
-
-
-_REQUEST_LOGGERS = ("src", "src.api", "tac2iwxxm", "tac_validate", "iwxxm_validate")
-
-
-def set_request_log_level(request: Request, level_name: str | None) -> str:
-    """
-    Apply convert ``log_level`` to this request's log ContextVar.
-
-    Returns
-    -------
-    str
-        Normalized level name (DEBUG/INFO/WARNING/ERROR/CRITICAL).
-
-
-    Parameters
-    ----------
-    request : object
-        Argument ``request``.
-    level_name : object
-        Argument ``level_name``.
-    """
-    ensure_request_log_filters()
-    name = (level_name or "INFO").strip().upper()
-    if name not in _ALLOWED_LOG_LEVELS:
-        name = "INFO"
-    levelno = getattr(logging, name)
-    token = _REQUEST_LOG_LEVEL.set(levelno)
-    request.state.convert_log_level_token = token
-    previous: list[tuple[logging.Logger, int]] = []
-    for logger_name in _REQUEST_LOGGERS:
-        target = logging.getLogger(logger_name)
-        previous.append((target, target.level))
-        if target.level == logging.NOTSET or target.level > levelno:
-            target.setLevel(levelno)
-    request.state.convert_log_level_prev = previous
-    return name
-
-
-def _reset_request_log_level(request: Request) -> None:
-    """
-    Internal helper ``_reset_request_log_level``.
-
-    Parameters
-    ----------
-    request : object
-        Argument ``request``.
-    """
-    token = getattr(request.state, "convert_log_level_token", None)
-    if token is not None:
-        with contextlib.suppress(ValueError):
-            _REQUEST_LOG_LEVEL.reset(token)
-            # Starlette BaseHTTPMiddleware runs the route in a different Context
-            # than dispatch(); Token.reset is invalid across contexts.
-        request.state.convert_log_level_token = None
-    previous = getattr(request.state, "convert_log_level_prev", None)
-    if previous:
-        for target, prior in previous:
-            target.setLevel(prior)
-        request.state.convert_log_level_prev = None
 
 
 def setup_logging(service_name: str) -> None:
@@ -241,10 +145,7 @@ def install_fastapi_observability(app: FastAPI, service_name: str) -> None:
             Return value.
         """
         start = time.perf_counter()
-        try:
-            response = await call_next(request)
-        finally:
-            _reset_request_log_level(request)
+        response = await call_next(request)
         duration_seconds = time.perf_counter() - start
 
         route = request.scope.get("route")

@@ -53,22 +53,6 @@ export function isConvertProductSelection(value: string): value is TacProductSel
   return value === 'auto' || (CONVERT_PRODUCTS as readonly string[]).includes(value);
 }
 
-/**
- * Semantic profile type alias (legacy import path).
- *
- * @deprecated Prefer importing from `@/utils/semanticProfile` (EV-093).
- */
-export type { IwxxmProfile } from '@/utils/semanticProfile';
-
-export {
-  coerceIwxxmProfile,
-  DEFAULT_SEMANTIC_PROFILE,
-  hydrateSemanticProfile,
-  isCaEcccProfile,
-  SEMANTIC_PROFILE_OPTIONS,
-  wireSemanticProfile,
-} from '@/utils/semanticProfile';
-
 const PRODUCT_RE =
   /\b(AIRMET|SIGMET|SPECI|METAR|TAF|VAA|TCA|SWXA|VONA|SWX\s+ADVISORY|VOLCANIC\s+ASH|TROPICAL\s+CYCLONE)\b/i;
 

@@ -47,8 +47,6 @@ FE_EXECUTABLE_EXCLUDES = frozenset(
     {
         "src/utils/tacEditorSpans.ts",
         "src/app/components/convert/ConvertInputPanel.tsx",
-        "src/utils/liveAssist.ts",
-        "src/hooks/useLiveWorkbenchAssist.ts",
         "src/utils/gunzip.ts",
         "src/app/App.tsx",
     }

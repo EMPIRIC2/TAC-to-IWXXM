@@ -13,10 +13,10 @@ from typing import Optional
 
 import httpx
 import pytest
+from _integration_helpers import convert_tac
 from lxml import etree
 from src.schemas.validation import ValidationLevel
 from src.services.iwxxm_validation_adapter import validate_schematron, validate_xml_schema
-from src.utilities.conversion import convert_metar_tac_with_metadata
 
 # Major airports with known good coverage
 TEST_AIRPORTS = [
@@ -132,10 +132,9 @@ async def test_live_metar_conversion_2025_2(icao_code: str, mock_metar_responses
 
     # Convert to IWXXM 2025-2 with PRODUCTION datums (no test overrides)
     try:
-        iwxxm_xml, _validation_result = convert_metar_tac_with_metadata(
-            tac_text=metar_tac,
-            iwxxm_version="2025-2",
-            use_test_overrides=False,  # Use production-accurate vertical datums
+        iwxxm_xml = convert_tac(
+            tac=metar_tac,
+            iwxxm_version="2025-2",  # Use production-accurate vertical datums
             reference_time=None,  # Use current time
             validate=False,  # Disable validation to avoid overhead
         )
@@ -196,10 +195,9 @@ async def test_live_metar_metadata_enrichment():
     if not metar_tac:
         pytest.skip(f"No METAR data available for {icao_code}")
 
-    iwxxm_xml, _validation_result = convert_metar_tac_with_metadata(
-        tac_text=metar_tac,
+    iwxxm_xml = convert_tac(
+        tac=metar_tac,
         iwxxm_version="2025-2",
-        use_test_overrides=False,
         reference_time=None,
         validate=False,  # Disable validation to avoid overhead
     )

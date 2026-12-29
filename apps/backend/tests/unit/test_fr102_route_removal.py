@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from src.api import app
 
 REMOVED: dict[str, str] = {
+    "/api/v1/convert-bulletin": "POST",
     "/api/v1/convert-zip": "POST",
     "/api/v1/dissemination/contacts": "GET POST",
     "/api/v1/dissemination/contacts/{contact_id}": "DELETE PATCH",
@@ -60,7 +61,9 @@ REMOVED: dict[str, str] = {
     "/api/v1/profiles/templates/{template_id}": "DELETE GET PATCH",
     "/api/v1/quality-metrics": "GET",
     "/api/v1/quality-metrics/{stem}": "GET",
+    "/api/v1/rule-catalogs": "GET",
     "/api/v1/schema-status": "GET",
+    "/api/v1/selection-options": "GET",
     "/api/v1/station-health/metrics": "GET",
     "/api/v1/station-health/schedules/{icao}": "GET",
     "/api/v1/station-health/stations": "GET",
@@ -86,7 +89,6 @@ OPERATIONS: dict[str, str] = {
     "/api/v1/api-keys/{key_id}": "DELETE",
     "/api/v1/code-name-dictionary": "GET",
     "/api/v1/convert": "POST",
-    "/api/v1/convert-bulletin": "POST",
     "/api/v1/decode-tac": "POST",
     "/api/v1/lint-issue-catalog": "GET",
     "/api/v1/lint-tac": "POST",
@@ -94,9 +96,7 @@ OPERATIONS: dict[str, str] = {
     "/api/v1/live-feed": "GET",
     "/api/v1/live-map": "GET",
     "/api/v1/live-map/eval": "GET",
-    "/api/v1/rule-catalogs": "GET",
     "/api/v1/rule-hits": "GET",
-    "/api/v1/selection-options": "GET",
     "/api/v1/station-health": "GET",
     "/api/v1/station-health/audit-report": "GET",
     "/api/v1/station-health/eval-benchmark": "GET",
@@ -137,8 +137,8 @@ def test_tc_route_001_removed_route_is_gone(client: TestClient, method: str, pat
 
 
 def test_tc_route_001_counts() -> None:
-    assert len(_pairs(REMOVED)) == 96
-    assert len(_pairs(OPERATIONS)) == 37
+    assert len(_pairs(REMOVED)) == 99
+    assert len(_pairs(OPERATIONS)) == 34
 
 
 def test_tc_route_002_operation_list_is_exact() -> None:

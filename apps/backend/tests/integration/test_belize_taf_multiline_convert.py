@@ -40,7 +40,7 @@ def convert_client() -> Iterator[TestClient]:
 
 
 def _multipart_post(client: TestClient, fields: dict[str, str]):
-    return client.post("/api/v1/convert", files={k: (None, v) for k, v in fields.items()})
+    return client.post("/api/v1/convert", json=fields)
 
 
 @pytest.mark.parametrize(
@@ -59,74 +59,43 @@ def test_api_convert_belize_taf_continuation_matrix(
 ) -> None:
     response = _multipart_post(
         convert_client,
-        {
-            "manual_text": tac,
-            "product": "TAF",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-            "bulletin_date": "2026-09-30",
-        },
+        {"tac": tac, "product": "TAF", "date": "2026-09-30"},
     )
     assert response.status_code == 200, response.text[:800]
     body = response.json()
-    results = body.get("results") or []
+    results = body["reports"]
     assert len(results) == 1
-    xml = results[0].get("content") or results[0].get("xml") or results[0].get("iwxxm_xml") or ""
-    issues = body.get("issues") or results[0].get("issues") or []
-    messages = [str(issue.get("message", "")) for issue in issues if isinstance(issue, dict)]
+    xml = results[0]["iwxxm"] or ""
+    messages = [issue["message"] for issue in results[0]["issues"]]
     header_fail = any("unable to parse TAF header" in msg for msg in messages)
     if expect_success:
-        assert body.get("successful", 0) >= 1 or body.get("ok") is True
+        assert body["ok"] is True
         assert "iwxxm" in xml.lower()
         assert "mzbz" in xml.lower()
         assert not header_fail
     else:
-        assert header_fail or body.get("failed", 0) >= 1 or body.get("ok") is False
-
-
-def test_api_split_joins_belize_continuation_before_convert(convert_client: TestClient) -> None:
-    from src import api as api_module
-
-    joined = api_module.split_manual_entries(_BELIZE_MULTI, product="TAF")
-    assert joined == [_BELIZE_SINGLE]
+        assert body["ok"] is False
 
 
 def test_api_convert_mutation_verbs_for_multiline_taf(convert_client: TestClient) -> None:
     """Create / update / delete-equivalent surfaces for the evolve-auto matrix."""
     create = _multipart_post(
         convert_client,
-        {
-            "manual_text": _BELIZE_MULTI,
-            "product": "TAF",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-            "bulletin_date": "2026-09-30",
-        },
+        {"tac": _BELIZE_MULTI, "product": "TAF", "date": "2026-09-30"},
     )
     assert create.status_code == 200
-    assert (create.json().get("successful") or 0) >= 1
+    assert create.json()["ok"] is True
 
     edited = _BELIZE_MULTI.replace("SCT023", "SCT024")
     update = _multipart_post(
         convert_client,
-        {
-            "manual_text": edited,
-            "product": "TAF",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-            "bulletin_date": "2026-09-30",
-        },
+        {"tac": edited, "product": "TAF", "date": "2026-09-30"},
     )
     assert update.status_code == 200
-    assert (update.json().get("successful") or 0) >= 1
+    assert update.json()["ok"] is True
 
     deleted = _multipart_post(
         convert_client,
-        {
-            "manual_text": "",
-            "product": "TAF",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        {"tac": "", "product": "TAF"},
     )
-    assert deleted.status_code in {400, 422}
+    assert deleted.status_code == 422

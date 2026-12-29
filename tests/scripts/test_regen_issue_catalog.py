@@ -213,7 +213,7 @@ def test_load_iwxxm_validation_rows_branches(
                     "skip",
                     {"code": None},
                     {
-                        "code": "OUTPUT_VALIDATION_WARNING",
+                        "code": "TAC_GROUP_NOT_CONVERTED",
                         "severity": "warning",
                         "message_template": "when it fires",
                         "product": None,
@@ -245,7 +245,7 @@ def test_load_iwxxm_validation_rows_branches(
         }
     )
     by_code = {str(row["code"]): row for row in rows}
-    assert by_code["OUTPUT_VALIDATION_WARNING"]["source_attribution"] == "IWXXM catalog"
+    assert by_code["TAC_GROUP_NOT_CONVERTED"]["source_attribution"] == "IWXXM catalog"
     assert "WMO" in str(by_code["WITH_PROV"]["source_attribution"])
     assert "skip" not in by_code
     assert None not in by_code
@@ -289,7 +289,7 @@ def test_load_rows_merges_iwxxm_and_skips_blank_code(
                         "tags": [],
                     },
                     {
-                        "code": "OUTPUT_VALIDATION_WARNING",
+                        "code": "TAC_GROUP_NOT_CONVERTED",
                         "severity": "warning",
                         "message_template": "when it fires",
                         "tags": ["iwxxm"],
@@ -304,7 +304,7 @@ def test_load_rows_merges_iwxxm_and_skips_blank_code(
     rows, source = regen._load_rows()
     codes = [row.get("code") for row in rows]
     assert codes.count("METAR001") == 1
-    assert "OUTPUT_VALIDATION_WARNING" in codes
+    assert "TAC_GROUP_NOT_CONVERTED" in codes
     assert None in codes
     assert "iwxxm_validation_catalog.json" in source
 

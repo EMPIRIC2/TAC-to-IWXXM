@@ -123,16 +123,6 @@ def test_extract_icao_from_tac_fallback(monkeypatch):
     assert extracted == "KDEN"
 
 
-def test_get_validation_service_singleton(monkeypatch):
-    val._validation_service = None
-    monkeypatch.setattr(val, "get_airport_validator", lambda: _FakeAirportValidator({"KJFK"}))
-
-    first = val.get_validation_service()
-    second = val.get_validation_service()
-
-    assert first is second
-
-
 def test_validate_rejects_xml_content_type(monkeypatch):
     service = _make_service(monkeypatch)
 

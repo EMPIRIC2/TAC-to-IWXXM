@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json",
-  "generated": "2026-12-22",
+  "generated": "2026-12-28",
   "issues": [
     {
       "code": "AIRPORT_ICAO",
@@ -509,6 +509,19 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
     {
+      "code": "CONTAINS_TABS",
+      "severity": "info",
+      "message_template": "The report has tab characters. TAC groups are separated by spaces. Conversion can continue. Replace the tabs with spaces.",
+      "product": null,
+      "tags": [
+        "convert",
+        "format"
+      ],
+      "source_id": "wmo-306-i3-2023",
+      "source_url": "https://library.wmo.int/idurl/4/35769",
+      "source_attribution": "wmo-306-i3-2023 - https://library.wmo.int/idurl/4/35769 - groups are separated by spaces"
+    },
+    {
       "code": "CONVERT_MISSING_MIN_VIS_DIRECTION",
       "severity": "warning",
       "message_template": "Lowest visibility with direction from TAC is missing in IWXXM. Encode directional minimum visibility when present beside prevailing visibility.",
@@ -731,6 +744,19 @@
       "source_id": "wmo-im-iwxxm",
       "source_url": "https://github.com/wmo-im/iwxxm",
       "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - GML id/href integrity in converted IWXXM"
+    },
+    {
+      "code": "IMPOSSIBLE_TAC_DAY",
+      "severity": "error",
+      "message_template": "The day in the report does not exist in the month of the report (for example day 31 in June). The report is not converted. Correct the day, or give the date of the report.",
+      "product": null,
+      "tags": [
+        "convert",
+        "time"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - day and time groups"
     },
     {
       "code": "INCOMPLETE_ISSUE_TIME",
@@ -1188,6 +1214,19 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
     {
+      "code": "MISSING_KEYWORD",
+      "severity": "error",
+      "message_template": "The report does not start with METAR or SPECI. It is not converted. Write the report type first (for example METAR TTPP 241800Z).",
+      "product": null,
+      "tags": [
+        "convert",
+        "keyword"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - report type in the METAR and SPECI templates"
+    },
+    {
       "code": "MISSING_MANDATORY_DIGIT_AS_SOLIDUS",
       "severity": "warning",
       "message_template": "{product} uses solidus (/) for a temporarily missing or incorrect mandatory digit. For non-AUTO reports this is a warning until the element is restored.",
@@ -1368,6 +1407,19 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
     },
     {
+      "code": "MISSING_TIMESTAMP",
+      "severity": "warning",
+      "message_template": "The report has no day and time of observation in the form DDHHMMZ. Conversion can continue. Add the time after the station (for example 241800Z).",
+      "product": null,
+      "tags": [
+        "convert",
+        "time"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - time of the observation in the METAR and SPECI templates"
+    },
+    {
       "code": "MISSING_VAAC",
       "severity": "error",
       "message_template": "This VAA is missing the VAAC field. Add VAAC.",
@@ -1521,6 +1573,19 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (4,19)"
+    },
+    {
+      "code": "NATIONAL_TAC_PROVENANCE",
+      "severity": "info",
+      "message_template": "The report has national groups that the international IWXXM has no element for. They are not in the IWXXM. The message lists them. Conversion can continue.",
+      "product": null,
+      "tags": [
+        "convert",
+        "national"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - the international schemas have no element for national groups"
     },
     {
       "code": "NCD_PRESENT",
@@ -1717,18 +1782,16 @@
       "source_attribution": "wmo-782 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - WMO-No. 782 METAR/SPECI group order; wrong order is an error."
     },
     {
-      "code": "OUTPUT_VALIDATION_WARNING",
-      "severity": "warning",
-      "message_template": "IWXXM validation found issues after TAC converted to XML. Severity: warning. When it fires: convert produced IWXXM, then schema or Schematron checks reported one or more problems. Read the listed validation details before you publish. A converted document with these issues is not ready to publish.",
+      "code": "PARSE_ERROR",
+      "severity": "error",
+      "message_template": "The converter could not read a part of the report that the IWXXM needs. The message names the part. The report is not converted. Correct that part and convert again.",
       "product": null,
       "tags": [
-        "iwxxm",
-        "output",
-        "warning"
+        "convert"
       ],
       "source_id": "wmo-im-iwxxm",
       "source_url": "https://github.com/wmo-im/iwxxm",
-      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - Convert produced IWXXM; soft schema/Schematron output validation reported issues"
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - mandatory elements of each report type"
     },
     {
       "code": "PARTIAL_DECODE",
@@ -1873,6 +1936,19 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "RECENT_WX_NORMALIZED",
+      "severity": "info",
+      "message_template": "Recent weather without a type of precipitation (for example RETS) is written in the IWXXM with the code that the WMO table has for it. The message gives both codes. Conversion can continue.",
+      "product": null,
+      "tags": [
+        "convert",
+        "weather"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - recent weather code table 4678"
     },
     {
       "code": "REMARKS_EXCLUDED",
@@ -2038,6 +2114,19 @@
       "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm/blob/master/IWXXM/ReleaseNotes-IWXXM.txt - Schematron business-rule validation of converted IWXXM"
     },
     {
+      "code": "SCHEMATRON_XPATH_UNSUPPORTED",
+      "severity": "warning",
+      "message_template": "One business rule could not be checked on this server. The other rules were checked. The message names the rule. Check the document again when GET /health gives status healthy.",
+      "product": null,
+      "tags": [
+        "validate",
+        "schematron"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - business rules of the IWXXM release"
+    },
+    {
       "code": "SEA_SURFACE_GROUP_FORMAT",
       "severity": "error",
       "message_template": "{product} WTsTs paired incorrectly with S' vs HHsHsHs",
@@ -2051,6 +2140,18 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "SHORT_MESSAGE",
+      "severity": "warning",
+      "message_template": "The report is shorter than a report can be. A part may be missing. Conversion can continue. Compare the text with the original report.",
+      "product": null,
+      "tags": [
+        "convert"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - mandatory groups in the METAR and SPECI templates"
     },
     {
       "code": "SIGMET_CNL",
@@ -2785,6 +2886,18 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 2 A2-1/A2-2"
+    },
+    {
+      "code": "VALIDATION_ERROR",
+      "severity": "error",
+      "message_template": "A check stopped before it could finish. The message gives the reason. Send the report again, and report the text as a fault if the check stops again.",
+      "product": null,
+      "tags": [
+        "validate"
+      ],
+      "source_id": "wmo-im-iwxxm",
+      "source_url": "https://github.com/wmo-im/iwxxm",
+      "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - checks that run before and after conversion"
     },
     {
       "code": "VA_ASH_GEOMETRY",

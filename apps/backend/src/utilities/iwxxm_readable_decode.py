@@ -8,10 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from xml.etree import ElementTree as ET
 
-from tac2iwxxm import decode_tac as tac2iwxxm_decode_tac
-
-from .iwxxm_pass_through import looks_like_xml
-
 _UOM_DISPLAY: dict[str, str] = {
     "Cel": "°C",
     "deg": "deg",
@@ -96,6 +92,24 @@ class ReadableDecode:
 
     segments: list[ReadableDecodeSegment]
     summary: str
+
+
+def looks_like_xml(text: str) -> bool:
+    """
+    Return True when trimmed text appears to be XML markup.
+
+
+    Parameters
+    ----------
+    text : object
+        Argument ``text``.
+
+    Returns
+    -------
+    object
+        Return value.
+    """
+    return text.lstrip().startswith("<")
 
 
 def _local_name(tag: str) -> str:
@@ -364,67 +378,8 @@ def readable_decode_from_iwxxm(xml: str) -> ReadableDecode:
     return ReadableDecode(segments=segments, summary=summary)
 
 
-def _from_tac(tac_text: str) -> ReadableDecode:
-    """
-    Internal helper ``_from_tac``.
-
-    Parameters
-    ----------
-    tac_text : object
-        Argument ``tac_text``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    result = tac2iwxxm_decode_tac(tac_text, product="METAR")
-    return ReadableDecode(
-        segments=[
-            ReadableDecodeSegment(
-                start=s.start,
-                end=s.end,
-                code=s.code,
-                explanation=s.explanation,
-            )
-            for s in result.segments
-        ],
-        summary=result.summary or "",
-    )
-
-
-def decode_for_validate(*, xml_content: str = "", manual_text: str = "") -> ReadableDecode:
-    """
-    Build optional decode rows for a validate request.
-
-    Prefers IWXXM field rows when XML is present; otherwise decodes TAC text.
-
-    Parameters
-    ----------
-    xml_content :
-        IWXXM XML submitted to validate.
-    manual_text :
-        Optional TAC used when XML is absent or has no meteorological fields.
-
-    Returns
-    -------
-    ReadableDecode
-        Empty segments/summary when no readable decode exists.
-    """
-    xml = (xml_content or "").strip()
-    tac = (manual_text or "").strip()
-    if xml and looks_like_xml(xml):
-        decoded = readable_decode_from_iwxxm(xml)
-        if decoded.segments:
-            return decoded
-    if tac and not looks_like_xml(tac):
-        return _from_tac(tac)
-    return ReadableDecode(segments=[], summary="")
-
-
 __all__ = [
     "ReadableDecode",
     "ReadableDecodeSegment",
-    "decode_for_validate",
     "readable_decode_from_iwxxm",
 ]

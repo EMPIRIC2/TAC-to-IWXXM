@@ -10,6 +10,7 @@ import type {
   WorkSessionUpsertPayload,
 } from '@metar/shared';
 import { adminUrl, apiUrl } from './apiBase';
+import { apiErrorMessage } from './apiErrors';
 
 /** My METARs filter — METAR/SPECI only on unified tac_work_sessions (UJ-004). */
 export const MY_METARS_PRODUCTS: WorkSessionProduct[] = ['metar', 'speci'];
@@ -29,10 +30,10 @@ function authHeaders(accessToken: string): HeadersInit {
  */
 async function parseJson<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: response.statusText }));
-    const detail =
-      typeof error.detail === 'string' ? error.detail : response.statusText;
-    throw new Error(detail || `HTTP ${response.status}`);
+    const error: unknown = await response.json().catch(() => null);
+    throw new Error(
+      apiErrorMessage(error, response.statusText || `HTTP ${response.status}`),
+    );
   }
   return response.json() as Promise<T>;
 }

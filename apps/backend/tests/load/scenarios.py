@@ -80,12 +80,7 @@ class ConversionApiUser(BaseMetarUser):
         with self.client.post(
             "/api/v1/convert",
             name="POST /api/v1/convert",
-            data={
-                "manual_text": metar,
-                "iwxxm_version": self.profile.target_iwxxm_version,
-                "validate_output": "false",
-                "validation_level": "basic",
-            },
+            json={"tac": metar, "product": "metar", "iwxxm_version": self.profile.target_iwxxm_version},
             headers=headers,
             context=context,
             catch_response=True,
@@ -94,23 +89,22 @@ class ConversionApiUser(BaseMetarUser):
                 response.failure(f"Unexpected status {response.status_code}")
 
     @task(1)
-    def convert_with_validation(self) -> None:
-        metar = random.choice(SAMPLE_METARS)
+    def validate_converted(self) -> None:
+        version = self.profile.target_iwxxm_version
         headers = self.protected_headers()
-        context = self.request_context("convert", "/api/v1/convert?validate_output=true")
-
-        with self.client.post(
+        converted = self.client.post(
             "/api/v1/convert",
-            name="POST /api/v1/convert (validated)",
-            data={
-                "manual_text": metar,
-                "iwxxm_version": self.profile.target_iwxxm_version,
-                "validate_output": "true",
-                "validation_level": "comprehensive",
-            },
+            name="POST /api/v1/convert",
+            json={"tac": random.choice(SAMPLE_METARS), "product": "metar", "iwxxm_version": version},
             headers=headers,
-            context=context,
-            catch_response=True,
-        ) as response:
-            if response.status_code != 200:
-                response.failure(f"Unexpected status {response.status_code}")
+            context=self.request_context("convert", "/api/v1/convert"),
+        )
+        if converted.status_code != 200:
+            return
+        self.client.post(
+            "/api/v1/validate",
+            name="POST /api/v1/validate",
+            json={"iwxxm": converted.json()["reports"][0]["iwxxm"], "iwxxm_version": version},
+            headers=headers,
+            context=self.request_context("validate", "/api/v1/validate"),
+        )

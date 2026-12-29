@@ -354,14 +354,22 @@ describe('live map helpers', () => {
         .fn()
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => ({ results: [{ content: '<iwxxm/>' }] }),
+          json: async () => ({ reports: [{ iwxxm: '<iwxxm/>' }] }),
         })
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ results: [{}] }) })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ reports: [{ iwxxm: null }] }),
+        })
         .mockResolvedValueOnce({ ok: false }),
     );
     await expect(iwxxmForReport('METAR KJFK', 'metar', signal)).resolves.toBe(
       '<iwxxm/>',
     );
+    expect(vi.mocked(fetch).mock.calls[0]?.[1]).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"tac":"METAR KJFK","product":"METAR"}',
+    });
     await expect(iwxxmForReport('METAR KJFK', 'other', signal)).rejects.toThrow(
       'IWXXM is not available',
     );

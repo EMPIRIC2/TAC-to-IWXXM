@@ -1,6 +1,6 @@
 /**
  * Report options drawer: report type, file upload, output file name,
- * Keep remarks, Multiple reports, and where drafts are kept.
+ * Multiple reports, and where drafts are kept.
  * [Corpus: ui-style §Convert §Report options] [Corpus: fr FR-085]
  */
 import { useRef, useState, type DragEvent } from 'react';
@@ -10,7 +10,6 @@ import { REPORT_TYPES } from '@/models/workReport';
 import { UPLOAD_EXTENSIONS } from '@/utils/convertUpload';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { WorkDrawer } from '../workpages/WorkDrawer';
-import { WorkTip } from '../workpages/WorkTip';
 
 /**
  * Props for {@link ConvertOptionsDrawer}.
@@ -140,15 +139,6 @@ export function ConvertOptionsDrawer(props: ConvertOptionsDrawerProps) {
             {WORK_COPY.savesAs} {options.outputName.trim() || props.savedName}.xml
           </span>
         </div>
-        <label className="wp-check">
-          <input
-            type="checkbox"
-            checked={options.keepRemarks}
-            onChange={(event) => onOptions({ keepRemarks: event.target.checked })}
-            data-testid="keep-remarks-toggle"
-          />
-          <WorkTip term={WORK_COPY.keepRemarks} tip={WORK_COPY.remarksTip} />
-        </label>
         <label className="wp-check">
           <input
             type="checkbox"

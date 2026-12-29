@@ -165,7 +165,7 @@ def test_eval_benchmark_http_matrix(
     resp = eval_client.get("/api/v1/station-health/eval-benchmark", params=params)
     assert resp.status_code == status_code
     if status_code != 200:
-        assert "icao" in resp.json()["detail"].lower()
+        assert "icao" in resp.json()["message"].lower()
         return
     body = resp.json()
     assert body["computed_at"] == "2026-11-26T12:00:00Z"

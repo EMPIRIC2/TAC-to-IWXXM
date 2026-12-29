@@ -3,17 +3,13 @@ src/app/App.tsx
 src/app/components/DecodePanel.tsx
 src/app/components/IcaoAutocomplete.tsx
 src/app/components/MappingBridge.tsx
-src/app/components/WorkbenchConsole.tsx
 src/app/components/auth/AuthCallback.tsx
 src/app/components/auth/Login.tsx
 src/app/components/auth/PasswordReset.tsx
 src/app/components/auth/Register.tsx
 src/fixtures/examples/examplesCatalog.test.ts
-src/hooks/useLiveWorkbenchAssist.ts
 src/utils/conversionExportMetadata.ts
 src/utils/groupDecodeSegments.ts
-src/utils/issueDetail.ts
-src/utils/liveConvertTrace.ts
 src/utils/localWorkSessionStore.ts
 src/utils/resultCard.ts
 src/utils/workSessionApi.ts

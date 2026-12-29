@@ -95,13 +95,8 @@ export interface StationHealthListResponse {
  */
 export interface StationHealthListParams {
   window?: string;
-  product?: string;
-  grade?: string;
-  region?: string;
   /** Comma list of ICAO ids; a trailing `*` matches a prefix (for example `MK*`). */
   icao?: string;
-  /** Free-text station search: ICAO prefix or name fragment. */
-  q?: string;
   limit?: number;
   signal?: AbortSignal;
 }
@@ -118,11 +113,7 @@ function listQuerySuffix(params: StationHealthListParams): string {
   const query = new URLSearchParams();
   const stringFilters: Array<[string, string | undefined]> = [
     ['window', params.window],
-    ['product', params.product],
-    ['grade', params.grade],
-    ['region', params.region],
     ['icao', params.icao],
-    ['q', params.q],
   ];
   for (const [key, value] of stringFilters) {
     const trimmed = value?.trim();
@@ -139,7 +130,7 @@ function listQuerySuffix(params: StationHealthListParams): string {
 /**
  * Fetch station health grades for one time window.
  *
- * @param params - Optional window, product, grade, and limit filters
+ * @param params - Optional window, station and limit filters
  * @returns List payload with stations and summary counts
  * @example
  * const _ = true;

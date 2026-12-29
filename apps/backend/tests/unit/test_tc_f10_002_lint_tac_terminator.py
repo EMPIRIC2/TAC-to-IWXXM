@@ -25,13 +25,10 @@ def client():
     api_module.app.dependency_overrides.clear()
 
 
-def test_lint_tac_missing_terminator_info_and_fix(client: TestClient) -> None:
+def test_lint_tac_missing_terminator_info_and_hint(client: TestClient) -> None:
     response = client.post(
         "/api/v1/lint-tac",
-        files={
-            "manual_text": (None, CLEAN_NO_EQ),
-            "product": (None, "METAR"),
-        },
+        json={"tac": CLEAN_NO_EQ, "product": "METAR"},
     )
     assert response.status_code == 200
     payload = response.json()
@@ -39,5 +36,4 @@ def test_lint_tac_missing_terminator_info_and_fix(client: TestClient) -> None:
     term = next(i for i in payload["issues"] if i["code"] == "MISSING_TERMINATOR")
     assert term["severity"] == "info"
     assert term["message"] == EXPECTED_COPY
-    fix = next(f for f in payload["fixes"] if f["code"] == "add_terminator")
-    assert fix["replacement"] == CLEAN_NO_EQ.rstrip() + "="
+    assert term["hint"] == "End the report with =."

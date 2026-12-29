@@ -80,22 +80,6 @@ def test_pair_segments_with_empty_xml() -> None:
     assert out == [pairing.GroupIwxxm(None, None)]
 
 
-def test_decode_endpoint_include_iwxxm() -> None:
-    client = TestClient(app)
-    plain = client.post("/api/v1/decode-tac", files={"manual_text": (None, METAR), "product": (None, "METAR")})
-    assert plain.status_code == 200
-    assert all(seg["iwxxm_element"] is None for seg in plain.json()["segments"])
-    paired = client.post(
-        "/api/v1/decode-tac",
-        files={"manual_text": (None, METAR), "product": (None, "METAR"), "include_iwxxm": (None, "true")},
-    )
-    assert paired.status_code == 200
-    by_code = {seg["code"]: seg for seg in paired.json()["segments"]}
-    assert by_code["09012KT"]["iwxxm_element"] == "surfaceWind"
-    assert "<iwxxm:surfaceWind>" in by_code["09012KT"]["iwxxm_fragment"]
-    assert by_code["Q1013"]["explanation"].startswith("QNH 1013")
-
-
 def test_identifier_excerpt_must_hold_the_group_text() -> None:
     assert pairing._checked("designator", "<aixm:designator>27L</aixm:designator>", "RERA") == pairing.GroupIwxxm(
         None, None

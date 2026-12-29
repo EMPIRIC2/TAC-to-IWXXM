@@ -8,7 +8,6 @@ import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConversionStepsField } from '@/app/components/ConversionStepsField';
 import { PreferencesPage } from '@/app/components/PreferencesPage';
 import { Button } from '@/app/components/ui/button';
 import * as api from '@/utils/api';
@@ -19,12 +18,6 @@ import {
   defaultAppPreferences,
 } from '@/utils/appPreferences';
 import { getAccessToken } from '@/utils/authService';
-import {
-  persistConversionSteps,
-  readConversionSteps,
-  resetConversionSteps,
-  stepsAfterChange,
-} from '@/utils/conversionSteps';
 import { writeDisplayPreferences } from '@/utils/displayPreferences';
 import { SESSION_MARK_KEY, SESSION_ONLY_KEY } from '@/utils/keepSignedIn';
 import { clearLocalData } from '@/utils/localData';
@@ -75,12 +68,10 @@ describe('phase 3 adversarial regressions', () => {
 
   it('UI-F7: Preferences follows a theme set elsewhere while nothing is unsaved', async () => {
     const { rerender } = render(
-      <PreferencesPage onOpenCatalog={vi.fn()} onNavigate={vi.fn()} signedIn={false} />,
+      <PreferencesPage onNavigate={vi.fn()} signedIn={false} />,
     );
     themeMock.theme = 'dark';
-    rerender(
-      <PreferencesPage onOpenCatalog={vi.fn()} onNavigate={vi.fn()} signedIn={false} />,
-    );
+    rerender(<PreferencesPage onNavigate={vi.fn()} signedIn={false} />);
     await waitFor(() => expect(screen.getByText('Theme: dark.')).toBeInTheDocument());
     act(() => {
       writeDisplayPreferences({ colourVision: 'by' });
@@ -107,40 +98,6 @@ describe('phase 3 adversarial regressions', () => {
   it('UI-F14: initials keep whole characters', () => {
     expect(initialsFor('👩‍🚀 Ana', '')).toBe('👩A');
     expect(initialsFor('😀', '')).toBe('😀');
-  });
-
-  it('E2E-bug-2: conversion steps are reachable on Preferences and apply at once', async () => {
-    vi.spyOn(api, 'fetchSelectionOptions').mockResolvedValue({
-      kind: 'x',
-      options: [],
-    } as never);
-    const user = userEvent.setup();
-    const onOpenCatalog = vi.fn();
-    render(<ConversionStepsField onOpenCatalog={onOpenCatalog} />);
-    expect(screen.getByTestId('preferences-conversion-steps')).toBeInTheDocument();
-    expect(screen.getByTestId('library-pickers-bar')).toBeInTheDocument();
-    await user.click(screen.getByTestId('reset-wmo-library-defaults'));
-    expect(screen.getByRole('status')).toHaveTextContent('back to the WMO defaults');
-    const steps = readConversionSteps();
-    const next = stepsAfterChange(
-      { ...steps.libraryIds, disseminationLibraryId: '' },
-      steps.profile,
-    );
-    expect(next.libraryIds.disseminationLibraryId).not.toBe('');
-    persistConversionSteps(next);
-    expect(
-      JSON.parse(localStorage.getItem('metar_converter_preferences') as string),
-    ).toMatchObject({ profile: next.profile });
-    localStorage.setItem('metar_converter_preferences', '{bad');
-    persistConversionSteps(next);
-    expect(
-      JSON.parse(localStorage.getItem('metar_converter_preferences') as string),
-    ).toMatchObject({ profile: next.profile });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    expect(() => persistConversionSteps(next)).not.toThrow();
-    expect(resetConversionSteps().profile).toBeTruthy();
   });
 
   it('E2E-bug-3: glossary tips and live checks are preferences again', () => {
@@ -174,14 +131,8 @@ describe('phase 3 adversarial regressions', () => {
   });
 
   it('E2E-bug-3: the Converting and Accessibility sections show the restored controls', async () => {
-    vi.spyOn(api, 'fetchSelectionOptions').mockResolvedValue({
-      kind: 'x',
-      options: [],
-    } as never);
     const user = userEvent.setup();
-    render(
-      <PreferencesPage onOpenCatalog={vi.fn()} onNavigate={vi.fn()} signedIn={false} />,
-    );
+    render(<PreferencesPage onNavigate={vi.fn()} signedIn={false} />);
     await user.click(screen.getByTestId('pref-glossary-tips'));
     const converting = screen.getByTestId('prefs-section-c');
     await user.click(within(converting).getAllByRole('button')[0]!);
@@ -195,10 +146,6 @@ describe('phase 3 adversarial regressions', () => {
     await user.click(screen.getByTestId('live-validation-toggle'));
     await user.click(screen.getByTestId('live-validation-toggle'));
     expect(screen.getByTestId('live-iwxxm-toggle')).not.toBeChecked();
-    await user.click(
-      within(converting).getByText('Conversion steps', { selector: 'summary' }),
-    );
-    expect(screen.getByTestId('preferences-conversion-steps')).toBeVisible();
     await user.click(screen.getByTestId('prefs-save'));
     await waitFor(() => expect(readAppPreferences().glossaryTips).toBe(false));
   });

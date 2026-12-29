@@ -14,7 +14,7 @@ NFR-012,research,Mass-ingest size and type caps follow researched best practices
 NFR-013,keep,Secrets stay out of git; runtime env and one-shot paste only where still applicable,security,no secrets in git,ops,accepted,,N13
 NFR-014,change,Supabase manages all user auth and account management,auth,Supabase Auth,ops/FE,accepted,,N14
 NFR-015,keep,iwxxm-validate Rust plus Schematron path is required; any Rust-using path needs unit tests,validation,Rust + Schematron + unit tests,packages,accepted,,N15
-NFR-016,change,Do not rely on vendored schema trees as SoT; fetch official WMO IWXXM XSD and Schematron at build or runtime for pins 3.0 2021-2 2023-1 2025-2,validation,vendor/ optional,maintainer,accepted,C4=2. vendor/ directory may remain as cache or be emptied; layout NFR-019 still allows the folder.,N16+C4
+NFR-016,change,Do not rely on vendored schema trees as SoT; fetch official WMO IWXXM XSD and Schematron at build or runtime for pins 2023-1 2025-2,validation,vendor/ optional,maintainer,accepted,C4=2. vendor/ directory may remain as cache or be emptied; layout NFR-019 still allows the folder.,N16+C4
 NFR-017,change,One shared quality-bar regression suite replaces per-product ad hoc bars; Schematron from official release,validation,single regression bar,CI,accepted,C3=1. Official Schematron + matching XSD; single regression bar.,N17+C3
 NFR-018,keep,Contract and mutation quality gates are required in CI,CI,contract + mutation,CI,accepted,,N18
 NFR-019,keep,Monorepo layout apps/ packages/ vendor/ remains required (vendor/ may empty if NFR-016 drops content),repo,apps+packages+vendor,maintainer,accepted,,N19

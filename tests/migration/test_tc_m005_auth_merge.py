@@ -101,8 +101,7 @@ class TestTcM005PublicConvertIntegration:
     ) -> None:
         response = backend_client.post(
             "/api/v1/convert",
-            data={"manual_text": SAMPLE_METAR},
+            json={"tac": SAMPLE_METAR, "product": "metar"},
         )
         assert response.status_code == 200
-        data = response.json()
-        assert data["successful"] >= 1
+        assert response.json()["reports"][0]["iwxxm"]

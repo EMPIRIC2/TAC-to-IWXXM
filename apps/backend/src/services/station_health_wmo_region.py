@@ -53,39 +53,6 @@ def _iso_to_region() -> dict[str, str]:
     return result
 
 
-def normalize_wmo_region(value: object | None) -> str | None:
-    """
-    Normalize a region query value, or return ``None`` when absent.
-
-    Parameters
-    ----------
-    value : object | None
-        Raw query string (or FastAPI ``Query`` default when called directly).
-
-    Returns
-    -------
-    str | None
-        Canonical region id, or ``None`` when the caller omitted a filter.
-
-    Raises
-    ------
-    ValueError
-        When the value is present but not a valid region id.
-
-    """
-    if value is None or not isinstance(value, str):
-        return None
-    trimmed = value.strip()
-    if not trimmed:
-        return None
-    # Lowercase only the fail-closed unknown token; all other ids are Roman numerals.
-    key = UNKNOWN_WMO_REGION if trimmed.lower() == UNKNOWN_WMO_REGION else trimmed.upper()
-    if key not in VALID_WMO_REGIONS:
-        msg = "Region must be I, II, III, IV, V, VI, or unknown"
-        raise ValueError(msg)
-    return key
-
-
 def wmo_region_for_iso_country(iso_country: str | None) -> str:
     """
     Map an ISO country code to a WMO Regional Association id.
@@ -146,38 +113,9 @@ def wmo_region_for_icao(icao: str, *, country: str | None = None) -> str:
     return wmo_region_for_iso_country(getattr(airport, "country", None))
 
 
-def wmo_region_label(region: str) -> str:
-    """
-    Return plain-language label for a region id.
-
-    Parameters
-    ----------
-    region : str
-        Canonical region id.
-
-    Returns
-    -------
-    str
-        Operator-facing label without planning ids.
-
-    """
-    labels = {
-        "I": "Region I - Africa",
-        "II": "Region II - Asia",
-        "III": "Region III - South America",
-        "IV": "Region IV - North America, Central America and the Caribbean",
-        "V": "Region V - South-West Pacific",
-        "VI": "Region VI - Europe",
-        UNKNOWN_WMO_REGION: "Unknown region",
-    }
-    return labels.get(region, "Unknown region")
-
-
 __all__ = [
     "UNKNOWN_WMO_REGION",
     "VALID_WMO_REGIONS",
-    "normalize_wmo_region",
     "wmo_region_for_icao",
     "wmo_region_for_iso_country",
-    "wmo_region_label",
 ]

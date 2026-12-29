@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Weekly staging validation catalog probe (GHA → DOKS staging HTTPS).
 
-Calls public catalog + lint/validate endpoints on the staging API, aggregates
+Calls public catalog + lint/convert endpoints on the staging API, aggregates
 severity/code counts, and writes JSON + Markdown report artifacts.
 
 Credentials: optional ``STAGING_API_BEARER_TOKEN`` (Authorization Bearer). Public
-F21 convert/lint/validate/catalog routes do not require a token; the secret is
+F21 convert/lint/catalog routes do not require a token; the secret is
 for optional authenticated probes or future rate-limit bypass without hardcoding.
 
 Environment
@@ -47,7 +47,7 @@ DEFAULT_MANIFEST = Path(__file__).with_name("weekly_validation_catalog_manifest.
 
 
 def _severity_bucket(raw: object) -> str:
-    """Normalize issue severity / validate ``level`` to a lowercase bucket name."""
+    """Normalize issue severity to a lowercase bucket name."""
     if raw is None:
         return "unknown"
     text = str(raw).strip().lower()
@@ -62,27 +62,13 @@ def _severity_bucket(raw: object) -> str:
     return text or "unknown"
 
 
-def _issue_severity_raw(issue: dict[str, Any]) -> object:
-    """Prefer convert/lint ``severity``; fall back to validate ``level`` (G5)."""
-    if "severity" in issue and issue.get("severity") is not None:
-        return issue.get("severity")
-    if "level" in issue and issue.get("level") is not None:
-        return issue.get("level")
-    return issue.get("severity", issue.get("level"))
-
-
 def count_severities(issues: list[dict[str, Any]]) -> dict[str, int]:
-    """Count issues by normalized severity.
-
-    Convert / lint-tac rows use ``severity``; ``POST /api/v1/validate`` uses
-    ``level`` on ``ValidateIssueModel``. Honor both so weekly validate probes
-    do not under-count. [Corpus: api]
-    """
+    """Count issues by normalized severity."""
     counter: Counter[str] = Counter()
     for issue in issues:
         if not isinstance(issue, dict):
             continue
-        counter[_severity_bucket(_issue_severity_raw(issue))] += 1
+        counter[_severity_bucket(issue.get("severity"))] += 1
     return {
         "critical": int(counter.get("critical", 0)),
         "error": int(counter.get("error", 0)),
@@ -124,7 +110,7 @@ def count_raised_issue_line_items(
     """One row per distinct (code, severity) from sample-probe raised issues.
 
     Catalog registry GETs are not included — only issues actually raised by
-    lint/validate sample probes. Sorted by count desc, then code, severity.
+    lint/convert sample probes. Sorted by count desc, then code, severity.
     """
     counter: Counter[tuple[str, str]] = Counter()
     for issue in issues:
@@ -133,7 +119,7 @@ def count_raised_issue_line_items(
         code = _issue_code(issue)
         if not code:
             continue
-        severity = _severity_bucket(_issue_severity_raw(issue))
+        severity = _severity_bucket(issue.get("severity"))
         counter[(code, severity)] += 1
     rows = [
         {"code": code, "severity": severity, "count": count}
@@ -146,14 +132,16 @@ def count_raised_issue_line_items(
 
 
 def extract_issues(payload: object) -> list[dict[str, Any]]:
-    """Pull issue-like rows from catalog or probe JSON bodies."""
+    """Pull the issues from a catalog, lint or convert answer."""
     if not isinstance(payload, dict):
         return []
-    for key in ("issues", "items", "package_issues"):
-        value = payload.get(key)
-        if isinstance(value, list):
-            return [row for row in value if isinstance(row, dict)]
-    return []
+    holders = [payload, *(payload.get("reports") or [])]
+    return [
+        issue
+        for holder in holders
+        for issue in holder.get("issues") or []
+        if isinstance(issue, dict)
+    ]
 
 
 class StagingClient:
@@ -238,21 +226,6 @@ class StagingClient:
         return 0, None, last_error
 
 
-def encode_multipart(fields: dict[str, str]) -> tuple[bytes, str]:
-    """Encode simple multipart/form-data without file parts."""
-    boundary = "----WeeklyValidationCatalogBoundary7MA4YWxk"
-    lines: list[bytes] = []
-    for name, value in fields.items():
-        lines.append(f"--{boundary}".encode())
-        lines.append(f'Content-Disposition: form-data; name="{name}"'.encode())
-        lines.append(b"")
-        lines.append(value.encode("utf-8"))
-    lines.append(f"--{boundary}--".encode())
-    lines.append(b"")
-    body = b"\r\n".join(lines)
-    return body, f"multipart/form-data; boundary={boundary}"
-
-
 def load_manifest(path: Path) -> dict[str, Any]:
     """Load fixture/catalog manifest JSON."""
     return json.loads(path.read_text(encoding="utf-8"))
@@ -309,7 +282,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             )
     lines.extend(["", "## Raised validation issues", ""])
     lines.append(
-        "Distinct codes raised by sample lint/validate probes "
+        "Distinct codes raised by sample lint/convert probes "
         "(not catalog registry rollups)."
     )
     lines.append("")
@@ -388,9 +361,6 @@ def run_probe(
         if not entry["ok"]:
             report["ok"] = False
 
-    semantic = str(manifest.get("default_semantic_profile") or "ICAO_2025")
-    version = str(manifest.get("default_iwxxm_version") or "2025-2")
-
     for sample in manifest.get("samples") or []:
         sample_id = str(sample.get("id") or "sample")
         product = str(sample.get("product") or "METAR")
@@ -419,30 +389,14 @@ def run_probe(
         tac = tac_path.read_text(encoding="utf-8").strip()
         for probe_name in sample.get("probes") or []:
             name = str(probe_name)
-            if name == "lint-tac":
-                body_bytes, ctype = encode_multipart(
-                    {
-                        "manual_text": tac,
-                        "product": product,
-                        "semantic_profile": semantic,
-                    }
-                )
+            if name in {"lint-tac", "convert"}:
                 status, body, raw = client.request(
-                    "POST", "/api/v1/lint-tac", data=body_bytes, content_type=ctype
-                )
-            elif name == "validate":
-                body_bytes, ctype = encode_multipart(
-                    {
-                        "manual_text": tac,
-                        "product": product,
-                        "semantic_profile": semantic,
-                        "iwxxm_version": version,
-                        "layers": "ALL",
-                        "stop_on_error": "false",
-                    }
-                )
-                status, body, raw = client.request(
-                    "POST", "/api/v1/validate", data=body_bytes, content_type=ctype
+                    "POST",
+                    f"/api/v1/{name}",
+                    data=json.dumps(
+                        {"tac": tac, "product": product.lower()}
+                    ).encode(),
+                    content_type="application/json",
                 )
             else:
                 sample_row["probes"].append(

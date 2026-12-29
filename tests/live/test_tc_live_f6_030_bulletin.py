@@ -1,7 +1,7 @@
 """H7 / TC-LIVE-F6-030 live bulletin gate (T4.9 / T7.3).
 
 Requires LIVE_API_URL (or STAGING_API_URL) and a JWT from live login when auth
-is enforced. Skips when live URL is unset or convert-bulletin is not deployed yet.
+is enforced. Skips when live URL is unset.
 """
 
 from __future__ import annotations
@@ -19,10 +19,6 @@ FIXTURE = (
     / "live"
     / "metar_multi_ahl_bulletin.txt"
 )
-
-# Canonical conversion library id (ICAO_2025). Legacy ``profile=annex3`` was
-# removed after the 2026-10-31 deprecation window (EV-1025, PR #1738; #1801).
-CONVERSION_LIBRARY_ID = "LIB.CONVERSION.ICAO_2025"
 
 pytestmark = [pytest.mark.live, pytest.mark.live_api]
 
@@ -49,7 +45,7 @@ def live_token(live_api: str) -> str | None:
 
 
 def test_tc_live_f6_030_convert_bulletin(live_api: str, live_token: str | None) -> None:
-    """Multi-report AHL bulletin → convert-bulletin returns per-report results."""
+    """A bulletin file sent to ``/convert`` gives one entry per report."""
     if not FIXTURE.is_file():
         pytest.fail(f"missing H7 fixture: {FIXTURE}")
     bulletin = FIXTURE.read_bytes()
@@ -58,25 +54,14 @@ def test_tc_live_f6_030_convert_bulletin(live_api: str, live_token: str | None) 
         headers["Authorization"] = f"Bearer {live_token}"
     with httpx.Client(timeout=60.0) as client:
         resp = client.post(
-            f"{live_api}/api/v1/convert-bulletin",
+            f"{live_api}/api/v1/convert",
             headers=headers,
-            files={
-                "files": ("metar_multi_ahl_bulletin.txt", bulletin, "text/plain"),
-                "product": (None, "METAR"),
-                # EV-1025 / #1801: the ``annex3`` wire alias is retired; send the
-                # canonical conversion library id (ICAO_2025).
-                "conversion_library_id": (None, CONVERSION_LIBRARY_ID),
-                "iwxxm_version": (None, "2025-2"),
-            },
+            files={"files": ("metar_multi_ahl_bulletin.txt", bulletin, "text/plain")},
+            data={"product": "metar"},
         )
     if resp.status_code in {401, 403} and not live_token:
-        pytest.skip(
-            "live convert-bulletin requires auth; set ADMIN_EMAIL/ADMIN_PASSWORD"
-        )
-    if resp.status_code == 404:
-        pytest.skip(
-            "convert-bulletin not on live yet (merge/deploy F6 cutover PRs #706-#708)"
-        )
+        pytest.skip("live convert requires auth; set ADMIN_EMAIL/ADMIN_PASSWORD")
     assert resp.status_code == 200, resp.text[:500]
-    body = resp.json()
-    assert "results" in body or "reports" in body or isinstance(body, dict)
+    reports = resp.json()["reports"]
+    assert len(reports) == bulletin.count(b"=")
+    assert all(report["iwxxm"] for report in reports), reports

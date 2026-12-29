@@ -1,7 +1,7 @@
 """Station health success / failure / validation / mutation filter matrix.
 
 Covers live-store grades for the 90-day window, WMO region assignment, and
-permutations of window x product x region filters.
+the window and icao filters.
 """
 
 from __future__ import annotations
@@ -73,36 +73,17 @@ def live_store_client() -> TestClient:
 
 
 WINDOWS = ("6h", "1d", "30d", "90d")
-PRODUCTS = (None, "metar", "taf")
-REGIONS = (None, "IV", "VI", "V")
 
 
 @pytest.mark.parametrize("window", WINDOWS)
-@pytest.mark.parametrize("product", PRODUCTS)
-@pytest.mark.parametrize("region", REGIONS)
-def test_read_query_window_product_region_permutations(
-    live_store_client: TestClient,
-    window: str,
-    product: str | None,
-    region: str | None,
-) -> None:
-    params: dict[str, object] = {"window": window, "limit": 500}
-    if product:
-        params["product"] = product
-    if region:
-        params["region"] = region
-        params["limit"] = 5000
-    response = live_store_client.get("/api/v1/station-health", params=params)
+def test_read_query_windows(live_store_client: TestClient, window: str) -> None:
+    response = live_store_client.get("/api/v1/station-health", params={"window": window, "limit": 500})
     assert response.status_code == 200
     body = response.json()
     assert body["window"] == window
-    assert isinstance(body["stations"], list)
+    assert body["stations"]
     for row in body["stations"]:
         assert row["wmo_region"] in {"I", "II", "III", "IV", "V", "VI", "unknown"}
-        if region:
-            assert row["wmo_region"] == region
-        if product:
-            assert all(item["product"] == product for item in row["products"])
 
 
 def test_success_90d_returns_grades_and_regions(live_store_client: TestClient) -> None:
@@ -123,62 +104,21 @@ def test_success_90d_returns_grades_and_regions(live_store_client: TestClient) -
     assert "RJTT" not in by_icao
 
 
-def test_success_region_filter_loads_matching_stations(
-    live_store_client: TestClient,
-) -> None:
-    response = live_store_client.get(
-        "/api/v1/station-health",
-        params={"window": "90d", "region": "IV", "limit": 5000},
-    )
-    assert response.status_code == 200
-    stations = response.json()["stations"]
-    assert stations
-    assert all(row["wmo_region"] == "IV" for row in stations)
-    assert any(row["icao"] == "KJFK" for row in stations)
-    assert all(row["icao"] != "EGLL" for row in stations)
-
-
-def test_failure_invalid_window_and_region(live_store_client: TestClient) -> None:
-    bad_window = live_store_client.get(
-        "/api/v1/station-health",
-        params={"window": "2h"},
-    )
+def test_failure_invalid_window_and_removed_filters(live_store_client: TestClient) -> None:
+    bad_window = live_store_client.get("/api/v1/station-health", params={"window": "2h"})
     assert bad_window.status_code == 400
-    assert "Window" in str(bad_window.json().get("detail", ""))
-
-    bad_region = live_store_client.get(
-        "/api/v1/station-health",
-        params={"window": "6h", "region": "VII"},
-    )
-    assert bad_region.status_code == 400
-    assert "Region" in str(bad_region.json().get("detail", ""))
+    assert "Window" in bad_window.json()["message"]
+    for name in ("region", "product", "q"):
+        removed = live_store_client.get("/api/v1/station-health", params={"window": "6h", name: "x"})
+        assert removed.status_code == 422
+        assert removed.json()["message"] == f"Unknown input: {name}"
 
 
-def test_validation_unknown_region_filter_accepted(
-    live_store_client: TestClient,
-) -> None:
-    response = live_store_client.get(
-        "/api/v1/station-health",
-        params={"window": "6h", "region": "unknown", "limit": 5000},
-    )
-    assert response.status_code == 200
-    assert all(row["wmo_region"] == "unknown" for row in response.json()["stations"])
-
-
-def test_mutation_filter_changes_result_set(live_store_client: TestClient) -> None:
-    """Changing window / product / region mutates the returned set (read filters)."""
-    base = live_store_client.get(
-        "/api/v1/station-health",
-        params={"window": "90d", "limit": 500},
-    ).json()
-    narrowed = live_store_client.get(
-        "/api/v1/station-health",
-        params={"window": "6h", "product": "metar", "region": "VI", "limit": 5000},
-    ).json()
-    assert base["window"] == "90d"
-    assert narrowed["window"] == "6h"
-    assert all(row["wmo_region"] == "VI" for row in narrowed["stations"])
-    assert all(any(item["product"] == "metar" for item in row["products"]) for row in narrowed["stations"])
+def test_icao_filter_changes_result_set(live_store_client: TestClient) -> None:
+    base = live_store_client.get("/api/v1/station-health", params={"window": "90d"}).json()
+    narrowed = live_store_client.get("/api/v1/station-health", params={"window": "90d", "icao": "EGLL"}).json()
+    assert {"KJFK", "EGLL"} <= {row["icao"] for row in base["stations"]}
+    assert [row["icao"] for row in narrowed["stations"]] == ["EGLL"]
 
 
 def test_empty_store_failure_mode_is_empty_not_crash() -> None:
@@ -187,7 +127,7 @@ def test_empty_store_failure_mode_is_empty_not_crash() -> None:
         with TestClient(api_module.app) as client:
             response = client.get(
                 "/api/v1/station-health",
-                params={"window": "90d", "region": "IV", "limit": 5000},
+                params={"window": "90d", "limit": 5000},
             )
         assert response.status_code == 200
         body = response.json()

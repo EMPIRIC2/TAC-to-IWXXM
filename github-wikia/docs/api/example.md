@@ -5,8 +5,8 @@ JWT is required for convert.
 
 ## Goal
 
-Send multipart form fields to `POST /api/v1/convert` and receive IWXXM XML in
-the JSON response.
+Send one report as JSON to `POST /api/v1/convert` and receive IWXXM XML in the
+JSON answer.
 
 ## Sample TAC
 
@@ -23,21 +23,19 @@ METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=
 ## Steps
 
 1. Set the API base to `https://api.staging.tac-to-iwxxm.com`.
-2. Send `POST /api/v1/convert` as `multipart/form-data`.
+2. Send `POST /api/v1/convert` with a JSON body.
 3. Set `product` to `metar`.
-4. Set `manual_text` to the sample TAC.
-5. Set `lint` to `true`.
-6. Read the JSON response.
-7. Store the IWXXM XML from the response when convert succeeds.
-8. Call `POST /api/v1/validate` with that XML when your procedure needs a separate schema check.
+4. Set `tac` to the sample TAC.
+5. Read the JSON answer.
+6. Store the IWXXM from `reports[0].iwxxm` when `ok` is true.
+7. Call `POST /api/v1/validate` with that XML in `iwxxm` when your procedure needs the full check.
 
 ## Curl example
 
 ```bash
 curl -sS -X POST "https://api.staging.tac-to-iwxxm.com/api/v1/convert" \
-  -F "product=metar" \
-  -F "manual_text=METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=" \
-  -F "lint=true"
+  -H "Content-Type: application/json" \
+  -d '{"tac": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=", "product": "metar"}'
 ```
 
 ## What you should see
@@ -45,11 +43,8 @@ curl -sS -X POST "https://api.staging.tac-to-iwxxm.com/api/v1/convert" \
 | Check | Expected result |
 |-------|-----------------|
 | HTTP status | Success class for a valid convert |
-| Lint | No error-severity issues for this sample, or only notes you accept |
-| XML | Response includes IWXXM XML text |
-
-Exact JSON field names can differ by release. Make sure that you compare the
-response to OpenAPI for the host that you call.
+| `ok` | `true`; `reports[0].issues` has no error |
+| `reports[0].iwxxm` | IWXXM XML text |
 
 ## Optional: decode on the API
 
@@ -66,7 +61,7 @@ response to OpenAPI for the host that you call.
 
 | Symptom | What to do |
 |---------|------------|
-| 4xx on convert | Compare form field names to OpenAPI. Make sure that `product` is lower case. |
+| 4xx on convert | Read `message`; it names the wrong input. Make sure that `product` is lower case. |
 | Empty XML | Make sure that the TAC ends with `=`. Fix lint errors. Call convert again. |
 | Unexpected product | Set `product` to match the TAC type. |
 

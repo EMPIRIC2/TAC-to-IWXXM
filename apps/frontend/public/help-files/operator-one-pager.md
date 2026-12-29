@@ -38,7 +38,7 @@ for the file you will archive or distribute.
 
 TAC day groups (`ddhhmm`) need a calendar month and year. Convert uses the current
 UTC date when you do not supply a bulletin date. For archived bulletins, pass
-`bulletin_date` as `YYYY-MM-DD` on API or file convert forms. Bulletin time comes
+`date` as `YYYY-MM-DD` in the API convert request. Bulletin time comes
 from the TAC groups; the bulletin date only anchors the month and year.
 
 ## Product selection
@@ -49,8 +49,8 @@ yields wrong IWXXM structure. Example chips load known-good samples.
 ## Common pitfalls
 
 - Wind and visibility units must match the TAC (for example KT vs MPS).
-- ICAO annex3 profiles may omit national remarks after RMK; some national profiles keep remarks. Pick the profile your centre expects.
-- When output validation warns (including `OUTPUT_VALIDATION_WARNING`), download stays blocked until the XML passes. Soft preview does not bypass that gate.
+- National remarks after RMK stay out of the IWXXM. The notes say so.
+- When Validate reports an error, read the message, fix the TAC and convert again.
 
 ## Version
 

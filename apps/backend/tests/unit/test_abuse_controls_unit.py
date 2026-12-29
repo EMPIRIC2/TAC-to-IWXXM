@@ -44,7 +44,7 @@ def test_max_body_middleware_returns_413(monkeypatch: pytest.MonkeyPatch) -> Non
         headers={"content-length": "101"},
     )
     assert response.status_code == 413
-    assert "maximum" in response.json()["detail"].lower()
+    assert response.json()["message"] == "The request is larger than 100 bytes."
 
 
 def test_public_rate_limit_returns_429(monkeypatch: pytest.MonkeyPatch) -> None:

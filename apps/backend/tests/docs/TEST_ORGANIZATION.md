@@ -47,7 +47,6 @@ tests/
 ├── iwxxm/                               # IWXXM and XML schema tests
 │   ├── test_iwxxm_versions_rc.py       # Version compatibility
 │   ├── test_iwxxm_examples.py          # Example conversions
-│   ├── test_xml_version_utils.py       # XML version utilities
 │   ├── test_wmo_canonical_examples.py  # WMO examples
 │   ├── test_schemas.py                 # Schema validation
 │   ├── test_evaluation_schemas.py
@@ -195,7 +194,6 @@ Tests for IWXXM version handling and XML generation.
 
 **Key files:**
 
-- `test_xml_version_utils.py` - Version utilities
 - `test_iwxxm_versions_rc.py` - Version support
 - `test_wmo_canonical_examples.py` - WMO spec examples
 

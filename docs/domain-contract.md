@@ -39,12 +39,9 @@ Do not add new work on dropped national paths. Emit packages and
 
 Schematron is blocking for release quality bars.
 
-## Soft preview vs full IWXXM validate
+## Convert vs full IWXXM validate
 
-Soft preview and live IWXXM preview are **convert sketches**. They must not be labeled
-as full IWXXM Valid. Full Validate is `POST /api/v1/validate` (and Strict convert output
-validation when enabled). Operators see explicit badges: soft preview “not for
-publishing”, live preview “not full validate”, and Validate report Valid/Invalid.
+A converted document is not yet a valid one. The full check is `POST /api/v1/validate`.
 Conversion / validation log uses danger (red) chrome when error-severity failures are
 present. [Corpus: product §F2/F10/F13] [Corpus: api]
 
@@ -196,10 +193,8 @@ aerodrome report handbook code format. Key behaviors:
 6. Visibility reporting steps, directional minimum format, AUTO `////`, RVR
    limits, weather pairing, cloud height order, TREND limits, and wind calm /
    gust / high-speed forms emit registry codes.
-7. A remarks section after RMK is national. Convert may omit it from IWXXM when
-   the operator turns off **Keep Remarks** (Convert options). That single control
-   clears both leftover-TAC residuals (`propagate_residuals_to_remarks`) and
-   national remarks (`include_national_remarks`) together.
+7. A remarks section after RMK is national. The API and the app leave it out of the
+   IWXXM and say so with the issue `REMARKS_EXCLUDED`.
 
 Operator catalog examples for each code live in the frontend rule-catalog
 example map. Session extraction notes are not a substitute for this contract.

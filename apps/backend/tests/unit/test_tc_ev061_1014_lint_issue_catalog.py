@@ -64,12 +64,6 @@ def test_tc_ev061_1014_002_catalog_includes_lint_and_iwxxm_rows(
         assert "source_type" in row
         assert "status" in row
 
-    filtered = client.get("/api/v1/lint-issue-catalog", params={"family": "iwxxm"})
-    assert filtered.status_code == 200
-    only_iwxxm = filtered.json()["issues"]
-    assert only_iwxxm
-    assert all(row.get("family") == "iwxxm" for row in only_iwxxm)
-
 
 def test_tc_ev061_1014_003_verified_source_hrefs_are_landings(
     client: TestClient,

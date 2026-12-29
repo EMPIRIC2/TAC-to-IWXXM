@@ -25,7 +25,7 @@ products come from Convert (+ Validate), not from the preview alone.
 
 ## Bulletin date
 
-When converting archived TAC, pass `bulletin_date` (`YYYY-MM-DD`) so day-of-month
+When converting archived TAC with the API, pass `date` (`YYYY-MM-DD`) so day-of-month
 stamps resolve to the correct month and year. Omit it for current traffic; Convert
 uses today's UTC date.
 
@@ -44,8 +44,8 @@ uses today's UTC date.
 | Validation red / download blocked | Read the validation messages; fix TAC or confirm the IWXXM version. Output validation warnings block download until the XML passes. |
 | Soft preview disagrees with Convert | Trust Convert/Validate; preview can lag or simplify edge cases. |
 | Validate refuses paste | You pasted TAC into Validate IWXXM — convert first, then validate the XML. |
-| Wrong month on day stamps | Pass `bulletin_date` for archived bulletins. |
-| Remarks missing in IWXXM | annex3 may omit RMK national remarks; another profile may keep them. |
+| Wrong month on day stamps | Pass `date` in the API request for archived bulletins. |
+| Remarks missing in IWXXM | National remarks after RMK stay out of the IWXXM. |
 | Cannot sign in | Confirm URL, account, and network; reset password only via the approved flow. |
 | History empty | Sign in; check privacy settings; confirm you are not in guest mode. |
 | Slow or timeout | Retry once; if persistent, note the time and product and contact support. |

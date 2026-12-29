@@ -31,15 +31,9 @@ _OVERRIDES = {
     "BUG-2026-06-25-work-session-soft-delete-rls-42501": (
         "tests/bugs/auth/test_bug_2026_06_25_work_session_soft_delete_rls.py"
     ),
-    "BUG-2026-07-12-convert-bulletin-product-profile": (
-        "apps/backend/tests/unit/test_bug_2026_07_12_convert_bulletin_product_profile.py"
-    ),
-    "BUG-2026-07-12-convert-metar-gate-blocks-f6": (
-        "apps/backend/tests/unit/test_bug_2026_07_12_convert_metar_gate_blocks_f6.py"
-    ),
-    "BUG-2026-07-12-validate-tac-convert-ignores-profile": (
-        "apps/backend/tests/unit/test_bug_2026_07_12_validate_tac_convert_ignores_profile.py"
-    ),
+    "BUG-2026-07-12-convert-bulletin-product-profile": "apps/backend/tests/unit/test_fr105_json_api.py",
+    "BUG-2026-07-12-convert-metar-gate-blocks-f6": "apps/backend/tests/unit/test_fr105_json_api.py",
+    "BUG-2026-07-12-validate-tac-convert-ignores-profile": "apps/backend/tests/unit/test_fr105_json_api.py",
     "BUG-2026-07-15-empty-bearer-lint-tac": (
         "apps/frontend/src/test/bug-2026-07-15-empty-bearer-lint-tac.test.tsx"
     ),

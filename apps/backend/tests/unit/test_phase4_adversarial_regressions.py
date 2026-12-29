@@ -17,7 +17,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy.dialects.postgresql import Insert as PgInsert
 from src.api_body_limit import BodyLimitMiddleware, is_limited
-from src.api_validation_errors import install_validation_errors, request_validation_handler, safe_errors
+from src.api_errors import install_errors, validation_body
 from src.routers import station_health_incidents, station_health_schedules
 from src.schemas.text_rules import has_visible, line_text
 from src.services import station_health_db
@@ -41,7 +41,7 @@ def _fresh_db(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 def _app(claims: dict[str, Any] | None = None) -> FastAPI:
     app = FastAPI()
-    install_validation_errors(app)
+    install_errors(app)
     app.add_middleware(BodyLimitMiddleware)
     app.include_router(station_health_incidents.router)
     app.include_router(station_health_schedules.router)
@@ -65,8 +65,7 @@ def _post_raw(api: TestClient, path: str, raw: str) -> Any:
 def test_m1_nan_body_is_422(api: TestClient, literal: str) -> None:
     response = _post_raw(api, INCIDENTS, f'{{"title": {literal}, "icao": "TTPP"}}')
     assert response.status_code == 422
-    for item in response.json()["detail"]:
-        assert set(item) == {"loc", "msg", "type"}
+    assert set(response.json()) == {"code", "message", "hint"}
 
 
 def test_m1_deep_nesting_is_not_500(api: TestClient) -> None:
@@ -91,17 +90,14 @@ def test_l10_rejected_secret_is_not_echoed(api: TestClient) -> None:
     response = api.post(INCIDENTS, json={**INCIDENT, "password": "hunter2-secret"})
     assert response.status_code == 422
     assert "hunter2-secret" not in response.text
-    assert response.json()["detail"][0]["loc"] == ["body", "password"]
+    assert response.json()["message"] == "Unknown input: password"
 
 
-def test_m1_safe_errors_handles_odd_shapes() -> None:
-    errors = safe_errors(["not a mapping", {"loc": "body", "msg": "x\udcff", "type": "t"}, {"loc": [True, 3]}])
-    assert errors[0] == {"loc": [], "msg": "Invalid value.", "type": "value_error"}
-    assert errors[1] == {"loc": [], "msg": "x?", "type": "t"}
-    assert errors[2]["loc"] == ["True", 3]
-    response = asyncio.run(request_validation_handler(MagicMock(), ValueError("plain")))
-    assert response.status_code == 422
-    assert json.loads(bytes(response.body)) == {"detail": []}
+def test_m1_validation_body_handles_odd_shapes() -> None:
+    body = validation_body([{"loc": "body", "msg": "x\udcff", "type": "t"}, {"loc": [True, 3]}])
+    assert body["message"] == "x?; True.3: Invalid value"
+    assert body["code"] == "invalid_input"
+    assert validation_body([])["message"] == "Invalid request"
 
 
 # --- M2: control characters and unsafe token subjects -----------------------------------------

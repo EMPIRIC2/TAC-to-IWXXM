@@ -23,7 +23,7 @@ _AHL_LINE = re.compile(
 )
 _BBB_VALID = re.compile(r"^(?:AA|CC|RR)[A-X]$")
 _KNOWN_TT: frozenset[str] = frozenset({"SA", "SP", "FC", "FT", "FK", "FN", "FV", "WA", "WS", "WC", "WV", "WM"})
-# METAR/SPECI/TAF/SIGMET/AIRMET use '='. VAA/TCA/SWXA/VONA may omit it (convert-bulletin §3.2).
+# METAR/SPECI/TAF/SIGMET/AIRMET use '='. VAA/TCA/SWXA/VONA may omit it.
 _REPORT = re.compile(r".+?=", re.DOTALL)
 
 LintReportFn = Callable[[str, str, str], LintReport]

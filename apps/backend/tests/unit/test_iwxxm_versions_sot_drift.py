@@ -2,7 +2,7 @@
 SoT drift CI for IWXXM supported versions (S046 / EV-038 / #851 / TC-EV038-004).
 
 Python ``iwxxm_versions.py`` is the runtime source of truth. A generated committed
-JSON artifact must match it; FE picker options and API Form defaults must agree.
+JSON artifact must match it; FE picker options and API defaults must agree.
 
 Path lock (T2.1): ``apps/frontend/src/generated/iwxxm_versions.json``
 Shape: ``{ "default": "<id>", "versions": [{"id", "role": "latest"|"previous"}] }``
@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 from src.config.iwxxm_versions import DEFAULT_VERSION, SUPPORTED_VERSIONS
+from src.models.public_api import ConvertOptions, ValidateRequest
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 GENERATED_JSON = _REPO_ROOT / "apps" / "frontend" / "src" / "generated" / "iwxxm_versions.json"
@@ -22,11 +23,6 @@ GENERATED_JSON = _REPO_ROOT / "apps" / "frontend" / "src" / "generated" / "iwxxm
 # IWXXM version picker (the design has none); the admin settings panel keeps the SoT options.
 _FE_PICKER_FILES = (
     _REPO_ROOT / "apps" / "frontend" / "src" / "app" / "components" / "admin" / "SystemSettingsPanel.tsx",
-)
-_API_SOURCES = (
-    _REPO_ROOT / "apps" / "backend" / "src" / "api.py",
-    _REPO_ROOT / "apps" / "backend" / "src" / "routers" / "conversion.py",
-    _REPO_ROOT / "apps" / "backend" / "src" / "routers" / "comprehensive_validation.py",
 )
 _FE_SOT_UTIL = _REPO_ROOT / "apps" / "frontend" / "src" / "utils" / "iwxxmVersions.ts"
 
@@ -70,11 +66,7 @@ def test_fe_pickers_render_options_from_sot_module() -> None:
             assert "IWXXM_VERSION_OPTIONS" in text, f"{path.name} must use IWXXM_VERSION_OPTIONS"
 
 
-def test_api_form_default_matches_sot_default() -> None:
-    """Multipart ``iwxxm_version`` Form defaults in API routes must match DEFAULT_VERSION."""
-    defaults: set[str] = set()
-    for path in _API_SOURCES:
-        text = path.read_text(encoding="utf-8")
-        defaults.update(re.findall(r'iwxxm_version:\s*str\s*=\s*Form\(\s*default="([^"]+)"', text))
-    assert defaults, "No iwxxm_version Form(default=...) found in API route modules"
-    assert defaults == {DEFAULT_VERSION}, f"Form defaults {defaults} != DEFAULT_VERSION {DEFAULT_VERSION}"
+def test_api_default_version_matches_sot_default() -> None:
+    """The version that convert and validate use when none is given is DEFAULT_VERSION."""
+    assert ConvertOptions(product="metar").iwxxm_version == DEFAULT_VERSION
+    assert ValidateRequest(iwxxm="<a/>").iwxxm_version == DEFAULT_VERSION

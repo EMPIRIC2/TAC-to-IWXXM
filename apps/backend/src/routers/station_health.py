@@ -24,9 +24,8 @@ from src.schemas.station_health import (
     StationListItemModel,
 )
 from src.services.station_health_metrics import WINDOW_SECONDS
-from src.services.station_health_search import normalize_query, parse_icao_filter
+from src.services.station_health_search import parse_icao_filter
 from src.services.station_health_store import get_station_health_store
-from src.services.station_health_wmo_region import normalize_wmo_region
 
 router = APIRouter(prefix="/api/v1", tags=["Station health"])
 
@@ -35,24 +34,18 @@ router = APIRouter(prefix="/api/v1", tags=["Station health"])
     "/station-health",
     response_model=StationHealthListResponse,
     summary="List station health grades",
-    responses={400: {"description": "Invalid window, region, icao, or q"}},
+    responses={400: {"description": "Invalid window or icao"}},
 )
 def list_station_health(
     window: str = Query(
         default="6h",
         description="Time window: 6h, 1d, 30d, or 90d",
     ),
-    product: str | None = Query(default=None, description="Optional product filter"),
-    grade: str | None = Query(default=None, description="Optional letter grade filter"),
-    region: str | None = Query(
-        default=None,
-        description="Optional WMO region filter: I, II, III, IV, V, VI, or unknown",
-    ),
     limit: int = Query(
         default=100,
         ge=1,
         le=5000,
-        description="Max stations to return (up to 5000 when filtering by region, icao, or q)",
+        description="Max stations to return (up to 5000 when filtering by icao)",
     ),
     icao: str | None = Query(
         default=None,
@@ -61,32 +54,20 @@ def list_station_health(
             "case-insensitive, with an optional trailing * for a prefix match (MK*)."
         ),
     ),
-    q: str | None = Query(
-        default=None,
-        description="Free text (1-32 chars, case-insensitive): ICAO prefix or station name substring",
-    ),
 ) -> StationHealthListResponse:
     """
     Serve station report cards for one availability window.
 
-    The ``icao`` and ``q`` filters narrow the station registry before grading.
+    The ``icao`` filter narrows the station registry before grading.
 
     Parameters
     ----------
     window : object
         Argument ``window``.
-    product : object
-        Argument ``product``.
-    grade : object
-        Argument ``grade``.
-    region : object
-        Argument ``region``.
     limit : object
         Argument ``limit``.
     icao : object
         Optional comma-separated ICAO list with ``*`` prefixes.
-    q : object
-        Optional free-text filter.
 
     Returns
     -------
@@ -100,24 +81,15 @@ def list_station_health(
             detail="Window must be 6h, 1d, 30d, or 90d",
         )
     try:
-        region_key = normalize_wmo_region(region)
         icao_filter = parse_icao_filter(icao)
-        query = normalize_query(q)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    # Without a region / station filter, keep the historical 500 cap.
-    scoped = region_key is not None or icao_filter is not None or query is not None
-    effective_limit = limit if scoped else min(limit, 500)
     payload = cast(
         dict[str, object],
         get_station_health_store().list_stations(
             window_key=window_key,
-            product=product,
-            grade=grade,
-            region=region_key,
-            limit=effective_limit,
+            limit=limit,
             icao_filter=icao_filter,
-            query=query,
         ),
     )
     stations_raw = payload.get("stations")

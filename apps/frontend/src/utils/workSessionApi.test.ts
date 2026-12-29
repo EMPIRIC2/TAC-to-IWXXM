@@ -116,12 +116,12 @@ describe('workSessionApi', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('throws API detail on error response', async () => {
+  it('throws the API message on error response', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
       status: 409,
       statusText: 'Conflict',
-      json: async () => ({ detail: 'Only one WIP session is allowed per user' }),
+      json: async () => ({ message: 'Only one WIP session is allowed per user' }),
     } as Response);
 
     await expect(
@@ -187,12 +187,12 @@ describe('workSessionApi', () => {
     );
   });
 
-  it('throws status text when API detail is not a string', async () => {
+  it('throws status text when the API message is not a string', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
       status: 500,
       statusText: 'Server Error',
-      json: async () => ({ detail: ['validation failed'] }),
+      json: async () => ({ message: ['validation failed'] }),
     } as Response);
 
     await expect(getWorkSession('token-abc', 'sess-1')).rejects.toThrow('Server Error');
@@ -211,12 +211,12 @@ describe('workSessionApi', () => {
     await expect(getWorkSession('token-abc', 'sess-1')).rejects.toThrow('Bad Gateway');
   });
 
-  it('throws HTTP status code when error detail and status text are empty', async () => {
+  it('throws HTTP status code when error message and status text are empty', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
       status: 418,
       statusText: '',
-      json: async () => ({ detail: '' }),
+      json: async () => ({ message: '' }),
     } as Response);
 
     await expect(getWorkSession('token-abc', 'sess-1')).rejects.toThrow('HTTP 418');

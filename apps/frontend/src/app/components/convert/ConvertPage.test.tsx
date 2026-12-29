@@ -11,6 +11,7 @@ import {
   BAD_METAR,
   BAD_ROUTES,
   GOOD_METAR,
+  WORK_FIXTURES,
   installWorkApi,
   jsonResponse,
 } from '@/test/workApiFake';
@@ -180,12 +181,10 @@ describe('Convert page', () => {
       ),
     );
     expect(
-      screen.getByRole('heading', {
-        name: 'Not fully checked — XSD and Schematron did not run',
-      }),
+      screen.getByRole('heading', { name: 'Passed — IWXXM ready to send' }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('convert-status-strip')).toHaveTextContent(
-      'Checks passed (2 skipped on this server) · 1 note',
+      'XSD and Schematron passed · 1 note',
     );
     await user.click(screen.getByTestId('convert-download-xml'));
     expect(save).toHaveBeenCalledTimes(2);
@@ -246,14 +245,21 @@ describe('Convert page', () => {
   it('shows a failed report without a stop point', async () => {
     installWorkApi({
       convert: {
-        status: 400,
         body: {
-          detail: {
-            message: 'All conversions failed',
-            errors: ['bad heading'],
-            issues: [],
-            total_errors: 1,
-          },
+          ok: false,
+          reports: [
+            {
+              ...WORK_FIXTURES.convertBad.reports[0]!,
+              iwxxm: null,
+              stopped_at: null,
+              issues: [
+                {
+                  ...WORK_FIXTURES.convertBad.reports[0]!.issues[0]!,
+                  message: 'bad heading',
+                },
+              ],
+            },
+          ],
         },
       },
     });
@@ -296,7 +302,7 @@ describe('Convert page', () => {
     ).toEqual(['✓ Decode · done', '✓ TAC syntax · passed', '◐ Convert · working']);
     await user.click(screen.getByTestId('convert-cancel'));
     // The fake answers once cancelled: the page ignores it.
-    release(new Response('{}'));
+    release(jsonResponse(WORK_FIXTURES.convertGood));
     await waitFor(() =>
       expect(toasts.message).toHaveBeenCalledWith(
         'Conversion cancelled. Your report is unchanged.',
@@ -328,7 +334,6 @@ describe('Convert page', () => {
     expect(screen.getByTestId('tac-editor')).toHaveValue(GOOD_METAR);
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
       const url = String(input);
-      const { WORK_FIXTURES } = await import('@/test/workApiFake');
       if (url.endsWith('/decode-tac')) return jsonResponse(WORK_FIXTURES.decodeGood);
       if (url.endsWith('/lint-tac')) return jsonResponse(WORK_FIXTURES.lintGood);
       return jsonResponse(WORK_FIXTURES.convertGood);
@@ -338,7 +343,7 @@ describe('Convert page', () => {
   });
 
   it('shows the offline panel for a validate that cannot reach the service', async () => {
-    installWorkApi({ validate: { status: 503, body: { detail: 'down' } } });
+    installWorkApi({ validate: { status: 503, body: { message: 'down' } } });
     const user = userEvent.setup();
     renderPage();
     await convertText(user, GOOD_METAR);
@@ -347,7 +352,7 @@ describe('Convert page', () => {
   });
 
   it('says when the service refuses a request', async () => {
-    installWorkApi({ lint: { status: 422, body: { detail: 'product is required' } } });
+    installWorkApi({ lint: { status: 422, body: { message: 'product is required' } } });
     const user = userEvent.setup();
     renderPage();
     await convertText(user, GOOD_METAR);
@@ -361,9 +366,8 @@ describe('Convert page', () => {
     installWorkApi({
       validate: {
         body: {
-          is_valid: false,
-          layers_failed: ['XML_SCHEMA'],
-          issues: [{ message: 'bad element', severity: 'error' }],
+          ...WORK_FIXTURES.validateBad,
+          issues: [{ ...WORK_FIXTURES.validateBad.issues[0]!, message: 'bad element' }],
         },
       },
     });

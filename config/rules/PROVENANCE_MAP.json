@@ -1840,16 +1840,6 @@
       "note": "WMO-No. 782 METAR/SPECI group order; wrong order is an error."
     },
     {
-      "code": "OUTPUT_VALIDATION_WARNING",
-      "status": "ok",
-      "source_id": "wmo-im-iwxxm",
-      "source_url": "https://github.com/wmo-im/iwxxm",
-      "consumer": "iwxxm-validate",
-      "dig": null,
-      "ticket": null,
-      "note": "Convert produced IWXXM; soft schema/Schematron output validation reported issues"
-    },
-    {
       "code": "POINT_LOCATION",
       "status": "ok",
       "source_id": "icao-eur-doc-014",

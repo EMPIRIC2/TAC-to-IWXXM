@@ -609,23 +609,6 @@ async def test_send_single_webhook_lazy_init_creates_client(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_notify_translation_completed_calls_send_webhook(monkeypatch):
-    service = WebhookService()
-    send_mock = AsyncMock(return_value=True)
-    monkeypatch.setattr(service, "send_webhook", send_mock)
-
-    await service.notify_translation_completed(
-        translation_id="tid",
-        airport_code="KJFK",
-        iwxxm_version="2025-2",
-        file_size_bytes=1024,
-        duration_ms=20,
-    )
-
-    assert send_mock.await_args.kwargs["event"] == "translation.completed"
-
-
-@pytest.mark.asyncio
 async def test_notify_translation_failed_calls_send_webhook(monkeypatch):
     service = WebhookService()
     send_mock = AsyncMock(return_value=True)

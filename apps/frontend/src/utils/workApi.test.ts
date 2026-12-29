@@ -8,32 +8,14 @@ import { jsonResponse } from '@/test/workApiFake';
 import {
   WorkApiError,
   classifyFetchError,
-  errorText,
   refusalText,
-  formOf,
   linkedSignal,
-  postForm,
+  postJson,
 } from './workApi';
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
-});
-
-describe('errorText', () => {
-  it('reads string detail, object detail message, or falls back', () => {
-    expect(errorText({ detail: 'bad' }, 'x')).toBe('bad');
-    expect(errorText({ detail: { message: 'worse' } }, 'x')).toBe('worse');
-    expect(errorText({ detail: { code: 1 } }, 'x')).toBe('x');
-    expect(errorText({}, 'x')).toBe('x');
-    expect(errorText(null, 'x')).toBe('x');
-    expect(errorText('text', 'x')).toBe('x');
-    // FastAPI validation errors come as a list of { msg }.
-    expect(errorText({ detail: [{ msg: 'field required' }] }, 'x')).toBe(
-      'field required',
-    );
-    expect(errorText({ detail: [] }, 'x')).toBe('x');
-  });
 });
 
 describe('WorkApiError', () => {
@@ -81,34 +63,23 @@ describe('linkedSignal', () => {
   });
 });
 
-describe('formOf', () => {
-  it('skips empty and undefined fields', () => {
-    const form = formOf({ a: '1', b: '', c: undefined });
-    expect(form.get('a')).toBe('1');
-    expect(form.has('b')).toBe(false);
-    expect(form.has('c')).toBe(false);
-  });
-});
-
 describe('refusalText', () => {
   it('gives plain words for rate, size and server errors (ADV-FE-07)', () => {
     expect(refusalText(429, null)).toBe(
       'Too many requests. Wait a minute, then convert again.',
     );
-    expect(refusalText(413, { detail: 'Request body too large' })).toBe(
+    expect(refusalText(413, { message: 'Request body too large' })).toBe(
       'The report is too large for the service. Split it into smaller reports.',
     );
-    expect(refusalText(500, { detail: 'Internal boom' })).toBe(
+    expect(refusalText(500, { message: 'Internal boom' })).toBe(
       'The conversion service hit an error. Try again in a moment.',
     );
-    expect(refusalText(422, { detail: [{ msg: 'field required' }] })).toBe(
-      'field required',
-    );
+    expect(refusalText(422, { message: 'field required' })).toBe('field required');
     expect(refusalText(400, null)).toBe('The service refused the request.');
   });
 });
 
-describe('postForm', () => {
+describe('postJson', () => {
   it.each([
     ['invalid JSON', '{"segments": ['],
     ['an empty body', ''],
@@ -119,47 +90,35 @@ describe('postForm', () => {
       'fetch',
       vi.fn(async () => new Response(body, { status: 200 })),
     );
-    await expect(
-      postForm('/x', new FormData(), { timeoutMs: 1000 }),
-    ).rejects.toMatchObject({
+    await expect(postJson('/x', { a: 1 }, { timeoutMs: 1000 })).rejects.toMatchObject({
       kind: 'http',
       status: 200,
       message: 'The service sent an answer the page could not read. Try again.',
     });
   });
 
-  it('returns JSON on success and sends the bearer token', async () => {
+  it('sends JSON with the bearer token and returns the answer', async () => {
     const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       jsonResponse({ ok: true }),
     );
     vi.stubGlobal('fetch', fetchMock);
     await expect(
-      postForm('/x', new FormData(), { timeoutMs: 1000, token: 'jwt' }),
+      postJson('/x', { a: 1 }, { timeoutMs: 1000, token: 'jwt' }),
     ).resolves.toEqual({ ok: true });
-    const headers = fetchMock.mock.calls[0]![1]!.headers as Record<string, string>;
-    expect(headers.Authorization).toBe('Bearer jwt');
-  });
-
-  it('reads accepted error statuses as answers', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => jsonResponse({ detail: { message: 'All failed' } }, 400)),
-    );
-    await expect(
-      postForm('/x', new FormData(), { timeoutMs: 1000, accept: [400] }),
-    ).resolves.toEqual({
-      detail: { message: 'All failed' },
+    const init = fetchMock.mock.calls[0]![1]!;
+    expect(init.headers).toMatchObject({
+      Authorization: 'Bearer jwt',
+      'Content-Type': 'application/json',
     });
+    expect(init.body).toBe('{"a":1}');
   });
 
   it('throws http for a refused request and offline for a down service', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => jsonResponse({ detail: 'nope' }, 422)),
+      vi.fn(async () => jsonResponse({ code: 'x', message: 'nope' }, 422)),
     );
-    await expect(
-      postForm('/x', new FormData(), { timeoutMs: 1000 }),
-    ).rejects.toMatchObject({
+    await expect(postJson('/x', { a: 1 }, { timeoutMs: 1000 })).rejects.toMatchObject({
       kind: 'http',
       status: 422,
       message: 'nope',
@@ -168,9 +127,7 @@ describe('postForm', () => {
       'fetch',
       vi.fn(async () => new Response('<html>', { status: 503 })),
     );
-    await expect(
-      postForm('/x', new FormData(), { timeoutMs: 1000 }),
-    ).rejects.toMatchObject({
+    await expect(postJson('/x', { a: 1 }, { timeoutMs: 1000 })).rejects.toMatchObject({
       kind: 'offline',
       status: 503,
       message: 'HTTP 503',
@@ -182,13 +139,13 @@ describe('postForm', () => {
       'fetch',
       vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
     );
-    await expect(
-      postForm('/x', new FormData(), { timeoutMs: 1000 }),
-    ).rejects.toMatchObject({ kind: 'offline' });
+    await expect(postJson('/x', { a: 1 }, { timeoutMs: 1000 })).rejects.toMatchObject({
+      kind: 'offline',
+    });
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    await expect(
-      postForm('/x', new FormData(), { timeoutMs: 1000 }),
-    ).rejects.toMatchObject({ kind: 'offline' });
+    await expect(postJson('/x', { a: 1 }, { timeoutMs: 1000 })).rejects.toMatchObject({
+      kind: 'offline',
+    });
     online.mockRestore();
   });
 
@@ -205,7 +162,7 @@ describe('postForm', () => {
           }),
       ),
     );
-    const pending = postForm('/x', new FormData(), { timeoutMs: 50 });
+    const pending = postJson('/x', { a: 1 }, { timeoutMs: 50 });
     const check = expect(pending).rejects.toMatchObject({ kind: 'timeout' });
     await vi.advanceTimersByTimeAsync(60);
     await check;

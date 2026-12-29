@@ -100,6 +100,18 @@ export function coerceIwxxmVersion(value: unknown): IwxxmVersionId {
 }
 
 /**
+ * Version an IWXXM document is written in, from its namespace.
+ *
+ * @param xml - IWXXM document
+ * @returns Supported id, or the default for another version or no namespace
+ * @example
+ * const _ = true;
+ */
+export function iwxxmVersionOfXml(xml: string): IwxxmVersionId {
+  return coerceIwxxmVersion(/icao\.int\/iwxxm\/([^"'/]+)/.exec(xml)?.[1]);
+}
+
+/**
  * Function `normalizeProfileId`.
  */
 function normalizeProfileId(profile: string): string {

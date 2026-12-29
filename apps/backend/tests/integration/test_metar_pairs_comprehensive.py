@@ -9,8 +9,7 @@ import re
 from pathlib import Path
 
 import pytest
-from src.schemas.iwxxm_validation import get_namespace_version
-from src.utilities.conversion import convert_metar_tac_with_metadata
+from _integration_helpers import convert_and_validate
 
 DATA_DIR = Path(__file__).resolve().parents[4] / "vendor" / "schemas" / "iwxxm-translation" / "Amd79-80-2023" / "metar"
 TAC_FILES = sorted(DATA_DIR.glob("*.tac"))
@@ -32,9 +31,9 @@ def test_vendored_report_converts_to_valid_iwxxm(tac_path: Path, version: str):
     """The document is valid, in the requested version, with the reference root element."""
     tac = tac_path.read_text(encoding="utf-8").strip().removesuffix("=") + "="
 
-    xml, result = convert_metar_tac_with_metadata(tac, iwxxm_version=version)
+    xml, result = convert_and_validate(tac, iwxxm_version=version)
 
     reference = tac_path.with_suffix(".xml").read_text(encoding="utf-8")
     assert _root_name(xml) == _root_name(reference)
-    assert get_namespace_version(xml) == version
-    assert result.is_valid, [issue.message for issue in result.all_issues if issue.level.value == "error"]
+    assert f'xmlns:iwxxm="http://icao.int/iwxxm/{version}"' in xml
+    assert result.ok, [item.message for item in result.issues]

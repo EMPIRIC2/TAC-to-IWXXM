@@ -84,7 +84,7 @@ describe('cleanOptions', () => {
         outputName: null,
         keepRemarks: false,
       }),
-    ).toEqual({ ...DEFAULT_CONVERT_OPTIONS, keepRemarks: false });
+    ).toEqual(DEFAULT_CONVERT_OPTIONS);
     expect(
       cleanOptions({ product: 'TAF', outputName: 'x', multiple: true }),
     ).toMatchObject({

@@ -87,7 +87,6 @@ def test_m7_station_health_non_ascii_icao_is_422(clients, icao: str) -> None:
     user = clients.as_user("u1")
     assert user.patch(f"{SCH}/{icao}", json=PART).status_code == 422
     assert user.post(INC, json={**NEW, "icao": icao}).status_code == 422
-    assert user.get(INC, params={"icao": icao}).status_code == 422
 
 
 # --- M9: incident flood limits and open-first lists ---------------------------------------------

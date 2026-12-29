@@ -9,6 +9,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp
 
+from src.api_errors import error_body
+
 try:
     from ..services.api_key_store import (
         api_key_required_enabled,
@@ -22,6 +24,7 @@ except ImportError:  # pragma: no cover - script load
 
 API_KEY_HEADER = "x-api-key"
 REQUEST_STATE_ATTR = "api_key_identity"
+_KEY_HINT = "Send your key in the X-API-Key header. POST /api/v1/api-keys gives a free one."
 
 _EXEMPT_EXACT = {
     "/health",
@@ -118,13 +121,13 @@ class ApiKeyAuthMiddleware(BaseHTTPMiddleware):
         if raw is None or not str(raw).strip():
             return JSONResponse(
                 status_code=401,
-                content={"detail": "API key required"},
+                content=error_body(401, "API key required", "api_key_required", _KEY_HINT),
             )
         verified = verify_plaintext_key(str(raw))
         if verified is None:
             return JSONResponse(
                 status_code=401,
-                content={"detail": "Invalid API key"},
+                content=error_body(401, "Invalid API key", "invalid_api_key", _KEY_HINT),
             )
         setattr(request.state, REQUEST_STATE_ATTR, verified)
         return await call_next(request)

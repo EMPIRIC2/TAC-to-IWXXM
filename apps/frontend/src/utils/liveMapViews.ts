@@ -1,6 +1,7 @@
 /**
  * Live map views, bounds, and network fetch.
  */
+import type { components } from '@/generated/openapi';
 import { apiUrl } from '@/utils/apiBase';
 import type { LivePlace, MapBounds } from '@/models/liveMap';
 
@@ -394,20 +395,17 @@ export async function iwxxmForReport(
   product: string,
   signal: AbortSignal,
 ): Promise<string> {
-  const body = new FormData();
-  body.set('manual_text', tac);
-  body.set('product', PRODUCT_FORM[product] ?? 'METAR');
-  body.set('validate_output', 'false');
   const response = await fetch(apiUrl('/api/v1/convert'), {
     method: 'POST',
-    body,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tac, product: PRODUCT_FORM[product] ?? 'METAR' }),
     signal,
   });
   if (!response.ok) {
     throw new Error('IWXXM is not available for this report.');
   }
-  const payload = (await response.json()) as { results?: { content?: string }[] };
-  const xml = payload.results?.[0]?.content;
+  const answer = (await response.json()) as components['schemas']['ConvertResponse'];
+  const xml = answer.reports[0]?.iwxxm;
   if (!xml) {
     throw new Error('IWXXM is not available for this report.');
   }

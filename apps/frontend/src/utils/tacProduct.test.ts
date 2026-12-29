@@ -3,7 +3,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  coerceIwxxmProfile,
   detectTacProduct,
   isConvertProductSelection,
   joinTafLines,
@@ -90,21 +89,6 @@ describe('isConvertProductSelection', () => {
     expect(isConvertProductSelection('METAR')).toBe(true);
     expect(isConvertProductSelection('IWXXM')).toBe(true);
     expect(isConvertProductSelection('not-a-product')).toBe(false);
-  });
-});
-
-describe('coerceIwxxmProfile', () => {
-  it('maps removed aliases and dropped nationals to ICAO_2025 (M1 / #1025)', () => {
-    expect(coerceIwxxmProfile('annex3')).toBe('ICAO_2025');
-    expect(coerceIwxxmProfile('ICAO_2025')).toBe('ICAO_2025');
-    expect(coerceIwxxmProfile('iwxxm_us')).toBe('ICAO_2025');
-    expect(coerceIwxxmProfile('ca_eccc')).toBe('ICAO_2025');
-    expect(coerceIwxxmProfile('CA_ECCC')).toBe('ICAO_2025');
-  });
-
-  it('falls back to ICAO_2025 for unknown values', () => {
-    expect(coerceIwxxmProfile('GLOBAL_AFS')).toBe('ICAO_2025');
-    expect(coerceIwxxmProfile(null)).toBe('ICAO_2025');
   });
 });
 

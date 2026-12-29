@@ -2,7 +2,6 @@
 
 Policies (single product truth):
 - Soft preview never presents as publishable Valid.
-- OUTPUT_VALIDATION_WARNING blocks publish/download.
 - annex3 excludes RMK; iwxxm_us may retain remarks.
 - GTS/AHL peels for METAR/SPECI/TAF; SIGMET uses bulletin split.
 - SIGMET CNL → isCancelReport; DECR → WEAKEN.
@@ -12,8 +11,6 @@ Policies (single product truth):
 """
 
 from __future__ import annotations
-
-from pathlib import Path
 
 import pytest
 from tac2iwxxm.convert import convert
@@ -50,13 +47,6 @@ def test_soft_preview_notes_missing_visibility_and_cloud_solidus() -> None:
     assert any(
         i.code == "MISSING_MANDATORY_DIGIT_AS_SOLIDUS" for i in soft_cloud.issues
     )
-
-
-def test_output_validation_warning_is_a_blocking_code_in_fe_module() -> None:
-    text = Path("apps/frontend/src/utils/resultCard.ts").read_text(encoding="utf-8")
-    assert "OUTPUT_VALIDATION_WARNING" in text
-    assert "codeBlocksPublish" in text
-    assert "PUBLISH_BLOCKING_CODES" in text
 
 
 def test_annex3_excludes_rmk_while_iwxxm_us_may_retain() -> None:

@@ -1,7 +1,7 @@
 """T2.7 / TC-F32-006 - runtime ``product=vona`` enum (S040 / EV-032 / S02.M1).
 
 Accepts ``vona`` (case-insensitive) on lint/decode/convert; rejects unknown
-aliases with ``unknown_product`` 400 per api-contract.
+aliases by name per api-contract.
 
 Normalize smoke marked ``ev032_smoke`` for path-filtered pre-commit canary (T2.8).
 """
@@ -12,7 +12,9 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from src import api as api_module
+from src.models.public_api import LintRequest
 from src.utilities.security import verify_supabase_token
 
 ANNEX3 = (
@@ -38,37 +40,28 @@ def client():
 
 
 def _multipart(client: TestClient, path: str, fields: dict[str, str]):
-    return client.post(path, files={k: (None, v) for k, v in fields.items()})
+    return client.post(path, json=fields)
 
 
 @pytest.mark.ev032_smoke
-def test_normalize_api_product_accepts_vona() -> None:
-    assert api_module.normalize_api_product("vona") == "VONA"
-    assert api_module.normalize_api_product("VONA") == "VONA"
-    with pytest.raises(api_module.HTTPException) as exc_info:
-        api_module.normalize_api_product("volcano")
-    assert exc_info.value.status_code == 400
-    assert exc_info.value.detail["code"] == "unknown_product"
-
-
-def test_split_manual_entries_vona_keeps_multiline() -> None:
-    tac = ANNEX3.read_text(encoding="utf-8")
-    assert api_module.split_manual_entries(tac, product="vona") == [tac.strip()]
+def test_product_vona_in_any_case() -> None:
+    assert LintRequest(tac="VONA", product="VONA").product == "vona"
+    with pytest.raises(ValidationError):
+        LintRequest(tac="VONA", product="volcano")
 
 
 def test_lint_tac_accepts_product_vona(client: TestClient) -> None:
     tac = ANNEX3.read_text(encoding="utf-8")
-    response = _multipart(client, "/api/v1/lint-tac", {"manual_text": tac, "product": "vona"})
+    response = _multipart(client, "/api/v1/lint-tac", {"tac": tac, "product": "vona"})
     assert response.status_code == 200, response.text[:400]
     assert response.json()["ok"] is True
 
 
 def test_decode_tac_accepts_product_vona(client: TestClient) -> None:
     tac = ANNEX3.read_text(encoding="utf-8")
-    response = _multipart(client, "/api/v1/decode-tac", {"manual_text": tac, "product": "VONA"})
+    response = _multipart(client, "/api/v1/decode-tac", {"tac": tac, "product": "VONA"})
     assert response.status_code == 200, response.text[:400]
     body = response.json()
-    assert body["product"] == "VONA"
     assert "summary" in body
     assert body["segments"]
     assert any("Volcano" in segment["explanation"] for segment in body["segments"])
@@ -80,18 +73,13 @@ def test_convert_accepts_product_vona(client: TestClient) -> None:
     response = _multipart(
         client,
         "/api/v1/convert",
-        {
-            "manual_text": tac,
-            "product": "vona",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        {"tac": tac, "product": "vona"},
     )
     assert response.status_code == 200, response.text[:800]
     body = response.json()
-    results = body.get("results") or []
+    results = body["reports"]
     assert results, body
-    xml = results[0].get("content") or results[0].get("xml") or ""
+    xml = results[0]["iwxxm"] or ""
     assert "VolcanoObservatoryNoticeForAviation" in xml
     assert "VolcanicAshAdvisory" not in xml
     assert "SpaceWeatherAdvisory" not in xml
@@ -102,12 +90,7 @@ def test_convert_rejects_unknown_product_alias(client: TestClient, bad: str) -> 
     response = _multipart(
         client,
         "/api/v1/convert",
-        {
-            "manual_text": "VONA\nDTG: 20240216/0130Z\n",
-            "product": bad,
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "lint": "false",
-        },
+        {"tac": "VONA\nDTG: 20240216/0130Z\n", "product": bad},
     )
-    assert response.status_code == 400, response.text[:400]
-    assert "unknown_product" in response.text
+    assert response.status_code == 422, response.text[:400]
+    assert response.json()["message"].startswith("product: ")

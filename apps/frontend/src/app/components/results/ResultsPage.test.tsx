@@ -9,7 +9,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_CONVERT_OPTIONS, type WorkReport } from '@/models/workReport';
-import { BAD_METAR, BAD_ROUTES, GOOD_METAR, installWorkApi } from '@/test/workApiFake';
+import {
+  BAD_METAR,
+  BAD_ROUTES,
+  GOOD_METAR,
+  installWorkApi,
+  WORK_FIXTURES,
+} from '@/test/workApiFake';
 import { sampleReport } from '@/test/workSamples';
 import * as api from '@/utils/api';
 import { convertReport } from '@/utils/convertFlow';
@@ -73,7 +79,18 @@ describe('Results page', () => {
   });
 
   it('shows a converted report, validates it, and opens each section', async () => {
-    installWorkApi();
+    installWorkApi({
+      validate: {
+        body: {
+          ...WORK_FIXTURES.validateGood,
+          steps: {
+            ...WORK_FIXTURES.validateGood.steps,
+            xsd: 'skipped',
+            schematron: 'skipped',
+          },
+        },
+      },
+    });
     await storedReport(GOOD_METAR, 'good');
     const user = userEvent.setup();
     const { onOpenRule } = renderPage();

@@ -64,7 +64,7 @@ async function openMocked(page: Page, healthStatus = 200): Promise<void> {
     route.fulfill({
       status: healthStatus,
       contentType: 'application/json',
-      body: JSON.stringify(healthStatus === 200 ? HEALTH : { detail: 'down' }),
+      body: JSON.stringify(healthStatus === 200 ? HEALTH : { message: 'down' }),
     }),
   );
   await seedBetaDisplay(page);

@@ -701,7 +701,7 @@ profiles:
     status: implemented
     implementation:
       issue: "#921"
-      note: EV-065 — registry + COLLECT packaging on convert-bulletin; fixtures under dissemination/tests/fixtures/profiles/GLOBAL_AFS
+      note: EV-065 — registry + COLLECT packaging in packages/dissemination; fixtures under dissemination/tests/fixtures/profiles/GLOBAL_AFS
     products: [METAR, SPECI, TAF, SIGMET, AIRMET, VAA, TCA]
     sources:
       - url: https://www.icao.int/sites/default/files/METP/Documents/Guidlines-for-the-Implementation-of-OPMET-Data-Exchange-using-IWXXM_5th-Edition.pdf

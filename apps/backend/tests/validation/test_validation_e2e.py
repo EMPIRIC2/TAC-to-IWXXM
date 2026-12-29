@@ -12,7 +12,7 @@ if str(SRC_DIR) not in sys.path:
 
 from src.schemas.airport import get_airport_validator
 from src.schemas.validation import ValidationLayer
-from src.services.validation import ValidationError, get_validation_service
+from src.services.validation import ValidationError, ValidationService
 
 
 @pytest.mark.e2e
@@ -22,7 +22,7 @@ class TestCompleteValidationWorkflow:
     def test_validation_workflow_with_valid_icao(self):
         """Test complete workflow with valid ICAO."""
         validator = get_airport_validator()
-        service = get_validation_service()
+        service = ValidationService()
 
         if validator.count() > 0:
             # Get first available airport
@@ -50,7 +50,7 @@ class TestCompleteValidationWorkflow:
 
     def test_unknown_icao_warns_without_blocking(self):
         """A well-formed but unknown ICAO code warns; it does not block (F3)."""
-        service = get_validation_service()
+        service = ValidationService()
 
         tac = "METAR ZZZZ 101200Z 12012KT 10SM FEW020 22/14 A3005"
 
@@ -64,7 +64,7 @@ class TestCompleteValidationWorkflow:
 
     def test_validation_with_various_icao_formats(self):
         """Test ICAO extraction and validation with various formats."""
-        service = get_validation_service()
+        service = ValidationService()
         validator = get_airport_validator()
 
         test_cases = []
@@ -98,7 +98,7 @@ class TestCompleteValidationWorkflow:
 
     def test_tac_syntax_validation_edge_cases(self):
         """Test TAC syntax validation with edge cases."""
-        service = get_validation_service()
+        service = ValidationService()
 
         test_cases = [
             # Valid
@@ -140,7 +140,7 @@ class TestDataLoadingWorkflow:
     def test_validation_service_uses_loaded_airports(self):
         """Test that validation service uses pre-loaded airports."""
         validator = get_airport_validator()
-        service = get_validation_service()
+        service = ValidationService()
 
         validator_count = validator.count()
         service_count = service.airport_validator.count()

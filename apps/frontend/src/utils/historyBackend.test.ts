@@ -235,7 +235,7 @@ describe('account history (signed in)', () => {
   it('reports API errors from the new routes', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => jsonResponse({ detail: 'Not a history file: sessions' }, 422)),
+      vi.fn(async () => jsonResponse({ message: 'Not a history file: sessions' }, 422)),
     );
     await expect(importWorkSessions('t', '{}')).rejects.toThrow(
       'Not a history file: sessions',

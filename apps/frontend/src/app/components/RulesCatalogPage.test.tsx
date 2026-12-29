@@ -213,34 +213,7 @@ describe('RulesCatalogPage', () => {
     expect(screen.queryByTestId('rules-filters')).toBeNull();
   });
 
-  it('loads the conversion catalog when that family is picked', async () => {
-    const user = userEvent.setup();
-    const rule = vi.spyOn(api, 'fetchRuleCatalog').mockResolvedValue({
-      family: 'conversion',
-      items: [{ id: 'au_bom', title: 'au_bom', summary: 'BOM profile.' }],
-    } as never);
-    render(<RulesCatalogPage onNavigate={onNavigate} />);
-    await screen.findByText('1 rule. Each one blocks conversion.');
-    await user.click(screen.getByTestId('rules-filters-toggle'));
-    await user.selectOptions(
-      screen.getByTestId('lint-validation-catalog-family-filter'),
-      'conversion',
-    );
-    await waitFor(() => expect(rule).toHaveBeenCalledWith({ family: 'conversion' }));
-    expect(
-      await screen.findByText('1 rule. For information only.'),
-    ).toBeInTheDocument();
-    rule.mockResolvedValueOnce({ family: 'decoding' } as never);
-    await user.selectOptions(
-      screen.getByTestId('lint-validation-catalog-family-filter'),
-      'decoding',
-    );
-    await waitFor(() =>
-      expect(screen.getAllByText('None match these filters.')).toHaveLength(3),
-    );
-  });
-
-  it('opens the group and rule of a code from Convert, with the family set', async () => {
+  it('opens the group and rule of a code from Convert', async () => {
     const handled = vi.fn();
     const scroll = vi
       .spyOn(HTMLElement.prototype, 'scrollIntoView')
@@ -249,7 +222,6 @@ describe('RulesCatalogPage', () => {
       <RulesCatalogPage
         onNavigate={onNavigate}
         focusCode="CLOUD_HEIGHT"
-        initialFamily="lint"
         onFocusHandled={handled}
       />,
     );
@@ -259,7 +231,6 @@ describe('RulesCatalogPage', () => {
       screen.getByTestId('lint-validation-catalog-entry-CLOUD_HEIGHT'),
     ).toHaveAttribute('data-highlighted', 'true');
     expect(screen.getByTestId('lint-validation-catalog-detail')).toBeInTheDocument();
-    expect(screen.getByTestId('rules-filters')).toBeInTheDocument();
     await waitFor(() => expect(scroll).toHaveBeenCalled());
   });
 

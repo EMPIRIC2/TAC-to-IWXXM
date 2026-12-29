@@ -48,5 +48,6 @@ describe('apiBase', () => {
 
     const existing = productApiHeaders({ 'X-API-Key': 'already' });
     expect(existing['X-API-Key']).toBe('already');
+    expect(productApiHeaders()).toEqual({ 'X-API-Key': 'demo-key-from-config' });
   });
 });

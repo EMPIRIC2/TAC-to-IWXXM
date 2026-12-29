@@ -88,16 +88,11 @@ def test_bug_2026_10_30_convert_omits_unknown_icao(
     _reload_validator()
     response = client.post(
         "/api/v1/convert",
-        data={
-            "manual_text": tac,
-            "product": "METAR",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "iwxxm_version": "2025-2",
-        },
+        json={"tac": tac, "product": "metar"},
     )
     assert response.status_code == 200, response.text
-    payload = response.json()
-    codes = [i.get("code") for i in payload.get("issues") or []]
+    (report,) = response.json()["reports"]
+    codes = [issue["code"] for issue in report["issues"]]
     assert "UNKNOWN_ICAO" not in codes, (icao, codes)
 
 
@@ -109,13 +104,12 @@ def test_bug_2026_10_30_truly_unknown_icao_still_soft_warns(
     assert AirportValidator().validate_icao("ZZ99") is False
     response = client.post(
         "/api/v1/convert",
-        data={
-            "manual_text": "METAR ZZ99 302100Z 27008KT 10SM FEW050 18/08 A3012=",
-            "product": "METAR",
-            "conversion_library_id": "LIB.CONVERSION.ICAO_2025",
-            "iwxxm_version": "2025-2",
+        json={
+            "tac": "METAR ZZ99 302100Z 27008KT 10SM FEW050 18/08 A3012=",
+            "product": "metar",
         },
     )
     assert response.status_code == 200, response.text
-    codes = [i.get("code") for i in response.json().get("issues") or []]
+    (report,) = response.json()["reports"]
+    codes = [issue["code"] for issue in report["issues"]]
     assert "UNKNOWN_ICAO" in codes

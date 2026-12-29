@@ -175,7 +175,6 @@ export function xmlReport(xml: string, name: string): WorkReport {
     stop: null,
     failure: null,
     validation: VALIDATION_NOT_RUN,
-    semanticProfile: null,
     createdAt: new Date().toISOString(),
   };
 }

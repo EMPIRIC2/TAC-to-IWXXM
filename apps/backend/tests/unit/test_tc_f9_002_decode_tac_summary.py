@@ -42,10 +42,7 @@ def client():
 def _decode(client: TestClient, *, manual_text: str, product: str):
     return client.post(
         "/api/v1/decode-tac",
-        files={
-            "manual_text": (None, manual_text),
-            "product": (None, product),
-        },
+        json={"tac": manual_text, "product": product},
     )
 
 
@@ -61,7 +58,6 @@ def test_decode_tac_response_includes_summary(client: TestClient, product: str) 
     # Pre-F9 fields still present (additive contract).
     assert isinstance(payload["segments"], list)
     assert isinstance(payload["residuals"], list)
-    assert payload["product"].upper() == product
 
 
 def test_decode_tac_summary_metar_value_aware(client: TestClient) -> None:
@@ -73,12 +69,3 @@ def test_decode_tac_summary_metar_value_aware(client: TestClient) -> None:
     assert "4 kt" in summary
     assert "24 °C" in summary or "24 °c" in summary.lower()
     assert "30.11" in summary
-
-
-def test_decode_tac_existing_fields_unchanged_shape(client: TestClient) -> None:
-    tac = (FIXTURES / "metar_basic.tac").read_text(encoding="utf-8").strip()
-    response = _decode(client, manual_text=tac, product="METAR")
-    payload = response.json()
-    assert set(payload.keys()) >= {"product", "segments", "residuals", "summary"}
-    for seg in payload["segments"]:
-        assert set(seg.keys()) >= {"start", "end", "code", "explanation"}

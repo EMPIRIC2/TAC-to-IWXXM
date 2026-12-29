@@ -141,8 +141,6 @@ def test_wmo_region_map_and_lookup_failures(monkeypatch: pytest.MonkeyPatch, tmp
     assert wmo._iso_to_region() == {}
     wmo._iso_to_region.cache_clear()
 
-    assert wmo.normalize_wmo_region(" ") is None
-    assert wmo.normalize_wmo_region(123) is None
     assert wmo.wmo_region_for_icao("ABC") == "unknown"
     assert wmo.wmo_region_for_icao("") == "unknown"
 
@@ -155,7 +153,7 @@ def test_wmo_region_map_and_lookup_failures(monkeypatch: pytest.MonkeyPatch, tmp
     assert wmo.wmo_region_for_icao("KJFK") == "unknown"
 
 
-def test_postgres_old_observation_region_filter_and_purge() -> None:
+def test_postgres_old_observation_window_and_purge() -> None:
     engine = MagicMock()
     store = PostgresStationHealthStore(engine)
     old = datetime.now(UTC) - timedelta(days=120)
@@ -183,7 +181,7 @@ def test_postgres_old_observation_region_filter_and_purge() -> None:
     record_result = MagicMock()
     record_result.mappings.return_value = []
     conn.execute.side_effect = [station_result, record_result]
-    payload = store.list_stations(window_key="bad", region="unknown", grade="a", product=" METAR ", limit=10)
+    payload = store.list_stations(window_key="bad", limit=10)
     assert payload["window"] == "6h"
     conn.execute.side_effect = [station_result, record_result]
     bare = store.list_stations(window_key="6h")
@@ -262,23 +260,3 @@ def test_airport_validator_singleton_reuse() -> None:
     assert first is second
     assert third is first
     reset_airport_validator_for_tests()
-
-
-def test_postgres_list_stations_named_region_key() -> None:
-    engine = MagicMock()
-    store = PostgresStationHealthStore(engine)
-    conn = MagicMock()
-    connect_cm = MagicMock()
-    connect_cm.__enter__.return_value = conn
-    connect_cm.__exit__.return_value = None
-    engine.connect.return_value = connect_cm
-    station_result = MagicMock()
-    station_result.mappings.return_value = [
-        {"icao": "KJFK", "name": "JFK", "country": "US"},
-    ]
-    record_result = MagicMock()
-    record_result.mappings.return_value = []
-    conn.execute.side_effect = [station_result, record_result]
-    payload = store.list_stations(window_key="6h", region="IV", limit=10)
-    assert payload["window"] == "6h"
-    assert isinstance(payload["stations"], list)

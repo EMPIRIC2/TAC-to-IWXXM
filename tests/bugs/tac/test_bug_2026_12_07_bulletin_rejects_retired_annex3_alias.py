@@ -1,11 +1,8 @@
-"""#1801 — convert-bulletin rejects the retired ``annex3`` alias, accepts ICAO_2025.
+"""#1801 — a bulletin file with the retired ``profile`` input is refused by name.
 
-PR #1738 (EV-1025) removed the ``annex3`` / ``iwxxm_us`` wire aliases after the
-2026-10-31 deprecation window. The live gate
-``tests/live/test_tc_live_f6_030_bulletin.py`` still posted ``profile=annex3``
-and failed on staging and prod with HTTP 400 ``invalid_semantic_profile``. The
-server is correct; this module pins both directions so the retired alias stays
-rejected and the canonical id keeps converting.
+The live gate ``tests/live/test_tc_live_f6_030_bulletin.py`` once posted
+``profile=annex3`` after the alias was removed. The API has no profile inputs, so
+any ``profile`` is refused and the same bulletin converts without it.
 
 Trace: F6 / TC-LIVE-F6-030 / EV-1025. Issue: #1801.
 
@@ -43,39 +40,33 @@ def client() -> TestClient:
     api_module.app.dependency_overrides.clear()
 
 
-def _post_bulletin(client: TestClient, **profile_fields: str):
-    bulletin = BULLETIN_FIXTURE.read_bytes()
-    files = {
-        "files": ("metar_multi_ahl_bulletin.txt", bulletin, "text/plain"),
-        "product": (None, "METAR"),
-        "iwxxm_version": (None, "2025-2"),
-        "lint": (None, "false"),
-    }
-    files.update({key: (None, value) for key, value in profile_fields.items()})
-    return client.post("/api/v1/convert-bulletin", files=files)
+def _post_bulletin(client: TestClient, **inputs: str):
+    return client.post(
+        "/api/v1/convert",
+        files={
+            "files": (
+                "metar_multi_ahl_bulletin.txt",
+                BULLETIN_FIXTURE.read_bytes(),
+                "text/plain",
+            )
+        },
+        data={"product": "metar", **inputs},
+    )
 
 
-def test_bug_2026_12_07_retired_annex3_alias_returns_400(client: TestClient) -> None:
-    """``profile=annex3`` is no longer a valid wire value (EV-1025)."""
-    response = _post_bulletin(client, profile="annex3")
-    assert response.status_code == 400, response.text[:400]
-    detail = response.json()["detail"]
-    assert detail["code"] == "invalid_semantic_profile"
-    assert "annex3" in detail["message"]
-
-
-def test_bug_2026_12_07_canonical_conversion_library_returns_200(
-    client: TestClient,
+@pytest.mark.parametrize("profile", ["annex3", "ICAO_2025"])
+def test_bug_2026_12_07_profile_input_is_refused(
+    client: TestClient, profile: str
 ) -> None:
-    """The live gate's replacement field converts the same bulletin."""
-    response = _post_bulletin(client, conversion_library_id="LIB.CONVERSION.ICAO_2025")
-    assert response.status_code == 200, response.text[:400]
-    body = response.json()
-    assert isinstance(body, dict)
-    assert "results" in body or "reports" in body
+    response = _post_bulletin(client, profile=profile)
+    assert response.status_code == 422, response.text[:400]
+    assert response.json()["code"] == "unknown_input"
+    assert "profile" in response.json()["message"]
 
 
-def test_bug_2026_12_07_canonical_profile_id_returns_200(client: TestClient) -> None:
-    """Deprecated ``profile`` field still accepts the canonical id ICAO_2025."""
-    response = _post_bulletin(client, profile="ICAO_2025")
+def test_bug_2026_12_07_bulletin_file_converts(client: TestClient) -> None:
+    response = _post_bulletin(client)
     assert response.status_code == 200, response.text[:400]
+    reports = response.json()["reports"]
+    assert len(reports) == 2
+    assert all(report["iwxxm"] for report in reports)

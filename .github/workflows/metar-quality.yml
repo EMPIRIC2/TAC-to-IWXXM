@@ -19,7 +19,7 @@ on:
       - "packages/tac2iwxxm/tests/fixtures/annex3_golden/metar*"
       - "packages/tac-validate/src/tac_validate/**"
       - "packages/tac-validate/tests/**/metar*"
-      - "apps/backend/src/utilities/conversion.py"
+      - "apps/backend/src/services/convert_reports.py"
       - "apps/backend/src/api.py"
       - "scripts/ci/run_metar_quality.sh"
       - ".github/workflows/metar-quality.yml"

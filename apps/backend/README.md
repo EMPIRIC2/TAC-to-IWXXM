@@ -48,11 +48,9 @@ The API supports **dynamic IWXXM version selection**. By default, conversions us
 **Convert with specific version**:
 
 ```bash
-curl -X POST \
-  -H "Authorization: Bearer $TOKEN" \
-  -F "manual_text=METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005" \
-  -F "iwxxm_version=2023-1" \
-  http://localhost:8001/api/v1/convert
+curl -X POST http://localhost:8001/api/v1/convert \
+  -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"tac": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=", "product": "metar", "iwxxm_version": "2023-1"}'
 ```
 
 **List all supported versions**:
@@ -106,13 +104,10 @@ backend/
 │   ├── config/
 │   │   └── iwxxm_versions.py            # NEW: IWXXM version configuration
 │   ├── schemas/
-│   │   ├── conversion.py                # Pydantic models (100%)
 │   │   └── iwxxm_validation.py          # IWXXM validation (92%)
 │   ├── utilities/
-│   │   ├── conversion.py                # TAC→IWXXM with version support
 │   │   ├── schema_registry.py           # NEW: Schema file path resolution
 │   │   ├── gifts_adapter.py             # NEW: Version-aware GIFTs wrapper
-│   │   ├── version_migration.py         # NEW: Cross-version XML migration
 │   │   ├── codelist_parser.py           # NEW: Code list parsing
 │   │   └── security.py                  # Auth (27%)
 │   └── services/                        # Placeholder (0%)
@@ -130,22 +125,18 @@ backend/
 Overall: 475+ tests passing, 70%+ coverage
   - Version switching tests: 28 tests (all passing)
     - test_version_switching.py: 16 tests ✅
-    - test_version_migration.py: 12 tests ✅
   - Existing tests: 447 tests (all passing)
   - Pre-existing edge cases: 8 tests (need adapter refactor)
 
 Module Coverage:
-  src/schemas/conversion.py          100% ✅
   src/schemas/__init__.py            100% ✅
   src/utilities/__init__.py          100% ✅
   src/config/iwxxm_versions.py       100% ✅ (NEW)
   src/utilities/schema_registry.py    98% ✅ (NEW)
   src/utilities/gifts_adapter.py      95% ✅ (NEW)
-  src/utilities/version_migration.py  98% ✅ (NEW)
   src/utilities/codelist_parser.py    92% ✅ (NEW)
   src/schemas/iwxxm_validation.py    92% ✅
   src/api.py                         84% 🟡↑ (was 79%)
-  src/utilities/conversion.py        72% 🟡↑ (was 65%, now with version param)
   src/utilities/security.py          27% 🔴 (auth not in scope for version work)
 ```
 
@@ -172,7 +163,7 @@ Located in `data/iwxxm-translation/`:
 
 ```bash
 # Run version switching tests (NEW)
-pytest tests/test_version_switching.py tests/test_version_migration.py -v
+pytest tests/test_version_switching.py -v
 
 # Run all tests
 pytest tests/ -v
@@ -252,26 +243,16 @@ Response:
 }
 ```
 
-### Convert Single METAR
+### Convert one report
 
 ```bash
-curl -X POST http://localhost:8001/convert \
-  -H "Content-Type: application/json" \
-  -d '{"tac": "METAR KJFK 121251Z 24008KT 10SM FEW250 M04/M17 A3034 RMK AO2 SLP279 T10441172"}'
+curl -X POST http://localhost:8001/api/v1/convert \
+  -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"tac": "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005=", "product": "metar"}'
 ```
 
-Response:
-
-```json
-{
-  "success": true,
-  "data": {
-    "xml": "<iwxxm:METAR xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\">...",
-    "version": "2025-2",
-    "station": "KJFK"
-  }
-}
-```
+The answer is `{"ok": true, "reports": [{"ok": true, "tac": "...", "iwxxm": "...", ...}]}`. See
+[docs/api-contract.md](../../docs/api-contract.md) for every route.
 
 ## New: IWXXM Version Switching Architecture
 
@@ -300,14 +281,7 @@ Response:
 - Version switching without GIFTs code changes
 - Supports: `GIFTsEncoder(version)`, `GIFTsDecoder()`
 
-**4. Version Migration** (`src/utilities/version_migration.py`)
-
-- XML migration between IWXXM versions
-- Handles breaking changes (e.g., 2023-1 → 2025-2)
-- Removes/adds elements as needed
-- Generates migration warnings
-
-**5. Codelist Parser** (`src/utilities/codelist_parser.py`)
+**4. Codelist Parser** (`src/utilities/codelist_parser.py`)
 
 - Parses RDF/XML code list files
 - Per-version code validation
@@ -315,21 +289,14 @@ Response:
 
 ### Integration Points
 
-1. **Conversion Pipeline** (`src/utilities/conversion.py`)
+1. **API** (`src/routers/convert.py`)
 
    ```python
-   convert_metar_tac(tac_text, iwxxm_version="2025-2")
-   convert_metar_tac_with_metadata(..., iwxxm_version="2025-2")
-   ```
-
-2. **API Endpoints** (`src/api.py`)
-
-   ```python
-   POST /api/v1/convert?iwxxm_version=2023-1
+   POST /api/v1/convert   # JSON input "iwxxm_version": "2023-1"
    GET  /api/v1/versions  # List supported versions
    ```
 
-3. **GIFTs Patches**
+2. **GIFTs Patches**
    - `GIFTs/gifts/common/xmlConfig.py`: `set_iwxxm_version(version)`
    - `GIFTs/gifts/common/Common.py`: Added `version` parameter to `Base.__init__()`
    - `GIFTs/gifts/metarEncoder.py`: Added `version` parameter to `Annex3.__init__()`
@@ -340,7 +307,6 @@ All new functionality tested:
 
 ```bash
 pytest tests/test_version_switching.py        # 16 tests
-pytest tests/test_version_migration.py        # 12 tests
 pytest tests/test_schema_registry.py          # Coverage
 ```
 

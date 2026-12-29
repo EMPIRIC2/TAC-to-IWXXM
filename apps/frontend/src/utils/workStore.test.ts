@@ -56,7 +56,6 @@ describe('work store', () => {
     const stored = readStored();
     expect(stored.activeId).toBe('a');
     expect(stored.options.multiple).toBe(true);
-    expect(stored.options.keepRemarks).toBe(true);
     expect(stored.draftSessionId).toBe('s');
   });
 

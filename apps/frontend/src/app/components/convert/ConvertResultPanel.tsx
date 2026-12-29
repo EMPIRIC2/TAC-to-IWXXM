@@ -14,7 +14,6 @@ import { ConvertFilesList, type FilesActions } from './ConvertFilesList';
 import {
   notesSummary,
   plainNotes,
-  profileEdition,
   resultStage,
   resultStrip,
   validationSummary,
@@ -185,7 +184,7 @@ export function ConvertResultPanel(props: ConvertResultPanelProps) {
           <p className="wp-small mt-[0.714rem] mb-0">
             {WORK_COPY.profileLabel}{' '}
             <WorkTip term={WORK_COPY.annex3} tip={WORK_COPY.annex3Tip} />{' '}
-            {profileEdition(report.semanticProfile)}
+            {WORK_COPY.annex3Edition}
           </p>
         </div>
       </WorkAccordion>

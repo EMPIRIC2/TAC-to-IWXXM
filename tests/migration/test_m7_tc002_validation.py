@@ -26,10 +26,8 @@ class TestM7Tc002ValidationGate:
         assert INTEGRATION_SMOKE.is_file()
         source = INTEGRATION_SMOKE.read_text(encoding="utf-8")
         assert "class TestF2ValidationSmoke" in source
-        assert "test_comprehensive_validate_known_good_metar" in source
-        assert 'payload["is_valid"] is True' in source
-        assert "test_validation_router_tac_validate" in source
-        assert 'payload["passed"] is True' in source
+        assert "test_validate_known_good_metar" in source
+        assert 'payload["ok"] is True' in source
 
     def test_makefile_runs_integration_suite(self) -> None:
         makefile = MAKEFILE.read_text(encoding="utf-8")

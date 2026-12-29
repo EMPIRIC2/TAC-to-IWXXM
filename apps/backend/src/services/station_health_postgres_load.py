@@ -28,14 +28,12 @@ def load_window_rows(
     engine: Engine,
     *,
     cutoff: datetime,
-    product_filter: str | None,
     icao_filter: tuple[str, ...] | None = None,
-    query: str | None = None,
 ) -> tuple[dict[str, dict[str, Any]], list[StationRecord]]:
     """
     Load registry rows and windowed TAC records from Postgres.
 
-    The ``icao`` and ``q`` filters are pushed into the registry ``WHERE``
+    The ``icao`` filter is pushed into the registry ``WHERE``
     clause and into a sub-select on the records query, not Python loops.
 
     Parameters
@@ -44,12 +42,8 @@ def load_window_rows(
         Sync SQLAlchemy engine.
     cutoff : object
         Inclusive lower bound for ``observed_at``.
-    product_filter : object
-        Optional product filter.
     icao_filter : tuple[str, ...] | None
         Parsed ``icao`` list filter.
-    query : str | None
-        Normalised ``q`` filter.
 
     Returns
     -------
@@ -57,13 +51,10 @@ def load_window_rows(
         Station map and observation rows.
 
     """
-    where_sql, where_params = registry_filter_sql(icao_filter, query)
+    where_sql, where_params = registry_filter_sql(icao_filter, None)
     registry_where = f"WHERE {where_sql} " if where_sql else ""
     record_clauses = ["observed_at >= :cutoff"]
     record_params: dict[str, Any] = {"cutoff": cutoff, **where_params}
-    if product_filter:
-        record_clauses.append("product = :product")
-        record_params["product"] = product_filter
     if where_sql:
         record_clauses.append(f"icao IN (SELECT icao FROM station_registry WHERE {where_sql})")
     try:

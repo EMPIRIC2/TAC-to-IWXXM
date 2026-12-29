@@ -94,28 +94,26 @@ def test_conversion_endpoint_valid_tac():
     headers = _live_auth_headers()
     response = requests.post(
         f"{BACKEND_URL.rstrip('/')}/api/v1/convert",
-        json={"metars": [VALID_METAR], "version": "2025-2"},
+        json={"tac": VALID_METAR, "product": "metar"},
         headers=headers,
         timeout=30,
     )
     assert response.status_code == 200, response.text
-    payload = response.json()
-    assert payload.get("successful", 0) >= 1
-    assert payload.get("results")
+    (report,) = response.json()["reports"]
+    assert report["iwxxm"], report["issues"]
 
 
 def test_conversion_endpoint_invalid_tac():
     headers = _live_auth_headers()
     response = requests.post(
         f"{BACKEND_URL.rstrip('/')}/api/v1/convert",
-        json={"metars": [BAD_METAR]},
+        json={"tac": BAD_METAR, "product": "metar"},
         headers=headers,
         timeout=30,
     )
-    assert response.status_code in (200, 400), response.text
+    assert response.status_code in (200, 422), response.text
     if response.status_code == 200:
-        payload = response.json()
-        assert payload.get("failed", 0) >= 1 or payload.get("errors")
+        assert response.json()["ok"] is False
 
 
 def test_conversion_endpoint_empty_payload_no_input():
@@ -126,4 +124,4 @@ def test_conversion_endpoint_empty_payload_no_input():
         headers=headers,
         timeout=30,
     )
-    assert response.status_code in (400, 422), response.text
+    assert response.status_code == 422, response.text
