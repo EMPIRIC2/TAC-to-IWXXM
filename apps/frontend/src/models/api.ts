@@ -30,22 +30,6 @@ export interface ApiError {
 }
 
 /**
- * Auth-gated mass file/folder ingest with server-side caps and sniff guards.
- *
- * **Endpoint**: POST /api/v1/ingest/mass
- *
- * Client expands folder picks to files before upload; zip archives may be sent
- * as-is for server unpack ([Corpus: product §F33], [Corpus: api]).
- *
- * @param params.files - Multipart files and/or ``.zip`` archives
- * @param params.accessToken - Required Bearer JWT
- * @param params.signal - Optional abort signal
- * @returns Per-file accept/reject list and summary counts
- * @example
- * const _ = true;
- */
-
-/**
  * One code-name dictionary row from GET /code-name-dictionary.
  * @example
  * const _ = true;

@@ -626,33 +626,6 @@ class TestE2EVersionAndSchemaEndpoints:
                 # Optional fields: status, rc_version, description
 
 
-# =============================================================================
-# E2E Tests: Validation Endpoints
-# =============================================================================
-
-
-# =============================================================================
-# E2E Tests: ICAO OPMET Endpoints
-# =============================================================================
-
-
-# =============================================================================
-# E2E Tests: Enhanced Evaluation Job Workflow
-# NOTE: TEMPORARILY SUSPENDED - Background job processing will be re-enabled later
-# =============================================================================
-
-# -----------------------------------------------------------------------------
-# Active replacements for retired/suspended e2e suites ([Corpus: tests] no skip)
-# -----------------------------------------------------------------------------
-
-# OpenAPI contract fixture anchors (tests/contracts/openapi-interactions.json):
-# /api/v1/eval/jobs/{job_id}
-# /api/v1/eval/jobs/{job_id}/results
-# /api/v1/translation/statistics/by-region
-# /api/v1/translation/statistics/recent
-# /api/v1/translation/statistics
-
-
 @pytest.mark.asyncio
 async def test_convert_endpoint_still_primary_e2e_path(e2e_client, e2e_auth_token):
     """Core convert path remains the supported e2e surface after eval suite trim."""

@@ -247,9 +247,6 @@ def test_multipart_intake_unchanged_rejects_json_on_lint(client: TestClient) -> 
     assert response.status_code in {415, 422}
 
 
-# --- convert-zip (high-churn but ZIP, not msgspec JSON) -----------------------------
-
-
 # --- Auth routes restored (F31) - pydantic, not msgspec -----------------------------
 
 

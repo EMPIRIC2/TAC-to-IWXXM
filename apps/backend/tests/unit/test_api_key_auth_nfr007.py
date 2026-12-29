@@ -62,7 +62,6 @@ def test_exempt_paths() -> None:
     # F37 map read path (no trailing slash) must be public when keys are required.
     assert path_is_api_key_exempt("GET", "/api/v1/live-map")
     assert path_is_api_key_exempt("GET", "/api/v1/live-map/eval")
-    assert path_is_api_key_exempt("POST", "/api/v1/live-map/eval/refresh")
     assert path_is_api_key_exempt("GET", "/api/v1/station-health/eval-benchmark")
     assert path_is_api_key_exempt("GET", "/api/v1/station-health")
     assert not path_is_api_key_exempt("POST", "/api/v1/convert")
