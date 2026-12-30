@@ -16,12 +16,20 @@ const DISTANCES: Record<string, [string, string]> = {
   KM: ['km', 'km radius'],
 };
 
-/** The pair of numbers of one position in the file. */
+/**
+ * The pair of numbers of one position in the file.
+ * @example
+ * // pointSlice(region, 'N2706 W07306');
+ */
 export function pointSlice(region: XmlRegion, point: string): XmlSlice | null {
   return pairOf(region.xml, coordinatePairs(region, 'gml:pos'), point);
 }
 
-/** Corners as parts, without the last one when it closes the area. */
+/**
+ * Corners as parts, without the last one when it closes the area.
+ * @example
+ * // cornerPoints('N10 W060 - N12 W060 - N10 W060').length; // 2
+ */
 export function cornerPoints(text: string): string[] {
   const points = Array.from(text.matchAll(new RegExp(POINT, 'g')), ([point]) =>
     point.replace(/\s+/g, ' '),
@@ -53,7 +61,11 @@ const CLOSED_AREA: Rule = {
   },
 };
 
-/** Circle around the cyclone centre. */
+/**
+ * Circle around the cyclone centre.
+ * @example
+ * // circleFound('WI 250NM OF TC CENTRE', region);
+ */
 export function circleFound(text: string, scope: XmlRegion): Found {
   const [, distance, unit] = /WI\s+(\d+)(NM|KM)/.exec(text) as RegExpExecArray;
   const radius = Number(distance);

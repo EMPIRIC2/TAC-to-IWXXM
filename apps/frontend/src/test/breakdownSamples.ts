@@ -95,13 +95,21 @@ export function rowsOf(report: WorkReport, result: Breakdown, tac: string): stri
   );
 }
 
-/** Rows of one recorded report's group: `TAC | meaning | IWXXM`. */
+/**
+ * Rows of one recorded report's group: `TAC | meaning | IWXXM`.
+ * @example
+ * // recordedRows('metar', '29/24').length; // 2
+ */
 export function recordedRows(name: RecordedName, tac: string): string[] {
   const report = recordedReport(name);
   return rowsOf(report, breakdown(report), tac);
 }
 
-/** Words of one recorded report's group. */
+/**
+ * Words of one recorded report's group.
+ * @example
+ * // recordedWords('metar', '29/24');
+ */
 export function recordedWords(name: RecordedName, tac: string): string | undefined {
   return breakdown(recordedReport(name)).groups.find((group) => group.tac === tac)
     ?.words;

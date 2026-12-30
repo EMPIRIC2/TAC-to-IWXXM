@@ -40,6 +40,9 @@ test.describe('Breakdown', () => {
   test('AC29 AC30 shows each part with its piece of the file, and keeps the report on reload', async ({
     page,
   }) => {
+    await openPublicConverter(page);
+    // Opposite state: Convert has the side menu.
+    await expect(page.getByTestId('shell-side-nav')).toBeVisible();
     await openBreakdown(page);
     await expect(page.getByTestId('shell-side-nav')).toHaveCount(0);
     await expect(page.getByTestId('breakdown-cell')).toHaveCount(12);
@@ -62,7 +65,7 @@ test.describe('Breakdown', () => {
   test('AC29 says there is no report in a new tab', async ({ page }) => {
     await page.goto('/breakdown');
     await expect(page.getByTestId('breakdown-empty')).toContainText('No report');
-    await page.getByRole('link', { name: 'Convert a report' }).click();
+    await page.getByRole('link', { name: 'Convert a report', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
@@ -70,13 +73,13 @@ test.describe('Breakdown', () => {
     page,
   }) => {
     await openBreakdown(page);
-    await page.getByRole('button', { name: 'File header' }).click();
+    await page.getByRole('button', { name: 'File header', exact: true }).click();
     await expect(page.getByTestId('breakdown-panel')).toContainText('<?xml version');
-    await page.getByRole('button', { name: 'Table' }).click();
+    await page.getByRole('button', { name: 'Table', exact: true }).click();
     await expect(page.getByTestId('breakdown-row')).toHaveCount(15);
 
     const saved = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download CSV' }).click();
+    await page.getByRole('button', { name: 'Download CSV', exact: true }).click();
     const file = await saved;
     expect(file.suggestedFilename()).toMatch(/-breakdown\.csv$/);
     const csv = await readFile(await file.path(), 'utf8');
@@ -85,8 +88,10 @@ test.describe('Breakdown', () => {
 
     await page.emulateMedia({ media: 'print' });
     await expect(page.getByTestId('breakdown-table')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Print' })).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Breakdown' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeHidden();
+    await expect(
+      page.getByRole('heading', { name: 'Breakdown', exact: true }),
+    ).toBeHidden();
     await expect(page.getByRole('contentinfo')).toBeHidden();
   });
 

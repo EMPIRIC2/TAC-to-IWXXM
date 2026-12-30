@@ -47,5 +47,9 @@ const SIDES: Record<number, string> = {
   10: 'ten',
 };
 
-/** Number of sides in words. */
+/**
+ * Number of sides in words.
+ * @example
+ * // sidesWord(4); // 'four'
+ */
 export const sidesWord = (sides: number) => SIDES[sides] ?? String(sides);

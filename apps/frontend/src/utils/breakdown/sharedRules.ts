@@ -29,7 +29,11 @@ export const NOTES = {
   eruption: 'One line splits in two: the time moves into the volcano record.',
 } as const;
 
-/** Next time value of this day and time: `24`, `1200`. */
+/**
+ * Next time value of this day and time: `24`, `1200`.
+ * @example
+ * // timeSlice(region, 'gml:timePosition', '24', '1200');
+ */
 export function timeSlice(
   region: XmlRegion,
   element: string,
@@ -41,7 +45,11 @@ export function timeSlice(
   );
 }
 
-/** Day, time and Z parts of a `241200Z` group. */
+/**
+ * Day, time and Z parts of a `241200Z` group.
+ * @example
+ * // dayTimeParts(region, '24', '1200').length; // 3
+ */
 export function dayTimeParts(
   region: XmlRegion,
   day: string,
@@ -55,7 +63,11 @@ export function dayTimeParts(
   ];
 }
 
-/** `24th 12:00` or, with `comma`, `24th, 12:00`. */
+/**
+ * `24th 12:00` or, with `comma`, `24th, 12:00`.
+ * @example
+ * // dayClock('24', '1200'); // '24th, 12:00'
+ */
 export const dayClock = (day: string, hhmm: string) =>
   `${ordinal(day)}, ${clock(hhmm)}`;
 

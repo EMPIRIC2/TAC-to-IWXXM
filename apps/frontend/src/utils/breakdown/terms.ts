@@ -66,14 +66,26 @@ const INTENSITIES: Record<string, string> = {
 /** Pattern of a weather code: intensity, descriptor, weather. */
 export const WEATHER_CODE = `(\\+|-|VC)?(${Object.keys(DESCRIPTORS).join('|')})?((?:${Object.keys(PHENOMENA).join('|')}){0,3})`;
 
-/** First letter in upper case. */
+/**
+ * First letter in upper case.
+ * @example
+ * // capital('light rain'); // 'Light rain'
+ */
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Name in lower case with capitals: `PIARCO` gives `Piarco`. */
+/**
+ * Name in lower case with capitals: `PIARCO` gives `Piarco`.
+ * @example
+ * // nameCase('PIARCO'); // 'Piarco'
+ */
 export const nameCase = (text: string) =>
   text.toLowerCase().replace(/(^|[\s-])[a-z]/g, (letter) => letter.toUpperCase());
 
-/** Whole number with separators: `1800` gives `1,800`. */
+/**
+ * Whole number with separators: `1800` gives `1,800`.
+ * @example
+ * // grouped(1800); // '1,800'
+ */
 export const grouped = (value: number) => value.toLocaleString('en-US');
 
 /**
@@ -164,11 +176,19 @@ const POINT_NAMES: Record<string, string> = {
 /** Pattern of a compass point. */
 export const COMPASS_CODE = [...COMPASS].sort((a, b) => b.length - a.length).join('|');
 
-/** Compass point in words: `NNE` gives `north-north-east`. */
+/**
+ * Compass point in words: `NNE` gives `north-north-east`.
+ * @example
+ * // compassWords('NNE'); // 'north-north-east'
+ */
 export const compassWords = (point: string) =>
   Array.from(point, (letter) => POINT_NAMES[letter]).join('-');
 
-/** Compass point in degrees: `W` gives 270, `N` gives 360. */
+/**
+ * Compass point in degrees: `W` gives 270, `N` gives 360.
+ * @example
+ * // compassDegrees('W'); // 270
+ */
 export const compassDegrees = (point: string) => COMPASS.indexOf(point) * 22.5 || 360;
 
 /** Speed units: TAC code, short unit, unit name, IWXXM code. */
@@ -178,14 +198,26 @@ export const SPEED_UNITS: Record<string, [string, string, string]> = {
   KMH: ['km/h', 'kilometres per hour', 'km/h'],
 };
 
-/** Number with a minus sign for `M`: `M02` gives -2. */
+/**
+ * Number with a minus sign for `M`: `M02` gives -2.
+ * @example
+ * // signedNumber('M02'); // -2
+ */
 export const signedNumber = (text: string) =>
   Number(text.replace('M', '-').replace('-00', '0'));
 
-/** Number with a real minus sign, for words. */
+/**
+ * Number with a real minus sign, for words.
+ * @example
+ * // signedWords(-2); // '−2'
+ */
 export const signedWords = (value: number) => String(value).replace('-', '−');
 
-/** Day of the month: `23` gives `23rd`. */
+/**
+ * Day of the month: `23` gives `23rd`.
+ * @example
+ * // ordinal('23'); // '23rd'
+ */
 export function ordinal(day: string | number): string {
   const value = Number(day);
   const teen = value > 10 && value < 14;
@@ -193,7 +225,11 @@ export function ordinal(day: string | number): string {
   return `${value}${(!teen && end) || 'th'}`;
 }
 
-/** Clock time: `1200` gives `12:00`. */
+/**
+ * Clock time: `1200` gives `12:00`.
+ * @example
+ * // clock('1200'); // '12:00'
+ */
 export const clock = (hhmm: string) =>
   `${hhmm.slice(0, 2)}:${hhmm.length > 2 ? hhmm.slice(2, 4) : '00'}`;
 
@@ -202,6 +238,10 @@ const MONTHS =
     ' ',
   );
 
-/** Date in words: `20240923` gives `23 September`. */
+/**
+ * Date in words: `20240923` gives `23 September`.
+ * @example
+ * // dayMonth('20240923'); // '23 September'
+ */
 export const dayMonth = (date: string) =>
   `${Number(date.slice(6, 8))} ${MONTHS[Number(date.slice(4, 6)) - 1]}`;

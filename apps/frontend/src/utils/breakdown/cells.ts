@@ -12,7 +12,7 @@ const LONG_CHARACTERS = 16;
 /**
  * Look of one cell.
  * @example
- * const cell = { group, isFirst: false, isWide: false, size: 'large' };
+ * // const cell = { group, isFirst: false, isWide: false, size: 'large' };
  */
 export interface BreakdownCell {
   group: BreakdownGroup;
