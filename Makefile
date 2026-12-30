@@ -18,7 +18,7 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	tests
 
 .PHONY: install test test-unit vendor-sync fetch-iwxxm-schemas verify-iwxxm-official-pins \
-	test-official-schema-quality export-iwxxm-versions openapi-refresh sbom sbom-check tip-diff-iwxxm \
+	test-official-schema-quality export-iwxxm-versions openapi-refresh update-reference-locations sbom sbom-check tip-diff-iwxxm \
 	pypi-calver-bump \
 	iwxxm-us-compat-smoke codelist-uri-drift \
 	test-unit-workspace test-unit-workspace-py test-unit-shared-py test-unit-shared-js test-unit-workspace-js \
@@ -505,6 +505,10 @@ export-iwxxm-versions:
 openapi-refresh:
 	$(UV) run python scripts/openapi/export_openapi.py
 	$(PNPM) --filter @metar/frontend run openapi:generate
+
+# Beacon and airport locations that ship with reference-lookup. Look at the diff before a commit.
+update-reference-locations:
+	$(UV) run python scripts/utilities/update_reference_locations.py
 
 # EV-repo-docs-cleanup — CycloneDX SBOM from uv export (replaces docs/dependency-inventory.md)
 sbom:

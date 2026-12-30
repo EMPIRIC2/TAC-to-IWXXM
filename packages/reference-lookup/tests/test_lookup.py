@@ -1,17 +1,19 @@
-"""Lookup tests use a copied OurAirports fixture and never open the live host."""
+"""Lookup tests use a copied OurAirports fixture or the files of the package.
+
+[Corpus: tests TC-SPEED-001 TC-SPEED-002]
+"""
 
 from __future__ import annotations
 
-import csv
 import socket
+from collections.abc import Iterator
 from pathlib import Path
 
-import httpx
 import pytest
 import reference_lookup.lookup as lookup_mod
 import reference_lookup.pytest_plugin as plugin
 from reference_lookup import SourceUnavailable, lookup_coordinate, set_coordinate_source
-from reference_lookup.lookup import CsvCoordinateSource, LiveOurAirportsSource
+from reference_lookup.lookup import CsvCoordinateSource, ShippedSource
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 NAVAIDS = (FIXTURES / "navaids.csv").read_text(encoding="utf-8")
@@ -63,10 +65,10 @@ def test_bad_coordinate_and_missing_columns() -> None:
         CsvCoordinateSource("name\n", "ident,latitude_deg,longitude_deg\n")
 
 
-def test_pytest_default_does_not_download() -> None:
+def test_tests_use_the_source_of_a_deployed_app() -> None:
+    """TC-SPEED-004: a test sees the same places as a user."""
     set_coordinate_source(None)
-    with pytest.raises(SourceUnavailable):
-        lookup_coordinate("SRQ")
+    assert isinstance(lookup_mod.current_source(), ShippedSource)
 
 
 def test_injected_source_and_unexpected_error() -> None:
@@ -88,122 +90,64 @@ def test_injected_source_and_unexpected_error() -> None:
         set_coordinate_source(None)
 
 
-def test_live_source_is_process_wide(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.setattr(lookup_mod, "_live", None)
-    try:
-        first = lookup_mod.live_source()
-        assert lookup_mod.current_source() is first
-        assert lookup_mod.live_source() is first
-    finally:
-        monkeypatch.setattr(lookup_mod, "_live", None)
+@pytest.fixture
+def shipped(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Use the source of a deployed app, with every connection refused."""
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("a lookup opened a connection")
+
+    monkeypatch.setattr(socket, "socket", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    lookup_mod.shipped_index.cache_clear()
+    yield
+    lookup_mod.shipped_index.cache_clear()
 
 
-def _response(url: str, status: int, text: str) -> httpx.Response:
-    return httpx.Response(status, text=text, request=httpx.Request("GET", url))
+@pytest.mark.parametrize(
+    ("ident", "lat", "lon"),
+    [("SRQ", 27.3978, -82.554298), ("ABQ", 35.0438, -106.816), ("ksrq", 27.394631, -82.554359)],
+)
+@pytest.mark.usefixtures("shipped")
+def test_shipped_locations_need_no_connection(ident: str, lat: float, lon: float) -> None:
+    """TC-SPEED-001: the first lookup of a process reads the files in the package."""
+    assert lookup_coordinate(ident) == pytest.approx((lat, lon), abs=1e-3)
 
 
-def _handler(calls: list[str]) -> httpx.MockTransport:
-    def respond(request: httpx.Request) -> httpx.Response:
-        calls.append(str(request.url))
-        if str(request.url).endswith("navaids.csv"):
-            return httpx.Response(200, text=NAVAIDS)
-        if str(request.url).endswith("airports.csv"):
-            return httpx.Response(200, text=AIRPORTS)
-        return httpx.Response(404, text="missing")
+@pytest.mark.usefixtures("shipped")
+def test_a_beacon_reads_the_beacon_file_only_and_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """TC-SPEED-001: a conversion never waits for the large airport file."""
+    read: list[str] = []
+    original = Path.read_text
 
-    return httpx.MockTransport(respond)
+    def spy(self: Path, *args: str, **kwargs: str) -> str:
+        read.append(self.name)
+        return original(self, *args, **kwargs)
 
-
-def test_live_download_is_cached() -> None:
-    calls: list[str] = []
-    client = httpx.Client(transport=_handler(calls))
-    source = LiveOurAirportsSource(client)
-    assert source.lookup("SRQ")[0] == pytest.approx(27.39780044555664)
-    assert source.lookup("KSRQ")[0] == pytest.approx(27.394631)
-    assert len(calls) == 2
+    monkeypatch.setattr(Path, "read_text", spy)
+    lookup_coordinate("SRQ")
+    lookup_coordinate("ABQ")
+    assert read == ["navaids.csv"]
 
 
-def test_live_http_error_and_timeout() -> None:
-    def fail(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(500, text="down")
-
-    source = LiveOurAirportsSource(httpx.Client(transport=httpx.MockTransport(fail)))
+@pytest.mark.parametrize("ident", ["LWT", "CLE", "OKC", "QQQ", "SR", "KS-Q"])
+@pytest.mark.usefixtures("shipped")
+def test_shipped_misses_are_unavailable(ident: str) -> None:
+    """TC-SPEED-001: an ambiguous, foreign, unknown or malformed id still falls back to the table."""
     with pytest.raises(SourceUnavailable):
-        source.lookup("SRQ")
-
-    def timeout(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectTimeout("timed out")
-
-    source = LiveOurAirportsSource(httpx.Client(transport=httpx.MockTransport(timeout)))
-    with pytest.raises(SourceUnavailable):
-        source.lookup("SRQ")
+        lookup_coordinate(ident)
 
 
-def test_default_client_downloads_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    import reference_lookup.sources as sources_mod
-
-    calls: list[str] = []
-
-    class FakeClient:
-        def __init__(self, timeout: float) -> None:
-            assert timeout == lookup_mod.TIMEOUT_SECONDS
-
-        def __enter__(self) -> FakeClient:
-            return self
-
-        def __exit__(self, *_args: object) -> bool:
-            calls.append("closed")
-            return False
-
-        def get(self, url: str) -> httpx.Response:
-            calls.append(url)
-            if url.endswith("navaids.csv"):
-                return _response(url, 200, NAVAIDS)
-            return _response(url, 200, AIRPORTS)
-
-    monkeypatch.setattr(sources_mod.httpx, "Client", FakeClient)
-    source = LiveOurAirportsSource()
-    assert source.lookup("SRQ")[1] == pytest.approx(-82.5542984008789)
-    assert calls[-1] == "closed"
-    assert sum(1 for item in calls if item.endswith(".csv")) == 2
-
-
-def test_read_wraps_csv_and_unicode_errors() -> None:
-    import reference_lookup.csv_index as csv_index_mod
-
-    class FakeClient:
-        def get(self, url: str) -> httpx.Response:
-            return _response(url, 200, "ident,latitude_deg,longitude_deg\n")
-
-        def raise_for_status(self) -> None:
-            return None
-
-    def boom(*_args: object, **_kwargs: object) -> csv.DictReader:
-        raise csv.Error("bad")
-
-    original = csv_index_mod.csv.DictReader
-    csv_index_mod.csv.DictReader = boom  # type: ignore[method-assign, assignment]
-    try:
-        with pytest.raises(SourceUnavailable):
-            lookup_mod._read(FakeClient())  # type: ignore[arg-type]
-    finally:
-        csv_index_mod.csv.DictReader = original  # type: ignore[method-assign]
-
-    class BadText:
-        def raise_for_status(self) -> None:
-            return None
-
-        @property
-        def text(self) -> str:
-            raise UnicodeError("bad")
-
-    class BadClient:
-        def get(self, url: str) -> BadText:
-            return BadText()
-
-    with pytest.raises(SourceUnavailable):
-        lookup_mod._read(BadClient())  # type: ignore[arg-type]
+@pytest.mark.parametrize(("name", "length", "least"), [("navaids", 3, 2400), ("airports", 4, 35000)])
+def test_shipped_files_are_complete_and_hold_only_what_is_used(name: str, length: int, least: int) -> None:
+    """TC-SPEED-002: the shipped files are whole, sorted and small."""
+    path = Path(lookup_mod.__file__).parent / "data" / f"{name}.csv"
+    header, *rows = path.read_text(encoding="utf-8").splitlines()
+    idents = [row.split(",")[0] for row in rows]
+    assert header == "ident,latitude_deg,longitude_deg"
+    assert {len(ident) for ident in idents} == {length}
+    assert idents == sorted(idents)
+    assert len(set(idents)) > least
 
 
 def test_socket_guard_blocks_ourairports_and_allows_other_hosts(monkeypatch: pytest.MonkeyPatch) -> None:

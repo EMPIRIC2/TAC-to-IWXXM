@@ -5,9 +5,7 @@ description = "Look up navaid and ICAO station coordinates for TAC to IWXXM work
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
-dependencies = [
-  "httpx==0.28.1",
-]
+dependencies = []
 
 [project.entry-points.pytest11]
 reference_lookup_guard = "reference_lookup.pytest_plugin"

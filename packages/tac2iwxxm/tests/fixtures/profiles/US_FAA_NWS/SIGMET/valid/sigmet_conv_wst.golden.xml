@@ -83,7 +83,7 @@
                         <gml:PolygonPatch>
                           <gml:exterior>
                             <gml:LinearRing>
-                              <gml:posList>44.0433 -96.4759 41.4715 -98.6887 40.3909 -102.0574 42.5651 -101.8024 44.0433 -96.4759</gml:posList>
+                              <gml:posList>44.1108 -96.5149 40.3764 -98.3536 40.3863 -102.0553 42.5549 -101.7987 44.1108 -96.5149</gml:posList>
                             </gml:LinearRing>
                           </gml:exterior>
                         </gml:PolygonPatch>

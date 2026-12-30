@@ -108,6 +108,13 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   follow-up. [Corpus: api]
 
 ### Changed
+- A SIGMET that places its area by a radio beacon, such as `FROM SRQ`, no longer waits for a
+  download. The beacon and airport locations ship with the app, and `make update-reference-locations`
+  refreshes them. Before, the first such report after each restart downloaded 4.5 MB, and that API
+  copy answered nothing else until the download ended (D-049). [Corpus: product §F6]
+- The answer of `POST /api/v1/convert` has a `Server-Timing` header with the time of each step, and
+  `/metrics` has `conversion_step_duration_seconds`, so a slow conversion shows which step was slow.
+  [Corpus: api]
 - IWXXM Schematron now runs on a full XSLT2 engine (SaxonC-HE through `saxonche`,
   with the SchXslt compiler). Every official rule is evaluated, so a valid file
   reads "Passed" again instead of "Partly checked", and faults the Rust engine
@@ -203,6 +210,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   allows `RATE_LIMIT_PUBLIC_PER_MIN` requests per minute for each API key and IP address. The
   default is now 120; it was 60.
   `/health` has no limit (NFR-007, TC-API-005). [Corpus: api] [Corpus: env]
+- A SIGMET or AIRMET that names a US radio beacon no longer gets a place in another country.
+  `FROM OKC` was in Japan, `FROM CLE` in Spain and `FROM SLC` in Slovakia. The beacon file now has
+  US beacons and Canadian VORs only. A beacon that is only in another country is now unknown, and
+  the report keeps its text as not translated. The checked-in positions of OBH, FSD, MSS, OKC and
+  SLC are corrected from FAA data (D-050, TC-SPEED-004). [Corpus: product §F6] [Corpus: data-integrations]
 - Station health: Needs action now lists every result below the target. It stopped at 20, so a
   station such as TTPP could be missing with no sign of it. [Corpus: product §F39] [Corpus: fr FR-095]
 - A SIGMET or AIRMET with `TEST` after the FIR or CTA name is now marked non-operational, for

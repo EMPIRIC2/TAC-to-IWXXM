@@ -18,6 +18,16 @@ python parse_airports_csv.py [input_file.csv] [options]
 - Handles elevation data
 - Validates airport identifiers
 
+### update_reference_locations.py
+Downloads the beacon and airport locations of OurAirports and writes the small files that ship with
+`packages/reference-lookup`. The beacon file keeps US beacons and Canadian VORs only (D-050). Look at
+the changed lines before you commit them.
+
+**Usage:**
+```bash
+make update-reference-locations
+```
+
 ### create_admin_user.py
 Creates admin users in the Supabase authentication system.
 
