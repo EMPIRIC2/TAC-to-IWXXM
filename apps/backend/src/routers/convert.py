@@ -94,7 +94,12 @@ async def _read_form(request: Request) -> tuple[ConvertOptions, list[str]]:
         items = form.multi_items()
         files = [value for name, value in items if name == "files" and isinstance(value, UploadFile)]
         # A file under another name is named by the model as an unknown input.
-        fields = {name: value if isinstance(value, str) else "" for name, value in items if name != "files"}
+        fields: dict[str, str | bool] = {
+            name: value if isinstance(value, str) else "" for name, value in items if name != "files"
+        }
+        # A form has only text values.
+        if fields.get("keep_remarks") in {"true", "false"}:
+            fields["keep_remarks"] = fields["keep_remarks"] == "true"
         options = _parse(ConvertOptions, json.dumps(fields))
         if not files:
             raise api_error(422, "missing_input", "files: at least one file is needed", "Or send tac as JSON.")

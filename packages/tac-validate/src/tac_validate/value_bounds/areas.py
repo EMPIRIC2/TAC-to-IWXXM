@@ -10,10 +10,13 @@ from tac_validate.value_bounds.spans import Part
 MAX_FLIGHT_LEVEL = 650
 MAX_MOVEMENT = {"KT": 150, "KMH": 300}
 
-_POSITION = re.compile(r"(?<![A-Z0-9])(?:[NS](?P<lat>\d{2})|[EW](?P<lon>\d{3}))(?P<minutes>\d{2})?(?![A-Z0-9])")
+# Not the number after the word SIGMET or AIRMET, such as N12.
+_POSITION = re.compile(
+    r"(?<![A-Z0-9])(?<!SIGMET )(?<!AIRMET )(?:[NS](?P<lat>\d{2})|[EW](?P<lon>\d{3}))(?P<minutes>\d{2})?(?![A-Z0-9])"
+)
 _LEVEL = re.compile(r"(?<![A-Z0-9])FL(\d{3})(?![A-Z0-9])")
 _LAYER = re.compile(r"(?<![A-Z0-9])(FL)?(\d{3,5})/(FL)?(\d{3,5})(FT|M)?(?![A-Z0-9/])")
-_MOVEMENT = re.compile(r"\bMOV:?\s+[NSEW]{1,3}\b(?:\s+((\d+)(KT|KMH))(?![A-Z0-9]))?")
+_MOVEMENT = re.compile(r"\bMOV:?\s+[NSEW]{1,3}\b(?:\s+((\d+)(KT|KMH))(?![A-Z0-9])|(?!\s+\d))")
 _NUMBER = re.compile(r"\b(?:SIGMET|AIRMET)\s+(\S+)\s+VALID\b")
 # 2, T01, and 30C of a convective SIGMET.
 _NUMBER_FORM = re.compile(r"[A-Z]?\d{1,3}[A-Z]?")

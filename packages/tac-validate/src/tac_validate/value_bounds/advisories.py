@@ -13,7 +13,7 @@ CYCLONE_HPA = (850, 1050)
 VOLCANO_TOP = {"M": 8100, "FT": 27000}
 CB_RADIUS_NM = 1000
 
-_WIND = re.compile(r"\bMAX WIND(?: \+\d+ HR)?:\s*((\d+)(KT|MPS))\b")
+_WIND = re.compile(r"\bMAX WIND(?:\s*\+\d+\s*HR)?:\s*((\d+)(KT|MPS))\b")
 _CENTRE = re.compile(r"^[ \t]*C:\s*((\d+)HPA)\b", re.MULTILINE)
 _ELEVATION = re.compile(r"\bSOURCE ELEV:\s*((\d+)(M|FT))\b")
 _NUMBER = re.compile(r"\b(?:ADVISORY|NOTICE) NR:\s*(\S+)")
