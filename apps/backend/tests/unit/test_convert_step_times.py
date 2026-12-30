@@ -80,16 +80,10 @@ def test_metrics_count_each_step() -> None:
 
 def test_first_beacon_sigmet_opens_no_connection(monkeypatch: pytest.MonkeyPatch) -> None:
     """TC-SPEED-001: the source of a deployed app answers from the shipped files."""
-    from reference_lookup import set_coordinate_source
-    from reference_lookup.lookup import ShippedSource
 
     def refuse(address: object, *_args: object, **_kwargs: object) -> None:
         raise AssertionError(f"a conversion connected to {address}")
 
     monkeypatch.setattr(socket, "create_connection", refuse)
-    set_coordinate_source(ShippedSource())
-    try:
-        response = client.post("/api/v1/convert", json={"tac": SRQ, "product": "sigmet"})
-    finally:
-        set_coordinate_source(None)
+    response = client.post("/api/v1/convert", json={"tac": SRQ, "product": "sigmet"})
     assert "35.0438 -106.8160" in response.json()["reports"][0]["iwxxm"]

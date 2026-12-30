@@ -90,6 +90,9 @@
         <iwxxm-us:isopleth>
           <iwxxm-us:flightLevel gml:id="uuid.2dc23cf7-6233-443f-8f85-79efb3ca1b49"><aixm:upperLimit uom="FL">40</aixm:upperLimit><aixm:upperLimitReference>STD</aixm:upperLimitReference></iwxxm-us:flightLevel>
           <iwxxm-us:multipleLevels>false</iwxxm-us:multipleLevels>
+          <iwxxm-us:openBoundary>
+            <gml:posList srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">39.3879 -101.6920 38.9251 -97.6214 41.1578 -90.2516 40.7136 -88.3184</gml:posList>
+          </iwxxm-us:openBoundary>
         </iwxxm-us:isopleth>
         <iwxxm-us:isopleth>
           <iwxxm-us:flightLevel gml:id="uuid.c664d22a-54f3-4e69-bd79-b6c339db7414"><aixm:upperLimit uom="FL">120</aixm:upperLimit><aixm:upperLimitReference>STD</aixm:upperLimitReference></iwxxm-us:flightLevel>
