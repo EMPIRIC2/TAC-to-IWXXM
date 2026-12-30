@@ -30,6 +30,7 @@ from src.services.validation import ValidationService
 from src.services.webhooks import webhook_service
 from src.utilities.convert_stop_point import build_stop_point
 from src.utilities.metar_normalizer import normalize_recent_weather_tokens
+from src.utilities.step_times import StepTimes
 from src.utilities.tac_input import manual_entries_with_offsets
 from src.utilities.tac_parser import extract_airport_code
 from tac2iwxxm import (
@@ -251,7 +252,7 @@ def converter_findings(tac: str, product: Product) -> list[Finding]:
     return [item for item in findings if item.severity != "info"]
 
 
-async def _record(report: ConvertedReport, options: ConvertOptions, duration_ms: int) -> None:
+async def _record(report: ConvertedReport, options: ConvertOptions, duration_ms: int, times: StepTimes) -> None:
     """
     Log the conversion, tell the webhooks and update Station health.
 
@@ -263,52 +264,57 @@ async def _record(report: ConvertedReport, options: ConvertOptions, duration_ms:
         Request inputs.
     duration_ms : int
         Time the conversion took.
+    times : StepTimes
+        Times of the steps of the request.
     """
     airport = extract_airport_code(report.tac)
     first_error = next((item.message for item in report.issues if item.severity == "error"), None)
     done = report.iwxxm is not None
     try:
-        translation_id = await statistics_service.log_translation(
-            tac_message=report.tac,
-            iwxxm_output=report.iwxxm,
-            iwxxm_version=options.iwxxm_version,
-            translation_status=TranslationStatus.SUCCESS if done else TranslationStatus.FAILED,
-            validation_layers_passed=[layer.value for layer in _CHECKS.get(options.product.upper(), [])]
-            if done
-            else [],
-            validation_errors=None if done else {"error": first_error},
-            translation_duration_ms=duration_ms,
-            icao_airport_code=airport,
-            user_id=None,
-        )
-        if done:
-            await webhook_service.notify_translation_success(
-                translation_id=translation_id,
-                airport_code=airport or "UNKNOWN",
-                icao_region=get_icao_region(airport) if airport else "UNKNOWN",
+        with times.step("statistics"):
+            translation_id = await statistics_service.log_translation(
+                tac_message=report.tac,
+                iwxxm_output=report.iwxxm,
                 iwxxm_version=options.iwxxm_version,
-                duration_ms=duration_ms,
+                translation_status=TranslationStatus.SUCCESS if done else TranslationStatus.FAILED,
+                validation_layers_passed=[layer.value for layer in _CHECKS.get(options.product.upper(), [])]
+                if done
+                else [],
+                validation_errors=None if done else {"error": first_error},
+                translation_duration_ms=duration_ms,
+                icao_airport_code=airport,
+                user_id=None,
             )
-        else:
-            await webhook_service.notify_translation_failed(
-                translation_id=translation_id,
-                airport_code=airport or "UNKNOWN",
-                error_type="conversion_failed",
-                error_message=first_error or "",
-            )
+        with times.step("webhooks"):
+            if done:
+                await webhook_service.notify_translation_success(
+                    translation_id=translation_id,
+                    airport_code=airport or "UNKNOWN",
+                    icao_region=get_icao_region(airport) if airport else "UNKNOWN",
+                    iwxxm_version=options.iwxxm_version,
+                    duration_ms=duration_ms,
+                )
+            else:
+                await webhook_service.notify_translation_failed(
+                    translation_id=translation_id,
+                    airport_code=airport or "UNKNOWN",
+                    error_type="conversion_failed",
+                    error_message=first_error or "",
+                )
     except Exception:
         logger.exception("The conversion could not be logged")
     if done:
         lint = [item.severity for item in report.issues if item.step == "lint"]
-        record_tac_observation(
-            tac_text=report.tac,
-            product=options.product.upper(),
-            source="convert",
-            lint_error_count=lint.count("error"),
-            lint_warning_count=lint.count("warning"),
-            convert_ok=True,
-            issue_codes=[item.code for item in report.issues],
-        )
+        with times.step("station_health"):
+            record_tac_observation(
+                tac_text=report.tac,
+                product=options.product.upper(),
+                source="convert",
+                lint_error_count=lint.count("error"),
+                lint_warning_count=lint.count("warning"),
+                convert_ok=True,
+                issue_codes=[item.code for item in report.issues],
+            )
 
 
 def unique_findings(findings: list[Finding]) -> list[Finding]:
@@ -328,7 +334,7 @@ def unique_findings(findings: list[Finding]) -> list[Finding]:
     return list({(item.code, item.message): item for item in reversed(findings)}.values())[::-1]
 
 
-async def convert_report(report: SourceReport, options: ConvertOptions) -> ConvertedReport:
+async def convert_report(report: SourceReport, options: ConvertOptions, times: StepTimes) -> ConvertedReport:
     """
     Check and convert one report.
 
@@ -338,6 +344,8 @@ async def convert_report(report: SourceReport, options: ConvertOptions) -> Conve
         Report.
     options : ConvertOptions
         Request inputs.
+    times : StepTimes
+        Times of the steps of the request.
 
     Returns
     -------
@@ -346,12 +354,15 @@ async def convert_report(report: SourceReport, options: ConvertOptions) -> Conve
     """
     started = time.perf_counter()
     product = options.product.upper()
-    findings = lint_findings(report.tac, product)
-    may_convert, checks = _check_findings(report.tac, product)
+    with times.step("lint"):
+        findings = lint_findings(report.tac, product)
+    with times.step("checks"):
+        may_convert, checks = _check_findings(report.tac, product)
     findings += checks
     iwxxm: str | None = None
     if may_convert:
-        iwxxm, notes = _engine(report, options)
+        with times.step("convert"):
+            iwxxm, notes = _engine(report, options)
         findings += notes
     has_error = any(item.severity == "error" for item in findings)
     if iwxxm is None and not has_error:
@@ -365,7 +376,7 @@ async def convert_report(report: SourceReport, options: ConvertOptions) -> Conve
         stopped_at=build_stop_point(report.tac, findings),
         issues=[item.issue() for item in findings],
     )
-    await _record(answer, options, int((time.perf_counter() - started) * 1000))
+    await _record(answer, options, int((time.perf_counter() - started) * 1000), times)
     return answer
 
 

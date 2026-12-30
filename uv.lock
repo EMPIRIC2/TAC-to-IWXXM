@@ -2648,12 +2648,6 @@ wheels = [
 name = "reference-lookup"
 version = "2026.11.5"
 source = { editable = "packages/reference-lookup" }
-dependencies = [
-    { name = "httpx" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "httpx", specifier = "==0.28.1" }]
 
 [[package]]
 name = "referencing"

@@ -108,6 +108,13 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   follow-up. [Corpus: api]
 
 ### Changed
+- A SIGMET that places its area by a radio beacon, such as `FROM SRQ`, no longer waits for a
+  download. The beacon and airport locations ship with the app, and `make update-reference-locations`
+  refreshes them. Before, the first such report after each restart downloaded 4.5 MB, and that API
+  copy answered nothing else until the download ended (D-049). [Corpus: product §F6]
+- The answer of `POST /api/v1/convert` has a `Server-Timing` header with the time of each step, and
+  `/metrics` has `conversion_step_duration_seconds`, so a slow conversion shows which step was slow.
+  [Corpus: api]
 - IWXXM Schematron now runs on a full XSLT2 engine (SaxonC-HE through `saxonche`,
   with the SchXslt compiler). Every official rule is evaluated, so a valid file
   reads "Passed" again instead of "Partly checked", and faults the Rust engine

@@ -15,6 +15,7 @@ from src.api_errors import api_error
 from src.models.public_api import ConvertOptions, ConvertRequest, ConvertResponse
 from src.msgspec_http import msgspec_json_response
 from src.services.convert_reports import MAX_REPORTS, SourceReport, convert_report, split_reports
+from src.utilities.step_times import StepTimes
 from src.utilities.tac_input import read_uploaded_text
 
 router = APIRouter(prefix="/api/v1", tags=["Convert and check"])
@@ -172,9 +173,13 @@ async def convert(request: Request) -> Response:
             "This route takes JSON, or multipart/form-data with files.",
             "Send the inputs as JSON with the header Content-Type: application/json.",
         )
-    reports: list[SourceReport] = [report for text in texts for report in split_reports(text, options)]
+    times = StepTimes()
+    with times.step("split"):
+        reports: list[SourceReport] = [report for text in texts for report in split_reports(text, options)]
     if len(reports) > MAX_REPORTS:
         message = f"The request has {len(reports)} reports. The limit is {MAX_REPORTS}."
         raise api_error(422, "too_many_reports", message, "Send them in several requests.")
-    answers = [await convert_report(report, options) for report in reports]
-    return msgspec_json_response(ConvertResponse(ok=all(answer.ok for answer in answers), reports=answers))
+    answers = [await convert_report(report, options, times) for report in reports]
+    response = msgspec_json_response(ConvertResponse(ok=all(answer.ok for answer in answers), reports=answers))
+    response.headers["Server-Timing"] = times.header()
+    return response
