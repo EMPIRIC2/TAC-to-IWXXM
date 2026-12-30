@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from tac_validate.models import Issue
 from tac_validate.value_bounds.advisories import check_advisory
-from tac_validate.value_bounds.aerodrome import check_aerodrome
+from tac_validate.value_bounds.aerodrome import check_aerodrome, check_surface_wind
 from tac_validate.value_bounds.areas import check_areas
 from tac_validate.value_bounds.listed import check_listed_values
 from tac_validate.value_bounds.spans import Part, report_parts
@@ -37,7 +37,12 @@ def _check_part(part: Part, product: str) -> list[Issue]:
     if product in _AERODROME:
         return check_taf_times(part, product) + check_aerodrome(part, product)
     if product in _WARNING:
-        return check_warning_times(part) + check_areas(part, product) + check_listed_values(part, product)
+        return [
+            *check_warning_times(part),
+            *check_areas(part, product),
+            *check_surface_wind(part),
+            *check_listed_values(part, product),
+        ]
     return check_advisory_times(part) + check_areas(part, product) + check_advisory(part)
 
 

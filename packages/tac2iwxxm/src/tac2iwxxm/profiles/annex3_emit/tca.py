@@ -150,6 +150,11 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                 if fl is not None
                 else ""
             )
+            # The open side of the top is unknown, as for ``TOP ABV`` in a SIGMET.
+            open_limit = {"ABV": "maximumLimit", "BLW": "minimumLimit"}.get(str(cb.get("top_side")))
+            if open_limit:
+                fl_xml += f"""
+                    <aixm:{open_limit} xsi:nil="true" nilReason="unknown"/>"""
             radius_nm = int(cb["radius_nm"])
             cb_xml = f"""
             <iwxxm:cumulonimbusCloudLocation>
