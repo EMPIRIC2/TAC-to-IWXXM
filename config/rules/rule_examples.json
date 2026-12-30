@@ -544,8 +544,8 @@
       "profile": "annex3",
       "fail": "METAR TKPK 232100Z 12012KT 9999 ////// 29/25 Q1013=",
       "fail_why": "METAR uses solidus (/) for a temporarily missing or incorrect mandatory digit.",
-      "pass": "METAR KJFK 121251Z 18004KT 10SM M05/M12 A3011=",
-      "pass_why": "A METAR report with no lint findings."
+      "pass": "METAR TTPP 241200Z 10012KT 9999 FEW018 29/24 Q1013",
+      "pass_why": "A METAR report that does not trigger this rule."
     },
     "MISSING_MAX_WIND": {
       "product": "TCA",
@@ -710,10 +710,10 @@
     "MOVEMENT_WITHOUT_SPEED": {
       "product": "SIGMET",
       "profile": "annex3",
-      "fail": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR SEV TURB OBS AT 1155Z WI N4230 E02115 - N4230 E02145 - N4315 E02115 - N4230 E02115 FL250/370 MOV E 10-15KT NC=",
-      "fail_why": "MOV E has no speed.",
-      "pass": "YUDD SIGMET 2 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR SEV TURB OBS AT 1155Z WI N4230 E02115 - N4230 E02145 - N4315 E02115 - N4230 E02115 FL250/370 MOV E 10KT NC=",
-      "pass_why": "Same report with \"10KT\" in place of \"10-15KT\", so the rule does not fire."
+      "fail": "TTZP SIGMET 2 VALID 241200/241600 TTPP- TTZP PIARCO FIR EMBD TS OBS AT 1150Z WI N1200 W06000 - N1400 W05800 - N1200 W05600 - N1000 W05800 - N1200 W06000 TOP FL450 MOV W NC=",
+      "fail_why": "MOV W has no speed.",
+      "pass": "TTZP SIGMET 2 VALID 241200/241600 TTPP- TTZP PIARCO FIR EMBD TS OBS AT 1150Z WI N1200 W06000 - N1400 W05800 - N1200 W05600 - N1000 W05800 - N1200 W06000 TOP FL450 MOV W 10KT NC=",
+      "pass_why": "Same report with \"10KT\" added, so the rule does not fire."
     },
     "MULTIPLE_PHENOMENA": {
       "product": "AIRMET",
