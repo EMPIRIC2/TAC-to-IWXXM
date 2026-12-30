@@ -15,6 +15,7 @@ import {
   BAD,
   downloadText,
   fetchOverview,
+  lowTafTimeliness,
   openHealth,
   openNeedsAction,
   parseCsv,
@@ -125,30 +126,33 @@ test.describe('Beta Station health', () => {
     await expect(opener).toBeFocused();
   });
 
-  test('TC-BETA-HEALTH-013 Needs action lists TTPP TAF timeliness and View TAFs opens the feed', async ({
+  test('TC-BETA-HEALTH-013 Needs action lists the lowest TAF timeliness and View TAFs opens the feed', async ({
     page,
     request,
   }) => {
     await openHealth(page);
-    const data = await fetchOverview(request);
-    expect(data.stations.find((s) => s.icao === BAD)?.metrics.taf_timeliness).toBe(0);
+    const low = await lowTafTimeliness(request);
     await openNeedsAction(page);
-    const row = page.getByTestId(`health-act-below-${BAD}-taf_timeliness`);
+    const row = page.getByTestId(`health-act-below-${low.icao}-taf_timeliness`);
     await expect(row).toBeVisible();
-    await expect(row).toContainText(`${BAD} · TAF timeliness 0%`);
+    await expect(row).toContainText(
+      `${low.icao} · TAF timeliness ${Math.round(low.pct * 10) / 10}%`,
+    );
     await expect(row).toContainText('Below target');
-    await page.getByTestId(`health-act-feed-${BAD}-taf_timeliness`).click();
+    await page.getByTestId(`health-act-feed-${low.icao}-taf_timeliness`).click();
     await expect(page).toHaveURL(
-      new RegExp(`/live-feed\\?station=${BAD}&product=TAF$`),
+      new RegExp(`/live-feed\\?station=${low.icao}&product=TAF$`),
     );
   });
 
   test('TC-BETA-HEALTH-014 signed out: Open incident and Set schedules are locked', async ({
     page,
+    request,
   }) => {
     await openHealth(page);
+    const low = await lowTafTimeliness(request);
     await openNeedsAction(page);
-    await page.getByTestId(`health-act-incident-${BAD}-taf_timeliness`).click();
+    await page.getByTestId(`health-act-incident-${low.icao}-taf_timeliness`).click();
     await expect(page.getByTestId('health-incident-lock')).toBeVisible();
     await expect(page.getByTestId('health-incident-lock')).toContainText(
       'Sign in to open an incident',
