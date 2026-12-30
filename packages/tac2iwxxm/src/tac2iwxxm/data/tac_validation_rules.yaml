@@ -2046,6 +2046,7 @@ rules:
   - sigmet
   - airmet
   - swxa
+  - tca
 - id: TAC.VA_ASH_GEOMETRY
   code: VA_ASH_GEOMETRY
   label: Va Ash Geometry

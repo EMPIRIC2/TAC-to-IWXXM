@@ -210,8 +210,10 @@ The issue covers only the value, so the user sees what to correct.
 - A hazard, cause, status, effect, area or colour that is not in its WMO list gives
   `VALUE_NOT_LISTED`, a `warning` (D-040). The text stays as typed, and a value with no place in
   the schema is left out of the IWXXM with its own issue.
-- Two typed values are errors: a `PROB` number that is not 30 or 40, and an intensity change of a
-  tropical cyclone that is not in the list. The schema needs that element.
+- One typed value is an error: a `PROB` number that is not 30 or 40.
+- An intensity change of a tropical cyclone that is not `INTSF`, `WKN` or `NC` is also a warning
+  (D-048). The schema needs that element, so the IWXXM file then holds only the text of the
+  advisory, in `translationFailedTAC`. An empty line is still an error.
 - `VAA_LINE_UNREADABLE` and `TCA_LINE_UNREADABLE` are errors (D-042).
 
 Operator catalog examples for each code live in the frontend rule-catalog
