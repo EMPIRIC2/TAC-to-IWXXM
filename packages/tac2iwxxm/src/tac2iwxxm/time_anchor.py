@@ -162,6 +162,28 @@ def _raw_anchor(ir: Mapping[str, Any]) -> str | None:
     return None
 
 
+def bulletin_day() -> date | None:
+    """
+    Return the bulletin date of the running conversion.
+
+    Returns
+    -------
+    date | None
+        The full date, or ``None`` when the caller gave none or only a month.
+
+    Examples
+    --------
+    >>> token = push_bulletin_anchor("2026-12-15")
+    >>> bulletin_day()
+    datetime.date(2026, 12, 15)
+    >>> pop_bulletin_anchor(token)
+    """
+    raw = _raw_anchor({})
+    if raw is None or _ANCHOR_YMD.fullmatch(raw) is None:
+        return None
+    return date.fromisoformat(raw)
+
+
 def resolve_year_month(ir: Mapping[str, Any], day: int) -> tuple[int, int] | None:
     """
     Resolve year and month for a TAC day from the bulletin anchor.

@@ -43,3 +43,32 @@ def resolve_ir_source(
     if product.upper() in _PACK_DEFAULT_PRODUCTS:
         return "pack"
     return "legacy"
+
+
+def ir_source_is_explicit_pack(ir_source: str | None) -> bool:
+    """
+    Return whether the caller or the environment asks for the pack-IR path by name.
+
+    Parameters
+    ----------
+    ir_source : str | None
+        Value passed to ``convert``. ``None`` reads the environment variable.
+
+    Returns
+    -------
+    bool
+        True for ``pack``. False for ``legacy``, ``auto`` or no value.
+
+    Examples
+    --------
+    >>> ir_source_is_explicit_pack(ir_source="pack")
+    True
+    >>> ir_source_is_explicit_pack(ir_source="auto")
+    False
+    """
+    if ir_source is not None:
+        return ir_source.strip().lower() == "pack"
+    return os.environ.get(IR_SOURCE_ENV, "").strip().lower() == "pack"
+
+
+__all__ = ["IR_SOURCE_ENV", "IrSource", "ir_source_is_explicit_pack", "resolve_ir_source"]

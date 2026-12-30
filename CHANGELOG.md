@@ -213,6 +213,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ### Fixed
 - `POST /api/v1/convert` answers 400 `unreadable_file` for a gzip file that is cut or damaged. It
   answered 500 (TC-API-005). [Corpus: api] [Corpus: fr FR-105]
+- The placeholder file of a failed translation has three corrections. A quote in the remark of a
+  test or exercise no longer makes the XML malformed, and this also affected some reports that did
+  convert. The valid period uses the dates nearest to the bulletin date, so it can cross into the
+  next month. The advisory centre keeps its whole name: `BUENOS AIRES` was cut to `BUENOS`.
+  [Corpus: product §F6] [Corpus: domain]
 - A SIGMET or AIRMET that names a US radio beacon no longer gets a place in another country.
   `FROM OKC` was in Japan, `FROM CLE` in Spain and `FROM SLC` in Slovakia. The beacon file now has
   US beacons and Canadian VORs only. A beacon that is only in another country is now unknown, and
