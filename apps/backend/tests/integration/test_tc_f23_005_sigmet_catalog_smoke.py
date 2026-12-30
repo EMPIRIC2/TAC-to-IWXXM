@@ -58,8 +58,8 @@ def test_tc_f23_005_lint_and_convert_smoke(
     assert lint.status_code == 200, lint.text[:500]
     lint_body = lint.json()
     assert lint_body["ok"] is True
-    for issue in lint_body.get("issues", []):
-        assert issue["code"] in {spec.code for spec in ISSUES}
+    catalog = {row["code"] for row in smoke_client.get("/api/v1/lint-issue-catalog").json()["issues"]}
+    assert {issue["code"] for issue in lint_body.get("issues", [])} <= catalog
 
     convert = _multipart_post(
         smoke_client,

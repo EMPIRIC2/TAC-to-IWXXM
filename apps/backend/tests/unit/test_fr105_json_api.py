@@ -72,7 +72,7 @@ def test_tc_api_001_documented_inputs_are_exact() -> None:
     schema = app.openapi()
     bodies = schema["components"]["schemas"]
     content = schema["paths"]["/api/v1/convert"]["post"]["requestBody"]["content"]
-    options = {"product", "iwxxm_version", "heading", "date"}
+    options = {"product", "iwxxm_version", "heading", "date", "keep_remarks"}
     assert set(content["application/json"]["schema"]["properties"]) == {"tac"} | options
     assert set(content["multipart/form-data"]["schema"]["properties"]) == {"files"} | options
     assert set(bodies["LintRequest"]["properties"]) == {"tac", "product"}

@@ -1,8 +1,24 @@
 {
   "schema_version": 1,
   "source": "generated from tac_validate.issue_registry + PROVENANCE_MAP + iwxxm_validation_catalog.json",
-  "generated": "2026-12-28",
+  "generated": "2026-12-29",
   "issues": [
+    {
+      "code": "ADVISORY_NUMBER_FORMAT",
+      "severity": "error",
+      "message_template": "The number {token} needs the year, a solidus and the number, like 2024/4.",
+      "product": null,
+      "tags": [
+        "number",
+        "vaa",
+        "tca",
+        "swxa",
+        "vona"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: year and number"
+    },
     {
       "code": "AIRPORT_ICAO",
       "severity": "error",
@@ -372,6 +388,19 @@
       "source_attribution": "manair-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html - MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)"
     },
     {
+      "code": "CB_RADIUS_UNUSUAL",
+      "severity": "warning",
+      "message_template": "The distance {token} is over 1000 NM. Check it.",
+      "product": "tca",
+      "tags": [
+        "cloud",
+        "tca"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Limit of this product"
+    },
+    {
       "code": "CHANGE_GROUP_EMPTY",
       "severity": "warning",
       "message_template": "This {product} change group ({token}) has no forecast elements after the time period. Add at least one changed condition, or remove the empty group.",
@@ -403,6 +432,35 @@
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 change-group time periods"
+    },
+    {
+      "code": "CHANGE_OUTSIDE_PERIOD",
+      "severity": "error",
+      "message_template": "{token} is outside the period of the TAF.",
+      "product": "taf",
+      "tags": [
+        "time",
+        "taf",
+        "change"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Order of times; a period may run into the next month"
+    },
+    {
+      "code": "CLOUD_BASE_UNUSUAL",
+      "severity": "warning",
+      "message_template": "The cloud base in {token} is above 60000 ft. Check it.",
+      "product": null,
+      "tags": [
+        "cloud",
+        "metar",
+        "speci",
+        "taf"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: cloud top up to 60000 ft"
     },
     {
       "code": "CLOUD_CB_OR_TCU",
@@ -661,6 +719,20 @@
       "source_id": "fmh-1",
       "source_url": "https://aviationweather.gov/data/products/sigmet/",
       "source_attribution": "fmh-1 - https://aviationweather.gov/data/products/sigmet/ - NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
+    },
+    {
+      "code": "ELEVATION_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "The volcano height {token} is over 8100 m (27000 ft).",
+      "product": null,
+      "tags": [
+        "level",
+        "vaa",
+        "vona"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: volcano summit up to 8100 m or 27000 ft"
     },
     {
       "code": "EMPTY_CHANGE_GROUP",
@@ -1110,6 +1182,38 @@
       "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/ - NWS iwxxm-us extension elements"
     },
     {
+      "code": "LEVELS_REVERSED",
+      "severity": "error",
+      "message_template": "The lower level in {token} is above the upper level.",
+      "product": null,
+      "tags": [
+        "level",
+        "sigmet",
+        "airmet",
+        "vaa",
+        "tca"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Order of levels"
+    },
+    {
+      "code": "LEVEL_UNUSUAL",
+      "severity": "warning",
+      "message_template": "{token} is above FL650. Check it.",
+      "product": null,
+      "tags": [
+        "level",
+        "sigmet",
+        "airmet",
+        "vaa",
+        "tca"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: flight levels up to 650"
+    },
+    {
       "code": "MALFORMED_SOURCE_TOKEN",
       "severity": "warning",
       "message_template": "This {product} has a token that looks garbled or mistyped: {token!r}. Review and correct it.",
@@ -1528,6 +1632,38 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
     },
     {
+      "code": "MOVEMENT_SPEED_UNUSUAL",
+      "severity": "warning",
+      "message_template": "The movement speed {token} is over 150 kt (300 km/h). Check it.",
+      "product": null,
+      "tags": [
+        "movement",
+        "sigmet",
+        "airmet",
+        "vaa",
+        "tca"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: movement up to 150 kt or 300 km/h"
+    },
+    {
+      "code": "MOVEMENT_WITHOUT_SPEED",
+      "severity": "warning",
+      "message_template": "{token} has no speed.",
+      "product": null,
+      "tags": [
+        "movement",
+        "sigmet",
+        "airmet",
+        "vaa",
+        "tca"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8 gives the movement with its speed"
+    },
+    {
       "code": "MULTIPLE_PHENOMENA",
       "severity": "error",
       "message_template": "This {product} encodes more than one phenomenon family ({hit}). Keep one phenomenon family per report.",
@@ -1631,6 +1767,22 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "NEXT_ISSUE_BEFORE_THIS",
+      "severity": "error",
+      "message_template": "The next issue time {token} is before the time of this report.",
+      "product": null,
+      "tags": [
+        "time",
+        "vaa",
+        "tca",
+        "swxa",
+        "vona"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Order of times"
     },
     {
       "code": "NIL_AUTO_CONFLICT",
@@ -1807,6 +1959,21 @@
       "source_attribution": null
     },
     {
+      "code": "PERIOD_END_BEFORE_START",
+      "severity": "error",
+      "message_template": "{token} ends before it starts.",
+      "product": null,
+      "tags": [
+        "time",
+        "taf",
+        "sigmet",
+        "airmet"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Order of times; a period may run into the next month"
+    },
+    {
       "code": "POINT_LOCATION",
       "severity": "info",
       "message_template": "This SIGMET uses a single-point location. Conversion can continue.",
@@ -1835,6 +2002,42 @@
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
+      "code": "POSITION_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "{token} is not on the globe. Latitude is up to 90 degrees and longitude up to 180.",
+      "product": null,
+      "tags": [
+        "position",
+        "vona",
+        "swxa",
+        "sigmet",
+        "airmet",
+        "vaa",
+        "tca"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: latitude 0 to 90, longitude 0 to 180"
+    },
+    {
+      "code": "POSITION_MINUTES_UNUSUAL",
+      "severity": "warning",
+      "message_template": "The minutes in {token} are 60 or more. Check them.",
+      "product": null,
+      "tags": [
+        "position",
+        "vona",
+        "swxa",
+        "sigmet",
+        "airmet",
+        "vaa",
+        "tca"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: minutes 00 to 59"
+    },
+    {
       "code": "PRECIP_INTENSITY_VIS_PLAUSIBILITY",
       "severity": "warning",
       "message_template": "{product} Precipitation intensity inconsistent with visibility band in handbook table",
@@ -1848,6 +2051,21 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42)"
+    },
+    {
+      "code": "PRESSURE_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "The pressure {token} is outside the range that can occur.",
+      "product": null,
+      "tags": [
+        "pressure",
+        "metar",
+        "speci",
+        "tca"
+      ],
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8 gives 850 to 1050 hPa for a cyclone. 850 to 1100 hPa for QNH is a limit of this product"
     },
     {
       "code": "PROB_PERIOD_WITHOUT_TEMPO",
@@ -2027,6 +2245,20 @@
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-18)"
     },
     {
+      "code": "RUNWAY_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "The runway in {token} does not exist. Runways are 01 to 36.",
+      "product": null,
+      "tags": [
+        "runway",
+        "metar",
+        "speci"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Runway designators are 01 to 36; 88 and 99 are used in runway state groups"
+    },
+    {
       "code": "RVR_MAX_GROUPS",
       "severity": "warning",
       "message_template": "{product} includes more than four RVR groups; at most four alphanumeric RVR groups are accepted.",
@@ -2140,6 +2372,20 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    {
+      "code": "SEQUENCE_NUMBER_FORMAT",
+      "severity": "error",
+      "message_template": "The sequence number {token} is not like 2 or T01.",
+      "product": null,
+      "tags": [
+        "number",
+        "sigmet",
+        "airmet"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Form that this product accepts"
     },
     {
       "code": "SHORT_MESSAGE",
@@ -2319,6 +2565,19 @@
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - TEMPO/BECMG/FM must map to IWXXM change indicators"
     },
     {
+      "code": "TAF_PERIOD_UNUSUAL",
+      "severity": "warning",
+      "message_template": "The period {token} is longer than 30 hours.",
+      "product": "taf",
+      "tags": [
+        "time",
+        "taf"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - A TAF period is up to 30 hours"
+    },
+    {
       "code": "TCA_CB_NIL",
       "severity": "info",
       "message_template": "This TCA has CB NIL (no CB). Conversion can continue.",
@@ -2348,8 +2607,8 @@
     },
     {
       "code": "TCA_LINE_UNREADABLE",
-      "severity": "warning",
-      "message_template": "Text in a tropical cyclone advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST MAX WIND +6 HR: 45KT), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "severity": "error",
+      "message_template": "Text in a tropical cyclone advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Write the line as the ICAO template does (for example FCST MAX WIND +6 HR: 45KT), or say NOT AVBL or NOT PROVIDED when there is no value.",
       "product": "tca",
       "tags": [
         "convert",
@@ -2416,6 +2675,21 @@
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
     {
+      "code": "TEMPERATURE_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "The temperature in {token} is outside -90 to 60 \u00b0C.",
+      "product": null,
+      "tags": [
+        "temperature",
+        "metar",
+        "speci",
+        "taf"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Limit of this product, outside the temperatures on record"
+    },
+    {
       "code": "TEMPO_PRESENT",
       "severity": "info",
       "message_template": "This {product} includes TEMPO (temporary fluctuations). Conversion can continue.",
@@ -2445,6 +2719,27 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (15)"
+    },
+    {
+      "code": "TIME_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "{token} is not a real date or time.",
+      "product": null,
+      "tags": [
+        "time",
+        "metar",
+        "speci",
+        "taf",
+        "sigmet",
+        "airmet",
+        "vaa",
+        "tca",
+        "swxa",
+        "vona"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Calendar and clock check"
     },
     {
       "code": "TL_PRESENT",
@@ -2820,8 +3115,8 @@
     },
     {
       "code": "VAA_LINE_UNREADABLE",
-      "severity": "warning",
-      "message_template": "Text in a volcanic ash advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST VA CLD +6 HR: 23/0720Z NO VA EXP), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "severity": "error",
+      "message_template": "Text in a volcanic ash advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Write the line as the ICAO template does (for example FCST VA CLD +6 HR: 23/0720Z NO VA EXP), or say NOT AVBL or NOT PROVIDED when there is no value.",
       "product": "vaa",
       "tags": [
         "convert",
@@ -2898,6 +3193,24 @@
       "source_id": "wmo-im-iwxxm",
       "source_url": "https://github.com/wmo-im/iwxxm",
       "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - checks that run before and after conversion"
+    },
+    {
+      "code": "VALUE_NOT_LISTED",
+      "severity": "warning",
+      "message_template": "{token} is not in the WMO list for this group. It stays as typed, and it can be left out of the IWXXM.",
+      "product": null,
+      "tags": [
+        "membership",
+        "wmo",
+        "phenomenon",
+        "sigmet",
+        "airmet",
+        "swxa",
+        "tca"
+      ],
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Code tables 49-2 SigWxPhenomena, AirWxPhenomena, SpaceWxPhenomena, WeatherCausingVisibilityReduction"
     },
     {
       "code": "VA_ASH_GEOMETRY",
@@ -3225,6 +3538,21 @@
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (7)"
     },
     {
+      "code": "WIND_DIRECTION_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "The wind direction in {token} is over 360 degrees.",
+      "product": null,
+      "tags": [
+        "wind",
+        "metar",
+        "speci",
+        "taf"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - A circle has 360 degrees"
+    },
+    {
       "code": "WIND_DIR_VARIATION",
       "severity": "info",
       "message_template": "This {product} includes wind direction variation (dddVddd). Conversion can continue.",
@@ -3252,6 +3580,21 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (6-7)"
+    },
+    {
+      "code": "WIND_GUST_NOT_ABOVE_MEAN",
+      "severity": "error",
+      "message_template": "The gust in {token} is not above the mean wind speed.",
+      "product": null,
+      "tags": [
+        "wind",
+        "metar",
+        "speci",
+        "taf"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - A gust is the maximum above the mean"
     },
     {
       "code": "WIND_HIGH_SPEED_P_INDICATOR",
@@ -3297,6 +3640,37 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    {
+      "code": "WIND_SPEED_IMPOSSIBLE",
+      "severity": "error",
+      "message_template": "The wind speed {token} is higher than any wind on record.",
+      "product": null,
+      "tags": [
+        "wind",
+        "tca",
+        "metar",
+        "speci",
+        "taf"
+      ],
+      "source_id": null,
+      "source_url": null,
+      "source_attribution": "access:gap - Limit of this product: 250 kt at an aerodrome, 200 kt in a cyclone"
+    },
+    {
+      "code": "WIND_SPEED_UNUSUAL",
+      "severity": "warning",
+      "message_template": "The wind speed in {token} is 100 kt or more. Check it.",
+      "product": null,
+      "tags": [
+        "wind",
+        "metar",
+        "speci",
+        "taf"
+      ],
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Speeds of 100 kt or more are written as P99"
     },
     {
       "code": "WIND_VARIATION_SPAN",

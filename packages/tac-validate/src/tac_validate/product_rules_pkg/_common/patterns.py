@@ -222,24 +222,6 @@ _AIRMET_FAMILIES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("SFC", re.compile(r"\bSFC(?:\s+|_)(?:WIND|VIS)\b")),
 )
 # Candidate phrases for WMO membership (includes unknown/sad forms).
-_AIRMET_PHENOM_CANDIDATE = re.compile(
-    r"\b("
-    r"(?:ISOL|OCNL|FRQ)(?:\s+|_)[A-Z]{2,}|"
-    r"(?:MOD|SEV)(?:\s+|_)(?:ICE|TURB|MTW)|"
-    r"MT(?:\s+|_)OBSC|"
-    r"(?:BKN|OVC)(?:\s+|_)CLD|"
-    r"SFC(?:\s+|_)(?:WIND|VIS)"
-    r")\b"
-)
-_SIGMET_PHENOM_CANDIDATE = re.compile(
-    r"\b("
-    r"(?:OBSC|EMBD|FRQ|SQL)(?:\s+|_)TS(?:GR)?|"
-    r"(?:SEV|MOD)(?:\s+|_)(?:ICE(?:(?:\s+|_)FZRA)?|TURB|MTW)|"
-    r"HVY(?:\s+|_)(?:DS|SS)|"
-    r"RDOACT(?:\s+|_)CLD|"
-    r"VA|TC"
-    r")\b"
-)
 _RECENT_WX = re.compile(r"^RE[A-Z]{2,}$")
 _LAYER_CLOUD_PARTS = re.compile(r"^(FEW|SCT|BKN|OVC)\d{3}(CB|TCU)?$")
 
@@ -275,7 +257,6 @@ __all__ = [
     "_AHL_HEADING_LINE",
     "_AIRMET_FAMILIES",
     "_AIRMET_NO_SEQ",
-    "_AIRMET_PHENOM_CANDIDATE",
     "_AIRMET_SEQ",
     "_ALT_INHG_BODY",
     "_ALT_NOT_OBS_BODY",
@@ -334,7 +315,6 @@ __all__ = [
     "_SIGMET_NO_VA_EXP",
     "_SIGMET_OBS_FCST",
     "_SIGMET_OF_TC_CENTRE",
-    "_SIGMET_PHENOM_CANDIDATE",
     "_SIGMET_POINT_COORD",
     "_SIGMET_SEQ",
     "_SIGMET_SINGLE_LEVEL",

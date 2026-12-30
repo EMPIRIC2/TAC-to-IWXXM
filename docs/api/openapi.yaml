@@ -656,6 +656,11 @@ paths:
                                             type: null
                   title: Date
                   description: Day of the reports (YYYY-MM-DD). A TAC has only the day of the month. Today in UTC if absent
+                keep_remarks:
+                  type: boolean
+                  title: Keep Remarks
+                  description: "METAR and SPECI: write the text after RMK as a comment at the end of the IWXXM"
+                  default: false
                 tac:
                   type: string
                   minLength: 1
@@ -721,6 +726,11 @@ paths:
                                             type: null
                   title: Date
                   description: Day of the reports (YYYY-MM-DD). A TAC has only the day of the month. Today in UTC if absent
+                keep_remarks:
+                  type: boolean
+                  title: Keep Remarks
+                  description: "METAR and SPECI: write the text after RMK as a comment at the end of the IWXXM"
+                  default: false
               additionalProperties: false
               type: object
               required:
@@ -777,7 +787,7 @@ paths:
       tags:
         - Convert and check
       summary: Check TAC
-      description: "Check TAC against the ICAO and WMO rules, without converting it."
+      description: "Check TAC against the ICAO and WMO rules, and tell what a conversion would leave out.\n\nNothing is recorded: a check is not a conversion."
       operationId: lint_tac_api_v1_lint_tac_post
       requestBody:
         content:

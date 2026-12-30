@@ -16,7 +16,7 @@ cases:
 - bucket: happy
   case_id: '02'
   status: ready
-  tac: TAF EGLL 231200Z 2312/2418 31008KT 9999 FEW040 BECMG 1606/1608 20010MPS=
+  tac: TAF EGLL 231200Z 2312/2418 31008KT 9999 FEW040 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:
@@ -28,7 +28,7 @@ cases:
 - bucket: happy
   case_id: '03'
   status: ready
-  tac: TAF LFPG 231100Z 2312/2418 26012KT 9999 SCT030 BECMG 1606/1608 20010MPS=
+  tac: TAF LFPG 231100Z 2312/2418 26012KT 9999 SCT030 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:
@@ -40,7 +40,7 @@ cases:
 - bucket: happy
   case_id: '04'
   status: ready
-  tac: TAF EDDF 231000Z 2312/2418 20010KT 9999 BKN025 BECMG 1606/1608 20010MPS=
+  tac: TAF EDDF 231000Z 2312/2418 20010KT 9999 BKN025 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:
@@ -52,7 +52,7 @@ cases:
 - bucket: happy
   case_id: '05'
   status: ready
-  tac: TAF NZAA 230500Z 2306/2406 22015KT 9999 SCT025 BECMG 1606/1608 20010MPS=
+  tac: TAF NZAA 230500Z 2306/2406 22015KT 9999 SCT025 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:
@@ -126,7 +126,7 @@ cases:
 - bucket: edge_pass
   case_id: '02'
   status: ready
-  tac: TAF EGLL 231200Z 2312/2418 31008KT 9999 FEW040 BECMG 1606/1608 20010MPS=
+  tac: TAF EGLL 231200Z 2312/2418 31008KT 9999 FEW040 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:
@@ -138,7 +138,7 @@ cases:
 - bucket: edge_pass
   case_id: '03'
   status: ready
-  tac: TAF LFPG 231100Z 2312/2418 26012KT 9999 SCT030 BECMG 1606/1608 20010MPS=
+  tac: TAF LFPG 231100Z 2312/2418 26012KT 9999 SCT030 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:
@@ -150,7 +150,7 @@ cases:
 - bucket: edge_pass
   case_id: '04'
   status: ready
-  tac: TAF EDDF 231000Z 2312/2418 20010KT 9999 BKN025 BECMG 1606/1608 20010MPS=
+  tac: TAF EDDF 231000Z 2312/2418 20010KT 9999 BKN025 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:
@@ -162,7 +162,7 @@ cases:
 - bucket: edge_pass
   case_id: '05'
   status: ready
-  tac: TAF NZAA 230500Z 2306/2406 22015KT 9999 SCT025 BECMG 1606/1608 20010MPS=
+  tac: TAF NZAA 230500Z 2306/2406 22015KT 9999 SCT025 BECMG 2318/2320 20010MPS=
   expect:
     accept: true
     codes:

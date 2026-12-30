@@ -113,9 +113,6 @@ def _check_sigmet_airmet(tac: str, product: str, *, profile: str = "annex3") -> 
             )
         )
 
-    # EV-050 - AirWx/SigWx register membership (underscore↔space normalize).
-    issues.extend(_check_phenomenon_membership(upper, product=product, start=start, end=end))
-
     tokens = core.replace("=", " ").replace("\n", " ").split()
     malformed: list[Issue] = []
     for tok in tokens:

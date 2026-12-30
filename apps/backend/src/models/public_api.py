@@ -81,6 +81,8 @@ class ConvertOptions(_Input):
         Bulletin heading, for text that has none.
     date : datetime.date | None
         Day of the reports.
+    keep_remarks : bool
+        Write the remarks as a comment.
     """
 
     product: Product = Field(description="TAC product")
@@ -93,6 +95,10 @@ class ConvertOptions(_Input):
     date: dt.date | None = Field(
         default=None,
         description="Day of the reports (YYYY-MM-DD). A TAC has only the day of the month. Today in UTC if absent",
+    )
+    keep_remarks: bool = Field(
+        default=False,
+        description="METAR and SPECI: write the text after RMK as a comment at the end of the IWXXM",
     )
 
 

@@ -164,7 +164,7 @@ _MOV_TCA = re.compile(
 )
 
 _CB_WI = re.compile(
-    r"WI\s+(?P<rad>\d+)\s*NM\s+OF\s+TC\s+CENTRE(?:\s+TOP\s+FL(?P<fl>\d+))?",
+    r"WI\s+(?P<rad>\d+)\s*NM\s+OF\s+TC\s+CENTRE(?:\s+TOP\s+(?:(?P<side>ABV|BLW)\s+)?FL(?P<fl>\d+))?",
     re.IGNORECASE,
 )
 

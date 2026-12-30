@@ -9,6 +9,7 @@ import re
 
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
+from tac_validate.value_bounds.listed import has_typed_status
 
 
 def _count_families(text: str, families: tuple[tuple[str, re.Pattern[str]], ...]) -> list[str]:
@@ -332,7 +333,7 @@ def _check_sigmet_g2(
             body_end=end,
             token=obs.group(0),
         )
-    elif not _SIGMET_NO_VA_EXP.search(core):
+    elif not _SIGMET_NO_VA_EXP.search(core) and not has_typed_status(core, "SIGMET"):
         _emit_token_info(
             issues,
             code="MISSING_OBS_OR_FCST",

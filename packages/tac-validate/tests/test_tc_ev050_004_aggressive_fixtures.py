@@ -26,8 +26,8 @@ def test_ev050_accept_recent_and_airmet_underscore_in_manifest() -> None:
 def test_ev050_negative_membership_cases_in_manifest() -> None:
     ids = {str(c["id"]) for c in MANIFEST["negative"]}
     assert "metar_unknown_recent_weather" in ids
-    assert "airmet_unknown_phenomenon_underscore" in ids
-    assert "swxa_unknown_effect" in ids
+    typed = {str(c["id"]) for c in MANIFEST["value_checks"]}
+    assert {"airmet_unknown_phenomenon_underscore", "swxa_unknown_effect"} <= typed
 
 
 def test_accept_rera_and_underscore_airmet_lint_ok() -> None:
@@ -69,13 +69,14 @@ def test_spacewx_composed_notations_from_accept_fixtures() -> None:
 
 
 def test_negative_ev050_membership_codes() -> None:
-    for case_id in (
-        "metar_unknown_recent_weather",
-        "airmet_unknown_phenomenon_underscore",
-        "swxa_unknown_effect",
+    """Unknown weather is an error; a hazard or an effect may be typed, so it is a warning."""
+    for case_id, finding in (
+        ("metar_unknown_recent_weather", ("UNKNOWN_WMO_MEMBERSHIP", "error")),
+        ("airmet_unknown_phenomenon_underscore", ("VALUE_NOT_LISTED", "warning")),
+        ("swxa_unknown_effect", ("VALUE_NOT_LISTED", "warning")),
     ):
-        case = next(c for c in MANIFEST["negative"] if c["id"] == case_id)
+        case = next(c for c in MANIFEST["negative"] + MANIFEST["value_checks"] if c["id"] == case_id)
         tac = (FIXTURES / str(case["tac"])).read_text(encoding="utf-8")
         report = lint(tac, product=str(case["product"]))
-        codes = {i.code for i in report.issues if i.severity == "error"}
-        assert "UNKNOWN_WMO_MEMBERSHIP" in codes, (case_id, codes)
+        found = {(i.code, i.severity) for i in report.issues}
+        assert finding in found, (case_id, found)

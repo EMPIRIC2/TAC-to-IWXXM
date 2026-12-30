@@ -38,7 +38,6 @@ from tac_validate.product_rules_pkg._common.patterns import (
     _AHL_HEADING_LINE,
     _AIRMET_FAMILIES,
     _AIRMET_NO_SEQ,
-    _AIRMET_PHENOM_CANDIDATE,
     _AIRMET_SEQ,
     _ALT_INHG_BODY,
     _ALT_NOT_OBS_BODY,
@@ -92,7 +91,6 @@ from tac_validate.product_rules_pkg._common.patterns import (
     _SIGMET_NO_VA_EXP,
     _SIGMET_OBS_FCST,
     _SIGMET_OF_TC_CENTRE,
-    _SIGMET_PHENOM_CANDIDATE,
     _SIGMET_POINT_COORD,
     _SIGMET_SEQ,
     _SIGMET_SINGLE_LEVEL,
@@ -144,7 +142,6 @@ from tac_validate.product_rules_pkg._common.patterns import (
 )
 from tac_validate.product_rules_pkg._common.phenomenon import (
     _append_remark_issue,
-    _check_phenomenon_membership,
     _cloud_candidate_tokens,
 )
 
@@ -152,7 +149,6 @@ __all__ = [
     "_AHL_HEADING_LINE",
     "_AIRMET_FAMILIES",
     "_AIRMET_NO_SEQ",
-    "_AIRMET_PHENOM_CANDIDATE",
     "_AIRMET_SEQ",
     "_ALT_INHG_BODY",
     "_ALT_NOT_OBS_BODY",
@@ -206,7 +202,6 @@ __all__ = [
     "_SIGMET_NO_VA_EXP",
     "_SIGMET_OBS_FCST",
     "_SIGMET_OF_TC_CENTRE",
-    "_SIGMET_PHENOM_CANDIDATE",
     "_SIGMET_POINT_COORD",
     "_SIGMET_SEQ",
     "_SIGMET_SINGLE_LEVEL",
@@ -263,7 +258,6 @@ __all__ = [
     "_check_ca_manobs",
     "_check_in_imd_taf",
     "_check_metar_speci_field_order",
-    "_check_phenomenon_membership",
     "_check_r8_pack",
     "_check_us_remarks",
     "_cloud_candidate_tokens",

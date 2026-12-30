@@ -46,6 +46,23 @@ FAMILY_RDF: Final[dict[str, tuple[str, str]]] = {
         "codes.wmo.int-iwxxm-nil.rdf",
         "http://codes.wmo.int/iwxxm/nil",
     ),
+    # The release has values that the CSV files lack, for example DAYSIDE.
+    "visibility_causes": (
+        "codes.wmo.int-49-2-WeatherCausingVisibilityReduction.rdf",
+        "http://codes.wmo.int/49-2/WeatherCausingVisibilityReduction",
+    ),
+    "spacewx_locations": (
+        "codes.wmo.int-49-2-SpaceWxLocation.rdf",
+        "http://codes.wmo.int/49-2/SpaceWxLocation",
+    ),
+    "aviation_colours": (
+        "codes.wmo.int-49-2-AviationColourCode.rdf",
+        "http://codes.wmo.int/49-2/AviationColourCode",
+    ),
+    "aviation_colours_iwxxm": (
+        "codes.wmo.int-iwxxm-AviationColourCode.rdf",
+        "http://codes.wmo.int/iwxxm/AviationColourCode",
+    ),
 }
 
 V1_FAMILY_KEYS: Final[tuple[str, ...]] = (
@@ -158,7 +175,7 @@ def harvest_membership(
     iwxxm_version: str = "2025-2",
 ) -> dict[str, frozenset[str]]:
     """
-    Harvest membership sets from offline vendor CSV (+ pin RDF for nil).
+    Harvest membership sets from offline vendor CSV and pin RDF.
 
     Parameters
     ----------
@@ -215,7 +232,7 @@ def write_membership_artifact(
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1,
-        "source": "vendor/schemas/iwxxm-codelists (+ pin RDF for nil)",
+        "source": "vendor/schemas/iwxxm-codelists (+ pin RDF)",
         "iwxxm_version": iwxxm_version,
         "offline_only": True,
         "families": {k: sorted(v) for k, v in sorted(harvested.items())},

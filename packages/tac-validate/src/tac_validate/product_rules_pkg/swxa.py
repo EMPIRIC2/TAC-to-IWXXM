@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 from tac_validate import membership
+from tac_validate.issue_registry import issue_from
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
 from tac_validate.product_rules_pkg.tca import _check_us_faa_nws_swxa_overlay
@@ -39,10 +40,9 @@ def _check_swxa_spacewx_membership(body: str, *, start: int) -> list[Issue]:
     e_start, e_end = start + effect_m.start(1), start + effect_m.end(1)
     if prefix is None:
         issues.append(
-            _membership_issue(
-                product="SWXA",
+            issue_from(
+                "VALUE_NOT_LISTED",
                 token=effect_raw,
-                family="spacewx_phenomena",
                 start=e_start,
                 end=e_end,
                 location="effect",
@@ -62,10 +62,9 @@ def _check_swxa_spacewx_membership(body: str, *, start: int) -> list[Issue]:
     notation = f"{prefix}_{severity}"
     if not membership.is_member("spacewx_phenomena", notation):
         issues.append(
-            _membership_issue(
-                product="SWXA",
+            issue_from(
+                "VALUE_NOT_LISTED",
                 token=notation,
-                family="spacewx_phenomena",
                 start=e_start,
                 end=e_end,
                 location="effect",

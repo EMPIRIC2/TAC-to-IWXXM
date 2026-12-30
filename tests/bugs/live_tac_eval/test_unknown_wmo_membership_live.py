@@ -1,10 +1,11 @@
-"""Live 30d UNKNOWN_WMO_MEMBERSHIP residuals — keep as error after investigation.
+"""Live 30d residuals of values that are not in a WMO register.
 
 - KCGI METAR ``-RABR`` is concatenated weather (should be ``-RA BR``); not in register.
 - SIGMET ``MOD TURB`` is not in WMO SigWxPhenomena (register has ``SEV_TURB`` only);
-  MOD TURB belongs on AIRMET — SIGMET misuse stays error.
+  MOD TURB belongs on AIRMET. The user may type such a hazard, so it is a warning
+  with the code ``VALUE_NOT_LISTED``.
 
-Do not soften. [Corpus: product §F15] [Corpus: tests]
+The weather finding stays an error. [Corpus: product §F15] [Corpus: tests]
 """
 
 from __future__ import annotations
@@ -35,17 +36,14 @@ def test_kcgi_concatenated_rabr_emits_unknown_wmo_membership() -> None:
     assert all(i.severity == "error" for i in membership)
 
 
-def test_sigmet_mod_turb_emits_unknown_wmo_membership() -> None:
+def test_sigmet_mod_turb_emits_value_not_listed() -> None:
     report = lint(_FQBE_SIGMET, product="SIGMET")
-    membership = [i for i in report.issues if i.code == "UNKNOWN_WMO_MEMBERSHIP"]
-    assert membership
-    assert any("MOD TURB" in i.message for i in membership)
-    assert all(i.severity == "error" for i in membership)
+    marks = [i for i in report.issues if i.code == "VALUE_NOT_LISTED"]
+    assert [(i.severity, _FQBE_SIGMET[i.start : i.end]) for i in marks] == [
+        ("warning", "MOD TURB")
+    ]
 
 
 def test_sigmet_sev_turb_does_not_emit_membership_on_phenomenon() -> None:
     report = lint(_SEV_TURB_OK, product="SIGMET")
-    membership = [i for i in report.issues if i.code == "UNKNOWN_WMO_MEMBERSHIP"]
-    assert not any(
-        "SEV TURB" in i.message or "SEV_TURB" in i.message for i in membership
-    )
+    assert "VALUE_NOT_LISTED" not in {i.code for i in report.issues}
