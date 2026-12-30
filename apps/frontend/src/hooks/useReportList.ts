@@ -6,6 +6,7 @@
 import { useState } from 'react';
 
 import type { EntryMode } from '@/models/workReport';
+import { idsNow } from '@/utils/convertRows';
 import {
   addReport,
   listReports,
@@ -113,7 +114,7 @@ export function useReportList(setText: (text: string) => void): ReportList {
     },
     remove: () => {
       const now = current();
-      const runIds = getWorkState().runIds.filter((_, place) => place !== index);
+      const runIds = idsNow(getWorkState()).filter((_, place) => place !== index);
       write(removeReport(now.draft, now.chosen, index), now.chosen);
       setWorkState({ runIds });
       openAt(Math.max(0, index - 1), null);

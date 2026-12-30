@@ -8,8 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ENTRY_MODES, REPORT_TYPES, type EntryMode } from '@/models/workReport';
 import { FORM_COPY, reportRemoved } from '@/utils/convertFormCopy';
 import { GUIDED_COPY } from '@/utils/convertGuidedCopy';
-import { canRepeat, typeOf } from '@/utils/reportList';
-import { withoutHeading } from '@/utils/tacForm/detect';
+import { canRepeat, fromBulletin, typeOf } from '@/utils/reportList';
 import type { TacProduct } from '@/utils/tacProduct';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { WorkTip } from '../workpages/WorkTip';
@@ -113,7 +112,7 @@ export function ReportEntry(props: ReportEntryProps) {
     left: string;
   } | null>(null);
   const put = (text: string) => {
-    const next = withoutHeading(text);
+    const next = fromBulletin(text);
     props.onChange(next, typeOf(next, type));
   };
   const pickType = (next: TacProduct) => {

@@ -4,7 +4,7 @@
  */
 import { grammarOf } from './parse';
 import type { FormReportType, ReportGrammar, TacField, TacForm } from './types';
-import { fieldOf, pathOf } from './types';
+import { fieldOf, otherInReport, pathOf } from './types';
 
 /**
  * New text, with the place of the changed value in it.
@@ -43,7 +43,7 @@ function insert(
   const rank = grammar.rank(id);
   const before = [
     ...form.fields.filter((field) => grammar.rank(field.id) < rank),
-    ...form.other.filter(
+    ...otherInReport(form).filter(
       (group) => (grammar.otherRank?.(group.text) ?? Infinity) < rank,
     ),
   ]

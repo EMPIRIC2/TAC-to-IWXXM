@@ -4,7 +4,7 @@
  * [Corpus: ui-style §Convert] [Corpus: fr FR-111]
  */
 import { formOf, startState } from './tacForm/actions';
-import { detectReportType } from './tacForm/detect';
+import { detectReportType, withoutHeading } from './tacForm/detect';
 import { fieldOf } from './tacForm/types';
 import { detectTacProduct, TAC_PRODUCTS, type TacProduct } from './tacProduct';
 
@@ -97,6 +97,27 @@ export function listReports(draft: string, chosen: string): ReportSlice[] {
     before = detectReportType(text) ?? before;
     return { text, start, end, type: before };
   });
+}
+
+/**
+ * Text of a pasted bulletin without its heading. A bulletin can name the type
+ * once for all its reports; the service needs it in each one.
+ * @param text - Pasted or typed text
+ * @example
+ * // fromBulletin('SATT31 TTPP 241200\nMETAR TTPP A=\nTBPB B='); // 'METAR TTPP A=\nMETAR TBPB B='
+ */
+export function fromBulletin(text: string): string {
+  const body = withoutHeading(text);
+  if (body === text) {
+    return text;
+  }
+  const bare = listReports(body, 'auto').filter(
+    (report) => detectReportType(report.text) === null,
+  );
+  return bare.reduceRight(
+    (all, { start, type }) => `${all.slice(0, start)}${type} ${all.slice(start)}`,
+    body,
+  );
 }
 
 /** Text with an equals sign at its end. */

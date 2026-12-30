@@ -4,11 +4,11 @@
  * [Corpus: fr FR-086] [Corpus: tests TC-UIR-227]
  */
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sampleReport } from '@/test/workSamples';
 import { historyBackend } from '@/utils/historyBackend';
-import { getWorkState, resetWorkStore } from '@/utils/workStore';
+import { getWorkState, resetWorkStore, setWorkState } from '@/utils/workStore';
 import { outputNameFor, useConvertRun, type RunJob } from './useConvertRun';
 
 const JOB: RunJob = {
@@ -32,6 +32,9 @@ const toasts = vi.hoisted(() => ({
 }));
 vi.mock('sonner', () => ({ toast: toasts }));
 
+beforeEach(() => {
+  setWorkState({ draft: JOB.tac });
+});
 afterEach(() => {
   resetWorkStore();
   toasts.error.mockClear();

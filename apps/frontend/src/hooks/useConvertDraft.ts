@@ -10,8 +10,7 @@ import { VALIDATION_NOT_RUN } from '@/models/workReport';
 import { CONVERT_EXAMPLES } from '@/utils/convertExamples';
 import { productOfXml, readReportFile, UploadError } from '@/utils/convertUpload';
 import { draftPayload, type HistoryBackend } from '@/utils/historyBackend';
-import { typeOf } from '@/utils/reportList';
-import { withoutHeading } from '@/utils/tacForm/detect';
+import { fromBulletin, typeOf } from '@/utils/reportList';
 import type { TacProduct } from '@/utils/tacProduct';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { getWorkState, putResult, setWorkState } from '@/utils/workStore';
@@ -39,6 +38,8 @@ export interface ConvertDraft {
   upload: (file: File) => Promise<void>;
   /** Drop a draft save that has not run yet (before a convert). */
   cancelPendingSave: () => void;
+  /** Save the draft at once. */
+  saveNow: () => Promise<void>;
 }
 
 /**
@@ -77,6 +78,11 @@ export function useConvertDraft(backend: HistoryBackend): ConvertDraft {
 
   useEffect(() => cancelPendingSave, [cancelPendingSave]);
 
+  const saveNow = useCallback(() => {
+    cancelPendingSave();
+    return saveDraft(getWorkState().draft);
+  }, [cancelPendingSave, saveDraft]);
+
   const setText = useCallback(
     (value: string) => {
       setWorkState({ draft: value });
@@ -100,7 +106,7 @@ export function useConvertDraft(backend: HistoryBackend): ConvertDraft {
         runIds: [],
         reportIndex: 0,
       });
-      setText(withoutHeading(value));
+      setText(fromBulletin(value));
     },
     [setText],
   );
@@ -143,6 +149,7 @@ export function useConvertDraft(backend: HistoryBackend): ConvertDraft {
     load: startOver,
     upload,
     cancelPendingSave,
+    saveNow,
   };
 }
 

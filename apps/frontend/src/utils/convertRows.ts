@@ -43,6 +43,36 @@ export interface ReportRow {
  */
 export type RunLeft = readonly number[];
 
+/** Report of a run: its text, and its place when the run started. */
+interface RunItem {
+  index: number;
+  tac: string;
+}
+
+/**
+ * Places that the reports of a run have in the text now; a report whose text
+ * is gone has none.
+ * @param work - Text and chosen type
+ * @param items - Reports of the run
+ * @example
+ * // placesNow(getWorkState(), jobs); // [1, 2]
+ */
+export function placesNow(
+  work: Pick<WorkState, 'draft' | 'options'>,
+  items: readonly RunItem[],
+): RunLeft {
+  const texts = listReports(work.draft, work.options.product).map((slice) =>
+    slice.text.trim(),
+  );
+  const used = new Set<number>();
+  return items.flatMap(({ index, tac }) => {
+    const isFree = (place: number) => texts[place] === tac && !used.has(place);
+    const place = isFree(index) ? index : texts.findIndex((_, at) => isFree(at));
+    used.add(place);
+    return place < 0 ? [] : [place];
+  });
+}
+
 /** Whether the choice to keep remarks changes what this report gives. */
 function hasRemarks(text: string, type: TacProduct): boolean {
   return (type === 'METAR' || type === 'SPECI') && /\bRMK\b/i.test(text);
@@ -118,6 +148,16 @@ export function reportRows(
     }
     return { ...row, state: restingState(row, keepRemarks) };
   });
+}
+
+/**
+ * Result ids in the order that the reports have now.
+ * @param work - Text, chosen type and results
+ * @example
+ * // idsNow(getWorkState()); // ['r1', null]
+ */
+export function idsNow(work: Parameters<typeof reportRows>[0]): (string | null)[] {
+  return reportRows(work, true, []).map(({ report }) => report?.id ?? null);
 }
 
 /**

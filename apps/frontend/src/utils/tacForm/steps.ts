@@ -11,7 +11,7 @@ import { changesOf } from './changes';
 import { hoursOf, LABEL_SECTIONS, shownLabels } from './labels';
 import { forecastLines, hazardLines, observationLines } from './layout';
 import type { TacForm } from './types';
-import { isHazardType, isLabelType, pathOf } from './types';
+import { isHazardType, isLabelType, otherInReport, pathOf } from './types';
 
 /**
  * One question.
@@ -94,7 +94,7 @@ function hazardSections(form: TacForm, state: FormState): GuidedSection[] {
       isOptional:
         ['at', 'lev', 'mov'].includes(id) ||
         // An area in words has no field, so the corners are not needed.
-        (id === 'area' && form.other.length > 0),
+        (id === 'area' && otherInReport(form).length > 0),
     })),
   });
   return [

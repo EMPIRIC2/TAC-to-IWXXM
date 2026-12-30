@@ -277,6 +277,16 @@ export async function convertReport(
 const REFUSED = new Set([400, 413, 422]);
 
 /**
+ * Whether the service refuses only this report.
+ * @param error - Error of a request
+ * @example
+ * // isRefused(new TypeError('offline')); // false
+ */
+export function isRefused(error: unknown): error is WorkApiError {
+  return error instanceof WorkApiError && REFUSED.has(error.status ?? 0);
+}
+
+/**
  * Report fields when the service refuses one report, or null for a failure
  * that also stops the reports after it.
  * @param job - Report
@@ -285,7 +295,7 @@ const REFUSED = new Set([400, 413, 422]);
  * // refusedFields(job, new TypeError('offline')); // null
  */
 export function refusedFields(job: ConvertJob, error: unknown): ConvertedFields | null {
-  if (!(error instanceof WorkApiError) || !REFUSED.has(error.status ?? 0)) {
+  if (!isRefused(error)) {
     return null;
   }
   return {

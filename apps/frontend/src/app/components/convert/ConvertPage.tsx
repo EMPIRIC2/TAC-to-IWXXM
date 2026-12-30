@@ -18,7 +18,13 @@ import { useWorkStore } from '@/hooks/useWorkStore';
 import type { WorkReport } from '@/models/workReport';
 import { readAppPreferences, writeAppPreferences } from '@/utils/appPreferences';
 import { inputProblem } from '@/utils/convertFlow';
-import { convertedOf, reportRows, rowsToDo, type ReportRow } from '@/utils/convertRows';
+import {
+  convertedOf,
+  placesNow,
+  reportRows,
+  rowsToDo,
+  type ReportRow,
+} from '@/utils/convertRows';
 import { historyBackend } from '@/utils/historyBackend';
 import { stemFromFirstTac } from '@/utils/outputFilename';
 import type { ReportSlice } from '@/utils/reportList';
@@ -107,7 +113,7 @@ export function ConvertPage(props: ConvertPageProps) {
   const [drawer, setDrawer] = useState<'none' | 'options' | 'recent'>('none');
   const [inputError, setInputError] = useState<string | null>(null);
   const isRunning = run.phase === 'working';
-  const rows = reportRows(store, app.keepRemarks, run.left);
+  const rows = reportRows(store, app.keepRemarks, placesNow(store, run.left));
   const done = convertedOf(rows);
   const latest = latestOf(done);
   const hasResult = isRunning || rows.some((row) => row.report !== null);
@@ -161,7 +167,9 @@ export function ConvertPage(props: ConvertPageProps) {
       return;
     }
     draft.cancelPendingSave();
-    void run.run(jobs).then(() => void history.reload());
+    // The draft keeps the reports that a stopped run leaves.
+    const drafted = rows.length > 1 ? draft.saveNow() : undefined;
+    void run.run(jobs, drafted).then(() => void history.reload());
   };
   const validate = (reports: WorkReport[]) => void run.validate(reports);
   const retry = () => {
@@ -169,11 +177,13 @@ export function ConvertPage(props: ConvertPageProps) {
       validate(done.filter((report) => report.validation.state !== 'passed'));
       return;
     }
+    run.dismiss();
     convert();
   };
   /** A new text: the run of the old one ends. */
   const startNew = (load: () => void) => {
     run.cancel();
+    run.dismiss();
     setInputError(null);
     load();
   };
@@ -255,6 +265,7 @@ export function ConvertPage(props: ConvertPageProps) {
       {hasResult ? (
         <ConvertResultPanel
           rows={rows}
+          isRunning={isRunning}
           validating={run.validating}
           onStop={run.cancel}
           onValidate={validate}

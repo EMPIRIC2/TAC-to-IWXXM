@@ -152,13 +152,19 @@ function emptyStrip(failed: number): ResultStrip {
 /**
  * Strip above the rows: the run that goes on, or its result.
  * @param rows - Rows of the panel
+ * @param isRunning - Whether a run goes on
  * @example
  * // resultStrip(rows).title; // '2 of 3 converted. 1 needs fixing'
  */
-export function resultStrip(rows: readonly ReportRow[]): ResultStrip {
-  const now = rows.find((row) => row.state === 'working');
-  if (now) {
-    const title = convertingTitle(rows.indexOf(now) + 1, rows.length);
+export function resultStrip(
+  rows: readonly ReportRow[],
+  isRunning = false,
+): ResultStrip {
+  const now = rows.findIndex((row) => row.state === 'working');
+  if (now >= 0 || isRunning) {
+    // The report in progress can be gone from the text.
+    const title =
+      now >= 0 ? convertingTitle(now + 1, rows.length) : convertingTitle(1, 1);
     return { tone: 'info', title, sub: '', icon: 'alert' };
   }
   const total = rows.length;

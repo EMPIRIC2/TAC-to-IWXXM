@@ -10,13 +10,14 @@ import type { WorkReport } from '@/models/workReport';
 import { VALIDATION_NOT_RUN } from '@/models/workReport';
 import {
   convertReport,
+  isRefused,
   refusedFields,
   validateReport,
   type ConvertCall,
   type ConvertedFields,
   type ConvertJob,
 } from '@/utils/convertFlow';
-import type { RunLeft } from '@/utils/convertRows';
+import { idsNow, placesNow, reportRows } from '@/utils/convertRows';
 import { reportPayload, type HistoryBackend } from '@/utils/historyBackend';
 import { stemFromFirstTac } from '@/utils/outputFilename';
 import { WorkApiError } from '@/utils/workApi';
@@ -60,16 +61,19 @@ export interface RunJob extends ConvertJob {
  */
 export interface ConvertRun {
   phase: RunPhase;
-  /** Places of the reports still to do; the first one is in progress. */
-  left: RunLeft;
+  /** Reports still to do; the first one is in progress. */
+  left: readonly RunJob[];
   offline: OfflineFacts | null;
   validating: boolean;
   /** Plain message of the last refused or unreadable request; stays until the next run. */
   error: string | null;
-  run: (jobs: readonly RunJob[]) => Promise<void>;
+  /** Convert the reports; `drafted` ends when the whole text is in History. */
+  run: (jobs: readonly RunJob[], drafted?: Promise<void>) => Promise<void>;
   /** Stop the run; finished reports stay. */
   cancel: () => void;
   validate: (reports: readonly WorkReport[]) => Promise<void>;
+  /** Close the message of the last run. */
+  dismiss: () => void;
 }
 
 /**
@@ -123,11 +127,23 @@ async function fieldsOf(job: RunJob, call: ConvertCall): Promise<ConvertedFields
   }
 }
 
-/** Put the result of a report in the store and in History. */
+/** Whether every report of the text has its result. */
+function isAllDone(keepRemarks: boolean): boolean {
+  return reportRows(getWorkState(), keepRemarks, []).every(({ state }) =>
+    ['converted', 'failed'].includes(state),
+  );
+}
+
+/**
+ * Put the result of a report in the store and in History. The operator can
+ * change the text during a run, so the result goes to the place that the
+ * report has now.
+ */
 async function keepResult(
   backend: HistoryBackend,
   job: RunJob,
   fields: ConvertedFields,
+  drafted: Promise<void>,
 ): Promise<void> {
   const report: WorkReport = {
     ...fields,
@@ -140,11 +156,34 @@ async function keepResult(
     validation: VALIDATION_NOT_RUN,
     createdAt: new Date().toISOString(),
   };
-  // The first result takes the place of the draft in History.
+  const work = getWorkState();
+  setWorkState({ runIds: idsNow(work) });
+  putResult(report, placesNow(work, [job])[0] ?? job.index);
+  if (!isAllDone(job.keepRemarks)) {
+    await saveToHistory(backend, report, null);
+    return;
+  }
+  // The draft holds the reports that have no result; the last result takes its place.
+  await drafted;
   const { draftSessionId } = getWorkState();
-  putResult(report, job.index);
   setWorkState({ draftSessionId: null });
   await saveToHistory(backend, report, draftSessionId);
+}
+
+/** Validate one file; a refused file is one that failed, not the end of all. */
+async function checkFile(
+  xml: string,
+  token: string | undefined,
+): ReturnType<typeof validateReport> {
+  try {
+    return await validateReport(xml, { token });
+  } catch (error) {
+    if (isRefused(error)) {
+      const messages = [error.message];
+      return { ...VALIDATION_NOT_RUN, state: 'failed', messages, decoded: [] };
+    }
+    throw error;
+  }
 }
 
 /**
@@ -159,7 +198,7 @@ export function useConvertRun(
   token: string | undefined,
 ): ConvertRun {
   const [phase, setPhase] = useState<RunPhase>('idle');
-  const [left, setLeft] = useState<RunLeft>([]);
+  const [left, setLeft] = useState<readonly RunJob[]>([]);
   const [offline, setOffline] = useState<OfflineFacts | null>(null);
   const [validating, setValidating] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);
@@ -199,7 +238,7 @@ export function useConvertRun(
   }, []);
 
   const run = useCallback(
-    async (jobs: readonly RunJob[]) => {
+    async (jobs: readonly RunJob[], drafted = Promise.resolve()) => {
       if (controller.current) {
         return;
       }
@@ -210,12 +249,15 @@ export function useConvertRun(
       setLastError(null);
       try {
         for (const [place, job] of jobs.entries()) {
-          setLeft(jobs.slice(place).map((one) => one.index));
+          if (placesNow(getWorkState(), [job]).length === 0) {
+            continue;
+          }
+          setLeft(jobs.slice(place));
           const fields = await fieldsOf(job, { signal: abort.signal, token });
           if (abort.signal.aborted) {
             throw new WorkApiError('aborted', 'Stopped');
           }
-          await keepResult(backend, job, fields);
+          await keepResult(backend, job, fields, drafted);
         }
         setPhase('idle');
       } catch (error) {
@@ -232,11 +274,15 @@ export function useConvertRun(
     controller.current?.abort();
   }, []);
 
+  const dismiss = useCallback(() => {
+    setPhase('idle');
+    setOffline(null);
+    setLastError(null);
+  }, []);
+
   const validateOne = useCallback(
     async (report: WorkReport) => {
-      const { decoded, ...validation } = await validateReport(String(report.xml), {
-        token,
-      });
+      const { decoded, ...validation } = await checkFile(String(report.xml), token);
       // An uploaded IWXXM file has no TAC to decode: its decoded rows come from Validate.
       const groups = report.groups.length ? report.groups : decoded;
       patchReport(report.id, { validation, groups });
@@ -253,9 +299,7 @@ export function useConvertRun(
       }
       validatingNow.current = true;
       setValidating(true);
-      setPhase('idle');
-      setOffline(null);
-      setLastError(null);
+      dismiss();
       try {
         for (const report of reports) {
           if (mounted.current) {
@@ -269,7 +313,7 @@ export function useConvertRun(
         setValidating(false);
       }
     },
-    [validateOne, fail],
+    [validateOne, fail, dismiss],
   );
 
   return {
@@ -281,5 +325,6 @@ export function useConvertRun(
     run,
     cancel,
     validate,
+    dismiss,
   };
 }

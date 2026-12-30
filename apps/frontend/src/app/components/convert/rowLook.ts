@@ -100,10 +100,11 @@ type FixPlace = Pick<StopPoint, 'code' | 'start' | 'end'>;
 
 const REPORT_START: FixPlace = { code: null, start: 0, end: 0 };
 
-/** First part that is not in the file; else the first group with a warning. */
+/** First part that is not in the file; else the first place with a problem. */
 function leftOutPlace(report: WorkReport): FixPlace {
   const place =
-    leftOutNotes(report)[0] ?? report.notes.find((note) => note.start !== undefined);
+    leftOutNotes(report)[0] ??
+    report.notes.find((note) => note.level !== 'info' && note.start !== undefined);
   return { ...REPORT_START, start: place?.start ?? 0, end: place?.end ?? 0 };
 }
 

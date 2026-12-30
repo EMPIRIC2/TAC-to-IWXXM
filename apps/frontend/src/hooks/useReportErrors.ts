@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import type { components } from '@/generated/openapi';
 import { oneLine, type ReportSlice } from '@/utils/reportList';
 import { WORK_TIMEOUTS, postJson } from '@/utils/workApi';
-import { CHECK_DELAY_MS } from './useFieldChecks';
+import { CHECK_DELAY_MS, useReconnects } from './useFieldChecks';
 
 type LintWire = components['schemas']['LintResponse'];
 type Counts = Readonly<Record<string, number>>;
@@ -38,6 +38,7 @@ export function useReportErrors(
   isOn: boolean,
 ): readonly (number | null)[] {
   const [counts, setCounts] = useState<Counts>({});
+  const reconnects = useReconnects();
   const keys = reports.map(keyOf);
   const open = isOn ? [...new Set(keys)].filter((key) => !(key in counts)) : [];
   const wanted = JSON.stringify(open);
@@ -65,6 +66,6 @@ export function useReportErrors(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [wanted]);
+  }, [wanted, reconnects]);
   return keys.map((key) => counts[key] ?? null);
 }

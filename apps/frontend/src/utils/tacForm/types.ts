@@ -144,3 +144,14 @@ export function fieldOf(form: TacForm, id: string): TacField | undefined {
 export function repeated(form: TacForm, id: string): TacField[] {
   return form.fields.filter((field) => field.id.startsWith(`${id}#`));
 }
+
+/**
+ * Groups without a field inside the report, without the text after it.
+ * @param form - Report as fields
+ * @example
+ * // otherInReport(parseTac('SIGMET', tac)).length; // 0
+ */
+export function otherInReport(form: TacForm): TacField[] {
+  const close = form.tac.indexOf('=');
+  return form.other.filter((group) => close < 0 || group.start < close);
+}

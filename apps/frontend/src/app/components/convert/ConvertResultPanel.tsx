@@ -27,6 +27,8 @@ import { fixPlace, rowLook } from './rowLook';
  */
 export interface ConvertResultPanelProps {
   rows: ReportRow[];
+  /** Whether a run goes on, also for reports that are no longer in the text. */
+  isRunning: boolean;
   validating: boolean;
   onStop: () => void;
   /** Validate the files that have not passed. */
@@ -39,7 +41,7 @@ export interface ConvertResultPanelProps {
 }
 
 /** Buttons of the strip. */
-function StripActions(props: ConvertResultPanelProps & { isRunning: boolean }) {
+function StripActions(props: ConvertResultPanelProps) {
   const done = convertedOf(props.rows);
   const first = done[0];
   if (props.isRunning) {
@@ -211,9 +213,8 @@ function stageOf(rows: ReportRow[], isRunning: boolean): string {
  * // <ConvertResultPanel rows={rows} validating={false} … />
  */
 export function ConvertResultPanel(props: ConvertResultPanelProps) {
-  const { rows } = props;
-  const strip = resultStrip(rows);
-  const isRunning = rows.some((row) => row.state === 'working');
+  const { rows, isRunning } = props;
+  const strip = resultStrip(rows, isRunning);
   const done = convertedOf(rows);
   return (
     <section
@@ -231,7 +232,7 @@ export function ConvertResultPanel(props: ConvertResultPanelProps) {
           {strip.sub ? <p className="wp-strip__sub">{strip.sub}</p> : null}
         </div>
         <div className="wp-strip__actions">
-          <StripActions {...props} isRunning={isRunning} />
+          <StripActions {...props} />
         </div>
       </div>
       <ul aria-label={GUIDED_COPY.results} className="tq-results">
