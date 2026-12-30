@@ -1,20 +1,20 @@
 /**
- * The Convert flow in three steps (Decode, TAC syntax, Convert) and the
- * separate Validate step (XSD, Schematron). Each step is one API call, so
- * the working panel shows the real step and Cancel stops the call.
+ * The Convert flow of one report in three steps (Decode, TAC syntax, Convert)
+ * and the separate Validate step (XSD, Schematron). Each step is one API call,
+ * so Stop ends the call that is going on.
  * [Corpus: fr FR-085 FR-086] [Corpus: api §convert §decode-tac §lint-tac §validate]
  */
 import type { components } from '@/generated/openapi';
 import type {
-  ConvertOptions,
   DecodedGroup,
   StopPoint,
   WorkNote,
   WorkReport,
 } from '@/models/workReport';
 import { VALIDATION_NOT_RUN } from '@/models/workReport';
-import { detectTacProduct, splitManualEntries } from './tacProduct';
-import { WORK_TIMEOUTS, postJson } from './workApi';
+import { oneLine } from './reportList';
+import type { TacProduct } from './tacProduct';
+import { WORK_TIMEOUTS, WorkApiError, postJson } from './workApi';
 import { WORK_COPY } from './workPagesCopy';
 
 type Schemas = components['schemas'];
@@ -23,15 +23,6 @@ type LintWire = Schemas['LintResponse'];
 type ConvertWire = Schemas['ConvertResponse'];
 type IssueWire = Schemas['Issue'];
 type StopWire = Schemas['ConvertStopPoint'];
-
-/** Steps of the convert, in order. */
-export const CONVERT_STEPS = ['decode', 'syntax', 'convert'] as const;
-/**
- * One convert step.
- * @example
- * const step = 'decode';
- */
-export type ConvertStep = (typeof CONVERT_STEPS)[number];
 
 /** Largest report the page sends. */
 export const MAX_TAC_CHARS = 100_000;
@@ -219,40 +210,25 @@ export function toStop(wire: StopWire | null | undefined): StopPoint | null {
 }
 
 /**
- * Product to send: the chosen type, or the detected one.
+ * One report to convert.
  * @example
- * // resolveProduct('METAR TTPP', 'auto'); // 'METAR'
+ * // const job: ConvertJob = { tac: 'METAR TTPP=', product: 'METAR', keepRemarks: true };
  */
-export function resolveProduct(tac: string, choice: string): string {
-  return choice === 'auto' ? detectTacProduct(tac) : choice;
-}
-
-/**
- * Reports to convert: the whole text, or one per report when Multiple reports is on.
- * @example
- * // splitReports('METAR A=\nMETAR B=', 'METAR', true).length; // 2
- */
-export function splitReports(
-  text: string,
-  product: string,
-  multiple: boolean,
-): string[] {
-  const trimmed = text.trim();
-  if (!trimmed) {
-    return [];
-  }
-  return multiple ? splitManualEntries(trimmed, product) : [trimmed];
+export interface ConvertJob {
+  tac: string;
+  product: TacProduct;
+  /** Write the remarks in the file as a comment. */
+  keepRemarks: boolean;
 }
 
 /**
  * Call-site options for one convert.
  * @example
- * const call = { token: 'jwt', onStep: (step) => step };
+ * const call = { token: 'jwt' };
  */
 export interface ConvertCall {
   signal?: AbortSignal;
   token?: string;
-  onStep?: (step: ConvertStep) => void;
 }
 
 /**
@@ -267,38 +243,71 @@ export type ConvertedFields = Pick<
 
 /**
  * Run Decode, TAC syntax and Convert for one report.
- * @param tac - Report text
- * @param options - Report options
- * @param call - Cancel signal, token and step callback
+ * @param job - Report, its type, and whether to keep the remarks
+ * @param call - Stop signal and token
  * @example
- * // await convertReport('METAR TTPP 111800Z=', DEFAULT_CONVERT_OPTIONS, {});
+ * // await convertReport({ tac: 'METAR TTPP=', product: 'METAR', keepRemarks: true }, {});
  */
 export async function convertReport(
-  tac: string,
-  options: ConvertOptions,
+  job: ConvertJob,
   call: ConvertCall,
 ): Promise<ConvertedFields> {
-  const product = resolveProduct(tac, options.product);
+  const { product } = job;
+  const tac = oneLine(job.tac, product);
   const base = { signal: call.signal, token: call.token };
-  call.onStep?.('decode');
   const decoded = await postJson<DecodeWire>(
     '/decode-tac',
     { tac, product },
     { ...base, timeoutMs: WORK_TIMEOUTS.decode },
   );
-  call.onStep?.('syntax');
   const lint = await postJson<LintWire>(
     '/lint-tac',
     { tac, product },
     { ...base, timeoutMs: WORK_TIMEOUTS.lint },
   );
-  call.onStep?.('convert');
   const converted = await postJson<ConvertWire>(
     '/convert',
-    { tac, product },
+    { tac, product, keep_remarks: job.keepRemarks },
     { ...base, timeoutMs: WORK_TIMEOUTS.convert },
   );
   return convertedFields(tac, product, decoded, lint, converted);
+}
+
+/** Answers that refuse this report; the next report can still convert. */
+const REFUSED = new Set([400, 413, 422]);
+
+/**
+ * Whether the service refuses only this report.
+ * @param error - Error of a request
+ * @example
+ * // isRefused(new TypeError('offline')); // false
+ */
+export function isRefused(error: unknown): error is WorkApiError {
+  return error instanceof WorkApiError && REFUSED.has(error.status ?? 0);
+}
+
+/**
+ * Report fields when the service refuses one report, or null for a failure
+ * that also stops the reports after it.
+ * @param job - Report
+ * @param error - What the request gave
+ * @example
+ * // refusedFields(job, new TypeError('offline')); // null
+ */
+export function refusedFields(job: ConvertJob, error: unknown): ConvertedFields | null {
+  if (!isRefused(error)) {
+    return null;
+  }
+  return {
+    product: job.product,
+    outcome: 'failed',
+    xml: null,
+    complete: false,
+    notes: [],
+    groups: [],
+    stop: null,
+    failure: error.message,
+  };
 }
 
 /**
@@ -388,27 +397,18 @@ export { VALIDATION_NOT_RUN };
 export const MAX_RUN_REPORTS = 200;
 
 /**
- * Check the report before sending it.
- * @param text - Report text
- * @param options - Report options, to count the reports of a Multiple reports run
+ * Check the text before a run.
+ * @param text - Text of the editor
+ * @param count - Number of reports in it
  * @example
- * // inputProblem(''); // 'Paste or type a report first.'
+ * // inputProblem('', 1); // 'Paste or type a report first.'
  */
-export function inputProblem(
-  text: string,
-  options: Pick<ConvertOptions, 'product' | 'multiple'> = {
-    product: 'auto',
-    multiple: false,
-  },
-): string | null {
+export function inputProblem(text: string, count: number): string | null {
   if (!text.trim()) {
     return WORK_COPY.emptyReport;
   }
   if (text.length > MAX_TAC_CHARS) {
     return WORK_COPY.tooLong;
   }
-  const count = options.multiple
-    ? splitReports(text, resolveProduct(text, options.product), true).length
-    : 1;
   return count > MAX_RUN_REPORTS ? WORK_COPY.tooManyReports : null;
 }

@@ -29,7 +29,6 @@ vi.mock('sonner', () => ({
 function renderPending(props: Partial<ConvertPageProps>) {
   const callbacks = {
     onRequestLogin: vi.fn(),
-    onOpenRule: vi.fn(),
     onNavigate: vi.fn(),
     onPendingTacConsumed: vi.fn(),
   };

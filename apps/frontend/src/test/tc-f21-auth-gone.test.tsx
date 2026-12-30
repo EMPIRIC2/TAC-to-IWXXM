@@ -6,7 +6,6 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { DEFAULT_CONVERT_OPTIONS } from '@/models/workReport';
 import { GOOD_METAR, installWorkApi } from '@/test/workApiFake';
 import { decodeTac } from '@/utils/api';
 import { convertReport } from '@/utils/convertFlow';
@@ -158,7 +157,7 @@ describe('TC-F21-auth-gone (frontend, F31 amended)', () => {
   it('decode, lint and convert omit Authorization even when a token is in storage', async () => {
     localStorage.setItem('access_token', 'stale-jwt');
     const fetchMock = installWorkApi();
-    await convertReport(GOOD_METAR, DEFAULT_CONVERT_OPTIONS, {});
+    await convertReport({ tac: GOOD_METAR, product: 'METAR', keepRemarks: true }, {});
     expect(fetchMock).toHaveBeenCalledTimes(3);
     for (const [, init] of fetchMock.mock.calls) {
       expect(init!.headers).not.toHaveProperty('Authorization');

@@ -191,8 +191,8 @@ export function typeValue(state: FormState, id: string, value: string): FormStat
 }
 
 /**
- * Finish a field when the operator leaves it: complete bare digits, and close
- * an empty extra box.
+ * Finish a field when the operator leaves it: complete bare digits that were
+ * typed, and close an empty extra box. A field that is only visited stays.
  * @param state - Form state
  * @param id - Field
  * @example
@@ -208,7 +208,8 @@ export function leaveField(state: FormState, id: string): FormState {
       open: isExtra ? state.open.filter((box) => box !== id) : state.open,
     };
   }
-  const done = completed(id, text, unitsOf(state));
+  const isTyped = state.pins.some((pin) => pin.id === id);
+  const done = isTyped ? completed(id, text, unitsOf(state)) : text;
   if (done === text) {
     return state;
   }

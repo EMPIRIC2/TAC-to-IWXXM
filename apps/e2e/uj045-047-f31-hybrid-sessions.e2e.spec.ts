@@ -9,7 +9,7 @@
 import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
-  openConvertDownloadsTab,
+  expectIwxxmFile,
   E2E_SUPABASE_ANON_KEY,
   E2E_SUPABASE_URL,
   E2E_USER_EMAIL,
@@ -55,7 +55,7 @@ test.describe('T7.1 — F31 hybrid sessions (UJ-045..047)', () => {
     await fillManualTac(page, 'METAR KJFK');
 
     await convertManualMetar(page, SAMPLE_METAR);
-    await openConvertDownloadsTab(page, 30_000);
+    await expectIwxxmFile(page, 30_000);
     expect(authHeaders).toEqual([]);
   });
 

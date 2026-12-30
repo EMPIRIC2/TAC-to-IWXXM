@@ -1,13 +1,13 @@
 /**
  * UI redesign phase 3 — Rule catalogs: search, filters, sort, groups and
  * rows, checked examples, the "(paid)" tooltip by keyboard, a deep link from
- * a Convert note, and search text shown as text.
+ * a note in Results, and search text shown as text.
  *
  * [Corpus: fr FR-103] [Corpus: ui-style §Rule catalogs] [Corpus: tests TC-UIR3-009]
  */
 import { test, type Page } from '@playwright/test';
 
-import { convertManualMetar } from './playwright-e2e-helpers';
+import { convertManualMetar, expectConvertResult } from './playwright-e2e-helpers';
 import {
   SLOW_MACHINE,
   expect,
@@ -263,7 +263,7 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
     await expect(page.locator('main img[src="x"]')).toHaveCount(1);
   });
 
-  test('TC-UIR3-RULES-006 a Convert note opens its rule in the catalog', async ({
+  test('TC-UIR3-RULES-006 a note of a failed report opens its rule in the catalog', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -274,8 +274,15 @@ test.describe('UI redesign phase 3 Rule catalogs', () => {
       'METAR TTPP 021200Z 09010KT 9999 FEW020 30/24 Q1012 AUTO=',
     );
     const code = 'AUTO_MISPLACED';
-    // A failed convert names the stopping rule in the failed panel.
-    const link = page.getByTestId('convert-stop-rule');
+    // Convert says how to fix it; Results names the rule of each note.
+    await expectConvertResult(page);
+    await expect(page.getByTestId('convert-row')).toHaveAttribute(
+      'data-state',
+      'failed',
+    );
+    await page.getByTestId('shell-nav-results').click();
+    await page.getByTestId('results-acc-notes').click();
+    const link = page.getByRole('link', { name: code, exact: true });
     await expect(link).toHaveText(code);
     await expect(link).toBeVisible({ timeout: 30_000 });
     await expect(link).toHaveAccessibleName(code);

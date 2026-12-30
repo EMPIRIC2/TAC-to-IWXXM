@@ -250,7 +250,6 @@ function App() {
           accessToken={isAuthenticated ? accessToken : undefined}
           isGuest={isGuest}
           onRequestLogin={() => setCurrentView('login')}
-          onOpenRule={handleOpenRule}
           onNavigate={handleConvertTarget}
           pendingTac={pendingMapTac}
           onPendingTacConsumed={() => setPendingMapTac(null)}

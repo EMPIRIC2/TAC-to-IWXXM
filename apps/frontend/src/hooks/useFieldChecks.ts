@@ -62,8 +62,12 @@ function withoutMarks(tac: string, error: unknown): Omit<Stored, 'product'> {
   };
 }
 
-/** Changes when the browser gets its connection back. */
-function useReconnects(): number {
+/**
+ * Number that changes when the browser gets its connection back.
+ * @example
+ * // const reconnects = useReconnects();
+ */
+export function useReconnects(): number {
   const [count, setCount] = useState(0);
   useEffect(() => {
     const onOnline = () => setCount((now) => now + 1);

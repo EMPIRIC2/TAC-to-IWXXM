@@ -5,8 +5,7 @@
 import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
-  openConvertDownloadsTab,
-  openConvertSettings,
+  expectIwxxmFile,
   openPublicConverter,
   playwrightApiBaseUrl,
 } from './playwright-e2e-helpers';
@@ -33,10 +32,7 @@ test.describe('T025: RMKS remarks', () => {
 
   test('UI: a report with RMKS converts and downloads', async ({ page }) => {
     await openPublicConverter(page);
-    await openConvertSettings(page);
-    await page.getByTestId('product-type-select').selectOption('METAR');
-    await page.keyboard.press('Escape');
     await convertManualMetar(page, TAC_RMKS);
-    await openConvertDownloadsTab(page, 30_000);
+    await expectIwxxmFile(page, 30_000);
   });
 });

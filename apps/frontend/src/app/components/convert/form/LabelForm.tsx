@@ -6,9 +6,14 @@ import { useState } from 'react';
 
 import { addStepLabel, HAZARD_COPY, removeStepLabel } from '@/utils/convertHazardCopy';
 import { dropStep, openStep } from '@/utils/tacForm/hazardActions';
-import { hoursOf, LABEL_SECTIONS, type LabelSection } from '@/utils/tacForm/labels';
+import {
+  hoursOf,
+  LABEL_SECTIONS,
+  shownLabels,
+  type LabelSection,
+  type ShownLabels,
+} from '@/utils/tacForm/labels';
 import type { LabelReportType } from '@/utils/tacForm/types';
-import { fieldOf } from '@/utils/tacForm/types';
 import { Field } from './FormField';
 import type { FormView } from './formView';
 import { MapSection } from './MapSection';
@@ -18,27 +23,18 @@ import { ObservedWeather } from './ObservedWeather';
 const IN_ROWS: readonly string[] = ['VAA', 'TCA'];
 const LONG = /VA CLD|DETAILS/;
 
-/** Forecast steps of a section that the form shows, and those it can add. */
-function stepsOf(view: FormView, labels: readonly string[]) {
-  const { form, state } = view.control;
-  const hours = [...new Set(labels.map(hoursOf))].filter((one) => one !== null);
-  const isShown = (hour: number) =>
-    labels.some(
-      (label) =>
-        hoursOf(label) === hour &&
-        (fieldOf(form, label) !== undefined || state.open.includes(label)),
-    );
-  return {
-    shown: hours.filter(isShown),
-    hidden: hours.filter((hour) => !isShown(hour)),
-  };
-}
-
 /** Buttons that add the next forecast step and take the last one out. */
-function StepButtons({ view, labels }: { view: FormView; labels: readonly string[] }) {
-  const { shown, hidden } = stepsOf(view, labels);
-  const next = hidden[0];
-  const last = shown.at(-1);
+function StepButtons({
+  view,
+  labels,
+  shown,
+}: {
+  view: FormView;
+  labels: readonly string[];
+  shown: ShownLabels;
+}) {
+  const next = shown.hiddenHours[0];
+  const last = shown.hours.at(-1);
   const at = (hour: number) => labels.filter((label) => hoursOf(label) === hour);
   return (
     <div className="tf-buttons">
@@ -69,18 +65,9 @@ function StepButtons({ view, labels }: { view: FormView; labels: readonly string
 /** One section with its fields. */
 function Section({ view, section }: { view: FormView; section: LabelSection }) {
   const { form, state } = view.control;
-  const { title, labels, optional } = section;
+  const { title, labels } = section;
   const isForecast = labels.some((label) => hoursOf(label) !== null);
-  const { shown } = stepsOf(view, labels);
-  const isUsed = (label: string) =>
-    fieldOf(form, label) !== undefined || state.open.includes(label);
-  const fields = [
-    ...labels.filter((label) => {
-      const hour = hoursOf(label);
-      return hour === null || shown.includes(hour);
-    }),
-    ...optional.filter(isUsed),
-  ];
+  const shown = shownLabels(section, form, state.open);
   const isInRows = IN_ROWS.includes(state.type);
   return (
     <div className="tf-part">
@@ -89,7 +76,7 @@ function Section({ view, section }: { view: FormView; section: LabelSection }) {
         <ObservedWeather view={view} />
       ) : (
         <div className={isInRows ? 'tf-rows' : 'tf-line'}>
-          {fields.map((label) => (
+          {shown.labels.map((label) => (
             <div
               key={label}
               className={LONG.test(label) ? 'tf-cell tf-cell--long' : 'tf-cell'}
@@ -99,8 +86,8 @@ function Section({ view, section }: { view: FormView; section: LabelSection }) {
           ))}
         </div>
       )}
-      {isForecast ? <StepButtons view={view} labels={labels} /> : null}
-      <OptionalButtons view={view} labels={optional.filter((one) => !isUsed(one))} />
+      {isForecast ? <StepButtons view={view} labels={labels} shown={shown} /> : null}
+      <OptionalButtons view={view} labels={shown.optional} />
     </div>
   );
 }

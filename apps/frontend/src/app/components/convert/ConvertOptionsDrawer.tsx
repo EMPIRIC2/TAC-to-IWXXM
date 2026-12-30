@@ -1,15 +1,16 @@
 /**
- * Report options drawer: report type, file upload, output file name,
- * Multiple reports, and where drafts are kept.
+ * Report options drawer: file upload, output file name, Keep remarks, and
+ * where drafts are kept.
  * [Corpus: ui-style §Convert §Report options] [Corpus: fr FR-085]
  */
 import { useRef, useState, type DragEvent } from 'react';
 
 import type { ConvertOptions } from '@/models/workReport';
-import { REPORT_TYPES } from '@/models/workReport';
+import { GUIDED_COPY } from '@/utils/convertGuidedCopy';
 import { UPLOAD_EXTENSIONS } from '@/utils/convertUpload';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { WorkDrawer } from '../workpages/WorkDrawer';
+import { WorkTip } from '../workpages/WorkTip';
 
 /**
  * Props for {@link ConvertOptionsDrawer}.
@@ -20,12 +21,14 @@ export interface ConvertOptionsDrawerProps {
   open: boolean;
   onClose: () => void;
   options: ConvertOptions;
-  detected: string;
   savedName: string;
   isGuest: boolean;
   uploadError: string | null;
   onOptions: (patch: Partial<ConvertOptions>) => void;
   onUpload: (file: File) => void;
+  /** Whether remarks go in the file as a comment. */
+  keepRemarks: boolean;
+  onKeepRemarks: (isKept: boolean) => void;
   onSignIn: () => void;
 }
 
@@ -54,27 +57,6 @@ export function ConvertOptionsDrawer(props: ConvertOptionsDrawerProps) {
       testId="convert-options"
     >
       <div className="flex flex-col gap-4">
-        <div>
-          <label className="wp-lbl" htmlFor="convert-report-type">
-            {WORK_COPY.reportType}
-          </label>
-          <select
-            id="convert-report-type"
-            className="wp-in"
-            value={options.product}
-            onChange={(event) => onOptions({ product: event.target.value })}
-            data-testid="product-type-select"
-          >
-            <option value="auto">
-              {WORK_COPY.autoDetect} (now: {props.detected})
-            </option>
-            {REPORT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
-        </div>
         <div>
           <span className="wp-lbl">{WORK_COPY.uploadFile}</span>
           <div
@@ -142,11 +124,11 @@ export function ConvertOptionsDrawer(props: ConvertOptionsDrawerProps) {
         <label className="wp-check">
           <input
             type="checkbox"
-            checked={options.multiple}
-            onChange={(event) => onOptions({ multiple: event.target.checked })}
-            data-testid="multiple-reports-toggle"
+            checked={props.keepRemarks}
+            onChange={(event) => props.onKeepRemarks(event.target.checked)}
+            data-testid="keep-remarks-toggle"
           />
-          {WORK_COPY.multipleReports}
+          <WorkTip term={GUIDED_COPY.keepRemarks} tip={GUIDED_COPY.keepRemarksTip} />
         </label>
         <div className="wp-box">
           {props.isGuest ? WORK_COPY.draftsLocal : WORK_COPY.draftsAccount}

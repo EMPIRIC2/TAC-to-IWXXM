@@ -220,3 +220,14 @@ export function fieldClass(
     .filter(Boolean)
     .join(' ');
 }
+
+const FIXED = new Set(['type', 'COR', 'AMD', 'AUTO', 'NIL', 'CB', '']);
+
+/**
+ * Whether a group only shows a fixed word, so it has no field to edit.
+ * @example
+ * // isFixedWord('AUTO'); // true
+ */
+export function isFixedWord(name: string): boolean {
+  return FIXED.has(name);
+}

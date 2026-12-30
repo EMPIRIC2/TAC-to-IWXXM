@@ -5,9 +5,9 @@ import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
   openConverterForE2e,
-  openConvertIwxxmTab,
   openConvertSettings,
   openPreferencesFromShell,
+  readIwxxmInResults,
 } from './playwright-e2e-helpers';
 import { openSection, signInWithRoutedSupabase } from './ui-redesign-phase3-helpers';
 
@@ -18,9 +18,9 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
     await openConverterForE2e(page);
     await openConvertSettings(page);
 
-    // Report options (UI redesign phase 2): report type, file name, Multiple reports.
-    await page.getByTestId('product-type-select').selectOption('METAR');
+    // Report options (UI redesign phase 2): file name and Keep remarks.
     await page.getByTestId('output-filename-input').fill('PARAMS');
+    await expect(page.getByTestId('keep-remarks-toggle')).toBeChecked();
     await page.getByTestId('convert-options-done').click();
 
     await convertManualMetar(
@@ -28,8 +28,14 @@ test.describe('Workflow: Conversion Parameters And Preferences', () => {
       'METAR KJFK 121251Z 24016G28KT 3SM -RA BR BKN020 OVC040 14/11 A2990',
     );
 
-    await openConvertIwxxmTab(page, 10_000);
-    await expect(page.getByTestId('iwxxm-preview-xml')).toBeVisible();
+    expect(await readIwxxmInResults(page, 10_000)).toContain('iwxxm:METAR');
+    await page.getByTestId('results-validate').click();
+    await expect(page.getByTestId('results-download-xml')).toBeVisible({
+      timeout: 60_000,
+    });
+    const download = page.waitForEvent('download');
+    await page.getByTestId('results-download-xml').click();
+    expect((await download).suggestedFilename()).toBe('PARAMS.xml');
   });
 
   // Display name and output extension left Preferences by design: the name

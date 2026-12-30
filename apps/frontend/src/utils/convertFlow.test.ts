@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_CONVERT_OPTIONS, VALIDATION_NOT_RUN } from '@/models/workReport';
+import { VALIDATION_NOT_RUN } from '@/models/workReport';
 import {
   BAD_METAR,
   BAD_ROUTES,
@@ -21,37 +21,66 @@ import {
   inputProblem,
   mergeGroups,
   reportSpanMappers,
-  resolveProduct,
+  refusedFields,
   spanMapper,
-  splitReports,
   stepsDone,
   toNotes,
   toStop,
   validateReport,
   withResiduals,
+  type ConvertJob,
 } from './convertFlow';
+import { WorkApiError } from './workApi';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const job = (tac: string): ConvertJob => ({
+  tac,
+  product: 'METAR',
+  keepRemarks: true,
+});
+
 describe('convertReport', () => {
+  it('sends a report that is wrapped over lines as one line', async () => {
+    const fetchMock = installWorkApi();
+    await convertReport(job(GOOD_METAR.replace(' 9999', '\n9999')), {});
+    expect(sentBody(fetchMock, 2).tac).toBe(GOOD_METAR);
+  });
+
+  it('makes a failed report of a refused request, and only of that', () => {
+    const refused = new WorkApiError('http', 'Not a report', 422);
+    expect(refusedFields(job(GOOD_METAR), refused)).toMatchObject({
+      outcome: 'failed',
+      xml: null,
+      failure: 'Not a report',
+    });
+    const busy = new WorkApiError('http', 'Too many', 429);
+    expect(refusedFields(job(GOOD_METAR), busy)).toBeNull();
+    const lost = new WorkApiError('offline', 'No connection');
+    expect(refusedFields(job(GOOD_METAR), lost)).toBeNull();
+    expect(refusedFields(job(GOOD_METAR), new Error('x'))).toBeNull();
+  });
+
   it('runs decode, syntax and convert in order and fills a converted report', async () => {
     const fetchMock = installWorkApi();
-    const steps: string[] = [];
-    const fields = await convertReport(GOOD_METAR, DEFAULT_CONVERT_OPTIONS, {
-      onStep: (s) => steps.push(s),
-    });
-    expect(steps).toEqual(['decode', 'syntax', 'convert']);
+    const fields = await convertReport(job(GOOD_METAR), {});
+    expect(fetchMock.mock.calls.map(([url]) => String(url).split('/').at(-1))).toEqual([
+      'decode-tac',
+      'lint-tac',
+      'convert',
+    ]);
     expect(fields.outcome).toBe('converted');
     expect(fields.product).toBe('METAR');
     expect(fields.xml).toContain('<iwxxm:METAR');
     expect(fields.notes.map((n) => n.code)).toEqual(['NOSIG_PRESENT']);
     expect(fields.groups.find((g) => g.tac === '09012KT')?.element).toBe('surfaceWind');
     expect(fields.complete).toBe(true);
-    for (const call of [0, 1, 2]) {
-      expect(sentBody(fetchMock, call)).toEqual({ tac: GOOD_METAR, product: 'METAR' });
-    }
+    const body = { tac: GOOD_METAR, product: 'METAR' };
+    expect(sentBody(fetchMock, 0)).toEqual(body);
+    expect(sentBody(fetchMock, 1)).toEqual(body);
+    expect(sentBody(fetchMock, 2)).toEqual({ ...body, keep_remarks: true });
     expect(fetchMock.mock.calls[0]![1]!.headers).toMatchObject({
       'Content-Type': 'application/json',
     });
@@ -59,7 +88,7 @@ describe('convertReport', () => {
 
   it('fails with where it stopped', async () => {
     installWorkApi(BAD_ROUTES);
-    const fields = await convertReport(BAD_METAR, DEFAULT_CONVERT_OPTIONS, {});
+    const fields = await convertReport(job(BAD_METAR), {});
     expect(fields.outcome).toBe('failed');
     expect(fields.xml).toBeNull();
     expect(fields.stop).toMatchObject({
@@ -271,33 +300,13 @@ describe('notes, groups and stop', () => {
   });
 });
 
-describe('product, reports and input', () => {
-  it('resolves the product and splits reports', () => {
-    expect(resolveProduct('TAF TTPP 111700Z', 'auto')).toBe('TAF');
-    expect(resolveProduct('anything', 'SIGMET')).toBe('SIGMET');
-    expect(splitReports('  ', 'METAR', true)).toEqual([]);
-    expect(splitReports('METAR A=\nMETAR B=', 'METAR', false)).toHaveLength(1);
-    expect(splitReports('METAR A=\nMETAR B=', 'METAR', true)).toEqual([
-      'METAR A=',
-      'METAR B=',
-    ]);
-  });
-
-  it('checks the input', () => {
-    expect(inputProblem('')).toBe('Paste or type a report first.');
-    expect(inputProblem('x'.repeat(100_001))).toMatch(/longer than 100,000/);
-    expect(inputProblem('METAR')).toBeNull();
-    const many = Array.from({ length: 201 }, (_, i) => `METAR TT${i} 111800Z=`).join(
-      '\n',
-    );
-    expect(inputProblem(many, { product: 'METAR', multiple: true })).toMatch(
-      /up to 200 reports/,
-    );
-    expect(inputProblem(many, { product: 'METAR', multiple: false })).toBeNull();
-    const enough = Array.from({ length: 200 }, (_, i) => `METAR TT${i} 111800Z=`).join(
-      '\n',
-    );
-    expect(inputProblem(enough, { product: 'auto', multiple: true })).toBeNull();
+describe('input', () => {
+  it('checks the text and the number of reports', () => {
+    expect(inputProblem('', 1)).toBe('Paste or type a report first.');
+    expect(inputProblem('x'.repeat(100_001), 1)).toMatch(/longer than 100,000/);
+    expect(inputProblem('METAR', 1)).toBeNull();
+    expect(inputProblem('METAR', 201)).toMatch(/up to 200 reports/);
+    expect(inputProblem('METAR', 200)).toBeNull();
   });
 });
 

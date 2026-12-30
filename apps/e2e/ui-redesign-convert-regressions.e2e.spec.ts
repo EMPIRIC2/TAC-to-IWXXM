@@ -10,14 +10,11 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { openPublicConverter } from './playwright-e2e-helpers';
-
-/** Choose the report type in Convert settings. */
-async function chooseType(page: Page, type: string): Promise<void> {
-  await page.getByTestId('convert-settings-cog').click();
-  await page.getByRole('dialog').getByTestId('product-type-select').selectOption(type);
-  await page.getByRole('dialog').getByTestId('convert-options-done').click();
-}
+import {
+  expectConvertResult,
+  openPublicConverter,
+  readIwxxmInResults,
+} from './playwright-e2e-helpers';
 
 /** Convert a report and return the IWXXM text, or null when it failed. */
 async function convertAndRead(
@@ -25,17 +22,19 @@ async function convertAndRead(
   tac: string,
   type?: string,
 ): Promise<string | null> {
-  if (type) await chooseType(page, type);
   await page.getByTestId('tac-editor').fill(tac);
-  await page.getByTestId('convert-button').click();
-  const result = page.getByTestId('convert-result');
-  const failed = page.getByTestId('convert-failed');
-  await expect(result.or(failed)).toBeVisible({ timeout: 45_000 });
-  if (await failed.isVisible()) {
-    return null;
+  if (type) {
+    // The type follows the text; nobody has to choose it.
+    await expect(
+      page.getByRole('combobox', { name: 'Report type', exact: true }),
+    ).toHaveValue(type);
   }
-  await page.getByTestId('convert-acc-xml').click();
-  return page.getByTestId('iwxxm-preview-xml').innerText();
+  await page.getByTestId('convert-button').click();
+  await expectConvertResult(page);
+  // A TAF or SIGMET that is wrapped over lines is one report.
+  await expect(page.getByTestId('convert-row')).toHaveCount(1);
+  const state = await page.getByTestId('convert-row').getAttribute('data-state');
+  return state === 'failed' ? null : readIwxxmInResults(page);
 }
 
 const CASES = [
@@ -102,7 +101,7 @@ test.describe('Convert regressions (UI redesign phase 2)', () => {
       'SIGMET',
     );
     if (xml === null) {
-      await expect(page.getByTestId('convert-failed')).toContainText(
+      await expect(page.getByTestId('convert-status-strip')).toContainText(
         'No IWXXM was made.',
       );
     } else {
@@ -111,14 +110,16 @@ test.describe('Convert regressions (UI redesign phase 2)', () => {
   });
 
   test('a heading with no report fails with a reason', async ({ page }) => {
-    await chooseType(page, 'TAF');
-    await page.getByTestId('tac-editor').fill('FTCA31 TTPP 081600\n');
+    await page.getByTestId('tac-editor').fill('SACA31 TTPP 081600\n');
     await page.getByTestId('convert-button').click();
-    await expect(page.getByRole('alert')).toHaveText(
+    await expect(page.getByTestId('convert-row')).toHaveAttribute(
+      'data-state',
+      'failed',
+      { timeout: 45_000 },
+    );
+    await expect(page.getByTestId('convert-row')).toContainText(
       'There is no report after the bulletin heading.',
     );
-    // Opposite state: convertAndRead, used by the other tests here, finds this panel.
-    await expect(page.getByTestId('convert-result')).toHaveCount(0);
   });
 
   test('375px Convert does not scroll sideways', async ({ page }) => {

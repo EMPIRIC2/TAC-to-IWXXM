@@ -5,10 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   detectTacProduct,
   isConvertProductSelection,
-  joinTafLines,
   resolveConvertProduct,
-  splitManualEntries,
-  startsTafReport,
 } from './tacProduct';
 
 describe('detectTacProduct', () => {
@@ -92,44 +89,7 @@ describe('isConvertProductSelection', () => {
   });
 });
 
-describe('splitManualEntries', () => {
-  it('returns no entries for empty or whitespace-only buffers', () => {
-    expect(splitManualEntries('', 'METAR')).toEqual([]);
-    expect(splitManualEntries('  \n\t  ', 'SIGMET')).toEqual([]);
-    expect(splitManualEntries('  \n  ', 'METAR')).toEqual([]);
-  });
-
-  it('splits METAR-style products one entry per non-empty line', () => {
-    expect(splitManualEntries('METAR A\n\n METAR B ', 'METAR')).toEqual([
-      'METAR A',
-      'METAR B',
-    ]);
-  });
-
-  it('keeps SIGMET multi-line report as a single document', () => {
-    const sigmet =
-      'YUDD SIGMET 2 VALID 101200/101600 YUSO-\n' +
-      'YUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN=\n';
-    expect(splitManualEntries(sigmet, 'SIGMET')).toEqual([sigmet.trim()]);
-  });
-
-  it('keeps AIRMET multi-line report as a single document', () => {
-    const airmet =
-      'YUDD AIRMET 1 VALID 101200/101600 YUSO-\n' +
-      'YUDD SHANLON FIR/UIR ISOL TS FCST N OF S50 TOP FL350 MOV E 20KT WKN=\n';
-    expect(splitManualEntries(airmet, 'AIRMET')).toEqual([airmet.trim()]);
-  });
-
-  it('keeps VAA multi-line advisory as a single document', () => {
-    const vaa = 'VA ADVISORY\nDTG: 20240923/0130Z\nVAAC: TOKYO\n';
-    expect(splitManualEntries(vaa, 'VAA')).toEqual([vaa.trim()]);
-  });
-
-  it('keeps TCA multi-line advisory as a single document', () => {
-    const tca = 'TC ADVISORY\nDTG: 20040925/1900Z\nMAX WIND: 22MPS\n';
-    expect(splitManualEntries(tca, 'TCA')).toEqual([tca.trim()]);
-  });
-
+describe('advisory names', () => {
   it('detects SWXA from SWX ADVISORY', () => {
     expect(detectTacProduct('SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\n')).toBe(
       'SWXA',
@@ -140,69 +100,5 @@ describe('splitManualEntries', () => {
     expect(
       detectTacProduct('VONA\nDTG: 20240216/0130Z\nVOLCANO: KARYMSKY 300130\n'),
     ).toBe('VONA');
-  });
-
-  it('keeps VONA multi-line notice as a single document', () => {
-    const vona = 'VONA\nDTG: 20240216/0130Z\nVOLCANO: KARYMSKY 300130\n';
-    expect(splitManualEntries(vona, 'VONA')).toEqual([vona.trim()]);
-  });
-
-  it('keeps SWXA multi-line advisory as a single document', () => {
-    const swxa = 'SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\n';
-    expect(splitManualEntries(swxa, 'SWXA')).toEqual([swxa.trim()]);
-  });
-
-  it('keeps IWXXM XML as a single document (F7.t)', () => {
-    const xml =
-      '<iwxxm:METAR xmlns:iwxxm="http://icao.int/iwxxm/2025-2">\n<ok/>\n</iwxxm:METAR>';
-    expect(splitManualEntries(xml, 'IWXXM')).toEqual([xml.trim()]);
-  });
-
-  it('joins Belize-shaped multiline TAF continuation lines into one entry', () => {
-    const belize = [
-      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
-      'PROB30 TEMPO 3018/3021 TS FEW012CB',
-      'PROB30 TEMPO 0106/0115 5000 SHRA BKN015=',
-    ].join('\n');
-    expect(startsTafReport('TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023')).toBe(
-      true,
-    );
-    expect(startsTafReport('PROB30 TEMPO 3018/3021 TS FEW012CB')).toBe(false);
-    expect(joinTafLines(belize.split('\n'))).toEqual([
-      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 PROB30 TEMPO 3018/3021 TS FEW012CB PROB30 TEMPO 0106/0115 5000 SHRA BKN015=',
-    ]);
-    expect(splitManualEntries(belize, 'TAF')).toEqual([
-      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 PROB30 TEMPO 3018/3021 TS FEW012CB PROB30 TEMPO 0106/0115 5000 SHRA BKN015=',
-    ]);
-  });
-
-  it('skips blank lines inside joinTafLines (direct helper path)', () => {
-    // splitManualEntries filters blanks first; cover joinTafLines empty-line continue.
-    expect(
-      joinTafLines([
-        '',
-        'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
-        '   ',
-        '',
-        'PROB30 TEMPO 3018/3021 TS FEW012CB=',
-      ]),
-    ).toEqual([
-      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023 PROB30 TEMPO 3018/3021 TS FEW012CB=',
-    ]);
-  });
-
-  it('keeps a second TAF station separate after joining continuations', () => {
-    const two = [
-      'TAF MZBZ 301500Z 3018/0118 11007KT 9999 SCT023',
-      'PROB30 TEMPO 3018/3021 TS FEW012CB=',
-      'TAF MKJP 081700Z 0818/0918 09012KT 9999 SCT018',
-      'BECMG 0902/0904 14008KT=',
-    ].join('\n');
-    const joined = splitManualEntries(two, 'taf');
-    expect(joined).toHaveLength(2);
-    expect(joined[0]).toContain('MZBZ');
-    expect(joined[0]).toContain('PROB30 TEMPO');
-    expect(joined[1]).toContain('MKJP');
-    expect(joined[1]).toContain('BECMG');
   });
 });
