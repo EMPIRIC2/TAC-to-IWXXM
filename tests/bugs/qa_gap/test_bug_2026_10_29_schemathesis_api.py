@@ -11,6 +11,7 @@ keeping ``max-examples`` ≤ 25.
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import schemathesis
@@ -47,3 +48,23 @@ def test_bug_2026_10_29_schemathesis_suppresses_filter_too_much() -> None:
     assert HealthCheck.filter_too_much in set(config.suppress_health_check)
     assert "SCHEMATHESIS_MAX_EXAMPLES" in source
     assert "_MAX_EXAMPLES > 25" in source
+
+
+def test_bug_2026_12_30_suppression_also_holds_on_github() -> None:
+    """The Hypothesis profile "ci" replaced the list of the suite config.
+
+    On GitHub that profile is active, so only a list on the test itself stays
+    (PR 1868, DELETE /api/v1/api-keys/{key_id}: 8 kept / 50 filtered).
+    """
+    tree = ast.parse(CONTRACT.read_text(encoding="utf-8"))
+    test = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "test_openapi_no_unexpected_server_error"
+    )
+    decorators = [ast.unparse(item) for item in test.decorator_list]
+    assert (
+        "settings(suppress_health_check=[HealthCheck.filter_too_much, HealthCheck.too_slow])"
+        in decorators
+    )

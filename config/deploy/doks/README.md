@@ -55,8 +55,7 @@ kubectl --context do-nyc1-metar-iwxxm-staging -n metar-iwxxm-staging create secr
   --from-literal=SUPABASE_URL='https://zvfhtcxjopwuesrozpvu.supabase.co' \
   --from-literal=SUPABASE_JWKS_URL='' \
   --from-literal=SUPABASE_PUBLISHABLE_KEY='…' \
-  --from-literal=DISSEMINATION_EGRESS_ALLOWLIST='…' \
-  --from-literal=OPENAIP_API_KEY='…'
+  --from-literal=DISSEMINATION_EGRESS_ALLOWLIST='…'
 ```
 
 ### Rotate staging Supabase Auth keys

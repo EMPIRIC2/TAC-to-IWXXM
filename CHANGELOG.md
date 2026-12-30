@@ -112,6 +112,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   download. The beacon and airport locations ship with the app, and `make update-reference-locations`
   refreshes them. Before, the first such report after each restart downloaded 4.5 MB, and that API
   copy answered nothing else until the download ended (D-049). [Corpus: product §F6]
+- **A check, decode or conversion no longer waits for another server.** The name of a station came
+  from OpenAIP during the request, and that API copy answered nothing else until OpenAIP answered.
+  The names now come from the airport list that ships with the app, so a name can read differently:
+  SBAT is "Piloto Osvaldo Marques Dias Airport", not "ALTA FLORESTA". The API no longer reads
+  `OPENAIP_API_KEY`. The download of the sign-in keys no longer stops other requests (D-051).
+  [Corpus: product §F3] [Corpus: product §F9]
 - The answer of `POST /api/v1/convert` has a `Server-Timing` header with the time of each step, and
   `/metrics` has `conversion_step_duration_seconds`, so a slow conversion shows which step was slow.
   [Corpus: api]
@@ -209,7 +215,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   convert, lint-tac, decode-tac and validate never answered 429. Each path under `/api/` now
   allows `RATE_LIMIT_PUBLIC_PER_MIN` requests per minute for each API key and IP address. The
   default is now 120; it was 60.
-  `/health` has no limit (NFR-007, TC-API-005). [Corpus: api] [Corpus: env]
+  `/health` has no limit (NFR-007, TC-API-006). [Corpus: api] [Corpus: env]
+- `POST /api/v1/convert` answers 400 `unreadable_file` for a gzip file that is cut or damaged. It
+  answered 500 (TC-API-005). [Corpus: api] [Corpus: fr FR-105]
 - A SIGMET or AIRMET that names a US radio beacon no longer gets a place in another country.
   `FROM OKC` was in Japan, `FROM CLE` in Spain and `FROM SLC` in Slovakia. The beacon file now has
   US beacons and Canadian VORs only. A beacon that is only in another country is now unknown, and

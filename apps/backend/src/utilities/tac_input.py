@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import io
+import zlib
 
 from starlette.datastructures import UploadFile
 from tac2iwxxm.taf_lines import join_taf_entries
@@ -110,7 +111,8 @@ async def read_uploaded_text(upload_file: UploadFile) -> tuple[str | None, str |
                     if len(inflated) > max_upload_bytes:
                         return None, f"decompressed file too large (limit {max_upload_bytes} bytes)"
             raw_bytes = bytes(inflated)
-        except OSError as exc:
+        # A cut file raises EOFError and damaged data zlib.error; neither is an OSError.
+        except (OSError, EOFError, zlib.error) as exc:
             return None, f"gzip decompress failed ({exc})"
 
     try:

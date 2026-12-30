@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import time
 from unittest.mock import patch
 
 import pytest
@@ -111,3 +113,31 @@ async def test_verify_optional_invalid_returns_none(
 async def test_fetch_jwks_removed() -> None:
     with pytest.raises(NotImplementedError, match="auth"):
         await sec.fetch_jwks()
+
+
+@pytest.mark.parametrize("name", ["verify_supabase_token", "verify_optional_supabase_token"])
+def test_tc_speed_007_other_requests_go_on_while_the_sign_in_keys_download(name: str) -> None:
+    """A slow answer of the sign-in service must not stop the requests of other people."""
+
+    async def run() -> bool:
+        other_request = asyncio.Event()
+
+        def slow_download(*_args: object, **_kwargs: object) -> dict[str, str]:
+            # The event is set only when the event loop is free during the download.
+            deadline = time.monotonic() + 2
+            while not other_request.is_set() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            return {"sub": "u1", "went_on": str(other_request.is_set())}
+
+        credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials="t")
+        with (
+            patch.object(sec, "get_supabase_url", return_value="https://auth.example.test"),
+            patch.object(sec, "verify_access_token", slow_download),
+        ):
+            check = asyncio.create_task(getattr(sec, name)(credentials))
+            await asyncio.sleep(0)
+            other_request.set()
+            claims = await check
+        return claims["went_on"] == "True"
+
+    assert asyncio.run(run())

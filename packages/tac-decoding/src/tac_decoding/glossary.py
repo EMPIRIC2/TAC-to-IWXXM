@@ -3,7 +3,7 @@
 Merge order: official/near-official meanings first, then YAML overlay
 (``decode_glossary.yaml`` / ``TAC_DECODING_GLOSSARY_PATH`` or legacy
 ``TAC2IWXXM_DECODE_GLOSSARY_PATH`` wins on conflict).
-Optional location-name resolver (OpenAIP/F3) soft-fails to ICAO designator.
+Optional location-name resolver (F3) soft-fails to ICAO designator.
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ _location_name_resolver: LocationNameResolver | None = None
 
 def set_location_name_resolver(resolver: LocationNameResolver | None) -> None:
     """
-    Install an optional OpenAIP/F3-style ICAO→name lookup for decode.
+    Install an optional ICAO→name lookup for decode. It must answer from memory.
 
     Parameters
     ----------
