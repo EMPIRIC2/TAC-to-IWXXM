@@ -24,6 +24,7 @@ from collections.abc import Iterator
 import httpx
 import pytest
 import schemathesis
+from hypothesis import HealthCheck, settings
 from schemathesis import checks as st_checks
 
 # Before importing the app (statistics / CORS side effects).
@@ -151,6 +152,8 @@ schema = schemathesis.pytest.from_fixture("api_schema")
 
 @pytest.mark.schemathesis
 @schema.parametrize()
+# The Hypothesis profile of GitHub replaces the list of the suite config, so it is repeated here.
+@settings(suppress_health_check=[HealthCheck.filter_too_much, HealthCheck.too_slow])
 def test_openapi_no_unexpected_server_error(case: object) -> None:
     """Property: schema-valid requests must not yield unexpected 5xx (TC-F34-001)."""
     path = getattr(case, "path", "") or ""

@@ -864,7 +864,8 @@ build, the sitemap check, and the live gate.
  soft-fail copy, `MISSING_TERMINATOR` info-level + "Add `=`" quick fix
  (apps/frontend + packages/tac-validate).
 - **Status**: **Done** . ** deepen (live decode)**: extensible glossary registry + optional
- OpenAIP/airport data services names (TC-live decode-003/004. deepen).
+ airport names from the airport list of the API, with no request to another server (D-051,
+ TC-live decode-003/004. deepen).
 - **Component deltas**: see §packages/tac2iwxxm delta, §packages/tac-validate delta,
  §apps/frontend live decode/workbench preview delta.
 - **Non-goals**: LLM-generated text. Layer 1–2 / Schematron semantic changes.
