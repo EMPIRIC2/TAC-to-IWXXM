@@ -3205,7 +3205,8 @@
         "phenomenon",
         "sigmet",
         "airmet",
-        "swxa"
+        "swxa",
+        "tca"
       ],
       "source_id": "codes-wmo-int",
       "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",

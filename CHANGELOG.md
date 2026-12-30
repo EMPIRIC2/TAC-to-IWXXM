@@ -9,8 +9,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   point above the temperature or an end before its start. Each one is an error on that value only.
   Unusual values are warnings. **A report with such an error now answers `ok: false`** (D-039).
   A hazard, cause, status, effect, area or colour that is not in its WMO list is the warning
-  `VALUE_NOT_LISTED` and stays as typed (D-040). For one report, `POST /api/v1/lint-tac` also tells
-  what a conversion would leave out. [Corpus: product §F15] [Corpus: api] [Corpus: domain]
+  `VALUE_NOT_LISTED` and stays as typed (D-040). An intensity change of a tropical cyclone that is
+  not listed is the same warning, and its IWXXM file holds the advisory as text only (D-048).
+  For one report, `POST /api/v1/lint-tac` also tells what a conversion would leave out.
+  [Corpus: product §F15] [Corpus: api] [Corpus: domain]
 - `POST /api/v1/convert` has the option `keep_remarks`. It keeps the text from `RMK` in the IWXXM
   file as an XML comment (D-041). [Corpus: api]
 - Every conversion now checks that each part of the TAC is in the IWXXM. Text that no part
