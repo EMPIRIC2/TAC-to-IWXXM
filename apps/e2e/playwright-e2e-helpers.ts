@@ -176,26 +176,6 @@ export async function openConvertSettings(page: Page): Promise<void> {
 }
 
 /**
- * Open one section of the Convert result panel (UI redesign phase 2).
- *
- * @param page - Playwright page hosting Convert.
- * @param section - Section test id suffix: notes, decoded, xml, validation or files.
- * @param timeoutMs - Max wait for the result after convert.
- */
-export async function openConvertSection(
-  page: Page,
-  section: 'notes' | 'decoded' | 'xml' | 'validation' | 'files',
-  timeoutMs = 45_000,
-): Promise<void> {
-  await ensureConvertResultsDrawerOpen(page, timeoutMs);
-  const toggle = page.getByTestId(`convert-acc-${section}`);
-  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
-    await toggle.click();
-  }
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-}
-
-/**
  * Open Preferences through the side menu: Profile, then Preferences.
  * [Corpus: ui-style §Side menu]
  */
@@ -254,49 +234,54 @@ export async function convertManualMetar(page: Page, metar: string): Promise<voi
 }
 
 /**
- * Ensure the Results drawer is open after convert.
+ * Wait until every report on Convert has its result.
  *
  * @param page - Playwright page hosting the converter.
- * @param timeoutMs - Max wait for the drawer after convert.
+ * @param timeoutMs - Max wait for the last report.
  */
-export async function ensureConvertResultsDrawerOpen(
+export async function expectConvertResult(
   page: Page,
   timeoutMs = 45_000,
 ): Promise<void> {
-  // UI redesign phase 2: one result panel (or the failed panel) under the input.
-  await expect(
-    page.getByTestId('convert-result').or(page.getByTestId('convert-failed')),
-  ).toBeVisible({
-    timeout: timeoutMs,
-  });
+  await expect(page.getByTestId('convert-result')).toHaveAttribute(
+    'data-stage',
+    /^(converted|valid|invalid|failed)$/,
+    { timeout: timeoutMs },
+  );
 }
 
 /**
- * Open the IWXXM section of the Convert result and wait for the XML.
+ * Wait until the report is converted and its file can be downloaded.
  *
  * @param page - Playwright page hosting the converter.
  * @param timeoutMs - Max wait for the result after convert.
  */
-export async function openConvertIwxxmTab(
-  page: Page,
-  timeoutMs = 45_000,
-): Promise<void> {
-  await openConvertSection(page, 'xml', timeoutMs);
-  await expect(page.getByTestId('iwxxm-preview-xml')).toBeVisible({ timeout: 15_000 });
+export async function expectIwxxmFile(page: Page, timeoutMs = 45_000): Promise<void> {
+  await expectConvertResult(page, timeoutMs);
+  await expect(page.getByTestId('convert-row')).toHaveAttribute(
+    'data-state',
+    'converted',
+  );
+  await expect(page.getByTestId('convert-download-latest')).toBeEnabled();
 }
 
 /**
- * Open the Files section of the Convert result (download, remove, ZIP).
+ * Go from Convert to Results and return the IWXXM text of the report. Convert
+ * itself does not show the XML.
  *
  * @param page - Playwright page hosting the converter.
  * @param timeoutMs - Max wait for the result after convert.
  */
-export async function openConvertDownloadsTab(
+export async function readIwxxmInResults(
   page: Page,
   timeoutMs = 45_000,
-): Promise<void> {
-  await openConvertSection(page, 'files', timeoutMs);
-  await expect(page.getByTestId('convert-files')).toBeVisible({ timeout: 15_000 });
+): Promise<string> {
+  await expectIwxxmFile(page, timeoutMs);
+  await page.getByTestId('convert-review-results').click();
+  await page.getByTestId('results-acc-files').click();
+  const xml = page.getByTestId('results-file-xml');
+  await expect(xml).toBeVisible({ timeout: 15_000 });
+  return xml.innerText();
 }
 
 /**

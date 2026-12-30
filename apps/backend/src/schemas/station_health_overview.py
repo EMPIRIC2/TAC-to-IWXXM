@@ -212,7 +212,7 @@ class NeedsActionModel(BaseModel):
     Attributes
     ----------
     below_target : list[BelowTargetModel]
-        Worst first, at most 20.
+        Every low result, worst first.
     stations_without_schedule : int
         Stations in scope without an expected schedule.
     open_incidents : int

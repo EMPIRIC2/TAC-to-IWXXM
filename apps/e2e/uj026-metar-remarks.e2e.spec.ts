@@ -7,8 +7,7 @@
 import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
-  openConvertDownloadsTab,
-  openConvertSettings,
+  expectIwxxmFile,
   openPublicConverter,
   playwrightApiBaseUrl,
 } from './playwright-e2e-helpers';
@@ -34,10 +33,7 @@ test.describe('UJ-026: METAR REMARKS exclusion', () => {
 
   test('UI: convert with RMK still yields results', async ({ page }) => {
     await openPublicConverter(page);
-    await openConvertSettings(page);
-    await page.getByTestId('product-type-select').selectOption('METAR');
-    await page.keyboard.press('Escape');
     await convertManualMetar(page, TAC_RMK);
-    await openConvertDownloadsTab(page, 30_000);
+    await expectIwxxmFile(page, 30_000);
   });
 });

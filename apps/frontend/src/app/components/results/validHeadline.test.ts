@@ -7,11 +7,17 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import type { StepState } from '@/models/workReport';
+import type { StepState, WorkReport } from '@/models/workReport';
 import { sampleReport } from '@/test/workSamples';
 import { passedSub, validTitle } from '@/utils/workPagesCopy';
 import { resultStrip, validHeadline } from '../convert/convertResultModel';
 import { resultsStrip } from './resultsModel';
+
+/** Strip of Convert for one report. */
+const convertStrip = (one: WorkReport) =>
+  resultStrip([
+    { index: 0, text: one.tac, type: 'METAR', state: 'converted', report: one },
+  ]);
 
 function report(xsd: StepState, schematron: StepState, unchecked?: number) {
   return sampleReport('a', {
@@ -28,7 +34,7 @@ describe('TC-VAL-STRICT-009 valid headline', () => {
     });
     // A report saved before the count existed reads as fully checked.
     expect(validHeadline(report('passed', 'passed')).tone).toBe('success');
-    expect(resultStrip(report('passed', 'passed', 0))).toMatchObject({
+    expect(convertStrip(report('passed', 'passed', 0))).toMatchObject({
       tone: 'success',
       icon: 'check',
       sub: 'XSD and Schematron passed · 0 notes',
@@ -46,7 +52,7 @@ describe('TC-VAL-STRICT-009 valid headline', () => {
     expect(validHeadline(report('skipped', 'passed')).title).toBe(
       'Not fully checked — XSD did not run',
     );
-    const strip = resultStrip(report('passed', 'skipped'));
+    const strip = convertStrip(report('passed', 'skipped'));
     expect(strip.icon).toBe('alert');
     expect(strip.title).not.toContain('ready to send');
     expect(resultsStrip(report('passed', 'skipped'))).toEqual({
@@ -65,7 +71,7 @@ describe('TC-VAL-STRICT-009 valid headline', () => {
     expect(resultsStrip(report('passed', 'passed', 8)).sub).toBe(
       'No errors in the rules that ran · 0 notes',
     );
-    expect(resultStrip(report('passed', 'passed', 8))).toMatchObject({
+    expect(convertStrip(report('passed', 'passed', 8))).toMatchObject({
       tone: 'info',
       icon: 'alert',
       sub: 'No errors in the rules that ran · 0 notes',
@@ -84,7 +90,7 @@ describe('TC-VAL-STRICT-024 lost part of the TAC', () => {
   it('does not say Passed, although XSD and Schematron passed', () => {
     const lost = { ...report('passed', 'passed', 0), complete: false };
     expect(validHeadline(lost)).toEqual({ tone: 'info', title });
-    expect(resultStrip(lost)).toMatchObject({ tone: 'info', icon: 'alert', title });
+    expect(convertStrip(lost)).toMatchObject({ tone: 'info', icon: 'alert', title });
     expect(resultsStrip(lost)).toEqual({
       tone: 'info',
       title,

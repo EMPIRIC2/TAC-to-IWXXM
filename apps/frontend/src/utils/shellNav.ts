@@ -3,7 +3,8 @@
  *
  * Menu order: Convert, Results, History, Rule catalogs, Code names, then the
  * Beta pages Live map, Live feed, Station health. Beta pages stay out of the
- * menu until "Show Beta features" is on, except the Beta page that is open. Glossary has a URL but no menu item.
+ * menu until "Show Beta features" is on, except the Beta page that is open.
+ * Glossary and Breakdown have a URL but no menu item.
  * [Corpus: fr FR-082 FR-083 FR-084] [Corpus: ui-style §Side menu]
  */
 
@@ -14,6 +15,7 @@ import { DECODE_VISUALS_TITLE } from './decodeVisualsCopy';
 export const SHELL_NAV_LABELS: Record<ShellPrimaryView, string> = {
   converter: 'Convert',
   results: 'Results',
+  breakdown: 'Breakdown',
   history: 'History',
   catalog: 'Rule catalogs',
   dictionary: 'Code names',
@@ -48,6 +50,9 @@ export const SHELL_PROFILE_AREA_VIEWS = new Set<AppView>([
   'preferences',
   'privacy',
 ]);
+
+/** Pages with their own header bar in place of the side menu. */
+export const SHELL_FULL_PAGE_VIEWS = new Set<AppView>(['breakdown']);
 
 /** Sentence on a page that is not built yet. */
 export const SHELL_PLACEHOLDER_NOTE = 'This page is being built.';

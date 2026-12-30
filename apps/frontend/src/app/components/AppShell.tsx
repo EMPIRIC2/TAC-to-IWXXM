@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 
 import { OperatorFooter } from './OperatorFooter';
 import { SideNav } from './SideNav';
+import { SHELL_FULL_PAGE_VIEWS } from '@/utils/shellNav';
 import type { SideNavToolsProps } from './SideNavTools';
 import { SiteTermsDialog } from './SiteTermsDialog';
 
@@ -24,6 +25,7 @@ export interface AppShellProps extends SideNavToolsProps {
 
 /**
  * Side menu beside the page, with the one shared footer below every page.
+ * Breakdown has its own header bar and no side menu.
  *
  * @param props.activeView - Page that is open
  * @param props.onNavigate - Open a page without a reload
@@ -36,13 +38,16 @@ export interface AppShellProps extends SideNavToolsProps {
  */
 export function AppShell({ children, ...nav }: AppShellProps) {
   const [termsOpen, setTermsOpen] = useState(false);
+  const isFull = SHELL_FULL_PAGE_VIEWS.has(nav.activeView);
 
   return (
     <div className="shell-page" data-testid="app-shell">
-      <div className="shell-navwrap">
-        <SideNav {...nav} />
-      </div>
-      <div className="shell-main">
+      {isFull ? null : (
+        <div className="shell-navwrap">
+          <SideNav {...nav} />
+        </div>
+      )}
+      <div className={isFull ? 'shell-main shell-main--full' : 'shell-main'}>
         <div className="shell-content">{children}</div>
         <OperatorFooter
           onOpenPrivacy={() => nav.onNavigate('privacy')}

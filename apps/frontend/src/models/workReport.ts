@@ -108,6 +108,8 @@ export interface WorkReport {
   xml: string | null;
   /** False when part of the TAC is not in the IWXXM. Absent on older saved reports. */
   complete?: boolean;
+  /** Whether the remarks were asked for in the file. Absent on older saved reports. */
+  keepRemarks?: boolean;
   notes: WorkNote[];
   groups: DecodedGroup[];
   stop: StopPoint | null;
@@ -120,14 +122,23 @@ export interface WorkReport {
 /**
  * Report options from the Options drawer.
  * @example
- * const options = { product: 'auto', outputName: '', multiple: false };
+ * const options = { product: 'auto', outputName: '' };
  */
 export interface ConvertOptions {
   /** `auto` or a product id. */
   product: string;
   outputName: string;
-  multiple: boolean;
 }
+
+/** Ways to enter a report. */
+export const ENTRY_MODES = ['text', 'form', 'guided'] as const;
+
+/**
+ * Way to enter a report.
+ * @example
+ * // const mode: EntryMode = 'form';
+ */
+export type EntryMode = (typeof ENTRY_MODES)[number];
 
 /** Products the Report type select offers. */
 export const REPORT_TYPES = [
@@ -146,7 +157,6 @@ export const REPORT_TYPES = [
 export const DEFAULT_CONVERT_OPTIONS: ConvertOptions = {
   product: 'auto',
   outputName: '',
-  multiple: false,
 };
 
 /** Validation before Validate IWXXM runs. */

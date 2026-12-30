@@ -9,6 +9,7 @@ import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group';
 import type { ChangeEvent, ReactNode } from 'react';
 
 import { REPORT_TYPE_OPTIONS, type AppPreferences } from '@/utils/appPreferences';
+import { GUIDED_COPY } from '@/utils/convertGuidedCopy';
 import {
   BETA_FEATURE_NOTES,
   COLOUR_VISION_OPTIONS,
@@ -347,6 +348,13 @@ export function ConvertingSection(props: SectionProps) {
         checked={app.convertOnPaste}
         testId="pref-convert-on-paste"
         onChange={(on) => setApp({ convertOnPaste: on })}
+      />
+      <CheckRow
+        label={GUIDED_COPY.keepRemarks}
+        hint={GUIDED_COPY.keepRemarksHint}
+        checked={app.keepRemarks}
+        testId="pref-keep-remarks"
+        onChange={(on) => setApp({ keepRemarks: on })}
       />
       <CheckRow
         label="Start results collapsed"

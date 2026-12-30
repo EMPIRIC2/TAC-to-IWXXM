@@ -120,6 +120,7 @@ describe('PreferencesPage', () => {
     await openSection(user, 'c');
     await user.selectOptions(screen.getByTestId('pref-report-type'), 'TAF');
     await user.click(screen.getByTestId('pref-convert-on-paste'));
+    await user.click(screen.getByTestId('pref-keep-remarks'));
     await user.click(screen.getByTestId('pref-results-collapsed'));
     expect(screen.getByText('TAF by default.')).toBeInTheDocument();
 
@@ -139,6 +140,7 @@ describe('PreferencesPage', () => {
       showLocalTime: false,
       defaultReportType: 'TAF',
       convertOnPaste: true,
+      keepRemarks: false,
       startResultsCollapsed: false,
     });
     expect(

@@ -1,132 +1,227 @@
 /**
- * Convert result panel: the strip (converted, passed or not valid) and five
- * sections — Notes, Decoded, IWXXM, Validation, Files — one open at a time.
- * [Corpus: ui-style §Convert] [Corpus: fr FR-085]
+ * Convert result panel: the strip, one row for each report, and Validation.
+ * [Corpus: ui-style §Convert] [Corpus: fr FR-085 FR-111]
  */
+import { useState } from 'react';
+
 import type { WorkReport } from '@/models/workReport';
-import { prettyPrintXml } from '@/utils/prettyXml';
+import { GUIDED_COPY, validateLabel } from '@/utils/convertGuidedCopy';
+import { convertedOf, type ReportRow } from '@/utils/convertRows';
+import { reportName } from '@/utils/reportName';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { WorkAccordion } from '../workpages/WorkAccordion';
 import { WorkIcon } from '../workpages/WorkIcons';
 import { ReportSteps } from '../workpages/WorkSteps';
-import { WorkTip } from '../workpages/WorkTip';
-import { ConvertFilesList, type FilesActions } from './ConvertFilesList';
 import {
-  notesSummary,
-  plainNotes,
+  leastChecked,
   resultStage,
   resultStrip,
   validationSummary,
-  xmlHint,
 } from './convertResultModel';
-
-/**
- * Sections of the result panel.
- * @example
- * const section = 'xml';
- */
-export type ResultSection = 'notes' | 'dec' | 'xml' | 'val' | 'files';
+import { fixPlace, rowLook } from './rowLook';
 
 /**
  * Props for {@link ConvertResultPanel}.
  * @example
- * // <ConvertResultPanel {...props} />
+ * // <ConvertResultPanel rows={rows} validating={false} … />
  */
-export interface ConvertResultPanelProps extends FilesActions {
-  report: WorkReport;
-  files: WorkReport[];
-  open: ResultSection | null;
-  onToggle: (section: ResultSection) => void;
+export interface ConvertResultPanelProps {
+  rows: ReportRow[];
+  /** Whether a run goes on, also for reports that are no longer in the text. */
+  isRunning: boolean;
   validating: boolean;
-  onValidate: () => void;
-  onCopy: () => void;
-  onReview: () => void;
-  onOpenRule: (code: string) => void;
+  onStop: () => void;
+  /** Validate the files that have not passed. */
+  onValidate: (reports: WorkReport[]) => void;
+  onDownload: (reports: WorkReport[]) => void;
+  /** Open Results at the first converted report. */
+  onReview: (report: WorkReport) => void;
+  onBreakdown: (report: WorkReport) => void;
+  onFix: (row: ReportRow) => void;
 }
 
-/** Rule code that opens Rule catalogs. */
-function RuleLink({
-  code,
-  onOpenRule,
-}: {
-  code: string;
-  onOpenRule: (code: string) => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="wp-mono cursor-pointer border-0 bg-transparent p-0 text-link underline"
-      style={{ fontSize: '0.875rem', fontWeight: 400 }}
-      onClick={() => onOpenRule(code)}
-    >
-      {code}
-    </button>
-  );
-}
-
-/** Strip buttons for each stage. */
+/** Buttons of the strip. */
 function StripActions(props: ConvertResultPanelProps) {
-  const stage = resultStage(props.report);
+  const done = convertedOf(props.rows);
+  const first = done[0];
+  if (props.isRunning) {
+    return (
+      <button
+        type="button"
+        className="wp-btn"
+        onClick={props.onStop}
+        data-testid="convert-stop"
+      >
+        {GUIDED_COPY.stop}
+      </button>
+    );
+  }
+  if (!first) {
+    return null;
+  }
+  const open = done.filter((report) => report.validation.state !== 'passed');
   return (
-    <div className="wp-strip__actions">
+    <>
       <button
         type="button"
         className="wp-btn wp-btn--on-strip"
-        onClick={props.onReview}
+        onClick={() => props.onReview(first)}
         data-testid="convert-review-results"
       >
         {WORK_COPY.reviewInResults}
       </button>
-      {stage === 'valid' ? (
+      {open.length === 0 ? (
         <button
           type="button"
           className="wp-btn wp-btn--on-solid"
-          onClick={() => props.onDownload(props.report)}
-          data-testid="convert-download-xml"
+          onClick={() => props.onDownload(done)}
+          data-testid={done.length > 1 ? 'download-zip-button' : 'convert-download-xml'}
         >
-          {WORK_COPY.downloadXml}
+          {done.length > 1 ? WORK_COPY.downloadZip : WORK_COPY.downloadXml}
         </button>
       ) : (
-        <>
-          <button
-            type="button"
-            className="wp-btn"
-            onClick={props.onCopy}
-            data-testid="convert-copy-xml"
-          >
-            {WORK_COPY.copyXml}
-          </button>
-          <button
-            type="button"
-            className="wp-btn wp-btn--primary"
-            onClick={props.onValidate}
-            aria-disabled={props.validating}
-            data-testid="validate-iwxxm-report"
-          >
-            {props.validating ? WORK_COPY.validating : WORK_COPY.validate}
-          </button>
-        </>
+        <button
+          type="button"
+          className="wp-btn wp-btn--primary"
+          onClick={() => props.onValidate(open)}
+          aria-disabled={props.validating}
+          data-testid="validate-iwxxm-report"
+        >
+          {props.validating ? WORK_COPY.validating : validateLabel(open.length)}
+        </button>
       )}
-    </div>
+    </>
   );
 }
 
+/** Name of a report in its row; an uploaded file has only a file name. */
+function rowName({ type, text, report }: ReportRow): [string, string] {
+  if (text === '') {
+    return [(report as WorkReport).source, type];
+  }
+  const { place, time } = reportName(type, text);
+  return place ? [place, `${type} ${time}`.trim()] : [type, time];
+}
+
+/** One report: its state, its name, and what to do with it. */
+function Row({
+  row,
+  isRunning,
+  onBreakdown,
+  onFix,
+}: Pick<ConvertResultPanelProps, 'onBreakdown' | 'onFix'> & {
+  row: ReportRow;
+  isRunning: boolean;
+}) {
+  const look = rowLook(row);
+  const [name, detail] = rowName(row);
+  const { report } = row;
+  const isConverted = row.state === 'converted' && report !== null && row.text !== '';
+  return (
+    <li className="tq-result" data-testid="convert-row" data-state={row.state}>
+      <span className={`wp-tag wp-tag--${look.tone} tq-result__tag`}>
+        <span aria-hidden="true">{look.mark} </span>
+        {look.tag}
+      </span>
+      <span className="tq-result__name">
+        <span className="wp-mono">{name}</span> <small>{detail}</small>
+      </span>
+      <span className="tq-result__note">{look.note}</span>
+      <span className="tq-result__actions">
+        {isConverted ? (
+          <button
+            type="button"
+            className="wp-btn wp-btn--ghost"
+            aria-label={`${GUIDED_COPY.breakdown}, ${name}`}
+            onClick={() => onBreakdown(report)}
+          >
+            {GUIDED_COPY.breakdown}
+          </button>
+        ) : null}
+        {!isRunning && fixPlace(row) ? (
+          <button
+            type="button"
+            className="wp-btn"
+            aria-label={`${GUIDED_COPY.fix} ${name}`}
+            onClick={() => onFix(row)}
+          >
+            {GUIDED_COPY.fix}
+          </button>
+        ) : null}
+      </span>
+    </li>
+  );
+}
+
+/** Steps of the files, and what the checks found. */
+function Validation({
+  reports,
+  validating,
+}: {
+  reports: WorkReport[];
+  validating: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(true);
+  const report = leastChecked(reports);
+  const summary = validationSummary(report);
+  const messages = reports.flatMap((one) =>
+    one.validation.messages.map((message) => ({ name: one.outputName, message })),
+  );
+  return (
+    <WorkAccordion
+      id="convert-val"
+      open={isOpen}
+      onToggle={() => setIsOpen(!isOpen)}
+      tag={<span className={`wp-tag wp-tag--${summary.tone}`}>{summary.tag}</span>}
+      label={WORK_COPY.validation}
+      hint={summary.hint}
+      ruled
+      testId="convert-acc-validation"
+    >
+      <div className="wp-cbody">
+        <ReportSteps
+          report={report}
+          validating={validating}
+          testId="convert-validation-steps"
+        />
+        {messages.length > 0 ? (
+          <ul className="wp-list mt-3" data-testid="convert-validation-messages">
+            {messages.map(({ name, message }) => (
+              <li key={`${name} ${message}`} className="wp-li">
+                {reports.length > 1 ? `${name}: ${message}` : message}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </WorkAccordion>
+  );
+}
+
+/** Stage of the panel for tests and styles. */
+function stageOf(rows: ReportRow[], isRunning: boolean): string {
+  const done = convertedOf(rows);
+  if (isRunning) {
+    return 'working';
+  }
+  return done.length > 0 ? resultStage(leastChecked(done)) : 'failed';
+}
+
 /**
- * Result of a converted report.
+ * Result of each report of the text.
  * @example
- * // <ConvertResultPanel report={report} files={[report]} open="val" … />
+ * // <ConvertResultPanel rows={rows} validating={false} … />
  */
 export function ConvertResultPanel(props: ConvertResultPanelProps) {
-  const { report, open, onToggle } = props;
-  const strip = resultStrip(report);
-  const notes = plainNotes(report);
-  const validation = validationSummary(report);
+  const { rows, isRunning } = props;
+  const strip = resultStrip(rows, isRunning);
+  const done = convertedOf(rows);
   return (
     <section
       aria-labelledby="convert-out-h"
       className={`wp-panel wp-edge wp-tone-${strip.tone}`}
       data-testid="convert-result"
-      data-stage={resultStage(report)}
+      data-stage={stageOf(rows, isRunning)}
     >
       <div className="wp-strip" data-testid="convert-status-strip">
         <WorkIcon name={strip.icon} size={24} strokeWidth={2.4} />
@@ -134,128 +229,26 @@ export function ConvertResultPanel(props: ConvertResultPanelProps) {
           <h2 id="convert-out-h" className="wp-strip__title">
             {strip.title}
           </h2>
-          <p className="wp-strip__sub">{strip.sub}</p>
+          {strip.sub ? <p className="wp-strip__sub">{strip.sub}</p> : null}
         </div>
-        <StripActions {...props} />
+        <div className="wp-strip__actions">
+          <StripActions {...props} />
+        </div>
       </div>
-      <WorkAccordion
-        id="convert-notes"
-        open={open === 'notes'}
-        onToggle={() => onToggle('notes')}
-        tag={<span className="wp-tag wp-tag--info">{notes.length}</span>}
-        label={WORK_COPY.notes}
-        hint={notesSummary(report)}
-        testId="convert-acc-notes"
-      >
-        <div className="wp-cbody">
-          {notes.length ? (
-            <ul className="wp-list">
-              {notes.map((note) => (
-                <li key={`${note.code}-${note.message}`} className="wp-li">
-                  <span className="grow">{note.message}</span>
-                  <RuleLink code={note.code} onOpenRule={props.onOpenRule} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0">{WORK_COPY.noNotes}</p>
-          )}
-        </div>
-      </WorkAccordion>
-      <WorkAccordion
-        id="convert-dec"
-        open={open === 'dec'}
-        onToggle={() => onToggle('dec')}
-        tag={<span className="wp-tag wp-tag--muted">{report.groups.length}</span>}
-        label={WORK_COPY.decoded}
-        hint={WORK_COPY.decodedHint}
-        ruled
-        testId="convert-acc-decoded"
-      >
-        <div className="wp-cbody">
-          <dl className="wp-dl" data-testid="decode-segments">
-            {report.groups.map((group) => (
-              <div key={group.id} className="contents">
-                <dt>{group.tac}</dt>
-                <dd>{group.words}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="wp-small mt-[0.714rem] mb-0">
-            {WORK_COPY.profileLabel}{' '}
-            <WorkTip term={WORK_COPY.annex3} tip={WORK_COPY.annex3Tip} />{' '}
-            {WORK_COPY.annex3Edition}
-          </p>
-        </div>
-      </WorkAccordion>
-      <WorkAccordion
-        id="convert-xml"
-        open={open === 'xml'}
-        onToggle={() => onToggle('xml')}
-        tag={<span className="wp-tag wp-tag--muted wp-mono">&lt;/&gt;</span>}
-        label={WORK_COPY.iwxxm}
-        hint={xmlHint(report)}
-        ruled
-        testId="convert-acc-xml"
-      >
-        <div className="wp-cbody">
-          <pre
-            className="wp-code wp-code--tall"
-            data-testid="iwxxm-preview-xml"
-            tabIndex={0}
-          >
-            {prettyPrintXml(String(report.xml))}
-          </pre>
-        </div>
-      </WorkAccordion>
-      <WorkAccordion
-        id="convert-val"
-        open={open === 'val'}
-        onToggle={() => onToggle('val')}
-        tag={
-          <span className={`wp-tag wp-tag--${validation.tone}`}>{validation.tag}</span>
-        }
-        label={WORK_COPY.validation}
-        hint={validation.hint}
-        ruled
-        testId="convert-acc-validation"
-      >
-        <div className="wp-cbody">
-          <ReportSteps
-            report={report}
-            validating={props.validating}
-            testId="convert-validation-steps"
+      <ul aria-label={GUIDED_COPY.results} className="tq-results">
+        {rows.map((row) => (
+          <Row
+            key={row.index}
+            row={row}
+            isRunning={isRunning}
+            onBreakdown={props.onBreakdown}
+            onFix={props.onFix}
           />
-          {report.validation.messages.length ? (
-            <ul className="wp-list mt-3" data-testid="convert-validation-messages">
-              {report.validation.messages.map((message) => (
-                <li key={message} className="wp-li">
-                  {message}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </WorkAccordion>
-      <WorkAccordion
-        id="convert-files"
-        open={open === 'files'}
-        onToggle={() => onToggle('files')}
-        tag={<span className="wp-tag wp-tag--muted">{props.files.length}</span>}
-        label={WORK_COPY.files}
-        hint={WORK_COPY.filesHint}
-        ruled
-        testId="convert-acc-files"
-      >
-        <div className="wp-cbody">
-          <ConvertFilesList
-            files={props.files}
-            onDownload={props.onDownload}
-            onRemove={props.onRemove}
-            onZip={props.onZip}
-          />
-        </div>
-      </WorkAccordion>
+        ))}
+      </ul>
+      {done.length > 0 && !isRunning ? (
+        <Validation reports={done} validating={props.validating} />
+      ) : null}
     </section>
   );
 }

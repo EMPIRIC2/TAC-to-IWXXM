@@ -14,7 +14,7 @@ import { join } from 'node:path';
 
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-import { seedLocalWorkSession } from './playwright-e2e-helpers';
+import { expectConvertResult, seedLocalWorkSession } from './playwright-e2e-helpers';
 
 /** Title after validation when XSD and Schematron both ran (TC-VAL-STRICT-010). */
 const CHECKED_TITLE =
@@ -93,9 +93,7 @@ async function convert(
     await page.getByTestId('tac-editor').fill(report.text ?? '');
   }
   await page.getByTestId('convert-button').click();
-  await expect(
-    page.getByTestId('convert-result').or(page.getByTestId('convert-failed')),
-  ).toBeVisible({ timeout: 45_000 });
+  await expectConvertResult(page);
 }
 
 /** Seed History with the design's rows: three failed and one in progress. */
@@ -262,13 +260,11 @@ for (const { theme, width } of RUNS) {
         await new Promise((resolve) => setTimeout(resolve, 3_000));
         await route.continue().catch(() => undefined);
       });
-      await page.getByTestId('convert-examples').selectOption('sigmet');
+      await page.getByTestId('convert-examples').selectOption('SIGMET');
       await page.getByTestId('convert-button').click();
-      await expect(page.getByTestId('convert-working')).toContainText('Step 3 of 3', {
-        timeout: 20_000,
-      });
+      await expect(page.getByTestId('convert-stop')).toBeVisible({ timeout: 20_000 });
       await shoot(page, 'convert-working', theme, width);
-      await page.getByTestId('convert-cancel').click();
+      await page.getByTestId('convert-stop').click();
       await page.unroute('**/api/v1/convert');
 
       await page.route('**/api/v1/decode-tac', (route) =>
@@ -282,18 +278,18 @@ for (const { theme, width } of RUNS) {
       await page.unroute('**/api/v1/decode-tac');
 
       await convert(page, { text: BAD_METAR });
-      await expect(page.getByTestId('convert-failed')).toBeVisible();
+      await expect(page.getByTestId('convert-row')).toHaveAttribute(
+        'data-state',
+        'failed',
+      );
       await shoot(page, 'convert-failed', theme, width);
 
-      await convert(page, { example: 'sigmet' });
+      await convert(page, { example: 'SIGMET' });
       await expect(page.getByTestId('convert-result')).toHaveAttribute(
         'data-stage',
         'converted',
       );
       await shoot(page, 'convert-converted', theme, width);
-      await page.getByTestId('convert-acc-decoded').click();
-      await shoot(page, 'convert-converted-decoded', theme, width);
-      await page.getByTestId('convert-acc-validation').click();
       await page.getByTestId('validate-iwxxm-report').click();
       await expect(page.getByTestId('convert-result')).toHaveAttribute(
         'data-stage',
@@ -308,18 +304,12 @@ for (const { theme, width } of RUNS) {
       await expect(page.getByTestId('results-empty')).toBeVisible({ timeout: 20_000 });
       await shoot(page, 'results-empty', theme, width);
       await page.goto('/');
-      await convert(page, { example: 'sigmet' });
+      await convert(page, { example: 'SIGMET' });
       await page.getByTestId('convert-review-results').click();
       await expect(page.getByTestId('results-status')).toBeVisible();
       await shoot(page, 'results-converted', theme, width);
-      for (const panel of ['validation', 'notes', 'groups', 'files'] as const) {
+      for (const panel of ['validation', 'notes', 'files'] as const) {
         await page.getByTestId(`results-acc-${panel}`).click();
-        if (panel === 'groups') {
-          await page
-            .getByTestId('results-group-row')
-            .filter({ hasText: 'FL430' })
-            .click();
-        }
         await shoot(page, `results-open-${panel}`, theme, width);
       }
       await page.getByTestId('results-validate').click();

@@ -1,43 +1,40 @@
 /**
  * Results page: one report at a time — the status, the five validation
- * steps, notes with Show group, each decoded group with its IWXXM element,
- * and the IWXXM and raw TAC files.
+ * steps, notes with a link to their rule, the way to Breakdown, and the
+ * IWXXM and raw TAC files.
  * [Corpus: ui-style §Results] [Corpus: fr FR-087] [Corpus: journeys UJ-UIR-202]
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useConvertRun } from '@/hooks/useConvertRun';
 import { useWorkStore } from '@/hooks/useWorkStore';
 import type { WorkNote, WorkReport } from '@/models/workReport';
+import type { AppView } from '@/utils/appRoutes';
+import { breakdown } from '@/utils/breakdown/breakdown';
+import { BREAKDOWN_COPY } from '@/utils/breakdownCopy';
 import { historyBackend } from '@/utils/historyBackend';
 import { downloadReportXml } from '@/utils/workDownloads';
 import {
   WORK_COPY,
-  groupsAnswer,
   notesAnswer,
   stepsTag,
   validationAnswer,
 } from '@/utils/workPagesCopy';
 import { activeReport, setWorkState, type WorkState } from '@/utils/workStore';
+import { ShellLink } from '../ShellLink';
 import { WorkAccordion } from '../workpages/WorkAccordion';
+import { WorkIcon } from '../workpages/WorkIcons';
 import { ReportSteps } from '../workpages/WorkSteps';
 import { resultStage } from '../convert/convertResultModel';
-import { ResultsGroups } from './ResultsGroups';
 import { ResultsFiles, ResultsNotes, ResultsStatus } from './ResultsSections';
-import {
-  doneSteps,
-  filesAnswer,
-  groupOfNote,
-  notesByGroup,
-  pickerLabel,
-} from './resultsModel';
+import { doneSteps, filesAnswer, pickerLabel } from './resultsModel';
 
 /**
  * Sections of the Results page.
  * @example
- * const section = 'grp';
+ * const section = 'notes';
  */
-export type ResultsSection = 'val' | 'notes' | 'grp' | 'files';
+export type ResultsSection = 'val' | 'notes' | 'values' | 'files';
 
 /**
  * Props for {@link ResultsPage}.
@@ -48,6 +45,8 @@ export interface ResultsPageProps {
   accessToken?: string;
   onEditInConvert: () => void;
   onOpenRule: (code: string) => void;
+  /** Open a page without a reload. */
+  onNavigate: (view: AppView) => void;
 }
 
 /** Empty Results before any convert. */
@@ -142,34 +141,84 @@ function countLevel(notes: WorkNote[], level: WorkNote['level']): number {
   return notes.filter((note) => note.level === level).length;
 }
 
+/** Way to the Breakdown page, with the number of TAC groups. */
+function BreakdownRow({
+  report,
+  onNavigate,
+}: {
+  report: WorkReport;
+  onNavigate: (view: AppView) => void;
+}) {
+  const count = useMemo(() => breakdown(report).groups.length, [report]);
+  return (
+    <section className={edge(false)}>
+      <h2 className="m-0 text-base font-medium">
+        <ShellLink
+          view="breakdown"
+          onNavigate={onNavigate}
+          className="wp-acc wp-acc--tall wp-acc--link"
+          data-testid="results-breakdown"
+        >
+          <span className="wp-tag wp-tag--muted">{count}</span>
+          <span className="wp-acc__label">
+            <span className="wp-acc__kicker">{BREAKDOWN_COPY.title}</span>
+            <span className="wp-acc__answer">{BREAKDOWN_COPY.rowAnswer}</span>
+          </span>
+          <WorkIcon name="next" />
+        </ShellLink>
+      </h2>
+    </section>
+  );
+}
+
+/** Values of an uploaded file: it has no TAC to set against its groups. */
+function FileValues(props: {
+  report: WorkReport;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const { groups } = props.report;
+  return (
+    <section className={edge(props.isOpen)}>
+      <WorkAccordion
+        id="results-values"
+        as="h2"
+        open={props.isOpen}
+        onToggle={props.onToggle}
+        tag={<span className="wp-tag wp-tag--muted">{groups.length}</span>}
+        label={WORK_COPY.decoded}
+        answer={groups.length > 0 ? WORK_COPY.fileValues : WORK_COPY.fileValuesLater}
+        testId="results-acc-values"
+      >
+        <dl className="wp-rbody wp-dl" data-testid="decode-segments">
+          {groups.map((group) => (
+            <div key={group.id} className="contents">
+              <dt>{group.tac}</dt>
+              <dd>{group.words}</dd>
+            </div>
+          ))}
+        </dl>
+      </WorkAccordion>
+    </section>
+  );
+}
+
 /**
  * Results page.
  * @example
- * // <ResultsPage onEditInConvert={() => {}} onOpenRule={() => {}} />
+ * // <ResultsPage onEditInConvert={() => {}} onOpenRule={() => {}} onNavigate={() => {}} />
  */
 export function ResultsPage({
   accessToken,
   onEditInConvert,
   onOpenRule,
+  onNavigate,
 }: ResultsPageProps) {
   const store = useWorkStore();
   const backend = useMemo(() => historyBackend(accessToken), [accessToken]);
   const run = useConvertRun(backend, accessToken);
   const [open, setOpen] = useState<ResultsSection | null>(null);
-  const [group, setGroup] = useState<number | null>(null);
-  const [scrollTo, setScrollTo] = useState<number | null>(null);
-  useEffect(() => {
-    if (scrollTo !== null) {
-      document
-        .getElementById(`results-group-${scrollTo}`)
-        ?.scrollIntoView({ block: 'center' });
-    }
-  }, [scrollTo]);
   const report = activeReport(store) ?? store.reports[0] ?? null;
-  const notesMap = useMemo(
-    () => (report ? notesByGroup(report) : new Map<number, WorkNote[]>()),
-    [report],
-  );
   const toggle = (section: ResultsSection) =>
     setOpen((current) => (current === section ? null : section));
   const head = (
@@ -177,10 +226,7 @@ export function ResultsPage({
       store={store}
       report={report}
       onEditInConvert={onEditInConvert}
-      onPick={(id) => {
-        setGroup(null);
-        setWorkState({ activeId: id });
-      }}
+      onPick={(id) => setWorkState({ activeId: id })}
     />
   );
 
@@ -198,12 +244,7 @@ export function ResultsPage({
   }
 
   const done = doneSteps(report);
-  const showGroup = (id: number) => {
-    setOpen('grp');
-    setGroup(id);
-    setScrollTo(id);
-  };
-  const validate = () => void run.validate(report);
+  const validate = () => void run.validate([report]);
 
   return (
     <main
@@ -271,37 +312,19 @@ export function ResultsPage({
             testId="results-acc-notes"
           >
             <div className="wp-rbody">
-              <ResultsNotes
-                notes={report.notes}
-                groupOf={(note) => groupOfNote(note, report.groups)?.id}
-                onShowGroup={showGroup}
-              />
+              <ResultsNotes report={report} onOpenRule={onOpenRule} />
             </div>
           </WorkAccordion>
         </section>
-        <section className={edge(open === 'grp')}>
-          <WorkAccordion
-            id="results-grp"
-            as="h2"
-            open={open === 'grp'}
-            onToggle={() => toggle('grp')}
-            tag={<span className="wp-tag wp-tag--muted">{report.groups.length}</span>}
-            label={WORK_COPY.decodedGroups}
-            answer={groupsAnswer(
-              report.groups.length,
-              report.groups.filter((item) => item.undecoded).length,
-            )}
-            testId="results-acc-groups"
-          >
-            <ResultsGroups
-              groups={report.groups}
-              notes={notesMap}
-              selected={group}
-              onSelect={setGroup}
-              onOpenRule={onOpenRule}
-            />
-          </WorkAccordion>
-        </section>
+        {report.tac === '' ? (
+          <FileValues
+            report={report}
+            isOpen={open === 'values'}
+            onToggle={() => toggle('values')}
+          />
+        ) : (
+          <BreakdownRow report={report} onNavigate={onNavigate} />
+        )}
         <section className={edge(open === 'files')}>
           <WorkAccordion
             id="results-files"

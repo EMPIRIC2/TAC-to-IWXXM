@@ -1,0 +1,332 @@
+{
+  "metar": [
+    ["<iwxxm:METAR"],
+    [
+      "<aixm:designator>TTPP</aixm:designator>",
+      "<aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>"
+    ],
+    ["<gml:timePosition>2026-12-24T12:00:00Z</gml:timePosition>"],
+    [
+      "<iwxxm:meanWindDirection uom=\"deg\">100</iwxxm:meanWindDirection>",
+      "<iwxxm:meanWindSpeed uom=\"[kn_i]\">12</iwxxm:meanWindSpeed>"
+    ],
+    [
+      "<iwxxm:prevailingVisibility uom=\"m\">10000</iwxxm:prevailingVisibility>",
+      "<iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>"
+    ],
+    ["<iwxxm:presentWeather xlink:href=\"http://codes.wmo.int/306/4678/-SHRA\"/>"],
+    [
+      "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>",
+      "<iwxxm:base uom=\"[ft_i]\">1800</iwxxm:base>"
+    ],
+    [
+      "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/SCT\"/>",
+      "<iwxxm:base uom=\"[ft_i]\">4000</iwxxm:base>"
+    ],
+    [
+      "<iwxxm:airTemperature uom=\"Cel\">29.0</iwxxm:airTemperature>",
+      "<iwxxm:dewpointTemperature uom=\"Cel\">24.0</iwxxm:dewpointTemperature>"
+    ],
+    ["<iwxxm:qnh uom=\"hPa\">1013</iwxxm:qnh>"],
+    [
+      "<iwxxm:trendForecast nilReason=\"http://codes.wmo.int/common/nil/noSignificantChange\"/>"
+    ],
+    [],
+    [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"",
+      "xmlns:xlink=\"http://www.w3.org/1999/xlink\"",
+      "xmlns:gml=\"http://www.opengis.net/gml/3.2\"",
+      "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"",
+      "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
+      "gml:id=\"uuid.432d8222-6e9b-46a4-9235-5232a93bc436\""
+    ],
+    [
+      "reportStatus=\"NORMAL\"",
+      "permissibleUsage=\"OPERATIONAL\"",
+      "automatedStation=\"false\""
+    ],
+    [
+      "<iwxxm:observation>",
+      "<iwxxm:MeteorologicalAerodromeObservation cloudAndVisibilityOK=\"false\">",
+      "<iwxxm:cloud>",
+      "<iwxxm:AerodromeCloud>",
+      "<iwxxm:layer>"
+    ]
+  ],
+  "speci": [
+    ["<iwxxm:SPECI"],
+    [
+      "<aixm:designator>TTPP</aixm:designator>",
+      "<aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>"
+    ],
+    ["<gml:timePosition>2026-12-24T12:17:00Z</gml:timePosition>"],
+    [
+      "<iwxxm:meanWindDirection uom=\"deg\">100</iwxxm:meanWindDirection>",
+      "<iwxxm:meanWindSpeed uom=\"[kn_i]\">18</iwxxm:meanWindSpeed>",
+      "<iwxxm:windGustSpeed uom=\"[kn_i]\">30</iwxxm:windGustSpeed>"
+    ],
+    ["<iwxxm:prevailingVisibility uom=\"m\">4000</iwxxm:prevailingVisibility>"],
+    ["<iwxxm:presentWeather xlink:href=\"http://codes.wmo.int/306/4678/+SHRA\"/>"],
+    [
+      "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/BKN\"/>",
+      "<iwxxm:base uom=\"[ft_i]\">1200</iwxxm:base>"
+    ],
+    [
+      "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>",
+      "<iwxxm:base uom=\"[ft_i]\">2000</iwxxm:base>",
+      "<iwxxm:cloudType xlink:href=\"http://codes.wmo.int/49-2/SigConvectiveCloudType/CB\"/>"
+    ],
+    [
+      "<iwxxm:airTemperature uom=\"Cel\">26.0</iwxxm:airTemperature>",
+      "<iwxxm:dewpointTemperature uom=\"Cel\">24.0</iwxxm:dewpointTemperature>"
+    ],
+    ["<iwxxm:qnh uom=\"hPa\">1013</iwxxm:qnh>"],
+    [],
+    [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"",
+      "xmlns:xlink=\"http://www.w3.org/1999/xlink\"",
+      "xmlns:gml=\"http://www.opengis.net/gml/3.2\"",
+      "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"",
+      "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
+      "gml:id=\"uuid.c1dff500-b522-4303-8f60-43faf0a69213\""
+    ],
+    [
+      "reportStatus=\"NORMAL\"",
+      "permissibleUsage=\"OPERATIONAL\"",
+      "automatedStation=\"false\""
+    ],
+    [
+      "<iwxxm:observation>",
+      "<iwxxm:MeteorologicalAerodromeObservation cloudAndVisibilityOK=\"false\">",
+      "<iwxxm:cloud>",
+      "<iwxxm:AerodromeCloud>",
+      "<iwxxm:layer>"
+    ]
+  ],
+  "taf": [
+    ["<iwxxm:TAF"],
+    [
+      "<aixm:designator>TTPP</aixm:designator>",
+      "<aixm:locationIndicatorICAO>TTPP</aixm:locationIndicatorICAO>"
+    ],
+    ["<gml:timePosition>2026-12-24T11:30:00Z</gml:timePosition>"],
+    [
+      "<gml:beginPosition>2026-12-24T12:00:00Z</gml:beginPosition>",
+      "<gml:endPosition>2026-12-25T12:00:00Z</gml:endPosition>"
+    ],
+    [
+      "<iwxxm:meanWindDirection uom=\"deg\">90</iwxxm:meanWindDirection>",
+      "<iwxxm:meanWindSpeed uom=\"[kn_i]\">12</iwxxm:meanWindSpeed>"
+    ],
+    [
+      "<iwxxm:prevailingVisibility uom=\"m\">10000</iwxxm:prevailingVisibility>",
+      "<iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>"
+    ],
+    [
+      "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/FEW\"/>",
+      "<iwxxm:base uom=\"[ft_i]\">1800</iwxxm:base>"
+    ],
+    [
+      "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/SCT\"/>",
+      "<iwxxm:base uom=\"[ft_i]\">4000</iwxxm:base>"
+    ],
+    [
+      "<iwxxm:MeteorologicalAerodromeForecast changeIndicator=\"TEMPORARY_FLUCTUATIONS\" cloudAndVisibilityOK=\"false\">"
+    ],
+    [
+      "<gml:beginPosition>2026-12-24T14:00:00Z</gml:beginPosition>",
+      "<gml:endPosition>2026-12-24T18:00:00Z</gml:endPosition>"
+    ],
+    ["<iwxxm:prevailingVisibility uom=\"m\">4000</iwxxm:prevailingVisibility>"],
+    ["<iwxxm:weather xlink:href=\"http://codes.wmo.int/306/4678/SHRA\"/>"],
+    [
+      "<iwxxm:amount xlink:href=\"http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/BKN\"/>",
+      "<iwxxm:base uom=\"[ft_i]\">1400</iwxxm:base>"
+    ],
+    [
+      "<iwxxm:MeteorologicalAerodromeForecast changeIndicator=\"BECOMING\" cloudAndVisibilityOK=\"false\">"
+    ],
+    [
+      "<gml:beginPosition>2026-12-24T22:00:00Z</gml:beginPosition>",
+      "<gml:endPosition>2026-12-24T24:00:00Z</gml:endPosition>"
+    ],
+    [
+      "<iwxxm:meanWindDirection uom=\"deg\">70</iwxxm:meanWindDirection>",
+      "<iwxxm:meanWindSpeed uom=\"[kn_i]\">6</iwxxm:meanWindSpeed>"
+    ],
+    [],
+    [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"",
+      "xmlns:xlink=\"http://www.w3.org/1999/xlink\"",
+      "xmlns:gml=\"http://www.opengis.net/gml/3.2\"",
+      "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"",
+      "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
+      "gml:id=\"uuid.4522424b-cb62-48f8-b06e-26e2baf3dcee\""
+    ],
+    ["reportStatus=\"NORMAL\"", "permissibleUsage=\"OPERATIONAL\""],
+    [
+      "<iwxxm:baseForecast>",
+      "<iwxxm:MeteorologicalAerodromeForecast cloudAndVisibilityOK=\"false\">",
+      "<iwxxm:phenomenonTime xlink:href=\"#validPeriod\"/>",
+      "<iwxxm:cloud>",
+      "<iwxxm:AerodromeCloudForecast>",
+      "<iwxxm:layer>",
+      "<iwxxm:changeForecast>"
+    ]
+  ],
+  "sigmet": [
+    [
+      "<iwxxm:SIGMET",
+      "<aixm:designator>TTZP</aixm:designator>",
+      "<iwxxm:sequenceNumber>2</iwxxm:sequenceNumber>"
+    ],
+    [
+      "<gml:beginPosition>2026-12-24T12:00:00Z</gml:beginPosition>",
+      "<gml:endPosition>2026-12-24T16:00:00Z</gml:endPosition>"
+    ],
+    ["<aixm:designator>TTPP</aixm:designator>"],
+    ["<aixm:designator>TTZP</aixm:designator>", "<aixm:name>PIARCO FIR</aixm:name>"],
+    [
+      "<iwxxm:phenomenon xlink:href=\"http://codes.wmo.int/49-2/SigWxPhenomena/EMBD_TS\"/>"
+    ],
+    [
+      "<iwxxm:SIGMETEvolvingConditionCollection timeIndicator=\"OBSERVATION\">",
+      "<gml:timePosition>2026-12-24T11:50:00Z</gml:timePosition>"
+    ],
+    [
+      "<gml:PolygonPatch>",
+      "<gml:posList>12.0000 -60.0000 14.0000 -58.0000 12.0000 -56.0000 10.0000 -58.0000 12.0000 -60.0000</gml:posList>"
+    ],
+    ["<aixm:upperLimit uom=\"FL\">450</aixm:upperLimit>"],
+    [
+      "<iwxxm:directionOfMotion uom=\"deg\">270</iwxxm:directionOfMotion>",
+      "<iwxxm:speedOfMotion uom=\"[kn_i]\">10</iwxxm:speedOfMotion>"
+    ],
+    ["<iwxxm:SIGMETEvolvingCondition intensityChange=\"NO_CHANGE\">"],
+    [],
+    [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"",
+      "xmlns:xlink=\"http://www.w3.org/1999/xlink\"",
+      "xmlns:gml=\"http://www.opengis.net/gml/3.2\"",
+      "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"",
+      "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
+      "gml:id=\"uuid.2ab2fa08-075d-4f6f-a67c-97d046d0ad6c\""
+    ],
+    ["reportStatus=\"NORMAL\"", "permissibleUsage=\"OPERATIONAL\""],
+    [
+      "<iwxxm:analysisCollection>",
+      "<iwxxm:analysisAndForecastPositionAnalysis>",
+      "<iwxxm:analysis>",
+      "<iwxxm:member>",
+      "<iwxxm:geometry>",
+      "<aixm:AirspaceVolume>"
+    ]
+  ],
+  "vaa": [
+    ["<gml:timePosition>2024-09-23T01:30:00Z</gml:timePosition>"],
+    ["<aixm:name>TOKYO</aixm:name>"],
+    ["<metce:name>KARYMSKY 1000-13</metce:name>"],
+    ["<gml:pos>54.05 159.45</gml:pos>"],
+    ["<iwxxm:stateOrRegion>RUSSIA</iwxxm:stateOrRegion>"],
+    ["<iwxxm:sourceElevationAMSL uom=\"m\">1536</iwxxm:sourceElevationAMSL>"],
+    ["<iwxxm:advisoryNumber>2024/4</iwxxm:advisoryNumber>"],
+    ["<iwxxm:informationSource>HIMAWARI-8</iwxxm:informationSource>"],
+    [
+      "<metce:eruptionDate>2024-09-23T00:00:00Z</metce:eruptionDate>",
+      "<iwxxm:eruptionDetails>FL300 REPORTED</iwxxm:eruptionDetails>"
+    ],
+    ["<gml:timePosition>2024-09-23T01:00:00Z</gml:timePosition>"],
+    [
+      "<aixm:upperLimit uom=\"FL\">300</aixm:upperLimit>",
+      "<aixm:lowerLimit uom=\"FL\">250</aixm:lowerLimit>",
+      "<gml:posList>54.00 159.50 54.00 161.00 53.00 159.75 54.00 159.50</gml:posList>",
+      "<iwxxm:directionOfMotion uom=\"deg\">135</iwxxm:directionOfMotion>",
+      "<iwxxm:speedOfMotion uom=\"[kn_i]\">20</iwxxm:speedOfMotion>"
+    ],
+    [
+      "<gml:timePosition>2024-09-23T07:00:00Z</gml:timePosition>",
+      "<aixm:upperLimit uom=\"FL\">350</aixm:upperLimit>",
+      "<gml:posList>51.50 160.50 51.50 162.50 53.50 162.50 53.50 160.50 51.50 160.50</gml:posList>"
+    ],
+    [
+      "<gml:timePosition>2024-09-23T13:00:00Z</gml:timePosition>",
+      "<aixm:upperLimit uom=\"FL\">270</aixm:upperLimit>",
+      "<aixm:lowerLimit>GND</aixm:lowerLimit>",
+      "<gml:posList>48.50 161.50 48.50 166.00 53.00 166.00 53.00 161.50 48.50 161.50</gml:posList>"
+    ],
+    [
+      "<iwxxm:VolcanicAshForecastConditions status=\"NO_VOLCANIC_ASH_EXPECTED\">",
+      "<gml:timePosition>2024-09-23T19:00:00Z</gml:timePosition>"
+    ],
+    ["<iwxxm:remarks nilReason=\"http://codes.wmo.int/common/nil/inapplicable\"/>"],
+    ["<gml:timePosition>2024-09-23T07:30:00Z</gml:timePosition>"],
+    [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "<iwxxm:VolcanicAshAdvisory",
+      "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"",
+      "xmlns:xlink=\"http://www.w3.org/1999/xlink\"",
+      "xmlns:gml=\"http://www.opengis.net/gml/3.2\"",
+      "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"",
+      "xmlns:metce=\"http://def.wmo.int/metce/2013\"",
+      "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
+      "gml:id=\"uuid.9d8136de-2221-4dd2-9808-34c73962b97a\""
+    ],
+    ["reportStatus=\"NORMAL\"", "permissibleUsage=\"OPERATIONAL\""],
+    [
+      "<iwxxm:observation>",
+      "<iwxxm:VolcanicAshObservedOrEstimatedConditions status=\"PROVIDED\">"
+    ]
+  ],
+  "tca": [
+    ["<gml:timePosition>2004-09-25T19:00:00Z</gml:timePosition>"],
+    ["<aixm:designator>YUFO</aixm:designator>"],
+    ["<metce:name>GLORIA</metce:name>"],
+    ["<iwxxm:advisoryNumber>2004/13</iwxxm:advisoryNumber>"],
+    [
+      "<gml:timePosition>2004-09-25T18:00:00Z</gml:timePosition>",
+      "<gml:pos>27.1 -73.1</gml:pos>"
+    ],
+    [
+      "<aixm:upperLimit uom=\"FL\">500</aixm:upperLimit>",
+      "<gml:pos>27.1 -73.1</gml:pos>",
+      "<gml:radius uom=\"[nmi_i]\">250</gml:radius>"
+    ],
+    [
+      "<iwxxm:movement>MOVING</iwxxm:movement>",
+      "<iwxxm:movementDirection uom=\"deg\">315</iwxxm:movementDirection>",
+      "<iwxxm:movementSpeed uom=\"km/h\">20</iwxxm:movementSpeed>"
+    ],
+    ["<iwxxm:intensityChange>INTENSIFY</iwxxm:intensityChange>"],
+    ["<iwxxm:centralPressure uom=\"hPa\">965</iwxxm:centralPressure>"],
+    ["<iwxxm:maximumSurfaceWindSpeed uom=\"m/s\">22</iwxxm:maximumSurfaceWindSpeed>"],
+    [
+      "<gml:timePosition>2004-09-25T22:00:00Z</gml:timePosition>",
+      "<gml:pos>27.8 -73.83333</gml:pos>"
+    ],
+    ["<iwxxm:maximumSurfaceWindSpeed uom=\"m/s\">22</iwxxm:maximumSurfaceWindSpeed>"],
+    ["<iwxxm:remarks nilReason=\"http://codes.wmo.int/common/nil/inapplicable\"/>"],
+    ["<gml:timePosition>2004-09-25T20:00:00Z</gml:timePosition>"],
+    [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "<iwxxm:TropicalCycloneAdvisory",
+      "xmlns:iwxxm=\"http://icao.int/iwxxm/2025-2\"",
+      "xmlns:xlink=\"http://www.w3.org/1999/xlink\"",
+      "xmlns:gml=\"http://www.opengis.net/gml/3.2\"",
+      "xmlns:aixm=\"http://www.aixm.aero/schema/5.1.1\"",
+      "xmlns:metce=\"http://def.wmo.int/metce/2013\"",
+      "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
+      "gml:id=\"uuid.48747cd1-b992-4817-9046-c84ddc7d193d\""
+    ],
+    ["reportStatus=\"NORMAL\"", "permissibleUsage=\"OPERATIONAL\""],
+    [
+      "<iwxxm:observation>",
+      "<iwxxm:TropicalCycloneObservedConditions>",
+      "<iwxxm:forecast>",
+      "<iwxxm:TropicalCycloneForecastConditions>"
+    ]
+  ]
+}

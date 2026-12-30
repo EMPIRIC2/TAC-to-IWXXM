@@ -12,6 +12,7 @@ import {
   getWorkState,
   patchReport,
   putReport,
+  putResult,
   readStored,
   removeReport,
   resetWorkStore,
@@ -50,12 +51,20 @@ describe('work store', () => {
         activeId: 'a',
         draft: 'METAR',
         draftSessionId: 's',
-        options: { multiple: true },
+        options: { outputName: 'x' },
+        entryMode: 'guided',
+        reportIndex: 2,
+        runIds: ['a', null],
       }),
     );
     const stored = readStored();
     expect(stored.activeId).toBe('a');
-    expect(stored.options.multiple).toBe(true);
+    expect(stored.options.outputName).toBe('x');
+    expect(stored).toMatchObject({
+      entryMode: 'guided',
+      reportIndex: 2,
+      runIds: ['a', null],
+    });
     expect(stored.draftSessionId).toBe('s');
   });
 
@@ -87,6 +96,13 @@ describe('work store', () => {
     expect(JSON.parse(sessionStorage.getItem(WORK_STORE_KEY) as string).draft).toBe(
       'x',
     );
+  });
+
+  it('remembers the result of each report by its place', () => {
+    putResult(sampleReport('b'), 1);
+    expect(getWorkState()).toMatchObject({ runIds: [null, 'b'], activeId: 'b' });
+    putResult(sampleReport('a'), 0);
+    expect(getWorkState().runIds).toEqual(['a', 'b']);
   });
 
   it('keeps at most 200 reports and has no active report when empty', () => {

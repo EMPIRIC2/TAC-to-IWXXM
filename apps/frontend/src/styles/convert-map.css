@@ -1,0 +1,377 @@
+/*
+ * Drawing map and the forms of hazard reports and advisories on Convert
+ * (design canvas, MapPad.dc.html and Convert.dc.html). Sizes are the design's
+ * px values, written with `--px`; sizes inside the map are map pixels. Colours
+ * are theme roles only. Width rules are container queries.
+ * [Corpus: ui-style §Convert] [Corpus: tech-spec TR-U01 TR-U03 TR-U04]
+ */
+
+@layer components {
+  .tf-title {
+    margin: 0 0 calc(12 * var(--px));
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .tf-draw {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(200 * var(--px));
+    gap: calc(20 * var(--px));
+  }
+
+  .tf-draw > .tf-field {
+    align-content: start;
+    grid-row: auto;
+    grid-template-rows: auto auto auto;
+  }
+
+  .tf-input.tf-corners {
+    min-height: calc(204 * var(--px));
+    padding: calc(10 * var(--px)) calc(12 * var(--px));
+    line-height: 1.8;
+    resize: vertical;
+  }
+
+  .tf-hint {
+    font-weight: 400;
+  }
+
+  .tf-line > .tf-cell {
+    display: contents;
+  }
+
+  /* The labels of a notice are the words of the report itself. */
+  .tf-cell .wp-lbl {
+    font-family: var(--font-mono);
+    font-size: calc(13 * var(--px));
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .tf-rows .tf-field {
+    grid-template-columns:
+      calc(200 * var(--px)) minmax(0, 1fr)
+      minmax(0, calc(300 * var(--px)));
+    grid-template-rows: auto;
+    align-items: center;
+    gap: calc(4 * var(--px)) calc(16 * var(--px));
+    padding: calc(6 * var(--px)) 0;
+  }
+
+  .tf-rows .tf-field > .wp-lbl {
+    align-self: center;
+    margin: 0;
+  }
+
+  .tf-rows .tf-field > .tf-input,
+  .tf-rows .tf-field > .wp-choice {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .tf-rows .tf-field > .tf-words {
+    grid-row: 1;
+    grid-column: 3;
+    margin: 0;
+  }
+
+  .tf-rows .tf-cell--long .tf-field > .tf-input {
+    grid-column: 2 / -1;
+  }
+
+  .tf-rows .tf-cell--long .tf-field > .tf-words {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+
+  .tf-part > * + .tf-buttons {
+    margin-top: calc(8 * var(--px));
+  }
+
+  .tf-wide {
+    display: grid;
+    min-width: 0;
+    grid-row: span 3;
+    grid-column: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .tf-field.tf-observed {
+    display: block;
+  }
+
+  .tf-areas__list {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: calc(6 * var(--px));
+    row-gap: calc(4 * var(--px));
+  }
+
+  .tf-areas__list > .wp-seg:first-child,
+  .tf-map__tabs > .wp-seg:first-child {
+    margin-left: 0;
+  }
+
+  .tf-map-head {
+    display: flex;
+    min-height: var(--control-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--px));
+  }
+
+  .tf-map-head > .tf-title {
+    margin: 0;
+  }
+
+  .tf-map {
+    min-width: 0;
+  }
+
+  .tf-map__tabs,
+  .tf-map__palette {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: calc(8 * var(--px));
+  }
+
+  .tf-map__tabs {
+    row-gap: calc(4 * var(--px));
+  }
+
+  .tf-map__palette {
+    gap: calc(8 * var(--px));
+    color: var(--text-secondary);
+  }
+
+  .tf-map__end {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .tf-map__shape {
+    display: inline-flex;
+    min-height: var(--control-height);
+    align-items: center;
+    gap: calc(8 * var(--px));
+    border: 1px dashed var(--primary);
+    border-radius: 2px;
+    padding: 0 calc(12 * var(--px));
+    background: var(--card);
+    color: var(--primary-hover);
+    font: inherit;
+    font-weight: 500;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .tf-map__shape:active {
+    cursor: grabbing;
+  }
+
+  .tf-map__icon {
+    fill: color-mix(in srgb, var(--primary) 18%, transparent);
+    stroke: var(--primary);
+    stroke-width: 1.6;
+  }
+
+  .tf-map__frame {
+    position: relative;
+  }
+
+  .tf-map__svg {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    background: var(--map-sea);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .tf-map__svg text {
+    fill: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+    paint-order: stroke;
+    pointer-events: none;
+    stroke: var(--card);
+    stroke-linejoin: round;
+    stroke-width: 3px;
+    text-anchor: middle;
+  }
+
+  .tf-map__svg .tf-map__degrees,
+  .tf-map__svg .tf-map__place text {
+    fill: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 400;
+    text-anchor: start;
+  }
+
+  .tf-map__svg .tf-map__words--side {
+    text-anchor: start;
+  }
+
+  .tf-map__place rect {
+    fill: var(--text-secondary);
+  }
+
+  .tf-map__land {
+    fill: var(--map-land);
+    stroke: var(--muted-foreground);
+    stroke-width: 1;
+  }
+
+  .tf-map__grid {
+    fill: none;
+    stroke: color-mix(in srgb, var(--muted-foreground) 28%, transparent);
+    stroke-width: 1;
+  }
+
+  .tf-map__track,
+  .tf-map__other path {
+    fill: none;
+    stroke: var(--text-secondary);
+    stroke-dasharray: 6 5;
+    stroke-width: 2;
+  }
+
+  .tf-map__other {
+    cursor: pointer;
+  }
+
+  .tf-map__other path {
+    fill: color-mix(in srgb, var(--text-secondary) 10%, transparent);
+    stroke-dasharray: 5 4;
+    stroke-width: 1.6;
+  }
+
+  .tf-map__area {
+    fill: color-mix(in srgb, var(--primary) 20%, transparent);
+    stroke: var(--primary);
+    stroke-width: 2.5;
+  }
+
+  .tf-map__area--error {
+    stroke: var(--error-solid);
+  }
+
+  .tf-map__ring,
+  .tf-map__ghost {
+    fill: color-mix(in srgb, var(--primary) 12%, transparent);
+    pointer-events: none;
+    stroke: var(--primary);
+    stroke-width: 1.6;
+  }
+
+  .tf-map__ghost {
+    stroke-dasharray: 6 4;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .tf-map__handle {
+    cursor: move;
+    touch-action: none;
+  }
+
+  .tf-map__handle:focus {
+    outline: none;
+  }
+
+  .tf-map__dot,
+  .tf-map__between {
+    fill: var(--card);
+    stroke: var(--primary);
+    stroke-width: 2.5;
+  }
+
+  .tf-map__between {
+    stroke-width: 1.5;
+  }
+
+  .tf-map__dot--point,
+  .tf-map__handle[aria-pressed='true'] > .tf-map__dot {
+    fill: var(--primary);
+    stroke: var(--card);
+  }
+
+  .tf-map__arrow {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 3;
+  }
+
+  .tf-map__head {
+    fill: var(--foreground);
+    stroke: var(--card);
+    stroke-width: 1.5;
+  }
+
+  .tf-map__area:focus-visible,
+  .tf-map__handle:focus-visible > .tf-map__dot,
+  .tf-map__handle:focus-visible > .tf-map__head {
+    stroke: var(--focus);
+    stroke-width: 4;
+  }
+
+  .tf-map__zoom {
+    position: absolute;
+    top: calc(10 * var(--px));
+    right: calc(10 * var(--px));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tf-map__zoom > button {
+    display: flex;
+    width: var(--control-height);
+    height: var(--control-height);
+    align-items: center;
+    justify-content: center;
+    margin-top: -1px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tf-map__foot {
+    display: flex;
+    min-height: var(--control-height);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(4 * var(--px)) calc(12 * var(--px));
+    color: var(--text-secondary);
+  }
+
+  .tf-map__hint--error {
+    color: var(--error-text);
+  }
+
+  @container (max-width: 900px) {
+    .tf-draw {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-rows .tf-field {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-rows .tf-field > .tf-input,
+    .tf-rows .tf-field > .wp-choice,
+    .tf-rows .tf-field > .tf-words,
+    .tf-rows .tf-cell--long .tf-field > .tf-input,
+    .tf-rows .tf-cell--long .tf-field > .tf-words {
+      grid-row: auto;
+      grid-column: 1;
+    }
+  }
+}

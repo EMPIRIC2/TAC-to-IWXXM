@@ -1,0 +1,441 @@
+/*
+ * Guided, the report tabs and the rows of the result panel (Convert.dc.html).
+ * Sizes are the design's px values with `--px`; colours are theme roles only.
+ * [Corpus: ui-style §Convert] [Corpus: fr FR-111]
+ */
+
+@layer components {
+  .tq-panel {
+    container-type: inline-size;
+  }
+
+  .tq-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border);
+  }
+
+  .tq-actions .wp-btn {
+    min-height: calc(52 * var(--px));
+    border-width: 0;
+    font-size: calc(13 * var(--px));
+  }
+
+  /* Next is the main button while a question is asked. */
+  .tq-panel:has(.tq-buttons .wp-btn--primary) .tq-convert {
+    background: var(--card);
+    color: var(--primary);
+  }
+
+  .tq-error {
+    margin: 0;
+    padding: 0 calc(16 * var(--px)) calc(12 * var(--px));
+  }
+
+  /* Report tabs */
+  .tq-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(8 * var(--px)) calc(16 * var(--px));
+    padding: 0 calc(16 * var(--px)) calc(12 * var(--px));
+  }
+
+  .tq-tabs__list {
+    display: flex;
+    flex-wrap: wrap;
+    padding-left: 1px;
+  }
+
+  .tq-tab {
+    min-height: calc(44 * var(--px));
+    margin-left: -1px;
+    border: 1px solid var(--border);
+    padding: 0 calc(14 * var(--px));
+    background: var(--card);
+    color: var(--foreground);
+    font-size: calc(13 * var(--px));
+    cursor: pointer;
+  }
+
+  .tq-tab:hover:not(:disabled) {
+    background: var(--muted);
+  }
+
+  .tq-tab:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .tq-tab__name {
+    margin-right: calc(4 * var(--px));
+    font-weight: 700;
+  }
+
+  .tq-tab__errors {
+    color: var(--error-text);
+    font-weight: 600;
+  }
+
+  .tq-tab[aria-pressed='true'] {
+    border-color: var(--selected);
+    background: var(--selected);
+    color: var(--card);
+  }
+
+  .tq-tab[aria-pressed='true'] .tq-tab__errors {
+    color: inherit;
+  }
+
+  .tq-tab--add {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  /* Guided: list of steps beside the question */
+  .tq-grid {
+    display: grid;
+    grid-template-columns: calc(300 * var(--px)) minmax(0, 1fr);
+    border-top: 1px solid var(--border);
+  }
+
+  .tq-side {
+    border-right: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .tq-toggle {
+    display: none;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(48 * var(--px));
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 calc(16 * var(--px));
+    background: var(--card);
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .tq-toggle__all {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .tq-step {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(52 * var(--px));
+    grid-template-columns: calc(18 * var(--px)) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 calc(10 * var(--px));
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    padding: calc(6 * var(--px)) calc(16 * var(--px));
+    background: transparent;
+    color: var(--foreground);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tq-step:hover {
+    background: var(--muted);
+  }
+
+  .tq-step--head {
+    min-height: calc(44 * var(--px));
+    background: var(--muted);
+    font-weight: 700;
+  }
+
+  .tq-step[aria-current='step'] .tq-step__name {
+    font-weight: 600;
+  }
+
+  .tq-step__text {
+    min-width: 0;
+  }
+
+  .tq-step__name,
+  .tq-step__note {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tq-step__note,
+  .tq-step__count {
+    color: var(--text-secondary);
+    font-size: calc(12.25 * var(--px));
+    font-weight: 400;
+    line-height: calc(16 * var(--px));
+  }
+
+  .tq-mark {
+    color: var(--success-text);
+    font-weight: 700;
+  }
+
+  .tq-mark--alert {
+    color: var(--error-text);
+  }
+
+  .tq-step[aria-current='step'] .tq-mark {
+    color: var(--primary);
+  }
+
+  .tq-question {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: calc(520 * var(--px));
+    flex-direction: column;
+    padding: calc(36 * var(--px)) calc(40 * var(--px)) calc(28 * var(--px));
+  }
+
+  .tq-place {
+    margin: 0 0 calc(6 * var(--px));
+    color: var(--text-secondary);
+    font-size: calc(13 * var(--px));
+  }
+
+  .tq-title {
+    margin: 0;
+    font-size: calc(30 * var(--px));
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .tq-help {
+    margin: calc(6 * var(--px)) 0 calc(20 * var(--px));
+    color: var(--text-secondary);
+    font-size: calc(16 * var(--px));
+  }
+
+  .tq-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(12 * var(--px));
+  }
+
+  .tq-input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: calc(560 * var(--px));
+    min-height: calc(72 * var(--px));
+    border: 2px solid var(--primary);
+    border-radius: 2px;
+    padding: 0 calc(18 * var(--px));
+    background: var(--card);
+    color: var(--foreground);
+    font-size: calc(30 * var(--px));
+    text-transform: uppercase;
+  }
+
+  .tq-input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.6;
+  }
+
+  .tq-input[aria-invalid='true'] {
+    border-color: var(--error-solid);
+  }
+
+  .tq-input--long {
+    font-size: calc(18 * var(--px));
+  }
+
+  .tq-input--box {
+    min-height: calc(120 * var(--px));
+    padding: calc(14 * var(--px)) calc(16 * var(--px));
+    font-size: calc(18 * var(--px));
+    line-height: 1.6;
+  }
+
+  .tq-status {
+    min-height: calc(26 * var(--px));
+    margin: calc(12 * var(--px)) 0 calc(16 * var(--px));
+    font-size: calc(18 * var(--px));
+    line-height: calc(26 * var(--px));
+  }
+
+  .tq-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(190 * var(--px)), 1fr));
+    gap: calc(8 * var(--px));
+  }
+
+  .tq-option {
+    display: flex;
+    min-height: calc(60 * var(--px));
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: calc(8 * var(--px)) calc(14 * var(--px));
+    background: var(--card);
+    color: var(--foreground);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tq-option:hover {
+    border-color: var(--primary);
+  }
+
+  .tq-option[aria-pressed='true'] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-solid);
+  }
+
+  .tq-option__code {
+    font-size: calc(12.25 * var(--px));
+  }
+
+  .tq-other {
+    display: block;
+    max-width: calc(280 * var(--px));
+    margin-top: calc(16 * var(--px));
+  }
+
+  .tq-map {
+    margin-bottom: calc(16 * var(--px));
+  }
+
+  .tq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(8 * var(--px));
+    margin-top: calc(12 * var(--px));
+  }
+
+  .tq-chips__title {
+    color: var(--text-secondary);
+    font-size: calc(13 * var(--px));
+  }
+
+  .tq-question .tf-chip,
+  .tq-question .tf-units .wp-seg {
+    min-height: calc(44 * var(--px));
+    font-size: calc(14 * var(--px));
+  }
+
+  .tq-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(12 * var(--px));
+    margin-top: calc(32 * var(--px));
+  }
+
+  .tq-buttons .wp-btn {
+    min-height: calc(52 * var(--px));
+  }
+
+  .tq-buttons .wp-btn--primary {
+    padding: 0 calc(28 * var(--px));
+  }
+
+  .tq-so-far {
+    margin-top: auto;
+    padding-top: calc(32 * var(--px));
+  }
+
+  /* Rows of the result panel */
+  .tq-results {
+    margin: 0;
+    padding: 0;
+    container-type: inline-size;
+    list-style: none;
+  }
+
+  .tq-result {
+    display: grid;
+    min-height: calc(56 * var(--px));
+    grid-template-columns:
+      calc(190 * var(--px)) calc(170 * var(--px)) minmax(0, 1fr)
+      auto;
+    align-items: center;
+    gap: calc(4 * var(--px)) calc(16 * var(--px));
+    border-top: 1px solid var(--border);
+    padding: calc(6 * var(--px)) calc(16 * var(--px));
+  }
+
+  .tq-result__tag {
+    justify-self: start;
+    height: auto;
+    white-space: normal;
+  }
+
+  .tq-result__name .wp-mono {
+    font-weight: 700;
+  }
+
+  .tq-result__name small {
+    color: var(--text-secondary);
+    font-size: calc(12.25 * var(--px));
+  }
+
+  .tq-result__note {
+    overflow-wrap: anywhere;
+  }
+
+  .tq-result__actions {
+    display: flex;
+    gap: calc(8 * var(--px));
+  }
+
+  @container (max-width: 900px) {
+    .tq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tq-side {
+      border-right: 0;
+    }
+
+    .tq-toggle {
+      display: flex;
+    }
+
+    .tq-list {
+      display: none;
+    }
+
+    .tq-list--open {
+      display: block;
+    }
+
+    .tq-question {
+      min-height: 0;
+      padding: calc(24 * var(--px)) calc(16 * var(--px));
+    }
+  }
+
+  @container (max-width: 640px) {
+    .tq-result {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .tq-result__note {
+      grid-column: 1 / -1;
+    }
+
+    .tq-result__note:empty {
+      display: none;
+    }
+
+    .tq-result__actions {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+}

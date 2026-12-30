@@ -69,7 +69,6 @@ vi.mock('./components/convert/ConvertPage', async () => {
   return {
     ConvertPage: ({
       onRequestLogin,
-      onOpenRule,
       onNavigate,
       pendingTac,
       onPendingTacConsumed,
@@ -77,7 +76,6 @@ vi.mock('./components/convert/ConvertPage', async () => {
       accessToken,
     }: {
       onRequestLogin: () => void;
-      onOpenRule: (code: string) => void;
       onNavigate: (target: 'results' | 'history') => void;
       pendingTac?: string | null;
       onPendingTacConsumed?: () => void;
@@ -120,27 +118,39 @@ vi.mock('./components/convert/ConvertPage', async () => {
         >
           Request login
         </button>
-        <button
-          type="button"
-          data-testid="open-catalog-with-code"
-          onClick={() => onOpenRule('MISSING_TERMINATOR')}
-        >
-          Catalog with code
-        </button>
       </div>
     ),
   };
 });
 
+vi.mock('./components/breakdown/BreakdownPage', () => ({
+  BreakdownPage: ({ onNavigate }: { onNavigate: (view: 'results') => void }) => (
+    <div data-testid="breakdown-page">
+      <button type="button" onClick={() => onNavigate('results')}>
+        Back to Results
+      </button>
+    </div>
+  ),
+}));
+
 vi.mock('./components/results/ResultsPage', () => ({
   ResultsPage: ({
     onEditInConvert,
     onOpenRule,
+    onNavigate,
   }: {
     onEditInConvert: () => void;
     onOpenRule: (code: string) => void;
+    onNavigate: (view: 'breakdown') => void;
   }) => (
     <div data-testid="results-view">
+      <button
+        type="button"
+        data-testid="results-breakdown"
+        onClick={() => onNavigate('breakdown')}
+      >
+        Breakdown
+      </button>
       <button type="button" data-testid="results-edit" onClick={onEditInConvert}>
         Edit
       </button>
@@ -1022,6 +1032,19 @@ describe('App Component (F31 optional Auth)', () => {
     expect(window.location.pathname).toBe(path);
   });
 
+  it('AC29 opens Breakdown from Results at its own URL and goes back', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/results');
+    render(<App />);
+    await user.click(screen.getByTestId('results-breakdown'));
+    expect(window.location.pathname).toBe('/breakdown');
+    expect(document.title).toMatch(/^Breakdown/);
+    expect(screen.queryByTestId('shell-side-nav')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Back to Results' }));
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-side-nav')).toBeInTheDocument();
+  });
+
   it('writes the page URL and title on menu clicks and follows Back', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -1319,9 +1342,10 @@ describe('App Component (F31 optional Auth)', () => {
   it('opens catalog with focus code from console deep link', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByTestId('open-catalog-with-code'));
+    await user.click(screen.getByTestId('open-results'));
+    await user.click(screen.getByTestId('results-rule'));
     const page = screen.getByTestId('lint-validation-catalog-page');
-    expect(page).toHaveAttribute('data-focus-code', 'MISSING_TERMINATOR');
+    expect(page).toHaveAttribute('data-focus-code', 'X_RULE');
     await user.click(screen.getByTestId('catalog-focus-handled'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
       'data-focus-code',

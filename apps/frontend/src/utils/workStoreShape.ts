@@ -3,8 +3,8 @@
  * session storage drops the bad reports instead of breaking the pages.
  * [Corpus: fr FR-085 FR-087] (adversarial ADV-FE-02)
  */
-import type { ConvertOptions, WorkReport } from '@/models/workReport';
-import { DEFAULT_CONVERT_OPTIONS } from '@/models/workReport';
+import type { ConvertOptions, EntryMode, WorkReport } from '@/models/workReport';
+import { DEFAULT_CONVERT_OPTIONS, ENTRY_MODES } from '@/models/workReport';
 
 type Row = Record<string, unknown>;
 
@@ -88,10 +88,27 @@ export function cleanOptions(value: unknown): ConvertOptions {
   const row = isRow(value) ? value : {};
   const pick = <K extends keyof ConvertOptions>(key: K, ok: (v: unknown) => boolean) =>
     ok(row[key]) ? (row[key] as ConvertOptions[K]) : DEFAULT_CONVERT_OPTIONS[key];
-  const isBool = (v: unknown) => typeof v === 'boolean';
   return {
     product: pick('product', isText),
     outputName: pick('outputName', isText),
-    multiple: pick('multiple', isBool),
+  };
+}
+
+/**
+ * Stored place in the editor: how the report is entered, the report in use,
+ * and the results made from this text. Each part falls back on its own.
+ * @example
+ * // cleanPlace({ entryMode: 'form' }); // { entryMode: 'form', reportIndex: 0, runIds: [] }
+ */
+export function cleanPlace(value: Row): {
+  entryMode: EntryMode;
+  reportIndex: number;
+  runIds: (string | null)[];
+} {
+  const { entryMode, reportIndex, runIds } = value;
+  return {
+    entryMode: ENTRY_MODES.find((mode) => mode === entryMode) ?? 'text',
+    reportIndex: isNum(reportIndex) && reportIndex > 0 ? Math.floor(reportIndex) : 0,
+    runIds: Array.isArray(runIds) && runIds.every(textOrNull) ? runIds : [],
   };
 }

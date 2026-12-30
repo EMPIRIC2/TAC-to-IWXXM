@@ -2,25 +2,26 @@
  * UI redesign phase 2 — Convert end to end against the real local API.
  *
  * Paste and convert each example (METAR, SPECI, TAF, SIGMET), a failing
- * report (where it stopped), Validate IWXXM, Download, ZIP, Multiple
- * reports, upload (TAC and IWXXM), Report options, Recent work, Cancel
- * mid-convert, and the offline state with Try again.
+ * report (what is wrong and Fix), Validate IWXXM, Download, ZIP, several
+ * reports, upload (TAC and IWXXM), Report options, Recent work, Stop
+ * mid-convert, and the offline state with Try again. Form and Guided are in
+ * ui-forms-convert.e2e.spec.ts.
  *
  * [Corpus: fr FR-085 FR-086] [Corpus: journeys UJ-UIR-201] [Corpus: tests TC-UIR-301]
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { openPublicConverter } from './playwright-e2e-helpers';
+import { openPublicConverter, readIwxxmInResults } from './playwright-e2e-helpers';
 
 /** Title after validation when XSD and Schematron both ran (TC-VAL-STRICT-010). */
 const CHECKED_TITLE =
   /Passed — IWXXM ready to send|Partly checked — \d+ Schematron rules? not evaluated/;
 
 const EXAMPLES = [
-  ['metar', 'METAR', 'METAR TTPP 111800Z'],
-  ['speci', 'SPECI', 'SPECI TBPB 111823Z'],
-  ['taf', 'TAF', 'TAF TTPP 111700Z'],
-  ['sigmet', 'SIGMET', 'LPPO SIGMET T01'],
+  ['METAR', 'METAR TTPP 241200Z'],
+  ['SPECI', 'SPECI TTPP 241217Z'],
+  ['TAF', 'TAF TTPP 241130Z'],
+  ['SIGMET', 'TTZP SIGMET 2'],
 ] as const;
 
 const BAD_METAR = 'METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013=';
@@ -78,13 +79,29 @@ const DECODE_ROWS_IWXXM = `<?xml version="1.0" encoding="UTF-8"?>
   </iwxxm:observation>
 </iwxxm:METAR>`;
 
-/**
- * Open Report options and require the report type picker (#1439: a missing
- * picker fails the test).
- */
+const TWO_REPORTS =
+  'METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=\nMETAR TBPB 111800Z 10010KT 9999 SCT020 29/23 Q1012=';
+
+/** Report type of the input panel. */
+function typeSelect(page: Page) {
+  return page.getByRole('combobox', { name: 'Report type', exact: true });
+}
+
+/** Require the report type picker (#1439: a missing picker fails the test). */
 async function requireF6ePickers(page: Page): Promise<void> {
-  await page.getByTestId('convert-settings-cog').click();
   await expect(page.locator('#convert-report-type')).toBeVisible();
+}
+
+/** Press Tab until a control has focus. */
+async function tabTo(page: Page, testId: string): Promise<void> {
+  for (let i = 0; i < 12; i += 1) {
+    await page.keyboard.press('Tab');
+    const now = await page.evaluate(
+      () => (document.activeElement as HTMLElement | null)?.dataset.testid,
+    );
+    if (now === testId) return;
+  }
+  throw new Error(`Tab does not reach ${testId}`);
 }
 
 /** Type a report into the editor. */
@@ -122,22 +139,13 @@ test.describe('Convert (UI redesign phase 2)', () => {
     await expect(page.getByTestId('convert-download-latest')).toBeDisabled();
   });
 
-  for (const [id, type, start] of EXAMPLES) {
+  for (const [type, start] of EXAMPLES) {
     test(`converts the ${type} example and validates it`, async ({ page }) => {
-      await page.getByTestId('convert-examples').selectOption(id);
+      await page.getByTestId('convert-examples').selectOption(type);
       await expect(page.getByTestId('tac-editor')).toHaveValue(new RegExp(start));
-      await expect(page.getByTestId('convert-detected-type')).toHaveText(
-        `${type} detected`,
-      );
+      await expect(typeSelect(page)).toHaveValue(type);
       await page.getByTestId('convert-button').click();
       await expectConverted(page);
-      await page.getByTestId('convert-acc-decoded').click();
-      await expect(page.getByTestId('decode-segments')).not.toBeEmpty();
-      await page.getByTestId('convert-acc-xml').click();
-      await expect(page.getByTestId('iwxxm-preview-xml')).toContainText(
-        `iwxxm:${type}`,
-      );
-      await page.getByTestId('convert-acc-validation').click();
       await page.getByTestId('validate-iwxxm-report').click();
       await expect(page.getByTestId('convert-result')).toHaveAttribute(
         'data-stage',
@@ -153,78 +161,79 @@ test.describe('Convert (UI redesign phase 2)', () => {
       await expect(steps).toHaveCount(5);
       // Opposite state: a server without the validator shows "skipped on this server".
       await expect(steps.filter({ hasText: 'skipped on this server' })).toHaveCount(0);
+      expect(await readIwxxmInResults(page)).toContain(`iwxxm:${type}`);
     });
   }
 
-  test('shows where a failing report stopped and how to fix it', async ({ page }) => {
+  test('says what is wrong with a failing report and Fix goes to it', async ({
+    page,
+  }) => {
     await typeReport(page, BAD_METAR);
     await page.getByTestId('convert-button').click();
-    const failed = page.getByTestId('convert-failed');
-    await expect(failed).toBeVisible({ timeout: 45_000 });
-    await expect(failed.getByRole('heading')).toHaveText(
-      'Not converted. 1 error to fix',
+    const row = page.getByTestId('convert-row');
+    await expect(row).toHaveAttribute('data-state', 'failed', { timeout: 45_000 });
+    await expect(row).toContainText('six digits and Z');
+    await expect(page.getByTestId('convert-status-strip')).toContainText(
+      'Not converted',
     );
-    await expect(page.getByTestId('convert-stop-position')).toHaveText(
-      'Group 3 of 8 · observation time',
-    );
-    await expect(page.getByTestId('convert-stopped-text').locator('mark')).toHaveText(
-      '1118Z',
-    );
-    await expect(page.getByTestId('convert-fix-hint')).toContainText(
-      'six digits and Z',
-    );
-    await page.getByTestId('convert-edit-report').click();
-    await expect(page.getByTestId('tac-editor')).toBeFocused();
-    await page.getByTestId('convert-stop-rule').click();
-    await expect(page).toHaveURL(/\/rule-catalogs/);
+    await expect(page.getByTestId('convert-download-latest')).toBeDisabled();
+    await row.getByRole('button', { name: 'Fix TTPP', exact: true }).click();
+    const time = page.getByLabel('Day and time', { exact: true });
+    await expect(time).toBeFocused();
+    await expect(time).toHaveValue('1118Z');
   });
 
   test('downloads one file and all files as a ZIP', async ({ page }) => {
-    await page.getByTestId('convert-examples').selectOption('metar');
+    await typeReport(page, TWO_REPORTS.split('\n')[0] as string);
     await page.getByTestId('convert-button').click();
     await expectConverted(page);
     const latest = page.waitForEvent('download');
     await page.getByTestId('convert-download-latest').click();
     expect((await latest).suggestedFilename()).toBe('METARTTP.xml');
-    await page.getByTestId('convert-examples').selectOption('taf');
+    await typeReport(page, TWO_REPORTS);
+    // The first report has its result, so only the second one is sent.
     await page.getByTestId('convert-button').click();
-    await expectConverted(page);
-    await page.getByTestId('convert-acc-files').click();
-    await expect(page.getByTestId('convert-file-row')).toHaveCount(2);
+    await expect(page.getByTestId('convert-result')).toContainText('All 2 converted', {
+      timeout: 45_000,
+    });
+    const second = page.waitForEvent('download');
+    await page.getByTestId('convert-download-latest').click();
+    expect((await second).suggestedFilename()).toBe('METARTBP_2.xml');
+    await page.getByTestId('validate-iwxxm-report').click();
+    await expect(page.getByTestId('download-zip-button')).toBeVisible({
+      timeout: 90_000,
+    });
     const zip = page.waitForEvent('download');
     await page.getByTestId('download-zip-button').click();
     expect((await zip).suggestedFilename()).toMatch(/^iwxxm_\d{12}\.zip$/);
-    await page
-      .getByRole('button', { name: 'Remove METAR TTPP 111800Z', exact: true })
-      .click();
-    await expect(page.getByTestId('convert-file-row')).toHaveCount(1);
   });
 
-  test('converts several reports with Multiple reports and a chosen file name', async ({
-    page,
-  }) => {
+  test('converts several reports with a chosen file name', async ({ page }) => {
     await page.getByTestId('convert-settings-cog').click();
     const drawer = page.getByRole('dialog', { name: 'Report options', exact: true });
-    await drawer.getByTestId('multiple-reports-toggle').check();
     await drawer.getByTestId('output-filename-input').fill('BATCH');
     await expect(drawer.getByText('Saves as BATCH.xml')).toBeVisible();
     await drawer.getByTestId('convert-options-done').click();
-    await typeReport(
-      page,
-      'METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=\nMETAR TBPB 111800Z 10010KT 9999 SCT020 29/23 Q1012=',
-    );
+    await typeReport(page, TWO_REPORTS);
     await page.getByTestId('convert-button').click();
-    await expectConverted(page);
-    await page.getByTestId('convert-acc-files').click();
-    await expect(page.getByTestId('convert-file-row')).toHaveCount(2);
-    await expect(page.getByTestId('convert-files')).toContainText('BATCH_1.xml');
-    await expect(page.getByTestId('convert-files')).toContainText('BATCH_2.xml');
+    await expect(page.getByTestId('convert-result')).toContainText('All 2 converted', {
+      timeout: 45_000,
+    });
+    await page.getByTestId('convert-review-results').click();
+    const reports = page.getByTestId('results-report-select').locator('option');
+    await expect(reports).toHaveCount(2);
+    await page.getByTestId('results-validate').click();
+    await expect(page.getByTestId('results-download-xml')).toBeVisible({
+      timeout: 60_000,
+    });
+    const download = page.waitForEvent('download');
+    await page.getByTestId('results-download-xml').click();
+    expect((await download).suggestedFilename()).toBe('BATCH_1.xml');
   });
 
-  test('picks the report type and uploads a TAC file and an IWXXM file', async ({
-    page,
-  }) => {
+  test('uploads a TAC file and an IWXXM file', async ({ page }) => {
     await requireF6ePickers(page);
+    await page.getByTestId('convert-settings-cog').click();
     const drawer = page.getByRole('dialog', { name: 'Report options', exact: true });
     await drawer.getByTestId('convert-file-input').setInputFiles({
       name: 'speci.txt',
@@ -234,12 +243,6 @@ test.describe('Convert (UI redesign phase 2)', () => {
       ),
     });
     await expect(page.getByTestId('tac-editor')).toHaveValue(/SPECI TBPB/);
-    await expect(page.getByTestId('convert-detected-type')).toHaveText(
-      'SPECI detected',
-    );
-    await drawer.getByTestId('product-type-select').selectOption('TAF');
-    await expect(page.getByTestId('convert-detected-type')).toHaveText('TAF detected');
-    await drawer.getByTestId('product-type-select').selectOption('auto');
     await drawer.getByTestId('convert-file-input').setInputFiles({
       name: 'bad.pdf',
       mimeType: 'application/pdf',
@@ -247,12 +250,11 @@ test.describe('Convert (UI redesign phase 2)', () => {
     });
     await expect(drawer.getByTestId('convert-upload-error')).toHaveText(/not accepted/);
     await drawer.getByTestId('convert-options-done').click();
+    await expect(typeSelect(page)).toHaveValue('SPECI');
     await page.getByTestId('convert-button').click();
     await expectConverted(page);
-    const xml = await page.getByTestId('iwxxm-preview-xml').count();
-    expect(xml).toBe(0);
-    await page.getByTestId('convert-acc-xml').click();
-    const text = await page.getByTestId('iwxxm-preview-xml').innerText();
+    const text = await readIwxxmInResults(page);
+    await page.getByTestId('shell-nav-converter').click();
     await page.getByTestId('convert-settings-cog').click();
     await page
       .getByRole('dialog')
@@ -263,7 +265,7 @@ test.describe('Convert (UI redesign phase 2)', () => {
         buffer: Buffer.from(text),
       });
     await page.getByRole('dialog').getByTestId('convert-options-done').click();
-    await page.getByTestId('convert-acc-validation').click();
+    await expect(page.getByTestId('convert-row')).toContainText('speci.xml');
     await page.getByTestId('validate-iwxxm-report').click();
     await expect(page.getByTestId('convert-result')).toHaveAttribute(
       'data-stage',
@@ -273,24 +275,20 @@ test.describe('Convert (UI redesign phase 2)', () => {
   });
 
   test('lists Recent work and opens a report from it', async ({ page }) => {
-    await page.getByTestId('convert-examples').selectOption('metar');
+    await page.getByTestId('convert-examples').selectOption('METAR');
     await page.getByTestId('convert-button').click();
     await expectConverted(page);
     await expect(page.getByTestId('convert-open-recent')).toHaveText('Recent (1)');
-    // Opposite state: the detected tag shows while the box holds a report.
-    await expect(page.getByTestId('convert-detected-type')).toHaveText(
-      'METAR detected',
-    );
     await page.getByTestId('convert-new-tac').click();
     await expect(page.getByTestId('tac-editor')).toHaveValue('');
-    await expect(page.getByTestId('convert-detected-type')).toHaveCount(0);
+    await expect(page.getByTestId('convert-result-empty')).toBeVisible();
     await page.getByTestId('convert-open-recent').click();
     const drawer = page.getByRole('dialog', { name: 'Recent work', exact: true });
     await expect(drawer.getByTestId('convert-recent-item')).toHaveCount(1);
     await expect(drawer.getByTestId('convert-recent-item')).toContainText('TTPP');
     await expect(drawer.getByTestId('convert-recent-item')).toContainText('Finished');
     await drawer.getByTestId('convert-recent-item').click();
-    await expect(page.getByTestId('tac-editor')).toHaveValue(/METAR TTPP 111800Z/);
+    await expect(page.getByTestId('tac-editor')).toHaveValue(/METAR TTPP 241200Z/);
     await page.getByTestId('convert-open-recent').click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByTestId('convert-recent-close')).toBeFocused();
@@ -302,19 +300,22 @@ test.describe('Convert (UI redesign phase 2)', () => {
     await expect(page).toHaveURL(/\/history$/);
   });
 
-  test('cancels a convert that is running', async ({ page }) => {
+  test('stops a convert that is running', async ({ page }) => {
     await page.route('**/api/v1/convert', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 4_000));
       await route.continue().catch(() => undefined);
     });
-    await page.getByTestId('convert-examples').selectOption('metar');
+    await page.getByTestId('convert-examples').selectOption('METAR');
     await page.getByTestId('convert-button').click();
-    const working = page.getByTestId('convert-working');
-    await expect(working).toContainText('Step 3 of 3', { timeout: 20_000 });
+    await expect(page.getByTestId('convert-row')).toHaveAttribute(
+      'data-state',
+      'working',
+      { timeout: 20_000 },
+    );
     await expect(page.getByTestId('convert-button')).toBeDisabled();
-    await page.getByTestId('convert-cancel').click();
+    await page.getByTestId('convert-stop').click();
     await expect(
-      page.getByText('Conversion cancelled. Your report is unchanged.'),
+      page.getByText('Stopped. Finished reports are kept.', { exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('convert-result-empty')).toBeVisible();
     await expect(page.getByTestId('tac-editor')).toHaveValue(/METAR TTPP/);
@@ -326,7 +327,7 @@ test.describe('Convert (UI redesign phase 2)', () => {
     await page.route('**/api/v1/decode-tac', (route) =>
       route.abort('connectionrefused'),
     );
-    await page.getByTestId('convert-examples').selectOption('taf');
+    await page.getByTestId('convert-examples').selectOption('TAF');
     await page.getByTestId('convert-button').click();
     const offline = page.getByTestId('convert-offline');
     await expect(offline).toBeVisible({ timeout: 20_000 });
@@ -334,7 +335,7 @@ test.describe('Convert (UI redesign phase 2)', () => {
       "Can't reach the conversion service",
     );
     await expect(offline).toContainText(
-      'Your report is saved on this device. Nothing was lost.',
+      'Your reports are kept. Try again continues with the ones left.',
     );
     await expect(page.getByTestId('convert-offline-facts')).toContainText(
       'NETWORK_ERROR',
@@ -358,15 +359,15 @@ test.describe('Convert (UI redesign phase 2)', () => {
         buffer: Buffer.from(DECODE_ROWS_IWXXM),
       });
     await page.getByRole('dialog').getByTestId('convert-options-done').click();
-    await expect(page.getByTestId('convert-result')).toBeVisible();
-    await page.getByTestId('convert-acc-validation').click();
+    await expect(page.getByTestId('convert-row')).toContainText('kjfk.xml');
     await page.getByTestId('validate-iwxxm-report').click();
     await expect(page.getByTestId('convert-result')).toHaveAttribute(
       'data-stage',
       /valid|invalid/,
       { timeout: 60_000 },
     );
-    await page.getByTestId('convert-acc-decoded').click();
+    await page.getByTestId('convert-review-results').click();
+    await page.getByTestId('results-acc-values').click();
     const segments = page.getByTestId('decode-segments');
     await expect(segments).toBeVisible();
     await expect(segments).toContainText('Aerodrome');
@@ -376,16 +377,15 @@ test.describe('Convert (UI redesign phase 2)', () => {
   test('works with the keyboard alone', async ({ page }) => {
     await page.getByTestId('tac-editor').focus();
     await page.keyboard.type('METAR TTPP 111800Z 09012KT 9999 FEW022 31/24 Q1013=');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(page.getByTestId('convert-button')).toBeFocused();
+    await tabTo(page, 'convert-button');
     await page.keyboard.press('Enter');
     await expectConverted(page);
-    await page.getByTestId('convert-acc-notes').focus();
+    await tabTo(page, 'validate-iwxxm-report');
     await page.keyboard.press('Enter');
-    await expect(page.getByTestId('convert-acc-notes')).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    await expect(page.getByTestId('convert-result')).toHaveAttribute(
+      'data-stage',
+      'valid',
+      { timeout: 60_000 },
     );
   });
 });

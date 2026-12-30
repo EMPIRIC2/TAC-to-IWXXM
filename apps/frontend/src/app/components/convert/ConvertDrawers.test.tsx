@@ -1,6 +1,6 @@
 /**
- * Convert drawers and inputs: Report options (type, upload, file name, Keep
- * remarks, Multiple reports, where drafts go), Recent work, draft autosave,
+ * Convert drawers and inputs: Report options (upload, file name, Keep
+ * remarks, where drafts go), Recent work, draft autosave,
  * and a report handed over from Live map or History.
  * [Corpus: fr FR-085 FR-088] [Corpus: ui-style §Convert] [Corpus: tests TC-UIR-221]
  */
@@ -14,7 +14,6 @@ import {
   WORK_FIXTURES,
   installWorkApi,
   jsonResponse,
-  sentBody,
 } from '@/test/workApiFake';
 import { sampleSession } from '@/test/workSamples';
 import { draftPayload, historyBackend, reportPayload } from '@/utils/historyBackend';
@@ -39,7 +38,6 @@ vi.mock('sonner', () => ({ toast: toasts }));
 function renderPage(props: Partial<ConvertPageProps> = {}) {
   const callbacks = {
     onRequestLogin: vi.fn(),
-    onOpenRule: vi.fn(),
     onNavigate: vi.fn(),
     onPendingTacConsumed: vi.fn(),
   };
@@ -62,24 +60,14 @@ afterEach(() => {
 });
 
 describe('Report options drawer', () => {
-  it('sets the type, file name and sign-in, then closes', async () => {
-    const fetchMock = installWorkApi();
+  it('sets the file name and signs in, then closes', async () => {
+    installWorkApi();
     const user = userEvent.setup();
     const { onRequestLogin } = renderPage();
     await user.click(screen.getByTestId('tac-editor'));
     await user.paste(GOOD_METAR);
     await user.click(screen.getByTestId('convert-settings-cog'));
     const drawer = screen.getByRole('dialog', { name: 'Report options' });
-    expect(within(drawer).getByTestId('product-type-select')).toHaveDisplayValue(
-      'Auto-detect (now: METAR)',
-    );
-    await user.selectOptions(
-      within(drawer).getByTestId('product-type-select'),
-      'SPECI',
-    );
-    expect(screen.getByTestId('convert-detected-type')).toHaveTextContent(
-      'SPECI detected',
-    );
     expect(within(drawer).getByText('Saves as METARTTP.xml')).toBeInTheDocument();
     await user.type(within(drawer).getByTestId('output-filename-input'), 'MYFILE');
     expect(within(drawer).getByText('Saves as MYFILE.xml')).toBeInTheDocument();
@@ -89,8 +77,7 @@ describe('Report options drawer', () => {
     await user.click(within(drawer).getByTestId('convert-options-done'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('convert-button'));
-    await screen.findByTestId('convert-result');
-    expect(sentBody(fetchMock, 2)).toEqual({ tac: GOOD_METAR, product: 'SPECI' });
+    await waitFor(() => expect(getWorkState().reports).toHaveLength(1));
     expect(getWorkState().reports[0]!.outputName).toBe('MYFILE');
   });
 
@@ -152,8 +139,12 @@ describe('Report options drawer', () => {
     );
     await user.click(screen.getByTestId('convert-options-done'));
     expect(screen.getByTestId('convert-result')).toBeInTheDocument();
-    await user.click(screen.getByTestId('convert-acc-files'));
-    expect(screen.getByTestId('convert-files')).toHaveTextContent('taf.xml → taf.xml');
+    // The text of the report before it is gone: the file is the only report.
+    expect(screen.getByTestId('tac-editor')).toHaveValue('');
+    const row = screen.getByTestId('convert-row');
+    expect(row).toHaveTextContent('Convertedtaf.xml TAF');
+    // A file has no TAC, so there is nothing to compare or to fix.
+    expect(within(row).queryByRole('button')).not.toBeInTheDocument();
     installWorkApi({
       validate: {
         body: {
@@ -201,13 +192,10 @@ describe('Report options drawer', () => {
     );
   });
 
-  it('converts each report when Multiple reports is on', async () => {
+  it('names the files of several reports by their place', async () => {
     installWorkApi();
     const user = userEvent.setup();
     renderPage();
-    await user.click(screen.getByTestId('convert-settings-cog'));
-    await user.click(screen.getByTestId('multiple-reports-toggle'));
-    await user.click(screen.getByTestId('convert-options-done'));
     await user.click(screen.getByTestId('tac-editor'));
     await user.paste('METAR TTPP 111800Z 09012KT=\nMETAR TBPB 111800Z 10010KT=');
     await user.click(screen.getByTestId('convert-button'));
@@ -219,31 +207,6 @@ describe('Report options drawer', () => {
     await waitFor(async () =>
       expect((await listLocalWorkSessions({ limit: 50 })).items).toHaveLength(2),
     );
-  });
-
-  it('shows the report count while converting several', async () => {
-    let release: () => void = () => undefined;
-    installWorkApi({
-      convert: () =>
-        new Promise<Response>((resolve) => {
-          release = () => resolve(jsonResponse(WORK_FIXTURES.convertGood));
-        }),
-    });
-    const user = userEvent.setup();
-    renderPage();
-    await user.click(screen.getByTestId('convert-settings-cog'));
-    await user.click(screen.getByTestId('multiple-reports-toggle'));
-    await user.click(screen.getByTestId('convert-options-done'));
-    await user.click(screen.getByTestId('tac-editor'));
-    await user.paste('METAR TTPP 111800Z=\nMETAR TBPB 111800Z=');
-    await user.click(screen.getByTestId('convert-button'));
-    expect(await screen.findByText(/Report 1 of 2 · Step 3 of 3/)).toBeInTheDocument();
-    // A second Convert while one runs does nothing.
-    await user.click(screen.getByTestId('convert-button'));
-    release();
-    expect(await screen.findByText(/Report 2 of 2 · Step 3 of 3/)).toBeInTheDocument();
-    release();
-    await screen.findByTestId('convert-result');
   });
 });
 

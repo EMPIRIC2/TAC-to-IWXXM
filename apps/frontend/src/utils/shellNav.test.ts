@@ -42,6 +42,7 @@ describe('side menu data', () => {
     expect(SHELL_NAV_LABELS).toEqual({
       converter: 'Convert',
       results: 'Results',
+      breakdown: 'Breakdown',
       history: 'History',
       catalog: 'Rule catalogs',
       dictionary: 'Code names',
@@ -56,9 +57,10 @@ describe('side menu data', () => {
     });
   });
 
-  it('orders the menu: five pages, then the three Beta pages, with no Glossary', () => {
+  it('orders the menu: five pages, then the three Beta pages, with no Glossary and no Breakdown', () => {
     expect(SHELL_NAV_ITEMS).toEqual([...NON_BETA, ...BETA]);
     expect(SHELL_NAV_ITEMS).not.toContain('glossary');
+    expect(SHELL_NAV_ITEMS).not.toContain('breakdown');
     expect([...SHELL_NAV_BETA_VIEWS]).toEqual(BETA);
   });
 

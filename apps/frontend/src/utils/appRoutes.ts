@@ -18,6 +18,7 @@ import routesData from '../data/appRoutes.json';
 export type ShellPrimaryView =
   | 'converter'
   | 'results'
+  | 'breakdown'
   | 'history'
   | 'catalog'
   | 'dictionary'

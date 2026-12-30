@@ -1,8 +1,8 @@
 /**
  * UI redesign phase 2 — Results and History end to end against the real local API.
  *
- * Results: report picker, five steps, Validate, notes with Show group, each
- * decoded group's IWXXM element, IWXXM and raw TAC files, Edit in Convert.
+ * Results: report picker, five steps, Validate, notes with a link to their
+ * rule, the way to Breakdown, IWXXM and raw TAC files, Edit in Convert.
  * History (guest, browser storage): first visit, groups, attention banner,
  * search, Open in Convert, Move to trash, Restore, Empty trash, Export and
  * Import.
@@ -13,7 +13,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { openPublicConverter } from './playwright-e2e-helpers';
+import { expectConvertResult, openPublicConverter } from './playwright-e2e-helpers';
 
 /** Title after validation when XSD and Schematron both ran (TC-VAL-STRICT-010). */
 const CHECKED_TITLE =
@@ -32,9 +32,7 @@ async function convert(
     await page.getByTestId('tac-editor').fill(report.text ?? '');
   }
   await page.getByTestId('convert-button').click();
-  await expect(
-    page.getByTestId('convert-result').or(page.getByTestId('convert-failed')),
-  ).toBeVisible({ timeout: 45_000 });
+  await expectConvertResult(page);
 }
 
 test.describe('Results (UI redesign phase 2)', () => {
@@ -47,11 +45,11 @@ test.describe('Results (UI redesign phase 2)', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('reviews a SIGMET: steps, validate, notes, Show group, IWXXM element, files', async ({
+  test('reviews a SIGMET: steps, validate, notes, rule link, Breakdown, files', async ({
     page,
   }) => {
     await openPublicConverter(page);
-    await convert(page, { example: 'sigmet' });
+    await convert(page, { example: 'SIGMET' });
     await page.getByTestId('convert-review-results').click();
     await expect(page).toHaveURL(/\/results$/);
     await expect(
@@ -80,30 +78,23 @@ test.describe('Results (UI redesign phase 2)', () => {
     ).toHaveCount(0);
 
     await page.getByTestId('results-acc-notes').click();
-    await expect(page.getByTestId('results-acc-notes')).toContainText('5 info notes.');
-    await expect(page.getByTestId('results-note')).toHaveCount(5);
-    await page
-      .getByTestId('results-note')
-      .filter({ hasText: 'POLYGON_LOCATION' })
-      .getByTestId('results-show-group')
-      .click();
-    await expect(page.getByTestId('results-acc-groups')).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    await expect(page.getByTestId('results-acc-notes')).toContainText('6 info notes.');
+    await expect(page.getByTestId('results-note')).toHaveCount(6);
+    await page.getByRole('link', { name: 'POLYGON_LOCATION', exact: true }).click();
+    await expect(page).toHaveURL(/\/rule-catalogs$/);
+    await expect(page.getByTestId('lint-validation-catalog-page')).toContainText(
+      'POLYGON_LOCATION',
     );
-    const detail = page.getByTestId('results-group-detail');
-    await expect(detail).toBeVisible();
-    await expect(detail).toContainText('POLYGON_LOCATION');
-    await expect(page.getByTestId('results-group-xml')).toContainText('<');
-
-    const wind = page.getByTestId('results-group-row').filter({ hasText: 'FL430' });
-    await wind.click();
-    await expect(page.getByTestId('results-group-xml')).toContainText('upperLimit');
+    await page.goBack();
+    await page.getByTestId('results-breakdown').click();
+    await expect(page).toHaveURL(/\/breakdown$/);
+    await expect(page.getByTestId('breakdown-page')).toBeVisible();
+    await page.goBack();
 
     await page.getByTestId('results-acc-files').click();
     await expect(page.getByTestId('results-file-xml')).toContainText('iwxxm:SIGMET');
     await page.getByTestId('results-view-tac').click();
-    await expect(page.getByTestId('results-file-tac')).toContainText('LPPO SIGMET T01');
+    await expect(page.getByTestId('results-file-tac')).toContainText('TTZP SIGMET 2');
     const download = page.waitForEvent('download');
     await page.getByTestId('results-download-xml').click();
     expect((await download).suggestedFilename()).toMatch(/\.xml$/);
@@ -113,7 +104,7 @@ test.describe('Results (UI redesign phase 2)', () => {
     page,
   }) => {
     await openPublicConverter(page);
-    await convert(page, { example: 'metar' });
+    await convert(page, { example: 'METAR' });
     await convert(page, { text: BAD_METAR });
     await page.goto('/results');
     await expect(page.getByTestId('results-status')).toContainText(
@@ -148,7 +139,7 @@ test.describe('History (UI redesign phase 2, guest)', () => {
     page,
   }) => {
     await openPublicConverter(page);
-    await convert(page, { example: 'metar' });
+    await convert(page, { example: 'METAR' });
     await convert(page, { text: BAD_METAR });
     await page
       .getByTestId('tac-editor')
