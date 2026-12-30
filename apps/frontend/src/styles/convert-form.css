@@ -1,0 +1,485 @@
+/*
+ * Report form on Convert: the strip with the report being built, the grid of
+ * fields, the TAF timeline and parts, and the field with a value list (design
+ * canvas, Convert.dc.html). Sizes are the design's px values, written with
+ * `--px`. Colours are theme roles only. Width rules are container queries.
+ * [Corpus: ui-style §Convert] [Corpus: tech-spec TR-U01 TR-U03 TR-U04]
+ */
+
+@layer components {
+  .tf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(10 * var(--px)) calc(12 * var(--px));
+    padding: calc(12 * var(--px)) calc(16 * var(--px));
+  }
+
+  .tf-head__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .tf-head__end {
+    margin-left: auto;
+  }
+
+  .tf-select {
+    width: calc(128 * var(--px));
+  }
+
+  .tf-modes,
+  .tf-units {
+    display: inline-flex;
+  }
+
+  .tf-text {
+    padding: 0 calc(16 * var(--px)) calc(16 * var(--px));
+  }
+
+  .tf-textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(150 * var(--px));
+    border: 1px solid var(--muted-foreground);
+    border-radius: 2px;
+    padding: calc(14 * var(--px)) calc(16 * var(--px));
+    background: var(--card);
+    color: var(--foreground);
+    font-size: var(--report-font-size, 1rem);
+    line-height: 1.7;
+    resize: vertical;
+  }
+
+  .tf-part {
+    border-top: 1px solid var(--rule);
+    padding: calc(16 * var(--px));
+  }
+
+  .tf-strip {
+    padding: calc(12 * var(--px)) calc(16 * var(--px));
+    background: var(--background);
+  }
+
+  .tf-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(2 * var(--px));
+    margin: 0 calc(-7 * var(--px));
+  }
+
+  .tf-group {
+    border: 1px solid transparent;
+    border-radius: 2px;
+    padding: calc(5 * var(--px)) calc(7 * var(--px));
+    background: transparent;
+    color: var(--foreground);
+    font-size: calc(15 * var(--px));
+    line-height: calc(22 * var(--px));
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  button.tf-group {
+    cursor: pointer;
+  }
+
+  button.tf-group:hover {
+    border-color: var(--muted-foreground);
+  }
+
+  .tf-group[aria-pressed='true'] {
+    background: var(--primary);
+    color: var(--card);
+  }
+
+  .tf-group--error,
+  .tf-group--error[aria-pressed='true'] {
+    border-color: var(--error-solid);
+    background: var(--error-surface);
+    color: var(--error-text);
+  }
+
+  .tf-help {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(6 * var(--px)) calc(10 * var(--px));
+    min-height: calc(34 * var(--px));
+    margin-top: calc(6 * var(--px));
+    color: var(--text-secondary);
+    font-size: calc(13 * var(--px));
+    line-height: calc(20 * var(--px));
+  }
+
+  .tf-help strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .tf-removed {
+    margin-top: 0;
+    padding: 0 calc(16 * var(--px)) calc(12 * var(--px));
+  }
+
+  .tf-undo {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .tf-problem {
+    margin: calc(6 * var(--px)) 0 0;
+    color: var(--warning-text);
+    font-size: calc(13 * var(--px));
+    font-weight: 600;
+  }
+
+  .tf-unit {
+    min-height: calc(32 * var(--px));
+    border-color: var(--muted-foreground);
+    padding: 0 calc(10 * var(--px));
+    font-weight: 600;
+  }
+
+  .tf-chip {
+    min-height: calc(32 * var(--px));
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0 calc(10 * var(--px));
+    background: var(--card);
+    color: var(--primary-hover);
+    font-size: calc(13 * var(--px));
+    cursor: pointer;
+  }
+
+  .tf-chip:hover,
+  .tf-chip--strong {
+    border-color: var(--primary);
+  }
+
+  .tf-chip--strong {
+    font-weight: 600;
+  }
+
+  .tf-chip--end {
+    margin-left: auto;
+  }
+
+  .tf-chip[aria-pressed='true'] {
+    border-color: var(--selected);
+    background: var(--selected);
+    color: var(--card);
+  }
+
+  .tf-line {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: calc(16 * var(--px));
+  }
+
+  /* Label, input and words stand in line with those of the next field. */
+  .tf-field {
+    display: grid;
+    min-width: 0;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .tf-field > .wp-lbl {
+    grid-row: 1;
+    align-self: end;
+    color: var(--text-secondary);
+  }
+
+  .tf-field > .tf-input,
+  .tf-field > .wp-choice {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .tf-input,
+  .tf-field .wp-choice__input,
+  .tf-mark {
+    font-family: var(--font-mono);
+  }
+
+  .tf-input {
+    text-transform: uppercase;
+  }
+
+  .tf-input::placeholder {
+    color: var(--muted-foreground);
+    text-transform: none;
+  }
+
+  .tf-input--remove {
+    padding-right: calc(40 * var(--px));
+  }
+
+  .tf-field--chosen .wp-in {
+    border: 2px solid var(--primary);
+  }
+
+  .tf-field--warning .wp-in {
+    border: 2px solid var(--warning-solid);
+  }
+
+  .tf-field--error .wp-in {
+    border: 2px solid var(--error-solid);
+  }
+
+  .tf-remove {
+    z-index: 1;
+    width: calc(36 * var(--px));
+    grid-row: 2;
+    grid-column: 1;
+    align-self: stretch;
+    justify-self: end;
+    margin: 2px;
+    border: none;
+    border-left: 1px solid var(--rule);
+    padding: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: calc(18 * var(--px));
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .tf-remove:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .tf-words {
+    display: block;
+    grid-row: 3;
+    min-height: calc(18 * var(--px));
+    margin: calc(4 * var(--px)) 0 calc(12 * var(--px));
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: calc(18 * var(--px));
+    overflow-wrap: anywhere;
+  }
+
+  .tf-words--warning {
+    color: var(--warning-text);
+  }
+
+  .tf-words--error {
+    color: var(--error-text);
+  }
+
+  .tf-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(8 * var(--px));
+  }
+
+  .tf-mark {
+    margin-left: 0;
+    border-color: var(--muted-foreground);
+    border-radius: 2px;
+  }
+
+  .tf-divider {
+    width: 1px;
+    height: calc(24 * var(--px));
+    margin: 0 calc(4 * var(--px));
+    background: var(--border);
+  }
+
+  .wp-btn.tf-add {
+    border-color: var(--border);
+    font-size: calc(13 * var(--px));
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .tf-ticks {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: calc(16 * var(--px));
+  }
+
+  .tf-bars {
+    position: relative;
+    height: calc(40 * var(--px));
+    margin-top: calc(4 * var(--px));
+    background: var(--rule);
+  }
+
+  .tf-bar {
+    position: absolute;
+    top: 0;
+    display: flex;
+    overflow: hidden;
+    box-sizing: border-box;
+    height: 100%;
+    align-items: center;
+    padding: 0 calc(8 * var(--px));
+    background: var(--primary);
+    color: var(--card);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tf-bar--temporary {
+    background: var(--warning-surface);
+    color: var(--warning-text);
+    box-shadow: inset 0 0 0 1px var(--warning-solid);
+  }
+
+  .tf-row {
+    display: grid;
+    width: 100%;
+    min-height: calc(52 * var(--px));
+    box-sizing: border-box;
+    grid-template-columns: calc(140 * var(--px)) minmax(0, 1fr) minmax(0, auto) calc(
+        16 * var(--px)
+      );
+    align-items: center;
+    gap: calc(4 * var(--px)) calc(16 * var(--px));
+    border: none;
+    border-top: 1px solid var(--rule);
+    padding: calc(8 * var(--px)) calc(16 * var(--px));
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tf-row:hover,
+  .tf-row[aria-expanded='true'],
+  .tf-row__body {
+    background: var(--muted);
+  }
+
+  .tf-row__kind {
+    font-weight: 600;
+  }
+
+  .tf-row__code,
+  .tf-row__when {
+    font-size: calc(13 * var(--px));
+    overflow-wrap: anywhere;
+  }
+
+  .tf-row__when {
+    color: var(--text-secondary);
+  }
+
+  .tf-row--error .tf-row__kind,
+  .tf-row--error .tf-row__code {
+    color: var(--error-text);
+  }
+
+  .tf-row__body {
+    padding: calc(8 * var(--px)) calc(16 * var(--px)) calc(14 * var(--px));
+  }
+
+  .tf-other {
+    background: var(--warning-surface);
+    color: var(--warning-text);
+  }
+
+  .tf-other p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .wp-choice {
+    position: relative;
+  }
+
+  .wp-choice__list {
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(300 * var(--px));
+    margin: calc(2 * var(--px)) 0 0;
+    overflow: auto;
+    padding: 0;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--foreground) 18%, transparent);
+    list-style: none;
+  }
+
+  .wp-choice__row {
+    display: flex;
+    min-height: var(--control-height);
+    box-sizing: border-box;
+    flex-direction: column;
+    justify-content: center;
+    padding: calc(6 * var(--px)) calc(12 * var(--px));
+    cursor: pointer;
+  }
+
+  .wp-choice__row + .wp-choice__row {
+    border-top: 1px solid var(--rule);
+  }
+
+  .wp-choice__row:hover {
+    background: var(--muted);
+  }
+
+  .wp-choice__words {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  .wp-choice__row--typed,
+  .wp-choice__row--typed .wp-choice__words {
+    color: var(--warning-text);
+  }
+
+  .wp-choice__row[aria-selected='true'],
+  .wp-choice__row[aria-selected='true'] .wp-choice__words {
+    background: var(--selected);
+    color: var(--card);
+  }
+
+  @container (max-width: 900px) {
+    .tf-line {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 640px) {
+    .tf-part {
+      padding: calc(14 * var(--px)) calc(12 * var(--px));
+    }
+
+    .tf-row {
+      grid-template-columns: minmax(0, 1fr) calc(16 * var(--px));
+    }
+
+    .tf-row__code,
+    .tf-row__when {
+      grid-column: 1;
+    }
+
+    .tf-row > svg {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .tf-head > .tf-select {
+      width: auto;
+      flex: 1 1 40%;
+    }
+  }
+}

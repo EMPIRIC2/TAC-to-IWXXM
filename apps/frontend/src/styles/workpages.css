@@ -118,7 +118,8 @@
     font-size: 1rem;
   }
 
-  select.wp-in {
+  select.wp-in,
+  .wp-choice__input {
     appearance: none;
     padding-right: calc(36 * var(--px));
     background-image:
