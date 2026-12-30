@@ -1,13 +1,8 @@
 /**
- * Results words: report picker labels, notes per decoded group, answers.
+ * Results words: report picker labels, the TAC text of a note, answers.
  * [Corpus: fr FR-087] [Corpus: ui-style §Results]
  */
-import type {
-  DecodedGroup,
-  NoteLevel,
-  WorkNote,
-  WorkReport,
-} from '@/models/workReport';
+import type { NoteLevel, WorkNote, WorkReport } from '@/models/workReport';
 import { stepsDone } from '@/utils/convertFlow';
 import { sessionTitle } from '@/utils/historyBackend';
 import { formatShortWhen } from '@/utils/historyRows';
@@ -32,44 +27,14 @@ export function pickerLabel(
 }
 
 /**
- * Group a note points at, by its span.
+ * TAC text that a note points at. Empty when the note has no span or is about
+ * the whole report.
  * @example
- * // groupOfNote(note, groups);
+ * // noteText({ code: 'X', message: '', level: 'info', start: 0, end: 5 }, 'METAR TTPP='); // 'METAR'
  */
-export function groupOfNote(
-  note: WorkNote,
-  groups: DecodedGroup[],
-): DecodedGroup | null {
-  if (note.start === undefined || note.end === undefined) {
-    return null;
-  }
-  const { start, end } = note;
-  const wholeReport =
-    groups.length > 0 &&
-    start <= groups[0]!.start &&
-    end >= groups[groups.length - 1]!.end;
-  if (wholeReport) {
-    return null;
-  }
-  return groups.find((group) => group.start < end && group.end > start) ?? null;
-}
-
-/**
- * Notes on each group.
- * @example
- * // notesByGroup(report).get(1);
- */
-export function notesByGroup(
-  report: Pick<WorkReport, 'notes' | 'groups'>,
-): Map<number, WorkNote[]> {
-  const out = new Map<number, WorkNote[]>();
-  for (const note of report.notes) {
-    const group = groupOfNote(note, report.groups);
-    if (group) {
-      out.set(group.id, [...(out.get(group.id) ?? []), note]);
-    }
-  }
-  return out;
+export function noteText(note: WorkNote, tac: string): string {
+  const text = tac.slice(note.start ?? 0, note.end ?? 0).trim();
+  return text === tac.trim() ? '' : text;
 }
 
 /**

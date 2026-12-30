@@ -312,14 +312,8 @@ for (const { theme, width } of RUNS) {
       await page.getByTestId('convert-review-results').click();
       await expect(page.getByTestId('results-status')).toBeVisible();
       await shoot(page, 'results-converted', theme, width);
-      for (const panel of ['validation', 'notes', 'groups', 'files'] as const) {
+      for (const panel of ['validation', 'notes', 'files'] as const) {
         await page.getByTestId(`results-acc-${panel}`).click();
-        if (panel === 'groups') {
-          await page
-            .getByTestId('results-group-row')
-            .filter({ hasText: 'FL430' })
-            .click();
-        }
         await shoot(page, `results-open-${panel}`, theme, width);
       }
       await page.getByTestId('results-validate').click();

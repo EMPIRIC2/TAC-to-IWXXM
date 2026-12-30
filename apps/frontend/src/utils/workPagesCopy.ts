@@ -137,14 +137,8 @@ export const WORK_COPY = {
   resultsNext: 'Next: validate the IWXXM before you send it.',
   resultsAllPassed: 'All 5 validation steps passed.',
   resultsFailedTitle: 'Not converted. Fix the report in Convert',
-  decodedGroups: 'Decoded groups',
-  showGroup: 'Show group',
   info: 'Info',
   warning: 'Warning',
-  iwxxmElement: 'IWXXM element (sample excerpt)',
-  notesOnGroup: 'Notes on this group',
-  none: 'None.',
-  noElement: '(not written to the IWXXM report)',
   notDecoded: 'Not decoded',
   fileToShow: 'File to show',
   rawTac: 'Raw TAC',
@@ -375,18 +369,6 @@ export function notesAnswer(errors: number, warnings: number, infos: number): st
 }
 
 /**
- * Results decoded answer: `9 groups, all decoded.`
- * @example
- * // groupsAnswer(9, 0);
- */
-export function groupsAnswer(groups: number, undecoded: number): string {
-  if (undecoded === 0) {
-    return `${plural(groups, 'group')}, all decoded.`;
-  }
-  return `${plural(groups, 'group')}, ${undecoded} not decoded.`;
-}
-
-/**
  * History heading for the attention banner.
  * @example
  * // attentionTitle(3);
@@ -482,7 +464,6 @@ export function workPagesCopyEntries(): OperatorVisibleCopyEntry[] {
     { id: 'work.step-of', text: stepOf(3, 3) },
     { id: 'work.validation-answer', text: validationAnswer(3) },
     { id: 'work.notes-answer', text: notesAnswer(0, 0, 5) },
-    { id: 'work.groups-answer', text: groupsAnswer(9, 0) },
     { id: 'work.attention-title', text: attentionTitle(3) },
     { id: 'work.group-hint-trash', text: groupHint('trash', 0) },
     { id: 'work.purges-on', text: purgesOn('8 Jan 2027') },

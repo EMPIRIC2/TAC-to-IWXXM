@@ -1,14 +1,15 @@
 /**
- * Results page: one report at a time, five steps, notes with Show group,
- * decoded groups with their IWXXM element, and the files; empty, failed,
+ * Results page: one report at a time, five steps, notes with
+ * a link to their rule, the Breakdown row, and the files; empty, failed,
  * converted, valid and not-valid reports.
- * [Corpus: fr FR-087] [Corpus: ui-style §Results] [Corpus: tests TC-UIR-222]
+ * [Corpus: fr FR-087 FR-108] [Corpus: ui-style §Results] [Corpus: tests TC-UIR-222 TC-UFB-033]
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_CONVERT_OPTIONS, type WorkReport } from '@/models/workReport';
+import { recordedReport } from '@/test/breakdownSamples';
 import {
   BAD_METAR,
   BAD_ROUTES,
@@ -44,7 +45,11 @@ async function storedReport(
 
 /** Render the page with spies. */
 function renderPage() {
-  const callbacks = { onEditInConvert: vi.fn(), onOpenRule: vi.fn() };
+  const callbacks = {
+    onEditInConvert: vi.fn(),
+    onOpenRule: vi.fn(),
+    onNavigate: vi.fn(),
+  };
   render(<ResultsPage {...callbacks} />);
   return callbacks;
 }
@@ -53,7 +58,6 @@ beforeEach(async () => {
   resetWorkStore();
   resetLocalWorkSessionDbCache();
   await clearLocalWorkSessions();
-  HTMLElement.prototype.scrollIntoView = vi.fn();
 });
 
 afterEach(() => {
@@ -105,9 +109,6 @@ describe('Results page', () => {
     expect(screen.getByTestId('results-acc-notes')).toHaveTextContent(
       'No errors or warnings. 1 info note.',
     );
-    expect(screen.getByTestId('results-acc-groups')).toHaveTextContent(
-      'groups, all decoded.',
-    );
     expect(screen.getByTestId('results-acc-files')).toHaveTextContent(
       'IWXXM preview (not validated) and the raw TAC.',
     );
@@ -136,43 +137,8 @@ describe('Results page', () => {
     );
     const note = screen.getByTestId('results-note');
     expect(note).toHaveTextContent('NOSIG_PRESENT');
-    await user.click(within(note).getByTestId('results-show-group'));
-    expect(screen.getByTestId('results-acc-groups')).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    const open = screen
-      .getAllByTestId('results-group-row')
-      .find((row) => row.getAttribute('aria-expanded') === 'true')!;
-    expect(open).toHaveTextContent('NOSIG');
-    expect(screen.getByTestId('results-group-detail')).toHaveTextContent(
-      'Notes on this group',
-    );
-    await user.click(
-      within(screen.getByTestId('results-group-detail')).getByRole('button', {
-        name: 'NOSIG_PRESENT',
-      }),
-    );
+    await user.click(within(note).getByRole('link', { name: 'NOSIG_PRESENT' }));
     expect(onOpenRule).toHaveBeenCalledWith('NOSIG_PRESENT');
-    expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
-
-    const wind = screen
-      .getAllByTestId('results-group-row')
-      .find((row) => row.textContent?.includes('09012KT'))!;
-    await user.click(wind);
-    expect(screen.getByTestId('results-group-xml')).toHaveTextContent(
-      '<iwxxm:surfaceWind>',
-    );
-    expect(screen.getByTestId('results-group-detail')).toHaveTextContent('None.');
-    await user.click(wind);
-    expect(screen.queryByTestId('results-group-detail')).not.toBeInTheDocument();
-    const terminatorLess = screen
-      .getAllByTestId('results-group-row')
-      .find((row) => row.textContent?.startsWith('METAR'))!;
-    await user.click(terminatorLess);
-    expect(screen.getByTestId('results-group-xml')).toHaveTextContent(
-      /iwxxm:METAR|not written/,
-    );
 
     await user.click(screen.getByTestId('results-acc-files'));
     expect(screen.getByTestId('results-file-xml')).toHaveTextContent('iwxxm:METAR');
@@ -237,12 +203,6 @@ describe('Results page', () => {
     const notes = screen.getAllByTestId('results-note');
     expect(notes[0]).toHaveTextContent('Error');
     expect(notes.some((n) => n.textContent?.includes('Warning'))).toBe(true);
-    await user.click(screen.getByTestId('results-acc-groups'));
-    expect(screen.getByTestId('results-acc-groups')).toHaveTextContent('not decoded');
-    const tagged = screen
-      .getAllByTestId('results-group-row')
-      .filter((row) => within(row).queryByText(/Error|Warning|Info/));
-    expect(tagged.length).toBeGreaterThan(0);
     await user.click(screen.getByTestId('results-acc-files'));
     expect(screen.getByTestId('results-view-xml')).toBeDisabled();
     expect(screen.getByTestId('results-file-tac')).toHaveTextContent(BAD_METAR);
@@ -266,26 +226,6 @@ describe('Results page', () => {
         notes: [
           { code: 'W', message: 'w', level: 'warning', start: 0, end: 5 },
           { code: 'E', message: 'e', level: 'error' },
-        ],
-        groups: [
-          {
-            id: 1,
-            start: 0,
-            end: 5,
-            tac: 'METAR',
-            words: 'Report type',
-            element: null,
-            fragment: null,
-          },
-          {
-            id: 2,
-            start: 6,
-            end: 10,
-            tac: 'TTPP',
-            words: 'Station',
-            element: 'designator',
-            fragment: '<d/>',
-          },
         ],
       }),
     );
@@ -313,50 +253,62 @@ describe('Results page', () => {
     expect(screen.getByTestId('results-acc-notes')).toHaveTextContent(
       '1 error, 1 warning. 0 info notes.',
     );
-    await user.click(screen.getByTestId('results-acc-groups'));
-    const rows = screen.getAllByTestId('results-group-row');
-    expect(rows[0]).toHaveTextContent('Warning');
-    await user.click(rows[0]!);
-    expect(screen.getByTestId('results-group-xml')).toHaveTextContent(
-      '(not written to the IWXXM report)',
-    );
     await user.selectOptions(screen.getByTestId('results-report-select'), 'nofail');
     expect(screen.getByTestId('results-status')).toHaveTextContent('bad heading');
     await user.selectOptions(screen.getByTestId('results-report-select'), 'nomsg');
-    await user.click(screen.getByTestId('results-acc-notes'));
     expect(screen.getByText('No notes.')).toBeInTheDocument();
   });
 
-  it('tags a group with its error note', async () => {
-    putReport(
-      sampleReport('err', {
-        notes: [{ code: 'E', message: 'e', level: 'error', start: 6, end: 10 }],
-        groups: [
-          {
-            id: 1,
-            start: 0,
-            end: 5,
-            tac: 'METAR',
-            words: 'Report type',
-            element: null,
-            fragment: null,
-          },
-          {
-            id: 2,
-            start: 6,
-            end: 10,
-            tac: 'TTPP',
-            words: 'Station',
-            element: 'designator',
-            fragment: '<d/>',
-          },
-        ],
-      }),
-    );
+  it('AC28 opens Breakdown from a row with the number of groups, and lists no groups', async () => {
+    putReport(recordedReport('sigmet'));
     const user = userEvent.setup();
-    renderPage();
-    await user.click(screen.getByTestId('results-acc-groups'));
-    expect(screen.getAllByTestId('results-group-row')[1]).toHaveTextContent('Error');
+    const { onNavigate } = renderPage();
+    const row = screen.getByTestId('results-breakdown');
+    expect(row).toHaveTextContent(
+      /^11BreakdownEach TAC group, what it means and its IWXXM\.$/,
+    );
+    expect(row).toHaveAttribute('href', '/breakdown');
+    const order = ['Validation', 'Notes', 'Breakdown', 'Files'];
+    expect(
+      Array.from(
+        document.querySelectorAll('.wp-acc__kicker'),
+        (item) => item.textContent,
+      ),
+    ).toEqual(order);
+    expect(screen.queryByText('Decoded groups')).not.toBeInTheDocument();
+    await user.click(row);
+    expect(onNavigate).toHaveBeenCalledWith('breakdown');
+  });
+
+  it('AC28 links each note to its rule and shows the text it is about', async () => {
+    const report = recordedReport('metar');
+    const start = report.tac.indexOf('9999');
+    const code = { code: 'VIS_CODE', message: 'Visibility', level: 'warning' } as const;
+    putReport({
+      ...report,
+      notes: [
+        { ...code, start, end: start + 4 },
+        { ...code, code: 'WHOLE', start: 0, end: report.tac.length },
+        { ...code, code: 'NO_SPAN' },
+      ],
+    });
+    const user = userEvent.setup();
+    const { onOpenRule } = renderPage();
+    await user.click(screen.getByTestId('results-acc-notes'));
+    expect(screen.getAllByTestId('results-note').map((row) => row.textContent)).toEqual(
+      [
+        'WarningVisibility9999VIS_CODE',
+        'WarningVisibilityWHOLE',
+        'WarningVisibilityNO_SPAN',
+      ],
+    );
+    const link = screen.getByRole('link', { name: 'VIS_CODE' });
+    expect(link).toHaveAttribute('href', '/rule-catalogs');
+    await user.click(link);
+    expect(onOpenRule).toHaveBeenCalledWith('VIS_CODE');
+    expect(
+      screen.queryByRole('button', { name: 'Show group' }),
+    ).not.toBeInTheDocument();
   });
 
   it('uses the first report when the active one is gone, and names files from uploads', async () => {

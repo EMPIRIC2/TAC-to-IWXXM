@@ -52,6 +52,10 @@ vi.mock('@/app/components/convert/ConvertPage', () => ({
   ConvertPage: () => <div data-testid="file-converter" />,
 }));
 
+vi.mock('@/app/components/breakdown/BreakdownPage', () => ({
+  BreakdownPage: () => null,
+}));
+
 vi.mock('@/app/components/results/ResultsPage', () => ({
   ResultsPage: () => <div data-testid="results-view" />,
 }));

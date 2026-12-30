@@ -13,7 +13,6 @@ import {
   failedTitle,
   groupHint,
   groupPosition,
-  groupsAnswer,
   importedCount,
   notesAnswer,
   notesHint,
@@ -56,8 +55,6 @@ describe('work pages copy', () => {
     expect(validationAnswer(5)).toBe('All 5 steps passed.');
     expect(notesAnswer(0, 0, 5)).toBe('No errors or warnings. 5 info notes.');
     expect(notesAnswer(1, 2, 1)).toBe('1 error, 2 warnings. 1 info note.');
-    expect(groupsAnswer(9, 0)).toBe('9 groups, all decoded.');
-    expect(groupsAnswer(9, 2)).toBe('9 groups, 2 not decoded.');
     expect(attentionTitle(3)).toBe('3 reports need attention');
     expect(attentionTitle(1)).toBe('1 report needs attention');
     expect(purgesOn('8 Jan 2027')).toBe('Deleted for good on 8 Jan 2027');

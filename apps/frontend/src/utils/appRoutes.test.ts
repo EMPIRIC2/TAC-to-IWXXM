@@ -15,6 +15,7 @@ import {
 const EXPECTED_PATHS: Record<string, string> = {
   converter: '/',
   results: '/results',
+  breakdown: '/breakdown',
   history: '/history',
   catalog: '/rule-catalogs',
   dictionary: '/code-names',

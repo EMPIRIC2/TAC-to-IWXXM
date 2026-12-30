@@ -132,15 +132,34 @@ vi.mock('./components/convert/ConvertPage', async () => {
   };
 });
 
+vi.mock('./components/breakdown/BreakdownPage', () => ({
+  BreakdownPage: ({ onNavigate }: { onNavigate: (view: 'results') => void }) => (
+    <div data-testid="breakdown-page">
+      <button type="button" onClick={() => onNavigate('results')}>
+        Back to Results
+      </button>
+    </div>
+  ),
+}));
+
 vi.mock('./components/results/ResultsPage', () => ({
   ResultsPage: ({
     onEditInConvert,
     onOpenRule,
+    onNavigate,
   }: {
     onEditInConvert: () => void;
     onOpenRule: (code: string) => void;
+    onNavigate: (view: 'breakdown') => void;
   }) => (
     <div data-testid="results-view">
+      <button
+        type="button"
+        data-testid="results-breakdown"
+        onClick={() => onNavigate('breakdown')}
+      >
+        Breakdown
+      </button>
       <button type="button" data-testid="results-edit" onClick={onEditInConvert}>
         Edit
       </button>
@@ -1020,6 +1039,19 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId(marker)).toBeInTheDocument();
     expect(currentMenuItems()).toEqual([]);
     expect(window.location.pathname).toBe(path);
+  });
+
+  it('AC29 opens Breakdown from Results at its own URL and goes back', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/results');
+    render(<App />);
+    await user.click(screen.getByTestId('results-breakdown'));
+    expect(window.location.pathname).toBe('/breakdown');
+    expect(document.title).toMatch(/^Breakdown/);
+    expect(screen.queryByTestId('shell-side-nav')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Back to Results' }));
+    expect(screen.getByTestId('results-view')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-side-nav')).toBeInTheDocument();
   });
 
   it('writes the page URL and title on menu clicks and follows Back', async () => {

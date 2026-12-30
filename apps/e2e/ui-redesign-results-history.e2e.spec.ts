@@ -1,8 +1,8 @@
 /**
  * UI redesign phase 2 — Results and History end to end against the real local API.
  *
- * Results: report picker, five steps, Validate, notes with Show group, each
- * decoded group's IWXXM element, IWXXM and raw TAC files, Edit in Convert.
+ * Results: report picker, five steps, Validate, notes with a link to their
+ * rule, the way to Breakdown, IWXXM and raw TAC files, Edit in Convert.
  * History (guest, browser storage): first visit, groups, attention banner,
  * search, Open in Convert, Move to trash, Restore, Empty trash, Export and
  * Import.
@@ -47,7 +47,7 @@ test.describe('Results (UI redesign phase 2)', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('reviews a SIGMET: steps, validate, notes, Show group, IWXXM element, files', async ({
+  test('reviews a SIGMET: steps, validate, notes, rule link, Breakdown, files', async ({
     page,
   }) => {
     await openPublicConverter(page);
@@ -82,23 +82,16 @@ test.describe('Results (UI redesign phase 2)', () => {
     await page.getByTestId('results-acc-notes').click();
     await expect(page.getByTestId('results-acc-notes')).toContainText('5 info notes.');
     await expect(page.getByTestId('results-note')).toHaveCount(5);
-    await page
-      .getByTestId('results-note')
-      .filter({ hasText: 'POLYGON_LOCATION' })
-      .getByTestId('results-show-group')
-      .click();
-    await expect(page.getByTestId('results-acc-groups')).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    await page.getByRole('link', { name: 'POLYGON_LOCATION', exact: true }).click();
+    await expect(page).toHaveURL(/\/rule-catalogs$/);
+    await expect(page.getByTestId('lint-validation-catalog-page')).toContainText(
+      'POLYGON_LOCATION',
     );
-    const detail = page.getByTestId('results-group-detail');
-    await expect(detail).toBeVisible();
-    await expect(detail).toContainText('POLYGON_LOCATION');
-    await expect(page.getByTestId('results-group-xml')).toContainText('<');
-
-    const wind = page.getByTestId('results-group-row').filter({ hasText: 'FL430' });
-    await wind.click();
-    await expect(page.getByTestId('results-group-xml')).toContainText('upperLimit');
+    await page.goBack();
+    await page.getByTestId('results-breakdown').click();
+    await expect(page).toHaveURL(/\/breakdown$/);
+    await expect(page.getByTestId('breakdown-page')).toBeVisible();
+    await page.goBack();
 
     await page.getByTestId('results-acc-files').click();
     await expect(page.getByTestId('results-file-xml')).toContainText('iwxxm:SIGMET');

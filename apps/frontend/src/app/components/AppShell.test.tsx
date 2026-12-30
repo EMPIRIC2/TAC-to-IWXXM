@@ -42,6 +42,15 @@ describe('AppShell', () => {
     expect(within(shell).getByTestId('page-content')).toHaveTextContent('Page content');
   });
 
+  it('AC29 shows Breakdown without the side menu, with the footer', () => {
+    renderShell({ activeView: 'breakdown' });
+    expect(screen.queryByTestId('shell-side-nav')).not.toBeInTheDocument();
+    expect(
+      screen.getByTestId('page-content').closest('.shell-main--full'),
+    ).not.toBeNull();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+  });
+
   it('passes the open page and navigation to the side menu', async () => {
     const user = userEvent.setup();
     const { onNavigate } = renderShell({

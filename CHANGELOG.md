@@ -5,6 +5,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- New page **Breakdown** (`/breakdown`), opened from Results. It shows the converted report group by
+  group: the TAC, its meaning in words, and the exact piece of the IWXXM file that each part makes.
+  The same rows are a table that you can print or save as CSV. It replaces the list of decoded
+  groups in Results; a note's rule code now opens Rule catalogs (FR-108, D-043).
+  [Corpus: product §F7] [Corpus: ui-style]
 - TAC checks now find values that cannot be true, such as a wind direction of 370 degrees, a dew
   point above the temperature or an end before its start. Each one is an error on that value only.
   Unusual values are warnings. **A report with such an error now answers `ok: false`** (D-039).

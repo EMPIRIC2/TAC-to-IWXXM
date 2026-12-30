@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { BreakdownPage } from './components/breakdown/BreakdownPage';
 import { ConvertPage, type ConvertTarget } from './components/convert/ConvertPage';
 import { HistoryPage } from './components/history/HistoryPage';
 import { ResultsPage } from './components/results/ResultsPage';
@@ -262,8 +263,11 @@ function App() {
           accessToken={isAuthenticated ? accessToken : undefined}
           onEditInConvert={handleSwitchToConverter}
           onOpenRule={handleOpenRule}
+          onNavigate={openView}
         />
       )}
+
+      {currentView === 'breakdown' && <BreakdownPage onNavigate={openView} />}
 
       {currentView === 'visuals' && (
         <LiveMapPage

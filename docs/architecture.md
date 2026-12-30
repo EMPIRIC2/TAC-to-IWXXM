@@ -438,6 +438,7 @@ build, the sitemap check, and the live gate.
 | Station health | `/station-health` (optional `?station=<ICAO>`) | yes |
 | Preferences | `/preferences` | no |
 | Results | `/results` | no |
+| Breakdown | `/breakdown` | no |
 | Live feed | `/live-feed` | no |
 | Help | `/help` | no |
 | Profile | `/profile` | no |

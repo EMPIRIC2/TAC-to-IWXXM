@@ -14,7 +14,15 @@
       "path": "/results",
       "heading": "Results",
       "title": "Results — TAC to IWXXM",
-      "description": "Read one converted report at a time: validation steps, notes, decoded groups, and files.",
+      "description": "Read one converted report at a time: validation steps, notes, breakdown, and files.",
+      "index": false
+    },
+    {
+      "view": "breakdown",
+      "path": "/breakdown",
+      "heading": "Breakdown",
+      "title": "Breakdown — TAC to IWXXM",
+      "description": "See each TAC group of a converted report, what it means, and the IWXXM it wrote.",
       "index": false
     },
     {

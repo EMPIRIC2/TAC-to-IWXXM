@@ -278,6 +278,10 @@
     min-height: calc(64 * var(--px));
   }
 
+  .wp-acc--link {
+    text-decoration: none;
+  }
+
   .wp-acc__label {
     flex: 1 1 0;
     min-width: 0;
@@ -334,12 +338,6 @@
   .wp-tag--info-outline {
     border: 1px solid var(--info-border);
     background: var(--info-surface);
-    color: var(--info-text);
-  }
-
-  .wp-tag--info-card {
-    border: 1px solid var(--info-border);
-    background: var(--card);
     color: var(--info-text);
   }
 
@@ -467,6 +465,12 @@
     background: var(--background);
   }
 
+  .wp-nrow__code {
+    color: var(--link);
+    font-size: 0.875rem;
+    text-decoration: underline;
+  }
+
   .wp-code {
     margin: 0;
     overflow-x: auto;
@@ -562,35 +566,10 @@
     background: var(--primary);
   }
 
-  /* Results: one decoded group per row. */
-  .wp-grow {
-    display: grid;
-    box-sizing: border-box;
-    width: 100%;
-    min-height: calc(52 * var(--px));
-    grid-template-columns:
-      minmax(calc(150 * var(--px)), calc(280 * var(--px))) minmax(0, 1fr)
-      auto calc(16 * var(--px));
-    align-items: center;
-    gap: calc(4 * var(--px)) calc(12 * var(--px));
-    border: none;
-    border-top: 1px solid var(--rule);
-    padding: calc(8 * var(--px)) calc(16 * var(--px)) calc(8 * var(--px))
-      calc(68 * var(--px));
-    background: var(--card);
-    color: var(--foreground);
-    font: inherit;
-    font-size: 1rem;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .wp-grow[aria-expanded='true'],
   .wp-hrow[aria-expanded='true'] {
     background: var(--info-surface);
   }
 
-  .wp-gdet,
   .wp-hdet {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(calc(260 * var(--px)), 1fr));
@@ -791,20 +770,9 @@
 
     .wp-cbody,
     .wp-rbody,
-    .wp-gdet,
     .wp-hdet,
     .wp-hrow {
       padding-left: calc(16 * var(--px));
-    }
-
-    .wp-grow {
-      grid-template-columns: minmax(0, 1fr) auto calc(16 * var(--px));
-      padding-left: calc(16 * var(--px));
-    }
-
-    .wp-grow > span:nth-child(2) {
-      grid-row: 2;
-      grid-column: 1 / -1;
     }
   }
 
@@ -847,7 +815,6 @@
     .wp-seg,
     .wp-acc,
     .wp-in,
-    .wp-grow,
     .wp-hrow {
       transition:
         background-color 0.15s ease,
