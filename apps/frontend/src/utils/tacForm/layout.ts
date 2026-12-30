@@ -3,7 +3,8 @@
  * [Corpus: ui-style §Convert] [Corpus: fr FR-109]
  */
 import { REPEAT_LIMIT } from './groups';
-import type { LineReportType, TacForm } from './types';
+import { extrasOf } from './hazard';
+import type { FormReportType, TacForm } from './types';
 import { fieldOf, pathOf, repeated } from './types';
 import { missingText, type TacUnits } from './units';
 
@@ -136,6 +137,46 @@ export function forecastLines(
 }
 
 /**
+ * Lines of a SIGMET or AIRMET: its heading, the hazard, and the details.
+ * @param form - Report as fields
+ * @param choices - Fields the operator opened or took out
+ * @example
+ * // hazardLines(form, choices).lines[1]; // ['fir', 'phen', 'stat', 'at']
+ */
+export function hazardLines(form: TacForm, choices: FormChoices): FormLines {
+  const hazard = fieldOf(form, 'phen')?.text.replace(/\s+/g, ' ') ?? '';
+  return linesFrom(
+    form,
+    choices,
+    [
+      ['unit', 'seq', 'sval', 'mwo'],
+      ['fir', 'phen', ...extrasOf(hazard), 'stat', 'at'],
+      ['lev', 'mov', 'chg'],
+    ],
+    ['at', 'lev', 'mov'],
+  );
+}
+
+/** Fields of each type that can only be taken out. */
+const REMOVABLE: Record<string, readonly string[] | undefined> = {
+  SIGMET: ['at', 'lev', 'mov'],
+  AIRMET: ['at', 'lev', 'mov'],
+  VAA: [],
+  TCA: [],
+  SWXA: [],
+  VONA: [],
+};
+
+/** What a field of a METAR or SPECI offers when it is not needed. */
+function observationDrop(name: string): 'remove' | 'missing' | null {
+  const units: TacUnits = { wind: 'KT', vis: 'M', qnh: 'Q' };
+  if (missingText(name, units)) {
+    return 'missing';
+  }
+  return ['wx', 'trend'].includes(name) || CLOSED.has(name) ? 'remove' : null;
+}
+
+/**
  * What a field offers when it is not needed: take it out, or write it as not
  * available when a report must have it.
  * @param type - Report type
@@ -145,11 +186,15 @@ export function forecastLines(
  * // dropKind('METAR', form, 'wind'); // 'missing'
  */
 export function dropKind(
-  type: LineReportType,
+  type: FormReportType,
   form: TacForm,
   id: string,
 ): 'remove' | 'missing' | null {
   const { row, name, index } = pathOf(id);
+  const removable = REMOVABLE[type];
+  if (removable) {
+    return removable.includes(name) ? 'remove' : null;
+  }
   if (index !== null && repeated(form, id.replace(/#\d+$/, '')).length > 1) {
     return 'remove';
   }
@@ -157,11 +202,7 @@ export function dropKind(
     const inChange = row !== null && ['wind', 'vis', 'cloud'].includes(name);
     return inChange || name === 'wx' ? 'remove' : null;
   }
-  const units: TacUnits = { wind: 'KT', vis: 'M', qnh: 'Q' };
-  if (missingText(name, units)) {
-    return 'missing';
-  }
-  return ['wx', 'trend'].includes(name) || CLOSED.has(name) ? 'remove' : null;
+  return observationDrop(name);
 }
 
 /**

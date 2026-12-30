@@ -4,19 +4,15 @@
  * the fields that are open and one step of undo.
  * [Corpus: ui-style §Convert] [Corpus: fr FR-109]
  */
-import {
-  FIELD_INFO,
-  FORM_COPY,
-  removedText,
-  type MARK_WORDS,
-} from '../convertFormCopy';
+import { FORM_COPY, removedText, type MARK_WORDS } from '../convertFormCopy';
+import { fieldInfo } from '../convertHazardCopy';
 import { addChange, CHANGE_KINDS, removeChange, setKind } from './changes';
 import { moverOf } from './diff';
 import { cleanValue, removeGroups, replaceGroup, type TacEdit } from './edit';
 import { REPEAT_LIMIT } from './groups';
 import { dropKind, type FormChoices } from './layout';
 import { parseTac } from './parse';
-import type { LineReportType, TacForm, TacPin } from './types';
+import type { FormReportType, TacForm, TacPin } from './types';
 import { fieldOf, pathOf, repeated } from './types';
 import {
   completed,
@@ -48,7 +44,7 @@ export interface UndoStep {
  * // startState('METAR', 'METAR TTPP=');
  */
 export interface FormState extends FormChoices {
-  type: LineReportType;
+  type: FormReportType;
   tac: string;
   pins: TacPin[];
   /** Units for empty fields. */
@@ -74,7 +70,7 @@ const UNITS: TacUnits = { wind: 'KT', vis: 'M', qnh: 'Q' };
  * // startState('TAF', '');
  */
 export function startState(
-  type: LineReportType,
+  type: FormReportType,
   tac: string,
   units: TacUnits = UNITS,
 ): FormState {
@@ -100,8 +96,19 @@ export function formOf(state: FormState): TacForm {
   return parseTac(state.type, state.tac, state.pins);
 }
 
-/** Put a new text in the state; held places move with the text around them. */
-function withText(state: FormState, tac: string, patch: Partial<FormState>): FormState {
+/**
+ * Put a new text in the state; held places move with the text around them.
+ * @param state - Form state
+ * @param tac - New text
+ * @param patch - Other parts of the state
+ * @example
+ * // withText(state, 'METAR TTPP=', { target: 'station' });
+ */
+export function withText(
+  state: FormState,
+  tac: string,
+  patch: Partial<FormState>,
+): FormState {
   const move = moverOf(state.tac, tac);
   const pins = state.pins.flatMap((pin) => {
     const place = pin.start === pin.end ? null : move(pin);
@@ -110,8 +117,12 @@ function withText(state: FormState, tac: string, patch: Partial<FormState>): For
   return { ...state, tac, pins, target: null, undo: null, was: null, ...patch };
 }
 
-/** Put a changed field in the state and hold its place. */
-function withEdit(state: FormState, id: string, edit: TacEdit): FormState {
+/**
+ * Put a changed field in the state and hold its place.
+ * @example
+ * // withEdit(state, 'wind', replaceGroup('METAR', form, 'wind', '18015KT'));
+ */
+export function withEdit(state: FormState, id: string, edit: TacEdit): FormState {
   const next = withText(state, edit.tac, {});
   const others = next.pins.filter((pin) => pin.id !== id);
   return { ...next, pins: [...others, { id, start: edit.start, end: edit.end }] };
@@ -170,7 +181,12 @@ export function typeValue(state: FormState, id: string, value: string): FormStat
   if (name in REPEAT_LIMIT && words.length > 1) {
     return setBoxes(state, id, words);
   }
-  const edit = replaceGroup(state.type, formOf(state), id, cleanValue(id, value));
+  const edit = replaceGroup(
+    state.type,
+    formOf(state),
+    id,
+    cleanValue(id, value, state.type),
+  );
   return withoutSky(withEdit(state, id, edit), id);
 }
 
@@ -289,7 +305,7 @@ function toggleMissing(state: FormState, id: string): FormState {
 /** Name of a field as its label shows it: `Cloud 2` when there are more. */
 function numbered(form: TacForm, id: string): string {
   const { name, index } = pathOf(id);
-  const { label } = FIELD_INFO[name] as (typeof FIELD_INFO)[string];
+  const { label } = fieldInfo(name);
   const count = repeated(form, id.replace(/#\d+$/, '')).length;
   return count > 1 && index !== null ? `${label} ${index + 1}` : label;
 }

@@ -3,32 +3,33 @@
  * the service gives.
  * [Corpus: ui-style §Convert] [Corpus: fr FR-109]
  */
-import { ChoiceField } from '../../workpages/ChoiceField';
+import { ChoiceField, type Choice } from '../../workpages/ChoiceField';
 import { inputId } from '@/hooks/useTacForm';
-import { CHANGE_WORDS, FORM_COPY, removeLabel } from '@/utils/convertFormCopy';
-import { changeKind, dropField, leaveField, typeValue } from '@/utils/tacForm/actions';
-import { CHANGE_KINDS } from '@/utils/tacForm/changes';
+import { removeLabel } from '@/utils/convertFormCopy';
+import { dropField, leaveField, typeValue } from '@/utils/tacForm/actions';
+import { choicesOf, writeChoice } from '@/utils/tacForm/choices';
 import { dropKind } from '@/utils/tacForm/layout';
 import type { FieldStatus } from '@/utils/tacForm/status';
-import type { TacField } from '@/utils/tacForm/types';
-import { fieldOf, pathOf } from '@/utils/tacForm/types';
+import { fieldOf } from '@/utils/tacForm/types';
 import {
   boxCount,
+  fieldClass,
   groupStatus,
   labelOf,
+  listStatus,
   sampleOf,
   wasOf,
   type FormView,
 } from './formView';
 
 const MARKS = { error: '✕ ', warning: '! ', ok: '' } as const;
-const KIND_CHOICES = CHANGE_KINDS.map((code) => ({
-  code,
-  words: CHANGE_WORDS[code] as string,
-}));
 
-/** Words below a field. */
-function FieldWords({
+/**
+ * Words below a field, with the mark of a finding.
+ * @example
+ * // <FieldWords id="tac-wind-words" status={null} was="" />
+ */
+export function FieldWords({
   id,
   status,
   was,
@@ -46,42 +47,36 @@ function FieldWords({
   );
 }
 
-/** Class of a field for its mark and focus. */
-function fieldClass(
-  level: FieldStatus['level'] | undefined,
-  isChosen: boolean,
-): string {
-  const mark = level === 'error' || level === 'warning' ? `tf-field--${level}` : '';
-  return ['tf-field', mark, isChosen ? 'tf-field--chosen' : '']
-    .filter(Boolean)
-    .join(' ');
-}
-
-/**
- * Kind of a change group: a value list that also takes a typed value.
- * @example
- * // <KindField view={view} row={0} />
- */
-function KindField({ view, id }: { view: FormView; id: string }) {
+/** Field with a value list that also takes a typed value. */
+function ListField({
+  view,
+  id,
+  label,
+  choices,
+}: {
+  view: FormView;
+  id: string;
+  label: string;
+  choices: readonly Choice[];
+}) {
   const { control } = view;
-  const row = pathOf(id).row as number;
-  const field = fieldOf(control.form, id) as TacField;
-  const status = groupStatus(view, field);
+  const field = fieldOf(control.form, id);
+  const status = field ? listStatus(view, field, choices) : null;
   const wordsId = `${inputId(id)}-words`;
   return (
     <div className={fieldClass(status?.level, control.focus === id)}>
       <label className="wp-lbl" htmlFor={inputId(id)}>
-        {FORM_COPY.change}
+        {label}
       </label>
       <ChoiceField
         id={inputId(id)}
-        label={FORM_COPY.change}
-        value={field.text}
-        choices={KIND_CHOICES}
+        label={label}
+        value={(field?.text ?? '').replace(/\s+/g, ' ')}
+        choices={choices}
         describedBy={wordsId}
         invalid={status?.level === 'error'}
         onFocus={() => control.onFocus(id)}
-        onCommit={(kind) => control.act((state) => changeKind(state, row, kind))}
+        onCommit={(value) => control.act((state) => writeChoice(state, id, value))}
       />
       <FieldWords id={wordsId} status={status} was="" />
     </div>
@@ -113,7 +108,7 @@ function GroupField({
         id={inputId(id)}
         data-tac-field
         className={`wp-in wp-mono tf-input ${canRemove ? 'tf-input--remove' : ''}`}
-        value={field?.text ?? ''}
+        value={(field?.text ?? '').replace(/\s+/g, ' ')}
         placeholder={sampleOf(view, id)}
         autoComplete="off"
         spellCheck={false}
@@ -143,6 +138,32 @@ function GroupField({
 }
 
 /**
+ * One field: a value list for a group with official values, else a text field.
+ * @param view - Form data
+ * @param id - Field
+ * @param label - Label in place of the usual one
+ * @example
+ * // <Field view={view} id="phen" />
+ */
+export function Field({
+  view,
+  id,
+  label,
+}: {
+  view: FormView;
+  id: string;
+  label?: string | undefined;
+}) {
+  const name = label ?? labelOf(id, boxCount(view, id));
+  const choices = choicesOf(view.control.state.type, id);
+  return choices ? (
+    <ListField view={view} id={id} label={name} choices={choices} />
+  ) : (
+    <GroupField view={view} id={id} label={name} />
+  );
+}
+
+/**
  * Lines of fields.
  * @param view - Form data
  * @param lines - Field ids of each line
@@ -161,18 +182,9 @@ export function FieldLines({
 }) {
   return lines.map((line) => (
     <div key={line[0]} className="tf-line">
-      {line.map((id) =>
-        pathOf(id).name === 'kind' ? (
-          <KindField key={id} view={view} id={id} />
-        ) : (
-          <GroupField
-            key={id}
-            view={view}
-            id={id}
-            label={labels[id] ?? labelOf(id, boxCount(view, id))}
-          />
-        ),
-      )}
+      {line.map((id) => (
+        <Field key={id} view={view} id={id} label={labels[id]} />
+      ))}
     </div>
   ));
 }

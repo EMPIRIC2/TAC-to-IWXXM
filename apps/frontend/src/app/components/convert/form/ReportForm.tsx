@@ -9,10 +9,13 @@ import { useFieldChecks } from '@/hooks/useFieldChecks';
 import { useTacForm, type TacFormControl } from '@/hooks/useTacForm';
 import { FORM_COPY } from '@/utils/convertFormCopy';
 import { detectReportType } from '@/utils/tacForm/detect';
-import type { LineReportType } from '@/utils/tacForm/types';
-import { fieldOf } from '@/utils/tacForm/types';
+import type { FormReportType } from '@/utils/tacForm/types';
+import { fieldOf, isHazardType, isLabelType } from '@/utils/tacForm/types';
 import { ForecastForm } from './ForecastForm';
 import { FormStrip } from './FormStrip';
+import type { FormView } from './formView';
+import { HazardForm } from './HazardForm';
+import { LabelForm } from './LabelForm';
 import { ObservationForm } from './ObservationForm';
 
 /** Whether an event comes from a field of the form. */
@@ -47,15 +50,30 @@ function nextField(
  * // <ReportForm type="METAR" tac={tac} onChange={setTac} onPasteReport={load} />
  */
 export interface ReportFormProps {
-  type: LineReportType;
+  type: FormReportType;
   tac: string;
   onChange: (tac: string) => void;
   /** Gets a whole report that was pasted in a field. */
   onPasteReport: (text: string) => void;
 }
 
+/** Fields of the report type. */
+function TypeForm({ type, view }: { type: FormReportType; view: FormView }) {
+  if (isHazardType(type)) {
+    return <HazardForm view={view} />;
+  }
+  if (isLabelType(type)) {
+    return <LabelForm view={view} />;
+  }
+  return type === 'TAF' ? (
+    <ForecastForm view={view} />
+  ) : (
+    <ObservationForm view={view} />
+  );
+}
+
 /**
- * Form of a METAR, SPECI or TAF.
+ * Form of a report of any type.
  * @example
  * // <ReportForm type="TAF" tac="" onChange={setTac} onPasteReport={load} />
  */
@@ -82,7 +100,7 @@ export function ReportForm({ type, tac, onChange, onPasteReport }: ReportFormPro
   return (
     <div ref={root} onKeyDown={onKeyDown} onPaste={onPaste} data-testid="report-form">
       <FormStrip view={view} />
-      {type === 'TAF' ? <ForecastForm view={view} /> : <ObservationForm view={view} />}
+      <TypeForm type={type} view={view} />
       {other.length > 0 ? (
         <div className="tf-part tf-other" data-testid="form-no-field">
           <p>

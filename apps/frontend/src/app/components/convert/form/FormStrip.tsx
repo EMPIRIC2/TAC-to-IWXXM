@@ -4,6 +4,7 @@
  */
 import { inputId } from '@/hooks/useTacForm';
 import { FORM_COPY, MORE_LABELS, UNIT_WORDS, unitLabel } from '@/utils/convertFormCopy';
+import { numberLabel } from '@/utils/convertHazardCopy';
 import {
   dropField,
   openField,
@@ -15,12 +16,12 @@ import {
 } from '@/utils/tacForm/actions';
 import { dropKind, nextBox } from '@/utils/tacForm/layout';
 import type { TacField } from '@/utils/tacForm/types';
-import { fieldOf, pathOf } from '@/utils/tacForm/types';
+import { fieldOf, isLabelType, pathOf } from '@/utils/tacForm/types';
 import { hasUnit, isMissing, type UnitField } from '@/utils/tacForm/units';
 import { examplesOf, groupStatus, infoOf, spanOf, type FormView } from './formView';
 
 /** Fields that only show a fixed word. */
-const FIXED = new Set(['type', 'COR', 'AMD', 'AUTO', 'NIL', '']);
+const FIXED = new Set(['type', 'COR', 'AMD', 'AUTO', 'NIL', 'CB', '']);
 
 /** Groups in text order; `FM` and its time are one group. */
 function groupsOf(view: FormView): TacField[] {
@@ -80,6 +81,11 @@ function Units({ view, name }: { view: FormView; name: UnitField }) {
   );
 }
 
+/** Name of a field in its help. */
+function helpTitle(view: FormView, id: string): string {
+  return id === 'seq' ? numberLabel(view.control.state.type) : infoOf(id).label;
+}
+
 /** Help, unit, examples and buttons of the field in use. */
 function Help({ view, id }: { view: FormView; id: string }) {
   const { control } = view;
@@ -91,7 +97,7 @@ function Help({ view, id }: { view: FormView; id: string }) {
   return (
     <>
       <span>
-        <strong>{infoOf(id).label}</strong> {infoOf(id).help}
+        <strong>{helpTitle(view, id)}</strong> {infoOf(id).help}
       </span>
       {hasUnit(name) ? <Units view={view} name={name} /> : null}
       {examples.map((example) => (
@@ -173,15 +179,19 @@ export function FormStrip({ view }: { view: FormView }) {
   const { control, checks } = view;
   const { focus } = control;
   const hasHelp = focus !== null && pathOf(focus).name !== 'kind';
+  // A report with a label on each line reads the same as its form.
+  const hasGroups = !isLabelType(control.state.type);
   const problem =
     checks.problem === 'offline' ? FORM_COPY.offline : FORM_COPY.checksFailed;
   return (
     <div className="tf-part tf-strip" data-testid="form-strip">
-      <div role="group" aria-label={FORM_COPY.stripLabel} className="tf-groups">
-        {groupsOf(view).map((field) => (
-          <Group key={field.start} view={view} field={field} />
-        ))}
-      </div>
+      {hasGroups ? (
+        <div role="group" aria-label={FORM_COPY.stripLabel} className="tf-groups">
+          {groupsOf(view).map((field) => (
+            <Group key={field.start} view={view} field={field} />
+          ))}
+        </div>
+      ) : null}
       <div className="tf-help">
         {hasHelp ? <Help view={view} id={focus} /> : <span>{idleText(view)}</span>}
         <UndoBar view={view} />
