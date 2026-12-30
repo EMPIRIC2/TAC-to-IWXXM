@@ -9,11 +9,16 @@ import pytest
 import scripts.utilities.update_reference_locations as update
 
 NAVAIDS = (
-    '"id","ident","name","latitude_deg","longitude_deg"\n'
-    '2,"SRQ","Sarasota",27.39780044555664,-82.5542984008789\n'
-    '1,"aal","Aalborg",57.1,9.9\n'
-    '3,"1A","Too short",1,2\n'
-    '4,"EMP","No position",,\n'
+    '"id","ident","name","latitude_deg","longitude_deg","iso_country","type"\n'
+    '2,"SRQ","Sarasota",27.39780044555664,-82.5542984008789,"US","VOR"\n'
+    '1,"sju","San Juan",18.4,-66,"PR","VOR"\n'
+    '3,"1A","Too short",1,2,"US","VOR"\n'
+    '4,"EMP","No position",,,"US","VOR"\n'
+    '5,"OKC","Okayama",34.671398,134.014999,"JP","VOR"\n'
+    '6,"YQT","Thunder Bay",48.25,-89.4,"CA","VOR"\n'
+    '7,"IOW","Iowa City",41.5,-91.6,"US","VOR"\n'
+    '8,"IOW","Ottawa",45.3,-75.6,"CA","VOR"\n'
+    '9,"ZZZ","Nicklebelt",55.8,-97.9,"CA","NDB"\n'
 )
 AIRPORTS = (
     '"id","ident","latitude_deg","longitude_deg"\n'
@@ -31,9 +36,11 @@ def _client(status: int = 200) -> httpx.Client:
 
 @pytest.mark.unit
 def test_keeps_only_the_ids_and_columns_that_the_lookup_reads(tmp_path: Path) -> None:
-    assert update.update(tmp_path, _client()) == {"navaids": 2, "airports": 1}
+    """Also TC-SPEED-004: no foreign beacon, and a US beacon before a Canadian one."""
+    assert update.update(tmp_path, _client()) == {"navaids": 4, "airports": 1}
     assert (tmp_path / "navaids.csv").read_text(encoding="utf-8") == (
-        "ident,latitude_deg,longitude_deg\nAAL,57.1,9.9\nSRQ,27.3978,-82.554298\n"
+        "ident,latitude_deg,longitude_deg\n"
+        "IOW,41.5,-91.6\nSJU,18.4,-66\nSRQ,27.3978,-82.554298\nYQT,48.25,-89.4\n"
     )
     assert (tmp_path / "airports.csv").read_text(encoding="utf-8") == (
         "ident,latitude_deg,longitude_deg\nKSRQ,27.394631,-82.554359\n"

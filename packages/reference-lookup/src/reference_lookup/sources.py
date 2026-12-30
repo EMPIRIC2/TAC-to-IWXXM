@@ -33,38 +33,6 @@ class CoordinateSource(Protocol):
         ...
 
 
-class UnavailableSource:
-    """
-    Closed source used while pytest is running.
-
-    Attributes
-    ----------
-    lookup :
-        Method that raises ``SourceUnavailable`` for every ident.
-    """
-
-    def lookup(self, ident: str) -> tuple[float, float]:
-        """
-        Refuse every id.
-
-        Parameters
-        ----------
-        ident : str
-            Requested identifier.
-
-        Returns
-        -------
-        tuple[float, float]
-            Never returns.
-
-        Raises
-        ------
-        SourceUnavailable
-            Always.
-        """
-        raise SourceUnavailable(ident)
-
-
 class CsvCoordinateSource:
     """
     Coordinate maps built from OurAirports CSV text.

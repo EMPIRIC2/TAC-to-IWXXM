@@ -77,7 +77,7 @@
                         <gml:PolygonPatch>
                           <gml:exterior>
                             <gml:LinearRing>
-                              <gml:posList>34.6121 -114.5507 33.2295 -114.3744 32.7947 -116.1602 34.6121 -114.5507</gml:posList>
+                              <gml:posList>34.6121 -114.5514 33.2295 -114.3744 32.7953 -116.1600 34.6121 -114.5514</gml:posList>
                             </gml:LinearRing>
                           </gml:exterior>
                         </gml:PolygonPatch>
@@ -142,7 +142,7 @@
           <iwxxm-us:flightLevel gml:id="uuid.84b17ecd-c8e8-4973-adb1-a25cc9c40c89"><aixm:upperLimit uom="FL">40</aixm:upperLimit><aixm:upperLimitReference>STD</aixm:upperLimitReference></iwxxm-us:flightLevel>
           <iwxxm-us:multipleLevels>false</iwxxm-us:multipleLevels>
           <iwxxm-us:openBoundary>
-            <gml:posList srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">43.5820 -96.7419 42.4688 -99.3661 40.2685 -102.9852</gml:posList>
+            <gml:posList srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">43.6495 -96.7812 41.3738 -99.0195 40.2639 -102.9830</gml:posList>
           </iwxxm-us:openBoundary>
         </iwxxm-us:isopleth>
     </iwxxm-us:FreezingLevelForecast>

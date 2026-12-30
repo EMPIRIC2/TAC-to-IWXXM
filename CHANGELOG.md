@@ -211,6 +211,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `OURAIRPORTS_RUNWAYS_TTL_SEC`.
 
 ### Fixed
+- A SIGMET or AIRMET that names a US radio beacon no longer gets a place in another country.
+  `FROM OKC` was in Japan, `FROM CLE` in Spain and `FROM SLC` in Slovakia. The beacon file now has
+  US beacons and Canadian VORs only. A beacon that is only in another country is now unknown, and
+  the report keeps its text as not translated. The checked-in positions of OBH, FSD, MSS, OKC and
+  SLC are corrected from FAA data (D-050, TC-SPEED-004). [Corpus: product §F6] [Corpus: data-integrations]
 - Station health: Needs action now lists every result below the target. It stopped at 20, so a
   station such as TTPP could be missing with no sign of it. [Corpus: product §F39] [Corpus: fr FR-095]
 - A SIGMET or AIRMET with `TEST` after the FIR or CTA name is now marked non-operational, for

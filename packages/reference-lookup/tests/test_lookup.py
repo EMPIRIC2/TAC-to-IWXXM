@@ -65,10 +65,10 @@ def test_bad_coordinate_and_missing_columns() -> None:
         CsvCoordinateSource("name\n", "ident,latitude_deg,longitude_deg\n")
 
 
-def test_pytest_default_is_closed() -> None:
+def test_tests_use_the_source_of_a_deployed_app() -> None:
+    """TC-SPEED-004: a test sees the same places as a user."""
     set_coordinate_source(None)
-    with pytest.raises(SourceUnavailable):
-        lookup_coordinate("SRQ")
+    assert isinstance(lookup_mod.current_source(), ShippedSource)
 
 
 def test_injected_source_and_unexpected_error() -> None:
@@ -100,16 +100,8 @@ def shipped(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setattr(socket, "socket", refuse)
     monkeypatch.setattr(socket, "create_connection", refuse)
     lookup_mod.shipped_index.cache_clear()
-    set_coordinate_source(ShippedSource())
     yield
-    set_coordinate_source(None)
     lookup_mod.shipped_index.cache_clear()
-
-
-def test_a_deployed_app_uses_the_shipped_source(monkeypatch: pytest.MonkeyPatch) -> None:
-    """TC-SPEED-001: outside pytest nothing else answers a lookup."""
-    monkeypatch.delenv("PYTEST_CURRENT_TEST")
-    assert isinstance(lookup_mod.current_source(), ShippedSource)
 
 
 @pytest.mark.parametrize(
@@ -138,15 +130,15 @@ def test_a_beacon_reads_the_beacon_file_only_and_once(monkeypatch: pytest.Monkey
     assert read == ["navaids.csv"]
 
 
-@pytest.mark.parametrize("ident", ["AAL", "QQQ", "SR", "KS-Q"])
+@pytest.mark.parametrize("ident", ["LWT", "CLE", "OKC", "QQQ", "SR", "KS-Q"])
 @pytest.mark.usefixtures("shipped")
 def test_shipped_misses_are_unavailable(ident: str) -> None:
-    """TC-SPEED-001: an ambiguous, unknown or malformed id still falls back to the table."""
+    """TC-SPEED-001: an ambiguous, foreign, unknown or malformed id still falls back to the table."""
     with pytest.raises(SourceUnavailable):
         lookup_coordinate(ident)
 
 
-@pytest.mark.parametrize(("name", "length", "least"), [("navaids", 3, 5000), ("airports", 4, 35000)])
+@pytest.mark.parametrize(("name", "length", "least"), [("navaids", 3, 2400), ("airports", 4, 35000)])
 def test_shipped_files_are_complete_and_hold_only_what_is_used(name: str, length: int, least: int) -> None:
     """TC-SPEED-002: the shipped files are whole, sorted and small."""
     path = Path(lookup_mod.__file__).parent / "data" / f"{name}.csv"
