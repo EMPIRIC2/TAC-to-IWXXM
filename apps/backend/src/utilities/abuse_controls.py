@@ -199,6 +199,11 @@ class PublicRateLimitMiddleware(SlowAPIMiddleware):
     FastAPI keeps one object without an ``endpoint`` for each included router, so
     slowapi finds no handler for these routes and does not count the request. This
     class counts it by path. ``/health`` is not under ``/api/`` and has no limit.
+
+    Parameters
+    ----------
+    app : ASGIApp
+        Downstream application.
     """
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
