@@ -115,6 +115,11 @@ class ShippedSource:
     The OurAirports locations that ship with this package. It opens no connection.
 
     ``scripts/utilities/update_reference_locations.py`` refreshes the files.
+
+    Attributes
+    ----------
+    lookup :
+        Method that returns the one coordinate of an ident.
     """
 
     def lookup(self, ident: str) -> tuple[float, float]:

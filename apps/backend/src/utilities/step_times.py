@@ -39,10 +39,10 @@ class StepTimes:
         name : str
             Name of the step. A step that runs again adds to its time.
 
-        Yields
-        ------
-        None
-            Nothing.
+        Returns
+        -------
+        Generator[None]
+            Context in which the step runs.
         """
         started = time.perf_counter()
         try:
