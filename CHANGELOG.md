@@ -173,6 +173,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `OURAIRPORTS_RUNWAYS_TTL_SEC`.
 
 ### Fixed
+- The public rate limit works again. Routes added with `include_router` had no limit, so
+  convert, lint-tac, decode-tac and validate never answered 429. Each path under `/api/` now
+  allows `RATE_LIMIT_PUBLIC_PER_MIN` requests per minute for each API key and IP address. The
+  default is now 120; it was 60.
+  `/health` has no limit (NFR-007, TC-API-005). [Corpus: api] [Corpus: env]
 - A SIGMET or AIRMET with `TEST` after the FIR or CTA name is now marked non-operational, for
   test. It was marked operational. A message that ends at `TEST`, `EXER` or `THIS IS A TEST
   SIGMET, PLEASE DISREGARD` is now a short valid report, not a failed translation. When the

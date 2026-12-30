@@ -17,7 +17,7 @@ from utilities.abuse_controls import (
 def test_env_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RATE_LIMIT_PUBLIC_PER_MIN", raising=False)
     monkeypatch.delenv("MAX_REQUEST_BODY_BYTES", raising=False)
-    assert get_rate_limit_public_per_min() == 60
+    assert get_rate_limit_public_per_min() == 120
     assert get_max_request_body_bytes() == 2_097_152
 
 

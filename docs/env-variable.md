@@ -58,8 +58,8 @@ docs.
 | Require the full Schematron engine | `REQUIRE_NATIVE_VALIDATOR` | API image sets **1**: `GET /health` answers 503 when the Saxon engine (`saxonche`) is missing or cannot compile the IWXXM 2025-2 rules, so a build that would check only part of the rules never becomes ready. Unset locally |
 | API key issue rate limit | `RATE_LIMIT_API_KEY_ISSUE_PER_MIN` | API / `.env` (default **5** per IP) |
 | Account deletion Admin API key (TR-18) | `SUPABASE_SECRET_KEY` (legacy fallback `SUPABASE_SERVICE_ROLE_KEY`) | API secret only, never FE; with `SUPABASE_URL`; unset = `DELETE /api/v1/account` answers 503 |
-| Public rate limit (per key+IP) | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **60**) |
-| Shared rate-limit store (Upstash) | `REDIS_URL` | API DOKS secret, Upstash `rediss://…`; unset → in-memory slowapi + warning |
+| Public rate limit (per key+IP) | `RATE_LIMIT_PUBLIC_PER_MIN` | API / `.env` (default **120** per minute). Each path under `/api/` has its own count. `/health` has no limit |
+| Shared rate-limit store (Upstash) | `REDIS_URL` | API DOKS secret, Upstash `rediss://…`; unset → in-memory slowapi + warning. If Redis does not answer, each pod counts in memory until it does |
 | Sentry DSN (API / worker) | `SENTRY_DSN` | API + worker env DOKS secret, unset = disabled |
 | Sentry DSN (frontend) | `sentryDsn` in `/config.json` (or `VITE_SENTRY_DSN` local) | Static deploy inject, unset = disabled |
 | Max request body | `MAX_REQUEST_BODY_BYTES` | API / `.env` (default **2097152** = 2 MiB) |

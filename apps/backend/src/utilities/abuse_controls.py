@@ -2,7 +2,7 @@
 F21 abuse controls - rate limits (slowapi) + max request body.
 
 Env knobs (env-contract):
-- ``RATE_LIMIT_PUBLIC_PER_MIN`` (default 60)
+- ``RATE_LIMIT_PUBLIC_PER_MIN`` (default 120)
 - ``MAX_REQUEST_BODY_BYTES`` (default 2097152)
 """
 
@@ -11,22 +11,27 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-from typing import Any
+from typing import Any, cast
 
 from fastapi import FastAPI
 from slowapi import Limiter
+from slowapi import middleware as slowapi_middleware
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from src.api_errors import error_body, rate_limit_error
 
 logger = logging.getLogger(__name__)
+# slowapi has no full type annotations.
+_slowapi = cast(Any, slowapi_middleware)
 
-DEFAULT_PUBLIC_PER_MIN = 60
+DEFAULT_PUBLIC_PER_MIN = 120
 DEFAULT_API_KEY_ISSUE_PER_MIN = 5
 DEFAULT_MAX_BODY_BYTES = 2_097_152
 #: History import route and its larger body cap (same as ``MAX_IMPORT_BYTES``).
@@ -175,6 +180,8 @@ def create_limiter() -> Limiter:
         "default_limits": [public_limit_string()],
         # Keep false: enabled mode requires every limited handler to inject Response.
         "headers_enabled": False,
+        # Every /api/ request is counted, so a Redis outage must not fail them all.
+        "in_memory_fallback_enabled": True,
     }
     if redis_url:
         kwargs["storage_uri"] = redis_url
@@ -183,6 +190,40 @@ def create_limiter() -> Limiter:
             "REDIS_URL unset - slowapi using in-memory storage (not shared across replicas; set REDIS_URL for Upstash)"
         )
     return Limiter(**kwargs)
+
+
+class PublicRateLimitMiddleware(SlowAPIMiddleware):
+    """
+    Apply the default limit to the routes that ``include_router`` adds.
+
+    FastAPI keeps one object without an ``endpoint`` for each included router, so
+    slowapi finds no handler for these routes and does not count the request. This
+    class counts it by path. ``/health`` is not under ``/api/`` and has no limit.
+    """
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        """
+        Refuse a request that is over the limit.
+
+        Parameters
+        ----------
+        request : Request
+            Incoming request.
+        call_next : RequestResponseEndpoint
+            Downstream.
+
+        Returns
+        -------
+        Response
+            Downstream answer or 429.
+        """
+        app = request.app
+        if request.url.path.startswith("/api/") and _slowapi._find_route_handler(app.routes, request.scope) is None:
+            # In a thread: the Redis call blocks.
+            refused, _ = await run_in_threadpool(_slowapi.sync_check_limits, app.state.limiter, request, None, app)
+            if refused is not None:
+                return refused
+        return await super().dispatch(request, call_next)
 
 
 class MaxBodySizeMiddleware:
@@ -301,13 +342,14 @@ def install_abuse_controls(app: FastAPI, limiter: Limiter | None = None) -> Limi
         RateLimitExceeded,
         rate_limit_error,
     )
-    app.add_middleware(SlowAPIMiddleware)
+    app.add_middleware(PublicRateLimitMiddleware)
     app.add_middleware(MaxBodySizeMiddleware)
     return lim
 
 
 __all__ = [
     "MaxBodySizeMiddleware",
+    "PublicRateLimitMiddleware",
     "create_limiter",
     "get_limiter",
     "get_max_request_body_bytes",
