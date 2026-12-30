@@ -194,6 +194,11 @@ def parse_tca(tac: str, *, product: str = "TCA") -> dict[str, Any]:
     if not next_adv["read"]:
         unread.append({"label": nxt_label, "text": _clean(fields[nxt_label])})
 
+    # The schema needs an intensity change from its own list. With another word the
+    # file holds the TAC only; a line that cannot be read stays the first problem.
+    if intst_raw and [line["label"] for line in unread] == ["INTST CHANGE"]:
+        raise ValueError(f'TCA intensity change "{intst_raw}" is not INTSF, WKN or NC, so the IWXXM holds the TAC only')
+
     return {
         "ir_version": 1,
         "product": "TCA",

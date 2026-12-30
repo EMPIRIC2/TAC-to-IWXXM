@@ -341,7 +341,9 @@ def append_unread_text_issues(
         if text and (found or not label):
             words = re.compile(r"\s+".join(map(re.escape, text.split())), re.IGNORECASE)
             found = words.search(tac, found.end() if found else 0) or found
-        if product_u in {"VAA", "TCA"} and label:
+        # A typed intensity change is a value that is not listed, so a warning (D-048).
+        typed_value = label == "INTST CHANGE" and bool(text)
+        if product_u in {"VAA", "TCA"} and label and not typed_value:
             what = (
                 f'"{text}" could not be read and was left out of the IWXXM' if text else "has no value that can be read"
             )
