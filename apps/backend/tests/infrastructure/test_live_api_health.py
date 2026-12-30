@@ -42,6 +42,18 @@ HEALTH_CHECK_THRESHOLD = 2.0
 VERSION_CHECK_THRESHOLD = 2.0
 CONVERSION_THRESHOLD = 5.0
 VALIDATION_THRESHOLD = 10.0
+REPORT_THRESHOLD = 1.0
+
+_FIXTURES = _REPO_ROOT / "packages" / "tac2iwxxm" / "tests" / "fixtures"
+# One example of each report type.
+REPORT_FILES = {
+    **{
+        name: _FIXTURES / "product_matrix" / f"{name}_basic.tac"
+        for name in ("metar", "speci", "taf", "sigmet", "airmet", "vaa", "tca")
+    },
+    "swxa": _FIXTURES / "annex3_golden" / "swxa_a7_3.tac",
+    "vona": _FIXTURES / "vona" / "vona_vertical_extent_accept.tac",
+}
 
 LIVE_CONVERT_PAYLOAD = {
     "tac": "METAR KJFK 161200Z 12012KT 10SM FEW250 22/14 A3015 RMK AO2 SLP210",
@@ -330,3 +342,21 @@ class TestLiveAPIMonitoring:
                 slow_endpoints.append(f"{endpoint}: {duration:.2f}s > {threshold}s")
 
         assert len(slow_endpoints) == 0, f"Slow endpoints: {', '.join(slow_endpoints)}"
+
+    @pytest.mark.live_api
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("product", REPORT_FILES)
+    async def test_tc_speed_005_each_report_type_takes_under_one_second(self, live_client_public, product):
+        """The server checks, decodes and converts each report type in under one second.
+
+        The time is the time to the first byte. The best of three tries counts, because one try
+        also measures the network and the other work of the machine.
+        """
+        body = {"tac": REPORT_FILES[product].read_text(encoding="utf-8"), "product": product}
+        for route in ("lint-tac", "decode-tac", "convert"):
+            times = []
+            for _ in range(3):
+                response = await live_client_public.post(f"/api/v1/{route}", json=body)
+                assert response.status_code == 200, response.text
+                times.append(response.elapsed.total_seconds())
+            assert min(times) < REPORT_THRESHOLD, f"{route} {product}: {times}"

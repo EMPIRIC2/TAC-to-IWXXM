@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from typing import Any
@@ -43,7 +44,7 @@ async def verify_supabase_token(
     HTTPException
         401 when the token is missing/invalid; 503 when Auth URL env is missing.
     """
-    return _verify_bearer(credentials.credentials)
+    return await asyncio.to_thread(_verify_bearer, credentials.credentials)
 
 
 async def verify_optional_supabase_token(
@@ -68,24 +69,27 @@ async def verify_optional_supabase_token(
     if credentials is None:
         return None
     try:
-        return _verify_bearer(credentials.credentials)
+        return await asyncio.to_thread(_verify_bearer, credentials.credentials)
     except HTTPException:
         return None
 
 
 def _verify_bearer(token: str) -> dict[str, Any]:
     """
-    Internal helper ``_verify_bearer``.
+    Check a token with the public keys of the sign-in service.
+
+    It downloads the keys again every ten minutes, so call it in a thread: on the
+    event loop it stops every other request of the API copy (D-050).
 
     Parameters
     ----------
-    token : object
-        Argument ``token``.
+    token : str
+        Bearer token.
 
     Returns
     -------
-    object
-        Return value.
+    dict[str, Any]
+        Claims of the token.
     """
     supabase_url = get_supabase_url()
     jwks_url = (os.environ.get("SUPABASE_JWKS_URL") or "").strip() or None

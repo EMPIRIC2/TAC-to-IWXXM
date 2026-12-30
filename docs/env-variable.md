@@ -124,7 +124,6 @@ Validate: `python3 scripts/deploy/validate_ingest_poller_url.py --probe "$INGEST
 | Rate limits / body / allowlist | env | — | — |
 | `METAR_CONFIG_ENV=prod` | yes | copy → `public/config.json` | — |
 | ingest worker poller | — | — | env |
-| `OPENAIP_API_KEY` | required for station names | — | — |
 
 ### Staging (DOKS)
 
@@ -135,7 +134,6 @@ Validate: `python3 scripts/deploy/validate_ingest_poller_url.py --probe "$INGEST
 | `config.*.supabase.url` | — | `https://zvfhtcxjopwuesrozpvu.supabase.co` | — |
 | Publishable key inject | — | `/config.json` from staging publishable key | — |
 | `METAR_CONFIG_ENV=staging` | yes | staging profile / ConfigMap | — |
-| `OPENAIP_API_KEY` | same secret key name on `metar-api-secrets` | — | — |
 
 Do not point staging `SUPABASE_URL` or frontend `supabase.url` at production
 project `ktvxijislbtgqapllmuk`. GitHub Environment **staging** must hold
@@ -160,7 +158,6 @@ See [ops-contract.md](ops-contract.md) §Supabase Auth isolation.
 | Session Auth tests | Fixture user or mocked JWKS/JWT |
 | Postgres + Alembic | Service container `DATABASE_URL`; `alembic upgrade head` before schema tests |
 | ingest worker / dissemination | `DATABASE_URL` + allowlist fixtures |
-| OpenAIP station names | `OPENAIP_API_KEY` on the OpenAIP station lookup job |
 | Weekly validation catalog | Workflow `weekly-validation-catalog.yml` on Environment `staging` |
 
 ## Verification
