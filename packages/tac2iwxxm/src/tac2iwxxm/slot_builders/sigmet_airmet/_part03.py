@@ -239,6 +239,7 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
     if conv is not None:
         if ahl_tt is not None:
             conv["ahl_tt"] = ahl_tt
+            conv["issue_day"] = issue_day
         return conv
     domestic = _parse_us_domestic_ws_sigmet(
         text,
@@ -250,6 +251,7 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
     if domestic is not None:
         if ahl_tt is not None:
             domestic["ahl_tt"] = ahl_tt
+            domestic["issue_day"] = issue_day
         return domestic
     unmarked, no_weather = without_usage_marker(text)
     match = _SIGMET.match(unmarked)
@@ -306,6 +308,7 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
         header_unread.append(" ".join(extras))
     if ahl_tt is not None:
         ir["ahl_tt"] = ahl_tt
+        ir["issue_day"] = issue_day
     _enrich_hazard_body(ir, body)
     _collect_unread(ir, header=[*header_unread, second_report])
     if not ir.get("cancel") and not ir.get("phenomenon") and not no_weather:
@@ -424,8 +427,9 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
         if frzlvl_from_outlook is not None:
             frzlvl_body = frzlvl_from_outlook
             outlook_body = outlook_hazard
-    if ahl_tt is not None:
+    if ahl_match is not None:
         ir["ahl_tt"] = ahl_tt
+        ir["issue_day"] = int(ahl_match.group("yygggg")[:2])
     gfa_code = _detect_ca_gfa_phenomenon(hazard_body)
     if gfa_code is not None:
         ir["ca_gfa_phenomenon"] = gfa_code

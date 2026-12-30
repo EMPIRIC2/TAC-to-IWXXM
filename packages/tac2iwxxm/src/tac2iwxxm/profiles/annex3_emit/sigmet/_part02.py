@@ -370,6 +370,7 @@ def emit_convective_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> 
         int(ir["valid_to_hour"]),
         int(ir["valid_to_minute"]),
         legacy="2012-08",
+        period_start_day=int(ir["valid_from_day"]),
     )
     geometry = _sigmet_geometry_xml(ir, fir=fir)
     motion = _sigmet_motion_xml(ir)

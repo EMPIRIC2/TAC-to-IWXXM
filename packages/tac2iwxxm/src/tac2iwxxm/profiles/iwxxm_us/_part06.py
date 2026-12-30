@@ -123,6 +123,7 @@ def _airmet_freezing_level_forecast_extension(ir: dict[str, Any]) -> str:
             int(ir[f"valid_{edge}_hour"]),
             int(ir[f"valid_{edge}_minute"]),
             legacy="2014-05",
+            period_start_day=int(ir["valid_from_day"]),
         )
         for edge in ("from", "to")
     )

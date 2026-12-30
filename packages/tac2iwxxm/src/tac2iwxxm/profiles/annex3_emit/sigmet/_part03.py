@@ -45,6 +45,7 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             int(ir["cancelled_from_hour"]),
             int(ir["cancelled_from_minute"]),
             legacy="2012-08",
+            period_start_day=int(ir["cancelled_from_day"]),
         )
         c_end = iso_stamp(
             ir,
@@ -52,6 +53,7 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             int(ir["cancelled_to_hour"]),
             int(ir["cancelled_to_minute"]),
             legacy="2012-08",
+            period_start_day=int(ir["cancelled_from_day"]),
         )
         head = _sigmet_header_units(ir, ns=ns, gml_id=gml_id, issue=issue).format(
             cancel_attr='\n    isCancelReport="true"'

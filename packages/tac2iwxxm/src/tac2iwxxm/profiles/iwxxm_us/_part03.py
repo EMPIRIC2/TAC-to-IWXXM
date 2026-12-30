@@ -169,6 +169,7 @@ def _airmet_subperiod_extension(parent_ir: dict[str, Any], outlook: dict[str, An
         int(outlook["valid_from_hour"]),
         int(outlook["valid_from_minute"]),
         legacy="2014-05",
+        period_start_day=from_day,
     )
     end = iso_stamp(
         parent_ir,
@@ -176,6 +177,7 @@ def _airmet_subperiod_extension(parent_ir: dict[str, Any], outlook: dict[str, An
         int(outlook["valid_to_hour"]),
         int(outlook["valid_to_minute"]),
         legacy="2014-05",
+        period_start_day=from_day,
     )
     freezing_levels = ""
     inline_lo = outlook.get("inline_frzlvl_lo")
