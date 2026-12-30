@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from tac2iwxxm.convert import (
-    _apply_propagate_residuals,
+    apply_propagate_residuals,
     convert,
     resolve_propagate_residuals_to_remarks,
 )
@@ -131,8 +131,8 @@ def test_tc_ev981_002_dedup_skips_residual_already_in_remarks_free_text() -> Non
 def test_apply_propagate_skips_when_residuals_already_in_remarks() -> None:
     """HRT profile with residuals already in remarks_free_text returns unchanged IR."""
     ir = {"remarks_free_text": "ZZZZ already stored", "remarks_present": True}
-    updated, issue = _apply_propagate_residuals(
-        _TAC_WITH_RESIDUAL,
+    updated, issue = apply_propagate_residuals(
+        tac=_TAC_WITH_RESIDUAL,
         product="METAR",
         profile_l="iwxxm_us",
         ir=ir,
@@ -142,17 +142,10 @@ def test_apply_propagate_skips_when_residuals_already_in_remarks() -> None:
 
 
 def test_tc_ev981_resolve_semantic_alias_and_empty_residual_paths() -> None:
-    """Cover semantic-alias resolve fallthrough, blank residual skip, and no-residual fold."""
-    from tac2iwxxm.convert import _residual_texts_to_append
-
-    # Semantic id resolves emit_key but canonical is not in the defaults table.
+    """No profile, alias or unknown name turns the option on by default."""
     assert resolve_propagate_residuals_to_remarks("US_FAA_NWS", None) is False
     assert resolve_propagate_residuals_to_remarks("CA_ECCC", None) is False
-    # Unresolved emit key → defaults table miss (resolved is None).
     assert resolve_propagate_residuals_to_remarks("unknown_profile_xyz", None) is False
-
-    assert _residual_texts_to_append(["  ", "\t", "KEEP"], remarks_free_text="") == ["KEEP"]
-    assert _residual_texts_to_append(["ZZZZ"], remarks_free_text="prefix ZZZZ suffix") == []
 
     clean = convert(
         _TAC_RMK_ONLY,

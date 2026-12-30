@@ -99,10 +99,10 @@ def convert(
             message=f"profile {profile_l!r} not supported yet",
         )
         xml = (
-            _preview_stub_xml(
-                product_u,
-                requested_iwxxm_version,
-                f"UNSUPPORTED_PROFILE: {issue.message}",
+            preview_stub_xml(
+                product=product_u,
+                iwxxm_version=requested_iwxxm_version,
+                reason=f"UNSUPPORTED_PROFILE: {issue.message}",
             )
             if preview
             else None
@@ -119,16 +119,16 @@ def convert(
     profile_l = resolved.emit_key
     semantic_profile = resolved.canonical
     deprecated_alias_used = resolved.alias_used
-    heading = _heading_from_tac(tac)
+    heading = heading_from_tac(tac=tac)
     issued_at = datetime.now(UTC)
     issued_text = issued_at.strftime("%Y-%m-%dT%H:%M:%SZ")
-    bulletin_id = _compact_bulletin_id(heading) if heading is not None else None
+    bulletin_id = compact_bulletin_id(parts=heading) if heading is not None else None
     suggested_filename = (
         iwxxm_filename(heading, issued_at=issued_at, gzip=True)
         if heading is not None and profile_l != EMIT_CA_ECCC
         else None
     )
-    do_propagate = resolve_propagate_residuals_to_remarks(profile_l, propagate_residuals_to_remarks)
+    do_propagate = resolve_propagate_residuals_to_remarks(profile=profile_l, value=propagate_residuals_to_remarks)
     effective_iwxxm_version = (
         CA_IWXXM_VERSION
         if profile_l in {EMIT_CA_ECCC, EMIT_CA_MSC_SIGMET} and iwxxm_version is None
@@ -149,11 +149,11 @@ def convert(
         ConvertResult
             Soft-ok result with quarantine XML and ``TRANSLATION_FAILED`` warning.
         """
-        span_start, span_end = _content_bounds(tac)
+        span_start, span_end = content_bounds(tac=tac)
         quarantine_xml = refuse_nnnn_on_iwxxm(
             uuid_gml_ids(
-                _apply_permissible_usage(
-                    _quarantine_xml(
+                apply_permissible_usage(
+                    xml=_quarantine_xml(
                         product_u,
                         tac.strip(),
                         effective_iwxxm_version,
@@ -161,7 +161,7 @@ def convert(
                         centre_designator=translation_centre_designator or None,
                         centre_name=translation_centre_name or None,
                     ),
-                    tac,
+                    tac=tac,
                 ),
                 tac.strip(),
             )
@@ -214,7 +214,7 @@ def convert(
         """
         span_start = span_end = None
         if span:
-            span_start, span_end = _content_bounds(tac)
+            span_start, span_end = content_bounds(tac=tac)
         issue = ConvertIssue(
             severity="error",
             code=code,
@@ -222,7 +222,11 @@ def convert(
             start=span_start,
             end=span_end,
         )
-        xml = _preview_stub_xml(product_u, effective_iwxxm_version, f"{code}: {message}") if preview else None
+        xml = (
+            preview_stub_xml(product=product_u, iwxxm_version=effective_iwxxm_version, reason=f"{code}: {message}")
+            if preview
+            else None
+        )
         return ConvertResult(
             ok=False,
             product=product_u,
@@ -306,7 +310,7 @@ def convert(
     anchor_token = push_bulletin_anchor(time_anchor)
     propagate_issue: ConvertIssue | None = None
     try:
-        if _UNRELIABLE_TAC.search(tac):
+        if UNRELIABLE_TAC.search(tac):
             raise ValueError("unreliable TAC marked INVALID - quarantine")
         try:
             source = resolve_ir_source(product_u, ir_source=ir_source)
@@ -318,7 +322,7 @@ def convert(
             ir_source=source,
             iwxxm_version=effective_iwxxm_version,
             profile=profile_l,
-            ir_source_explicit=_ir_source_is_explicit_pack(ir_source),
+            ir_source_explicit=ir_source_is_explicit_pack(ir_source=ir_source),
         )
         if time_anchor is not None:
             ir = {**ir, "time_anchor": time_anchor}
@@ -334,8 +338,8 @@ def convert(
                 "remark_issues": [],
             }
         if do_propagate:
-            ir, propagate_issue = _apply_propagate_residuals(
-                tac,
+            ir, propagate_issue = apply_propagate_residuals(
+                tac=tac,
                 product=product_u,
                 profile_l=profile_l,
                 ir=ir,
@@ -351,12 +355,12 @@ def convert(
             xml = _emit(product_u, profile_l, ir, effective_iwxxm_version)
     except ImpossibleTacDay as exc:
         message = str(exc)
-        if preview or not _should_quarantine(tac, product_u):
+        if preview or not should_quarantine(tac=tac, product=product_u):
             return _fail("IMPOSSIBLE_TAC_DAY", message)
         return _quarantine_result(message)
     except UnknownVOR as exc:
         message = f"unknown VOR reference {exc}"
-        if preview or not _should_quarantine(tac, product_u):
+        if preview or not should_quarantine(tac=tac, product=product_u):
             return _fail("PARSE_ERROR", message, span=True)
         return _quarantine_result(message)
     except ValueError as exc:
@@ -367,8 +371,8 @@ def convert(
         # Product-shaped translation failures emit an official-shaped quarantine
         # shell with @translationFailedTAC (#1563 / regional ICAO guidance).
         # The shell must not invent phenomenon/TS or encode illegal geometry —
-        # identity + original TAC only (see _quarantine_xml / _valid_period_xml).
-        if _should_quarantine(tac, product_u):
+        # identity + original TAC only (see _quarantine_xml / valid_period_xml).
+        if should_quarantine(tac=tac, product=product_u):
             return _quarantine_result(message)
         return _fail(fail_code, message, span=True)
     finally:
@@ -459,7 +463,7 @@ def convert(
             heading=(bulletin_id or "", translation_stamp),
         )
 
-    xml = _apply_permissible_usage(xml, tac)
+    xml = apply_permissible_usage(xml=xml, tac=tac)
     xml = refuse_nnnn_on_iwxxm(uuid_gml_ids(xml, tac.strip()))
     append_lost_group_issues(tac=tac, product_u=product_u, xml=xml, issues=issues)
 
