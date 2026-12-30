@@ -268,7 +268,6 @@ def test_tc_val_strict_015_forecast_without_any_time() -> None:
         (TCA, "CB", "CB: WI N2706 W07306 - N2806 W07306 TOP FL500", "N2806 W07306"),
         (TCA, "MOV", "MOV: N SLW", "N SLW"),
         (TCA, "MOV", "MOV: STNR FOR 6HR", "FOR 6HR"),
-        (TCA, "INTST CHANGE", "INTST CHANGE: SLW WKN", "SLW WKN"),
         (TCA, "FCST PSN +6 HR", "FCST PSN +6 HR: 31/0000Z N2748 W07424 NEAR COAST", "N2748 W07424 NEAR COAST"),
         (TCA, "FCST MAX WIND +6 HR", "FCST MAX WIND +6 HR: STRONG", "STRONG"),
     ],
@@ -282,6 +281,14 @@ def test_tc_val_strict_016_unreadable_text_is_quoted(tac: str, label: str, line:
     assert note.start is not None
     assert note.end is not None
     assert quoted in changed[note.start : note.end]
+
+
+def test_tc_val_strict_016_typed_intensity_change_is_a_warning() -> None:
+    """A word that is not listed is no unreadable line; the schema has no place for it (D-048)."""
+    result = convert(with_line(TCA, "INTST CHANGE", "INTST CHANGE: SLW WKN"), product="TCA")
+    (note,) = result.issues
+    assert (result.ok, note.severity, note.code) == (True, "warning", "TRANSLATION_FAILED")
+    assert '"SLW WKN"' in note.message
 
 
 def test_tc_val_strict_016_label_without_a_value() -> None:
