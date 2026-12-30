@@ -69,7 +69,6 @@ vi.mock('./components/convert/ConvertPage', async () => {
   return {
     ConvertPage: ({
       onRequestLogin,
-      onOpenRule,
       onNavigate,
       pendingTac,
       onPendingTacConsumed,
@@ -77,7 +76,6 @@ vi.mock('./components/convert/ConvertPage', async () => {
       accessToken,
     }: {
       onRequestLogin: () => void;
-      onOpenRule: (code: string) => void;
       onNavigate: (target: 'results' | 'history') => void;
       pendingTac?: string | null;
       onPendingTacConsumed?: () => void;
@@ -119,13 +117,6 @@ vi.mock('./components/convert/ConvertPage', async () => {
           onClick={() => onRequestLogin()}
         >
           Request login
-        </button>
-        <button
-          type="button"
-          data-testid="open-catalog-with-code"
-          onClick={() => onOpenRule('MISSING_TERMINATOR')}
-        >
-          Catalog with code
         </button>
       </div>
     ),
@@ -1351,9 +1342,10 @@ describe('App Component (F31 optional Auth)', () => {
   it('opens catalog with focus code from console deep link', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByTestId('open-catalog-with-code'));
+    await user.click(screen.getByTestId('open-results'));
+    await user.click(screen.getByTestId('results-rule'));
     const page = screen.getByTestId('lint-validation-catalog-page');
-    expect(page).toHaveAttribute('data-focus-code', 'MISSING_TERMINATOR');
+    expect(page).toHaveAttribute('data-focus-code', 'X_RULE');
     await user.click(screen.getByTestId('catalog-focus-handled'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
       'data-focus-code',

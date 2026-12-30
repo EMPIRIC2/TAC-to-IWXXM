@@ -10,8 +10,8 @@
 import { expect, test } from '@playwright/test';
 import {
   convertManualMetar,
-  openConvertDownloadsTab,
-  openConvertIwxxmTab,
+  expectIwxxmFile,
+  readIwxxmInResults,
   openPublicConverter,
   openSignInFormThenReturn,
   playwrightApiFetch,
@@ -38,7 +38,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
     await expect(page.locator('#email')).toHaveCount(0);
 
     await convertManualMetar(page, SAMPLE_METAR);
-    await openConvertDownloadsTab(page, 15_000);
+    await expectIwxxmFile(page, 15_000);
     expect(authHeaders).toEqual([]);
   });
 
@@ -47,10 +47,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
   }) => {
     await openPublicConverter(page);
     await convertManualMetar(page, LOWER_ST_MAARTEN);
-    await openConvertIwxxmTab(page, 15_000);
-    const results = page.getByTestId('convert-result');
-    await expect(results).not.toContainText(/no METAR\/SPECI report found/i);
-    await expect(page.getByTestId('iwxxm-preview-xml')).toContainText(/TNCM/i);
+    expect(await readIwxxmInResults(page, 15_000)).toMatch(/TNCM/i);
   });
 
   test('TC-F22-001: the app asks for no analytics choice and calls no privacy route', async ({
@@ -65,7 +62,7 @@ test.describe('T7.1 — Public app + privacy (F21/F22)', () => {
     await openPublicConverter(page);
     await convertManualMetar(page, SAMPLE_METAR);
     // Opposite state: the page is loaded and a conversion ran.
-    await openConvertDownloadsTab(page, 15_000);
+    await expectIwxxmFile(page, 15_000);
     await expect(page.getByTestId('consent-banner')).toHaveCount(0);
     expect(calls).toEqual([]);
   });

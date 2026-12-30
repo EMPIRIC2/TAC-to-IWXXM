@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_CONVERT_OPTIONS } from '@/models/workReport';
 import { sampleReport } from '@/test/workSamples';
 import { WORK_STORE_KEY, readStored, resetWorkStore } from './workStore';
-import { cleanOptions, isWorkReport } from './workStoreShape';
+import { cleanOptions, cleanPlace, isWorkReport } from './workStoreShape';
 
 const store = (value: unknown) =>
   sessionStorage.setItem(WORK_STORE_KEY, JSON.stringify(value));
@@ -80,18 +80,24 @@ describe('cleanOptions', () => {
     expect(
       cleanOptions({
         product: 12,
-        multiple: 'yes',
         outputName: null,
         keepRemarks: false,
       }),
     ).toEqual(DEFAULT_CONVERT_OPTIONS);
-    expect(
-      cleanOptions({ product: 'TAF', outputName: 'x', multiple: true }),
-    ).toMatchObject({
+    expect(cleanOptions({ product: 'TAF', outputName: 'x', multiple: true })).toEqual({
       product: 'TAF',
       outputName: 'x',
-      multiple: true,
     });
+  });
+});
+
+describe('cleanPlace', () => {
+  it('falls back field by field', () => {
+    const start = { entryMode: 'text', reportIndex: 0, runIds: [] };
+    expect(cleanPlace({})).toEqual(start);
+    expect(cleanPlace({ entryMode: 'x', reportIndex: -1, runIds: [3] })).toEqual(start);
+    const place = { entryMode: 'form', reportIndex: 1, runIds: ['a', null] };
+    expect(cleanPlace(place)).toEqual(place);
   });
 });
 

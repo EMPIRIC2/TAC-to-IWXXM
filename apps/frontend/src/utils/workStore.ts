@@ -4,9 +4,9 @@
  * long-term copy.
  * [Corpus: fr FR-085 FR-087] [Corpus: ui-style §Convert §Results]
  */
-import type { ConvertOptions, WorkReport } from '@/models/workReport';
+import type { ConvertOptions, EntryMode, WorkReport } from '@/models/workReport';
 import { DEFAULT_CONVERT_OPTIONS } from '@/models/workReport';
-import { cleanOptions, isWorkReport } from './workStoreShape';
+import { cleanOptions, cleanPlace, isWorkReport } from './workStoreShape';
 
 /** Session storage key. */
 export const WORK_STORE_KEY = 'tac-to-iwxxm.work-reports.v1';
@@ -25,6 +25,11 @@ export interface WorkState {
   options: ConvertOptions;
   /** History session id of the draft in the editor. */
   draftSessionId: string | null;
+  entryMode: EntryMode;
+  /** Report in use when the text has several. */
+  reportIndex: number;
+  /** Last result of each report of the text, by place. */
+  runIds: (string | null)[];
 }
 
 const EMPTY: WorkState = {
@@ -33,6 +38,9 @@ const EMPTY: WorkState = {
   draft: '',
   options: DEFAULT_CONVERT_OPTIONS,
   draftSessionId: null,
+  entryMode: 'text',
+  reportIndex: 0,
+  runIds: [],
 };
 
 /**
@@ -60,6 +68,7 @@ export function readStored(): WorkState {
       options: cleanOptions(parsed.options),
       draftSessionId:
         typeof parsed.draftSessionId === 'string' ? parsed.draftSessionId : null,
+      ...cleanPlace(parsed),
     };
   } catch {
     return EMPTY;
@@ -122,6 +131,24 @@ export function putReport(report: WorkReport): void {
   setWorkState({
     reports: [report, ...others].slice(0, MAX_SESSION_REPORTS),
     activeId: report.id,
+  });
+}
+
+/**
+ * Add the result of one report of the text and remember its place.
+ * @param report - Result
+ * @param index - Place of the report in the text
+ * @example
+ * // putResult(report, 0);
+ */
+export function putResult(report: WorkReport, index: number): void {
+  const { runIds } = state;
+  const length = Math.max(runIds.length, index + 1);
+  putReport(report);
+  setWorkState({
+    runIds: Array.from({ length }, (_, place) =>
+      place === index ? report.id : (runIds[place] ?? null),
+    ),
   });
 }
 

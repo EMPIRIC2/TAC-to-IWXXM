@@ -1,27 +1,29 @@
 /**
- * Run a convert (Decode, TAC syntax, Convert), cancel it, validate the
- * result, and say when the service is unreachable.
- * [Corpus: fr FR-085 FR-086] [Corpus: ui-style §Convert]
+ * Convert reports one after another, stop, validate the results in the same
+ * way, and pause when the service is unreachable.
+ * [Corpus: fr FR-085 FR-086 FR-111] [Corpus: ui-style §Convert]
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import type { ConvertOptions, WorkReport } from '@/models/workReport';
+import type { WorkReport } from '@/models/workReport';
 import { VALIDATION_NOT_RUN } from '@/models/workReport';
 import {
-  CONVERT_STEPS,
   convertReport,
-  resolveProduct,
-  splitReports,
+  refusedFields,
   validateReport,
-  type ConvertStep,
+  type ConvertCall,
+  type ConvertedFields,
+  type ConvertJob,
 } from '@/utils/convertFlow';
+import type { RunLeft } from '@/utils/convertRows';
 import { reportPayload, type HistoryBackend } from '@/utils/historyBackend';
 import { stemFromFirstTac } from '@/utils/outputFilename';
 import { WorkApiError } from '@/utils/workApi';
+import { GUIDED_COPY } from '@/utils/convertGuidedCopy';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { formatTime } from '@/utils/historyRows';
-import { getWorkState, patchReport, putReport, setWorkState } from '@/utils/workStore';
+import { getWorkState, patchReport, putResult, setWorkState } from '@/utils/workStore';
 
 /**
  * Page phase that is not a report outcome.
@@ -31,24 +33,24 @@ import { getWorkState, patchReport, putReport, setWorkState } from '@/utils/work
 export type RunPhase = 'idle' | 'working' | 'offline';
 
 /**
- * Offline panel facts.
+ * Offline panel facts, and what Try again does.
  * @example
- * const facts = { lastTried: '18:00', code: 'offline' };
+ * // const facts: OfflineFacts = { lastTried: '18:00', code: 'NETWORK_ERROR', action: 'convert' };
  */
 export interface OfflineFacts {
   lastTried: string;
   code: string;
+  action: 'convert' | 'validate';
 }
 
 /**
- * Progress of a running convert.
+ * One report of a run and its place in the text.
  * @example
- * const progress = { step: 'syntax', index: 0, total: 1 };
+ * // const job: RunJob = { index: 0, tac: 'METAR TTPP=', product: 'METAR', keepRemarks: true, outputName: 'METARTTP' };
  */
-export interface RunProgress {
-  step: ConvertStep;
+export interface RunJob extends ConvertJob {
   index: number;
-  total: number;
+  outputName: string;
 }
 
 /**
@@ -58,14 +60,16 @@ export interface RunProgress {
  */
 export interface ConvertRun {
   phase: RunPhase;
-  progress: RunProgress | null;
+  /** Places of the reports still to do; the first one is in progress. */
+  left: RunLeft;
   offline: OfflineFacts | null;
   validating: boolean;
   /** Plain message of the last refused or unreadable request; stays until the next run. */
   error: string | null;
-  run: (text: string, options: ConvertOptions) => Promise<void>;
+  run: (jobs: readonly RunJob[]) => Promise<void>;
+  /** Stop the run; finished reports stay. */
   cancel: () => void;
-  validate: (report: WorkReport) => Promise<void>;
+  validate: (reports: readonly WorkReport[]) => Promise<void>;
 }
 
 /**
@@ -106,8 +110,45 @@ async function saveToHistory(
   }
 }
 
+/** Convert one report; a refused report is a failed one, not the end of the run. */
+async function fieldsOf(job: RunJob, call: ConvertCall): Promise<ConvertedFields> {
+  try {
+    return await convertReport(job, call);
+  } catch (error) {
+    const refused = refusedFields(job, error);
+    if (refused) {
+      return refused;
+    }
+    throw error;
+  }
+}
+
+/** Put the result of a report in the store and in History. */
+async function keepResult(
+  backend: HistoryBackend,
+  job: RunJob,
+  fields: ConvertedFields,
+): Promise<void> {
+  const report: WorkReport = {
+    ...fields,
+    id: newReportId(),
+    sessionId: null,
+    tac: job.tac,
+    keepRemarks: job.keepRemarks,
+    source: `report ${job.index + 1}`,
+    outputName: job.outputName,
+    validation: VALIDATION_NOT_RUN,
+    createdAt: new Date().toISOString(),
+  };
+  // The first result takes the place of the draft in History.
+  const { draftSessionId } = getWorkState();
+  putResult(report, job.index);
+  setWorkState({ draftSessionId: null });
+  await saveToHistory(backend, report, draftSessionId);
+}
+
 /**
- * Convert, cancel and validate for the Convert page.
+ * Convert, stop and validate for the Convert page.
  * @param backend - History storage for the operator
  * @param token - Bearer JWT for signed-in calls
  * @example
@@ -118,7 +159,7 @@ export function useConvertRun(
   token: string | undefined,
 ): ConvertRun {
   const [phase, setPhase] = useState<RunPhase>('idle');
-  const [progress, setProgress] = useState<RunProgress | null>(null);
+  const [left, setLeft] = useState<RunLeft>([]);
   const [offline, setOffline] = useState<OfflineFacts | null>(null);
   const [validating, setValidating] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);
@@ -135,16 +176,17 @@ export function useConvertRun(
     };
   }, []);
 
-  const fail = useCallback((error: unknown) => {
+  const fail = useCallback((error: unknown, action: OfflineFacts['action']) => {
     if (error instanceof WorkApiError && error.kind === 'aborted') {
       setPhase('idle');
       if (mounted.current) {
-        toast.message(WORK_COPY.cancelled);
+        toast.message(GUIDED_COPY.stopped);
       }
       return;
     }
     if (error instanceof WorkApiError && error.kind !== 'http') {
-      setOffline({ lastTried: formatTime(new Date().toISOString()), code: error.code });
+      const lastTried = formatTime(new Date().toISOString());
+      setOffline({ lastTried, code: error.code, action });
       setPhase('offline');
       return;
     }
@@ -157,49 +199,30 @@ export function useConvertRun(
   }, []);
 
   const run = useCallback(
-    async (text: string, options: ConvertOptions) => {
+    async (jobs: readonly RunJob[]) => {
       if (controller.current) {
         return;
       }
-      const product = resolveProduct(text, options.product);
-      const reports = splitReports(text, product, options.multiple);
       const abort = new AbortController();
       controller.current = abort;
       setPhase('working');
       setOffline(null);
       setLastError(null);
-      let sessionId = getWorkState().draftSessionId;
       try {
-        for (const [index, tac] of reports.entries()) {
-          const fields = await convertReport(tac, options, {
-            signal: abort.signal,
-            token,
-            onStep: (step) => setProgress({ step, index, total: reports.length }),
-          });
+        for (const [place, job] of jobs.entries()) {
+          setLeft(jobs.slice(place).map((one) => one.index));
+          const fields = await fieldsOf(job, { signal: abort.signal, token });
           if (abort.signal.aborted) {
-            throw new WorkApiError('aborted', 'Cancelled');
+            throw new WorkApiError('aborted', 'Stopped');
           }
-          const report: WorkReport = {
-            ...fields,
-            id: newReportId(),
-            sessionId: null,
-            tac,
-            source: options.multiple ? `report ${index + 1}` : 'paste',
-            outputName: outputNameFor(tac, options.outputName, index, reports.length),
-            validation: VALIDATION_NOT_RUN,
-            createdAt: new Date().toISOString(),
-          };
-          putReport(report);
-          await saveToHistory(backend, report, sessionId);
-          sessionId = null;
+          await keepResult(backend, job, fields);
         }
-        setWorkState({ draftSessionId: null });
         setPhase('idle');
       } catch (error) {
-        fail(error);
+        fail(error, 'convert');
       } finally {
         controller.current = null;
-        setProgress(null);
+        setLeft([]);
       }
     },
     [backend, token, fail],
@@ -209,36 +232,49 @@ export function useConvertRun(
     controller.current?.abort();
   }, []);
 
-  const validate = useCallback(
+  const validateOne = useCallback(
     async (report: WorkReport) => {
+      const { decoded, ...validation } = await validateReport(String(report.xml), {
+        token,
+      });
+      // An uploaded IWXXM file has no TAC to decode: its decoded rows come from Validate.
+      const groups = report.groups.length ? report.groups : decoded;
+      patchReport(report.id, { validation, groups });
+      const next = { ...report, validation, groups };
+      await saveToHistory(backend, next, report.sessionId);
+    },
+    [backend, token],
+  );
+
+  const validate = useCallback(
+    async (reports: readonly WorkReport[]) => {
       if (validatingNow.current) {
         return;
       }
       validatingNow.current = true;
       setValidating(true);
+      setPhase('idle');
+      setOffline(null);
       setLastError(null);
       try {
-        const { decoded, ...validation } = await validateReport(String(report.xml), {
-          token,
-        });
-        // An uploaded IWXXM file has no TAC to decode: its decoded rows come from Validate.
-        const groups = report.groups.length ? report.groups : decoded;
-        const next = { ...report, validation, groups };
-        patchReport(report.id, { validation, groups });
-        await saveToHistory(backend, next, report.sessionId);
+        for (const report of reports) {
+          if (mounted.current) {
+            await validateOne(report);
+          }
+        }
       } catch (error) {
-        fail(error);
+        fail(error, 'validate');
       } finally {
         validatingNow.current = false;
         setValidating(false);
       }
     },
-    [backend, token, fail],
+    [validateOne, fail],
   );
 
   return {
     phase,
-    progress,
+    left,
     offline,
     validating,
     error: lastError,
@@ -246,13 +282,4 @@ export function useConvertRun(
     cancel,
     validate,
   };
-}
-
-/**
- * One-based step number of a convert step.
- * @example
- * // stepNumber('convert'); // 3
- */
-export function stepNumber(step: ConvertStep): number {
-  return CONVERT_STEPS.indexOf(step) + 1;
 }

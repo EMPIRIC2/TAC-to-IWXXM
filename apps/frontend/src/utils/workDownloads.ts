@@ -55,18 +55,3 @@ export async function downloadReportsZip(
   const stamp = now.toISOString().slice(0, 16).replace(/[-:T]/g, '');
   downloadBlob(blob, `iwxxm_${stamp}.zip`);
 }
-
-/**
- * Copy a report's IWXXM text to the clipboard.
- * @returns Whether the copy worked
- * @example
- * // await copyReportXml(report);
- */
-export async function copyReportXml(report: WorkReport): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(report.xml ?? '');
-    return true;
-  } catch {
-    return false;
-  }
-}

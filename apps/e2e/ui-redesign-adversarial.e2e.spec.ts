@@ -7,7 +7,7 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { openPublicConverter } from './playwright-e2e-helpers';
+import { expectConvertResult, openPublicConverter } from './playwright-e2e-helpers';
 
 const SCHEMA = 'tac-work-sessions-export-v1';
 
@@ -61,7 +61,7 @@ test.describe('Convert, Results and History hold up (adversarial regressions)', 
     await expect(page.getByTestId('results-empty')).toBeVisible();
   });
 
-  test('ADV-FE-03 and ADV-FE-04: leaving mid-run stops it; New TAC waits for the run', async ({
+  test('ADV-FE-03 and ADV-FE-04: leaving mid-run or New TAC stops the run', async ({
     page,
   }) => {
     let converts = 0;
@@ -71,10 +71,9 @@ test.describe('Convert, Results and History hold up (adversarial regressions)', 
       await route.continue();
     });
     await openPublicConverter(page);
-    await page.getByTestId('convert-examples').selectOption('metar');
+    await page.getByTestId('convert-examples').selectOption('METAR');
     await page.getByTestId('convert-button').click();
-    await expect(page.getByTestId('convert-working')).toBeVisible();
-    await expect(page.getByTestId('convert-new-tac')).toBeDisabled();
+    await expect(page.getByTestId('convert-stop')).toBeVisible();
     await expect.poll(() => converts).toBe(1);
     await page.getByTestId('shell-nav-history').click();
     await page.getByTestId('shell-nav-converter').click();
@@ -82,25 +81,34 @@ test.describe('Convert, Results and History hold up (adversarial regressions)', 
     await page.waitForTimeout(4_000);
     await expect(page.getByTestId('convert-open-recent')).toHaveText('Recent (0)');
     await expect(page.getByTestId('convert-result-empty')).toBeVisible();
+
+    await page.getByTestId('convert-button').click();
+    await expect.poll(() => converts).toBe(2);
+    await page.getByTestId('convert-new-tac').click();
+    await page.waitForTimeout(4_000);
+    await expect(page.getByTestId('tac-editor')).toHaveValue('');
+    await expect(page.getByTestId('convert-open-recent')).toHaveText('Recent (0)');
   });
 
-  test('ADV-FE-05: the stop mark covers the right group after an emoji', async ({
-    page,
-  }) => {
+  test('ADV-FE-05: Fix goes to the right group after an emoji', async ({ page }) => {
     await openPublicConverter(page);
     await page
       .getByTestId('tac-editor')
       .fill('METAR TTPP 111800Z 09012KT 😀😀 9999 FEW022 31/24 QXXXX=');
     await page.getByTestId('convert-button').click();
-    await expect(page.getByTestId('convert-failed')).toBeVisible({ timeout: 45_000 });
-    const mark = page.getByTestId('convert-stopped-text').locator('mark');
-    const token = await page.getByTestId('convert-stop-position').innerText();
-    expect(token).toMatch(/Group \d+ of \d+/);
-    // The marked text is a whole group of the report, never half an emoji.
-    const marked = await mark.innerText();
+    await expectConvertResult(page);
+    await page.getByRole('button', { name: 'Fix TTPP', exact: true }).click();
+    // The place is a whole group of the report, never half an emoji: a field
+    // holds the group, or Text selects it.
+    const place = await page.evaluate(() => {
+      const field = document.activeElement as HTMLInputElement;
+      return field.dataset.testid === 'tac-editor'
+        ? field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0)
+        : field.value;
+    });
     expect(
-      'METAR TTPP 111800Z 09012KT 😀😀 9999 FEW022 31/24 QXXXX='.split(' '),
-    ).toContain(marked);
+      'METAR TTPP 111800Z 09012KT 😀😀 9999 FEW022 31/24 QXXXX='.split(/[ =]/),
+    ).toContain(place);
   });
 
   test('ADV-FE-07: a rate-limited convert leaves a lasting plain message', async ({
@@ -114,7 +122,7 @@ test.describe('Convert, Results and History hold up (adversarial regressions)', 
       }),
     );
     await openPublicConverter(page);
-    await page.getByTestId('convert-examples').selectOption('metar');
+    await page.getByTestId('convert-examples').selectOption('METAR');
     await page.getByTestId('convert-button').click();
     await expect(page.getByTestId('convert-service-error')).toHaveText(
       'Too many requests. Wait a minute, then convert again.',
@@ -127,7 +135,7 @@ test.describe('Convert, Results and History hold up (adversarial regressions)', 
     page,
   }) => {
     await openPublicConverter(page);
-    await page.getByTestId('convert-examples').selectOption('metar');
+    await page.getByTestId('convert-examples').selectOption('METAR');
     await page.getByTestId('convert-button').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('convert-result')).toBeVisible({ timeout: 45_000 });
@@ -148,7 +156,7 @@ test.describe('Convert, Results and History hold up (adversarial regressions)', 
     await openPublicConverter(page);
     await page.getByTestId('tac-editor').fill('A'.repeat(20_000));
     await page.getByTestId('convert-button').click();
-    await expect(page.getByTestId('convert-failed')).toBeVisible({ timeout: 45_000 });
+    await expectConvertResult(page);
     const wide = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

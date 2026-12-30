@@ -1,7 +1,6 @@
 /**
- * Convert parts on their own: the working panel before its first step, the
- * Files list with a failed report, the file picker, the result strip words,
- * and the draft hook's edges.
+ * Convert parts on their own: the file picker and the edges of the draft and
+ * run hooks.
  * [Corpus: fr FR-085 FR-086] [Corpus: tests TC-UIR-226]
  */
 import { act, render, renderHook, screen } from '@testing-library/react';
@@ -16,10 +15,7 @@ import { sampleReport } from '@/test/workSamples';
 import * as upload from '@/utils/convertUpload';
 import { historyBackend } from '@/utils/historyBackend';
 import { resetWorkStore, subscribeWork } from '@/utils/workStore';
-import { ConvertFilesList } from './ConvertFilesList';
 import { ConvertOptionsDrawer } from './ConvertOptionsDrawer';
-import { ConvertWorkingPanel } from './ConvertStatusPanels';
-import { resultStrip } from './convertResultModel';
 
 const toasts = vi.hoisted(() => ({
   success: vi.fn(),
@@ -37,32 +33,6 @@ afterEach(() => {
 });
 
 describe('Convert parts', () => {
-  it('shows step 1 before the first step is reported', () => {
-    render(<ConvertWorkingPanel progress={null} onCancel={() => undefined} />);
-    expect(screen.getByTestId('convert-working')).toHaveTextContent('Step 1 of 3');
-    expect(screen.getByTestId('convert-working-steps')).toHaveTextContent(
-      '◐ Decode · working',
-    );
-  });
-
-  it('marks a failed report in the Files list and cannot download it', () => {
-    render(
-      <ConvertFilesList
-        files={[
-          sampleReport('a', { outcome: 'failed', xml: null }),
-          sampleReport('b', { tac: '', source: 'x.xml', outputName: 'x' }),
-        ]}
-        onDownload={vi.fn()}
-        onRemove={vi.fn()}
-        onZip={vi.fn()}
-      />,
-    );
-    const rows = screen.getAllByTestId('convert-file-row');
-    expect(rows[0]).toHaveTextContent('METAR TTPP 111800Z → Failed');
-    expect(screen.getAllByRole('button', { name: /^Download/ })[0]).toBeDisabled();
-    expect(rows[1]).toHaveTextContent('x.xml → x.xml');
-  });
-
   it('opens the file picker and ignores an empty pick', async () => {
     const user = userEvent.setup();
     const onUpload = vi.fn();
@@ -71,7 +41,8 @@ describe('Convert parts', () => {
         open
         onClose={vi.fn()}
         options={DEFAULT_CONVERT_OPTIONS}
-        detected="METAR"
+        keepRemarks
+        onKeepRemarks={vi.fn()}
         savedName="converted"
         isGuest
         uploadError={null}
@@ -90,26 +61,12 @@ describe('Convert parts', () => {
     expect(onUpload).not.toHaveBeenCalled();
     expect(screen.getByText('Saves as converted.xml')).toBeInTheDocument();
   });
-
-  it('words the not-valid strip without a message', () => {
-    const strip = resultStrip(
-      sampleReport('a', {
-        validation: {
-          state: 'failed',
-          xsd: 'failed',
-          schematron: 'todo',
-          messages: [],
-        },
-      }),
-    );
-    expect(strip).toMatchObject({ tone: 'error', sub: 'Validation failed' });
-  });
 });
 
 describe('draft hook edges', () => {
-  it('ignores the Examples placeholder and explains an unexpected upload failure', async () => {
+  it('has no example for some types and explains an unexpected upload failure', async () => {
     const { result } = renderHook(() => useConvertDraft(historyBackend(undefined)));
-    act(() => result.current.pickExample(''));
+    act(() => result.current.pickExample('SWXA'));
     expect(result.current.text).toBe('');
     vi.spyOn(upload, 'readReportFile').mockRejectedValueOnce(new Error('boom'));
     await act(() => result.current.upload(new File(['x'], 'x.txt')));
@@ -127,9 +84,9 @@ describe('run hook edges', () => {
     const report = sampleReport('v');
     let first: Promise<void> = Promise.resolve();
     act(() => {
-      first = result.current.validate(report);
+      first = result.current.validate([report]);
     });
-    await act(() => result.current.validate(report));
+    await act(() => result.current.validate([report]));
     await act(() => first);
     expect(result.current.validating).toBe(false);
   });

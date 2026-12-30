@@ -19,6 +19,7 @@ import { OPERATOR_VISIBLE_COPY_PART2 } from './operatorVisibleCopy.part2';
 import { OPERATOR_VISIBLE_COPY_PART3 } from './operatorVisibleCopy.part3';
 import { BREAKDOWN_COPY_ENTRIES } from './breakdownCopy';
 import { FORM_COPY_ENTRIES } from './convertFormCopy';
+import { GUIDED_COPY_ENTRIES } from './convertGuidedCopy';
 import { HAZARD_COPY_ENTRIES } from './convertHazardCopy';
 import { workPagesCopyEntries } from './workPagesCopy';
 import { collectPhase3Copy } from './operatorVisibleCopy.part4';
@@ -40,6 +41,7 @@ export function collectOperatorVisibleCopy(): OperatorVisibleCopyEntry[] {
     ...BREAKDOWN_COPY_ENTRIES,
     ...FORM_COPY_ENTRIES,
     ...HAZARD_COPY_ENTRIES,
+    ...GUIDED_COPY_ENTRIES,
     ...collectPhase3Copy(),
     ...BETA_PAGES_COPY_CATALOG,
     { id: 'decode-visuals.no-station', text: DECODE_VISUALS_NO_STATION },

@@ -14,12 +14,7 @@ import {
   productOfXml,
   readReportFile,
 } from './convertUpload';
-import {
-  copyReportXml,
-  downloadReportXml,
-  downloadReportsZip,
-  xmlFileName,
-} from './workDownloads';
+import { downloadReportXml, downloadReportsZip, xmlFileName } from './workDownloads';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -107,15 +102,5 @@ describe('downloads', () => {
     save.mockClear();
     await downloadReportsZip([sampleReport('c', { xml: null })]);
     expect(save).not.toHaveBeenCalled();
-  });
-
-  it('copies the IWXXM text or says it could not', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    expect(await copyReportXml(sampleReport('a'))).toBe(true);
-    expect(writeText).toHaveBeenCalledWith('<iwxxm:METAR/>');
-    expect(await copyReportXml(sampleReport('b', { xml: null }))).toBe(true);
-    writeText.mockRejectedValueOnce(new Error('denied'));
-    expect(await copyReportXml(sampleReport('a'))).toBe(false);
   });
 });

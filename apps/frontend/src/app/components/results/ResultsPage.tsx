@@ -34,7 +34,7 @@ import { doneSteps, filesAnswer, pickerLabel } from './resultsModel';
  * @example
  * const section = 'notes';
  */
-export type ResultsSection = 'val' | 'notes' | 'files';
+export type ResultsSection = 'val' | 'notes' | 'values' | 'files';
 
 /**
  * Props for {@link ResultsPage}.
@@ -171,6 +171,38 @@ function BreakdownRow({
   );
 }
 
+/** Values of an uploaded file: it has no TAC to set against its groups. */
+function FileValues(props: {
+  report: WorkReport;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const { groups } = props.report;
+  return (
+    <section className={edge(props.isOpen)}>
+      <WorkAccordion
+        id="results-values"
+        as="h2"
+        open={props.isOpen}
+        onToggle={props.onToggle}
+        tag={<span className="wp-tag wp-tag--muted">{groups.length}</span>}
+        label={WORK_COPY.decoded}
+        answer={groups.length > 0 ? WORK_COPY.fileValues : WORK_COPY.fileValuesLater}
+        testId="results-acc-values"
+      >
+        <dl className="wp-rbody wp-dl" data-testid="decode-segments">
+          {groups.map((group) => (
+            <div key={group.id} className="contents">
+              <dt>{group.tac}</dt>
+              <dd>{group.words}</dd>
+            </div>
+          ))}
+        </dl>
+      </WorkAccordion>
+    </section>
+  );
+}
+
 /**
  * Results page.
  * @example
@@ -212,7 +244,7 @@ export function ResultsPage({
   }
 
   const done = doneSteps(report);
-  const validate = () => void run.validate(report);
+  const validate = () => void run.validate([report]);
 
   return (
     <main
@@ -284,7 +316,15 @@ export function ResultsPage({
             </div>
           </WorkAccordion>
         </section>
-        <BreakdownRow report={report} onNavigate={onNavigate} />
+        {report.tac === '' ? (
+          <FileValues
+            report={report}
+            isOpen={open === 'values'}
+            onToggle={() => toggle('values')}
+          />
+        ) : (
+          <BreakdownRow report={report} onNavigate={onNavigate} />
+        )}
         <section className={edge(open === 'files')}>
           <WorkAccordion
             id="results-files"

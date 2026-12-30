@@ -10,21 +10,15 @@ import {
   attentionTitle,
   convertedSub,
   emptiedCount,
-  failedTitle,
   groupHint,
-  groupPosition,
   importedCount,
   notesAnswer,
-  notesHint,
   passedSub,
   plural,
   purgesOn,
   recentLabel,
-  reportOf,
-  stepOf,
   stepsLeftHint,
   stepsTag,
-  uncheckedNote,
   validationAnswer,
   workPagesCopyEntries,
 } from './workPagesCopy';
@@ -32,21 +26,9 @@ import {
 describe('work pages copy', () => {
   it('writes the design sentences', () => {
     expect(recentLabel(4)).toBe('Recent (4)');
-    expect(failedTitle(1)).toBe('Not converted. 1 error to fix');
-    expect(failedTitle(2)).toBe('Not converted. 2 errors to fix');
-    expect(groupPosition(2, 8, 'station identifier')).toBe(
-      'Group 2 of 8 · station identifier',
-    );
-    expect(uncheckedNote(6)).toBe(
-      'The 6 groups after it were not checked. Warnings and info notes appear once the error is fixed.',
-    );
-    expect(uncheckedNote(1)).toContain('The 1 group after it');
-    expect(notesHint(0, 0)).toBe('0 errors · 0 warnings');
-    expect(notesHint(1, 1)).toBe('1 error · 1 warning');
     expect(convertedSub(5, 3)).toBe('0 errors · 5 notes · validation 3 of 5');
     expect(passedSub(5, 0)).toBe('XSD and Schematron passed · 5 notes');
     expect(passedSub(1, 2)).toBe('Checks passed (2 skipped on this server) · 1 note');
-    expect(stepOf(3, 3)).toBe('Step 3 of 3');
     expect(stepsTag(3)).toBe('3/5');
     expect(stepsLeftHint(3)).toBe('2 steps left');
     expect(stepsLeftHint(4)).toBe('1 step left');
@@ -60,7 +42,6 @@ describe('work pages copy', () => {
     expect(purgesOn('8 Jan 2027')).toBe('Deleted for good on 8 Jan 2027');
     expect(importedCount(1)).toBe('Imported 1 report');
     expect(emptiedCount(2)).toBe('Deleted 2 reports for good');
-    expect(reportOf(2, 5)).toBe('Report 2 of 5');
     expect(plural(0, 'note')).toBe('0 notes');
   });
 

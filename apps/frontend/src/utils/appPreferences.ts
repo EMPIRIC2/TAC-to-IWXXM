@@ -55,6 +55,8 @@ export interface AppPreferences {
   defaultReportType: ReportTypeId;
   /** Convert as soon as a report without errors is pasted. */
   convertOnPaste: boolean;
+  /** Write the remarks of a METAR or SPECI in the file as a comment. */
+  keepRemarks: boolean;
   /** Results open with only status and actions. */
   startResultsCollapsed: boolean;
   /** Glossary tips on hover over terms. */
@@ -75,6 +77,7 @@ export function defaultAppPreferences(): AppPreferences {
     showLocalTime: true,
     defaultReportType: 'auto',
     convertOnPaste: false,
+    keepRemarks: true,
     startResultsCollapsed: true,
     glossaryTips: true,
     liveValidation: true,
@@ -122,6 +125,7 @@ export function normalizeAppPreferences(input: unknown): AppPreferences {
       d.defaultReportType,
     ),
     convertOnPaste: flag(raw.convertOnPaste, d.convertOnPaste),
+    keepRemarks: flag(raw.keepRemarks, d.keepRemarks),
     startResultsCollapsed: flag(raw.startResultsCollapsed, d.startResultsCollapsed),
     glossaryTips: flag(raw.glossaryTips, d.glossaryTips),
     liveValidation: flag(raw.liveValidation, d.liveValidation),

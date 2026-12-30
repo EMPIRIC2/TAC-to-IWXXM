@@ -4,7 +4,7 @@ UI redesign phase 2 (FR-085) moved downloads to
 ``apps/frontend/src/utils/workDownloads.ts``: each IWXXM file and each ZIP
 member ends in ``.xml``, and ZIP member names are made unique. Behavioral UI
 repro: ``apps/frontend/src/app/components/convert/ConvertPage.test.tsx``
-(``lists, downloads, removes and zips the files of the session``). This module
+(``names each download by its station, and zips several files``). This module
 locks the wiring contract for CI ``bugs``.
 """
 

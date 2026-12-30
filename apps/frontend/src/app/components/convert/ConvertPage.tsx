@@ -1,48 +1,39 @@
 /**
- * Convert page: paste or load a report, convert it, see where it stopped
- * or the result in five sections, validate, download or send.
+ * Convert page: write or load reports, convert them one after another, see
+ * what each gave, fix, validate and download.
  * States: draft, working, failed, converted, valid, not valid, offline.
- * [Corpus: ui-style §Convert] [Corpus: fr FR-085 FR-086] [Corpus: journeys UJ-UIR-201]
+ * [Corpus: ui-style §Convert] [Corpus: fr FR-085 FR-086 FR-111] [Corpus: journeys UJ-UIR-201]
  */
 import type { WorkSession } from '@metar/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
 
+import { useAppPreferences } from '@/hooks/useAppPreferences';
 import { useConvertDraft } from '@/hooks/useConvertDraft';
-import { useConvertRun } from '@/hooks/useConvertRun';
+import { outputNameFor, useConvertRun, type RunJob } from '@/hooks/useConvertRun';
 import { useHistory } from '@/hooks/useHistory';
+import { useReportList } from '@/hooks/useReportList';
 import { useSiteTermsConvertGateState } from '@/hooks/useSiteTermsConvertGateState';
 import { hasAcknowledgedSiteTerms } from '@/utils/privacyPreferences';
 import { useWorkStore } from '@/hooks/useWorkStore';
 import type { WorkReport } from '@/models/workReport';
-import { apiUrl } from '@/utils/apiBase';
+import { readAppPreferences, writeAppPreferences } from '@/utils/appPreferences';
 import { inputProblem } from '@/utils/convertFlow';
+import { convertedOf, reportRows, rowsToDo, type ReportRow } from '@/utils/convertRows';
 import { historyBackend } from '@/utils/historyBackend';
 import { stemFromFirstTac } from '@/utils/outputFilename';
-import {
-  copyReportXml,
-  downloadReportXml,
-  downloadReportsZip,
-} from '@/utils/workDownloads';
+import type { ReportSlice } from '@/utils/reportList';
+import { fieldAt } from '@/utils/tacForm/fieldAt';
+import { downloadReportXml, downloadReportsZip } from '@/utils/workDownloads';
 import { WORK_COPY, recentLabel } from '@/utils/workPagesCopy';
-import {
-  activeReport,
-  getWorkState,
-  removeReport,
-  setWorkState,
-} from '@/utils/workStore';
+import { getWorkState, setWorkState } from '@/utils/workStore';
 import { TermsConsentGate } from '../TermsConsentGate';
 import { WorkIcon } from '../workpages/WorkIcons';
 import { ConvertInputPanel } from './ConvertInputPanel';
 import { ConvertOptionsDrawer } from './ConvertOptionsDrawer';
 import { ConvertRecentDrawer } from './ConvertRecentDrawer';
-import { ConvertResultPanel, type ResultSection } from './ConvertResultPanel';
-import {
-  ConvertDraftPanel,
-  ConvertFailedPanel,
-  ConvertOfflinePanel,
-  ConvertWorkingPanel,
-} from './ConvertStatusPanels';
+import { ConvertResultPanel } from './ConvertResultPanel';
+import { ConvertDraftPanel, ConvertOfflinePanel } from './ConvertStatusPanels';
+import { fixPlace } from './rowLook';
 
 /** Most items the Recent drawer lists. */
 const RECENT_COUNT = 4;
@@ -52,7 +43,7 @@ const RECENT_COUNT = 4;
  * @example
  * const target = 'results';
  */
-export type ConvertTarget = 'results' | 'history';
+export type ConvertTarget = 'results' | 'history' | 'breakdown';
 
 /**
  * Props for {@link ConvertPage}.
@@ -63,7 +54,6 @@ export interface ConvertPageProps {
   accessToken?: string;
   isGuest: boolean;
   onRequestLogin: () => void;
-  onOpenRule: (code: string) => void;
   onNavigate: (target: ConvertTarget) => void;
   /** Report handed over from Live map or History. */
   pendingTac?: string | null;
@@ -72,62 +62,55 @@ export interface ConvertPageProps {
   pendingOpensResults?: boolean;
 }
 
-/** The panel under the input for the current state. */
-function StagePanel(props: {
-  phase: ReturnType<typeof useConvertRun>['phase'];
-  run: ReturnType<typeof useConvertRun>;
-  report: WorkReport | null;
-  children: (report: WorkReport) => JSX.Element;
-  onEdit: () => void;
-  onRetry: () => void;
-  onOpenRule: (code: string) => void;
-}) {
-  const { phase, run, report } = props;
-  if (phase === 'working') {
-    return <ConvertWorkingPanel progress={run.progress} onCancel={run.cancel} />;
+/** Run jobs for rows of the text. */
+function jobsOf(rows: readonly ReportRow[], keepRemarks: boolean): RunJob[] {
+  const { outputName } = getWorkState().options;
+  return rowsToDo(rows).map(({ index, text, type }) => ({
+    index,
+    tac: text,
+    product: type,
+    keepRemarks,
+    outputName: outputNameFor(text, outputName, index, rows.length),
+  }));
+}
+
+/** Newest file of the text. */
+function latestOf(reports: WorkReport[]): WorkReport | undefined {
+  return [...reports].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1);
+}
+
+/** One file as XML, several as a ZIP file. */
+function download(reports: WorkReport[]): void {
+  if (reports.length > 1) {
+    void downloadReportsZip(reports);
+    return;
   }
-  if (phase === 'offline' && run.offline) {
-    return (
-      <ConvertOfflinePanel
-        facts={run.offline}
-        onRetry={props.onRetry}
-        statusUrl={apiUrl('/health')}
-      />
-    );
-  }
-  if (!report) {
-    return <ConvertDraftPanel />;
-  }
-  if (report.outcome === 'failed') {
-    return (
-      <ConvertFailedPanel
-        report={report}
-        onEdit={props.onEdit}
-        onOpenRule={props.onOpenRule}
-      />
-    );
-  }
-  return props.children(report);
+  reports.forEach(downloadReportXml);
 }
 
 /**
  * Convert page.
  * @example
- * // <ConvertPage isGuest onRequestLogin={() => {}} onOpenRule={() => {}} onNavigate={() => {}} />
+ * // <ConvertPage isGuest onRequestLogin={() => {}} onNavigate={() => {}} />
  */
 export function ConvertPage(props: ConvertPageProps) {
   const { accessToken, pendingTac, onPendingTacConsumed } = props;
   const backend = useMemo(() => historyBackend(accessToken), [accessToken]);
   const store = useWorkStore();
   const draft = useConvertDraft(backend);
+  const list = useReportList(draft.setText);
   const run = useConvertRun(backend, accessToken);
+  const app = useAppPreferences();
   const history = useHistory(backend);
   const terms = useSiteTermsConvertGateState();
   const afterTerms = useRef<(() => void) | null>(null);
   const [drawer, setDrawer] = useState<'none' | 'options' | 'recent'>('none');
-  const [open, setOpen] = useState<ResultSection | null>('val');
   const [inputError, setInputError] = useState<string | null>(null);
-  const report = activeReport(store);
+  const isRunning = run.phase === 'working';
+  const rows = reportRows(store, app.keepRemarks, run.left);
+  const done = convertedOf(rows);
+  const latest = latestOf(done);
+  const hasResult = isRunning || rows.some((row) => row.report !== null);
 
   const { load, cancelPendingSave } = draft;
   const { run: runConvert } = run;
@@ -144,7 +127,9 @@ export function ConvertPage(props: ConvertPageProps) {
     // Live feed: convert now and open Results when a report was made.
     cancelPendingSave();
     const before = getWorkState().reports.length;
-    void runConvert(pendingTac, getWorkState().options).then(() => {
+    const { keepRemarks } = readAppPreferences();
+    const jobs = jobsOf(reportRows(getWorkState(), keepRemarks, []), keepRemarks);
+    void runConvert(jobs).then(() => {
       if (getWorkState().reports.length > before) {
         onNavigate('results');
       }
@@ -160,10 +145,12 @@ export function ConvertPage(props: ConvertPageProps) {
   ]);
 
   const convert = () => {
-    if (run.phase === 'working') {
+    const jobs = jobsOf(rows, app.keepRemarks);
+    // With a text but no job, every report is converted already.
+    if (isRunning || (draft.text.trim() !== '' && jobs.length === 0)) {
       return;
     }
-    const problem = inputProblem(draft.text, draft.options);
+    const problem = inputProblem(draft.text, rows.length);
     setInputError(problem);
     if (problem) {
       return;
@@ -174,28 +161,48 @@ export function ConvertPage(props: ConvertPageProps) {
       return;
     }
     draft.cancelPendingSave();
-    setOpen('val');
-    void run.run(draft.text, draft.options).then(() => void history.reload());
+    void run.run(jobs).then(() => void history.reload());
+  };
+  const validate = (reports: WorkReport[]) => void run.validate(reports);
+  const retry = () => {
+    if (run.offline?.action === 'validate') {
+      validate(done.filter((report) => report.validation.state !== 'passed'));
+      return;
+    }
+    convert();
+  };
+  /** A new text: the run of the old one ends. */
+  const startNew = (load: () => void) => {
+    run.cancel();
+    setInputError(null);
+    load();
+  };
+  const fix = (row: ReportRow) => {
+    const place = fixPlace(row);
+    const field = place && fieldAt(row.type, row.text, place);
+    if (field || !place?.end) {
+      list.openAt(row.index, field);
+      return;
+    }
+    // No field holds the group, so the text shows it.
+    const slice = list.reports[row.index] as ReportSlice;
+    const from = slice.start + slice.text.indexOf(row.text);
+    list.select({ start: from + place.start, end: from + place.end });
+  };
+  const show = (target: ConvertTarget, report: WorkReport) => {
+    setWorkState({ activeId: report.id });
+    onNavigate(target);
   };
 
-  const focusEditor = () => document.getElementById('convert-tac')?.focus();
   const recent = history.sessions
     .filter((session) => !session.deleted_at)
     .slice(0, RECENT_COUNT);
   const openItem = (session: WorkSession) => {
     setDrawer('none');
-    draft.load(session.manual_tac);
+    startNew(() => draft.load(session.manual_tac));
     // The text is already in History: only an edit saves a draft.
     draft.cancelPendingSave();
     setWorkState({ draftSessionId: session.status === 'draft' ? session.id : null });
-  };
-  const copy = async (item: WorkReport) => {
-    const ok = await copyReportXml(item);
-    if (ok) {
-      toast.success(WORK_COPY.copied);
-    } else {
-      toast.error(WORK_COPY.copyFailed);
-    }
   };
 
   return (
@@ -232,61 +239,45 @@ export function ConvertPage(props: ConvertPageProps) {
       </div>
       <ConvertInputPanel
         text={draft.text}
-        detected={draft.detected}
-        failed={report?.outcome === 'failed' && run.phase === 'idle'}
-        working={run.phase === 'working'}
-        canDownload={Boolean(report?.xml) && run.phase !== 'working'}
+        list={list}
+        left={rowsToDo(rows).length}
+        isRunning={isRunning}
+        canDownload={latest !== undefined}
         inputError={inputError}
         serviceError={run.error}
-        onText={(text) => {
-          setInputError(null);
-          draft.setText(text);
-        }}
-        onExample={draft.pickExample}
-        onReset={() => {
-          setInputError(null);
-          draft.reset();
-        }}
+        onEdit={() => setInputError(null)}
+        onExample={(type) => startNew(() => draft.pickExample(type))}
+        onReset={() => startNew(draft.reset)}
         onConvert={convert}
-        onDownloadLatest={() => report && downloadReportXml(report)}
+        onDownloadLatest={() => latest && downloadReportXml(latest)}
       />
-      <StagePanel
-        phase={run.phase}
-        run={run}
-        report={report}
-        onEdit={focusEditor}
-        onRetry={convert}
-        onOpenRule={props.onOpenRule}
-      >
-        {(item) => (
-          <ConvertResultPanel
-            report={item}
-            files={store.reports}
-            open={open}
-            onToggle={(section) =>
-              setOpen((current) => (current === section ? null : section))
-            }
-            validating={run.validating}
-            onValidate={() => void run.validate(item)}
-            onCopy={() => void copy(item)}
-            onReview={() => props.onNavigate('results')}
-            onOpenRule={props.onOpenRule}
-            onDownload={downloadReportXml}
-            onRemove={removeReport}
-            onZip={() => void downloadReportsZip(store.reports)}
-          />
-        )}
-      </StagePanel>
+      {run.offline ? <ConvertOfflinePanel facts={run.offline} onRetry={retry} /> : null}
+      {hasResult ? (
+        <ConvertResultPanel
+          rows={rows}
+          validating={run.validating}
+          onStop={run.cancel}
+          onValidate={validate}
+          onDownload={download}
+          onReview={(report) => show('results', report)}
+          onBreakdown={(report) => show('breakdown', report)}
+          onFix={fix}
+        />
+      ) : null}
+      {hasResult || run.offline ? null : <ConvertDraftPanel />}
       <ConvertOptionsDrawer
         open={drawer === 'options'}
         onClose={() => setDrawer('none')}
         options={draft.options}
-        detected={draft.detected}
         savedName={stemFromFirstTac(draft.text)}
         isGuest={props.isGuest}
         uploadError={draft.uploadError}
         onOptions={draft.setOptions}
-        onUpload={(file) => void draft.upload(file)}
+        onUpload={(file) => startNew(() => void draft.upload(file))}
+        keepRemarks={app.keepRemarks}
+        onKeepRemarks={(keepRemarks) =>
+          void writeAppPreferences({ ...app, keepRemarks })
+        }
         onSignIn={props.onRequestLogin}
       />
       <TermsConsentGate

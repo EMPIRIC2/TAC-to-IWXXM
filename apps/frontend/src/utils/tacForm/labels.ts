@@ -2,7 +2,8 @@
  * Labels of the advisories and the volcano notice, by section of the form.
  * [Corpus: ui-style §Convert] [Corpus: fr FR-109]
  */
-import type { LabelReportType } from './types';
+import type { LabelReportType, TacForm } from './types';
+import { fieldOf } from './types';
 
 /**
  * One section of the form.
@@ -136,4 +137,51 @@ export function labelsOf(type: LabelReportType): readonly string[] {
 export function hoursOf(label: string): number | null {
   const match = /\+(\d+) HR$/.exec(label);
   return match ? Number(match[1]) : null;
+}
+
+/**
+ * Labels of a section that the form shows, and the hours of its forecasts.
+ * @example
+ * // const shown: ShownLabels = { labels: ['RMK'], optional: [], hours: [], hiddenHours: [] };
+ */
+export interface ShownLabels {
+  labels: string[];
+  /** Labels to offer, because the report does not have them. */
+  optional: string[];
+  hours: number[];
+  hiddenHours: number[];
+}
+
+/**
+ * What a section shows: a forecast step or an optional label is there when the
+ * report has it or when it was opened.
+ * @param section - Section of the form
+ * @param form - Report as fields
+ * @param open - Labels that were opened
+ * @example
+ * // shownLabels(section, form, ['STATUS']).labels;
+ */
+export function shownLabels(
+  { labels, optional }: LabelSection,
+  form: TacForm,
+  open: readonly string[],
+): ShownLabels {
+  const isUsed = (label: string) =>
+    fieldOf(form, label) !== undefined || open.includes(label);
+  const all = [...new Set(labels.map(hoursOf))].filter((hour) => hour !== null);
+  const isShown = (hour: number) =>
+    labels.some((label) => hoursOf(label) === hour && isUsed(label));
+  const hours = all.filter(isShown);
+  return {
+    labels: [
+      ...labels.filter((label) => {
+        const hour = hoursOf(label);
+        return hour === null || hours.includes(hour);
+      }),
+      ...optional.filter(isUsed),
+    ],
+    optional: optional.filter((label) => !isUsed(label)),
+    hours,
+    hiddenHours: all.filter((hour) => !isShown(hour)),
+  };
 }

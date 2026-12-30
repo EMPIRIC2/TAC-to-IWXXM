@@ -83,10 +83,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     ordered: false,
     lines: [
       [
-        'Auto-detect works for most reports. The detected type shows next to the report.',
+        'Auto-detect works for most reports. The list above the report shows the detected type.',
       ],
       [
-        'To set the type yourself, open Options. The wrong type gives the wrong IWXXM structure.',
+        'To set the type yourself, choose it in that list. The wrong type gives the wrong IWXXM structure.',
       ],
     ],
   },
@@ -105,7 +105,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         '.',
       ],
       [
-        'Select a note to go to the part of the report it is about. When a note has no place in the report, it says so.',
+        'In Convert, select Fix on a report that did not convert to go to the part that stopped it.',
       ],
     ],
   },

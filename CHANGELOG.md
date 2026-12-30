@@ -5,6 +5,16 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 ## Unreleased
 
 ### Added
+- Convert has a **Guided** way: it asks one field at a time, shows the words and marks of the
+  service, and ends with a review of what is missing. It can also hold several METAR, SPECI or TAF
+  reports. Each report has a tab with its number of errors, and one run converts all of them, one
+  after another. A report that fails does not stop the next one, Stop keeps the finished ones, and
+  after a lost connection Try again continues with the ones left (FR-111, D-046).
+  [Corpus: product §F7] [Corpus: ui-style]
+- The result panel of Convert has one row for each report, with See breakdown or Fix, and the
+  validation steps. Notes, values and the IWXXM text are on Results and Breakdown. Report options
+  no longer has a report type or Multiple reports: both follow the text. **Keep remarks is now on
+  at first**; Preferences can change it (FR-085, D-047). [Corpus: ui-style]
 - New page **Breakdown** (`/breakdown`), opened from Results. It shows the converted report group by
   group: the TAC, its meaning in words, and the exact piece of the IWXXM file that each part makes.
   The same rows are a table that you can print or save as CSV. It replaces the list of decoded

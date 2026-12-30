@@ -1,7 +1,7 @@
 /**
- * Report form: the report being built, its fields, and the groups that have
- * no field. It reads the report text and writes one group back.
- * [Corpus: ui-style §Convert] [Corpus: fr FR-109]
+ * Report form: the report being built, its fields or its questions, and the
+ * groups that have no field. It reads the report text and writes one group back.
+ * [Corpus: ui-style §Convert] [Corpus: fr FR-109 FR-111]
  */
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 
@@ -11,6 +11,7 @@ import { FORM_COPY } from '@/utils/convertFormCopy';
 import { detectReportType } from '@/utils/tacForm/detect';
 import type { FormReportType } from '@/utils/tacForm/types';
 import { fieldOf, isHazardType, isLabelType } from '@/utils/tacForm/types';
+import { GuidedForm } from '../guided/GuidedForm';
 import { ForecastForm } from './ForecastForm';
 import { FormStrip } from './FormStrip';
 import type { FormView } from './formView';
@@ -55,6 +56,10 @@ export interface ReportFormProps {
   onChange: (tac: string) => void;
   /** Gets a whole report that was pasted in a field. */
   onPasteReport: (text: string) => void;
+  /** Ask one field at a time. */
+  isGuided?: boolean;
+  /** Field to start at. */
+  startAt?: string | null;
 }
 
 /** Fields of the report type. */
@@ -77,9 +82,16 @@ function TypeForm({ type, view }: { type: FormReportType; view: FormView }) {
  * @example
  * // <ReportForm type="TAF" tac="" onChange={setTac} onPasteReport={load} />
  */
-export function ReportForm({ type, tac, onChange, onPasteReport }: ReportFormProps) {
+export function ReportForm({
+  type,
+  tac,
+  onChange,
+  onPasteReport,
+  isGuided = false,
+  startAt = null,
+}: ReportFormProps) {
   const root = useRef<HTMLDivElement>(null);
-  const control = useTacForm(root, type, tac, onChange);
+  const control = useTacForm(root, type, tac, onChange, startAt);
   const checks = useFieldChecks(type, tac);
   const view = { control, checks };
   const { other } = control.form;
@@ -99,8 +111,14 @@ export function ReportForm({ type, tac, onChange, onPasteReport }: ReportFormPro
   };
   return (
     <div ref={root} onKeyDown={onKeyDown} onPaste={onPaste} data-testid="report-form">
-      <FormStrip view={view} />
-      <TypeForm type={type} view={view} />
+      {isGuided ? (
+        <GuidedForm view={view} />
+      ) : (
+        <>
+          <FormStrip view={view} />
+          <TypeForm type={type} view={view} />
+        </>
+      )}
       {other.length > 0 ? (
         <div className="tf-part tf-other" data-testid="form-no-field">
           <p>

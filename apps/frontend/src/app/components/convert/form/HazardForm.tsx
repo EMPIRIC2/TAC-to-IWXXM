@@ -20,8 +20,12 @@ function shownCorners(area: string): string {
   return cornerLines(area).join('\n');
 }
 
-/** Corners of the area as text. */
-function Corners({ view }: { view: FormView }) {
+/**
+ * Corners of the area as text.
+ * @example
+ * // <Corners view={view} />
+ */
+export function Corners({ view }: { view: FormView }) {
   const { control } = view;
   const field = fieldOf(control.form, 'area');
   const area = field?.text ?? '';

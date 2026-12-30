@@ -221,6 +221,8 @@ test.describe('UI redesign phase 3 Preferences', () => {
     await openSection(page, 'prefs-section-c');
     await page.getByTestId('pref-report-type').selectOption('TAF');
     await page.getByTestId('pref-convert-on-paste').check();
+    await expect(page.getByTestId('pref-keep-remarks')).toBeChecked();
+    await page.getByTestId('pref-keep-remarks').uncheck();
     await page.getByTestId('pref-results-collapsed').uncheck();
     // Live IWXXM needs the live checks: turning the checks off clears both.
     await expect(page.getByTestId('live-validation-toggle')).toBeChecked();
@@ -240,6 +242,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
     expect(await storedJson(page, KEYS.app)).toMatchObject({
       defaultReportType: 'TAF',
       convertOnPaste: true,
+      keepRemarks: false,
       startResultsCollapsed: false,
     });
     await expect(page.getByTestId('prefs-section-c')).toContainText('TAF by default.');

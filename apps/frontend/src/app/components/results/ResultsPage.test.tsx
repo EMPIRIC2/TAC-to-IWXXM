@@ -8,7 +8,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_CONVERT_OPTIONS, type WorkReport } from '@/models/workReport';
+import type { WorkReport } from '@/models/workReport';
 import { recordedReport } from '@/test/breakdownSamples';
 import {
   BAD_METAR,
@@ -37,7 +37,7 @@ async function storedReport(
   id: string,
   extra: Partial<WorkReport> = {},
 ): Promise<WorkReport> {
-  const fields = await convertReport(tac, DEFAULT_CONVERT_OPTIONS, {});
+  const fields = await convertReport({ tac, product: 'METAR', keepRemarks: true }, {});
   const report = sampleReport(id, { ...fields, tac, ...extra });
   putReport(report);
   return report;
@@ -325,5 +325,24 @@ describe('Results page', () => {
         'taf.xml · 18 Dec 12:00',
       ),
     );
+  });
+
+  it('UJ-064 an uploaded file shows its values after Validate, without a breakdown', async () => {
+    installWorkApi();
+    const upload = sampleReport('upload', { tac: '', source: 'metar.xml', groups: [] });
+    putReport(upload);
+    renderPage();
+    const user = userEvent.setup();
+    const values = screen.getByTestId('results-acc-values');
+    expect(values).toHaveTextContent('Validate the file to read its values');
+    expect(screen.queryByTestId('results-breakdown')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('results-validate'));
+    await waitFor(() => expect(values).toHaveTextContent('The values in the file'));
+    await user.click(values);
+    const rows = within(screen.getByTestId('decode-segments'));
+    expect(rows.getAllByRole('term').length).toBe(
+      getWorkState().reports[0]?.groups.length,
+    );
+    expect(rows.getAllByRole('term').length).toBeGreaterThan(0);
   });
 });

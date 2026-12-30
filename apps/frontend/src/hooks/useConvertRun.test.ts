@@ -6,11 +6,18 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_CONVERT_OPTIONS } from '@/models/workReport';
 import { sampleReport } from '@/test/workSamples';
 import { historyBackend } from '@/utils/historyBackend';
 import { getWorkState, resetWorkStore } from '@/utils/workStore';
-import { outputNameFor, useConvertRun } from './useConvertRun';
+import { outputNameFor, useConvertRun, type RunJob } from './useConvertRun';
+
+const JOB: RunJob = {
+  index: 0,
+  tac: 'METAR TTPP=',
+  product: 'METAR',
+  keepRemarks: true,
+  outputName: 'METARTTP',
+};
 
 const flow = vi.hoisted(() => ({ convertReport: vi.fn(), validateReport: vi.fn() }));
 vi.mock('@/utils/convertFlow', async (original) => ({
@@ -44,7 +51,7 @@ describe('useConvertRun', () => {
     const { result } = renderHook(() =>
       useConvertRun(historyBackend(undefined), undefined),
     );
-    await act(() => result.current.run('METAR TTPP=', DEFAULT_CONVERT_OPTIONS));
+    await act(() => result.current.run([JOB]));
     // Not one of our errors: plain words, never the raw JavaScript text (ADV-FE-06).
     expect(toasts.error).toHaveBeenCalledWith(
       'The service sent an answer the page could not read. Try again.',
@@ -68,9 +75,9 @@ describe('useConvertRun', () => {
     );
     let first: Promise<void> = Promise.resolve();
     act(() => {
-      first = result.current.run('METAR TTPP=', DEFAULT_CONVERT_OPTIONS);
+      first = result.current.run([JOB]);
     });
-    await act(() => result.current.run('METAR TTPP=', DEFAULT_CONVERT_OPTIONS));
+    await act(() => result.current.run([JOB]));
     expect(flow.convertReport).toHaveBeenCalledTimes(1);
     finish();
     await act(() => first);
@@ -87,10 +94,8 @@ describe('useConvertRun', () => {
       useConvertRun(historyBackend(undefined), undefined),
     );
     cancel = result.current.cancel;
-    await act(() => result.current.run('METAR TTPP=', DEFAULT_CONVERT_OPTIONS));
-    expect(toasts.message).toHaveBeenCalledWith(
-      'Conversion cancelled. Your report is unchanged.',
-    );
+    await act(() => result.current.run([JOB]));
+    expect(toasts.message).toHaveBeenCalledWith('Stopped. Finished reports are kept.');
     expect(getWorkState().reports).toHaveLength(0);
   });
 
@@ -98,7 +103,7 @@ describe('useConvertRun', () => {
     let signal: AbortSignal | undefined;
     let finish: () => void = () => undefined;
     flow.convertReport.mockImplementationOnce(
-      (_tac: string, _options: unknown, extra: { signal: AbortSignal }) =>
+      (_job: unknown, extra: { signal: AbortSignal }) =>
         new Promise((resolve) => {
           signal = extra.signal;
           finish = () => resolve({ ...sampleReport('z') });
@@ -109,7 +114,7 @@ describe('useConvertRun', () => {
     );
     let first: Promise<void> = Promise.resolve();
     act(() => {
-      first = result.current.run('METAR TTPP=', DEFAULT_CONVERT_OPTIONS);
+      first = result.current.run([JOB]);
     });
     unmount();
     expect(signal?.aborted).toBe(true);
@@ -126,9 +131,30 @@ describe('useConvertRun', () => {
       useConvertRun(historyBackend(undefined), undefined),
     );
     act(() => {
-      void result.current.validate(sampleReport('v'));
-      void result.current.validate(sampleReport('v'));
+      void result.current.validate([sampleReport('v')]);
+      void result.current.validate([sampleReport('v')]);
     });
     expect(validate).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the files that are left when the page goes away during Validate', async () => {
+    let finish: () => void = () => undefined;
+    flow.validateReport.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ ...sampleReport('v').validation, decoded: [] });
+        }),
+    );
+    const { result, unmount } = renderHook(() =>
+      useConvertRun(historyBackend(undefined), undefined),
+    );
+    let all: Promise<void> = Promise.resolve();
+    act(() => {
+      all = result.current.validate([sampleReport('a'), sampleReport('b')]);
+    });
+    unmount();
+    finish();
+    await all;
+    expect(flow.validateReport).toHaveBeenCalledTimes(1);
   });
 });

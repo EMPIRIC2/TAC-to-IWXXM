@@ -21,7 +21,7 @@ import {
   gotoLogin,
   gotoRegister,
   loginAsE2EUser,
-  openConvertDownloadsTab,
+  expectIwxxmFile,
   playwrightApiFetch,
 } from './playwright-e2e-helpers';
 
@@ -332,6 +332,6 @@ test.describe('TC-EV060-1006 — Auth UAT Playwright', () => {
     }
 
     await convertManualMetar(page, SAMPLE_METAR);
-    await openConvertDownloadsTab(page, 45_000);
+    await expectIwxxmFile(page, 45_000);
   });
 });

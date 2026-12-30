@@ -65,6 +65,7 @@ function moveTo(root: HTMLElement | null, id: string): void {
  * @param type - Report type
  * @param tac - Report text
  * @param onChange - Gets each new text
+ * @param startAt - Field to start at
  * @example
  * // const control = useTacForm(root, 'METAR', tac, setTac);
  */
@@ -73,11 +74,14 @@ export function useTacForm(
   type: FormReportType,
   tac: string,
   onChange: (tac: string) => void,
+  startAt: string | null = null,
 ): TacFormControl {
   const [stored, setStored] = useState(() => startState(type, tac));
-  const [focus, setFocus] = useState<string | null>(null);
-  const [row, setRow] = useState<number | null>(-1);
-  const wanted = useRef<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(startAt);
+  const [row, setRow] = useState<number | null>(
+    startAt === null ? -1 : rowOf(type, startAt),
+  );
+  const wanted = useRef<string | null>(startAt);
 
   const isOwn = stored.type === type && stored.tac === tac;
   const state = isOwn ? stored : startState(type, tac, stored.units);
