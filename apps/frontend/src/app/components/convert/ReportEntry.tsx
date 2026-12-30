@@ -30,7 +30,7 @@ const LINE_TYPES: readonly string[] = ['METAR', 'SPECI', 'TAF'];
 /**
  * Way to enter a report.
  * @example
- * const mode: EntryMode = 'form';
+ * // const mode: EntryMode = 'form';
  */
 export type EntryMode = 'text' | 'form';
 

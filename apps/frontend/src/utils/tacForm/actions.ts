@@ -28,7 +28,11 @@ import {
   type UnitField,
 } from './units';
 
-/** One step back: it is offered while the text is still `after`. */
+/**
+ * One step back: it is offered while the text is still `after`.
+ * @example
+ * // const step: UndoStep = { before: 'METAR BR=', after: 'METAR=', label: 'Weather removed', focus: 'wx#0' };
+ */
 export interface UndoStep {
   before: string;
   after: string;

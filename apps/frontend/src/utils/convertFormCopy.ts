@@ -72,7 +72,11 @@ export const UNIT_WORDS: Record<
   ],
 };
 
-/** Name, sample, help and examples of a field. */
+/**
+ * Name, sample, help and examples of a field.
+ * @example
+ * // FIELD_INFO.wind.label; // 'Wind'
+ */
 export interface FieldInfo {
   label: string;
   sample: string;

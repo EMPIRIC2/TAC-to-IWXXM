@@ -7,7 +7,11 @@ import type { LineReportType, TacForm } from './types';
 import { fieldOf, pathOf, repeated } from './types';
 import { missingText, type TacUnits } from './units';
 
-/** Fields that the operator opened or took out. */
+/**
+ * Fields that the operator opened or took out.
+ * @example
+ * // const choices: FormChoices = { open: ['rmk'], hidden: ['wx'] };
+ */
 export interface FormChoices {
   /** Empty fields to show. */
   open: string[];
@@ -15,7 +19,11 @@ export interface FormChoices {
   hidden: string[];
 }
 
-/** Lines of fields, and the fields that can be added. */
+/**
+ * Lines of fields, and the fields that can be added.
+ * @example
+ * // const { lines, adds }: FormLines = observationLines(form, choices);
+ */
 export interface FormLines {
   lines: string[][];
   adds: string[];

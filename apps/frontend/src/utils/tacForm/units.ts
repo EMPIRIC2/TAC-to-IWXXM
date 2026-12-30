@@ -4,14 +4,22 @@
  */
 import { pathOf } from './types';
 
-/** Unit chosen for each field that has two. */
+/**
+ * Unit chosen for each field that has two.
+ * @example
+ * // const units: TacUnits = { wind: 'KT', vis: 'M', qnh: 'Q' };
+ */
 export interface TacUnits {
   wind: 'KT' | 'MPS';
   vis: 'M' | 'SM';
   qnh: 'Q' | 'A';
 }
 
-/** Name of a field that has a unit. */
+/**
+ * Name of a field that has a unit.
+ * @example
+ * // const name: UnitField = 'wind';
+ */
 export type UnitField = keyof TacUnits;
 
 const KNOTS_PER_MPS = 1.943844;

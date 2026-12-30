@@ -4,7 +4,11 @@
  * [Corpus: ui-style §Convert] [Corpus: fr FR-109]
  */
 
-/** Report types with one line of coded groups. */
+/**
+ * Report types with one line of coded groups.
+ * @example
+ * // const type: LineReportType = 'TAF';
+ */
 export type LineReportType = 'METAR' | 'SPECI' | 'TAF';
 
 /**
