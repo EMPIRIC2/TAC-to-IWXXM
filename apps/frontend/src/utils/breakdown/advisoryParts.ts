@@ -42,12 +42,20 @@ export function stampOf(value: string): Stamp | null {
   };
 }
 
-/** `23rd, 01:30 UTC`. */
+/**
+ * `23rd, 01:30 UTC`.
+ * @example
+ * // stampWords({ date: '', day: '23', time: '0130' }); // '23rd, 01:30 UTC'
+ */
 export function stampWords({ day, time }: Stamp): string {
   return `${ordinal(day)}, ${clock(time)} UTC`;
 }
 
-/** The time element with this date and time. */
+/**
+ * The time element with this date and time.
+ * @example
+ * // stampSlice(region, { date: '20240923', day: '23', time: '0130' })?.text;
+ */
 export function stampSlice(region: XmlRegion, stamp: Stamp): XmlSlice | null {
   const { date, day, time } = stamp;
   const when = date
@@ -58,7 +66,11 @@ export function stampSlice(region: XmlRegion, stamp: Stamp): XmlSlice | null {
   );
 }
 
-/** One coordinate in words: `54°03′ north`. */
+/**
+ * One coordinate in words: `54°03′ north`.
+ * @example
+ * // sideWords('N5403'); // '54°03′ north'
+ */
 export function sideWords(code: string): string {
   const names: Record<string, string> = {
     N: 'north',
@@ -69,7 +81,11 @@ export function sideWords(code: string): string {
   return `${positionWords(code).slice(0, -1)} ${names[code.charAt(0)]}`;
 }
 
-/** Corner list as one part: `N5400 E15930 - …`. */
+/**
+ * Corner list as one part: `N5400 E15930 - …`.
+ * @example
+ * // areaPart('N5400 E15930 - N5500 E16000 - N5300 E16100', region)?.code;
+ */
 export function areaPart(value: string, region: XmlRegion): BreakdownPart | null {
   const points = cornerPoints(value);
   if (points.length < 3) {
@@ -103,7 +119,11 @@ export interface AshLayer {
   words: string;
 }
 
-/** Layer in an ash line: `FL250/300` or `SFC/FL270`. */
+/**
+ * Layer in an ash line: `FL250/300` or `SFC/FL270`.
+ * @example
+ * // ashLayer('SFC/FL270')?.high; // 'FL270'
+ */
 export function ashLayer(value: string): AshLayer | null {
   const match = /(SFC|FL\d{3})\/(FL)?(\d{3})/.exec(value);
   if (!match) {
@@ -117,7 +137,11 @@ export function ashLayer(value: string): AshLayer | null {
   };
 }
 
-/** Observed layer: one part for each limit. */
+/**
+ * Observed layer: one part for each limit.
+ * @example
+ * // observedLayerParts(layer, region).length; // 2
+ */
 export function observedLayerParts(
   layer: AshLayer,
   region: XmlRegion,
@@ -136,7 +160,11 @@ export function observedLayerParts(
   ];
 }
 
-/** Forecast layer: one part, or two when it starts at the surface. */
+/**
+ * Forecast layer: one part, or two when it starts at the surface.
+ * @example
+ * // forecastLayerParts(layer, region).length; // 1
+ */
 export function forecastLayerParts(
   layer: AshLayer,
   region: XmlRegion,
@@ -151,7 +179,11 @@ export function forecastLayerParts(
   ];
 }
 
-/** Value with a unit in metres or kilometres, as the file writes it. */
+/**
+ * Value with a unit in metres or kilometres, as the file writes it.
+ * @example
+ * // metresSlice(region, 'iwxxm:summitElevation', 4750);
+ */
 export function metresSlice(
   region: XmlRegion,
   element: string,

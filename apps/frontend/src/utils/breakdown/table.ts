@@ -12,7 +12,7 @@ import type { Breakdown, BreakdownGroup, XmlSlice } from './types';
 /**
  * One table row.
  * @example
- * const row = { group, excerpts: ['<iwxxm:qnh uom="hPa">1013</iwxxm:qnh>'], isExtra: false };
+ * // const row = { group, excerpts: ['<iwxxm:qnh uom="hPa">1013</iwxxm:qnh>'], isExtra: false };
  */
 export interface BreakdownRow {
   group: BreakdownGroup;

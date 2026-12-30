@@ -21,7 +21,11 @@ const FIRST_BLOCK: Record<string, string> = {
   TAF: 'iwxxm:baseForecast',
 };
 
-/** Whether each group of a report type is one labelled line. */
+/**
+ * Whether each group of a report type is one labelled line.
+ * @example
+ * // isAdvisory('VAA'); // true
+ */
 export const isAdvisory = (product: string) => ADVISORIES.has(product);
 
 /**

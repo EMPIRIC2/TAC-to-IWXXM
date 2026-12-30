@@ -13,7 +13,11 @@ export const HEIGHT = '(?:SFC|FL\\d{3}|\\d{3,5}(?:FT|M)?)';
 
 const UNITS: Record<string, string> = { FT: 'ft', M: 'm' };
 
-/** Height in words: `FL250` gives `flight level 250`. */
+/**
+ * Height in words: `FL250` gives `flight level 250`.
+ * @example
+ * // heightWords('FL250'); // 'flight level 250'
+ */
 export function heightWords(height: string, unit = ''): string {
   if (height === 'SFC') {
     return 'the surface';
@@ -25,7 +29,11 @@ export function heightWords(height: string, unit = ''): string {
   return `${value} ${UNITS[height.replace(/\d/g, '') || unit] ?? ''}`.trim();
 }
 
-/** The limit in the file with this height. */
+/**
+ * The limit in the file with this height.
+ * @example
+ * // limitSlice(region, 'aixm:upperLimit', 'FL430');
+ */
 export function limitSlice(
   region: XmlRegion,
   element: 'aixm:lowerLimit' | 'aixm:upperLimit',
