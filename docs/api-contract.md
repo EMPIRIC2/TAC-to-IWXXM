@@ -308,7 +308,7 @@ copy has the same steps in `conversion_step_duration_seconds`.
 | 422 | `invalid_heading` | The heading is not valid, or is of another product |
 | 422 | `empty_bulletin` | There is no report after the heading |
 | 422 | `too_many_reports` | More than 100 reports |
-| 400 | `unreadable_file` | A file that is not text |
+| 400 | `unreadable_file` | A file that is not text, or a gzip file that is cut or damaged |
 | 400 | `bad_request` | A multipart form that is not valid |
 | 415 | `unsupported_media_type` | The body is not JSON or form data |
 

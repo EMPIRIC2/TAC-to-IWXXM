@@ -211,6 +211,8 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `OURAIRPORTS_RUNWAYS_TTL_SEC`.
 
 ### Fixed
+- `POST /api/v1/convert` answers 400 `unreadable_file` for a gzip file that is cut or damaged. It
+  answered 500 (TC-API-005). [Corpus: api] [Corpus: fr FR-105]
 - A SIGMET or AIRMET that names a US radio beacon no longer gets a place in another country.
   `FROM OKC` was in Japan, `FROM CLE` in Spain and `FROM SLC` in Slovakia. The beacon file now has
   US beacons and Canadian VORs only. A beacon that is only in another country is now unknown, and

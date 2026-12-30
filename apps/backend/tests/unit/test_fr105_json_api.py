@@ -1,6 +1,6 @@
-"""TC-API-001..004: the JSON API of convert, lint-tac, decode-tac and validate (FR-105).
+"""TC-API-001..005: the JSON API of convert, lint-tac, decode-tac and validate (FR-105).
 
-[Corpus: fr FR-105 FR-071] [Corpus: api] [Corpus: tests TC-API-001..004]
+[Corpus: fr FR-105 FR-071] [Corpus: api] [Corpus: tests TC-API-001..005]
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ REPO = Path(__file__).resolve().parents[4]
 FIXTURES = REPO / "packages" / "tac2iwxxm" / "tests" / "fixtures"
 DAY = "2026-10-08"
 JFK = "METAR KJFK 081151Z 18008KT 9999 FEW040 22/14 Q1013="
+GZIPPED = gzip.compress(JFK.encode(), mtime=0)
 LGA = "METAR KLGA 081151Z 19010KT 9999 SCT040 21/13 Q1012="
 BAD_TIME = "METAR TTPP 1118Z 09012KT 9999 FEW022 31/24 Q1013="
 HEADING = "SAUS31 KZNY 081200"
@@ -253,6 +254,25 @@ def test_tc_api_002_unreadable_file(name: str, content: bytes) -> None:
     assert response.status_code == 400
     assert response.json()["code"] == "unreadable_file"
     assert (name or "x") in response.json()["message"]
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("cut-header.tac.gz", GZIPPED[:5]),
+        ("cut-data.tac.gz", GZIPPED[:14]),
+        ("cut-checksum.tac.gz", GZIPPED[:-4]),
+        ("bad-data.tac.gz", GZIPPED[:10] + b"\xff" * 20),
+        ("bad-checksum.tac.gz", GZIPPED[:-8] + bytes(8)),
+    ],
+    ids=["cut-header", "cut-data", "cut-checksum", "bad-data", "bad-checksum"],
+)
+def test_tc_api_005_damaged_gzip_file(name: str, content: bytes) -> None:
+    """A gzip file that is cut or damaged answers 400 and names the file."""
+    response = client.post("/api/v1/convert", data={"product": "metar"}, files={"files": (name, content)})
+    assert response.status_code == 400
+    assert response.json()["code"] == "unreadable_file"
+    assert name in response.json()["message"]
 
 
 # --- TC-API-003: one issue shape, and every code is in the catalog ----------------------------
