@@ -1,0 +1,324 @@
+{
+  "sigmetHazard": [
+    {
+      "code": "EMBD TS",
+      "words": "Embedded thunderstorm"
+    },
+    {
+      "code": "EMBD TSGR",
+      "words": "Embedded thunderstorm with hail"
+    },
+    {
+      "code": "FRQ TS",
+      "words": "Frequent thunderstorm"
+    },
+    {
+      "code": "FRQ TSGR",
+      "words": "Frequent thunderstorm with hail"
+    },
+    {
+      "code": "HVY DS",
+      "words": "Heavy dust storm"
+    },
+    {
+      "code": "HVY SS",
+      "words": "Heavy sand storm"
+    },
+    {
+      "code": "OBSC TS",
+      "words": "Obscured thunderstorm"
+    },
+    {
+      "code": "OBSC TSGR",
+      "words": "Obscured thunderstorm with hail"
+    },
+    {
+      "code": "RDOACT CLD",
+      "words": "Radioactive cloud"
+    },
+    {
+      "code": "SEV ICE",
+      "words": "Severe airframe icing"
+    },
+    {
+      "code": "SEV ICE (FZRA)",
+      "words": "Severe airframe icing from freezing rain"
+    },
+    {
+      "code": "SEV MTW",
+      "words": "Severe mountain wave"
+    },
+    {
+      "code": "SEV TURB",
+      "words": "Severe turbulence"
+    },
+    {
+      "code": "SQL TS",
+      "words": "Squall line"
+    },
+    {
+      "code": "SQL TSGR",
+      "words": "Squall line with hail"
+    },
+    {
+      "code": "TC",
+      "words": "Tropical cyclone"
+    },
+    {
+      "code": "VA CLD",
+      "words": "Volcanic ash"
+    }
+  ],
+  "airmetHazard": [
+    {
+      "code": "BKN CLD",
+      "words": "Broken cloud"
+    },
+    {
+      "code": "FRQ CB",
+      "words": "Frequent cumulonimbus cloud"
+    },
+    {
+      "code": "FRQ TCU",
+      "words": "Frequent towering cumulus cloud"
+    },
+    {
+      "code": "ISOL CB",
+      "words": "Isolated cumulonimbus cloud"
+    },
+    {
+      "code": "ISOL TCU",
+      "words": "Isolated towering cumulus cloud"
+    },
+    {
+      "code": "ISOL TS",
+      "words": "Isolated thunderstorms"
+    },
+    {
+      "code": "ISOL TSGR",
+      "words": "Isolated thunderstorms with hail"
+    },
+    {
+      "code": "MOD ICE",
+      "words": "Moderate icing"
+    },
+    {
+      "code": "MOD MTW",
+      "words": "Moderate mountain wave"
+    },
+    {
+      "code": "MOD TURB",
+      "words": "Moderate turbulence"
+    },
+    {
+      "code": "MT OBSC",
+      "words": "Mountain obscuration"
+    },
+    {
+      "code": "OCNL CB",
+      "words": "Occasional cumulonimbus cloud"
+    },
+    {
+      "code": "OCNL TCU",
+      "words": "Occasional towering cumulus cloud"
+    },
+    {
+      "code": "OCNL TS",
+      "words": "Occasional thunderstorms"
+    },
+    {
+      "code": "OCNL TSGR",
+      "words": "Occasional thunderstorms with hail"
+    },
+    {
+      "code": "OVC CLD",
+      "words": "Overcast cloud"
+    },
+    {
+      "code": "SFC VIS",
+      "words": "Surface visibility"
+    },
+    {
+      "code": "SFC WIND",
+      "words": "Widespread mean surface wind"
+    }
+  ],
+  "visibilityCause": [
+    {
+      "code": "BR",
+      "words": "Mist"
+    },
+    {
+      "code": "DS",
+      "words": "Duststorm"
+    },
+    {
+      "code": "DU",
+      "words": "Dust"
+    },
+    {
+      "code": "DZ",
+      "words": "Drizzle"
+    },
+    {
+      "code": "FC",
+      "words": "Funnel Cloud"
+    },
+    {
+      "code": "FG",
+      "words": "Fog"
+    },
+    {
+      "code": "FU",
+      "words": "Smoke"
+    },
+    {
+      "code": "GR",
+      "words": "Hail"
+    },
+    {
+      "code": "GS",
+      "words": "Small Hail"
+    },
+    {
+      "code": "HZ",
+      "words": "Haze"
+    },
+    {
+      "code": "PL",
+      "words": "Ice pellets"
+    },
+    {
+      "code": "PO",
+      "words": "Dust/stand whirls"
+    },
+    {
+      "code": "RA",
+      "words": "Rain"
+    },
+    {
+      "code": "SA",
+      "words": "Sand"
+    },
+    {
+      "code": "SG",
+      "words": "Snow grams"
+    },
+    {
+      "code": "SN",
+      "words": "Snow"
+    },
+    {
+      "code": "SQ",
+      "words": "Squall"
+    },
+    {
+      "code": "SS",
+      "words": "Sandstorm"
+    },
+    {
+      "code": "VA",
+      "words": "Volcanic Ash"
+    }
+  ],
+  "colourCode": [
+    {
+      "code": "GREEN",
+      "words": "Green"
+    },
+    {
+      "code": "NIL",
+      "words": "Nil"
+    },
+    {
+      "code": "NOT GIVEN",
+      "words": "Not given"
+    },
+    {
+      "code": "ORANGE",
+      "words": "Orange"
+    },
+    {
+      "code": "RED",
+      "words": "Red"
+    },
+    {
+      "code": "UNASSIGNED",
+      "words": "Unassigned"
+    },
+    {
+      "code": "UNKNOWN",
+      "words": "Unknown"
+    },
+    {
+      "code": "YELLOW",
+      "words": "Yellow"
+    }
+  ],
+  "spaceWeatherArea": [
+    {
+      "code": "DAYLIGHT SIDE",
+      "words": "Daylight Side"
+    },
+    {
+      "code": "DAYSIDE",
+      "words": "Day Side"
+    },
+    {
+      "code": "EQN",
+      "words": "Equatorial latitudes northern hemisphere"
+    },
+    {
+      "code": "EQS",
+      "words": "Equatorial latitudes southern hemisphere"
+    },
+    {
+      "code": "HNH",
+      "words": "High latitudes northern hemisphere"
+    },
+    {
+      "code": "HSH",
+      "words": "High latitudes southern hemisphere"
+    },
+    {
+      "code": "MNH",
+      "words": "Middle latitudes northern hemisphere"
+    },
+    {
+      "code": "MSH",
+      "words": "Middle latitudes southern hemisphere"
+    },
+    {
+      "code": "NIGHTSIDE",
+      "words": "Night Side"
+    }
+  ],
+  "spaceWeatherEffect": [
+    {
+      "code": "GNSS",
+      "words": "Satellite navigation"
+    },
+    {
+      "code": "HF COM",
+      "words": "High-frequency radio"
+    },
+    {
+      "code": "RADIATION",
+      "words": "Radiation at flight levels"
+    },
+    {
+      "code": "SATCOM",
+      "words": "Satellite communication"
+    }
+  ],
+  "spaceWeatherStrength": [
+    {
+      "code": "MOD",
+      "words": "Moderate"
+    },
+    {
+      "code": "SEV",
+      "words": "Severe"
+    }
+  ]
+}

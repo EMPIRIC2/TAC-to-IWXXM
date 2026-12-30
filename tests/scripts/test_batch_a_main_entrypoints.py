@@ -57,6 +57,7 @@ def test_harvest_wmo_membership_main() -> None:
     with (
         patch.object(sys, "argv", [str(path)]),
         patch("tac_validate.membership.write_membership_artifact", return_value=out),
+        patch.object(Path, "write_text"),
     ):
         with pytest.raises(SystemExit) as exc:
             runpy.run_path(str(path), run_name="__main__")

@@ -132,16 +132,16 @@ catalog-check: catalog-regen
 # Prettier after dump so short arrays match workspace format-check (json.dumps expands them).
 membership-regen:
 	$(UV) run python scripts/iwxxm/harvest_wmo_membership.py
-	pnpm exec prettier --config config/tooling/prettier.json --ignore-path .gitignore --write packages/tac-validate/src/tac_validate/data/wmo_membership.json
+	pnpm exec prettier --config config/tooling/prettier.json --ignore-path .gitignore --write packages/tac-validate/src/tac_validate/data/wmo_membership.json apps/frontend/src/data/fieldChoices.json
 
 # EV-054 / F7.q — regenerate precomputed Quality metrics corpus artifact
 generate-quality-metrics:
 	$(UV) run python scripts/ci/generate_quality_metrics.py
 
 membership-check: membership-regen
-	@git diff --quiet -- packages/tac-validate/src/tac_validate/data/wmo_membership.json \
-		|| (echo "wmo_membership.json drift — run make membership-regen and commit"; \
-		git diff --stat -- packages/tac-validate/src/tac_validate/data/wmo_membership.json; exit 1)
+	@git diff --quiet -- packages/tac-validate/src/tac_validate/data/wmo_membership.json apps/frontend/src/data/fieldChoices.json \
+		|| (echo "wmo_membership.json or fieldChoices.json drift — run make membership-regen and commit"; \
+		git diff --stat -- packages/tac-validate/src/tac_validate/data/wmo_membership.json apps/frontend/src/data/fieldChoices.json; exit 1)
 
 # #1216 — mined TAC + IWXXM validation YAML is generated only.
 validation-catalog-check:
