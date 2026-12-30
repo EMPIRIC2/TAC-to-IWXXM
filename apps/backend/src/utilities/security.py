@@ -79,7 +79,7 @@ def _verify_bearer(token: str) -> dict[str, Any]:
     Check a token with the public keys of the sign-in service.
 
     It downloads the keys again every ten minutes, so call it in a thread: on the
-    event loop it stops every other request of the API copy (D-050).
+    event loop it stops every other request of the API copy (D-051).
 
     Parameters
     ----------

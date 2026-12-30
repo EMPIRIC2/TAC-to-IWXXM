@@ -1,6 +1,6 @@
-"""TC-SPEED-004: station names come from the airport list of the app, never from a request.
+"""TC-SPEED-005: station names come from the airport list of the app, never from a request.
 
-[Corpus: product §F3] [Corpus: product §F9] [Corpus: tests TC-SPEED-004]
+[Corpus: product §F3] [Corpus: product §F9] [Corpus: tests TC-SPEED-005]
 """
 
 from __future__ import annotations

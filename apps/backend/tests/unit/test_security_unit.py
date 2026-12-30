@@ -116,7 +116,7 @@ async def test_fetch_jwks_removed() -> None:
 
 
 @pytest.mark.parametrize("name", ["verify_supabase_token", "verify_optional_supabase_token"])
-def test_tc_speed_006_other_requests_go_on_while_the_sign_in_keys_download(name: str) -> None:
+def test_tc_speed_007_other_requests_go_on_while_the_sign_in_keys_download(name: str) -> None:
     """A slow answer of the sign-in service must not stop the requests of other people."""
 
     async def run() -> bool:

@@ -346,7 +346,7 @@ class TestLiveAPIMonitoring:
     @pytest.mark.live_api
     @pytest.mark.asyncio
     @pytest.mark.parametrize("product", REPORT_FILES)
-    async def test_tc_speed_005_each_report_type_takes_under_one_second(self, live_client_public, product):
+    async def test_tc_speed_006_each_report_type_takes_under_one_second(self, live_client_public, product):
         """The server checks, decodes and converts each report type in under one second.
 
         The time is the time to the first byte. The best of three tries counts, because one try
