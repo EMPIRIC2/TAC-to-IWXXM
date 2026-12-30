@@ -48,6 +48,9 @@ export interface Overview {
     error_total: number;
     error_station_count: number;
   };
+  needs_action: {
+    below_target: { icao: string; metric_id: string; pct: number }[];
+  };
 }
 
 /** Header texts each Columns view shows, from the design. */
@@ -96,6 +99,16 @@ export async function fetchOverview(
   const response = await betaApi(request, 'GET', `/station-health/overview?${query}`);
   expect(response.status()).toBe(200);
   return (await response.json()) as Overview;
+}
+
+/** Lowest TAF timeliness in the Needs action list; any station can hold it on staging. */
+export async function lowTafTimeliness(
+  request: APIRequestContext,
+): Promise<{ icao: string; pct: number }> {
+  const { needs_action } = await fetchOverview(request);
+  const low = needs_action.below_target.find((b) => b.metric_id === 'taf_timeliness');
+  expect(low, 'no station is below the TAF timeliness target').toBeDefined();
+  return low as { icao: string; pct: number };
 }
 
 /** Open the page with Beta features on and wait for the table. */

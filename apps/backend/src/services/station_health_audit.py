@@ -322,7 +322,7 @@ def build_audit_report(
         table.rows = [_station_cells(row, wdqms) for row in rows]
         sections.append(table)
     if "below_target" in include:
-        items = below_target(rows, float(payload["target_pct"]), limit=MAX_STATIONS * len(METRIC_IDS))
+        items = below_target(rows, float(payload["target_pct"]))
         table = AuditSection("Below target", ["ICAO", "Metric", "Value (%)"])
         table.rows = [[item["icao"], METRIC_LABELS[item["metric_id"]], _pct(item["pct"])] for item in items]
         sections.append(table)

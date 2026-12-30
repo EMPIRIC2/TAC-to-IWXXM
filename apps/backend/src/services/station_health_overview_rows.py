@@ -6,7 +6,7 @@ No grade letters. [Corpus: fr FR-090..FR-097] [Corpus: api] [Corpus: ui-style]
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Final
+from typing import Any
 
 from src.services.icao_country import country_for_icao, icao_region_for
 from src.services.station_health_converter import converter_figures
@@ -16,8 +16,6 @@ from src.services.station_health_types import StationMeta, StationRecord
 from src.services.station_health_verdict import METRIC_IDS, metrics_from_dims, station_verdict
 from src.services.station_health_verdict_config import VerdictConfig
 from src.services.station_health_wmo_region import wmo_region_for_icao
-
-MAX_BELOW_TARGET: Final[int] = 20
 
 StationRow = dict[str, Any]
 
@@ -131,9 +129,9 @@ def summarize(scope_rows: list[StationRow]) -> dict[str, Any]:
     }
 
 
-def below_target(scope_rows: list[StationRow], target: float, *, limit: int = MAX_BELOW_TARGET) -> list[dict[str, Any]]:
+def below_target(scope_rows: list[StationRow], target: float) -> list[dict[str, Any]]:
     """
-    List station metrics below the target, worst first.
+    List every station metric below the target, worst first.
 
     Parameters
     ----------
@@ -141,8 +139,6 @@ def below_target(scope_rows: list[StationRow], target: float, *, limit: int = MA
         Station rows after the scope filters.
     target : float
         Target percent.
-    limit : int
-        Maximum items.
 
     Returns
     -------
@@ -156,11 +152,10 @@ def below_target(scope_rows: list[StationRow], target: float, *, limit: int = MA
             if pct is not None and pct < target:
                 items.append({"icao": row["icao"], "metric_id": metric_id, "pct": pct})
     items.sort(key=lambda item: (item["pct"], item["icao"], METRIC_IDS.index(item["metric_id"])))
-    return items[:limit]
+    return items
 
 
 __all__ = [
-    "MAX_BELOW_TARGET",
     "StationRow",
     "below_target",
     "build_station_row",

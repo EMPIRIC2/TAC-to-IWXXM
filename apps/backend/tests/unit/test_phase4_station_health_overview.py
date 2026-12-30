@@ -141,7 +141,8 @@ def test_cmo_members_come_from_config(seeded, monkeypatch, tmp_path) -> None:
     assert payload["needs_action"]["schematron_not_run"] is False
 
 
-def test_below_target_max_20(seeded, monkeypatch) -> None:
+def test_below_target_lists_every_low_result(seeded, monkeypatch) -> None:
+    """No low result is left out: with many ties at 0 % the page would hide a station (TC-SH-LOW-001)."""
     many = {f"T{n:03d}": {**GOOD, "metar_timeliness": float(n)} for n in range(25)}
     monkeypatch.setattr(
         station_health_overview_rows,
@@ -152,9 +153,9 @@ def test_below_target_max_20(seeded, monkeypatch) -> None:
 
     seed_store(get_station_health_store(), [make_record(icao) for icao in many])
     below = seeded.client.get(URL).json()["needs_action"]["below_target"]
-    assert len(below) == 20
+    assert len(below) == 25
     assert below[0]["pct"] == 0.0
-    assert below[-1]["pct"] == 19.0
+    assert below[-1]["pct"] == 24.0
 
 
 def test_incident_count_failure_is_zero(seeded, monkeypatch) -> None:
