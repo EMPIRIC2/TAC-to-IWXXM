@@ -152,6 +152,7 @@ def parse_tca(tac: str, *, product: str = "TCA") -> dict[str, Any]:
             cb = {
                 "radius_nm": int(cb_m.group("rad")),
                 "upper_fl": int(cb_m.group("fl")) if cb_m.group("fl") else None,
+                "top_side": (cb_m.group("side") or "").upper(),
             }
 
     mov_raw = _clean(fields.get("MOV", ""))

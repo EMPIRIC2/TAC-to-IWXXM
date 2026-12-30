@@ -17,6 +17,8 @@ CLOUD_BASE_HUNDREDS_FT = 600
 _RUNWAYS = frozenset(range(1, 37)) | {88, 99}
 
 _WIND = re.compile(r"(?<!\S)(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)(?!\S)")
+# Hazard of an AIRMET. The empty group is the gust, which this form does not have.
+_SURFACE_WIND = re.compile(r"(?<=SFC WIND )(\d{3})/(\d{2,3})()(KT|MPS)(?!\S)")
 _VARIATION = re.compile(r"(?<!\S)(\d{3})V(\d{3})(?!\S)")
 _TEMPERATURE = re.compile(r"(?<!\S)(M?\d{2})/(M?\d{2})(?!\S)")
 _FORECAST_TEMPERATURE = re.compile(r"(?<!\S)T[XN](M?\d{2})/\d{4}Z(?!\S)")
@@ -61,7 +63,7 @@ def _celsius(text: str) -> int:
     return -int(text[1:]) if text.startswith("M") else int(text)
 
 
-def _wind(part: Part) -> list[Issue]:
+def _wind(part: Part, pattern: re.Pattern[str]) -> list[Issue]:
     """
     Check wind direction, speed and gust.
 
@@ -69,6 +71,8 @@ def _wind(part: Part) -> list[Issue]:
     ----------
     part : Part
         Report.
+    pattern : re.Pattern[str]
+        Form of the wind: direction, speed, gust and unit.
 
     Returns
     -------
@@ -76,7 +80,7 @@ def _wind(part: Part) -> list[Issue]:
         Findings.
     """
     issues: list[Issue] = []
-    for match in _WIND.finditer(part.text):
+    for match in pattern.finditer(part.text):
         direction, mean, gust, unit = match.groups()
         top = max(knots(mean, unit), knots(gust or "0", unit))
         if direction != "VRB" and int(direction) > 360:
@@ -142,6 +146,23 @@ def _pressure(part: Part) -> list[Issue]:
     return issues
 
 
+def check_surface_wind(part: Part) -> list[Issue]:
+    """
+    Check the wind that is the hazard of an AIRMET.
+
+    Parameters
+    ----------
+    part : Part
+        Report.
+
+    Returns
+    -------
+    list[Issue]
+        Findings.
+    """
+    return _wind(part, _SURFACE_WIND)
+
+
 def check_aerodrome(part: Part, product: str) -> list[Issue]:
     """
     Check the values of a METAR, SPECI or TAF.
@@ -158,7 +179,7 @@ def check_aerodrome(part: Part, product: str) -> list[Issue]:
     list[Issue]
         Findings.
     """
-    issues = _wind(part) + _temperature(part, product) + _pressure(part)
+    issues = _wind(part, _WIND) + _temperature(part, product) + _pressure(part)
     issues += [
         part.issue("RUNWAY_IMPOSSIBLE", match) for match in _RUNWAY.finditer(part.text) if int(match[1]) not in _RUNWAYS
     ]
@@ -170,4 +191,4 @@ def check_aerodrome(part: Part, product: str) -> list[Issue]:
     return issues
 
 
-__all__ = ["check_aerodrome", "knots"]
+__all__ = ["check_aerodrome", "check_surface_wind", "knots"]
