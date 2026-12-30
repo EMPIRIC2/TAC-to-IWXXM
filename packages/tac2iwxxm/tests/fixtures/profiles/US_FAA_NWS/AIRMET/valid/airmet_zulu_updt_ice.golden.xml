@@ -77,7 +77,7 @@
                         <gml:PolygonPatch>
                           <gml:exterior>
                             <gml:LinearRing>
-                              <gml:posList>34.6121 -114.5507 33.2295 -114.3744 32.7947 -116.1602 34.6121 -114.5507</gml:posList>
+                              <gml:posList>34.6121 -114.5514 33.2295 -114.3744 32.7953 -116.1600 34.6121 -114.5514</gml:posList>
                             </gml:LinearRing>
                           </gml:exterior>
                         </gml:PolygonPatch>

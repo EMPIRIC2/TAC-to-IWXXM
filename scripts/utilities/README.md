@@ -20,7 +20,8 @@ python parse_airports_csv.py [input_file.csv] [options]
 
 ### update_reference_locations.py
 Downloads the beacon and airport locations of OurAirports and writes the small files that ship with
-`packages/reference-lookup`. Look at the changed lines before you commit them.
+`packages/reference-lookup`. The beacon file keeps US beacons and Canadian VORs only (D-050). Look at
+the changed lines before you commit them.
 
 **Usage:**
 ```bash

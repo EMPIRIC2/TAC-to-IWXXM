@@ -185,19 +185,11 @@ def test_mutation_update_invalid_csv_rejected() -> None:
 
 
 def test_mutation_delete_clear_injected_source() -> None:
-    """Delete + allowed: clearing override restores pytest closed source (unavailable)."""
-    set_coordinate_source(_source())
-    assert lookup_coordinate("SRQ")[0] == pytest.approx(27.39780044555664)
+    """Delete + allowed: clearing override restores the shipped source."""
+    set_coordinate_source(CsvCoordinateSource("ident,latitude_deg,longitude_deg\nSRQ,9,8\n", AIRPORTS))
+    assert lookup_coordinate("SRQ") == (9.0, 8.0)
     set_coordinate_source(None)
-    with pytest.raises(SourceUnavailable):
-        lookup_coordinate("SRQ")
-
-
-def test_mutation_delete_rejected_still_closed_under_pytest() -> None:
-    """Delete + rejected path: without injection, lookup stays unavailable in unit tests."""
-    set_coordinate_source(None)
-    with pytest.raises(SourceUnavailable):
-        lookup_coordinate("KSRQ")
+    assert lookup_coordinate("SRQ")[0] == pytest.approx(27.3978)
 
 
 def test_ident_index_missing_rows_are_empty() -> None:

@@ -1,6 +1,7 @@
 """OurAirports coordinate lookup from the files that ship with this package.
 
-3-letter ids are read from ``navaids.csv``. 4-letter ids are read from
+3-letter ids are read from ``navaids.csv``, which has US beacons and Canadian VORs only: an id is
+used again in other countries. 4-letter ids are read from
 ``airports.csv`` column ``ident``. A miss or an ambiguous ident is
 ``SourceUnavailable``. A lookup never opens a connection.
 
@@ -10,7 +11,6 @@ Public import paths stay on this module; implementations live in
 
 from __future__ import annotations
 
-import os
 from typing import cast
 
 from reference_lookup.csv_index import index_csv
@@ -19,17 +19,14 @@ from reference_lookup.sources import (
     CoordinateSource,
     CsvCoordinateSource,
     ShippedSource,
-    UnavailableSource,
     shipped_index,
 )
 
 # Compatibility aliases for private helpers used by existing tests.
 _index = index_csv
-_Unavailable = UnavailableSource
 
 _override: CoordinateSource | None = None
 _override_set = False
-_UNAVAILABLE = UnavailableSource()
 _SHIPPED = ShippedSource()
 
 
@@ -49,7 +46,7 @@ def set_coordinate_source(source: CoordinateSource | None) -> None:
 
 def current_source() -> CoordinateSource:
     """
-    Return the injected source, a closed source under pytest, or the shipped source.
+    Return the injected source, or the shipped source. Tests get the same one as a deployed app.
 
     Returns
     -------
@@ -58,8 +55,6 @@ def current_source() -> CoordinateSource:
     """
     if _override_set:
         return cast(CoordinateSource, _override)
-    if os.environ.get("PYTEST_CURRENT_TEST"):
-        return _UNAVAILABLE
     return _SHIPPED
 
 
@@ -95,7 +90,6 @@ __all__ = [
     "CsvCoordinateSource",
     "ShippedSource",
     "SourceUnavailable",
-    "UnavailableSource",
     "current_source",
     "lookup_coordinate",
     "set_coordinate_source",
