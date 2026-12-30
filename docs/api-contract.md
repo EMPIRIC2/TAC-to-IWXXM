@@ -237,6 +237,7 @@ Converts one report, several reports, a bulletin with its heading, or files.
 | `iwxxm_version` | no | `2025-2` | `2025-2` or `2023-1` |
 | `heading` | no | the heading in `tac` | WMO bulletin heading, for example `SAUS31 KZNY 281200`. It replaces the heading in the text |
 | `date` | no | today (UTC) | Date of the report, `YYYY-MM-DD`. TAC gives only the day of the month |
+| `keep_remarks` | no | `false` | `true` keeps the text from `RMK` in the IWXXM file as one XML comment before the last end tag. The issue is then `REMARKS_RETAINED` and not `REMARKS_EXCLUDED`. IWXXM has no element for these remarks, so a program that reads the data does not see them |
 
 **Request with files** (`multipart/form-data`): one or more `files` in place of `tac`, and the
 same other inputs. A file can be compressed with gzip.
@@ -331,6 +332,14 @@ Checks TAC text without converting it. Wrapper of `packages/tac-validate`.
 **Auth**: `X-API-Key`. **Request** (JSON): `tac` and `product`, both required.
 **Response** (200): `{"ok": true, "issues": []}`. `ok` is false when there is an error.
 A missing `=` at the end is an `info`.
+
+- For one report, the answer also has the issues that a conversion would give: text that the
+  converter cannot read, and text that it leaves out. The check is not a conversion. It adds nothing
+  to the conversion log or to Station health, and it calls no webhook.
+- A value that cannot be true is an `error`, for example a wind direction of 370 degrees. A value
+  that is possible but unusual is a `warning`. `start` and `end` cover only the value.
+- A hazard, cause, status, effect, area or colour that is not in its WMO list is a `warning` with
+  the code `VALUE_NOT_LISTED`. The text stays as typed.
 
 ### Code name dictionary
 
@@ -475,7 +484,7 @@ These inputs of the old form API are gone. A request that has one gets 422 `unkn
 | `product=iwxxm` | `POST /validate` |
 | `iwxxm_version` `3.0` and `2021-2` | `2025-2` or `2023-1` |
 | `profile`, `semantic_profile`, `exchange_profile`, `*_library_id`, `extensions`, `report_variant` | None. The API writes and checks ICAO only |
-| `include_national_remarks`, `propagate_residuals_to_remarks` | None. Remarks are left out, with issue `REMARKS_EXCLUDED` |
+| `include_national_remarks`, `propagate_residuals_to_remarks` | `keep_remarks`. Without it, remarks are left out, with issue `REMARKS_EXCLUDED` |
 | `lint`, `preview`, `stop_on_error`, `strict*`, `validate_output`, `validation_level`, `layers` | None. `/convert` always lints and always answers for every report; use `/validate` for the full check |
 | `include_nil_reasons`, `log_level`, `icao`, `include_iwxxm` | None. Nil reasons and IWXXM elements are always given |
 | Filters of `/lint-issue-catalog` and `/code-name-dictionary` | None. The lists are short; filter in the client |

@@ -46,5 +46,5 @@ def test_tc_val_strict_016_convert_api_reports_left_out_line(
     assert response.status_code == 200, response.text[:500]
     (note,) = [issue for issue in response.json()["reports"][0]["issues"] if issue["code"].endswith("_LINE_UNREADABLE")]
     assert note["code"] == f"{product.upper()}_LINE_UNREADABLE"
-    assert note["severity"] == "warning"
+    assert note["severity"] == "error"
     assert quoted in note["message"]

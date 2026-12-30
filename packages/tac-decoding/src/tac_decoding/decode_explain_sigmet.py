@@ -18,6 +18,41 @@ from tac_decoding.decode_patterns import *
 from tac_decoding.decode_tokens import _navaid_chain
 from tac_decoding.glossary import explain_glossary_token, meaning_for, resolve_location_name
 
+_WIND_FIGURE = re.compile(r"(\d{3})/(\d{1,3})(KT|KMH|MPS)")
+_VISIBILITY_FIGURE = re.compile(r"(\d{4})M")
+_CLOUD_FIGURE = re.compile(r"(\d{3,5})/(ABV)?(\d{3,5})(M|FT)")
+
+
+def _explain_airmet_figure(token: str) -> str | None:
+    """
+    Explain the figures of the surface wind, visibility and cloud hazards.
+
+    Parameters
+    ----------
+    token : str
+        Group in upper case.
+
+    Returns
+    -------
+    str | None
+        Plain words, or None for another group.
+
+    Examples
+    --------
+    >>> _explain_airmet_figure("270/ABV3000M")
+    'From 270 to above 3000 m'
+    >>> _explain_airmet_figure("(BR)")
+    'Mist'
+    """
+    if m := _WIND_FIGURE.fullmatch(token):
+        return f"From {int(m[1])}° at {int(m[2])} {_SIG_SPEED_UNIT[m[3]]}"
+    if m := _VISIBILITY_FIGURE.fullmatch(token):
+        return f"Visibility {int(m[1])} m"
+    if m := _CLOUD_FIGURE.fullmatch(token):
+        return f"From {int(m[1])} to {'above ' if m[2] else ''}{int(m[3])} {'m' if m[4] == 'M' else 'ft'}"
+    cause = _WX_PHENOMENON.get(token.strip("()")) if token.startswith("(") else None
+    return cause.capitalize() if cause else None
+
 
 def _explain_sigmet_airmet(token: str, *, product: str, seen: dict[str, int]) -> str | None:
     """
@@ -334,6 +369,8 @@ def _explain_sigmet_airmet(token: str, *, product: str, seen: dict[str, int]) ->
     if upper.startswith("IN") and seen.get("hail_size") and not _IN_WIND_ELLIPSIS.match(upper):
         return "Inches"
 
+    if product == "AIRMET" and (figure := _explain_airmet_figure(upper)):
+        return figure
     # Glossary-backed intensity / hazard / movement tokens (F9 deepen).
     gloss = explain_glossary_token(upper)
     if gloss:

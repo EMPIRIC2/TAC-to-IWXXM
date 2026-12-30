@@ -1,8 +1,15 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-28",
+  "generated": "2026-12-29",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
+    "ADVISORY_NUMBER_FORMAT": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8: year and number",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: year and number"
+    },
     "AIRPORT_ICAO": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -171,6 +178,13 @@
       "note": "MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)",
       "source_attribution": "manair-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html - MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)"
     },
+    "CB_RADIUS_UNUSUAL": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Limit of this product",
+      "source_attribution": "access:gap - Limit of this product"
+    },
     "CHANGE_GROUP_EMPTY": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -184,6 +198,20 @@
       "status": "paywall",
       "note": "App 5 / Table A5-1 change-group time periods",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1 change-group time periods"
+    },
+    "CHANGE_OUTSIDE_PERIOD": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Order of times; a period may run into the next month",
+      "source_attribution": "access:gap - Order of times; a period may run into the next month"
+    },
+    "CLOUD_BASE_UNUSUAL": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8: cloud top up to 60000 ft",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: cloud top up to 60000 ft"
     },
     "CLOUD_CB_OR_TCU": {
       "source_id": "codes-wmo-int",
@@ -303,6 +331,13 @@
       "status": "ok",
       "note": "NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG",
       "source_attribution": "fmh-1 - https://aviationweather.gov/data/products/sigmet/ - NWS convective SIGMET developing-area: accept canonical DVLPG AREA; error on FROM-ring or incomplete DVLPG"
+    },
+    "ELEVATION_IMPOSSIBLE": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8: volcano summit up to 8100 m or 27000 ft",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: volcano summit up to 8100 m or 27000 ft"
     },
     "EMPTY_CHANGE_GROUP": {
       "source_id": "icao-annex-3",
@@ -528,6 +563,20 @@
       "note": "NWS iwxxm-us extension elements",
       "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/ - NWS iwxxm-us extension elements"
     },
+    "LEVELS_REVERSED": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Order of levels",
+      "source_attribution": "access:gap - Order of levels"
+    },
+    "LEVEL_UNUSUAL": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8: flight levels up to 650",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: flight levels up to 650"
+    },
     "MALFORMED_SOURCE_TOKEN": {
       "source_id": "live-eval",
       "source_url": "https://www.icao.int/",
@@ -738,6 +787,20 @@
       "note": "Table A3-2 / App 3",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Table A3-2 / App 3"
     },
+    "MOVEMENT_SPEED_UNUSUAL": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8: movement up to 150 kt or 300 km/h",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: movement up to 150 kt or 300 km/h"
+    },
+    "MOVEMENT_WITHOUT_SPEED": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8 gives the movement with its speed",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8 gives the movement with its speed"
+    },
     "MULTIPLE_PHENOMENA": {
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
@@ -786,6 +849,13 @@
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (43)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "NEXT_ISSUE_BEFORE_THIS": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Order of times",
+      "source_attribution": "access:gap - Order of times"
     },
     "NIL_AUTO_CONFLICT": {
       "source_id": "wmo-782",
@@ -871,6 +941,13 @@
       "note": null,
       "source_attribution": null
     },
+    "PERIOD_END_BEFORE_START": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Order of times; a period may run into the next month",
+      "source_attribution": "access:gap - Order of times; a period may run into the next month"
+    },
     "POINT_LOCATION": {
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
@@ -885,12 +962,33 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
+    "POSITION_IMPOSSIBLE": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8: latitude 0 to 90, longitude 0 to 180",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: latitude 0 to 90, longitude 0 to 180"
+    },
+    "POSITION_MINUTES_UNUSUAL": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8: minutes 00 to 59",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8: minutes 00 to 59"
+    },
     "PRECIP_INTENSITY_VIS_PLAUSIBILITY": {
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (42)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (42)"
+    },
+    "PRESSURE_IMPOSSIBLE": {
+      "source_id": "eu-2017-373",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj",
+      "status": "ok",
+      "note": "Appendix 8 gives 850 to 1050 hPa for a cyclone. 850 to 1100 hPa for QNH is a limit of this product",
+      "source_attribution": "eu-2017-373 - https://eur-lex.europa.eu/eli/reg_impl/2017/373/oj - Appendix 8 gives 850 to 1050 hPa for a cyclone. 850 to 1100 hPa for QNH is a limit of this product"
     },
     "PROB_PERIOD_WITHOUT_TEMPO": {
       "source_id": "icao-annex-3",
@@ -976,6 +1074,13 @@
       "note": "WMO-No. 782 METAR/SPECI rule (17-18)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-18)"
     },
+    "RUNWAY_IMPOSSIBLE": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "Runway designators are 01 to 36; 88 and 99 are used in runway state groups",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Runway designators are 01 to 36; 88 and 99 are used in runway state groups"
+    },
     "RVR_MAX_GROUPS": {
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/",
@@ -1031,6 +1136,13 @@
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (43)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (43)"
+    },
+    "SEQUENCE_NUMBER_FORMAT": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Form that this product accepts",
+      "source_attribution": "access:gap - Form that this product accepts"
     },
     "SHORT_MESSAGE": {
       "source_id": "icao-annex-3",
@@ -1123,6 +1235,13 @@
       "note": "TEMPO/BECMG/FM must map to IWXXM change indicators",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - TEMPO/BECMG/FM must map to IWXXM change indicators"
     },
+    "TAF_PERIOD_UNUSUAL": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "A TAF period is up to 30 hours",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - A TAF period is up to 30 hours"
+    },
     "TCA_CB_NIL": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -1172,6 +1291,13 @@
       "note": "EUR Doc 014 public; Annex 3 paywall companion",
       "source_attribution": "icao-eur-doc-014 - https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf - EUR Doc 014 public; Annex 3 paywall companion"
     },
+    "TEMPERATURE_IMPOSSIBLE": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Limit of this product, outside the temperatures on record",
+      "source_attribution": "access:gap - Limit of this product, outside the temperatures on record"
+    },
     "TEMPO_PRESENT": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -1185,6 +1311,13 @@
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (15)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (15)"
+    },
+    "TIME_IMPOSSIBLE": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Calendar and clock check",
+      "source_attribution": "access:gap - Calendar and clock check"
     },
     "TL_PRESENT": {
       "source_id": "icao-annex-3",
@@ -1403,6 +1536,13 @@
       "note": "checks that run before and after conversion",
       "source_attribution": "wmo-im-iwxxm - https://github.com/wmo-im/iwxxm - checks that run before and after conversion"
     },
+    "VALUE_NOT_LISTED": {
+      "source_id": "codes-wmo-int",
+      "source_url": "https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf",
+      "status": "ok",
+      "note": "Code tables 49-2 SigWxPhenomena, AirWxPhenomena, SpaceWxPhenomena, WeatherCausingVisibilityReduction",
+      "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Code tables 49-2 SigWxPhenomena, AirWxPhenomena, SpaceWxPhenomena, WeatherCausingVisibilityReduction"
+    },
     "VA_ASH_GEOMETRY": {
       "source_id": "icao-eur-doc-014",
       "source_url": "https://www.icao.int/sites/default/files/EURNAT/Documents/EUR%20and%20Nat%20Docs/EUR%20Documents/EUR%20Documents/014%20-%20EUR%20SIGMET%20and%20AIRMET%20Guide/EUR-Doc-14-EN-5th-Ed-2023-rev-Dec23-clean.pdf",
@@ -1557,6 +1697,13 @@
       "note": "WMO-No. 782 METAR/SPECI rule (7)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (7)"
     },
+    "WIND_DIRECTION_IMPOSSIBLE": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "A circle has 360 degrees",
+      "source_attribution": "access:gap - A circle has 360 degrees"
+    },
     "WIND_DIR_VARIATION": {
       "source_id": "icao-annex-3",
       "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
@@ -1570,6 +1717,13 @@
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (6-7)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (6-7)"
+    },
+    "WIND_GUST_NOT_ABOVE_MEAN": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "A gust is the maximum above the mean",
+      "source_attribution": "access:gap - A gust is the maximum above the mean"
     },
     "WIND_HIGH_SPEED_P_INDICATOR": {
       "source_id": "wmo-782",
@@ -1591,6 +1745,20 @@
       "status": "paywall",
       "note": "WMO-No. 782 METAR/SPECI rule (17-18)",
       "source_attribution": "wmo-782 - access:paywall - https://library.wmo.int/ - WMO-No. 782 METAR/SPECI rule (17-18)"
+    },
+    "WIND_SPEED_IMPOSSIBLE": {
+      "source_id": null,
+      "source_url": null,
+      "status": "gap",
+      "note": "Limit of this product: 250 kt at an aerodrome, 200 kt in a cyclone",
+      "source_attribution": "access:gap - Limit of this product: 250 kt at an aerodrome, 200 kt in a cyclone"
+    },
+    "WIND_SPEED_UNUSUAL": {
+      "source_id": "icao-annex-3",
+      "source_url": "https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1",
+      "status": "paywall",
+      "note": "Speeds of 100 kt or more are written as P99",
+      "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - Speeds of 100 kt or more are written as P99"
     },
     "WIND_VARIATION_SPAN": {
       "source_id": "wmo-782",

@@ -159,7 +159,9 @@ export interface paths {
         put?: never;
         /**
          * Check TAC
-         * @description Check TAC against the ICAO and WMO rules, without converting it.
+         * @description Check TAC against the ICAO and WMO rules, and tell what a conversion would leave out.
+         *
+         *     Nothing is recorded: a check is not a conversion.
          */
         post: operations["lint_tac_api_v1_lint_tac_post"];
         delete?: never;
@@ -2453,6 +2455,12 @@ export interface operations {
                      */
                     iwxxm_version?: "2025-2" | "2023-1";
                     /**
+                     * Keep Remarks
+                     * @description METAR and SPECI: write the text after RMK as a comment at the end of the IWXXM
+                     * @default false
+                     */
+                    keep_remarks?: boolean;
+                    /**
                      * Product
                      * @description TAC product
                      * @enum {string}
@@ -2486,6 +2494,12 @@ export interface operations {
                      * @enum {string}
                      */
                     iwxxm_version?: "2025-2" | "2023-1";
+                    /**
+                     * Keep Remarks
+                     * @description METAR and SPECI: write the text after RMK as a comment at the end of the IWXXM
+                     * @default false
+                     */
+                    keep_remarks?: boolean;
                     /**
                      * Product
                      * @description TAC product

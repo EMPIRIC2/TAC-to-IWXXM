@@ -278,7 +278,7 @@ def test_swxa_spacewx_membership_branches() -> None:
             "DTG: 20201108/0100Z\nSWXC: DONLON\nSWX EFFECT: HF COM\nOBS SWX: 08/0100Z SEV HF COM\n",
             start=0,
         )
-    assert any(i.code == "UNKNOWN_WMO_MEMBERSHIP" for i in issues)
+    assert any(i.code == "VALUE_NOT_LISTED" for i in issues)
 
     with patch.object(membership, "is_member", return_value=True):
         mod_issues = _check_swxa_spacewx_membership(

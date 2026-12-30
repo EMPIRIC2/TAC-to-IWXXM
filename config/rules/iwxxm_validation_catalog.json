@@ -638,8 +638,8 @@
     },
     {
       "code": "VAA_LINE_UNREADABLE",
-      "severity": "warning",
-      "message_template": "Text in a volcanic ash advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST VA CLD +6 HR: 23/0720Z NO VA EXP), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "severity": "error",
+      "message_template": "Text in a volcanic ash advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Write the line as the ICAO template does (for example FCST VA CLD +6 HR: 23/0720Z NO VA EXP), or say NOT AVBL or NOT PROVIDED when there is no value.",
       "product": "vaa",
       "tags": [
         "convert",
@@ -661,8 +661,8 @@
     },
     {
       "code": "TCA_LINE_UNREADABLE",
-      "severity": "warning",
-      "message_template": "Text in a tropical cyclone advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Conversion can continue. Write the line as the ICAO template does (for example FCST MAX WIND +6 HR: 45KT), or say NOT AVBL or NOT PROVIDED when there is no value.",
+      "severity": "error",
+      "message_template": "Text in a tropical cyclone advisory line could not be read and was left out of the IWXXM. The message names the line and quotes the text. Write the line as the ICAO template does (for example FCST MAX WIND +6 HR: 45KT), or say NOT AVBL or NOT PROVIDED when there is no value.",
       "product": "tca",
       "tags": [
         "convert",

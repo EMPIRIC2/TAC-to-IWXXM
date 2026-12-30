@@ -13,7 +13,6 @@ from tac_validate.product_rules_pkg._common import (  # noqa: F401
     _body_span,
     _check_c1_multi_report,
     _check_metar_speci_field_order,
-    _check_phenomenon_membership,
     _check_r8_pack,
     _cloud_candidate_tokens,
     _emit_token_info,
@@ -39,9 +38,10 @@ from tac_validate.product_rules_pkg.taf import _check_taf
 from tac_validate.product_rules_pkg.tca import _check_tca
 from tac_validate.product_rules_pkg.vaa import _check_vaa
 from tac_validate.product_rules_pkg.vona import _check_vona
+from tac_validate.value_bounds import check_value_bounds
 
 
-def check_product_rules(
+def _template_rules(
     tac_text: str,
     product: str,
     *,
@@ -127,6 +127,32 @@ def check_product_rules(
     if product == "VONA":
         return _check_vona(tac_text)
     return []
+
+
+def check_product_rules(
+    tac_text: str,
+    product: str,
+    *,
+    profile: str = "annex3",
+) -> list[Issue]:
+    """
+    Run the template rules and the value rules after parse-gate success.
+
+    Parameters
+    ----------
+    tac_text : str
+        Raw TAC text.
+    product : str
+        F6 product id.
+    profile : str, optional
+        ``annex3`` or ``iwxxm_us``. The value rules are the same for each. By default ``'annex3'``.
+
+    Returns
+    -------
+    list[Issue]
+        Findings with spans when possible.
+    """
+    return _template_rules(tac_text, product, profile=profile) + check_value_bounds(tac_text, product)
 
 
 __all__ = ["check_product_rules"]

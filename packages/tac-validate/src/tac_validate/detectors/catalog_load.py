@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable, Mapping, Sequence
+from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 from typing import Any, Literal
@@ -22,6 +23,24 @@ from tac_validate.product_rules_pkg._common import _strip_research_refs
 from tac_validate.theme_checks import lint_profile
 
 _AHL_HEADING_LINE = _tac_patterns.AHL_HEADING_LINE_BBB3
+
+
+@lru_cache(maxsize=1)
+def _builtin_packs() -> dict[str, DetectorPack]:
+    """
+    Read the packs of the package once; one check of a METAR needs them six times.
+
+    Returns
+    -------
+    dict[str, DetectorPack]
+        Packs by id.
+    """
+    packs: dict[str, DetectorPack] = {}
+    for entry in resources.files("tac_validate").joinpath("data", "detectors").iterdir():
+        if entry.name.endswith((".yaml", ".yml")):
+            pack = _parse_pack(yaml.safe_load(entry.read_text(encoding="utf-8")), source_path=f"builtin:{entry.name}")
+            packs[pack.id] = pack
+    return packs
 
 
 def load_detector_catalog(profile: str | None = None) -> dict[str, DetectorPack]:
@@ -43,14 +62,7 @@ def load_detector_catalog(profile: str | None = None) -> dict[str, DetectorPack]
     dict[str, DetectorPack]
         Load builtin detector packs plus optional ``TAC_VALIDATE_DETECTOR_DIR``.
     """
-    catalog: dict[str, DetectorPack] = {}
-    root = resources.files("tac_validate").joinpath("data", "detectors")
-    for entry in root.iterdir():
-        name = entry.name
-        if name.endswith((".yaml", ".yml")):
-            text = entry.read_text(encoding="utf-8")
-            pack = _parse_pack(yaml.safe_load(text), source_path=f"builtin:{name}")
-            catalog[pack.id] = pack
+    catalog = dict(_builtin_packs())
     overlay = os.environ.get(ENV_DETECTOR_DIR, "").strip()
     if overlay:
         overlay_path = Path(overlay)

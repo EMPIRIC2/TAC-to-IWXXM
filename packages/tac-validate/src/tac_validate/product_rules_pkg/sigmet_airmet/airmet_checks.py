@@ -8,6 +8,7 @@ from __future__ import annotations
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
 from tac_validate.product_rules_pkg.sigmet_airmet.common_sigmet import *
+from tac_validate.value_bounds.listed import has_typed_status
 
 
 def _check_airmet_a1(*, start: int, end: int, upper: str) -> list[Issue]:
@@ -153,7 +154,7 @@ def _check_airmet_a2(*, start: int, end: int, upper: str) -> list[Issue]:
             body_end=end,
             token=obs.group(0),
         )
-    else:
+    elif not has_typed_status(core, "AIRMET"):
         _emit_token_info(
             issues,
             code="MISSING_OBS_OR_FCST",

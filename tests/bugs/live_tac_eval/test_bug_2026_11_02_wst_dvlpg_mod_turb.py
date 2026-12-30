@@ -222,13 +222,13 @@ def test_mod_turb_sigmet_convert_fail_closed_with_clear_message() -> None:
     assert not re.search(r"\b(?:ADR-|EV-|Corpus:)\b", messages, flags=re.I)
 
 
-def test_mod_turb_sigmet_lint_unknown_membership_error() -> None:
-    """Failure/lint: MOD TURB on SIGMET stays UNKNOWN_WMO_MEMBERSHIP error."""
+def test_mod_turb_sigmet_lint_value_not_listed() -> None:
+    """Failure/lint: MOD TURB on SIGMET is a typed value that the WMO list does not have."""
     report = lint(_FQBE_MOD_TURB, product="SIGMET")
-    membership = [i for i in report.issues if i.code == "UNKNOWN_WMO_MEMBERSHIP"]
-    assert membership
-    assert all(i.severity == "error" for i in membership)
-    assert any("MOD TURB" in i.message for i in membership)
+    marks = [i for i in report.issues if i.code == "VALUE_NOT_LISTED"]
+    assert [(i.severity, _FQBE_MOD_TURB[i.start : i.end]) for i in marks] == [
+        ("warning", "MOD TURB")
+    ]
 
 
 def test_sev_turb_sigmet_convert_ok() -> None:
@@ -246,11 +246,7 @@ def test_sev_turb_sigmet_convert_ok() -> None:
 def test_sev_turb_sigmet_lint_no_mod_turb_membership() -> None:
     """Success/lint: SEV TURB does not emit membership on the phenomenon."""
     report = lint(_FQBE_SEV_TURB, product="SIGMET")
-    membership = [i for i in report.issues if i.code == "UNKNOWN_WMO_MEMBERSHIP"]
-    assert not any(
-        "SEV TURB" in i.message or "SEV_TURB" in i.message for i in membership
-    )
-    assert not any("MOD TURB" in i.message for i in membership)
+    assert "VALUE_NOT_LISTED" not in {i.code for i in report.issues}
 
 
 def test_airmet_mod_turb_convert_ok() -> None:
