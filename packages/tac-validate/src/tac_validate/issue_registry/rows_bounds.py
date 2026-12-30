@@ -150,7 +150,7 @@ ISSUES_BOUNDS: tuple[IssueSpec, ...] = (
         "VALUE_NOT_LISTED",
         "warning",
         "{token} is not in the WMO list for this group. It stays as typed, and it can be left out of the IWXXM.",
-        tags=("membership", "wmo", "phenomenon", "sigmet", "airmet", "swxa"),
+        tags=("membership", "wmo", "phenomenon", "sigmet", "airmet", "swxa", "tca"),
     ),
 )
 
