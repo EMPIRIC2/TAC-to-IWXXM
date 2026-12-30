@@ -1,8 +1,8 @@
-"""OurAirports coordinate lookup with an in-process cache.
+"""OurAirports coordinate lookup from the files that ship with this package.
 
 3-letter ids are read from ``navaids.csv``. 4-letter ids are read from
-``airports.csv`` column ``ident``. A miss, an ambiguous ident, or any
-download error is ``SourceUnavailable``.
+``airports.csv`` column ``ident``. A miss or an ambiguous ident is
+``SourceUnavailable``. A lookup never opens a connection.
 
 Public import paths stay on this module; implementations live in
 ``sources``, ``csv_index``, and ``models``.
@@ -16,25 +16,21 @@ from typing import cast
 from reference_lookup.csv_index import index_csv
 from reference_lookup.exceptions import SourceUnavailable
 from reference_lookup.sources import (
-    AIRPORTS_URL,
-    NAVAIDS_URL,
-    TIMEOUT_SECONDS,
     CoordinateSource,
     CsvCoordinateSource,
-    LiveOurAirportsSource,
+    ShippedSource,
     UnavailableSource,
-    read_csvs,
+    shipped_index,
 )
 
 # Compatibility aliases for private helpers used by existing tests.
 _index = index_csv
-_read = read_csvs
 _Unavailable = UnavailableSource
 
 _override: CoordinateSource | None = None
 _override_set = False
-_live: LiveOurAirportsSource | None = None
 _UNAVAILABLE = UnavailableSource()
+_SHIPPED = ShippedSource()
 
 
 def set_coordinate_source(source: CoordinateSource | None) -> None:
@@ -51,24 +47,9 @@ def set_coordinate_source(source: CoordinateSource | None) -> None:
     _override_set = source is not None
 
 
-def live_source() -> LiveOurAirportsSource:
-    """
-    Return the process-wide live source.
-
-    Returns
-    -------
-    LiveOurAirportsSource
-        Shared downloader for this process.
-    """
-    global _live
-    if _live is None:
-        _live = LiveOurAirportsSource()
-    return _live
-
-
 def current_source() -> CoordinateSource:
     """
-    Return the injected source, a closed source under pytest, or the live source.
+    Return the injected source, a closed source under pytest, or the shipped source.
 
     Returns
     -------
@@ -79,7 +60,7 @@ def current_source() -> CoordinateSource:
         return cast(CoordinateSource, _override)
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return _UNAVAILABLE
-    return live_source()
+    return _SHIPPED
 
 
 def lookup_coordinate(ident: str) -> tuple[float, float]:
@@ -110,16 +91,13 @@ def lookup_coordinate(ident: str) -> tuple[float, float]:
 
 
 __all__ = [
-    "AIRPORTS_URL",
-    "NAVAIDS_URL",
-    "TIMEOUT_SECONDS",
     "CoordinateSource",
     "CsvCoordinateSource",
-    "LiveOurAirportsSource",
+    "ShippedSource",
     "SourceUnavailable",
     "UnavailableSource",
     "current_source",
-    "live_source",
     "lookup_coordinate",
     "set_coordinate_source",
+    "shipped_index",
 ]

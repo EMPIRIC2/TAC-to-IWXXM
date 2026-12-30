@@ -123,7 +123,7 @@ dependencies. Later sections (**Component Details**) expand each row.
 | E2E workspace | Cross-app tests | `apps/e2e/` | backend, frontend |
 | Auth library | Supabase Auth JWT verify (Auth-only, JWKS) | `packages/auth/` | PyJWT + httpx JWKS |
 | tac2iwxxm | TAC → IWXXM (7 products, bulletin split, profiles); decode re-export window | `packages/tac2iwxxm/` | tac-validate (optional), tac-decoding (re-export), reference-lookup, vendor; PyO3 required at cutover |
-| reference-lookup | Station and navaid coordinates for convert (general TAC conversion) | `packages/reference-lookup/` | OurAirports public-domain files; checked-in table remains the fallback |
+| reference-lookup | Station and navaid coordinates for convert (general TAC conversion) | `packages/reference-lookup/` | OurAirports public-domain files that ship with the package (no download at run time, D-049); checked-in table remains the fallback |
 | tac-decoding | TAC → natural-language decode + glossary + Decoding catalog (live decode) | `packages/tac-decoding/` | , (no FastAPI/Supabase); MIT; PyPI `tac-decoding` |
 | tac-validate | TAC lint / shared rule pack | `packages/tac-validate/` | , (no FastAPI/Supabase) |
 | iwxxm-validate | XSD + Schematron (IWXXM validation engine) | `packages/iwxxm-validate/` | official pin cache; optional vendor materialization |

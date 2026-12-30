@@ -1,6 +1,6 @@
 """Coordinate lookup for convert.
 
-The live source is OurAirports. Callers inject a fixture in tests.
+The locations are OurAirports files in this package. Callers inject a fixture in tests.
 """
 
 from reference_lookup.lookup import (

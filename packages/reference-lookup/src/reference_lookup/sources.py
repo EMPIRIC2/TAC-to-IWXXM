@@ -1,19 +1,16 @@
-"""Coordinate source implementations (CSV fixture and live OurAirports)."""
+"""Coordinate source implementations (CSV text and the shipped OurAirports files)."""
 
 from __future__ import annotations
 
-import csv
+from functools import cache
+from pathlib import Path
 from typing import Protocol
-
-import httpx
 
 from reference_lookup.csv_index import index_csv
 from reference_lookup.exceptions import SourceUnavailable
 from reference_lookup.models import IdentIndex
 
-NAVAIDS_URL = "https://davidmegginson.github.io/ourairports-data/navaids.csv"
-AIRPORTS_URL = "https://davidmegginson.github.io/ourairports-data/airports.csv"
-TIMEOUT_SECONDS = 10.0
+_DATA = Path(__file__).resolve().parent / "data"
 
 
 class CoordinateSource(Protocol):
@@ -108,52 +105,26 @@ class CsvCoordinateSource:
         -------
         tuple[float, float]
             Latitude and longitude in decimal degrees.
-
-        Raises
-        ------
-        SourceUnavailable
-            When the id is missing, ambiguous, or the wrong shape.
         """
-        key = ident.strip().upper()
-        if len(key) == 3 and key.isalpha():
-            groups = self._navaids
-        elif len(key) == 4 and key.isalnum():
-            groups = self._airports
-        else:
-            raise SourceUnavailable(key)
-        point = groups.unique_point(key)
-        if point is None:
-            raise SourceUnavailable(key)
-        return point.as_tuple()
+        key, name = _key_and_file(ident)
+        return _only_point(self._navaids if name == "navaids" else self._airports, key)
 
 
-class LiveOurAirportsSource:
+class ShippedSource:
     """
-    Download each OurAirports file once per instance, then reuse the maps.
+    The OurAirports locations that ship with this package. It opens no connection.
+
+    ``scripts/utilities/update_reference_locations.py`` refreshes the files.
 
     Attributes
     ----------
-    _client :
-        Optional injected HTTP client.
-    _parsed :
-        Cached maps after the first successful download.
+    lookup :
+        Method that returns the one coordinate of an ident.
     """
-
-    def __init__(self, client: httpx.Client | None = None) -> None:
-        """
-        __init__.
-
-        Parameters
-        ----------
-        client : httpx.Client | None, optional
-            Optional HTTP client. The default client uses a 10-second timeout.
-        """
-        self._client = client
-        self._parsed: CsvCoordinateSource | None = None
 
     def lookup(self, ident: str) -> tuple[float, float]:
         """
-        Download on the first call, then answer from memory.
+        Return the one coordinate for ``ident``.
 
         Parameters
         ----------
@@ -165,49 +136,77 @@ class LiveOurAirportsSource:
         tuple[float, float]
             Latitude and longitude in decimal degrees.
         """
-        if self._parsed is None:
-            self._parsed = self._download()
-        return self._parsed.lookup(ident)
-
-    def _download(self) -> CsvCoordinateSource:
-        """
-        Fetch both CSV files.
-
-        Returns
-        -------
-        CsvCoordinateSource
-            Parsed maps.
-
-        Raises
-        ------
-        SourceUnavailable
-            When the download or the CSV text fails.
-        """
-        if self._client is None:
-            with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
-                return read_csvs(client)
-        return read_csvs(self._client)
+        key, name = _key_and_file(ident)
+        return _only_point(shipped_index(name), key)
 
 
-def read_csvs(client: httpx.Client) -> CsvCoordinateSource:
+@cache
+def shipped_index(name: str) -> IdentIndex:
     """
-    Download both files with ``client`` and parse them.
+    Read one shipped file on its first use.
 
     Parameters
     ----------
-    client : httpx.Client
-        HTTP client.
+    name : str
+        ``navaids`` or ``airports``.
 
     Returns
     -------
-    CsvCoordinateSource
-        Parsed maps.
+    IdentIndex
+        Coordinates by ident.
     """
-    try:
-        navaids = client.get(NAVAIDS_URL)
-        airports = client.get(AIRPORTS_URL)
-        navaids.raise_for_status()
-        airports.raise_for_status()
-        return CsvCoordinateSource(navaids.text, airports.text)
-    except (httpx.HTTPError, ValueError, csv.Error) as exc:
-        raise SourceUnavailable(str(exc)) from exc
+    return index_csv((_DATA / f"{name}.csv").read_text(encoding="utf-8"))
+
+
+def _key_and_file(ident: str) -> tuple[str, str]:
+    """
+    Tell which file holds an ident.
+
+    Parameters
+    ----------
+    ident : str
+        Requested identifier.
+
+    Returns
+    -------
+    tuple[str, str]
+        Ident in upper case, and ``navaids`` or ``airports``.
+
+    Raises
+    ------
+    SourceUnavailable
+        When the ident is neither a 3-letter nor a 4-character id.
+    """
+    key = ident.strip().upper()
+    if len(key) == 3 and key.isalpha():
+        return key, "navaids"
+    if len(key) == 4 and key.isalnum():
+        return key, "airports"
+    raise SourceUnavailable(key)
+
+
+def _only_point(index: IdentIndex, key: str) -> tuple[float, float]:
+    """
+    Return the only coordinate of an ident.
+
+    Parameters
+    ----------
+    index : IdentIndex
+        Coordinates by ident.
+    key : str
+        Ident in upper case.
+
+    Returns
+    -------
+    tuple[float, float]
+        Latitude and longitude in decimal degrees.
+
+    Raises
+    ------
+    SourceUnavailable
+        When the ident is missing or has more than one coordinate.
+    """
+    point = index.unique_point(key)
+    if point is None:
+        raise SourceUnavailable(key)
+    return point.as_tuple()

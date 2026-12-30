@@ -291,6 +291,12 @@ still carry an IWXXM document with `translationFailedTAC` (see
 
 `iwxxm` holds one report, not the COLLECT envelope of a bulletin.
 
+**Time of each step.** The answer has a `Server-Timing` header with the milliseconds of each step,
+in this order: `split`, `lint`, `checks`, `convert`, `statistics`, `webhooks`, `station_health`.
+A step that did not run is absent. The times of several reports are added together. A slow answer
+with short steps waited before the conversion started, or in the network. `GET /metrics` of each API
+copy has the same steps in `conversion_step_duration_seconds`.
+
 **Errors of this route**
 
 | Status | `code` | When |
