@@ -5,18 +5,26 @@
  */
 import type { FieldChecks } from '@/hooks/useFieldChecks';
 import type { TacFormControl } from '@/hooks/useTacForm';
+import type { Choice } from '../../workpages/ChoiceField';
 import {
-  FIELD_INFO,
   FORM_COPY,
   UNIT_EXAMPLES,
   wasText,
   type FieldInfo,
 } from '@/utils/convertFormCopy';
+import { cornerCount, fieldInfo, HAZARD_COPY } from '@/utils/convertHazardCopy';
 import { unitsOf } from '@/utils/tacForm/actions';
+import { areaStatus } from '@/utils/tacForm/corners';
 import { parseTac } from '@/utils/tacForm/parse';
 import { statusOf, type FieldStatus } from '@/utils/tacForm/status';
-import type { TacField, TacForm } from '@/utils/tacForm/types';
-import { fieldOf, pathOf, repeated } from '@/utils/tacForm/types';
+import type { FormReportType, TacField, TacForm } from '@/utils/tacForm/types';
+import {
+  fieldOf,
+  isHazardType,
+  isLabelType,
+  pathOf,
+  repeated,
+} from '@/utils/tacForm/types';
 import { hasUnit, type TacUnits } from '@/utils/tacForm/units';
 
 /**
@@ -35,7 +43,7 @@ export interface FormView {
  * // infoOf('0.wind').label; // 'Wind'
  */
 export function infoOf(id: string): FieldInfo {
-  return FIELD_INFO[pathOf(id).name] as FieldInfo;
+  return fieldInfo(pathOf(id).name);
 }
 
 /**
@@ -44,7 +52,10 @@ export function infoOf(id: string): FieldInfo {
  * // labelOf('cloud#1', 3); // 'Cloud 2'
  */
 export function labelOf(id: string, boxes: number): string {
-  const { index } = pathOf(id);
+  const { index, name } = pathOf(id);
+  if (name === 'kind') {
+    return FORM_COPY.change;
+  }
   const { label } = infoOf(id);
   return index !== null && boxes > 1 ? `${label} ${index + 1}` : label;
 }
@@ -93,16 +104,78 @@ export function spanOf(form: TacForm, field: TacField): { start: number; end: nu
   };
 }
 
+const ONE_POSITION =
+  /\d+ degrees \d+ minutes (?:north|south) \d+ degrees \d+ minutes (?:east|west)/;
+const POSITIONS = new RegExp(
+  `${ONE_POSITION.source}(?: - ${ONE_POSITION.source}){2,}`,
+  'g',
+);
+
+/** Words of a line with a label: without the label, and corners as a number. */
+function lineWords(text: string): string {
+  return text
+    .replace(/^[^:]*: /, '')
+    .replace(POSITIONS, (all) => cornerCount(all.split(' - ').length));
+}
+
+/** Words that the service gives, as the form shows them. */
+function plainWords(type: FormReportType, field: TacField, text: string): string {
+  if (field.id === 'fir') {
+    return HAZARD_COPY.region;
+  }
+  if (field.id === 'extent') {
+    // Of `WI 250NM OF TC CENTRE` only the distance needs words.
+    return text.split('; ').find((part) => /\d/.test(part)) ?? text;
+  }
+  if (isLabelType(type)) {
+    const words = lineWords(text);
+    // The name of a centre is its own words.
+    return words === field.text.replace(/\s+/g, ' ') ? '' : words;
+  }
+  return text === `Station ${field.text}` ? FORM_COPY.locationIndicator : text;
+}
+
 /**
- * Words or mark of a group. A station without a name in the answer is shown
- * as a location indicator.
+ * Words or mark of a group, from the service. For an area it also says how
+ * many corners there are.
  * @example
  * // groupStatus(view, field)?.level;
  */
 export function groupStatus(view: FormView, field: TacField): FieldStatus | null {
-  const status = statusOf(view.checks.answers, spanOf(view.control.form, field));
-  const isPlain = status?.level === 'ok' && status.text === `Station ${field.text}`;
-  return isPlain ? { level: 'ok', text: FORM_COPY.locationIndicator } : status;
+  const { type } = view.control.state;
+  const span = spanOf(view.control.form, field);
+  // The words of `AT` and `MOV` say nothing about the value.
+  const hasOwnWord = isHazardType(type) && field.id !== 'mwo';
+  const status = statusOf(view.checks.answers, span, hasOwnWord ? field : span);
+  if (status && status.level !== 'ok') {
+    return status;
+  }
+  if (field.id === 'area') {
+    return areaStatus(field.text);
+  }
+  return status && { level: 'ok', text: plainWords(type, field, status.text) };
+}
+
+/**
+ * Words or mark of a field with a value list: a finding of the service, else
+ * the words of the list.
+ * @param view - Form data
+ * @param field - Field
+ * @param choices - Official values
+ * @example
+ * // listStatus(view, field, [{ code: 'NC', words: 'No change' }])?.text;
+ */
+export function listStatus(
+  view: FormView,
+  field: TacField,
+  choices: readonly Choice[],
+): FieldStatus | null {
+  const status = groupStatus(view, field);
+  const value = field.text.replace(/\s+/g, ' ');
+  const words = choices.find((choice) => choice.code === value)?.words;
+  return words && (!status || status.level === 'ok')
+    ? { level: 'ok', text: words }
+    : status;
 }
 
 /**
@@ -131,4 +204,19 @@ export function boxCount(view: FormView, id: string): number {
     (box) => box.startsWith(`${base}#`) && !fieldOf(form, box),
   );
   return repeated(form, base).length + opened.length;
+}
+
+/**
+ * Class of a field for its mark and focus.
+ * @example
+ * // fieldClass('error', false); // 'tf-field tf-field--error'
+ */
+export function fieldClass(
+  level: FieldStatus['level'] | undefined,
+  isChosen: boolean,
+): string {
+  const mark = level === 'error' || level === 'warning' ? `tf-field--${level}` : '';
+  return ['tf-field', mark, isChosen ? 'tf-field--chosen' : '']
+    .filter(Boolean)
+    .join(' ');
 }

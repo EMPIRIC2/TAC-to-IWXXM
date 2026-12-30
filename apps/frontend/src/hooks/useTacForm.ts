@@ -11,7 +11,7 @@ import {
   UNDO_TARGET,
   type FormState,
 } from '@/utils/tacForm/actions';
-import type { LineReportType, TacForm } from '@/utils/tacForm/types';
+import type { FormReportType, TacForm } from '@/utils/tacForm/types';
 import { pathOf } from '@/utils/tacForm/types';
 
 /**
@@ -37,14 +37,14 @@ export interface TacFormControl {
 /**
  * Id of the input of a field.
  * @example
- * // inputId('0.cloud#1'); // 'tac-0-cloud-1'
+ * // inputId('FCST PSN +6 HR'); // 'tac-FCST-PSN-6-HR'
  */
 export function inputId(id: string): string {
-  return `tac-${id.replace(/[.#]/g, '-')}`;
+  return `tac-${id.replace(/\W+/g, '-')}`;
 }
 
 /** Part of a TAF that shows a field; the heading does not open one. */
-function rowOf(type: LineReportType, id: string): number | null {
+function rowOf(type: FormReportType, id: string): number | null {
   const { row, name } = pathOf(id);
   const isHeading =
     type !== 'TAF' || ['station', 'time', 'valid', UNDO_TARGET].includes(name);
@@ -70,7 +70,7 @@ function moveTo(root: HTMLElement | null, id: string): void {
  */
 export function useTacForm(
   root: RefObject<HTMLDivElement>,
-  type: LineReportType,
+  type: FormReportType,
   tac: string,
   onChange: (tac: string) => void,
 ): TacFormControl {

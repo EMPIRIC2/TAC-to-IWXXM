@@ -65,19 +65,33 @@ export function movedTo(checks: TacChecks, tac: string): TacChecks {
  * field, because the field itself can be right.
  * @param checks - Answers for this text
  * @param field - Place of the field
+ * @param value - Place of its words, when a part of the field has none to show
  * @example
  * // statusOf(checks, { start: 19, end: 25 });
  */
-export function statusOf(checks: TacChecks, field: TextPlace): FieldStatus | null {
-  const isInside = (item: Spanned) =>
-    hasPlace(item) && item.start >= field.start && item.end <= field.end;
-  const found = checks.issues.filter(isInside);
+export function statusOf(
+  checks: TacChecks,
+  field: TextPlace,
+  value: TextPlace = field,
+): FieldStatus | null {
+  const isIn = (place: TextPlace) => {
+    // The words of the last group can take the equals sign with them.
+    const last = checks.tac[place.end] === '=' ? place.end + 1 : place.end;
+    return (item: Spanned) =>
+      hasPlace(item) &&
+      item.start >= place.start &&
+      item.start < place.end &&
+      item.end <= last;
+  };
+  const found = checks.issues.filter(isIn(field));
   for (const level of ['error', 'warning'] as const) {
     const issue = found.find((one) => one.severity === level);
     if (issue) {
       return { level, text: issue.message };
     }
   }
-  const words = checks.segments.filter(isInside).map((segment) => segment.explanation);
+  const words = checks.segments
+    .filter(isIn(value))
+    .map((segment) => segment.explanation.replace(/=$/, ''));
   return words.length > 0 ? { level: 'ok', text: words.join('; ') } : null;
 }

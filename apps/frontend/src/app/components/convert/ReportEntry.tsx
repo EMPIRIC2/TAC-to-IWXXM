@@ -7,7 +7,6 @@ import { useState } from 'react';
 
 import { FORM_COPY, reportRemoved } from '@/utils/convertFormCopy';
 import { detectReportType, withoutHeading } from '@/utils/tacForm/detect';
-import type { LineReportType } from '@/utils/tacForm/types';
 import type { TacProduct } from '@/utils/tacProduct';
 import { WORK_COPY } from '@/utils/workPagesCopy';
 import { WorkTip } from '../workpages/WorkTip';
@@ -25,7 +24,6 @@ const REPORT_TYPES: readonly TacProduct[] = [
   'SWXA',
   'VONA',
 ];
-const LINE_TYPES: readonly string[] = ['METAR', 'SPECI', 'TAF'];
 
 /**
  * Way to enter a report.
@@ -144,9 +142,9 @@ export function ReportEntry(props: ReportEntryProps) {
           </button>
         </div>
       ) : null}
-      {mode === 'form' && LINE_TYPES.includes(type) ? (
+      {mode === 'form' ? (
         <ReportForm
-          type={type as LineReportType}
+          type={type}
           tac={tac}
           onChange={(text) => props.onChange(text, type)}
           onPasteReport={put}

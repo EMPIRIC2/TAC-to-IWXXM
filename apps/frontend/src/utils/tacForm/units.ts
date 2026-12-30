@@ -177,6 +177,7 @@ export function completed(id: string, value: string, units: TacUnits): string {
     qnh: [/^\d{4}$/, units.qnh, ''],
     vis: [/^(?:\d+ )?\d{1,2}(?:\/\d{1,2})?$/, '', units.vis === 'SM' ? 'SM' : ''],
     time: [/^\d{6}$/, '', 'Z'],
+    at: [/^\d{4}$/, '', 'Z'],
   };
   const ending = endings[pathOf(id).name];
   return ending?.[0].test(text) ? ending[1] + text + ending[2] : text;

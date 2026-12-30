@@ -2,27 +2,9 @@
  * Change one field of a report and leave every other character as it is.
  * [Corpus: ui-style §Convert] [Corpus: fr FR-109]
  */
-import type { LineReportType, TacField, TacForm } from './types';
+import { grammarOf } from './parse';
+import type { FormReportType, ReportGrammar, TacField, TacForm } from './types';
 import { fieldOf, pathOf } from './types';
-
-const HEADING = ['type', 'COR', 'AMD', 'station', 'time', 'AUTO', 'NIL', 'valid'];
-const BODY = [
-  'kind',
-  'period',
-  'wind',
-  'vis',
-  'rvr',
-  'wx',
-  'cloud',
-  'temp',
-  'qnh',
-  'recent',
-  'shear',
-  'trend',
-  'rmk',
-];
-/** Fields whose value has spaces; in the others a space ends the group. */
-const PHRASES = new Set(['wind', 'vis', 'recent', 'shear', 'trend', 'rmk']);
 
 /**
  * New text, with the place of the changed value in it.
@@ -35,46 +17,63 @@ export interface TacEdit {
   end: number;
 }
 
-/** Place of a field in the order of a report. */
-function rankOf(id: string): number {
-  const { row, name, index } = pathOf(id);
-  const heading = HEADING.indexOf(name);
-  const place = heading >= 0 ? heading : 10 + BODY.indexOf(name) * 10 + (index ?? 0);
-  return ((row ?? -1) + 1) * 1000 + place;
-}
-
 /**
- * Capital letters, and no white space that the field cannot hold.
+ * Text that a field can hold: capital letters, and no space that ends it.
+ * @param id - Field
+ * @param value - Typed text
+ * @param type - Report type
  * @example
  * // cleanValue('station', 'tt pp'); // 'TTPP'
  */
-export function cleanValue(id: string, value: string): string {
-  const text = value
-    .toUpperCase()
-    .replace(/[\s=]+/g, ' ')
-    .trimStart();
-  return PHRASES.has(pathOf(id).name) ? text : text.replaceAll(' ', '');
-}
-
-/** Text that stands before a new value: a space, and the word of the group. */
-function leadOf(form: TacForm, id: string): string {
-  const { row, name } = pathOf(id);
-  if (name === 'rmk') {
-    return ' RMK ';
-  }
-  const kind = name === 'period' ? fieldOf(form, `${row}.kind`)?.text : '';
-  return kind === 'FM' ? '' : ' ';
+export function cleanValue(
+  id: string,
+  value: string,
+  type: FormReportType = 'METAR',
+): string {
+  return grammarOf(type).clean(id, value);
 }
 
 /** Put a group where a report of this type has it. */
-function insert(form: TacForm, id: string, value: string): TacEdit {
-  const before = form.fields.filter((field) => rankOf(field.id) < rankOf(id)).at(-1);
+function insert(
+  grammar: ReportGrammar,
+  form: TacForm,
+  id: string,
+  value: string,
+): TacEdit {
+  const rank = grammar.rank(id);
+  const before = [
+    ...form.fields.filter((field) => grammar.rank(field.id) < rank),
+    ...form.other.filter(
+      (group) => (grammar.otherRank?.(group.text) ?? Infinity) < rank,
+    ),
+  ]
+    .sort((a, b) => a.start - b.start)
+    .at(-1);
   const at = before?.groupEnd ?? 0;
-  const lead = before ? leadOf(form, id) : '';
-  const tail = before || form.tac === '' ? '' : ' ';
+  const [words, close] = grammar.around(form, id, value);
+  const lead = before ? words : words.trimStart();
+  const tail = before || form.tac === '' ? close : `${close} `;
   const start = at + lead.length;
   return {
     tac: form.tac.slice(0, at) + lead + value + tail + form.tac.slice(at),
+    start,
+    end: start + value.length,
+  };
+}
+
+/** Write a group again with its words: `MOV W 10KT` in place of `STNR`. */
+function rewrite(
+  grammar: ReportGrammar,
+  form: TacForm,
+  field: TacField,
+  value: string,
+): TacEdit {
+  const [words, close] = grammar.around(form, field.id, value);
+  const lead = words.trimStart();
+  const start = field.groupStart + lead.length;
+  const head = form.tac.slice(0, field.groupStart);
+  return {
+    tac: head + lead + value + close + form.tac.slice(field.groupEnd),
     start,
     end: start + value.length,
   };
@@ -92,17 +91,9 @@ function cut(form: TacForm, field: TacField): TacEdit {
   };
 }
 
-/** A report always starts with its type and ends with an equals sign. */
-function framed(type: LineReportType, form: TacForm): TacForm {
-  if (form.tac.trim() === '') {
-    const word = { start: 0, end: type.length, groupStart: 0, groupEnd: type.length };
-    return {
-      tac: `${type}=`,
-      fields: [{ id: 'type', text: type, ...word }],
-      other: [],
-    };
-  }
-  return form;
+/** A report always starts with its title and ends with an equals sign. */
+function framed(grammar: ReportGrammar, form: TacForm): TacForm {
+  return form.tac.trim() === '' ? grammar.read(`${grammar.title}=`, []) : form;
 }
 
 /**
@@ -115,17 +106,22 @@ function framed(type: LineReportType, form: TacForm): TacForm {
  * // replaceGroup('METAR', form, 'wind', '18015KT').tac;
  */
 export function replaceGroup(
-  type: LineReportType,
+  type: FormReportType,
   form: TacForm,
   id: string,
   value: string,
 ): TacEdit {
+  const grammar = grammarOf(type);
   const field = fieldOf(form, id);
   if (value.trim() === '') {
     return field ? cut(form, field) : { tac: form.tac, start: 0, end: 0 };
   }
   if (!field) {
-    return insert(framed(type, form), id, value);
+    return insert(grammar, framed(grammar, form), id, value);
+  }
+  // An empty line and a movement have other words than the new value.
+  if (field.text === '' || pathOf(id).name === 'mov') {
+    return rewrite(grammar, form, field, value);
   }
   return {
     tac: form.tac.slice(0, field.start) + value + form.tac.slice(field.end),

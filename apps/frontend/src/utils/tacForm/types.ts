@@ -12,6 +12,64 @@
 export type LineReportType = 'METAR' | 'SPECI' | 'TAF';
 
 /**
+ * Report types about a hazard in a flight information region.
+ * @example
+ * // const type: HazardReportType = 'SIGMET';
+ */
+export type HazardReportType = 'SIGMET' | 'AIRMET';
+
+/**
+ * Report types with one label for each line.
+ * @example
+ * // const type: LabelReportType = 'VAA';
+ */
+export type LabelReportType = 'VAA' | 'TCA' | 'SWXA' | 'VONA';
+
+/**
+ * Report types with a form.
+ * @example
+ * // const type: FormReportType = 'VONA';
+ */
+export type FormReportType = LineReportType | HazardReportType | LabelReportType;
+
+/**
+ * Whether a report type is about a hazard in a region.
+ * @example
+ * // isHazardType('SIGMET'); // true
+ */
+export function isHazardType(type: FormReportType): type is HazardReportType {
+  return type === 'SIGMET' || type === 'AIRMET';
+}
+
+/**
+ * Whether a report type has one label for each line.
+ * @example
+ * // isLabelType('VAA'); // true
+ */
+export function isLabelType(type: FormReportType): type is LabelReportType {
+  return ['VAA', 'TCA', 'SWXA', 'VONA'].includes(type);
+}
+
+/**
+ * How one family of reports is read and written.
+ * @example
+ * // const grammar: ReportGrammar = grammarOf('SIGMET');
+ */
+export interface ReportGrammar {
+  /** First words of an empty report. */
+  title: string;
+  read: (tac: string, pins: TacPin[]) => TacForm;
+  /** Place of a field in the order of a report. */
+  rank: (id: string) => number;
+  /** Place of a text without a field; without it that text has no place. */
+  otherRank?: (text: string) => number;
+  /** Text before and after a value that is put in the report. */
+  around: (form: TacForm, id: string, value: string) => [string, string];
+  /** Text that the field can hold. */
+  clean: (id: string, value: string) => string;
+}
+
+/**
  * One field: `start` and `end` hold its value, `groupStart` and `groupEnd`
  * also hold a word that belongs to it, like `RMK`.
  * @example
