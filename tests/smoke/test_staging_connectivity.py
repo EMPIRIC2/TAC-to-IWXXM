@@ -135,13 +135,7 @@ async def test_staging_live_map_places_nonempty() -> None:
     async with httpx.AsyncClient(timeout=60.0) as client:
         response = await client.get(
             f"{api_url}/api/v1/live-map",
-            params={
-                "west": -180,
-                "south": -90,
-                "east": 180,
-                "north": 90,
-                "limit": 5,
-            },
+            params={"west": -180, "south": -90, "east": 180, "north": 90},
             headers=live_api_host_headers(),
         )
 

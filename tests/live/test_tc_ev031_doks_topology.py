@@ -61,7 +61,10 @@ def test_tc_ev031_003_public_convert_without_jwt_on_doks() -> None:
         convert = client.post(
             f"{api}/api/v1/convert",
             headers=headers,
-            json={"metars": ["METAR KJFK 031951Z 18010KT 10SM FEW050 22/12 A3012"]},
+            json={
+                "tac": "METAR KJFK 031951Z 18010KT 10SM FEW050 22/12 A3012",
+                "product": "metar",
+            },
         )
     assert convert.status_code == 200, convert.text[:400]
 

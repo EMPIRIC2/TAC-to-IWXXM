@@ -126,13 +126,10 @@ class TestLiveAPIAuthentication:
         assert response.status_code == 200, f"Conversion failed: {response.text}"
 
         data = response.json()
-        assert data.get("successful", 0) >= 1
-        assert len(data.get("results", [])) > 0
-
-        result = data["reports"][0]
-        assert "content" in result
-        assert len(result["iwxxm"]) > 0
-        assert "iwxxm" in result["iwxxm"].lower()
+        assert data["ok"] is True, data
+        (report,) = data["reports"]
+        assert report["ok"] is True, report["issues"]
+        assert "<iwxxm:METAR" in (report["iwxxm"] or "")
 
         # Performance check
         assert duration < CONVERSION_THRESHOLD, f"Conversion too slow: {duration:.2f}s > {CONVERSION_THRESHOLD}s"
@@ -233,15 +230,16 @@ class TestLiveAPIErrorHandling:
     @pytest.mark.live_api
     @pytest.mark.asyncio
     async def test_invalid_metar_handled_gracefully(self, live_client, verify_live_api_configured):
-        """Test invalid METAR is handled gracefully."""
+        """A report that cannot be converted is a 200 answer with ok false (TC-API-004)."""
         response = await live_client.post("/api/v1/convert", json={"tac": "INVALID METAR STRING", "product": "metar"})
 
-        # Should return 200 with error in results, or 400
-        assert response.status_code in [200, 400]
-
-        if response.status_code == 200:
-            data = response.json()
-            assert data.get("failed", 0) >= 1 or data.get("errors")
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["ok"] is False, data
+        (report,) = data["reports"]
+        assert report["ok"] is False, report
+        assert report["stopped_at"], report
+        assert any(issue["severity"] == "error" for issue in report["issues"]), report
 
 
 class TestLiveAPIAvailability:
