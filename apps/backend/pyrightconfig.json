@@ -17,8 +17,14 @@
     "src"
   ],
   "ignore": [
-    "src/**/*_mixin_*.py",
-    "src/**/*_part_*.py",
+    "src/clients/wmo_codelists_client_part_*.py",
+    "src/services/airport_reconciliation_part_*.py",
+    "src/services/schema_discovery_poller_part_*.py",
+    "src/services/schema_mirror_service_part_*.py",
+    "src/testing/metar_test_generator_part_*.py",
+    "src/utilities/codelist_parser_part_*.py",
+    "src/utilities/schema_registry_part_*.py",
+    "src/validation/semantic_rules_part_*.py",
     "src/api_http_helpers.py",
     "src/routers/health.py",
     "src/models/conversion.py"

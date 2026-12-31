@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from src.config import iwxxm_versions as versions
+from src.config.iwxxm_versions import lookup, project_root, schema_files
 
 
 class TestProjectRootDetection:
@@ -15,7 +16,7 @@ class TestProjectRootDetection:
         (root / "schemas" / "iwxxm" / "2025-2" / "IWXXM").mkdir(parents=True)
 
         monkeypatch.setenv("IWXXM_PROJECT_ROOT", str(root))
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
         assert detected == root.resolve()
 
@@ -28,7 +29,7 @@ class TestProjectRootDetection:
         monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
         monkeypatch.setenv("IWXXM_SCHEMAS_ROOT", str(schemas_root))
 
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
         assert detected == root.resolve()
 
@@ -36,15 +37,15 @@ class TestProjectRootDetection:
         """If IWXXM_PROJECT_ROOT exists but lacks versioned schemas, detection continues."""
         bad_root = tmp_path / "bad-root"
         bad_root.mkdir(parents=True)
-        fake_file = tmp_path / "x" / "y" / "z" / "iwxxm_versions.py"
+        fake_file = tmp_path / "x" / "y" / "z" / "iwxxm_versions" / "project_root.py"
         fake_file.parent.mkdir(parents=True)
         fake_file.write_text("# fake", encoding="utf-8")
 
-        monkeypatch.setattr(versions, "__file__", str(fake_file))
+        monkeypatch.setattr(project_root, "__file__", str(fake_file))
         monkeypatch.setenv("IWXXM_PROJECT_ROOT", str(bad_root))
         monkeypatch.setenv("IWXXM_SCHEMAS_ROOT", str(tmp_path / "missing-schemas"))
 
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
         assert isinstance(detected, Path)
 
@@ -53,15 +54,15 @@ class TestProjectRootDetection:
         root = tmp_path / "repo"
         schemas_root = root / "schemas" / "iwxxm"
         schemas_root.mkdir(parents=True)
-        fake_file = tmp_path / "m" / "n" / "o" / "iwxxm_versions.py"
+        fake_file = tmp_path / "m" / "n" / "o" / "iwxxm_versions" / "project_root.py"
         fake_file.parent.mkdir(parents=True)
         fake_file.write_text("# fake", encoding="utf-8")
 
-        monkeypatch.setattr(versions, "__file__", str(fake_file))
+        monkeypatch.setattr(project_root, "__file__", str(fake_file))
         monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
         monkeypatch.setenv("IWXXM_SCHEMAS_ROOT", str(schemas_root))
 
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
         assert isinstance(detected, Path)
 
@@ -74,41 +75,41 @@ class TestProjectRootDetection:
         monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
         monkeypatch.setenv("IWXXM_SCHEMAS_ROOT", str(schemas_candidate))
 
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
         assert detected == root.resolve()
 
     def test_detect_project_root_fallback_any_schemas_iwxxm(self, monkeypatch, tmp_path):
         """Without env vars, fallback loop should return parent containing schemas/iwxxm."""
-        fake_file = tmp_path / "a" / "b" / "c" / "iwxxm_versions.py"
+        fake_file = tmp_path / "a" / "b" / "c" / "iwxxm_versions" / "project_root.py"
         fake_file.parent.mkdir(parents=True)
         fake_file.write_text("# fake", encoding="utf-8")
         (tmp_path / "a" / "schemas" / "iwxxm").mkdir(parents=True)
 
         monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
         monkeypatch.delenv("IWXXM_SCHEMAS_ROOT", raising=False)
-        monkeypatch.setattr(versions, "__file__", str(fake_file))
+        monkeypatch.setattr(project_root, "__file__", str(fake_file))
 
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
         assert detected == (tmp_path / "a").resolve()
 
     def test_detect_project_root_ultimate_fallback_parent_chain(self, monkeypatch, tmp_path):
         """When no schema layout exists, detector returns four-level parent fallback."""
-        fake_file = tmp_path / "p" / "q" / "r" / "s" / "iwxxm_versions.py"
+        fake_file = tmp_path / "p" / "q" / "r" / "s" / "iwxxm_versions" / "project_root.py"
         fake_file.parent.mkdir(parents=True)
         fake_file.write_text("# fake", encoding="utf-8")
 
         monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
         monkeypatch.delenv("IWXXM_SCHEMAS_ROOT", raising=False)
-        monkeypatch.setattr(versions, "__file__", str(fake_file))
+        monkeypatch.setattr(project_root, "__file__", str(fake_file))
 
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
-        assert detected == fake_file.parent.parent.parent.parent
+        assert detected == fake_file.parent.parent.parent.parent.parent
 
     def test_detect_project_root_prefers_vendor_iwxxm_subdirectory(self, monkeypatch, tmp_path):
-        fake_file = tmp_path / "apps" / "backend" / "src" / "config" / "iwxxm_versions.py"
+        fake_file = tmp_path / "apps" / "backend" / "src" / "config" / "iwxxm_versions" / "project_root.py"
         fake_file.parent.mkdir(parents=True)
         fake_file.write_text("# fake", encoding="utf-8")
         vendor_iwxxm = tmp_path / "vendor" / "schemas" / "iwxxm"
@@ -116,9 +117,9 @@ class TestProjectRootDetection:
 
         monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
         monkeypatch.delenv("IWXXM_SCHEMAS_ROOT", raising=False)
-        monkeypatch.setattr(versions, "__file__", str(fake_file))
+        monkeypatch.setattr(project_root, "__file__", str(fake_file))
 
-        detected = versions._detect_project_root()
+        detected = project_root._detect_project_root()
 
         assert detected == tmp_path.resolve()
 
@@ -172,7 +173,7 @@ class TestGetVersionConfig:
         assert "namespace_uri" in cfg
 
     def test_normalized_deprecated_version_raises(self, monkeypatch):
-        monkeypatch.setattr(versions, "VERSION_REMAPPING", {"legacy_alias": "2021-2"})
+        monkeypatch.setattr(lookup, "VERSION_REMAPPING", {"legacy_alias": "2021-2"})
 
         with pytest.raises(versions.VersionDeprecatedError):
             versions.get_version_config("legacy_alias")
@@ -209,8 +210,8 @@ class TestSchemaResolution:
             "codelists_dir": "rule",
         }
 
-        monkeypatch.setattr(versions, "PROJECT_ROOT", tmp_path)
-        monkeypatch.setattr(versions, "get_version_config", lambda _version: fake_config)
+        monkeypatch.setattr(schema_files, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setattr(schema_files, "get_version_config", lambda _version: fake_config)
 
         resolved = versions.resolve_schema_file("2025-2", "xsd")
 
@@ -229,8 +230,8 @@ class TestSchemaResolution:
             "codelists_dir": "rule",
         }
 
-        monkeypatch.setattr(versions, "PROJECT_ROOT", tmp_path)
-        monkeypatch.setattr(versions, "get_version_config", lambda _version: fake_config)
+        monkeypatch.setattr(schema_files, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setattr(schema_files, "get_version_config", lambda _version: fake_config)
 
         assert versions.resolve_schema_file("2025-2", "schematron") == schematron_path
         assert versions.resolve_schema_file("2025-2", "codelists") == codelists_path
@@ -243,8 +244,8 @@ class TestSchemaResolution:
             "codelists_dir": "rule",
         }
 
-        monkeypatch.setattr(versions, "PROJECT_ROOT", tmp_path)
-        monkeypatch.setattr(versions, "get_version_config", lambda _version: fake_config)
+        monkeypatch.setattr(schema_files, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setattr(schema_files, "get_version_config", lambda _version: fake_config)
 
         with pytest.raises(FileNotFoundError, match=r".*"):
             versions.resolve_schema_file("2025-2", "xsd")

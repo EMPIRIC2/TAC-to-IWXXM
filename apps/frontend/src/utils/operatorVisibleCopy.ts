@@ -14,15 +14,16 @@ import {
 } from '@/utils/liveMapModes';
 import { LIVE_MAP_ACTIVE_EMPTY, LIVE_MAP_FILTER_ACTIVE } from '@/utils/liveMapValidity';
 import * as C from './operatorVisibleCopyConsts';
-import { OPERATOR_VISIBLE_COPY_PART1 } from './operatorVisibleCopy.part1';
-import { OPERATOR_VISIBLE_COPY_PART2 } from './operatorVisibleCopy.part2';
-import { OPERATOR_VISIBLE_COPY_PART3 } from './operatorVisibleCopy.part3';
 import { BREAKDOWN_COPY_ENTRIES } from './breakdownCopy';
 import { FORM_COPY_ENTRIES } from './convertFormCopy';
 import { GUIDED_COPY_ENTRIES } from './convertGuidedCopy';
 import { HAZARD_COPY_ENTRIES } from './convertHazardCopy';
 import { workPagesCopyEntries } from './workPagesCopy';
-import { collectPhase3Copy } from './operatorVisibleCopy.part4';
+import { CONVERSION_METADATA_COPY_ENTRIES } from './conversionMetadataCopyCatalog';
+import { DECODE_VISUALS_COPY_ENTRIES } from './decodeVisualsCopyCatalog';
+import { LIVE_MAP_COPY_ENTRIES } from './liveMapCopyCatalog';
+import { collectReferencePagesCopy } from './referencePagesCopyCatalog';
+import { SHELL_COPY_ENTRIES } from './shellCopyCatalog';
 import { BETA_PAGES_COPY_CATALOG } from './betaPagesCopyCatalog';
 
 export type { OperatorVisibleCopyEntry } from '@/models/operatorCopy';
@@ -34,15 +35,34 @@ export type { OperatorVisibleCopyEntry } from '@/models/operatorCopy';
  */
 export function collectOperatorVisibleCopy(): OperatorVisibleCopyEntry[] {
   const entries: OperatorVisibleCopyEntry[] = [
-    ...OPERATOR_VISIBLE_COPY_PART1,
-    ...OPERATOR_VISIBLE_COPY_PART2,
-    ...OPERATOR_VISIBLE_COPY_PART3,
+    { id: 'help.one-pager-url', text: C.OPERATOR_ONE_PAGER_URL },
+    { id: 'help.handbook-url', text: C.OPERATOR_HANDBOOK_URL },
+    ...DECODE_VISUALS_COPY_ENTRIES,
+    ...LIVE_MAP_COPY_ENTRIES,
+    {
+      id: 'site-terms.title',
+      text: C.SITE_TERMS_TITLE,
+    },
+    {
+      id: 'site-terms.body',
+      text: C.SITE_TERMS_BODY,
+    },
+    {
+      id: 'site-terms.checkbox',
+      text: C.SITE_TERMS_CHECKBOX,
+    },
+    {
+      id: 'site-terms.continue',
+      text: C.SITE_TERMS_CONTINUE,
+    },
+    ...CONVERSION_METADATA_COPY_ENTRIES,
+    ...SHELL_COPY_ENTRIES,
     ...workPagesCopyEntries(),
     ...BREAKDOWN_COPY_ENTRIES,
     ...FORM_COPY_ENTRIES,
     ...HAZARD_COPY_ENTRIES,
     ...GUIDED_COPY_ENTRIES,
-    ...collectPhase3Copy(),
+    ...collectReferencePagesCopy(),
     ...BETA_PAGES_COPY_CATALOG,
     { id: 'decode-visuals.no-station', text: DECODE_VISUALS_NO_STATION },
     { id: 'live-map.filter-active', text: LIVE_MAP_FILTER_ACTIVE },

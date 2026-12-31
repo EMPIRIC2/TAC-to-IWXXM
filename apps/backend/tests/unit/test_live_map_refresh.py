@@ -7,8 +7,7 @@ from datetime import UTC, datetime
 
 import pytest
 from src.services import database
-from src.services import live_map_cache as live_map_cache_mod
-from src.services.live_map_cache import LiveMapCache, engine_for_url
+from src.services.live_map_cache import LiveMapCache, engine_for_url, report_times
 from src.services.live_map_refresh import (
     fetch_bbox,
     import_limit,
@@ -33,7 +32,7 @@ def _freeze_live_map_clock(monkeypatch: pytest.MonkeyPatch) -> None:
                 return frozen.replace(tzinfo=None)
             return frozen.astimezone(tz)  # type: ignore[arg-type]
 
-    monkeypatch.setattr(live_map_cache_mod, "datetime", _FrozenDateTime)
+    monkeypatch.setattr(report_times, "datetime", _FrozenDateTime)
 
 
 def _cache() -> LiveMapCache:
@@ -53,7 +52,7 @@ def _row(**overrides: object) -> dict[str, object]:
 
 
 def test_observed_at_accepts_unix_seconds() -> None:
-    from src.services.live_map_refresh import _observed_at
+    from src.services.live_map_refresh.report_parsing import _observed_at
 
     assert _observed_at(1_700_000_000) == datetime.fromtimestamp(1_700_000_000, UTC)
     assert _observed_at(1_700_000_000.5) == datetime.fromtimestamp(1_700_000_000.5, UTC)
@@ -359,7 +358,7 @@ def test_translate_report_records_success_and_failure(monkeypatch: pytest.Monkey
             return _Ok()
         return _Bad()
 
-    monkeypatch.setattr("src.services.live_map_refresh.convert_mod.convert", convert)
+    monkeypatch.setattr("src.services.live_map_refresh.translation.convert_mod.convert", convert)
     assert translate_report("METAR KJFK", "metar") == ("<iwxxm/>", [])
     assert translate_report("VAA", "vaa") == (None, ["Translation failed."])
     assert translate_report("TAF KJFK", "taf") == (None, ["Translation failed."])
@@ -446,7 +445,7 @@ async def test_refresh_region_skips_when_busy_and_uses_the_default_translator(
     def translate(tac: str, _product: str) -> tuple[str | None, list[str]]:
         return f"<done>{tac}</done>", []
 
-    monkeypatch.setattr("src.services.live_map_refresh.translate_report", translate)
+    monkeypatch.setattr("src.services.live_map_refresh.schedule.translate_report", translate)
 
     async def boom(_bbox: tuple[float, float, float, float]) -> list[dict[str, object]]:
         raise RuntimeError("down")
@@ -498,7 +497,7 @@ async def test_start_is_off_unless_requested(monkeypatch: pytest.MonkeyPatch) ->
     async def idle(*_args: object, **_kwargs: object) -> None:
         return None
 
-    monkeypatch.setattr("src.services.live_map_refresh.refresh_until", idle)
+    monkeypatch.setattr("src.services.live_map_refresh.schedule.refresh_until", idle)
     stop = start_live_map_refresh(cache)
     assert stop is not None
     await stop_live_map_refresh(stop)
@@ -524,6 +523,6 @@ async def test_api_lifespan_refreshes_only_when_enabled(monkeypatch: pytest.Monk
     async def idle(*_args: object, **_kwargs: object) -> None:
         return None
 
-    monkeypatch.setattr("src.services.live_map_refresh.refresh_until", idle)
+    monkeypatch.setattr("src.services.live_map_refresh.schedule.refresh_until", idle)
     async with database.database_lifespan(FastAPI()):
         assert True

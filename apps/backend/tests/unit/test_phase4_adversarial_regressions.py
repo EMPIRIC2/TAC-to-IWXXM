@@ -1,4 +1,4 @@
-"""Regression tests for the adversarial pass on the Beta page APIs (part 1: shared rules).
+"""Regression tests for the adversarial pass on the Beta page APIs: shared rules.
 
 Each test name starts with the finding id it covers (M1..M8, L1..L14).
 [Corpus: tests] [Corpus: api]

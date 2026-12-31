@@ -1,7 +1,7 @@
 """
 SoT drift CI for IWXXM supported versions (S046 / EV-038 / #851 / TC-EV038-004).
 
-Python ``iwxxm_versions.py`` is the runtime source of truth. A generated committed
+Python ``iwxxm_versions/releases.py`` is the runtime source of truth. A generated committed
 JSON artifact must match it; FE picker options and API defaults must agree.
 
 Path lock (T2.1): ``apps/frontend/src/generated/iwxxm_versions.json``

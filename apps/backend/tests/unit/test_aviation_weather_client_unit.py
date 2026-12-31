@@ -46,7 +46,7 @@ async def test_context_manager_sets_and_closes_client(monkeypatch: pytest.Monkey
         async def aclose(self):
             closed["value"] = True
 
-    monkeypatch.setattr("src.clients.aviation_weather_client.httpx.AsyncClient", _FakeAsyncClient)
+    monkeypatch.setattr("src.clients.aviation_weather_client.client.httpx.AsyncClient", _FakeAsyncClient)
 
     async with AviationWeatherClient(timeout=12.0) as client:
         assert client._client is not None

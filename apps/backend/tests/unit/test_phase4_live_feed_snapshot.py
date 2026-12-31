@@ -7,9 +7,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from src.services import live_map_cache_part_1 as part1
 from src.services import live_map_eval as eval_mod
-from src.services.live_map_cache import LiveMapCache, LiveMapReport, engine_for_url
+from src.services.live_map_cache import LiveMapCache, LiveMapReport, engine_for_url, report_times
 from src.services.live_map_eval import build_snapshot_from_places
 from src.services.live_map_eval_store import empty_snapshot
 
@@ -111,12 +110,12 @@ def test_cache_sets_received_at_and_keeps_first(monkeypatch: pytest.MonkeyPatch)
     cache = LiveMapCache(engine_for_url(None))
     report = _report(10)
     first = datetime.now(UTC).replace(microsecond=0)
-    monkeypatch.setattr(part1, "_utc_now", lambda: first)
+    monkeypatch.setattr(report_times, "_utc_now", lambda: first)
     cache.store(report)
     stored = cache.query(**WORLD)[0]["reports"][0]
     assert stored["received_at"] == first.isoformat()
     later = first + timedelta(minutes=30)
-    monkeypatch.setattr(part1, "_utc_now", lambda: later)
+    monkeypatch.setattr(report_times, "_utc_now", lambda: later)
     cache.store(report)
     cache.store(replace(report, tac="METAR KJFK CORRECTED="))
     again = cache.query(**WORLD)[0]["reports"][0]
@@ -128,16 +127,16 @@ def test_cache_sets_received_at_and_keeps_first(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_received_text_branches() -> None:
-    assert part1.received_text(None) is None
-    assert part1.received_text("2026-12-11") is None
-    assert part1.received_text(datetime(2026, 12, 11, 18, 4)) == "2026-12-11T18:04:00+00:00"
-    assert part1.received_text(datetime(2026, 12, 11, 19, 4, tzinfo=UTC)) == "2026-12-11T19:04:00+00:00"
+    assert report_times.received_text(None) is None
+    assert report_times.received_text("2026-12-11") is None
+    assert report_times.received_text(datetime(2026, 12, 11, 18, 4)) == "2026-12-11T18:04:00+00:00"
+    assert report_times.received_text(datetime(2026, 12, 11, 19, 4, tzinfo=UTC)) == "2026-12-11T19:04:00+00:00"
 
 
 def test_received_now_uses_clock(monkeypatch: pytest.MonkeyPatch) -> None:
     stamp = datetime(2026, 12, 11, 18, 4, tzinfo=UTC)
-    monkeypatch.setattr(part1, "_utc_now", lambda: stamp)
-    assert part1.received_now() == stamp
+    monkeypatch.setattr(report_times, "_utc_now", lambda: stamp)
+    assert report_times.received_now() == stamp
 
 
 def test_snapshot_feed_rows_skip_area_products() -> None:

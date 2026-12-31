@@ -6,12 +6,12 @@ import time
 from collections.abc import Generator
 from contextlib import contextmanager
 
-from src.utilities.observability import _get_or_create_histogram
+from src.utilities.observability import get_or_create_histogram
 
-_STEP_SECONDS = _get_or_create_histogram(
-    "conversion_step_duration_seconds",
-    "Time of each step of a conversion in seconds",
-    ["step"],
+_STEP_SECONDS = get_or_create_histogram(
+    name="conversion_step_duration_seconds",
+    documentation="Time of each step of a conversion in seconds",
+    labelnames=["step"],
 )
 
 
