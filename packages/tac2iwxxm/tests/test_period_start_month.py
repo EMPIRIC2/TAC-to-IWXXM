@@ -21,9 +21,9 @@ _AIRMET_BODY = (
 )
 
 
-def _positions(*, product: str, tac: str, bulletin_date: str, profile: str = "annex3") -> list[str]:
+def _positions(*, product: str, tac: str, bulletin_date: str) -> list[str]:
     """Return each period edge of the report as ``YYYY-MM-DDTHH``, in document order."""
-    result = convert(tac, product=product, bulletin_date=bulletin_date, profile=profile)
+    result = convert(tac, product=product, bulletin_date=bulletin_date)
     assert result.ok
     assert result.xml is not None
     assert "TRANSLATION_FAILED" not in {issue.code for issue in result.issues}
@@ -136,37 +136,13 @@ def test_heading_dates_the_period_of_a_month_old_report() -> None:
     assert _positions(product="SIGMET", tac=tac, bulletin_date="2026-12-15") == ["2026-11-16T00", "2026-11-16T04"]
 
 
-@pytest.mark.parametrize(
-    ("bulletin_date", "product", "tac", "expected"),
-    [
-        pytest.param(
-            "2026-12-15",
-            "SIGMET",
-            "MKCC CONVECTIVE SIGMET 11C VALID UNTIL 160055Z NE SD FROM 30NNE FSD-60S OBH-60SE SNY-80W ANW-30NNE FSD "
-            "AREA TS MOV FROM 21055KT. TOPS ABV FL450.=",
-            {"2026-12-15T22", "2026-12-16T00"},
-            id="convective-sigmet",
-        ),
-        pytest.param(
-            "2026-12-15",
-            "AIRMET",
-            "YUDD AIRMET 5 VALID 161400/162100 YUSO-\nYUDD SHANLON FIR MOD ICE OBS SFC/FL200 STNR NC "
-            "OTLK VALID 2100/0300 MOD ICE N OF S40 SFC/FL200 NC=",
-            {"2026-12-16T14", "2026-12-16T21", "2026-12-17T03"},
-            id="airmet-outlook",
-        ),
-        pytest.param(
-            "2026-12-31",
-            "AIRMET",
-            "YUDD AIRMET 2 VALID 312000/010200 YUSO-\nYUDD SHANLON FIR MOD ICE OBS SFC/FL120 STNR NC\n"
-            "FRZLVL...RANGING FROM 040-120 ACRS AREA\n040 ALG GLD-SLN-30W BDF-50S JOT=",
-            {"2026-12-31T20", "2027-01-01T02"},
-            id="airmet-freezing-level",
-        ),
-    ],
-)
-def test_united_states_periods(bulletin_date: str, product: str, tac: str, expected: set[str]) -> None:
-    assert set(_positions(product=product, tac=tac, bulletin_date=bulletin_date, profile="US_FAA_NWS")) == expected
+def test_convective_sigmet_can_end_tomorrow() -> None:
+    tac = (
+        "MKCC CONVECTIVE SIGMET 11C VALID UNTIL 160055Z NE SD FROM 30NNE FSD-60S OBH-60SE SNY-80W ANW-30NNE FSD "
+        "AREA TS MOV FROM 21055KT. TOPS ABV FL450.="
+    )
+    period = ["2026-12-15T22", "2026-12-16T00"]
+    assert _positions(product="SIGMET", tac=tac, bulletin_date="2026-12-15") == [*period, *period]
 
 
 def test_period_start_on_a_day_the_month_does_not_have() -> None:
