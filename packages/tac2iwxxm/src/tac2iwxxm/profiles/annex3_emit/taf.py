@@ -92,14 +92,13 @@ def _taf_period(ir: dict[str, Any], *, from_key: str = "valid") -> tuple[str, st
     tuple[str, str]
         Return value.
     """
-    from tac2iwxxm.time_anchor import period_end_prefix
+    from tac2iwxxm.time_anchor import iso_stamp, period_end_prefix
 
     begin_day = int(ir[f"{from_key}_from_day"])
     end_day = int(ir[f"{from_key}_to_day"])
     legacy = _taf_legacy_prefix(ir)
-    begin_prefix = _taf_time_prefix(ir, begin_day)
     end_prefix = period_end_prefix(ir, begin_day, end_day, legacy=legacy)
-    begin = f"{begin_prefix}-{begin_day:02d}T{int(ir[f'{from_key}_from_hour']):02d}:00:00Z"
+    begin = iso_stamp(ir, begin_day, int(ir[f"{from_key}_from_hour"]), 0, legacy=legacy, period_start_day=begin_day)
     end = f"{end_prefix}-{end_day:02d}T{int(ir[f'{from_key}_to_hour']):02d}:00:00Z"
     return begin, end
 

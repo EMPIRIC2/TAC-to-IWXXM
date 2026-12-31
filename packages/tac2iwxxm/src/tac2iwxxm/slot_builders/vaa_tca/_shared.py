@@ -109,7 +109,7 @@ _ELEVATION = re.compile(r"(?P<value>-?\d+)\s*(?P<unit>M|FT)(?:\s+AMSL)?(?:\s*\([
 _NO_NEXT = re.compile(r"\bNO\s+(?:FURTHER|MSG|ADVISORY)\b")
 
 _NEXT_TIME = re.compile(
-    r"(?P<before>(?:WILL\s+BE\s+ISSUED\s+BY|NO\s+LATER\s+THAN|NLT|BFR|BY)\s+)?(?P<dtg>(?:\d{8}|\d{2})/\d{4}Z)",
+    r"(?P<before>(?:WILL\s+BE\s+ISSUED\s+BY|NO\s+LATER\s+THAN|NLT|BFR|BY)\s+)?(?P<dtg>(?:\d{8}|\d{2})\s*/\s*\d{4}Z)",
 )
 
 _WIND = re.compile(r"(?P<spd>\d+)\s*(?P<unit>MPS|KT)")

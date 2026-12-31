@@ -242,6 +242,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `/health` has no limit (NFR-007, TC-API-006). [Corpus: api] [Corpus: env]
 - `POST /api/v1/convert` answers 400 `unreadable_file` for a gzip file that is cut or damaged. It
   answered 500 (TC-API-005). [Corpus: api] [Corpus: fr FR-105]
+- A TAF, SIGMET or AIRMET that starts tomorrow is no longer dated one month back. On 15 December,
+  `1600/1706` gave 16 to 17 November; it now gives 16 to 17 December. A TAF that starts on day 31
+  no longer fails on 30 December. Change groups, temperatures, cancelled periods and the time of
+  the next advisory follow the same rule. Observation times do not change.
+  [Corpus: product §F6] [Corpus: domain]
 - A SIGMET or AIRMET that names a US radio beacon no longer gets a place in another country.
   `FROM OKC` was in Japan, `FROM CLE` in Spain and `FROM SLC` in Slovakia. The beacon file now has
   US beacons and Canadian VORs only. A beacon that is only in another country is now unknown, and

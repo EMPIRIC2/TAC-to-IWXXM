@@ -241,6 +241,7 @@ def emit_airmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             int(ir["cancelled_from_hour"]),
             int(ir["cancelled_from_minute"]),
             legacy="2012-08",
+            period_start_day=int(ir["cancelled_from_day"]),
         )
         c_end = iso_stamp(
             ir,
@@ -248,6 +249,7 @@ def emit_airmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             int(ir["cancelled_to_hour"]),
             int(ir["cancelled_to_minute"]),
             legacy="2012-08",
+            period_start_day=int(ir["cancelled_from_day"]),
         )
         return (
             units.format(cancel_attr='\n    isCancelReport="true"')

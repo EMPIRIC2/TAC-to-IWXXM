@@ -277,10 +277,10 @@ def _taf_day_hour_stamp(ir: dict[str, Any], ddhh: str, *, minute: int = 0) -> st
     legacy = "2012-08" if ir.get("station") == "YUDO" else "2023-06"
     day = int(ddhh[0:2])
     hour = int(ddhh[2:4])
-    # In a TAF that runs into the next month, a smaller day is in that month.
     start = int(ir["valid_from_day"])
-    after_day = start if day < start and int(ir["valid_to_day"]) < start else None
-    return iso_stamp(ir, day, hour, minute, legacy=legacy, after_day=after_day)
+    # Only a TAF that runs into the next month has a later time with a smaller day.
+    period_start_day = start if int(ir["valid_to_day"]) < start else min(day, start)
+    return iso_stamp(ir, day, hour, minute, legacy=legacy, period_start_day=period_start_day)
 
 
 def _taf_valid_end_stamp(ir: dict[str, Any]) -> str:
@@ -304,7 +304,7 @@ def _taf_valid_end_stamp(ir: dict[str, Any]) -> str:
         int(ir["valid_to_hour"]),
         0,
         legacy=legacy,
-        after_day=int(ir["valid_from_day"]),
+        period_start_day=int(ir["valid_from_day"]),
     )
 
 
@@ -329,4 +329,5 @@ def _taf_valid_begin_stamp(ir: dict[str, Any]) -> str:
         int(ir["valid_from_hour"]),
         0,
         legacy=legacy,
+        period_start_day=int(ir["valid_from_day"]),
     )

@@ -3,8 +3,9 @@
 Example goldens keep a legacy prefix until a conversion passes ``bulletin_date``.
 An operator ``bulletin_date`` is ``YYYY-MM-DD``. When that full date is present,
 TAC days that would fall after it in the bulletin month resolve to the previous
-month (year wraps on January). A bare ``YYYY-MM`` anchor keeps that month
-without previous-month wrap. A TAC day the resolved month does not contain fails
+month (year wraps on January). A forecast or validity period can start one day
+later than that. A bare ``YYYY-MM`` anchor keeps that month without previous-month
+wrap. A TAC day the resolved month does not contain fails
 conversion. The message names the day and the month.
 
 [Corpus: product §F6] [Corpus: domain]
@@ -15,7 +16,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from contextvars import ContextVar, Token
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from metar_shared.tac_calendar import (
@@ -274,6 +275,44 @@ def anchored_prefix(ir: Mapping[str, Any], day: int) -> str | None:
     return f"{year:04d}-{month:02d}"
 
 
+def _period_start_year_month(ir: Mapping[str, Any], day: int) -> tuple[int, int] | None:
+    """
+    Resolve year and month for the first day of a forecast or validity period.
+
+    A period can start on the day after the report was issued, so the latest start is
+    one day after the issue day, or after the bulletin date when the TAC gives no issue day.
+
+    Parameters
+    ----------
+    ir : Mapping[str, Any]
+        Parsed report. ``issue_day`` is the day the TAC says it was issued.
+
+    day : int
+        First day of the period.
+
+    Returns
+    -------
+    tuple[int, int] | None
+        Year and month, or ``None`` when the caller should keep its example pin.
+
+    Raises
+    ------
+    ImpossibleTacDay
+        If ``day`` is not a day of the resolved month.
+    """
+    raw = _raw_anchor(ir)
+    if raw is None or _ANCHOR_YMD.fullmatch(raw) is None:
+        return resolve_year_month(ir, day)
+    issued = date.fromisoformat(raw)
+    try:
+        if "issue_day" in ir:
+            issue_day = int(ir["issue_day"])
+            issued = date(*infer_year_month(issue_day, issued), issue_day)
+        return infer_year_month(int(day), issued + timedelta(days=1))
+    except SharedImpossibleTacDay as exc:
+        raise ImpossibleTacDay(str(exc)) from exc
+
+
 def period_end_prefix(
     ir: Mapping[str, Any],
     begin_day: int,
@@ -303,7 +342,7 @@ def period_end_prefix(
     str
         Year-month for the end stamp.
     """
-    begin = resolve_year_month(ir, begin_day)
+    begin = _period_start_year_month(ir, begin_day)
     if begin is None:
         year_text, month_text = legacy.split("-")
         begin_year, begin_month = int(year_text), int(month_text)
@@ -323,7 +362,7 @@ def iso_stamp(
     minute: int,
     *,
     legacy: str,
-    after_day: int | None = None,
+    period_start_day: int | None = None,
 ) -> str:
     """
     Build ``YYYY-MM-DDTHH:MM:00Z``.
@@ -345,17 +384,20 @@ def iso_stamp(
     legacy : str
         Example pin such as ``2023-06`` or ``2012-08`` used when no anchor is set.
 
-    after_day : int | None, optional
-        When set, treat ``day`` as a period end relative to ``after_day`` so a
-        smaller end day rolls into the next month (for example ``3018/0118``).
+    period_start_day : int | None, optional
+        First day of the forecast or validity period that ``day`` belongs to. A smaller
+        ``day`` is in the next month (for example ``3018/0118``). Leave it out for an
+        observation or issue time, which is never after the bulletin date.
 
     Returns
     -------
     str
         UTC timestamp.
     """
-    if after_day is not None:
-        prefix = period_end_prefix(ir, after_day, day, legacy=legacy)
-    else:
+    if period_start_day is None:
         prefix = anchored_prefix(ir, day) or legacy
+    elif _raw_anchor(ir) is None and day >= period_start_day:
+        prefix = legacy
+    else:
+        prefix = period_end_prefix(ir, period_start_day, day, legacy=legacy)
     return f"{prefix}-{int(day):02d}T{int(hour):02d}:{int(minute):02d}:00Z"
