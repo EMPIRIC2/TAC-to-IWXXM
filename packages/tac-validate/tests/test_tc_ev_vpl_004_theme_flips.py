@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from tac_validate import lint
 from tac_validate.detectors import compare_shadow, load_detector_catalog, run_theme_pack
-from tac_validate.product_rules_pkg.metar_speci import _check_metar_speci
+from tac_validate.product_checks.metar_speci import check_metar_speci
 from tac_validate.theme_checks import (
     R1_CODES,
     R3_CODES,
@@ -62,7 +62,7 @@ def test_theme_shadow_code_span_parity(theme: str, monkeypatch: pytest.MonkeyPat
         tac = _read(str(case["tac"]))
         product = str(case["product"])
         monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "legacy")
-        legacy = [i for i in _check_metar_speci(tac, product) if i.code in codes]
+        legacy = [i for i in check_metar_speci(tac, product) if i.code in codes]
         monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "detector")
         detector = [i for i in run_theme_pack(pack_id, tac, product) if i.code in codes]
         cmp = compare_shadow(legacy, detector, codes=codes)
@@ -99,7 +99,7 @@ def test_theme_flip_accept_no_error_regressions(theme: str, monkeypatch: pytest.
 def test_theme_coverage_edges(monkeypatch: pytest.MonkeyPatch) -> None:
     """Hit membership / recent-wx / NIL branches in theme_checks."""
     monkeypatch.setattr(
-        "tac_validate.theme_checks.themes.membership.is_member",
+        "tac_validate.theme_checks.cloud.membership.is_member",
         lambda family, token, sets=None: False,
     )
     recent = r3_weather("METAR KJFK 121255Z 18008KT 10SM RERA SCT040 22/18 A2992=", "METAR")
@@ -130,7 +130,7 @@ def test_theme_coverage_edges(monkeypatch: pytest.MonkeyPatch) -> None:
         i.code == "CLOUD_CB_OR_TCU" for i in hatch_r4("METAR KJFK 121255Z 18008KT 10SM OVC015CB 22/18 A2992=", "METAR")
     )
     monkeypatch.setattr(
-        "tac_validate.theme_checks.themes._token_span_in_core",
+        "tac_validate.theme_checks.cloud.token_span_in_core",
         lambda *args, **kwargs: None,
     )
     assert any(
@@ -138,7 +138,7 @@ def test_theme_coverage_edges(monkeypatch: pytest.MonkeyPatch) -> None:
         for i in hatch_r4("METAR KJFK 121255Z 18008KT 10SM XYZ040 22/18 A2992=", "METAR")
     )
     monkeypatch.setattr(
-        "tac_validate.theme_checks.themes.membership.is_member",
+        "tac_validate.theme_checks.cloud.membership.is_member",
         lambda family, token, sets=None: False,
     )
     memb = hatch_r4_membership("METAR KJFK 121255Z 18008KT 10SM BKN020CB 22/18 A2992=", "METAR")

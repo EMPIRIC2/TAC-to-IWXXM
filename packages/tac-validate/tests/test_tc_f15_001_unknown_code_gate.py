@@ -18,7 +18,6 @@ from tac_validate.models import Issue
 PACKAGE_SRC = Path(__file__).resolve().parents[1] / "src" / "tac_validate"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MANIFEST_PATH = FIXTURES / "manifest.json"
-_RULE_MODULES = (PACKAGE_SRC / "rules.py", PACKAGE_SRC / "product_rules.py")
 
 
 def _assert_registered(code: str) -> None:
@@ -64,41 +63,30 @@ def test_lint_fixture_emissions_are_registered() -> None:
     assert seen, "expected at least one emitted lint code from fixtures/edges"
 
 
-def _string_const(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    return None
+_ISSUE_BUILDERS = {"Issue", "add_token_issue", "build_issue", "issue_from"}
 
 
-def _codes_from_call(node: ast.Call) -> list[str]:
-    """Extract code strings from Issue(...), _issue(...), or issue_from(...)."""
-    codes: list[str] = []
-    func_name = node.func.id if isinstance(node.func, ast.Name) else ""
-    for kw in node.keywords:
-        if kw.arg == "code":
-            value = _string_const(kw.value)
-            if value is not None:
-                codes.append(value)
-    # _issue("CODE", ...) / issue_from("CODE", ...) - first positional is the code.
-    if func_name in {"_issue", "issue_from"} and node.args:
-        value = _string_const(node.args[0])
-        if value is not None:
-            codes.append(value)
+def _issue_codes(source: str) -> set[str]:
+    """Collect the literal codes that a module passes to a function that builds an issue."""
+    codes: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _ISSUE_BUILDERS):
+            continue
+        values = [keyword.value for keyword in node.keywords if keyword.arg == "code"]
+        if node.func.id in {"build_issue", "issue_from"}:
+            values += node.args[:1]
+        codes.update(
+            value.value for value in values if isinstance(value, ast.Constant) and isinstance(value.value, str)
+        )
     return codes
 
 
-def test_rule_module_issue_code_literals_are_registered() -> None:
-    """Static scan: Issue/_issue/issue_from string codes must be registered."""
+def test_every_code_in_the_source_is_registered() -> None:
+    """Every module is read, so a new file cannot raise an unknown code unseen."""
     found: set[str] = set()
-    for path in _RULE_MODULES:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            name = node.func.id if isinstance(node.func, ast.Name) else ""
-            if name not in {"Issue", "_issue", "issue_from"}:
-                continue
-            for code in _codes_from_call(node):
-                found.add(code)
-                _assert_registered(code)
-    assert found, "expected Issue/_issue/issue_from code literals in rule modules"
+    for path in PACKAGE_SRC.rglob("*.py"):
+        if path.parent.name != "issue_registry":
+            found |= _issue_codes(path.read_text(encoding="utf-8"))
+    assert len(found) > 100, "the scan no longer recognises the calls that build issues"
+    for code in sorted(found):
+        _assert_registered(code)

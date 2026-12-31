@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from tac_validate import lint
 from tac_validate.detectors.models import PreprocessSpec
-from tac_validate.detectors.window import _prepare_window
+from tac_validate.detectors.window import prepare_window
 
 _T065 = "METAR TTPP 081500Z 09010KT FEW018 30/24 Q1013 TEMPO 2000="
 _T065_PASS = "METAR TTPP 081500Z 09010KT 9999 FEW018 30/24 Q1013 TEMPO 2000="
@@ -16,7 +16,7 @@ _PLAIN_MISSING = "METAR TTPP 081500Z 09010KT FEW018 30/24 Q1013="
 
 
 def test_before_any_cuts_at_earliest_marker() -> None:
-    window, _ = _prepare_window(
+    window, _ = prepare_window(
         "METAR X 09010KT FEW018 TEMPO 2000 RMK FOO",
         PreprocessSpec(before_any=("RMK", "TEMPO", "BECMG", "NOSIG"), strip_terminator=True),
     )

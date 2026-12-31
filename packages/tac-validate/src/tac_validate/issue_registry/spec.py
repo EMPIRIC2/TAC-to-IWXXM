@@ -1,12 +1,11 @@
 """IssueSpec registry row type and builder."""
 
-# pyright: reportUnusedFunction=false, reportPrivateUsage=false
 from __future__ import annotations
 
 from tac_validate.models import IssueSpec
 
 
-def _row(
+def row(
     code: str,
     severity: str,
     message_template: str,
@@ -34,6 +33,11 @@ def _row(
     -------
     IssueSpec
         Frozen registry row.
+
+    Examples
+    --------
+    >>> row("MISSING_WIND", "error", "No wind.", tags=("wind",)).code
+    'MISSING_WIND'
     """
     return IssueSpec(
         code=code,
@@ -44,4 +48,4 @@ def _row(
     )
 
 
-__all__ = ["IssueSpec", "_row"]
+__all__ = ["IssueSpec", "row"]

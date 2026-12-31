@@ -11,7 +11,6 @@ T2.2 (RED): fixtures + this module. T2.3 greens via registry rows + product rule
 
 from __future__ import annotations
 
-import ast
 import json
 from pathlib import Path
 from typing import Any
@@ -20,13 +19,11 @@ import pytest
 from tac_validate import lint
 from tac_validate.issue_registry import ISSUES, by_code, catalog_entries
 
-PACKAGE_SRC = Path(__file__).resolve().parents[1] / "src" / "tac_validate"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MANIFEST_PATH = FIXTURES / "manifest.json"
 REPO = Path(__file__).resolve().parents[3]
 CATALOG_JSON = REPO / "config" / "rules" / "ISSUE_CATALOG.json"
 CATALOG_MD = REPO / "config" / "rules" / "ISSUE_CATALOG.md"
-_RULE_MODULES = (PACKAGE_SRC / "rules.py", PACKAGE_SRC / "product_rules.py")
 
 _VONA_PRODUCT_CODES = frozenset(
     {
@@ -137,41 +134,3 @@ def test_catalog_entries_filters_vona() -> None:
     assert "MISSING_SVO" in vona_codes
     assert "VONA_ONSET_NIL" in vona_codes
     assert "MISSING_SWXC" not in vona_codes
-
-
-def _string_const(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    return None
-
-
-def _codes_from_call(node: ast.Call) -> list[str]:
-    codes: list[str] = []
-    func_name = node.func.id if isinstance(node.func, ast.Name) else ""
-    for kw in node.keywords:
-        if kw.arg == "code":
-            value = _string_const(kw.value)
-            if value is not None:
-                codes.append(value)
-    if func_name in {"_issue", "issue_from"} and node.args:
-        value = _string_const(node.args[0])
-        if value is not None:
-            codes.append(value)
-    return codes
-
-
-def test_rule_module_issue_code_literals_are_registered() -> None:
-    """Static scan: Issue/_issue/issue_from string codes must be registered."""
-    found: set[str] = set()
-    for path in _RULE_MODULES:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            name = node.func.id if isinstance(node.func, ast.Name) else ""
-            if name not in {"Issue", "_issue", "issue_from"}:
-                continue
-            for code in _codes_from_call(node):
-                found.add(code)
-                _assert_registered(code)
-    assert found, "expected Issue/_issue/issue_from code literals in rule modules"

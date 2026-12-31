@@ -1,8 +1,8 @@
 """BUG-2026-10-30 — INVALID_CLOUD_TOKEN must not fire on station SCTE.
 
 R4 YAML ``token_scan`` select used ``SCT`` as a prefix, so ICAO ``SCTE``
-matched as a cloud candidate and failed ``ok``. Legacy ``_CLOUD_START`` /
-``_CLOUD_LIKE`` used the same prefix shape for ``_cloud_candidate_tokens``.
+matched as a cloud candidate and failed ``ok``. Legacy ``CLOUD_START`` /
+``CLOUD_LIKE`` used the same prefix shape for ``cloud_candidate_tokens``.
 
 Live-map full-world probe 2026-10-30: 2 places (METAR+SPECI SCTE), pass=true.
 Ticket: #1478. [Corpus: product §F15] [Corpus: tests]
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 from tac_validate import lint
-from tac_validate.product_rules_pkg._common import _CLOUD_LIKE, _CLOUD_START
+from tac_validate.product_checks.patterns import CLOUD_LIKE, CLOUD_START
 
 _METAR_SCTE = "METAR SCTE 302100Z 14011KT 110V170 CAVOK 16/08 Q1014 NOSIG"
 _SPECI_SCTE = "SPECI SCTE 300923Z 20006KT 9999 FEW020 SCT035 10/09 Q1016 NOSIG"
@@ -62,5 +62,5 @@ def test_bug_2026_10_30_cloud_start_like_reject_icao_prefix(
     token: str, expect_match: bool
 ) -> None:
     """Validation: Python cloud selectors match R4 YAML ``(?![A-Z])`` guard."""
-    assert bool(_CLOUD_START.match(token)) is expect_match
-    assert bool(_CLOUD_LIKE.match(token)) is expect_match
+    assert bool(CLOUD_START.match(token)) is expect_match
+    assert bool(CLOUD_LIKE.match(token)) is expect_match

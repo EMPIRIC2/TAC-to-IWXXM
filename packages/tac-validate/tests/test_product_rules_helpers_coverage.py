@@ -8,45 +8,45 @@ import pytest
 from tac_validate import membership
 from tac_validate.api import lint
 from tac_validate.models import Issue
-from tac_validate.product_rules import (
-    _append_remark_issue,
-    _body_span,
-    _is_valid_cloud_token,
-    _is_valid_weather_token,
-    _sigmet_validity_hours,
-    _weather_candidate_tokens,
-    check_product_rules,
+from tac_validate.product_checks.cloud_tokens import is_valid_cloud_token
+from tac_validate.product_checks.issues import add_token_issue
+from tac_validate.product_checks.sigmet_airmet.sigmet_required_groups import _sigmet_validity_hours
+from tac_validate.product_checks.swxa import _check_swxa_spacewx_membership
+from tac_validate.product_checks.tokens import body_span
+from tac_validate.product_checks.weather_tokens import (
+    _consume_wx_descriptors,
+    is_valid_weather_token,
+    weather_candidate_tokens,
 )
-from tac_validate.product_rules_pkg._common import _consume_wx_descriptors
-from tac_validate.product_rules_pkg.swxa import _check_swxa_spacewx_membership
+from tac_validate.product_rules import check_product_rules
 
 
 def test_body_span_whitespace_only() -> None:
-    start, end, body = _body_span("   \n")
+    start, end, body = body_span("   \n")
     assert body == ""
     assert start == 0
     assert end == 4
 
 
 def test_weather_token_edge_cases() -> None:
-    assert _is_valid_weather_token("UP") is True
-    assert _is_valid_weather_token("//") is True
-    assert _is_valid_weather_token("++RA") is False
-    assert _is_valid_weather_token("+-RA") is False
-    assert _is_valid_weather_token("+") is False
-    assert _is_valid_weather_token("+VCSH") is False
-    assert _is_valid_weather_token("RA+") is False
-    assert _is_valid_weather_token("XYZ") is False
-    assert _is_valid_weather_token("TSRA") is True
-    assert _is_valid_weather_token("SHRA") is True
-    assert _is_valid_weather_token("-") is False
+    assert is_valid_weather_token("UP") is True
+    assert is_valid_weather_token("//") is True
+    assert is_valid_weather_token("++RA") is False
+    assert is_valid_weather_token("+-RA") is False
+    assert is_valid_weather_token("+") is False
+    assert is_valid_weather_token("+VCSH") is False
+    assert is_valid_weather_token("RA+") is False
+    assert is_valid_weather_token("XYZ") is False
+    assert is_valid_weather_token("TSRA") is True
+    assert is_valid_weather_token("SHRA") is True
+    assert is_valid_weather_token("-") is False
     # Descriptor-only residual → invalid; multi-phenomenon concatenation → valid.
-    assert _is_valid_weather_token("SH") is False
-    assert _is_valid_weather_token("VCSH") is True
-    assert _is_valid_weather_token("VCTS") is True
-    assert _is_valid_weather_token("TS") is True
-    assert _is_valid_weather_token("RASN") is True
-    assert _is_valid_weather_token("FZDZ") is True
+    assert is_valid_weather_token("SH") is False
+    assert is_valid_weather_token("VCSH") is True
+    assert is_valid_weather_token("VCTS") is True
+    assert is_valid_weather_token("TS") is True
+    assert is_valid_weather_token("RASN") is True
+    assert is_valid_weather_token("FZDZ") is True
 
 
 def test_descriptor_consume_stops_when_one_character_remains() -> None:
@@ -59,16 +59,16 @@ def test_weather_token_rejects_a_bare_intensity_mark(monkeypatch: pytest.MonkeyP
         def fullmatch(_token: str) -> object:
             return object()
 
-    monkeypatch.setattr("tac_validate.product_rules_pkg._common.helpers._WX_TOKEN_SHAPE", _MatchAny)
-    assert _is_valid_weather_token("+") is False
+    monkeypatch.setattr("tac_validate.product_checks.weather_tokens.WX_TOKEN_SHAPE", _MatchAny)
+    assert is_valid_weather_token("+") is False
 
 
 def test_weather_token_rejects_descriptors_that_leave_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "tac_validate.product_rules_pkg._common.helpers._consume_wx_descriptors",
+        "tac_validate.product_checks.weather_tokens._consume_wx_descriptors",
         lambda _rest: "",
     )
-    assert _is_valid_weather_token("TSRA") is False
+    assert is_valid_weather_token("TSRA") is False
 
 
 def test_vicinity_and_bare_thunderstorm_are_not_invalid_weather() -> None:
@@ -85,8 +85,8 @@ def test_vicinity_and_bare_thunderstorm_are_not_invalid_weather() -> None:
 
 
 def test_unknown_cloud_base_with_cumulonimbus_is_a_cloud_token() -> None:
-    assert _is_valid_cloud_token("FEW///CB") is True
-    assert _is_valid_cloud_token("SCT///TCU") is True
+    assert is_valid_cloud_token("FEW///CB") is True
+    assert is_valid_cloud_token("SCT///TCU") is True
     report = lint(
         "METAR TNCM 081200Z 14006KT 9999 FEW///CB 28/24 Q1013=",
         product="METAR",
@@ -95,8 +95,8 @@ def test_unknown_cloud_base_with_cumulonimbus_is_a_cloud_token() -> None:
 
 
 def test_weather_candidates_skip_without_wind() -> None:
-    assert _weather_candidate_tokens(["METAR", "KJFK", "101200Z"]) == []
-    assert _weather_candidate_tokens(["18008KT"]) == []
+    assert weather_candidate_tokens(["METAR", "KJFK", "101200Z"]) == []
+    assert weather_candidate_tokens(["18008KT"]) == []
 
 
 def test_sigmet_validity_hours_edges() -> None:
@@ -105,9 +105,9 @@ def test_sigmet_validity_hours_edges() -> None:
     assert _sigmet_validity_hours("312200", "010200") == pytest.approx(4.0)
 
 
-def test_append_remark_issue_falls_back_when_token_absent() -> None:
+def test_add_token_issue_marks_the_whole_report_when_token_absent() -> None:
     issues: list[Issue] = []
-    _append_remark_issue(
+    add_token_issue(
         issues,
         code="INVALID_REMARK",
         message="missing token span",
@@ -115,6 +115,7 @@ def test_append_remark_issue_falls_back_when_token_absent() -> None:
         body_start=0,
         body_end=20,
         token="NOTPRESENT",
+        location="remark",
     )
     assert issues[0].start == 0
     assert issues[0].end == 20
@@ -157,7 +158,7 @@ def test_metar_nil_auto_and_cor_emit_info() -> None:
 
 def test_metar_present_weather_membership_and_invalid(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "tac_validate.theme_checks.themes._weather_in_register",
+        "tac_validate.theme_checks.weather.weather_in_register",
         lambda _token: False,
     )
     tac = "METAR KJFK 121255Z 18008KT 10SM TSRA SCT040 22/18 A2992="
@@ -180,7 +181,7 @@ def test_metar_cloud_membership_issues(monkeypatch: pytest.MonkeyPatch) -> None:
             return False
         return real_is_member(family, token, sets=sets)
 
-    monkeypatch.setattr("tac_validate.theme_checks.themes.membership.is_member", fake_is_member)
+    monkeypatch.setattr("tac_validate.theme_checks.cloud.membership.is_member", fake_is_member)
     amount_tac = "METAR KJFK 121255Z 18008KT 10SM BKN020 22/18 A2992="
     amount_issues = [i for i in check_product_rules(amount_tac, "METAR") if i.code == "UNKNOWN_WMO_MEMBERSHIP"]
     assert amount_issues
@@ -220,15 +221,16 @@ def test_vona_onset_and_dur_non_nil_skip_info() -> None:
     assert "VONA_DUR_NIL" not in codes
 
 
-def test_common_helper_remaining_empty_and_fallback_paths(monkeypatch: pytest.MonkeyPatch) -> None:
-    from tac_validate.product_rules_pkg import _common
+def test_token_helpers_with_empty_or_missing_tokens(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tac_validate.product_checks import cloud_tokens
+    from tac_validate.theme_checks import identity_order
 
-    assert _common._forecast_or_obs_segments(["TEMPO"]) == [["TEMPO"]]
-    assert _common._forecast_or_obs_segments([]) == []
+    assert cloud_tokens._forecast_or_obs_segments(["TEMPO"]) == [["TEMPO"]]
+    assert cloud_tokens._forecast_or_obs_segments([]) == []
 
-    monkeypatch.setattr(_common, "_token_span_in_core", lambda *_args: None)
+    monkeypatch.setattr(cloud_tokens, "token_span_in_core", lambda *_args: None)
     issues: list[Issue] = []
-    _common._emit_nsc_layer_exclusivity(
+    cloud_tokens.emit_nsc_layer_exclusivity(
         issues,
         product="METAR",
         tokens=["NSC", "BKN020"],
@@ -239,28 +241,35 @@ def test_common_helper_remaining_empty_and_fallback_paths(monkeypatch: pytest.Mo
     assert issues[0].start == 3
     assert issues[0].end == 12
 
-    assert _common._check_metar_speci_field_order(["METAR"], product="METAR", start=0, end=5) is None
+    assert identity_order._check_metar_speci_field_order(["METAR"], product="METAR", start=0, end=5) is None
 
 
 def test_sigmet_airmet_remaining_noop_paths() -> None:
-    from tac_validate.product_rules_pkg import sigmet_airmet
+    from tac_validate.product_checks.sigmet_airmet import check_sigmet_airmet
+    from tac_validate.product_checks.sigmet_airmet.airmet_checks import (
+        check_airmet_movement_and_status,
+        check_airmet_sequence_and_fir,
+    )
+    from tac_validate.product_checks.sigmet_airmet.sigmet_required_groups import check_sigmet_required_groups
+    from tac_validate.product_checks.sigmet_airmet.tc_sigmet import check_tc_sigmet
+    from tac_validate.product_checks.sigmet_airmet.va_sigmet import check_va_sigmet
 
-    g2 = sigmet_airmet._check_sigmet_g2(start=0, end=4, upper="TEST")
+    g2 = check_sigmet_required_groups(start=0, end=4, upper="TEST")
     assert not any(issue.code in {"SIGMET_SEQUENCE", "MISSING_SEQUENCE"} for issue in g2)
-    airmet = sigmet_airmet._check_airmet_a1(start=0, end=6, upper="AIRMET")
+    airmet = check_airmet_sequence_and_fir(start=0, end=6, upper="AIRMET")
     assert not any(issue.code in {"SIGMET_SEQUENCE", "MISSING_SEQUENCE"} for issue in airmet)
     assert not any(issue.code == "FIR_OR_CTA" for issue in airmet)
 
-    no_intensity = sigmet_airmet._check_airmet_a2(start=0, end=6, upper="AIRMET OBS STNR")
+    no_intensity = check_airmet_movement_and_status(start=0, end=6, upper="AIRMET OBS STNR")
     assert not any(issue.code == "INTENSITY_CHANGE" for issue in no_intensity)
 
-    assert sigmet_airmet._check_sigmet_v1(start=0, end=4, upper="TEST") == []
-    cancelled_va = sigmet_airmet._check_sigmet_v1(start=0, end=20, upper="SIGMET VA CNL")
+    assert check_va_sigmet(start=0, end=4, upper="TEST") == []
+    cancelled_va = check_va_sigmet(start=0, end=20, upper="SIGMET VA CNL")
     assert not any(issue.code == "MISSING_VA_VOLCANO" for issue in cancelled_va)
 
-    assert sigmet_airmet._check_sigmet_tc(start=0, end=4, upper="TEST") == []
-    bare_tc = sigmet_airmet._check_sigmet_tc(start=0, end=8, upper="SIGMET TC")
+    assert check_tc_sigmet(start=0, end=4, upper="TEST") == []
+    bare_tc = check_tc_sigmet(start=0, end=8, upper="SIGMET TC")
     assert bare_tc == []
 
-    other_product = sigmet_airmet._check_sigmet_airmet("TEST=", "VAA")
+    other_product = check_sigmet_airmet("TEST=", "VAA")
     assert isinstance(other_product, list)
