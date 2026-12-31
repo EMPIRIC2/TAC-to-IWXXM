@@ -103,7 +103,7 @@ def test_airmet_outlook_without_phenomenon_fails() -> None:
 
 
 def test_airmet_area_without_phenomenon_token() -> None:
-    from tac2iwxxm.slot_builders.sigmet_airmet import _airmet_area_ir
+    from tac2iwxxm.slot_builders.sigmet_airmet.airmet_areas import airmet_area_ir
 
-    area = _airmet_area_ir("YUDD SHANLON FIR OBS STNR NC")
+    area = airmet_area_ir("YUDD SHANLON FIR OBS STNR NC")
     assert "phenomenon" not in area

@@ -1,13 +1,12 @@
 """Annex-3 profile XML writers - regions of a space weather advisory."""
 
 # pyright: reportWildcardImportFromLibrary=false
-# ruff: noqa: F403, F405
 
 from __future__ import annotations
 
 import math
 
-from tac2iwxxm.profiles.annex3_emit._common import *
+from tac2iwxxm.profiles.annex3_emit.xml_values import format_coordinate
 
 # Approximate lat bands / circles for SpaceWxLocation codes (vendor spacewx-A7-*).
 _SWXA_BANDS: dict[str, str] = {
@@ -155,7 +154,7 @@ def swxa_region_xml(
         polygon = _band_ring(code, *longitudes)
     if polygon:
         pos_list = "\n                                                                ".join(
-            f"{_fmt_coord(lat)} {_fmt_coord(lon)}" for lat, lon in polygon
+            f"{format_coordinate(lat)} {format_coordinate(lon)}" for lat, lon in polygon
         )
         surface = f"""
                                         <aixm:Surface gml:id="{rid}.sfc" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">

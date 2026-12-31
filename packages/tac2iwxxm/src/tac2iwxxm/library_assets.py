@@ -9,11 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
-from tac2iwxxm.conversion_templates import (
-    FIRST_PARTY_TEMPLATES,
-    ConversionTemplate,
-    list_first_party_templates,
-)
+from tac2iwxxm.conversion_templates import ConversionTemplate, list_first_party_templates
+from tac2iwxxm.conversion_templates.catalog import FIRST_PARTY_TEMPLATES
 from tac2iwxxm.profile_registry import CANONICAL_ICAO_2025
 
 LibraryKind = Literal[

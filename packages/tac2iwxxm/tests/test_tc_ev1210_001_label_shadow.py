@@ -47,7 +47,7 @@ class _FrozenClock(datetime):
 @pytest.fixture(autouse=True)
 def _one_moment(monkeypatch: pytest.MonkeyPatch) -> None:
     """Two conversions write the same translation time, also when a second passes between them."""
-    monkeypatch.setattr(importlib.import_module("tac2iwxxm.convert"), "datetime", _FrozenClock)
+    monkeypatch.setattr(importlib.import_module("tac2iwxxm.convert.converter"), "datetime", _FrozenClock)
     # The document of a failed translation imports datetime when it is written.
     monkeypatch.setattr("datetime.datetime", _FrozenClock)
 

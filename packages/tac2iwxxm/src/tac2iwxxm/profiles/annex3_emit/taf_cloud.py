@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit._common import _CLOUD_HREF, _CLOUD_TYPE_HREF
+from tac2iwxxm.profiles.annex3_emit.code_lists import CLOUD_HREF, CLOUD_TYPE_HREF
 
 _NIL_NSC = "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
 _NIL_NCD = "http://codes.wmo.int/common/nil/notDetectedByAutoSystem"
@@ -106,10 +106,10 @@ def _layer_xml(layer: dict[str, Any]) -> str:
     str
         ``iwxxm:layer`` wrapper XML.
     """
-    href = _CLOUD_HREF.format(amt=layer["amount"])
+    href = CLOUD_HREF.format(amt=layer["amount"])
     ctype_xml = ""
     if layer.get("cloud_type"):
-        thref = escape(_CLOUD_TYPE_HREF.format(ctype=str(layer["cloud_type"])))
+        thref = escape(CLOUD_TYPE_HREF.format(ctype=str(layer["cloud_type"])))
         ctype_xml = f'\n              <iwxxm:cloudType xlink:href="{thref}"/>'
     base_xml = _layer_base_xml(layer)
     return f"""          <iwxxm:layer>

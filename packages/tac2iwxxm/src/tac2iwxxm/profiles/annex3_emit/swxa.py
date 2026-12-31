@@ -1,7 +1,6 @@
 """Annex-3 profile XML writers - swxa."""
 
 # pyright: reportWildcardImportFromLibrary=false
-# ruff: noqa: F403, F405
 
 from __future__ import annotations
 
@@ -9,8 +8,8 @@ import re
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit._common import *
 from tac2iwxxm.profiles.annex3_emit.swxa_region import swxa_region_xml
+from tac2iwxxm.profiles.annex3_emit.xml_values import namespace_of
 
 _NIL = "http://codes.wmo.int/common/nil"
 _SWXA_FORBIDDEN_ROOTS = frozenset(
@@ -210,7 +209,7 @@ def emit_swxa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     if claimed is not None and str(claimed) not in {"SpaceWeatherAdvisory", "SWXA"}:
         raise ValueError(f"SWXA emitter product/root guard: unexpected iwxxm_root={claimed!r}")
 
-    ns = _ns(iwxxm_version)
+    ns = namespace_of(iwxxm_version)
     swxc = str(ir["swxc"])
     issue = str(ir["issue_time"])
     slug = re.sub(r"[^a-z0-9]+", ".", swxc.lower()).strip(".") or "swxc"

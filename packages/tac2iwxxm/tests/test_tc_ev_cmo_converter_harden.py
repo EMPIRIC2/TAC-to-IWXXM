@@ -115,10 +115,10 @@ def test_sigmet_cnl_valid_keyword_before_period() -> None:
 
 
 def test_parse_sequence_token_rejects_garbage() -> None:
-    from tac2iwxxm.slot_builders.sigmet_airmet import _parse_sequence_token
+    from tac2iwxxm.slot_builders.sigmet_airmet.heading import parse_sequence_token
 
     with pytest.raises(ValueError, match="unable to parse"):
-        _parse_sequence_token("??")
+        parse_sequence_token("??")
 
 
 def test_airmet_letter_sequence_label() -> None:

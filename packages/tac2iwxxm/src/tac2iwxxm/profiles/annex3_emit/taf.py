@@ -8,8 +8,9 @@ from typing import Any, cast
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.location_indicator import location_indicator_xml
-from tac2iwxxm.profiles.annex3_emit._common import *
+from tac2iwxxm.profiles.annex3_emit.code_lists import NIL_HREF, WX_HREF, YUDO_ELEV_M, YUDO_NAME, YUDO_POS
 from tac2iwxxm.profiles.annex3_emit.taf_cloud import taf_cloud_block
+from tac2iwxxm.profiles.annex3_emit.xml_values import namespace_of
 from tac2iwxxm.taf_time_links import base_forecast_phenomenon_href
 from tac2iwxxm.visibility_measure import prevailing_from_statute_miles
 
@@ -47,7 +48,6 @@ def _taf_time_prefix(ir: dict[str, Any], day: int | None = None) -> str:
     str
         Return value.
     """
-    # ruff: noqa: F403, F405
     from tac2iwxxm.time_anchor import anchored_prefix
 
     day_value = int(ir.get("issue_day") or 1) if day is None else int(day)
@@ -123,13 +123,13 @@ def _taf_aerodrome_block(station: str, *, include_arp: bool) -> str:
     name = ""
     arp = ""
     if station == "YUDO":
-        name = f"\n          <aixm:name>{_YUDO_NAME}</aixm:name>"
+        name = f"\n          <aixm:name>{YUDO_NAME}</aixm:name>"
         if include_arp:
             arp = f"""
           <aixm:ARP>
             <aixm:ElevatedPoint gml:id="arp.{station.lower()}" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
-              <gml:pos>{_YUDO_POS}</gml:pos>
-              <aixm:elevation uom="M">{_YUDO_ELEV_M}</aixm:elevation>
+              <gml:pos>{YUDO_POS}</gml:pos>
+              <aixm:elevation uom="M">{YUDO_ELEV_M}</aixm:elevation>
               <aixm:verticalDatum>EGM_96</aixm:verticalDatum>
             </aixm:ElevatedPoint>
           </aixm:ARP>"""
@@ -234,9 +234,9 @@ def _taf_weather_block(fcst: dict[str, Any]) -> str:
     if not isinstance(codes, list) or not codes:
         return ""
     if codes == ["NSW"]:
-        return f'      <iwxxm:weather nilReason="{_NIL_HREF.format(reason="nothingOfOperationalSignificance")}"/>\n'
+        return f'      <iwxxm:weather nilReason="{NIL_HREF.format(reason="nothingOfOperationalSignificance")}"/>\n'
     return "".join(
-        f'      <iwxxm:weather xlink:href="{escape(_WX_HREF.format(code=str(code)))}"/>\n'
+        f'      <iwxxm:weather xlink:href="{escape(WX_HREF.format(code=str(code)))}"/>\n'
         for code in cast(list[Any], codes)
     )
 
@@ -366,7 +366,7 @@ def emit_taf_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     str
         A minimal IWXXM TAF document for the annex3 profile.
     """
-    ns = _ns(iwxxm_version)
+    ns = namespace_of(iwxxm_version)
     station = str(ir["station"])
     issue = _taf_issue_stamp(ir)
     gml_id = f"taf.basic.{station.lower()}"
@@ -443,7 +443,7 @@ def emit_taf_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     # TAF-7 and TAF-8 ask for wind and cloud. A TAF that gives none says so with a nil.
     wind = (
         _taf_wind_block(base_wind_src)
-        or f'      <iwxxm:surfaceWind nilReason="{_NIL_HREF.format(reason="missing")}"/>\n'
+        or f'      <iwxxm:surfaceWind nilReason="{NIL_HREF.format(reason="missing")}"/>\n'
     )
     weather = "" if ir.get("cavok") else _taf_weather_block(ir)
     vis = ""
@@ -451,7 +451,7 @@ def emit_taf_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     if not ir.get("cavok"):
         vis = _taf_visibility_block(ir)
         cloud = taf_cloud_block(ir, gml_id=f"cloud.base.{station.lower()}")
-        cloud = cloud or f'      <iwxxm:cloud nilReason="{_NIL_HREF.format(reason="missing")}"/>\n'
+        cloud = cloud or f'      <iwxxm:cloud nilReason="{NIL_HREF.format(reason="missing")}"/>\n'
     base_fcst = f"""  <iwxxm:baseForecast>
     <iwxxm:MeteorologicalAerodromeForecast gml:id="fcst.base.{station.lower()}" cloudAndVisibilityOK="{cavok}">
       <iwxxm:phenomenonTime xlink:href="{base_forecast_phenomenon_href()}"/>

@@ -9,12 +9,8 @@ from pathlib import Path
 
 import pytest
 from iwxxm_validate import validate
-from tac2iwxxm.slot_builders.sigmet_airmet import (
-    _phenomenon_from_conus_for_text,
-    _strip_conus_airmet_lead,
-    parse_airmet,
-    parse_sigmet,
-)
+from tac2iwxxm.slot_builders.sigmet_airmet import parse_airmet, parse_sigmet
+from tac2iwxxm.slot_builders.sigmet_airmet.conus_airmet import _phenomenon_from_conus_for_text, _strip_conus_airmet_lead
 from tac2iwxxm.slot_builders.taf import parse_taf
 
 from tac2iwxxm import convert

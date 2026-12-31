@@ -11,14 +11,14 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 import pytest
-import tac2iwxxm.bulletin as bulletin_mod
-from tac2iwxxm.bulletin import (
-    _find_sigmet_reports,
-    _is_kept_sigmet_report,
+from tac2iwxxm.bulletin import sigmet_reports
+from tac2iwxxm.bulletin.report_splitter import _is_kept_sigmet_report
+from tac2iwxxm.bulletin.sigmet_reports import (
     _span_overlaps_prior,
     _unglue_sigmet_ahl,
+    find_sigmet_reports,
 )
-from tac2iwxxm.slot_builders.sigmet_airmet import _parse_convective_sigmet
+from tac2iwxxm.slot_builders.sigmet_airmet.us_sigmet import parse_convective_sigmet
 
 from tac2iwxxm import BulletinSplitError, split_bulletin
 
@@ -166,7 +166,7 @@ def test_find_sigmet_reports_dual_fir_oceanic() -> None:
         "NEW YORK OCEANIC FIR MIAMI OCEANIC FIR FRQ TS OBS AT 0210Z WI "
         "N2617 W07254. TOP FL530. MOV ENE 15KT. INTSF.\n"
     )
-    reports = _find_sigmet_reports(body)
+    reports = find_sigmet_reports(body)
     assert len(reports) == 1
     assert reports[0].startswith("KZWY KZMA SIGMET")
 
@@ -176,7 +176,7 @@ def test_find_sigmet_reports_convective_with_wst_preamble() -> None:
         "\nMKCE WST 261655\n\nCONVECTIVE SIGMET 8E\nVALID UNTIL 1855Z\n"
         "FL AND CSTL WTRS\nFROM 140E PBI\nAREA TS MOV FROM 06025KT. TOPS TO FL330.\n"
     )
-    reports = _find_sigmet_reports(body)
+    reports = find_sigmet_reports(body)
     assert len(reports) == 1
     assert "CONVECTIVE SIGMET 8E" in reports[0].upper()
     assert "MKCE WST 261655" in reports[0]
@@ -189,7 +189,7 @@ def test_find_sigmet_reports_glued_ahl_yields_two() -> None:
         "MKCC WST 261355\n\nCONVECTIVE SIGMET 41C\nVALID UNTIL 1555Z\n"
         "TX\nFROM 50NNE TCC\nAREA TS MOV FROM 21030KT. TOPS TO FL320.\n"
     )
-    reports = _find_sigmet_reports(body)
+    reports = find_sigmet_reports(body)
     assert len(reports) == 2
     assert "8E" in reports[0].upper()
     assert "41C" in reports[1].upper()
@@ -199,16 +199,16 @@ def test_find_sigmet_reports_glued_ahl_yields_two() -> None:
 def test_find_sigmet_reports_skips_overlap_and_blank(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Cover continue-on-overlap and empty strip branches in _find_sigmet_reports."""
-    monkeypatch.setattr(bulletin_mod, "_unglue_sigmet_ahl", lambda text: text)
+    """Cover continue-on-overlap and empty strip branches in find_sigmet_reports."""
+    monkeypatch.setattr(sigmet_reports, "_unglue_sigmet_ahl", lambda text: text)
     monkeypatch.setattr(
-        bulletin_mod,
-        "_TAC_SIGMET",
+        sigmet_reports,
+        "TAC_SIGMET",
         _FakePattern([_FakeMatch(0, 10, "KEEP-FIR")]),
     )
     monkeypatch.setattr(
-        bulletin_mod,
-        "_TAC_CONVECTIVE_SIGMET",
+        sigmet_reports,
+        "TAC_CONVECTIVE_SIGMET",
         _FakePattern(
             [
                 _FakeMatch(5, 15, "OVERLAP"),
@@ -217,7 +217,7 @@ def test_find_sigmet_reports_skips_overlap_and_blank(
             ]
         ),
     )
-    reports = bulletin_mod._find_sigmet_reports("unused")
+    reports = sigmet_reports.find_sigmet_reports("unused")
     assert reports == ["KEEP-FIR", "KEEP-CV"]
 
 
@@ -292,7 +292,7 @@ def test_parse_convective_sigmet_accepts_wst_preamble_line() -> None:
         "FL AND CSTL WTRS FROM 140E PBI-20ESE MIA "
         "AREA TS MOV FROM 06025KT. TOPS TO FL330."
     )
-    parsed = _parse_convective_sigmet(tac)
+    parsed = parse_convective_sigmet(tac)
     assert parsed is not None
     assert parsed["convective"] is True
     assert parsed["convective_tag"] == "8E"

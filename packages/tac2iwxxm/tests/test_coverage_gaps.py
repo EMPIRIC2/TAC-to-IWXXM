@@ -109,14 +109,14 @@ def test_emit_unsupported_version() -> None:
 
 
 def test_convert_unsupported_profile_product_and_native_scan() -> None:
-    from tac2iwxxm.convert import _emit
+    from tac2iwxxm.convert.iwxxm_writer import write_report_xml
 
     bad_profile = convert("METAR KJFK 231751Z NIL=", product="METAR", profile="nope")
     assert bad_profile.ok is False
     assert bad_profile.issues[0].code == "UNSUPPORTED_PROFILE"
 
     with pytest.raises(ValueError, match="no emitter"):
-        _emit("NOPE", "annex3", {}, "2025-2")
+        write_report_xml("NOPE", "annex3", {}, "2025-2")
 
     assert isinstance(rust_available(), bool)
     assert rust_module() is None or rust_module() is not None
@@ -215,10 +215,11 @@ def test_more_coverage_edges() -> None:
     assert sparse["lat"] < 0
     assert sparse["source_elevation_m"] is None
 
-    from tac2iwxxm.slot_builders.vaa_tca import _latlon, _parse_dtg
+    from tac2iwxxm.slot_builders.vaa_tca.positions import read_lat_lon
+    from tac2iwxxm.slot_builders.vaa_tca.times import parse_dtg
 
-    assert _parse_dtg("20040925/1900Z") is not None
-    assert _parse_dtg("not-a-dtg") is None
-    assert _latlon("N5403 E15927") is not None
-    assert _latlon("nowhere") is None
-    assert _latlon("N54030 E159270") is not None or _latlon("N5403 E15927") is not None
+    assert parse_dtg("20040925/1900Z") is not None
+    assert parse_dtg("not-a-dtg") is None
+    assert read_lat_lon("N5403 E15927") is not None
+    assert read_lat_lon("nowhere") is None
+    assert read_lat_lon("N54030 E159270") is not None or read_lat_lon("N5403 E15927") is not None

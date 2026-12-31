@@ -126,7 +126,7 @@ def test_pack_ir_missing_pack_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 
     from tac2iwxxm.pack_ir_map import PackIrMapError
 
-    convert_mod = importlib.import_module("tac2iwxxm.convert")
+    convert_mod = importlib.import_module("tac2iwxxm.convert.tac_parser")
 
     def _no_packs(profile: str | None = None) -> tuple[object, ...]:
         _ = profile
@@ -158,7 +158,7 @@ def test_pack_convert_applies_profile_overlay(monkeypatch: pytest.MonkeyPatch, t
         encoding="utf-8",
     )
     monkeypatch.setenv("TAC_DECODING_PACK_DIR", str(tmp_path))
-    convert_mod = importlib.import_module("tac2iwxxm.convert")
+    convert_mod = importlib.import_module("tac2iwxxm.convert.tac_parser")
     seen_profile: list[str | None] = []
     seen_rules: list[str] = []
     real = convert_mod.load_packs

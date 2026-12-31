@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 import pytest
-from tac2iwxxm.profiles.annex3 import _surface_wind_inner
+from tac2iwxxm.profiles.annex3.surface_wind import surface_wind_xml
 from tac2iwxxm.profiles.annex3_emit.taf import _taf_wind_block
 from tac_validate import lint
 
@@ -129,7 +129,7 @@ def test_s_vplus_sigmet_motion_keeps_knots() -> None:
 
 def test_m_create_vplus_surface_wind_block_from_helper() -> None:
     """Create + validation pass: IR -> surfaceWind / TAF wind block."""
-    metar_xml = _surface_wind_inner({"wind_variable": True, "wind_speed_kt": 3, "station": "TNCM"})
+    metar_xml = surface_wind_xml({"wind_variable": True, "wind_speed_kt": 3, "station": "TNCM"})
     assert '<iwxxm:meanWindSpeed uom="[kn_i]">3</iwxxm:meanWindSpeed>' in metar_xml
     taf_xml = _taf_wind_block({"wind_variable": True, "wind_speed_kt": 3})
     assert '<iwxxm:meanWindSpeed uom="[kn_i]">3</iwxxm:meanWindSpeed>' in taf_xml
@@ -176,7 +176,7 @@ def test_m_update_vplus_helper_prefers_mps_when_both_stored() -> None:
 
 def test_m_update_vminus_helper_ignores_kt_when_mps_set_even_if_kt_wrong() -> None:
     """Update path: wrong companion KT must not leak when MPS is authoritative."""
-    xml = _surface_wind_inner(
+    xml = surface_wind_xml(
         {
             "wind_variable": True,
             "wind_speed_mps": 3,

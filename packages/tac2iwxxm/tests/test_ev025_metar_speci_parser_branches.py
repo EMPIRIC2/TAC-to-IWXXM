@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from tac2iwxxm.slot_builders import metar_speci as ms
+from tac2iwxxm.slot_builders.metar_speci.trends import _parse_trend_group
 
 
 def test_trend_wx() -> None:
     ir = {"day": 15, "hour": 18, "minute": 0, "station": "KJFK"}
-    trend = ms._parse_trend_group(ir, "TEMPO", "1200 -RA BR NSC")
+    trend = _parse_trend_group(ir, "TEMPO", "1200 -RA BR NSC")
     assert trend is not None
     assert trend.get("weather")
     assert trend.get("cloud_nsc") is True
-    cavok = ms._parse_trend_group(ir, "BECMG", "CAVOK")
+    cavok = _parse_trend_group(ir, "BECMG", "CAVOK")
     assert cavok is not None
     assert cavok.get("cavok") is True
 

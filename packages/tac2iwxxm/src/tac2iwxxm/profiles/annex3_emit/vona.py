@@ -8,8 +8,8 @@ import re
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit._common import *
 from tac2iwxxm.profiles.annex3_emit.vona_ash import vona_ash_feature_xml, vona_level, vona_point_xml, vona_volume_xml
+from tac2iwxxm.profiles.annex3_emit.xml_values import namespace_of
 from tac2iwxxm.vona_duration import vona_iso_duration
 
 _VONA_FORBIDDEN_ROOTS = frozenset(
@@ -133,7 +133,6 @@ def _vona_a7_1_peer(ir: dict[str, Any]) -> bool:
     bool
         Return value.
     """
-    # ruff: noqa: F403, F405
     position = cast(dict[str, float], ir.get("position") or {})
     return (
         str(ir.get("notice_number") or "") == "2021/4"
@@ -180,7 +179,7 @@ def emit_vona_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     }:
         raise ValueError(f"VONA emitter product/root guard: unexpected iwxxm_root={claimed!r}")
 
-    ns = _ns(iwxxm_version)
+    ns = namespace_of(iwxxm_version)
     issue = str(ir["issue_time"])
     phen_time = str(ir.get("phenomenon_time") or issue)
     svo = str(ir["svo"])

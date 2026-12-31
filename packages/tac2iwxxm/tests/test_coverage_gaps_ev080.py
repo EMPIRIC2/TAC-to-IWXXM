@@ -10,13 +10,16 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from tac2iwxxm.bulletin import AhlParts, BulletinSplitError, format_ahl, split_bulletin
-from tac2iwxxm.codelists import _rdf_concept_members
-from tac2iwxxm.convert import (
-    _inject_translation_centre,
-    convert,
-    should_quarantine,
+from tac2iwxxm.bulletin import (
+    BulletinSplitError,
+    format_ahl,
+    report_patterns,
+    split_bulletin,
 )
+from tac2iwxxm.codelists import _rdf_concept_members
+from tac2iwxxm.convert import convert
+from tac2iwxxm.convert.failed_report import should_quarantine
+from tac2iwxxm.convert.iwxxm_writer import inject_translation_centre
 from tac2iwxxm.decode import (
     DecodeSegment,
     _decode_bulletin,
@@ -28,19 +31,35 @@ from tac2iwxxm.decode import (
 )
 from tac2iwxxm.geometry.reference_point import ReferencePointGeometryParser
 from tac2iwxxm.glossary import set_location_name_resolver
+from tac2iwxxm.models import AhlParts
 from tac2iwxxm.products import fir_geometry as fg
 from tac2iwxxm.profile_registry import known_semantic_profile_ids
-from tac2iwxxm.profiles import annex3 as a3
+from tac2iwxxm.profiles.annex3.trend_forecast import trend_forecasts
+from tac2iwxxm.profiles.annex3.visibility import runway_range_block, visibility_block
 from tac2iwxxm.profiles.annex3_emit import sigmet as sig_emit
 from tac2iwxxm.profiles.annex3_emit import swxa as swxa_emit
 from tac2iwxxm.profiles.annex3_emit import tca as tca_emit
 from tac2iwxxm.profiles.annex3_emit import vaa as vaa_emit
+from tac2iwxxm.profiles.annex3_emit.sigmet.analysis import sigmet_location_analysis_xml
+from tac2iwxxm.profiles.annex3_emit.sigmet.geometry import sigmet_geometry_xml
+from tac2iwxxm.profiles.annex3_emit.sigmet.wmo_examples import is_wmo_sigmet_va_eggx, wmo_multi_location_va_pos_list
 from tac2iwxxm.slot_builders import metar_speci as ms
-from tac2iwxxm.slot_builders import sigmet_airmet as sa
 from tac2iwxxm.slot_builders import swxa as swxa_mod
 from tac2iwxxm.slot_builders import vaa_tca as vt
 from tac2iwxxm.slot_builders import vona as vona_mod
+from tac2iwxxm.slot_builders.metar_speci import report_text
+from tac2iwxxm.slot_builders.metar_speci.trends import _parse_trend_group
+from tac2iwxxm.slot_builders.sigmet_airmet.areas import _polygon_from_wi_body
+from tac2iwxxm.slot_builders.sigmet_airmet.conus_airmet import (
+    _phenomenon_from_conus_for_text,
+    _strip_conus_airmet_lead,
+    parse_airmet_outlook,
+    parse_conus_airmet_heading,
+)
+from tac2iwxxm.slot_builders.sigmet_airmet.hazard import read_hazard
 from tac2iwxxm.slot_builders.taf import parse_taf
+from tac2iwxxm.slot_builders.vaa_tca.fields import split_fields
+from tac2iwxxm.slot_builders.vaa_tca.times import parse_dtg
 from tac2iwxxm.slot_builders.vona import parse_vona
 
 # ---------------------------------------------------------------------------
@@ -73,7 +92,7 @@ def test_taf_missing_valid_without_nil_raises() -> None:
 
 def test_convert_unknown_product_lead_and_guards() -> None:
     assert should_quarantine(tac="HELLO", product="NOT_A_PRODUCT") is False
-    assert _inject_translation_centre("no-root-here", designator="CWAO", name="MSC") == "no-root-here"
+    assert inject_translation_centre("no-root-here", designator="CWAO", name="MSC") == "no-root-here"
 
     bad_status = convert(
         "METAR KJFK 010000Z NIL=",
@@ -117,7 +136,7 @@ def test_bulletin_format_ahl_with_bbb_and_vona_empty(monkeypatch: pytest.MonkeyP
 
     # Body regex finds a report; VONA filter then empties the list (branch 416→419).
     monkeypatch.setitem(
-        __import__("tac2iwxxm.bulletin", fromlist=["_PRODUCT_BODY_RE"])._PRODUCT_BODY_RE,
+        report_patterns.PRODUCT_BODY_RE,
         "VONA",
         re.compile(r"^DUMMY\b.+?(?:=\s*$|\Z)", re.MULTILINE | re.DOTALL),
     )
@@ -162,9 +181,9 @@ def test_swxa_intensity_flush() -> None:
 
 
 def test_vaa_tca_dtg_alt_form_and_fields_blank() -> None:
-    assert vt._fields("DTG: 20040925/1900Z\n\n  note\n")["DTG"].endswith("note")
-    assert vt._parse_dtg("20040925/1900Z") == "2004-09-25T19:00:00Z"
-    assert vt._parse_dtg("not-a-dtg") is None
+    assert split_fields("DTG: 20040925/1900Z\n\n  note\n")["DTG"].endswith("note")
+    assert parse_dtg("20040925/1900Z") == "2004-09-25T19:00:00Z"
+    assert parse_dtg("not-a-dtg") is None
     # TCA MOV neither pattern nor STNR → elif false
     ir_ns = vt.parse_tca(
         "TC ADVISORY\n"
@@ -205,13 +224,13 @@ def test_fir_geometry_degenerate_wi_and_relative_none(monkeypatch: pytest.Monkey
 
 
 def test_annex3_variable_rvr_midpoint_and_legacy_trends() -> None:
-    block = a3._rvr_block(
+    block = runway_range_block(
         {"rvr": {"runway": "09L", "variable": True, "min_m": 200, "max_m": 400}},
     )
     assert "meanRVR" in block
     assert "300" in block
 
-    vis = a3._visibility_block(
+    vis = visibility_block(
         {
             "visibility_m": 2000,
             "min_visibility_m": 1000,
@@ -220,7 +239,7 @@ def test_annex3_variable_rvr_midpoint_and_legacy_trends() -> None:
     )
     assert "minimumVisibilityDirection" in vis
 
-    trends = a3._trend_forecasts(
+    trends = trend_forecasts(
         {
             "nosig": True,
             "tempo_trend": {
@@ -365,7 +384,7 @@ def test_decode_bulletin_report_find_fallback(monkeypatch: pytest.MonkeyPatch) -
 
 def test_metar_speci_helper_edges(monkeypatch: pytest.MonkeyPatch) -> None:
     # _REPORT match failure after outer search succeeds
-    monkeypatch.setattr(ms, "_REPORT", re.compile(r"^NEVER$"))
+    monkeypatch.setattr(report_text, "_REPORT", re.compile(r"^NEVER$"))
     with pytest.raises(ValueError, match="unable to parse METAR/SPECI report"):
         ms.parse_metar_speci("METAR KJFK 121151Z NIL=", product="METAR")
 
@@ -385,35 +404,35 @@ def test_metar_lwis_remarks_path() -> None:
 
 
 def test_sigmet_airmet_polygon_close_and_conus_edges() -> None:
-    geom = sa._polygon_from_wi_body("N5000 E01000 N5100 E01000 N5100 E01100")
+    geom = _polygon_from_wi_body("N5000 E01000 N5100 E01000 N5100 E01100")
     assert geom
     assert geom["kind"] == "polygon"
 
     ir: dict[str, Any] = {"stationary": False, "phenomenon": "VA"}
     body = "OBS AT 1200Z WI N5400 E15930 - N5400 E16100 - N5300 E15945 - N5300 E16000 FL250/300 NC MOV SE 20KT"
-    sa._enrich_hazard_body(ir, body)
+    read_hazard(ir, body)
     assert ir.get("motion_speed_kt") == 20
 
     ir2: dict[str, Any] = {"stationary": False}
-    sa._enrich_hazard_body(
+    read_hazard(
         ir2,
         "WI N5000 E01000 - N5100 E01000 - N5100 E01100 - N5000 E01100 MOD ICE",
     )
     assert ir2.get("geometry", {}).get("kind") == "polygon"
 
-    assert sa._strip_conus_airmet_lead("AIRMET ICE...JUST TEXT WITHOUT KEYWORDS") == (
+    assert _strip_conus_airmet_lead("AIRMET ICE...JUST TEXT WITHOUT KEYWORDS") == (
         "AIRMET ICE...JUST TEXT WITHOUT KEYWORDS"
     )
 
     # wmo_time branch (no FAA issue group)
-    conus = sa._try_parse_conus_airmet(
+    conus = parse_conus_airmet_heading(
         "WAUS01 KKCI 091200 AIRMET SIERRA UPDT 1 FOR IFR AND MTN OBSC VALID UNTIL 091800 AIRMET ICE...MOD ICE="
     )
     assert conus is not None
     assert conus["phenomenon"] == "SFC_VIS"
 
     with pytest.raises(ValueError, match="unable to parse AIRMET outlook"):
-        sa._parse_airmet_outlook("NO OTLK HERE", default_phenomenon="MOD_ICE")
+        parse_airmet_outlook("NO OTLK HERE", default_phenomenon="MOD_ICE")
 
 
 # ---------------------------------------------------------------------------
@@ -423,7 +442,7 @@ def test_sigmet_airmet_polygon_close_and_conus_edges() -> None:
 
 def test_sigmet_emit_helpers() -> None:
     assert (
-        sig_emit._is_wmo_sigmet_va_eggx(
+        is_wmo_sigmet_va_eggx(
             {
                 "product": "SIGMET",
                 "phenomenon": "VA",
@@ -438,10 +457,10 @@ def test_sigmet_emit_helpers() -> None:
         is False
     )
     # non-closed ring (≥3 pts) → open_coords branch; closed short → early return
-    assert "1.00 2.00" in sig_emit._wmo_multi_location_va_pos_list("1 2 3 4 5 6")
-    assert sig_emit._wmo_multi_location_va_pos_list("1 2 3 4 1 2") == "1 2 3 4 1 2"
+    assert "1.00 2.00" in wmo_multi_location_va_pos_list("1 2 3 4 5 6")
+    assert wmo_multi_location_va_pos_list("1 2 3 4 1 2") == "1 2 3 4 1 2"
 
-    geom = sig_emit._sigmet_geometry_xml(
+    geom = sigmet_geometry_xml(
         {"top_fl": 300, "upper_fl": None, "geometry": {"kind": "point", "lat": 10.0, "lon": 20.0}},
         fir="YUDD",
     )
@@ -474,7 +493,6 @@ def test_sigmet_emit_helpers() -> None:
 
 def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     """Second-pass branch arcs still open after the first EV-080 fill."""
-    import tac2iwxxm.bulletin as bulletin_mod
     from tac2iwxxm.decode import DecodeResult
 
     # format_ahl without BBB (291→295 false)
@@ -492,8 +510,8 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert format_ahl(parts) == "SAUS31 KZNY 121200"
 
     # VONA elif false: ghost product falls through elifs to empty-check
-    monkeypatch.setitem(bulletin_mod._PRODUCT_TT, "GHOST", frozenset({"SA"}))
-    monkeypatch.setitem(bulletin_mod._PRODUCT_BODY_RE, "GHOST", bulletin_mod._PRODUCT_BODY_RE["METAR"])
+    monkeypatch.setitem(report_patterns.PRODUCT_TT, "GHOST", frozenset({"SA"}))
+    monkeypatch.setitem(report_patterns.PRODUCT_BODY_RE, "GHOST", report_patterns.PRODUCT_BODY_RE["METAR"])
     ghost = split_bulletin("SAUS31 KZNY 121200\nMETAR KJFK 121151Z NIL=\n", product="GHOST")
     assert ghost.reports
 
@@ -524,7 +542,7 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert out[0] == out[-1]
 
     # annex3 min vis without direction
-    vis = a3._visibility_block({"visibility_m": 2000, "min_visibility_m": 1000})
+    vis = visibility_block({"visibility_m": 2000, "min_visibility_m": 1000})
     assert "minimumVisibility" in vis
     assert "Direction" not in vis
 
@@ -572,31 +590,31 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ir_lwis.get("ca_minimal_observation") is True
 
     # sigmet / airmet remaining arcs
-    assert sa._phenomenon_from_conus_for_text("MTN OBSC") == "MT_OBSC"
+    assert _phenomenon_from_conus_for_text("MTN OBSC") == "MT_OBSC"
     ir_tc: dict[str, Any] = {"stationary": False, "phenomenon": "TC"}
-    sa._enrich_hazard_body(
+    read_hazard(
         ir_tc,
         "TC GLORIA PSN N2706 W07306 WI 30 NM OF TC CENTRE FCST AT 2200Z TC CENTRE PSN N2748 W07350",
     )
     assert ir_tc.get("geometry", {}).get("kind") == "circle"
     ir_wi: dict[str, Any] = {"stationary": False}
-    sa._enrich_hazard_body(ir_wi, "WI N5000 E01000 - N5100 E01000 MOD ICE")
+    read_hazard(ir_wi, "WI N5000 E01000 - N5100 E01000 MOD ICE")
 
-    from tac2iwxxm.slot_builders.sigmet_airmet import _parse_convective_sigmet
+    from tac2iwxxm.slot_builders.sigmet_airmet.us_sigmet import parse_convective_sigmet
 
-    _parse_convective_sigmet(
+    parse_convective_sigmet(
         "CONVECTIVE SIGMET 12 VALID UNTIL 1655Z KS FROM 10N FSD-20NE FSD AREA TS MOV FROM 24045KT TOPS TO FL450"
     )
-    _parse_convective_sigmet(
+    parse_convective_sigmet(
         "KKCI CONVECTIVE SIGMET 12 VALID UNTIL 1655Z KS FROM 10N FSD-20NE FSD AREA TS MOV FROM 24045KT TOP BLW FL180"
     )
 
-    assert "posList" in sig_emit._sigmet_geometry_xml(
+    assert "posList" in sigmet_geometry_xml(
         {"geometry": {"kind": "polygon", "pos_list": "1 2 3 4 5 6 1 2"}},
         fir="YUDD",
         wmo_multi_location_va_ring=False,
     )
-    loc_xml = sig_emit._sigmet_location_analysis_xml(
+    loc_xml = sigmet_location_analysis_xml(
         {
             "obs_hhmm": "1200",
             "geometry": {"kind": "polygon", "pos_list": "1 2 3 4 5 6 1 2"},
@@ -616,7 +634,7 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert fg._ensure_closed_ring([(1.0, 2.0), (3.0, 4.0)])[0] == (1.0, 2.0)
 
     # metar: // wx skip; no metre/SM vis; trend parse None
-    trend = ms._parse_trend_group(
+    trend = _parse_trend_group(
         {"day": 1, "hour": 12, "minute": 0, "station": "KJFK"},
         "TEMPO",
         "TL1300 //",
@@ -631,7 +649,7 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
 
     # VA FL band path (elif lo/hi) + fcst polygon
     ir_va2: dict[str, Any] = {"stationary": False, "phenomenon": "VA"}
-    sa._enrich_hazard_body(
+    read_hazard(
         ir_va2,
         "OBS AT 1200Z WI N5400 E15930 - N5400 E16100 - N5300 E15945 - N5300 E16000 "
         "FL250/300 NC FCST AT 1800Z WI N5500 E15900 - N5500 E16100 - N5400 E16000 - N5400 E15900",
@@ -639,24 +657,24 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ir_va2.get("locations")
     # TC name without OBS PSN (420→425 false); avoid "TC CENTRE PSN" which matches OBS regex
     ir_tc2: dict[str, Any] = {"stationary": False, "phenomenon": "TC"}
-    sa._enrich_hazard_body(ir_tc2, "TC GLORIA MOV W 10KT")
+    read_hazard(ir_tc2, "TC GLORIA MOV W 10KT")
     assert ir_tc2.get("tropical_cyclone_name") == "Gloria"
     assert "tropical_cyclone_position" not in ir_tc2
     # CONUS with issue group (585 true) vs wmo_time already hit; force elif false via issue present
     assert (
-        sa._try_parse_conus_airmet(
+        parse_conus_airmet_heading(
             "KZOA WA 091200 AIRMET TANGO UPDT 2 FOR TURB VALID UNTIL 091800 AIRMET ICE...MOD ICE="
         )
         is not None
     )
     # convective TOP FL (no ABV/BLW → 696→703) + empty FROM chain (704→706 false)
-    bare_top = _parse_convective_sigmet(
+    bare_top = parse_convective_sigmet(
         "CONVECTIVE SIGMET 12 VALID UNTIL 1655Z KS FROM 10N FSD-20NE FSD-30E FSD AREA TS MOV FROM 24045KT TOP FL450"
     )
     assert bare_top is not None
     assert bare_top.get("top_fl") == 450
     assert "top_qualifier" not in bare_top
-    no_vor = _parse_convective_sigmet(
+    no_vor = parse_convective_sigmet(
         "CONVECTIVE SIGMET 12 VALID UNTIL 1655Z KS FROM AREA TS MOV FROM 24045KT TOP ABV FL450"
     )
     assert no_vor is not None
@@ -672,25 +690,25 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
 
     # TC OBS PSN without circle (420 true; no geometry circle)
     ir_tc_obs: dict[str, Any] = {"stationary": False, "phenomenon": "TC"}
-    sa._enrich_hazard_body(ir_tc_obs, "TC GLORIA PSN N2706 W07306 MOV W 10KT")
+    read_hazard(ir_tc_obs, "TC GLORIA PSN N2706 W07306 MOV W 10KT")
     assert ir_tc_obs.get("tropical_cyclone_position") is not None
 
     # VA fcst_wi with <3 points → fcst_geom None
     ir_va3: dict[str, Any] = {"stationary": False, "phenomenon": "VA"}
-    sa._enrich_hazard_body(
+    read_hazard(
         ir_va3,
         "OBS AT 1200Z WI N5400 E15930 - N5400 E16100 - N5300 E15945 - N5300 E16000 FL250/300 NC "
         "FCST AT 1800Z WI N5500 E15900",
     )
     # CONUS without issue and without wmo header (585→587 false)
-    assert sa._try_parse_conus_airmet("AIRMET SIERRA UPDT 1 FOR IFR VALID UNTIL 091800 AIRMET ICE...MOD=") is not None
+    assert parse_conus_airmet_heading("AIRMET SIERRA UPDT 1 FOR IFR VALID UNTIL 091800 AIRMET ICE...MOD=") is not None
     # convective TOPS TO + TOP ABV with vor geometry (696/700/704 true)
-    c1 = _parse_convective_sigmet(
+    c1 = parse_convective_sigmet(
         "CONVECTIVE SIGMET 12 VALID UNTIL 1655Z KS FROM 10N FSD-20NE FSD-30E FSD AREA TS MOV FROM 24045KT TOPS TO FL450"
     )
     assert c1 is not None
     assert c1.get("top_qualifier") == "TO"
-    c2 = _parse_convective_sigmet(
+    c2 = parse_convective_sigmet(
         "CONVECTIVE SIGMET 12 VALID UNTIL 1655Z KS FROM 10N FSD-20NE FSD-30E FSD AREA TS MOV FROM 24045KT TOP ABV FL450"
     )
     assert c2 is not None
@@ -698,12 +716,12 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert c2.get("geometry") is not None
 
     # sigmet geometry non-polygon with limits only
-    assert "AirspaceVolume" in sig_emit._sigmet_geometry_xml(
+    assert "AirspaceVolume" in sigmet_geometry_xml(
         {"top_fl": 100, "geometry": {"kind": "other"}},
         fir="YUDD",
     )
     # forecast dict without geometry dict
-    loc2 = sig_emit._sigmet_location_analysis_xml(
+    loc2 = sigmet_location_analysis_xml(
         {
             "obs_hhmm": "1200",
             "geometry": {"kind": "polygon", "pos_list": "1 2 3 4 5 6 1 2"},

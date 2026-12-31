@@ -8,7 +8,12 @@ import re
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit._common import *
+from tac2iwxxm.profiles.annex3_emit.xml_values import (
+    namespace_of,
+    next_advisory_xml,
+    nil_attribute,
+    phenomenon_time_xml,
+)
 
 _TCA_FORBIDDEN_ROOTS = frozenset(
     {
@@ -38,7 +43,6 @@ def _tca_format_pos(lat: float, lon: float) -> str:
     str
         Return value.
     """
-    # ruff: noqa: F403, F405
 
     def _one(value: float) -> str:
         """
@@ -123,7 +127,7 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     if claimed is not None and str(claimed) not in {"TropicalCycloneAdvisory", "TCA"}:
         raise ValueError(f"TCA emitter product/root guard: unexpected iwxxm_root={claimed!r}")
 
-    ns = _ns(iwxxm_version)
+    ns = namespace_of(iwxxm_version)
     tcac = str(ir["tcac"])
     name = str(ir["tc_name"])
     issue = str(ir["issue_time"])
@@ -237,7 +241,7 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         flon = fcst.get("lon")
         if flat is None or flon is None:
             reason = str(fcst.get("position_nil_reason") or "missing")
-            psn_xml = f"\n            <iwxxm:tropicalCyclonePosition{_nil_attr(reason, nillable=True)}/>"
+            psn_xml = f"\n            <iwxxm:tropicalCyclonePosition{nil_attribute(reason, nillable=True)}/>"
         else:
             psn_xml = f"""
             <iwxxm:tropicalCyclonePosition>
@@ -248,11 +252,11 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         wind_xml = _tca_wind_xml(fcst, indent=12)
         if not wind_xml:
             reason = str(fcst.get("max_wind_nil_reason") or "missing")
-            wind_xml = f'\n            <iwxxm:maximumSurfaceWindSpeed uom="N/A"{_nil_attr(reason, nillable=True)}/>'
+            wind_xml = f'\n            <iwxxm:maximumSurfaceWindSpeed uom="N/A"{nil_attribute(reason, nillable=True)}/>'
         forecast_blocks.append(
             f"""
     <iwxxm:forecast>
-        <iwxxm:TropicalCycloneForecastConditions gml:id="fcst.{idx}">{_phenomenon_time_xml(fcst.get("time"), gid=f"t.fcst.{idx}")}{psn_xml}{wind_xml}
+        <iwxxm:TropicalCycloneForecastConditions gml:id="fcst.{idx}">{phenomenon_time_xml(fcst.get("time"), gid=f"t.fcst.{idx}")}{psn_xml}{wind_xml}
         </iwxxm:TropicalCycloneForecastConditions>
     </iwxxm:forecast>"""
         )
@@ -262,7 +266,7 @@ def emit_tca_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     else:
         remarks_xml = '\n    <iwxxm:remarks nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
 
-    next_xml = _next_advisory_xml(ir)
+    next_xml = next_advisory_xml(ir)
 
     # Minimal fallback when observation block absent (sparse IR / adjacency fixtures).
     fallback = ""

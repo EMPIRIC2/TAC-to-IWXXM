@@ -11,14 +11,14 @@ from tac2iwxxm.convert import convert
 from tac2iwxxm.emit_map import (
     ENV_EMIT_MAP_DIR,
     EmitMapError,
-    _parse_emit_map,
-    _resolve_python_plugin,
     check_emit_map_overlay_dir,
     clear_emit_map_catalog_cache,
     emit_with_map,
     load_emit_map_catalog,
     resolve_emit_map,
 )
+from tac2iwxxm.emit_map.map_parser import parse_emit_map
+from tac2iwxxm.emit_map.plugins import resolve_python_plugin
 from tac2iwxxm.profiles.annex3 import emit_metar_speci_annex3
 from tac2iwxxm.slot_builders.metar_speci import parse_metar_speci
 
@@ -104,14 +104,14 @@ def test_check_emit_map_overlay_not_dir(tmp_path: Path) -> None:
 
 def test_parse_errors() -> None:
     with pytest.raises(EmitMapError, match="mapping"):
-        _parse_emit_map([], source_path="x")
+        parse_emit_map([], source_path="x")
     with pytest.raises(EmitMapError, match="id"):
-        _parse_emit_map(
+        parse_emit_map(
             {"profiles": ["annex3"], "products": ["METAR"], "plugin": "python:a:b"},
             source_path="x",
         )
     with pytest.raises(EmitMapError, match="kind"):
-        _parse_emit_map(
+        parse_emit_map(
             {
                 "id": "bad",
                 "kind": "xml_template",
@@ -122,11 +122,11 @@ def test_parse_errors() -> None:
             source_path="x",
         )
     with pytest.raises(EmitMapError, match="python:"):
-        _resolve_python_plugin("not-python")
+        resolve_python_plugin("not-python")
     with pytest.raises(EmitMapError, match="module:attr"):
-        _resolve_python_plugin("python:onlymodule")
+        resolve_python_plugin("python:onlymodule")
     with pytest.raises(EmitMapError, match="not callable"):
-        _resolve_python_plugin("python:tac2iwxxm.emit_map:ENV_EMIT_MAP_DIR")
+        resolve_python_plugin("python:tac2iwxxm.emit_map:ENV_EMIT_MAP_DIR")
 
 
 def test_overlay_unknown_extends(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -177,7 +177,7 @@ def test_overlay_non_mapping(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_optional_list_errors() -> None:
-    from tac2iwxxm.emit_map import _optional_string_list, _require_string_list
+    from tac2iwxxm.emit_map.map_parser import _optional_string_list, _require_string_list
 
     with pytest.raises(EmitMapError, match="non-empty list"):
         _optional_string_list([], label="profiles")
@@ -189,7 +189,7 @@ def test_optional_list_errors() -> None:
 
 def test_bad_plugin_string() -> None:
     with pytest.raises(EmitMapError, match="plugin must be"):
-        _parse_emit_map(
+        parse_emit_map(
             {
                 "id": "x",
                 "profiles": ["annex3"],
@@ -202,11 +202,12 @@ def test_bad_plugin_string() -> None:
 
 def test_empty_module_attr() -> None:
     with pytest.raises(EmitMapError, match="module:attr"):
-        _resolve_python_plugin("python::attr")
+        resolve_python_plugin("python::attr")
 
 
 def test_new_map_missing_fields_via_layer() -> None:
-    from tac2iwxxm.emit_map import EmitMap, _layer_overlay
+    from tac2iwxxm.emit_map import EmitMap
+    from tac2iwxxm.emit_map.catalog import _layer_overlay
 
     mapped = EmitMap(
         id="x",
@@ -222,7 +223,8 @@ def test_new_map_missing_fields_via_layer() -> None:
 
 
 def test_extends_must_be_string() -> None:
-    from tac2iwxxm.emit_map import EmitMap, _layer_overlay
+    from tac2iwxxm.emit_map import EmitMap
+    from tac2iwxxm.emit_map.catalog import _layer_overlay
 
     mapped = EmitMap(
         id="x",
@@ -327,7 +329,7 @@ def test_tc_evyfc_002_airmet_vaa_tca_emit_maps() -> None:
 
 def test_pass_product_must_be_bool() -> None:
     with pytest.raises(EmitMapError, match="pass_product"):
-        _parse_emit_map(
+        parse_emit_map(
             {
                 "id": "x",
                 "profiles": ["annex3"],
@@ -342,6 +344,6 @@ def test_pass_product_must_be_bool() -> None:
 def test_plugin_cache_hit() -> None:
     clear_emit_map_catalog_cache()
     ref = "python:tac2iwxxm.profiles.annex3:emit_metar_speci_annex3"
-    first = _resolve_python_plugin(ref)
-    second = _resolve_python_plugin(ref)
+    first = resolve_python_plugin(ref)
+    second = resolve_python_plugin(ref)
     assert first is second

@@ -45,6 +45,6 @@ def test_tc_f6_040_no_heading_invents_no_filename() -> None:
 
 def test_tc_f6_040_missing_xml_is_not_compressed() -> None:
     """A missing document does not produce gzip bytes."""
-    from tac2iwxxm.convert import _xml_gzip
+    from tac2iwxxm.convert.iwxxm_writer import compress_xml
 
-    assert _xml_gzip(None, "A_LAUS31.xml.gz") is None
+    assert compress_xml(None, "A_LAUS31.xml.gz") is None

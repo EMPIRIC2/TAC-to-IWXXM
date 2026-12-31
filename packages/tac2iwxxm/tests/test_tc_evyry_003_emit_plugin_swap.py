@@ -9,7 +9,7 @@ from tac2iwxxm.convert import convert
 from tac2iwxxm.emit_map import ENV_EMIT_MAP_DIR, clear_emit_map_catalog_cache, emit_with_map
 
 _FIXTURES = Path(__file__).resolve().parents[0] / "fixtures" / "annex3_golden"
-_SENTINEL = "python:tac2iwxxm.emit_map:emit_plugin_sentinel"
+_SENTINEL = "python:tac2iwxxm.emit_map.plugins:emit_plugin_sentinel"
 
 # profile, product, builtin map id, fixture, pin
 _CASES = [

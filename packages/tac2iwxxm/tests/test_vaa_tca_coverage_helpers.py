@@ -14,50 +14,46 @@ from tac2iwxxm.glossary import (
     set_location_name_resolver,
 )
 from tac2iwxxm.profiles.annex3_emit.vaa import _vaa_cloud_extent_xml, _vaa_deg_text
-from tac2iwxxm.slot_builders.vaa_tca import (
-    _parse_ash_clouds,
-    _parse_dtg,
-    _point_to_pair,
-    _pos_list,
-    parse_tca,
-    parse_vaa,
-)
+from tac2iwxxm.slot_builders.vaa_tca import parse_tca, parse_vaa
+from tac2iwxxm.slot_builders.vaa_tca.ash_clouds import read_ash_clouds
+from tac2iwxxm.slot_builders.vaa_tca.positions import point_to_pair, position_list
+from tac2iwxxm.slot_builders.vaa_tca.times import parse_dtg
 
 
 def test_parse_dtg_forms() -> None:
-    assert _parse_dtg("20040925/1900Z") == "2004-09-25T19:00:00Z"
-    assert _parse_dtg("not-a-dtg") is None
+    assert parse_dtg("20040925/1900Z") == "2004-09-25T19:00:00Z"
+    assert parse_dtg("not-a-dtg") is None
 
 
 def test_point_to_pair_southern_western_hemisphere() -> None:
-    lat, lon = _point_to_pair("S", "2706", "W", "07306")
+    lat, lon = point_to_pair("S", "2706", "W", "07306")
     assert lat < 0
     assert lon < 0
 
 
 def test_pos_list_empty_and_open_ring() -> None:
-    assert _pos_list([]) == ""
-    closed = _pos_list([(1.0, 2.0), (3.0, 4.0)])
+    assert position_list([]) == ""
+    closed = position_list([(1.0, 2.0), (3.0, 4.0)])
     assert closed.startswith("1.00 2.00")
     assert closed.endswith("1.00 2.00")
 
 
 def test_parse_ash_clouds_no_va_exp_and_skip_empty_chunk() -> None:
-    assert _parse_ash_clouds("NO VA EXP") == []
-    assert _parse_ash_clouds("FL250/300 NO POINTS HERE") == []
+    assert read_ash_clouds("NO VA EXP")[0] == []
+    assert read_ash_clouds("FL250/300 NO POINTS HERE")[0] == []
 
 
 def test_ash_cloud_motion_accepts_international_units() -> None:
-    knots = _parse_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 - N5300 E16000 MOV SE 20KT")
+    knots = read_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 - N5300 E16000 MOV SE 20KT")[0]
     assert knots[0]["motion_speed_kt"] == 20
     assert "motion_speed_kmh" not in knots[0]
 
-    kilometres = _parse_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV NNE 30KMH")
+    kilometres = read_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV NNE 30KMH")[0]
     assert kilometres[0]["motion_dir_deg"] == 22.5
     assert kilometres[0]["motion_speed_kmh"] == 30
-    slash = _parse_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV E 20KM/H")
+    slash = read_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV E 20KM/H")[0]
     assert slash[0]["motion_speed_kmh"] == 20
-    metres = _parse_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV W 10MPS")
+    metres = read_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 MOV W 10MPS")[0]
     assert metres[0]["motion_speed_kmh"] == 36
 
     kmh_xml = _vaa_cloud_extent_xml(kilometres[0], gid="obs.cloud.0")
@@ -70,12 +66,12 @@ def test_ash_cloud_motion_accepts_international_units() -> None:
 
 
 def test_parse_ash_clouds_fl_band_and_sfc() -> None:
-    fl = _parse_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 - N5300 E16000 MOV SE 20KT")
+    fl = read_ash_clouds("FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945 - N5300 E16000 MOV SE 20KT")[0]
     assert len(fl) == 1
     assert fl[0]["lower_fl"] == 250
     assert fl[0]["motion_speed_kt"] == 20
 
-    sfc = _parse_ash_clouds("SFC/FL200 N5130 E16130 - N5130 E16230 - N5230 E16230 - N5230 E16130")
+    sfc = read_ash_clouds("SFC/FL200 N5130 E16130 - N5130 E16230 - N5230 E16230 - N5230 E16130")[0]
     assert len(sfc) == 1
     assert sfc[0]["lower"] == "GND"
 
@@ -158,7 +154,7 @@ def test_glossary_location_resolver_soft_fail(tmp_path: Path) -> None:
 
 
 def test_convert_content_bounds() -> None:
-    from tac2iwxxm.convert import content_bounds
+    from tac2iwxxm.convert.failed_report import content_bounds
 
     assert content_bounds(tac="") == (0, 0)
     assert content_bounds(tac="   \n") == (0, 4)
