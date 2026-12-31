@@ -1,4 +1,4 @@
-"""Per-file coverage gaps for EV-047 (≥95% Cover on every measured file)."""
+"""Reports with missing or wrong groups: the converter must fail clearly, not crash."""
 
 from __future__ import annotations
 

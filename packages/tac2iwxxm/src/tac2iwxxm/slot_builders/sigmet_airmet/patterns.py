@@ -1,4 +1,4 @@
-"""Regular expressions and tables that several modules use."""
+"""Patterns, hazard names and compass points that SIGMET and AIRMET share."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Regular expressions and tables that several modules use."""
+"""Patterns of the groups that both the report and its trends hold."""
 
 from __future__ import annotations
 

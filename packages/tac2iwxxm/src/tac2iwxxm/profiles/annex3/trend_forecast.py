@@ -6,8 +6,8 @@ from typing import Any, cast
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.profiles.annex3.clouds import cloud_layer_xml, vertical_visibility_xml
-from tac2iwxxm.profiles.annex3.namespaces import NIL_MISSING, NIL_NCD, NIL_NOSIG, NIL_NSC, WX_HREF
 from tac2iwxxm.profiles.annex3.units import speed_xml
+from tac2iwxxm.profiles.code_lists import NIL_MISSING, NIL_NCD, NIL_NOSIG, NIL_NSC, WX_HREF
 
 
 def _trend_phenomenon_time(trend: dict[str, Any], idx: int) -> str:

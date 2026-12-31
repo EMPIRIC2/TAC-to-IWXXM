@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
 # Stands in for text that was read. It is not a space, so no pattern can match across it.
 READ = "\x00"
@@ -121,3 +122,23 @@ class TacReader:
             if not all(joining and joining.fullmatch(word) for word in words):
                 runs.append(_EDGES.sub("", " ".join(run.split())))
         return runs
+
+
+def note_unread(ir: dict[str, Any], text: str | TacReader) -> None:
+    """
+    Keep text that is not in the IWXXM, for the warning that quotes it.
+
+    Parameters
+    ----------
+    ir : dict[str, Any]
+        Parsed report that receives ``unread_lines``.
+    text : str | TacReader
+        Text of which nothing was read, or a reader that knows what was read.
+    """
+    reader = TacReader(text) if isinstance(text, str) else text
+    lines = [{"label": "", "text": run} for run in reader.unread() if run]
+    if lines:
+        ir.setdefault("unread_lines", []).extend(lines)
+
+
+__all__ = ["TacReader", "note_unread"]

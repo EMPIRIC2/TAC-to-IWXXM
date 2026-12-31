@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from tac2iwxxm.slot_builders.metar_speci.units import parse_sm_fraction
+from tac2iwxxm.slot_builders.metar_speci.units import parse_statute_mile_fraction
 from tac2iwxxm.unread_text import TacReader
 from tac2iwxxm.visibility_measure import (
     METAR_STATUTE_MILE_GROUP,
@@ -82,7 +82,7 @@ def read_prevailing_visibility(reader: TacReader, target: dict[str, Any]) -> boo
     """
     miles = reader.take(_VIS_SM)
     if miles is not None:
-        sm = parse_sm_fraction(miles.group("vis"))
+        sm = parse_statute_mile_fraction(miles.group("vis"))
         whole = int(sm)
         target["visibility_sm"] = whole if sm == whole else sm
         metres, above = prevailing_from_statute_miles(sm)

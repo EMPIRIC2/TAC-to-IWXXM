@@ -151,8 +151,6 @@ def failed_report_document(
     str
         Quarantine IWXXM document (no operational observation/baseForecast).
     """
-    from xml.sax.saxutils import escape
-
     root = REPORT_ELEMENTS.get(product, product)
     ns = IWXXM_NAMESPACES.get(iwxxm_version, IWXXM_NAMESPACES["2025-2"])
     gml_id = f"{product.lower()}.translation.failed"

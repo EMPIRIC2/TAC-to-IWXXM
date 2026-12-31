@@ -45,5 +45,4 @@ packages/iwxxm-validate/rust/src/lib.rs  # 884
 packages/iwxxm-validate/src/iwxxm_validate/policy.py  # 579
 packages/iwxxm-validate/tests/test_iwxxm_validate_unit.py  # 874
 packages/tac-validate/tests/test_tc_ev_vpl_002_detectors_r2.py  # 671
-packages/tac2iwxxm/tests/test_coverage_gaps_ev047.py  # 642
 packages/tac2iwxxm/tests/test_coverage_gaps_ev080.py  # 959

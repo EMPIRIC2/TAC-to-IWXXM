@@ -50,9 +50,9 @@ def inhg_to_hpa(alt_token: str) -> float:
     return round(inhg * 33.8639, 1)
 
 
-def _frac_to_inches(frac: str) -> float:
+def _divide_fraction(frac: str) -> float:
     """
-    Internal helper ``_frac_to_inches``.
+    Internal helper ``_divide_fraction``.
 
     Parameters
     ----------
@@ -68,7 +68,7 @@ def _frac_to_inches(frac: str) -> float:
     return int(num_s) / float(int(den_s))
 
 
-def parse_sm_fraction(token: str) -> float:
+def parse_statute_mile_fraction(token: str) -> float:
     """
     Read a number of statute miles.
 
@@ -84,39 +84,15 @@ def parse_sm_fraction(token: str) -> float:
 
     Examples
     --------
-    >>> parse_sm_fraction("1 1/2")
+    >>> parse_statute_mile_fraction("1 1/2")
     1.5
     """
     parts = token.split()
     if len(parts) == 2 and "/" in parts[1]:
-        return float(int(parts[0])) + _frac_to_inches(parts[1])
+        return float(int(parts[0])) + _divide_fraction(parts[1])
     if len(parts) == 1 and "/" in parts[0]:
-        return _frac_to_inches(parts[0])
+        return _divide_fraction(parts[0])
     return float(int(parts[0]))
 
 
-def parse_statute_mile_fraction(token: str) -> float:
-    """
-    Parse a statute-mile token with the existing fraction parser.
-
-    Parameters
-    ----------
-    token : str
-        Miles without the ``SM`` suffix. ``1 1/2`` is one and a half.
-
-    Returns
-    -------
-    float
-        Statute miles.
-
-    Examples
-    --------
-    >>> parse_statute_mile_fraction("1 1/2")
-    1.5
-    >>> parse_statute_mile_fraction("10")
-    10.0
-    """
-    return parse_sm_fraction(token)
-
-
-__all__ = ["celsius", "inhg_to_hpa", "parse_sm_fraction", "parse_statute_mile_fraction"]
+__all__ = ["celsius", "inhg_to_hpa", "parse_statute_mile_fraction"]

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from tac2iwxxm.profiles.annex3.namespaces import NIL_NOT_OBS
+from tac2iwxxm.profiles.code_lists import NIL_NOT_OBS
 
 
 def format_celsius(value: object) -> str:

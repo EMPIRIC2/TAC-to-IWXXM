@@ -7,7 +7,9 @@ from typing import Any, cast
 
 def is_wmo_sigmet_multi_location_va_yudd(ir: dict[str, Any]) -> bool:
     """
-    Say if a SIGMET is the WMO volcanic ash example with two locations.
+    Say if a volcanic ash SIGMET is for YUDD from YUSO with two or more locations.
+
+    The WMO example with two locations uses these invented codes.
 
     Parameters
     ----------
@@ -17,12 +19,16 @@ def is_wmo_sigmet_multi_location_va_yudd(ir: dict[str, Any]) -> bool:
     Returns
     -------
     bool
-        True for the example.
+        True for such a SIGMET.
 
     Examples
     --------
     >>> is_wmo_sigmet_multi_location_va_yudd({"product": "SIGMET", "phenomenon": "VA", "fir": "TTZP"})
     False
+    >>> is_wmo_sigmet_multi_location_va_yudd(
+    ...     {"product": "SIGMET", "phenomenon": "VA", "fir": "YUDD", "mwo": "YUSO", "locations": [{}, {}]}
+    ... )
+    True
     """
     if ir.get("product") != "SIGMET" or ir.get("phenomenon") != "VA":
         return False

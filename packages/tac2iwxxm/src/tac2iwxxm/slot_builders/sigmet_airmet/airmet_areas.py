@@ -67,25 +67,4 @@ def airmet_area_ir(segment: str, *, default_phenomenon: str | None = None) -> di
     return area
 
 
-def apply_airmet_area_to_ir(ir: dict[str, Any], area: dict[str, Any]) -> None:
-    """
-    Copy the values of one area into the report.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Values of the report. This function changes them.
-    area : dict[str, Any]
-        Values of the area.
-
-    Examples
-    --------
-    >>> report = {"product": "AIRMET"}
-    >>> apply_airmet_area_to_ir(report, {"phenomenon": "MOD_ICE"})
-    >>> report["phenomenon"]
-    'MOD_ICE'
-    """
-    ir.update(area)
-
-
-__all__ = ["airmet_area_ir", "apply_airmet_area_to_ir", "split_airmet_areas"]
+__all__ = ["airmet_area_ir", "split_airmet_areas"]

@@ -10,7 +10,6 @@ from tac2iwxxm.slot_builders.metar_speci.patterns import CAVOK, TREND_GROUP
 from tac2iwxxm.slot_builders.metar_speci.report_text import (
     find_report,
     fold_observation_case,
-    note_unread,
     product_matches_report_type,
     remark_marker,
 )
@@ -19,7 +18,7 @@ from tac2iwxxm.slot_builders.metar_speci.trends import parse_trends
 from tac2iwxxm.slot_builders.metar_speci.visibility import assign_metres, read_rvr, read_visibility
 from tac2iwxxm.slot_builders.metar_speci.weather import read_recent_weather, read_weather
 from tac2iwxxm.slot_builders.metar_speci.wind import read_wind, read_wind_shear
-from tac2iwxxm.unread_text import TacReader
+from tac2iwxxm.unread_text import TacReader, note_unread
 
 _WIND_SECTOR = re.compile(r"(?<![\w/])(?P<ccw>\d{3})V(?P<cw>\d{3})(?![\w/])")
 _WEATHER_NOT_OBS = re.compile(r"(?<![\w/])//(?![\w/])")

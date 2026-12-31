@@ -6,51 +6,8 @@ from typing import Any, cast
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.profiles.annex3_emit.sigmet.header import sigmet_root_name
+from tac2iwxxm.profiles.annex3_emit.sigmet.tropical_cyclone import cyclone_position_text
 from tac2iwxxm.profiles.annex3_emit.sigmet.wmo_examples import wmo_multi_location_va_pos_list
-
-
-def cyclone_position_text(lat: float, lon: float) -> str:
-    """
-    Write a position with two decimals, or with up to four when two are not exact.
-
-    Parameters
-    ----------
-    lat : float
-        Latitude in degrees.
-    lon : float
-        Longitude in degrees.
-
-    Returns
-    -------
-    str
-        Latitude and longitude.
-
-    Examples
-    --------
-    >>> cyclone_position_text(27.1, -73.7125)
-    '27.10 -73.7125'
-    """
-
-    def _one(value: float) -> str:
-        """
-        Internal helper ``_one``.
-
-        Parameters
-        ----------
-        value : float
-            Argument ``value``.
-
-        Returns
-        -------
-        str
-            Return value.
-        """
-        two = f"{value:.2f}"
-        if abs(value - float(two)) < 1e-9:
-            return two
-        return f"{value:.4f}".rstrip("0").rstrip(".")
-
-    return f"{_one(lat)} {_one(lon)}"
 
 
 def sigmet_geometry_xml(
@@ -240,4 +197,4 @@ def _vertical_limits_xml(ir: dict[str, Any]) -> str:
     return limits
 
 
-__all__ = ["cyclone_position_text", "sigmet_geometry_xml"]
+__all__ = ["sigmet_geometry_xml"]

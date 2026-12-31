@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from tac2iwxxm.profiles.annex3.namespaces import NIL_MISSING, NIL_NOT_OBS
 from tac2iwxxm.profiles.annex3.units import speed_xml
+from tac2iwxxm.profiles.code_lists import NIL_MISSING, NIL_NOT_OBS
 
 
 def surface_wind_xml(ir: dict[str, Any]) -> str:

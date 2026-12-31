@@ -5,8 +5,7 @@ from __future__ import annotations
 import re
 
 from tac2iwxxm.bulletin.errors import BulletinSplitError
-from tac2iwxxm.bulletin.heading import parse_ahl
-from tac2iwxxm.bulletin.patterns import AHL_LINE
+from tac2iwxxm.bulletin.heading import AHL_LINE, parse_ahl
 from tac2iwxxm.bulletin.report_patterns import PRODUCT_BODY_RE, PRODUCT_TT
 from tac2iwxxm.bulletin.sigmet_reports import find_sigmet_reports
 from tac2iwxxm.models import BulletinMeta, BulletinSplit

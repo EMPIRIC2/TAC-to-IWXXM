@@ -10,10 +10,10 @@ on:
     paths:
       - "packages/tac2iwxxm/src/tac2iwxxm/convert/**"
       - "packages/tac2iwxxm/src/tac2iwxxm/bulletin/**"
-      - "packages/tac2iwxxm/src/tac2iwxxm/models.py"
+      - "packages/tac2iwxxm/src/tac2iwxxm/models/**"
       - "packages/tac2iwxxm/src/tac2iwxxm/profiles/annex3/**"
-      - "packages/tac2iwxxm/src/tac2iwxxm/profiles/annex3_products.py"
-      - "packages/tac2iwxxm/src/tac2iwxxm/products/sigmet_airmet.py"
+      - "packages/tac2iwxxm/src/tac2iwxxm/profiles/annex3_emit/**"
+      - "packages/tac2iwxxm/src/tac2iwxxm/slot_builders/**"
       - "packages/tac2iwxxm/tests/test_tc_ev029_007_sigmet_gap_fixtures.py"
       - "packages/tac2iwxxm/tests/fixtures/sigmet/**"
       - "packages/tac2iwxxm/tests/fixtures/annex3_golden/sigmet*"

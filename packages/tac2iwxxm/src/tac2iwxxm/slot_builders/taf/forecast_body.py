@@ -51,33 +51,6 @@ _WX_TOKEN = re.compile(
 _VIS_KM = re.compile(r"\b(?P<vis>\d{1,3})KM\b")
 
 
-def modifier_flags(joined: str) -> dict[str, bool]:
-    """
-    Say if a TAF is an amendment or a correction.
-
-    Parameters
-    ----------
-    joined : str
-        Text of the TAF on one line.
-
-    Returns
-    -------
-    dict[str, bool]
-        ``amendment`` and ``correction``.
-
-    Examples
-    --------
-    >>> modifier_flags("TAF AMD TKPK 301200Z")
-    {'amendment': True, 'correction': False}
-    """
-    upper = joined.upper()
-    # "TAF AMD …" / "TAF COR …" (not station-embedded).
-    return {
-        "amendment": bool(re.search(r"\bTAF\s+AMD\b", upper)),
-        "correction": bool(re.search(r"\bTAF\s+COR\b", upper)),
-    }
-
-
 def _parse_clouds(reader: TacReader) -> list[dict[str, Any]]:
     """
     Read the cloud layers. The schema holds four, so any more stay unread.
@@ -253,21 +226,4 @@ def parse_forecast_body(reader: TacReader) -> dict[str, Any]:
     return out
 
 
-def note_unread(ir: dict[str, Any], text: str | TacReader) -> None:
-    """
-    Keep text that is not in the IWXXM, for the warning that quotes it.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Parsed TAF that receives ``unread_lines``.
-    text : str | TacReader
-        Text of which nothing was read, or a reader that knows what was read.
-    """
-    reader = TacReader(text) if isinstance(text, str) else text
-    lines = [{"label": "", "text": run} for run in reader.unread() if run]
-    if lines:
-        ir.setdefault("unread_lines", []).extend(lines)
-
-
-__all__ = ["modifier_flags", "note_unread", "parse_forecast_body"]
+__all__ = ["parse_forecast_body"]

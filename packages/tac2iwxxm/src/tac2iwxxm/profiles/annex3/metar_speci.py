@@ -7,13 +7,13 @@ from typing import Any
 from tac2iwxxm.profiles.annex3.aerodrome import aerodrome_block
 from tac2iwxxm.profiles.annex3.clouds import cloud_block
 from tac2iwxxm.profiles.annex3.identifiers import obs_timestamp, report_gml_id
-from tac2iwxxm.profiles.annex3.namespaces import NIL_MISSING, NIL_NOT_OBS, NS
 from tac2iwxxm.profiles.annex3.supplementary import sea_block, wind_shear_block
 from tac2iwxxm.profiles.annex3.surface_wind import surface_wind_xml
 from tac2iwxxm.profiles.annex3.trend_forecast import trend_forecasts
 from tac2iwxxm.profiles.annex3.units import format_celsius, format_hectopascals
 from tac2iwxxm.profiles.annex3.visibility import runway_range_block, visibility_block
 from tac2iwxxm.profiles.annex3.weather import present_weather_block, recent_weather_block
+from tac2iwxxm.profiles.code_lists import NAMESPACES, NIL_MISSING, NIL_NOT_OBS
 
 
 def build_observation_and_trends(ir: dict[str, Any]) -> tuple[str, str]:
@@ -101,7 +101,7 @@ def emit_metar_speci_annex3(
     str
         IWXXM XML document.
     """
-    ns = NS.get(iwxxm_version)
+    ns = NAMESPACES.get(iwxxm_version)
     if ns is None:
         raise ValueError(f"unsupported iwxxm_version for annex3 emit: {iwxxm_version}")
 

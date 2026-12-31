@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3.namespaces import NIL_NOT_OBS, WX_HREF
+from tac2iwxxm.profiles.code_lists import NIL_NOT_OBS, WX_HREF
 
 
 def present_weather_block(ir: dict[str, Any]) -> str:

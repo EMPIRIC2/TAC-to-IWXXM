@@ -1,4 +1,4 @@
-"""Per-file coverage gaps for EV-047 (≥95% Cover on every measured file)."""
+"""The functions that write each part of the IWXXM document."""
 
 from __future__ import annotations
 

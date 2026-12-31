@@ -6,7 +6,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.profiles.annex3_emit.sigmet.geometry import sigmet_geometry_xml
-from tac2iwxxm.profiles.annex3_emit.sigmet.header import hazard_stamp
+from tac2iwxxm.profiles.annex3_emit.sigmet.hazard_times import hazard_times
 from tac2iwxxm.profiles.annex3_emit.sigmet.motion import sigmet_motion_xml
 from tac2iwxxm.profiles.annex3_emit.xml_values import namespace_of
 
@@ -31,7 +31,7 @@ def emit_convective_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> 
     ns = namespace_of(iwxxm_version)
     fir = str(ir["fir"])
     mwo = str(ir["mwo"])
-    issue, begin, end = hazard_stamp(ir, "sigmet")
+    issue, begin, end = hazard_times(ir)
     gml_id = f"sigmet.conv.{fir.lower()}"
     from tac2iwxxm.time_anchor import iso_stamp
 

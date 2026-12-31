@@ -5,11 +5,11 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit.code_lists import WMO_MULTI_VA_FCST_TIME_ID, WMO_MULTI_VA_OBS_TIME_ID
 from tac2iwxxm.profiles.annex3_emit.sigmet.geometry import sigmet_geometry_xml
-from tac2iwxxm.profiles.annex3_emit.sigmet.header import near_validity_start
+from tac2iwxxm.profiles.annex3_emit.sigmet.hazard_times import time_near_validity_start
 from tac2iwxxm.profiles.annex3_emit.sigmet.motion import sigmet_motion_xml
 from tac2iwxxm.profiles.annex3_emit.sigmet.wmo_examples import wmo_va_eggx_geometry
+from tac2iwxxm.profiles.code_lists import WMO_MULTI_VA_FCST_TIME_ID, WMO_MULTI_VA_OBS_TIME_ID
 
 
 def sigmet_location_analysis_xml(
@@ -75,7 +75,7 @@ def sigmet_location_analysis_xml(
         geometry=obs_geometry_override,
         wmo_multi_location_va_ring=wmo_multi_location_va_ring,
     )
-    obs_time = near_validity_start(begin, str(loc.get("obs_hhmm") or begin[11:13] + begin[14:16]))
+    obs_time = time_near_validity_start(begin, str(loc.get("obs_hhmm") or begin[11:13] + begin[14:16]))
     # WMO multi-location VA: materialize OBS/FCST instants once; later collections
     # xlink:href them (vendor density canonical empty phenomenonTime).
     reuse_times = wmo_multi_location_va_ring and index > 0
@@ -101,7 +101,7 @@ def sigmet_location_analysis_xml(
         if wmo_va_eggx_ring and fcst_geometry:
             fcst_geometry = wmo_va_eggx_geometry(fcst_geometry)
         if isinstance(fcst_geometry, dict):
-            fcst_time = near_validity_start(begin, str(forecast["hhmm"]), after=True)
+            fcst_time = time_near_validity_start(begin, str(forecast["hhmm"]), after=True)
             fcst_geom = sigmet_geometry_xml(
                 forecast,
                 fir=fir,
@@ -180,7 +180,7 @@ def sigmet_forecast_position_xml(ir: dict[str, Any], *, fir: str, begin: str) ->
         <iwxxm:SIGMETPositionCollection gml:id="fcst.{fir.lower()}">
           <iwxxm:phenomenonTime>
             <gml:TimeInstant gml:id="t.fcst.{fir.lower()}">
-              <gml:timePosition>{near_validity_start(begin, str(forecast["hhmm"]), after=True)}</gml:timePosition>
+              <gml:timePosition>{time_near_validity_start(begin, str(forecast["hhmm"]), after=True)}</gml:timePosition>
             </gml:TimeInstant>
           </iwxxm:phenomenonTime>
           <iwxxm:member>

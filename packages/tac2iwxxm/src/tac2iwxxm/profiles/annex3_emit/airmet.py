@@ -7,15 +7,12 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit.code_lists import AIR_PHENOM_HREF
 from tac2iwxxm.profiles.annex3_emit.sigmet.geometry import sigmet_geometry_xml
-from tac2iwxxm.profiles.annex3_emit.sigmet.header import (
-    hazard_stamp,
-    near_validity_start,
-    sequence_number,
-)
+from tac2iwxxm.profiles.annex3_emit.sigmet.hazard_times import hazard_times, time_near_validity_start
+from tac2iwxxm.profiles.annex3_emit.sigmet.header import sequence_number
 from tac2iwxxm.profiles.annex3_emit.sigmet.motion import sigmet_motion_xml
 from tac2iwxxm.profiles.annex3_emit.xml_values import namespace_of
+from tac2iwxxm.profiles.code_lists import AIR_PHENOM_HREF
 
 
 def _airmet_surface_xml(ir: dict[str, Any]) -> str:
@@ -164,7 +161,7 @@ def emit_airmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     ns = namespace_of(iwxxm_version)
     fir = str(ir["fir"])
     mwo = str(ir["mwo"])
-    issue, begin, end = hazard_stamp(ir, "airmet")
+    issue, begin, end = hazard_times(ir)
     cancel = bool(ir.get("cancel"))
     override = ir.get("report_status")
     status = str(override) if override in {"NORMAL", "AMENDMENT", "CORRECTION"} else "NORMAL"
@@ -283,7 +280,7 @@ def emit_airmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         if ir.get("hazard_hhmm"):
             phenomenon_time = f"""      <iwxxm:phenomenonTime>
         <gml:TimeInstant gml:id="t.phen">
-          <gml:timePosition>{near_validity_start(begin, str(ir["hazard_hhmm"]))}</gml:timePosition>
+          <gml:timePosition>{time_near_validity_start(begin, str(ir["hazard_hhmm"]))}</gml:timePosition>
         </gml:TimeInstant>
       </iwxxm:phenomenonTime>"""
         obs_analysis = f"""  <iwxxm:analysis>

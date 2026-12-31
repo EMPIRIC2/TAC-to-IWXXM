@@ -5,8 +5,8 @@
 
 from __future__ import annotations
 
-from tac2iwxxm.profiles.annex3.namespaces import NIL_MISSING
 from tac2iwxxm.profiles.annex3.visibility import runway_range_block
+from tac2iwxxm.profiles.code_lists import NIL_MISSING
 
 
 def test_rvr_block_nils_when_visibility_below_1500_without_rvr() -> None:

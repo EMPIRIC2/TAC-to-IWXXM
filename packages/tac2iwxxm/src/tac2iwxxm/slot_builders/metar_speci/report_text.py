@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import re
-from typing import Any
 
-from tac2iwxxm.unread_text import READ, TacReader
+from tac2iwxxm.unread_text import READ
 
 _OBS_KEYWORD = re.compile(r"(?<![A-Za-z])(?:LWIS|SAWR|METAR|SPECI)\b", re.IGNORECASE)
 
@@ -162,21 +161,4 @@ def product_matches_report_type(product: str, rtype: str) -> bool:
     return bool(product_u in {"METAR", "SPECI"} and rtype_u in {"LWIS", "SAWR"})
 
 
-def note_unread(ir: dict[str, Any], text: str | TacReader) -> None:
-    """
-    Keep text that is not in the IWXXM, for the warning that quotes it.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Parsed report that receives ``unread_lines``.
-    text : str | TacReader
-        Text of which nothing was read, or a reader that knows what was read.
-    """
-    reader = TacReader(text) if isinstance(text, str) else text
-    lines = [{"label": "", "text": run} for run in reader.unread() if run]
-    if lines:
-        ir.setdefault("unread_lines", []).extend(lines)
-
-
-__all__ = ["find_report", "fold_observation_case", "note_unread", "product_matches_report_type", "remark_marker"]
+__all__ = ["find_report", "fold_observation_case", "product_matches_report_type", "remark_marker"]

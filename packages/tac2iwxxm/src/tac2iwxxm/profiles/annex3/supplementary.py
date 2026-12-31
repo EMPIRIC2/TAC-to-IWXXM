@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-from tac2iwxxm.profiles.annex3.namespaces import NIL_NOT_OBS, SEA_STATE_HREF
 from tac2iwxxm.profiles.annex3.units import format_celsius
 from tac2iwxxm.profiles.annex3.visibility import runway_xml
+from tac2iwxxm.profiles.code_lists import NIL_NOT_OBS, SEA_STATE_HREF
 
 
 def wind_shear_block(ir: dict[str, Any]) -> str:

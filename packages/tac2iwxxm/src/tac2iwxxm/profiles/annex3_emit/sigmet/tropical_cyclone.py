@@ -6,8 +6,51 @@ import re
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit.sigmet.geometry import cyclone_position_text
-from tac2iwxxm.profiles.annex3_emit.sigmet.header import near_validity_start
+from tac2iwxxm.profiles.annex3_emit.sigmet.hazard_times import time_near_validity_start
+
+
+def cyclone_position_text(lat: float, lon: float) -> str:
+    """
+    Write a position with two decimals, or with up to four when two are not exact.
+
+    Parameters
+    ----------
+    lat : float
+        Latitude in degrees.
+    lon : float
+        Longitude in degrees.
+
+    Returns
+    -------
+    str
+        Latitude and longitude.
+
+    Examples
+    --------
+    >>> cyclone_position_text(27.1, -73.7125)
+    '27.10 -73.7125'
+    """
+
+    def _one(value: float) -> str:
+        """
+        Internal helper ``_one``.
+
+        Parameters
+        ----------
+        value : float
+            Argument ``value``.
+
+        Returns
+        -------
+        str
+            Return value.
+        """
+        two = f"{value:.2f}"
+        if abs(value - float(two)) < 1e-9:
+            return two
+        return f"{value:.4f}".rstrip("0").rstrip(".")
+
+    return f"{_one(lat)} {_one(lon)}"
 
 
 def sigmet_tropical_cyclone_xml(ir: dict[str, Any]) -> str:
@@ -113,7 +156,7 @@ def sigmet_tc_forecast_xml(ir: dict[str, Any], *, fir: str, begin: str) -> str:
     lat = float(f["lat"])
     lon = float(f["lon"])
     pos_txt = cyclone_position_text(lat, lon)
-    fcst_time = near_validity_start(begin, str(f["hhmm"]), after=True)
+    fcst_time = time_near_validity_start(begin, str(f["hhmm"]), after=True)
     return f"""
       <iwxxm:forecastPositionAnalysis>
         <iwxxm:SIGMETPositionCollection gml:id="fcst.pos.{fir.lower()}">
@@ -136,4 +179,4 @@ def sigmet_tc_forecast_xml(ir: dict[str, Any], *, fir: str, begin: str) -> str:
       </iwxxm:forecastPositionAnalysis>"""
 
 
-__all__ = ["sigmet_tc_forecast_xml", "sigmet_tc_position_xml", "sigmet_tropical_cyclone_xml"]
+__all__ = ["cyclone_position_text", "sigmet_tc_forecast_xml", "sigmet_tc_position_xml", "sigmet_tropical_cyclone_xml"]

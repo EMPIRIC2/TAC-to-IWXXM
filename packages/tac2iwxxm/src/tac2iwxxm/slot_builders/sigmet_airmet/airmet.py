@@ -7,7 +7,6 @@ from typing import Any
 
 from tac2iwxxm.slot_builders.sigmet_airmet.airmet_areas import (
     airmet_area_ir,
-    apply_airmet_area_to_ir,
     split_airmet_areas,
 )
 from tac2iwxxm.slot_builders.sigmet_airmet.canadian_gfa import without_ca_gfa_text
@@ -124,7 +123,7 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
     if len(area_segments) > 1:
         areas = [airmet_area_ir(segment, default_phenomenon=default_phenomenon_s) for segment in area_segments]
         ir["areas"] = areas
-        apply_airmet_area_to_ir(ir, areas[0])
+        ir.update(areas[0])
     else:
         read_hazard(ir, hazard_body)
     us_only_text: list[str] = ir.setdefault("us_only_text", [])

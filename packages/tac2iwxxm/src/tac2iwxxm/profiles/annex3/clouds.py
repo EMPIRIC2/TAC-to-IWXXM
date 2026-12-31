@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3.namespaces import (
+from tac2iwxxm.profiles.code_lists import (
     CLOUD_HREF,
     CLOUD_TYPE_HREF,
     NIL_INAPPLICABLE,

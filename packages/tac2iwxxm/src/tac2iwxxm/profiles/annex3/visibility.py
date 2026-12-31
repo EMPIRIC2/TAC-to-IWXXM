@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3.namespaces import NIL_MISSING, NIL_NOT_OBS
+from tac2iwxxm.profiles.code_lists import NIL_MISSING, NIL_NOT_OBS
 
 
 def visibility_block(ir: dict[str, Any]) -> str:
@@ -56,6 +56,9 @@ def runway_range_block(ir: dict[str, Any]) -> str:
     """
     Write the runway visual range of each runway.
 
+    Schematron needs the element when the visibility is below 1500 m or not known, so
+    a report without the group then gets an empty one.
+
     Parameters
     ----------
     ir : dict[str, Any]
@@ -64,7 +67,7 @@ def runway_range_block(ir: dict[str, Any]) -> str:
     Returns
     -------
     str
-        XML text, or an empty text when the report has no such group.
+        XML text, or an empty text when the report has no group and needs none.
 
     Examples
     --------

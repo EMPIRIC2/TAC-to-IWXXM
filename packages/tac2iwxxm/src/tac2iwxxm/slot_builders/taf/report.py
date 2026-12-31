@@ -7,11 +7,10 @@ from typing import Any
 
 from metar_shared.time_tokens import find_taf_issue_time_hit, incomplete_issue_time_message
 from tac2iwxxm.bulletin import BulletinSplitError, parse_ahl
-from tac2iwxxm.slot_builders.taf.change_groups import parse_change_groups
-from tac2iwxxm.slot_builders.taf.forecast_body import modifier_flags, note_unread, parse_forecast_body
-from tac2iwxxm.slot_builders.taf.patterns import CHANGE_TOKEN
+from tac2iwxxm.slot_builders.taf.change_groups import CHANGE_TOKEN, parse_change_groups
+from tac2iwxxm.slot_builders.taf.forecast_body import parse_forecast_body
 from tac2iwxxm.slot_builders.taf.temperatures import parse_temperatures
-from tac2iwxxm.unread_text import READ, TacReader
+from tac2iwxxm.unread_text import READ, TacReader, note_unread
 
 _TAF = re.compile(
     r"^(?:TAF\s+)?(?:AMD\s+|COR\s+)?(?P<station>[A-Z][A-Z0-9]{3})\s+"
@@ -36,6 +35,28 @@ _REPORT_END = re.compile(r"=|\bTAF\s+(?:(?:AMD|COR)\s+)?[A-Z][A-Z0-9]{3}\s+\d{6}
 _TAF3_MARKER = re.compile(r"\bTAF3(?:\s+VALID\s+TL\s+\d{6})?\b")
 _NZ_2000FT_WIND = re.compile(r"\b2000FT\s+WIND\s+(?:\d{3}|VRB)\d{2,3}(?:G\d{2,3})?KT\b")
 _NZ_QNH_MNM_MAX = re.compile(r"\bQNH\s+MNM\s+(?P<mnm>\d{4})\s+MAX\s+(?P<max>\d{4})\b")
+
+
+def _amendment_flags(joined: str) -> dict[str, bool]:
+    """
+    Say if a TAF is an amendment or a correction.
+
+    Parameters
+    ----------
+    joined : str
+        Text of the TAF on one line.
+
+    Returns
+    -------
+    dict[str, bool]
+        ``amendment`` and ``correction``.
+    """
+    upper = joined.upper()
+    # "TAF AMD …" / "TAF COR …" (not station-embedded).
+    return {
+        "amendment": bool(re.search(r"\bTAF\s+AMD\b", upper)),
+        "correction": bool(re.search(r"\bTAF\s+COR\b", upper)),
+    }
 
 
 def parse_taf(tac: str, *, product: str = "TAF") -> dict[str, Any]:
@@ -79,7 +100,7 @@ def parse_taf(tac: str, *, product: str = "TAF") -> dict[str, Any]:
     if not joined.upper().startswith("TAF"):
         joined = f"TAF {joined}"
 
-    mods = modifier_flags(joined)
+    mods = _amendment_flags(joined)
 
     match = _TAF.match(joined)
     if match is None:

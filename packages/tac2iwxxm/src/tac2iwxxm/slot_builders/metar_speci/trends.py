@@ -8,11 +8,10 @@ from typing import Any
 from tac2iwxxm.slot_builders.metar_speci.clouds import read_sky
 from tac2iwxxm.slot_builders.metar_speci.observation_time import observation_stamp
 from tac2iwxxm.slot_builders.metar_speci.patterns import CAVOK, TREND_GROUP, WIND
-from tac2iwxxm.slot_builders.metar_speci.report_text import note_unread
 from tac2iwxxm.slot_builders.metar_speci.visibility import read_prevailing_visibility
 from tac2iwxxm.slot_builders.metar_speci.weather import read_weather
 from tac2iwxxm.slot_builders.metar_speci.wind import read_wind
-from tac2iwxxm.unread_text import TacReader
+from tac2iwxxm.unread_text import TacReader, note_unread
 
 _NSW = re.compile(r"\bNSW\b")
 _TREND_TIME = re.compile(r"\b(?P<which>FM|TL|AT)(?P<hhmm>\d{4})\b")

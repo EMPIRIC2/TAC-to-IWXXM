@@ -5,10 +5,22 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from tac2iwxxm.slot_builders.taf.forecast_body import note_unread, parse_forecast_body
-from tac2iwxxm.slot_builders.taf.patterns import CHANGE_TOKEN
+from tac2iwxxm.slot_builders.taf.forecast_body import parse_forecast_body
 from tac2iwxxm.slot_builders.taf.times import taf_day_hour_stamp, taf_valid_begin_stamp, taf_valid_end_stamp
-from tac2iwxxm.unread_text import TacReader
+from tac2iwxxm.unread_text import TacReader, note_unread
+
+# Periods are optional so malformed Caribbean TEMPO/BECMG still delimit change
+# groups (conditions must not collapse into base / prior BECMG).
+CHANGE_TOKEN = (
+    r"(?:"
+    r"(?:PROB(?:30|40)\s+)?(?:TEMPO|EMPO)(?:\s+\d{4}/\d{4})?"
+    r"|BECMG(?:\s+\d{4}/\d{4})?"
+    r"|INTER(?:\s+\d{4}/\d{4})?"
+    r"|FM\d{6}"
+    r"|PROB(?:30|40)(?:\s+\d{4}/\d{4})?"
+    r")"
+)
+
 
 _CHANGE_HEADER = re.compile(
     r"(?:PROB(?P<pct>30|40)\b\s*)?(?P<kind>TEMPO|EMPO|BECMG|INTER)?\b"
@@ -142,4 +154,4 @@ def parse_change_groups(ir: dict[str, Any], body: str) -> list[dict[str, Any]]:
     return [change for change in changes if change is not None]
 
 
-__all__ = ["parse_change_groups"]
+__all__ = ["CHANGE_TOKEN", "parse_change_groups"]

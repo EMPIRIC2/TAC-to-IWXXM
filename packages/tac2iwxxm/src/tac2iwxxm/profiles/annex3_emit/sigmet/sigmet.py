@@ -12,13 +12,8 @@ from tac2iwxxm.profiles.annex3_emit.sigmet.analysis import (
 )
 from tac2iwxxm.profiles.annex3_emit.sigmet.convective_sigmet import emit_convective_sigmet_annex3
 from tac2iwxxm.profiles.annex3_emit.sigmet.geometry import sigmet_geometry_xml
-from tac2iwxxm.profiles.annex3_emit.sigmet.header import (
-    hazard_stamp,
-    near_validity_start,
-    sequence_number,
-    sigmet_header_units,
-    sigmet_root_name,
-)
+from tac2iwxxm.profiles.annex3_emit.sigmet.hazard_times import hazard_times, time_near_validity_start
+from tac2iwxxm.profiles.annex3_emit.sigmet.header import sequence_number, sigmet_header_units, sigmet_root_name
 from tac2iwxxm.profiles.annex3_emit.sigmet.motion import sigmet_motion_xml
 from tac2iwxxm.profiles.annex3_emit.sigmet.tropical_cyclone import (
     sigmet_tc_forecast_xml,
@@ -54,7 +49,7 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         return emit_convective_sigmet_annex3(ir, iwxxm_version=iwxxm_version)
     ns = namespace_of(iwxxm_version)
     fir = str(ir["fir"])
-    issue, begin, end = hazard_stamp(ir, "sigmet")
+    issue, begin, end = hazard_times(ir)
     cancel = bool(ir.get("cancel"))
     root = sigmet_root_name(ir)
     if cancel:
@@ -182,7 +177,7 @@ def emit_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         f"""
           <iwxxm:phenomenonTime>
             <gml:TimeInstant gml:id="t.obs.{fir.lower()}">
-              <gml:timePosition>{near_validity_start(begin, str(hazard_hhmm)) if hazard_hhmm else issue}</gml:timePosition>
+              <gml:timePosition>{time_near_validity_start(begin, str(hazard_hhmm)) if hazard_hhmm else issue}</gml:timePosition>
             </gml:TimeInstant>
           </iwxxm:phenomenonTime>"""
         if is_tc or hazard_hhmm

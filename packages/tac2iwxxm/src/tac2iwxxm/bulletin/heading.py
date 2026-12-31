@@ -6,8 +6,14 @@ import re
 from typing import Literal
 
 from tac2iwxxm.bulletin.errors import BulletinSplitError
-from tac2iwxxm.bulletin.patterns import AHL_LINE
 from tac2iwxxm.models import AhlParts
+
+AHL_LINE = re.compile(
+    r"^(?P<tt>[A-Z]{2})(?P<aa>[A-Z]{2})(?P<ii>\d{2})\s+"
+    r"(?P<cccc>[A-Z]{4})\s+(?P<yygggg>\d{6})"
+    r"(?:\s+(?P<bbb>[A-Z]{1,3}))?\s*$"
+)
+
 
 ReportStatus = Literal["NORMAL", "AMENDMENT", "CORRECTION"]
 
@@ -214,4 +220,4 @@ def text_has_ahl(text: str) -> bool:
     return False
 
 
-__all__ = ["bbb_to_report_status", "format_ahl", "map_t1t2", "parse_ahl", "text_has_ahl"]
+__all__ = ["AHL_LINE", "bbb_to_report_status", "format_ahl", "map_t1t2", "parse_ahl", "text_has_ahl"]

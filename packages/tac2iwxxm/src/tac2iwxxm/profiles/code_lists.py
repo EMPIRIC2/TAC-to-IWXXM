@@ -40,6 +40,13 @@ YUDO_ELEV_M = "12"
 WMO_MULTI_VA_OBS_TIME_ID = "uuid.5299e948-f719-4fd2-85fc-20ad96644250"
 WMO_MULTI_VA_FCST_TIME_ID = "uuid.cce9b23a-d604-4194-8f73-2b7357ee4a9c"
 NIL_HREF = "http://codes.wmo.int/common/nil/{reason}"
+NIL_MISSING = "http://codes.wmo.int/common/nil/missing"
+NIL_NOSIG = "http://codes.wmo.int/common/nil/noSignificantChange"
+NIL_NSC = "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
+NIL_NCD = "http://codes.wmo.int/common/nil/notDetectedByAutoSystem"
+NIL_NOT_OBS = "http://codes.wmo.int/common/nil/notObservable"
+NIL_INAPPLICABLE = "http://codes.wmo.int/common/nil/inapplicable"
+SEA_STATE_HREF = "http://codes.wmo.int/bufr4/codeflag/0-22-061/{state}"
 
 __all__ = [
     "AIR_PHENOM_HREF",
@@ -47,6 +54,13 @@ __all__ = [
     "CLOUD_TYPE_HREF",
     "NAMESPACES",
     "NIL_HREF",
+    "NIL_INAPPLICABLE",
+    "NIL_MISSING",
+    "NIL_NCD",
+    "NIL_NOSIG",
+    "NIL_NOT_OBS",
+    "NIL_NSC",
+    "SEA_STATE_HREF",
     "SIG_PHENOM_HREF",
     "SIG_WX_PHENOMENA_CODES",
     "WMO_MULTI_VA_FCST_TIME_ID",

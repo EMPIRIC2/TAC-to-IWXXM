@@ -1,4 +1,4 @@
-"""Regular expressions and tables that several modules use."""
+"""Patterns that volcanic ash and tropical cyclone advisories share."""
 
 from __future__ import annotations
 

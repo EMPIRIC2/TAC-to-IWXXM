@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit.code_lists import (
+from tac2iwxxm.profiles.code_lists import (
     AIR_PHENOM_HREF,
     NAMESPACES,
     NIL_HREF,
@@ -16,17 +16,22 @@ from tac2iwxxm.profiles.annex3_emit.code_lists import (
 
 def namespace_of(iwxxm_version: str) -> str:
     """
-    Internal helper ``namespace_of``.
+    Give the XML namespace of an IWXXM version.
 
     Parameters
     ----------
     iwxxm_version : str
-        Argument ``iwxxm_version``.
+        IWXXM version, such as ``2025-2``.
 
     Returns
     -------
     str
-        Return value.
+        Address of the namespace.
+
+    Examples
+    --------
+    >>> namespace_of("2025-2")
+    'http://icao.int/iwxxm/2025-2'
     """
     ns = NAMESPACES.get(iwxxm_version)
     if ns is None:
@@ -36,17 +41,22 @@ def namespace_of(iwxxm_version: str) -> str:
 
 def format_coordinate(value: float) -> str:
     """
-    Internal helper ``format_coordinate``.
+    Write degrees with two decimals, or with none for a whole number.
 
     Parameters
     ----------
     value : float
-        Argument ``value``.
+        Latitude or longitude in degrees.
 
     Returns
     -------
     str
-        Return value.
+        The number as text.
+
+    Examples
+    --------
+    >>> format_coordinate(-73.5), format_coordinate(12.0)
+    ('-73.50', '12')
     """
     text = f"{value:.2f}"
     if text.endswith(".00"):
