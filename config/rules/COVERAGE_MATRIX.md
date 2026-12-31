@@ -174,7 +174,6 @@ without a new approved Fn. Cite this table from epic #846 roll-ups.
 | TAC-to-XML-Guidance | nil tokens | **primary encode** | cross-check | explain |
 | AWC Data API (informative) | live raw TAC (optional) | — (do not encode-regress) | optional live XML smoke — TAF may be ill-formed; METAR may be COLLECT; engine may skip xslt2 SCH | samples |
 | Official examples | golden accept | golden IWXXM | SCH fixtures (when xslt2 path runs) | samples |
-| FMH-1 / iwxxm-us | US profile | extensions | combined catalog | US samples |
 | PPT-02 Framework (informative) | TAC sunset ~2030; AHL TAC bulletin heading | translation attrs + `translationFailedTAC`; METAR/SIGMET capacity vs TAC; package×line matrix | package versions + ≤2021-2 deprecation messaging | cite |
 | OPMET IWXXM Exchange Guidelines 5th (public) | — | Translation Centre; partial translation; `permissibleUsage` | Schematron-by-version / partial % (ROC stats) | cite + bulletin AMHS |
 | ICAO APAC IWXXM FAQs 3rd (public, informative) | NSC exclusivity warn | NSC omit layers; `translationFailedTAC`; translationCentre gate; FIR→polygon | NSC co-occurrence SCH smoke | COLLECT multi-version NS hooks (F16–F19; `dissemination.collect_namespaces`) · cite · #800 · [theme map](../../sessions/S030-apac-encode-validate/reports/apac-encode-theme-fixture-map.md) |

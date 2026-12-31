@@ -165,23 +165,33 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 - **Breaking:** The national profiles are gone: the United States, Canada, Australia, New Zealand,
   the United Kingdom, Brazil, Korea, Japan, India, Hong Kong, US military and Latin American TAF.
   `ICAO_2025` is the only profile, and any other name is an error. The converted IWXXM of ICAO
-  reports does not change. National remarks are still read, and a warning says what the IWXXM
-  leaves out (FR-012, FR-018 to FR-022, FR-070). [Corpus: product §F6] [Corpus: domain]
+  reports does not change. National remarks are still read, and a note or a warning says what
+  the IWXXM leaves out (FR-012, FR-018 to FR-022, FR-070). [Corpus: product §F6] [Corpus: domain]
   - TAC checks no longer pick national rules by station. The errors `US_TAF_BECMG_FORBIDDEN` and
     `US_TAF_TEMPO_MAX_4H` and the notes `REMARK_US_EXTENSION` and `CA_*` are gone.
   - TX and TN after a change group stay a note at 12 stations: KBIX, KCVS, KDOV, KGRK, KNID, KNYL,
     KPOE, KSZL, SEQM, SKBO, SKBQ and SVMI. This is now also true inside a bulletin.
   - The answer of `GET /api/v1/live-check` has no `profile`. US and Canadian stations convert under
     ICAO there too. [Corpus: api]
-  - Python packages: `tac2iwxxm` loses `convert(report_variant=)`, the modules `profiles.iwxxm_us`,
-    `profiles.ca_eccc`, `exchange_output`, `ca_collect_packaging`, `ca_ops_corpus`,
-    `convert_allowlist`, `convert_resolve`, `code_list_policy` and `models.exchange`, the profile
-    helpers for wire ids, versions and report variants, and `hydra-core`. `tac-validate` loses
-    `prefer_station_profile`, `effective_lint_profile`, `lint_profile`, `SUPPORTED_PROFILES` and
-    `lint_with_profile(icao=)`. `iwxxm-validate` loses `product`, `ValidationReport.stages`, the
-    `iwxxm-us` and `iwxxm-ca` schemas and the options `--product` and `--extensions`.
-    `metar-shared` loses `inherit_factory` and its exports, `HTTP_BUNDLE_NAMES` and
-    `HTTP_BUNDLE_REQUIRED_FIELDS`.
+  - `tac2iwxxm` loses the modules `profiles.iwxxm_us`, `profiles.ca_eccc`, `exchange_output`,
+    `ca_collect_packaging`, `ca_ops_corpus`, `convert_allowlist`, `convert_resolve`,
+    `code_list_policy` and `models.exchange`; `convert(report_variant=)`,
+    `convert.resolve_propagate_residuals_to_remarks` and
+    `conversion_schema_blocks.schema_blocks_for_national_line`; from `models`, the classes
+    `HailstoneSize`, `LightningSector`, `MscFilenameParts`, `ObservedLightning`,
+    `ProfileOutputSpec`, `PropagateResidualsConfig` and `SkyLevel`; from `profile_registry`, each
+    national constant and the helpers for wire ids, versions and report variants. It no longer
+    needs `hydra-core`.
+  - `tac-validate` loses the modules `lint_profile_catalog`, `inherit_resolve`,
+    `station_scoped_policy`, `dual_profile` and `code_list_policy`; `prefer_station_profile`,
+    `lint_with_profile(icao=)` and `lint_profile`; from `profiles`, each national constant and
+    helper, `SUPPORTED_PROFILES` and `effective_lint_profile`.
+  - `iwxxm-validate` loses each `ca_*`, `code_ca_*` and `code_list*` module, the `iwxxm-us` and
+    `iwxxm-ca` schemas with their path helpers, `StageResult`, `ValidationReport.stages`,
+    `xsd.validate_xsd_at_path`, `validate_levels.catalog_roots`, the argument `product` and the
+    options `--product` and `--extensions`.
+  - `metar-shared` loses `inherit_factory` and `inherit_factory_types` with their exports, and
+    `HTTP_BUNDLE_NAMES` and `HTTP_BUNDLE_REQUIRED_FIELDS`.
 - **Breaking:** The API is small JSON now. `/convert`, `/lint-tac`, `/decode-tac` and
   `/validate` take JSON in place of form fields, with few inputs: `tac`, `product`, and for
   convert `iwxxm_version`, `heading` and `date`. `/convert` still takes files. Any other input

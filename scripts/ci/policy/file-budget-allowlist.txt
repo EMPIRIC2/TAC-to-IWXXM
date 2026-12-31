@@ -41,7 +41,7 @@ apps/frontend/src/utils/operatorVisibleCopy.ts  # 949
 apps/frontend/supabase/functions/make-server-2e3cda33/index.ts  # 1033
 apps/frontend/supabase/functions/server/index.ts  # 801
 apps/frontend/supabase/functions/server/index.tsx  # 780
-packages/iwxxm-validate/rust/src/lib.rs  # 1320
+packages/iwxxm-validate/rust/src/lib.rs  # 884
 packages/iwxxm-validate/src/iwxxm_validate/policy.py  # 579
 packages/iwxxm-validate/tests/test_iwxxm_validate_unit.py  # 874
 packages/tac-validate/tests/test_tc_ev_vpl_002_detectors_r2.py  # 671

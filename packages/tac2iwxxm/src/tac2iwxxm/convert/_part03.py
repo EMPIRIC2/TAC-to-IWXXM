@@ -94,7 +94,7 @@ def convert(
         issue = ConvertIssue(
             severity="error",
             code="UNSUPPORTED_PROFILE",
-            message=f"profile {profile_l!r} not supported yet",
+            message=f"profile {profile_l!r} is not supported",
         )
         xml = (
             _preview_stub_xml(

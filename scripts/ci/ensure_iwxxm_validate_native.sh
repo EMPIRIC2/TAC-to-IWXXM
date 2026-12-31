@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Ensure iwxxm-validate PyO3 is built for the IWXXM XSD layer (xmloxide + catalog roots).
-# EV-068: quality packs and tac2iwxxm jobs call validate(); without
-# native extension, Python/lxml hits SCHEMA_PARSE_ERROR on GML imports.
+# Build the Rust part of iwxxm-validate: well-formed XML and Schematron (xmloxide).
+# The quality packs and the tac2iwxxm jobs call validate(), which uses it (EV-068).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

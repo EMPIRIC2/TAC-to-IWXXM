@@ -20,13 +20,9 @@
 
 ## Gap 2 — US REMARKS encode / validate
 
-| Step | Result |
-|------|--------|
-| Re-mine iwxxm-us PDF dig + pin XSDs | Encode themes largely ✅ (S032); **validate column still ⚠** |
-| Vendor | `iwxxm-us/3.0/*.xsd` present; **no US Schematron package** in pin |
-| Fail residual | Validate path for US extensions = WMO base SCH + US XSD only — matrix ⚠ is accurate |
+Closed: the US profile and the iwxxm-us schemas are removed (FR-019, #1691).
 
-**Ticket:** open; iwxxm_us validate-column provenance / SCH depth (document N/A vs deepen).
+**Ticket:** [#870](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/870).
 
 ## Gap 3 — ISSUE_CATALOG thin cites
 
@@ -61,7 +57,7 @@
 | Issue | Title | Gap | Status after 07 |
 |-------|-------|-----|-----------------|
 | [#869](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/869) | VONA: TAC-to-XML-Guidance remains silent — cookbook SoT | 1 | Open — Guidance residual; AHL/FM205 promoted |
-| [#870](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/870) | iwxxm_us validate-column ⚠ — no US Schematron in pin | 2 | Open — matrix ⚠ documented |
+| [#870](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/870) | US validate column | 2 | Closed — US profile removed (FR-019) |
 | [#871](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/871) | ISSUE_CATALOG ↔ RULE_SOURCE_URLS provenance linkage | 3 | **Closeable** when TC-EV035-002 greens (map complete) |
 | [#872](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/872) | Bulletin AHL matrix residual families after remine | 4 | Partial — cells refreshed; body-split may remain |
 

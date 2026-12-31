@@ -89,6 +89,21 @@ def test_airmet_with_two_areas() -> None:
     assert xml.count("<iwxxm:AIRMETEvolvingCondition ") == 2
 
 
+def test_each_area_of_an_airmet_keeps_its_own_level_and_movement() -> None:
+    tac = (
+        "YUDD AIRMET 6 VALID 151520/151800 YUSO-\n"
+        "YUDD SHANLON FIR MOD TURB OBS S OF N45 AND E OF W10 TOP ABV FL120 MOV E 10KT NC "
+        "AND MOD TURB OBS N OF S50 TOP ABV FL140 MOV N 20KT NC="
+    )
+    xml = str(convert(tac, product="AIRMET").xml)
+    areas = xml.split("<iwxxm:AIRMETEvolvingCondition ")[1:]
+    assert len(areas) == 2
+    for area, (level, direction, speed) in zip(areas, [(120, 90, 10), (140, 0, 20)], strict=True):
+        assert f'<aixm:upperLimit uom="FL">{level}</aixm:upperLimit>' in area
+        assert f'<iwxxm:directionOfMotion uom="deg">{direction}</iwxxm:directionOfMotion>' in area
+        assert f'<iwxxm:speedOfMotion uom="[kn_i]">{speed}</iwxxm:speedOfMotion>' in area
+
+
 def test_conus_airmet_levels_and_period() -> None:
     ir = parse_airmet(_tac("airmet_zulu_updt_ice"))
     assert (ir["lower_surface"], ir["upper_fl"], ir["inline_frzlvl_lo"]) == ("FRZLVL", 200, 60)
