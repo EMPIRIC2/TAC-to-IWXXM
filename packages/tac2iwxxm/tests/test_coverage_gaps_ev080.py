@@ -14,8 +14,8 @@ from tac2iwxxm.bulletin import AhlParts, BulletinSplitError, format_ahl, split_b
 from tac2iwxxm.codelists import _rdf_concept_members
 from tac2iwxxm.convert import (
     _inject_translation_centre,
-    _tac_looks_like_product,
     convert,
+    should_quarantine,
 )
 from tac2iwxxm.decode import (
     DecodeSegment,
@@ -72,7 +72,7 @@ def test_taf_missing_valid_without_nil_raises() -> None:
 
 
 def test_convert_unknown_product_lead_and_guards() -> None:
-    assert _tac_looks_like_product("HELLO", "NOT_A_PRODUCT") is False
+    assert should_quarantine(tac="HELLO", product="NOT_A_PRODUCT") is False
     assert _inject_translation_centre("no-root-here", designator="CWAO", name="MSC") == "no-root-here"
 
     bad_status = convert(

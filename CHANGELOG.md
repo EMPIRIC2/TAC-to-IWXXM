@@ -247,6 +247,11 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   no longer fails on 30 December. Change groups, temperatures, cancelled periods and the time of
   the next advisory follow the same rule. Observation times do not change.
   [Corpus: product §F6] [Corpus: domain]
+- The placeholder file of a failed translation has three corrections. A quote in the remark of a
+  test or exercise no longer makes the XML malformed, and this also affected some reports that did
+  convert. The valid period uses the dates nearest to the bulletin date, so it can cross into the
+  next month. The advisory centre keeps its whole name: `BUENOS AIRES` was cut to `BUENOS`.
+  [Corpus: product §F6] [Corpus: domain]
 - A SIGMET or AIRMET that names a US radio beacon no longer gets a place in another country.
   `FROM OKC` was in Japan, `FROM CLE` in Spain and `FROM SLC` in Slovakia. The beacon file now has
   US beacons and Canadian VORs only. A beacon that is only in another country is now unknown, and

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from tac2iwxxm.bulletin import BulletinSplitError, parse_ahl, split_bulletin
+from tac2iwxxm.models import AhlParts
 
 MALFORMED_HEADING = (
     "The abbreviated heading is not valid. Use TTAAii CCCC YYGGgg (optional BBB), then one or more TAC reports."
@@ -218,3 +219,65 @@ def reports_for_convert(text: str, product: str) -> PastedHeading | None:
         heading_start=heading_start,
         leading_blank=_has_leading_blank(text),
     )
+
+
+def heading_from_tac(tac: str) -> AhlParts | None:
+    """
+    Return parsed abbreviated-heading parts, or None when the first line is not a heading.
+
+    Parameters
+    ----------
+    tac : str
+        Bulletin or single-report text.
+
+    Returns
+    -------
+    AhlParts | None
+        Parsed heading, or None when the first line is not an abbreviated heading.
+
+    Examples
+    --------
+    >>> heading_from_tac(tac="FTJP31 RJTD 151700").cccc
+    'RJTD'
+    >>> heading_from_tac(tac="TAF RJTT 151700Z NIL=") is None
+    True
+    """
+    try:
+        return parse_ahl(line_or_text=tac)
+    except BulletinSplitError:
+        return None
+
+
+def compact_bulletin_id(parts: AhlParts) -> str:
+    """
+    Return ``TTAAiiCCCCYYGGgg`` plus BBB when the heading has one.
+
+    Parameters
+    ----------
+    parts : AhlParts
+        Parsed abbreviated heading.
+
+    Returns
+    -------
+    str
+        Compact bulletin identifier with no spaces.
+
+    Examples
+    --------
+    >>> compact_bulletin_id(parts=parse_ahl(line_or_text="FTJP31 RJTD 151700 AAA"))
+    'FTJP31RJTD151700AAA'
+    """
+    bbb = parts.bbb or ""
+    return f"{parts.tt}{parts.aa}{parts.ii}{parts.cccc}{parts.yygggg}{bbb}"
+
+
+__all__ = [
+    "EMPTY_HEADING",
+    "MALFORMED_HEADING",
+    "HeadingPasteError",
+    "PastedHeading",
+    "compact_bulletin_id",
+    "heading_from_tac",
+    "http_status_for_heading_error",
+    "reports_for_convert",
+]

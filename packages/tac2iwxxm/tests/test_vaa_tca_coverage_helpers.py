@@ -158,8 +158,8 @@ def test_glossary_location_resolver_soft_fail(tmp_path: Path) -> None:
 
 
 def test_convert_content_bounds() -> None:
-    from tac2iwxxm.convert import _content_bounds
+    from tac2iwxxm.convert import content_bounds
 
-    assert _content_bounds("") == (0, 0)
-    assert _content_bounds("   \n") == (0, 4)
-    assert _content_bounds("  METAR  ")[0] == 2
+    assert content_bounds(tac="") == (0, 0)
+    assert content_bounds(tac="   \n") == (0, 4)
+    assert content_bounds(tac="  METAR  ") == (2, 7)
