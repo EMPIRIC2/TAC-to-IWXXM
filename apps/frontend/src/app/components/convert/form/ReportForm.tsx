@@ -56,6 +56,8 @@ export interface ReportFormProps {
   onChange: (tac: string) => void;
   /** Gets a whole report that was pasted in a field. */
   onPasteReport: (text: string) => void;
+  /** Bearer token of the signed-in operator. */
+  accessToken?: string;
   /** Ask one field at a time. */
   isGuided?: boolean;
   /** Field to start at. */
@@ -87,12 +89,13 @@ export function ReportForm({
   tac,
   onChange,
   onPasteReport,
+  accessToken,
   isGuided = false,
   startAt = null,
 }: ReportFormProps) {
   const root = useRef<HTMLDivElement>(null);
   const control = useTacForm(root, type, tac, onChange, startAt);
-  const checks = useFieldChecks(type, tac);
+  const checks = useFieldChecks(type, tac, accessToken);
   const view = { control, checks };
   const { other } = control.form;
 

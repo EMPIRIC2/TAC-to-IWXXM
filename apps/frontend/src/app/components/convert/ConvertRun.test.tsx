@@ -368,3 +368,34 @@ describe('AC33 AC35 kept choices', () => {
     expect(sentBody(fetchMock, 5)).toMatchObject({ keep_remarks: false });
   });
 });
+
+describe('NFR-007 rate limit of a signed-in user', () => {
+  it.each([
+    ['jwt', 'Bearer jwt'],
+    [undefined, undefined],
+  ])('token %s: the checks and the run send %s', async (accessToken, sent) => {
+    const fetchMock = installBatchApi();
+    setWorkState({ draft: [TTPP, TKPK].join('\n') });
+    render(
+      <ConvertPage
+        isGuest={accessToken === undefined}
+        accessToken={accessToken}
+        onRequestLogin={vi.fn()}
+        onNavigate={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Form' }));
+    const callsTo = (paths: RegExp) =>
+      fetchMock.mock.calls.filter(([url]) => paths.test(String(url)));
+    // One for the form and one for each tab.
+    await waitFor(() => expect(callsTo(/\/lint-tac$/)).toHaveLength(3));
+    await user.click(convertButton());
+    await waitFor(() => expect(states()).toEqual(['converted', 'converted']));
+    const reportCalls = callsTo(/\/(decode-tac|lint-tac|convert)$/);
+    expect(reportCalls).toHaveLength(10);
+    for (const [, init] of reportCalls) {
+      expect(new Headers(init?.headers).get('Authorization') ?? undefined).toBe(sent);
+    }
+  });
+});

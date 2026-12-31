@@ -250,6 +250,7 @@ export function ConvertPage(props: ConvertPageProps) {
       <ConvertInputPanel
         text={draft.text}
         list={list}
+        accessToken={accessToken}
         left={rowsToDo(rows).length}
         isRunning={isRunning}
         canDownload={latest !== undefined}

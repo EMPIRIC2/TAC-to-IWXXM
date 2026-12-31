@@ -214,7 +214,8 @@ All notable user-facing and deployable changes for TAC to IWXXM.
 - The public rate limit works again. Routes added with `include_router` had no limit, so
   convert, lint-tac, decode-tac and validate never answered 429. Each path under `/api/` now
   allows `RATE_LIMIT_PUBLIC_PER_MIN` requests per minute for each API key and IP address. The
-  default is now 120; it was 60.
+  default is now 120; it was 60. A signed-in user has 1000 for each path
+  (`RATE_LIMIT_SIGNED_IN_PER_MIN`), counted for the user and not for the address.
   `/health` has no limit (NFR-007, TC-API-006). [Corpus: api] [Corpus: env]
 - `POST /api/v1/convert` answers 400 `unreadable_file` for a gzip file that is cut or damaged. It
   answered 500 (TC-API-005). [Corpus: api] [Corpus: fr FR-105]

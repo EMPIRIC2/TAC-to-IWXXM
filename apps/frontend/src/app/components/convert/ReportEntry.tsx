@@ -32,6 +32,8 @@ export interface ReportEntryProps {
   /** Type for an empty report; the text decides when it names one. */
   type: TacProduct;
   mode: EntryMode;
+  /** Bearer token of the signed-in operator. */
+  accessToken?: string;
   /** Example report of each type that has one. */
   examples: Readonly<Partial<Record<TacProduct, string>>>;
   onChange: (tac: string, type: TacProduct) => void;
@@ -213,6 +215,7 @@ export function ReportEntry(props: ReportEntryProps) {
           key={props.formKey}
           type={type}
           tac={tac}
+          accessToken={props.accessToken}
           isGuided={mode === 'guided'}
           startAt={props.startAt ?? null}
           onChange={(text) => props.onChange(text, type)}

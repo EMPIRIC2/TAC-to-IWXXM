@@ -22,7 +22,10 @@ response shapes, auth rules, and known quirks for the backend in `apps/backend`.
 and decode stay **public without user JWT** but **require** an API key header
 `X-API-Key` (issuable to anyone; hashed in DO Postgres). Rate limits apply **per
 key + IP**, with a separate count for each path under `/api/` (default 120 per minute,
-`RATE_LIMIT_PUBLIC_PER_MIN`); `GET /health` has no limit. Body-size and related abuse
+`RATE_LIMIT_PUBLIC_PER_MIN`). A request that also has a valid login token (`Authorization:
+Bearer`) counts **per user** instead, with 1000 per minute for each path
+(`RATE_LIMIT_SIGNED_IN_PER_MIN`); a token that is expired or not valid gives the public limit
+and no error. `GET /health` has no limit. Body-size and related abuse
 controls remain. A JWT is required only
 for `/api/v1/work-sessions*` (long-term storage). Guests use IndexedDB. Logged-in
 users use DigitalOcean Postgres sessions. `/admin/*` remains **gone** (404).

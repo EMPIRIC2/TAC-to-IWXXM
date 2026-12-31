@@ -10,21 +10,26 @@ from utilities.abuse_controls import (
     create_limiter,
     get_max_request_body_bytes,
     get_rate_limit_public_per_min,
+    get_rate_limit_signed_in_per_min,
     install_abuse_controls,
 )
 
 
 def test_env_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RATE_LIMIT_PUBLIC_PER_MIN", raising=False)
+    monkeypatch.delenv("RATE_LIMIT_SIGNED_IN_PER_MIN", raising=False)
     monkeypatch.delenv("MAX_REQUEST_BODY_BYTES", raising=False)
     assert get_rate_limit_public_per_min() == 120
+    assert get_rate_limit_signed_in_per_min() == 1000
     assert get_max_request_body_bytes() == 2_097_152
 
 
 def test_env_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RATE_LIMIT_PUBLIC_PER_MIN", "5")
+    monkeypatch.setenv("RATE_LIMIT_SIGNED_IN_PER_MIN", "50")
     monkeypatch.setenv("MAX_REQUEST_BODY_BYTES", "1024")
     assert get_rate_limit_public_per_min() == 5
+    assert get_rate_limit_signed_in_per_min() == 50
     assert get_max_request_body_bytes() == 1024
 
 
