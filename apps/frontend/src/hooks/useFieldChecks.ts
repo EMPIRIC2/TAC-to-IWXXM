@@ -37,15 +37,18 @@ async function askService(
   product: string,
   tac: string,
   signal: AbortSignal,
+  token: string | undefined,
 ): Promise<TacChecks> {
   const body = { tac, product };
   const [lint, decoded] = await Promise.all([
     postJson<Schemas['LintResponse']>('/lint-tac', body, {
       signal,
+      token,
       timeoutMs: WORK_TIMEOUTS.lint,
     }),
     postJson<Schemas['DecodeResponse']>('/decode-tac', body, {
       signal,
+      token,
       timeoutMs: WORK_TIMEOUTS.decode,
     }),
   ]);
@@ -81,10 +84,15 @@ export function useReconnects(): number {
  * Check a report while it is written.
  * @param product - Report type
  * @param tac - Report text
+ * @param token - Bearer JWT of a signed-in user, for the higher rate limit
  * @example
  * // const { answers, problem } = useFieldChecks('METAR', tac);
  */
-export function useFieldChecks(product: string, tac: string): FieldChecks {
+export function useFieldChecks(
+  product: string,
+  tac: string,
+  token?: string,
+): FieldChecks {
   const [stored, setStored] = useState<Stored | null>(null);
   const reconnects = useReconnects();
   useEffect(() => {
@@ -98,7 +106,7 @@ export function useFieldChecks(product: string, tac: string): FieldChecks {
       }
     };
     const timer = setTimeout(() => {
-      askService(product, tac, controller.signal).then(
+      askService(product, tac, controller.signal, token).then(
         (answers) => store({ answers, problem: null }),
         (error: unknown) => store(withoutMarks(tac, error)),
       );
@@ -107,7 +115,7 @@ export function useFieldChecks(product: string, tac: string): FieldChecks {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [product, tac, reconnects]);
+  }, [product, tac, reconnects, token]);
 
   return useMemo(() => {
     const isUsable = stored?.product === product && tac.trim() !== '';

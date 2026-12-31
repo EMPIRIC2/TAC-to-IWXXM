@@ -126,6 +126,8 @@ def schemathesis_app(monkeypatch: pytest.MonkeyPatch) -> Iterator[object]:
     monkeypatch.setattr(account_router, "get_supabase_url", lambda: "https://auth.example.test")
     monkeypatch.setattr(account_router, "get_supabase_secret_key", lambda: "test-secret")
     monkeypatch.setattr(account_deletion, "admin_delete_auth_user", lambda *_a, **_k: None)
+    # A 429 would pass the check without running the route.
+    monkeypatch.setattr(app.state.limiter, "enabled", False)
     try:
         yield app
     finally:

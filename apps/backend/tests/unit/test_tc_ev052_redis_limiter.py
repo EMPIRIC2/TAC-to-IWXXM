@@ -6,7 +6,7 @@ import logging
 
 import fakeredis
 import pytest
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.testclient import TestClient
 from utilities import abuse_controls
 from utilities.abuse_controls import create_limiter, install_abuse_controls
@@ -50,6 +50,24 @@ def test_fakeredis_shared_counters_across_clients() -> None:
     assert int(client_b.get(key) or 0) == 1
     assert client_b.incr(key) == 2
     assert int(client_a.get(key) or 0) == 2
+
+
+@pytest.mark.unit
+def test_redis_outage_counts_in_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Included routes still answer, and still have a limit, when Redis does not."""
+    monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:1")
+    monkeypatch.setenv("RATE_LIMIT_PUBLIC_PER_MIN", "2")
+    app = FastAPI()
+    install_abuse_controls(app, limiter=create_limiter())
+    router = APIRouter()
+
+    @router.get("/api/v1/ping")
+    async def ping() -> dict[str, str]:
+        return {"ok": "true"}
+
+    app.include_router(router)
+    client = TestClient(app)
+    assert [client.get("/api/v1/ping").status_code for _ in range(3)] == [200, 200, 429]
 
 
 @pytest.mark.unit

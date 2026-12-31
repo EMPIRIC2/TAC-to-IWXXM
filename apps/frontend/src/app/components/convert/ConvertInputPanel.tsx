@@ -21,6 +21,8 @@ import { ReportTabs } from './ReportTabs';
 export interface ConvertInputPanelProps {
   text: string;
   list: ReportList;
+  /** Bearer token of the signed-in operator. */
+  accessToken?: string;
   /** Number of reports that a run has still to convert. */
   left: number;
   isRunning: boolean;
@@ -81,7 +83,7 @@ function Actions(props: ConvertInputPanelProps) {
 export function ConvertInputPanel(props: ConvertInputPanelProps) {
   const { list, text, isRunning } = props;
   const { mode, reports, index, hasTabs } = list;
-  const errors = useReportErrors(reports, hasTabs);
+  const errors = useReportErrors(reports, hasTabs, props.accessToken);
   const report = reports[index] as ReportSlice;
   const canAdd = mode !== 'text' && reports.length === 1 && canRepeat(report.type);
   const messages = [
@@ -98,6 +100,7 @@ export function ConvertInputPanel(props: ConvertInputPanelProps) {
         tac={mode === 'text' ? text : report.text}
         type={report.type}
         mode={mode}
+        accessToken={props.accessToken}
         examples={CONVERT_EXAMPLES}
         hasMore={hasTabs}
         formKey={list.formKey}

@@ -57,22 +57,24 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]) ->
         report.longrepr = f"Skip is not allowed in CI: {report.longrepr}"
 
 
+def _reset_rate_limits() -> None:
+    """Reset the process limiter and the one the real app keeps (a test can replace the first)."""
+    try:
+        from src.utilities.abuse_controls import get_limiter
+
+        get_limiter().reset()
+        if api := sys.modules.get("src.api"):
+            api.app.state.limiter.reset()
+    except Exception:
+        pass
+
+
 @pytest.fixture(autouse=True)
 def reset_abuse_rate_limiter():
     """Reset slowapi in-memory counters between tests (F21 public rate limits)."""
-    try:
-        from src.utilities.abuse_controls import get_limiter
-
-        get_limiter().reset()
-    except Exception:
-        pass
+    _reset_rate_limits()
     yield
-    try:
-        from src.utilities.abuse_controls import get_limiter
-
-        get_limiter().reset()
-    except Exception:
-        pass
+    _reset_rate_limits()
 
 
 @pytest.fixture(autouse=True)

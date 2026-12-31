@@ -2,31 +2,43 @@
 F21 abuse controls - rate limits (slowapi) + max request body.
 
 Env knobs (env-contract):
-- ``RATE_LIMIT_PUBLIC_PER_MIN`` (default 60)
+- ``RATE_LIMIT_PUBLIC_PER_MIN`` (default 120)
+- ``RATE_LIMIT_SIGNED_IN_PER_MIN`` (default 1000)
 - ``MAX_REQUEST_BODY_BYTES`` (default 2097152)
 """
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import os
-from typing import Any
+from collections.abc import Callable
+from typing import Any, cast
 
 from fastapi import FastAPI
 from slowapi import Limiter
+from slowapi import middleware as slowapi_middleware
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
+from slowapi.wrappers import LimitGroup
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from auth.jwks import JwtVerificationError, verify_access_token
+from metar_shared.supabase_env import get_supabase_url
 from src.api_errors import error_body, rate_limit_error
 
 logger = logging.getLogger(__name__)
+# slowapi has no full type annotations.
+_slowapi = cast(Any, slowapi_middleware)
 
-DEFAULT_PUBLIC_PER_MIN = 60
+DEFAULT_PUBLIC_PER_MIN = 120
+DEFAULT_SIGNED_IN_PER_MIN = 1000
 DEFAULT_API_KEY_ISSUE_PER_MIN = 5
 DEFAULT_MAX_BODY_BYTES = 2_097_152
 #: History import route and its larger body cap (same as ``MAX_IMPORT_BYTES``).
@@ -73,6 +85,18 @@ def get_rate_limit_public_per_min() -> int:
     return _positive_int("RATE_LIMIT_PUBLIC_PER_MIN", DEFAULT_PUBLIC_PER_MIN)
 
 
+def get_rate_limit_signed_in_per_min() -> int:
+    """
+    Return the rate limit of a signed-in user (requests/minute/path).
+
+    Returns
+    -------
+    int
+        Limit.
+    """
+    return _positive_int("RATE_LIMIT_SIGNED_IN_PER_MIN", DEFAULT_SIGNED_IN_PER_MIN)
+
+
 def get_rate_limit_api_key_issue_per_min() -> int:
     """
     Return public API-key issue rate limit (requests/minute/IP).
@@ -109,6 +133,77 @@ def rate_limit_key(request: Request) -> str:
     # Do not store raw secrets in Redis keys; use a short digest.
     digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
     return f"key:{digest}:{ip}"
+
+
+def signed_in_user(request: Request) -> str | None:
+    """
+    Return the user id of a valid login token.
+
+    A token that is missing, expired or not valid is not an error here: the
+    request is then a guest request with the public limit. The answer is kept on the
+    request. The first call can wait for the sign-in service, so it needs a thread.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming request.
+
+    Returns
+    -------
+    str | None
+        User id, or ``None`` for a guest.
+    """
+    if not hasattr(request.state, "signed_in_user"):
+        user = None
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        if scheme.lower() == "bearer":
+            try:
+                claims = verify_access_token(token.strip(), supabase_url=get_supabase_url() or None)
+                user = str(claims["sub"]) or None
+            except JwtVerificationError:
+                pass
+        request.state.signed_in_user = user
+    return cast("str | None", request.state.signed_in_user)
+
+
+def signed_in_key(request: Request) -> str:
+    """
+    Slowapi key of a signed-in user: the same count for every address and API key.
+
+    Parameters
+    ----------
+    request : Request
+        Incoming request.
+
+    Returns
+    -------
+    str
+        Rate-limit bucket.
+    """
+    # A valid token can hold text that UTF-8 cannot write.
+    user = str(signed_in_user(request)).encode("utf-8", "backslashreplace")
+    return f"user:{hashlib.sha256(user).hexdigest()[:16]}"
+
+
+def _default_limit(limit: str, key: Callable[[Request], str], skip: Callable[[Request], bool]) -> LimitGroup:
+    """
+    Default limit that does not count the requests that ``skip`` selects.
+
+    Parameters
+    ----------
+    limit : str
+        Slowapi limit string.
+    key : Callable[[Request], str]
+        Rate-limit bucket of a request.
+    skip : Callable[[Request], bool]
+        Requests that have another limit.
+
+    Returns
+    -------
+    LimitGroup
+        Limit for the ``Limiter`` defaults.
+    """
+    return LimitGroup(limit, key, None, False, None, None, skip, 1, False)
 
 
 def get_max_request_body_bytes() -> int:
@@ -172,9 +267,10 @@ def create_limiter() -> Limiter:
     redis_url = os.environ.get("REDIS_URL", "").strip()
     kwargs: dict[str, Any] = {
         "key_func": rate_limit_key,
-        "default_limits": [public_limit_string()],
         # Keep false: enabled mode requires every limited handler to inject Response.
         "headers_enabled": False,
+        # Every /api/ request is counted, so a Redis outage must not fail them all.
+        "in_memory_fallback_enabled": True,
     }
     if redis_url:
         kwargs["storage_uri"] = redis_url
@@ -182,7 +278,58 @@ def create_limiter() -> Limiter:
         logger.warning(
             "REDIS_URL unset - slowapi using in-memory storage (not shared across replicas; set REDIS_URL for Upstash)"
         )
-    return Limiter(**kwargs)
+    limiter = Limiter(**kwargs)
+    # The constructor takes no condition for a default limit.
+    cast(Any, limiter)._default_limits = [
+        _default_limit(public_limit_string(), rate_limit_key, lambda request: bool(signed_in_user(request))),
+        _default_limit(
+            f"{get_rate_limit_signed_in_per_min()}/minute", signed_in_key, lambda request: not signed_in_user(request)
+        ),
+    ]
+    return limiter
+
+
+class PublicRateLimitMiddleware(SlowAPIMiddleware):
+    """
+    Apply the default limit to the routes that ``include_router`` adds.
+
+    FastAPI keeps one object without an ``endpoint`` for each included router, so
+    slowapi finds no handler for these routes and does not count the request. This
+    class counts it by path. ``/health`` is not under ``/api/`` and has no limit.
+
+    Parameters
+    ----------
+    app : ASGIApp
+        Downstream application.
+    """
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        """
+        Refuse a request that is over the limit.
+
+        Parameters
+        ----------
+        request : Request
+            Incoming request.
+        call_next : RequestResponseEndpoint
+            Downstream.
+
+        Returns
+        -------
+        Response
+            Downstream answer or 429.
+        """
+        app = request.app
+        if "authorization" in request.headers:
+            # The check can download the sign-in keys (D-051): not on the event loop, and not
+            # in the threads of the routes. The limits below use the kept answer.
+            await asyncio.to_thread(signed_in_user, request)
+        if request.url.path.startswith("/api/") and _slowapi._find_route_handler(app.routes, request.scope) is None:
+            # In a thread: the Redis call blocks.
+            refused, _ = await run_in_threadpool(_slowapi.sync_check_limits, app.state.limiter, request, None, app)
+            if refused is not None:
+                return refused
+        return await super().dispatch(request, call_next)
 
 
 class MaxBodySizeMiddleware:
@@ -301,17 +448,19 @@ def install_abuse_controls(app: FastAPI, limiter: Limiter | None = None) -> Limi
         RateLimitExceeded,
         rate_limit_error,
     )
-    app.add_middleware(SlowAPIMiddleware)
+    app.add_middleware(PublicRateLimitMiddleware)
     app.add_middleware(MaxBodySizeMiddleware)
     return lim
 
 
 __all__ = [
     "MaxBodySizeMiddleware",
+    "PublicRateLimitMiddleware",
     "create_limiter",
     "get_limiter",
     "get_max_request_body_bytes",
     "get_rate_limit_public_per_min",
+    "get_rate_limit_signed_in_per_min",
     "install_abuse_controls",
     "public_limit_string",
 ]
