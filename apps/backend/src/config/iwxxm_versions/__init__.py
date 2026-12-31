@@ -13,7 +13,6 @@ from .lookup import (
     is_version_supported,
     normalize_version,
 )
-from .project_root import PROJECT_ROOT
 from .releases import (
     ALL_VERSIONS,
     DEFAULT_VERSION,
@@ -26,6 +25,7 @@ from .releases import (
     VERSION_REMAPPING,
 )
 from .schema_files import resolve_schema_file
+from .schema_folders import PROJECT_ROOT
 
 __all__ = [
     "ALL_VERSIONS",

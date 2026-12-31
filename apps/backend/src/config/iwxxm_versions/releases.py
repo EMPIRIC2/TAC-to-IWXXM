@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from .project_root import local_schema_base
+from .schema_folders import local_schema_base
 
 DEFAULT_VERSION = "2025-2"
 

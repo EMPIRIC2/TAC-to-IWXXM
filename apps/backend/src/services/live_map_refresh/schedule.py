@@ -9,7 +9,7 @@ import os
 from ..live_map_cache import LiveMapCache
 from .feed import REFRESH_TILES, FetchTile, Tile, fetch_bbox
 from .report_parsing import reports_from_feed
-from .translation import Translate, import_limit, translate_report
+from .translation import Translate, translate_report
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,28 @@ def pause_seconds() -> float:
         return 300.0
 
 
-async def refresh_one(
+def translation_limit() -> int:
+    """How many reports one tick may translate.
+
+    Returns
+    -------
+    int
+        ``LIVE_MAP_IMPORT_LIMIT``, or 40. Values below 1 become 1.
+
+    Examples
+    --------
+    >>> translation_limit() >= 1
+    True
+    """
+    raw = os.getenv("LIVE_MAP_IMPORT_LIMIT", "40") or "40"
+    try:
+        value = int(raw)
+    except ValueError:
+        return 40
+    return max(1, value)
+
+
+async def refresh_tile_limited(
     cache: LiveMapCache,
     fetch: FetchTile,
     index: int,
@@ -44,7 +65,7 @@ async def refresh_one(
     translate: Translate | None = None,
     limit: int | None = None,
 ) -> tuple[str, int]:
-    """Fetch one tile unless a refresh is already running.
+    """Fetch one tile and translate its first reports, unless a refresh is already running.
 
     Parameters
     ----------
@@ -56,6 +77,10 @@ async def refresh_one(
         Tile position. It wraps when it passes the last tile.
     tiles : tuple[Tile, ...]
         Boxes to walk.
+    translate : Translate | None
+        Translator. Without one, the reports are stored and not translated.
+    limit : int | None
+        Most reports to translate. The default is ``translation_limit()``.
 
     Returns
     -------
@@ -71,7 +96,7 @@ async def refresh_one(
             cache.store(report)
         await asyncio.sleep(0)
         if translate is not None:
-            cap = import_limit() if limit is None else limit
+            cap = translation_limit() if limit is None else limit
             for report in reports[:cap]:
                 xml, issues = await asyncio.to_thread(translate, report.tac, report.product)
                 cache.set_translation(report, xml, issues, "ready" if xml else "failed")
@@ -80,14 +105,14 @@ async def refresh_one(
     return "stored", index + 1
 
 
-async def refresh_region(
+async def refresh_tile_fully(
     cache: LiveMapCache,
     fetch: FetchTile,
     index: int,
     tiles: tuple[Tile, ...] = REFRESH_TILES,
     translate: Translate | None = None,
 ) -> tuple[str, int]:
-    """Fetch one area and translate every report that is not already ready.
+    """Fetch one tile and translate every report that is not already ready.
 
     Parameters
     ----------
@@ -151,6 +176,10 @@ async def refresh_until(
         Boxes to walk.
     pause_sec : float
         Seconds between tiles.
+    translate : Translate | None
+        Translator of the reports.
+    drain : bool
+        True translates every report of a tile. False stops at the limit.
 
     Examples
     --------
@@ -162,7 +191,7 @@ async def refresh_until(
     >>> asyncio.run(refresh_until(cache=cache_from_env(), fetch=fetch, stop=stop))
     """
     index = 0
-    step = refresh_region if drain else refresh_one
+    step = refresh_tile_fully if drain else refresh_tile_limited
     while not stop.is_set():
         _status, index = await step(cache, fetch, index, tiles, translate)
         if stop.is_set():

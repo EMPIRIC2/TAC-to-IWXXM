@@ -94,7 +94,7 @@ def retention_cutoff(*, now: datetime | None = None) -> datetime:
 
 
 def utc_text(value: datetime) -> str:
-    """Store a timezone-aware time as UTC text so order matches the clock.
+    """Write a timezone-aware time as UTC text, so that text order is time order.
 
     Parameters
     ----------

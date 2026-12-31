@@ -1,4 +1,4 @@
-"""Keep sign-in tokens out of the logs."""
+"""Remove sign-in tokens from the messages of a few named loggers."""
 
 from __future__ import annotations
 
@@ -13,12 +13,12 @@ _filters_installed = False
 
 
 class SecretRedactFilter(logging.Filter):
-    """Removes sign-in tokens and Authorization values from log messages.
+    """Removes sign-in tokens and Authorization values from the messages of one logger.
 
     Attributes
     ----------
     name : str
-        Not used. The filter applies to every logger.
+        Not used.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
@@ -52,12 +52,15 @@ class SecretRedactFilter(logging.Filter):
         return True
 
 
-def ensure_request_log_filters() -> None:
-    """Add the secret filter to the loggers of the app. A second call does nothing.
+def install_secret_filter() -> None:
+    """Add the secret filter to six named loggers. A second call does nothing.
+
+    A logger filter does not see messages of child loggers, such as ``src.services``,
+    or of other libraries. Those messages are not cleaned.
 
     Examples
     --------
-    >>> ensure_request_log_filters()
+    >>> install_secret_filter()
     >>> any(isinstance(item, SecretRedactFilter) for item in logging.getLogger("src").filters)
     True
     """

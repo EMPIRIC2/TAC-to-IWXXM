@@ -7,11 +7,13 @@ import os
 
 from .json_log import JsonLogFormatter
 from .loki import LokiHandler
-from .redaction import ensure_request_log_filters
+from .redaction import install_secret_filter
 
 
 def setup_logging(service_name: str) -> None:
-    """Write logs as JSON, remove secrets from them, and send them to Loki when ``LOKI_PUSH_URL`` is set.
+    """Write logs as JSON, and send them to Loki when ``LOKI_PUSH_URL`` is set.
+
+    Secrets are removed only from the loggers that ``install_secret_filter`` names.
 
     Parameters
     ----------
@@ -25,7 +27,7 @@ def setup_logging(service_name: str) -> None:
     >>> with (
     ...     patch.dict(os.environ, {"LOKI_PUSH_URL": ""}),
     ...     patch.object(logging, "getLogger", return_value=root),
-    ...     patch(f"{setup_logging.__module__}.ensure_request_log_filters"),
+    ...     patch(f"{setup_logging.__module__}.install_secret_filter"),
     ... ):
     ...     setup_logging(service_name="backend")
     >>> isinstance(root.handlers[0].formatter, JsonLogFormatter)
@@ -51,4 +53,4 @@ def setup_logging(service_name: str) -> None:
             loki_handler.setFormatter(formatter)
             root_logger.addHandler(loki_handler)
 
-    ensure_request_log_filters()
+    install_secret_filter()

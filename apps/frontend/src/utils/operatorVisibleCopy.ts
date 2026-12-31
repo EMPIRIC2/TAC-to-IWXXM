@@ -20,7 +20,6 @@ import { GUIDED_COPY_ENTRIES } from './convertGuidedCopy';
 import { HAZARD_COPY_ENTRIES } from './convertHazardCopy';
 import { workPagesCopyEntries } from './workPagesCopy';
 import { CONVERSION_METADATA_COPY_ENTRIES } from './conversionMetadataCopyCatalog';
-import { DECODE_VISUALS_COPY_ENTRIES } from './decodeVisualsCopyCatalog';
 import { LIVE_MAP_COPY_ENTRIES } from './liveMapCopyCatalog';
 import { collectReferencePagesCopy } from './referencePagesCopyCatalog';
 import { SHELL_COPY_ENTRIES } from './shellCopyCatalog';
@@ -37,7 +36,6 @@ export function collectOperatorVisibleCopy(): OperatorVisibleCopyEntry[] {
   const entries: OperatorVisibleCopyEntry[] = [
     { id: 'help.one-pager-url', text: C.OPERATOR_ONE_PAGER_URL },
     { id: 'help.handbook-url', text: C.OPERATOR_HANDBOOK_URL },
-    ...DECODE_VISUALS_COPY_ENTRIES,
     ...LIVE_MAP_COPY_ENTRIES,
     {
       id: 'site-terms.title',

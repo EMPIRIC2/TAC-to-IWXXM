@@ -161,7 +161,6 @@ class CachedAviationWeatherClient(AviationWeatherClient):
         list[dict[str, Any]]
             At most ``count`` rows.
         """
-        # For reproducibility, use a fixed seed for test sampling
         cache_key = self._cache_key("sample", count, hours)
         cache_path = self._get_cache_path(cache_key)
 

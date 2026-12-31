@@ -1,4 +1,4 @@
-"""Find the repository root and the schema folder of a version."""
+"""Find the folder that holds the IWXXM schemas, and the schema folder of a version."""
 
 import os
 from pathlib import Path
@@ -31,7 +31,7 @@ def _detect_project_root() -> Path:
     Returns
     -------
     Path
-        Root of the repository.
+        Root of the repository. When no folder has schemas, a folder above this file.
     """
 
     def has_versioned_schemas(root: Path) -> bool:
@@ -68,9 +68,8 @@ def _detect_project_root() -> Path:
                 if has_versioned_schemas(root_candidate):
                     return root_candidate
 
-    # The folder of this package, which is as deep as a module of ``src/config``.
     package_dir = Path(__file__).resolve().parent
-    parents = [package_dir.parent, *package_dir.parents]
+    parents = package_dir.parents
 
     # Prefer roots that contain actual versioned IWXXM schema directories.
     for parent in parents:

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from .lookup import get_version_config
-from .project_root import PROJECT_ROOT
+from .schema_folders import PROJECT_ROOT
 
 
 def resolve_schema_file(version: str, file_type: str = "xsd") -> Path:
