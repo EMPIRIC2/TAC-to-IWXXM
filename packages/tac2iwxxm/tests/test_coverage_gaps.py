@@ -6,10 +6,6 @@ import pytest
 from tac2iwxxm.convert import convert
 from tac2iwxxm.native import rust_available, rust_module, scan_metar_tokens
 from tac2iwxxm.profiles.annex3 import emit_metar_speci_annex3
-from tac2iwxxm.profiles.iwxxm_us import (
-    emit_metar_speci_iwxxm_us,
-    emit_taf_iwxxm_us,
-)
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_airmet, parse_sigmet
 from tac2iwxxm.slot_builders.taf import parse_taf
 from tac2iwxxm.slot_builders.vaa_tca import parse_tca, parse_vaa
@@ -100,7 +96,7 @@ def test_parse_vaa_tca_error_and_optional_fields() -> None:
     assert tca["lon"] is not None
 
 
-def test_emit_unsupported_version_and_us_nil_variable() -> None:
+def test_emit_unsupported_version() -> None:
     ir = {
         "station": "KJFK",
         "day": 23,
@@ -110,57 +106,6 @@ def test_emit_unsupported_version_and_us_nil_variable() -> None:
     }
     with pytest.raises(ValueError, match="unsupported iwxxm_version"):
         emit_metar_speci_annex3(ir, product="METAR", iwxxm_version="1999-1")
-    with pytest.raises(ValueError, match="unsupported iwxxm_version"):
-        emit_metar_speci_iwxxm_us(ir, product="METAR", iwxxm_version="1999-1")
-
-    full = {
-        "station": "KJFK",
-        "day": 23,
-        "hour": 17,
-        "minute": 51,
-        "temp_c": 15,
-        "dewpoint_c": 7,
-        "qnh_hpa": 1017,
-        "wind_variable": True,
-        "wind_speed_kt": 12,
-        "wind_gust_kt": 20,
-        "visibility_m": 16093,
-        "visibility_above": True,
-        "cloud_amount": "FEW",
-        "cloud_base_ft": 4000,
-        "observing_system_type": "AO2",
-        "observing_system_href": "http://example/ao2",
-        "sea_level_pressure_hpa": 1014.9,
-    }
-    xml = emit_metar_speci_iwxxm_us(full, product="METAR", iwxxm_version="2025-2")
-    assert 'variableWindDirection="true"' in xml
-    assert "prevailingVisibilityOperator>ABOVE" in xml
-    assert "iwxxm-us:Addendum" in xml
-
-
-def test_emit_taf_us_without_altimeter_and_namespace_inject() -> None:
-    ir = {
-        "ir_version": 1,
-        "product": "TAF",
-        "station": "KJFK",
-        "issue_day": 23,
-        "issue_hour": 17,
-        "issue_minute": 30,
-        "valid_from_day": 23,
-        "valid_from_hour": 18,
-        "valid_to_day": 24,
-        "valid_to_hour": 18,
-        "nil": False,
-        "wind_dir_deg": 180,
-        "wind_speed_kt": 12,
-        "visibility_m": 9999,
-        "cloud_amount": "FEW",
-        "cloud_base_ft": 4000,
-        "raw": "TAF KJFK 231730Z 2318/2418 18012KT 9999 FEW040",
-    }
-    xml = emit_taf_iwxxm_us(ir, iwxxm_version="2025-2")
-    assert "xmlns:iwxxm-us=" in xml
-    assert "MeteorologicalAerodromeForecastExtension" not in xml
 
 
 def test_convert_unsupported_profile_product_and_native_scan() -> None:
@@ -169,14 +114,6 @@ def test_convert_unsupported_profile_product_and_native_scan() -> None:
     bad_profile = convert("METAR KJFK 231751Z NIL=", product="METAR", profile="nope")
     assert bad_profile.ok is False
     assert bad_profile.issues[0].code == "UNSUPPORTED_PROFILE"
-
-    bad_nz = convert(
-        "YMMM SIGMET A1 VALID 010000/010400 YMMC- YMMM MELBOURNE FIR SEV TURB=",
-        product="SIGMET",
-        profile="nz_caa_met",
-    )
-    assert bad_nz.ok is False
-    assert bad_nz.issues[0].code == "UNSUPPORTED_PROFILE"
 
     with pytest.raises(ValueError, match="no emitter"):
         _emit("NOPE", "annex3", {}, "2025-2")
@@ -201,52 +138,6 @@ def test_more_coverage_edges() -> None:
             "FQBE BEIRA FIR MOD TURB FCST WI S2619 E03142 - S2355 E03142 - "
             "S2443 E03407 - S2654 E03434 - S2619 E03142 TOP FL400="
         )
-
-    # US NIL observation + namespace already present.
-    nil_xml = emit_metar_speci_iwxxm_us(
-        {"station": "KJFK", "day": 23, "hour": 17, "minute": 51, "nil": True},
-        product="METAR",
-        iwxxm_version="2025-2",
-    )
-    assert "nilReason" in nil_xml
-    from tac2iwxxm.profiles.iwxxm_us import _with_us_namespace
-
-    again = _with_us_namespace(nil_xml)
-    assert again.count("xmlns:iwxxm-us=") == 1
-
-    # TAF US with altimeter but missing forecast needle → early return.
-    import tac2iwxxm.profiles.annex3_emit as ap
-
-    orig = ap.emit_taf_annex3
-
-    def _fake_emit(ir, *, iwxxm_version):
-        return (
-            '<?xml version="1.0"?>\n'
-            f'<iwxxm:TAF xmlns:iwxxm="http://icao.int/iwxxm/{iwxxm_version}" '
-            'gml:id="taf.basic.kjfk"></iwxxm:TAF>'
-        )
-
-    ap.emit_taf_annex3 = _fake_emit  # type: ignore[assignment]
-    try:
-        xml = emit_taf_iwxxm_us(
-            {
-                "station": "KJFK",
-                "forecast_altimeter_inhg": 30.05,
-                "issue_day": 23,
-                "issue_hour": 17,
-                "issue_minute": 30,
-                "valid_from_day": 23,
-                "valid_from_hour": 18,
-                "valid_to_day": 24,
-                "valid_to_hour": 18,
-                "nil": False,
-            },
-            iwxxm_version="2025-2",
-        )
-        assert "MeteorologicalAerodromeForecastExtension" not in xml
-        assert "xmlns:iwxxm-us=" in xml
-    finally:
-        ap.emit_taf_annex3 = orig
 
     # annex3_emit: unsupported version + NIL TAF base forecast.
     from tac2iwxxm.profiles.annex3_emit import emit_sigmet_annex3, emit_taf_annex3

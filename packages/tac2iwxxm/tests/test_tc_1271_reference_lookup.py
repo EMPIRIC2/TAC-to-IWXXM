@@ -12,9 +12,7 @@ from tac2iwxxm.geometry.reference_point import UnknownVOR, parse_vor_reference_g
 from tac2iwxxm import convert
 
 FIXTURES = Path(__file__).resolve().parents[2] / "reference-lookup" / "tests" / "fixtures"
-US_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "profiles" / "US_FAA_NWS"
 SRQ_TAC = "YUDD SIGMET 6 VALID 101200/101600 YUSO-\nYUDD SHANLON FIR/UIR SEV ICE FCST FROM SRQ MOV NE 30KT NC=\n"
-PROFILE = "US_FAA_NWS"
 VERSION = "2025-2"
 
 
@@ -31,7 +29,7 @@ def ourairports_fixture() -> CsvCoordinateSource:
 
 def test_public_hit_converts_srq(ourairports_fixture: CsvCoordinateSource) -> None:
     del ourairports_fixture
-    result = convert(SRQ_TAC, product="SIGMET", profile=PROFILE, iwxxm_version=VERSION)
+    result = convert(SRQ_TAC, product="SIGMET", iwxxm_version=VERSION)
     assert result.ok, result.issues
     assert result.xml is not None
     assert "27.3978" in result.xml
@@ -59,7 +57,6 @@ def test_double_miss_is_unknown_vor(ourairports_fixture: CsvCoordinateSource) ->
     result = convert(
         SRQ_TAC.replace("FROM SRQ", "FROM ZZZ"),
         product="SIGMET",
-        profile=PROFILE,
         iwxxm_version=VERSION,
     )
     # #1563: product-shaped unknown VOR quarantines with original TAC.
@@ -76,7 +73,6 @@ def test_double_miss_unknown_vor_preview_still_fails(ourairports_fixture: CsvCoo
     result = convert(
         SRQ_TAC.replace("FROM SRQ", "FROM ZZZ"),
         product="SIGMET",
-        profile=PROFILE,
         iwxxm_version=VERSION,
         preview=True,
     )
@@ -86,9 +82,12 @@ def test_double_miss_unknown_vor_preview_still_fails(ourairports_fixture: CsvCoo
 
 
 def test_latlon_sigmet_still_converts() -> None:
-    tac = (US_FIXTURES / "SIGMET/valid/sigmet_obsc_ts.tac").read_text(encoding="utf-8")
+    tac = (
+        "YUDD SIGMET 2 VALID 101200/101600 YUSO-\n"
+        "YUDD SHANLON FIR/UIR OBSC TS FCST S OF N54 AND E OF W012 TOP FL390 MOV E 20KT WKN="
+    )
     geom = parse_vor_reference_geometry(tac)
     assert geom is None
-    result = convert(tac, product="SIGMET", profile=PROFILE, iwxxm_version=VERSION)
+    result = convert(tac, product="SIGMET", iwxxm_version=VERSION)
     assert result.ok, result.issues
     assert result.xml is not None

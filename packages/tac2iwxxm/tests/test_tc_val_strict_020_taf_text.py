@@ -122,15 +122,6 @@ def test_tc_val_strict_020_nil_with_no_period() -> None:
     assert left_out(result, tac) == []
 
 
-def test_tc_val_strict_020_national_groups_are_written_by_their_profile() -> None:
-    groups = "13005KT P6SM WS015/24045KT IC BKN020 A2992"
-    _, _, tac = _run(groups)
-    canada, _, _ = _run(groups, profile="ca_eccc")
-    assert left_out(canada, tac) == ["A2992"]
-    states, _, _ = _run(groups, profile="iwxxm_us")
-    assert left_out(states, tac) == ["WS015/24045KT", "IC"]
-
-
 def test_tc_val_strict_020_change_in_the_next_month() -> None:
     _, root, _ = _run(
         "13005MPS 9000 BKN020 BECMG 3120/3122 9999 FM010300 24010KT 9999 NSC TX25/3118Z TN10/0105Z",

@@ -31,7 +31,7 @@ def _convert(tac: str, product: str, profile: str = "annex3", version: str = "20
     """Convert, and make sure that the document obeys the schema and the Schematron rules."""
     result = convert(tac, product=product, profile=profile, iwxxm_version=version, bulletin_date="2026-12-24")
     assert result.ok is True, result.issues
-    report = validate_iwxxm(str(result.xml), iwxxm_version=version, profile=profile, product=product)
+    report = validate_iwxxm(str(result.xml), iwxxm_version=version, profile=profile)
     assert [issue.message for issue in report.issues if issue.severity == "error"] == []
     return result
 
@@ -120,15 +120,6 @@ def test_tc_f6_037_heading_picks_the_kind_of_an_empty_test_sigmet(heading: str, 
     result = _convert(f"{heading}\n{HEAD['SIGMET']}TEST=\n", "SIGMET")
     assert f"<iwxxm:{root} " in str(result.xml)
     assert _usage(result)["Reason"] == "TEST"
-
-
-@pytest.mark.parametrize("product", PRODUCTS)
-@pytest.mark.parametrize(("profile", "version"), [("iwxxm_us", "2025-2"), ("ca_eccc", "3.0.0")])
-def test_tc_f6_037_marker_in_the_national_profiles(product: str, profile: str, version: str) -> None:
-    """The national profiles write the same short report."""
-    result = _convert(f"{HEAD[product]}TEST=", product, profile, version)
-    assert _usage(result)["Reason"] == "TEST"
-    assert "translationFailedTAC" not in str(result.xml)
 
 
 @pytest.mark.parametrize("product", PRODUCTS)

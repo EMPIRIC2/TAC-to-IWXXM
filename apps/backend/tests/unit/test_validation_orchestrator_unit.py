@@ -880,7 +880,7 @@ def test_validate_xml_schema_native_path(monkeypatch):
 
     called: dict = {}
 
-    def _validate_iwxxm(xml, *, iwxxm_version, profile, levels, product=None):
+    def _validate_iwxxm(xml, *, iwxxm_version, profile, levels):
         called.update(
             {
                 "xml": xml,
@@ -908,30 +908,6 @@ def test_validate_xml_schema_native_path(monkeypatch):
     assert result.schema_version == "2025-2"
 
 
-def test_validate_xml_schema_includes_wmo_xsd_issues(monkeypatch):
-    """Adapter XSD path collects issues tagged layer=wmo_xsd."""
-    from iwxxm_validate.models import Issue, ValidationReport
-
-    def _validate_iwxxm(*_a, **_k):
-        return ValidationReport(
-            ok=False,
-            iwxxm_version="2025-2",
-            profile="ICAO_2025",
-            issues=[
-                Issue(severity="error", code="WMO_XSD", message="wmo xsd", layer="wmo_xsd"),
-            ],
-        )
-
-    monkeypatch.setattr("src.services.iwxxm_validation_adapter.validate_iwxxm", _validate_iwxxm)
-
-    from src.services.iwxxm_validation_adapter import validate_xml_schema
-
-    result = validate_xml_schema("<r/>", "2025-2")
-    assert result.is_valid is False
-    assert result.issues[0].code == "WMO_XSD"
-    assert result.issues[0].layer == ValidationLayer.XML_SCHEMA
-
-
 def test_validate_wellformed_malformed_xml():
     """Adapter well-formed check surfaces parse errors."""
     from src.services.iwxxm_validation_adapter import validate_wellformed
@@ -949,7 +925,7 @@ def test_adapter_gml_and_codelist_layers(monkeypatch):
 
     levels_seen: list[tuple[str, ...]] = []
 
-    def _validate_iwxxm(_xml, *, iwxxm_version, profile, levels, product=None):
+    def _validate_iwxxm(_xml, *, iwxxm_version, profile, levels):
         levels_seen.append(tuple(levels))
         layer = levels[0]
         return ValidationReport(
@@ -988,7 +964,7 @@ def test_validate_schematron_native_path(monkeypatch):
 
     called: dict = {}
 
-    def _validate_iwxxm(xml, *, iwxxm_version, profile, levels, product=None):
+    def _validate_iwxxm(xml, *, iwxxm_version, profile, levels):
         called["levels"] = levels
         return ValidationReport(
             ok=True,

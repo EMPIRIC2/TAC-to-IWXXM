@@ -44,8 +44,6 @@ from tac_validate.value_bounds import check_value_bounds
 def _template_rules(
     tac_text: str,
     product: str,
-    *,
-    profile: str = "annex3",
 ) -> list[Issue]:
     """
     Run product checklist / template-gate rules after parse-gate success.
@@ -56,9 +54,6 @@ def _template_rules(
         Raw TAC text.
     product : str
         F6 product id.
-    profile : str, optional
-        ``annex3`` or ``iwxxm_us``. Reserved for L5 overlay gating (EV-050 T3.3);
-        WMO L3 membership checks are shared across profiles today. By default ``'annex3'``.
 
     Returns
     -------
@@ -66,64 +61,39 @@ def _template_rules(
         Error-severity findings with spans when possible.
     """
     if product in {"METAR", "SPECI"}:
-        return _check_metar_speci(tac_text, product, profile=profile)
+        return _check_metar_speci(tac_text, product)
     if product == "TAF":
         from tac_validate.detectors import detector_mode, run_theme_pack
-        from tac_validate.theme_checks import lint_profile
 
         if detector_mode() == "legacy":
-            return _check_taf(tac_text, profile=profile)
-        token = lint_profile.set(profile)
-        try:
-            return run_theme_pack("taf-core", tac_text, product)
-        finally:
-            lint_profile.reset(token)
+            return _check_taf(tac_text)
+        return run_theme_pack("taf-core", tac_text, product)
     if product == "SIGMET":
         from tac_validate.detectors import detector_mode, run_theme_pack
-        from tac_validate.theme_checks import lint_profile
 
         if detector_mode() == "legacy":
-            return _check_sigmet_airmet(tac_text, product, profile=profile)
-        token = lint_profile.set(profile)
-        try:
-            return run_theme_pack("sigmet-core", tac_text, product)
-        finally:
-            lint_profile.reset(token)
+            return _check_sigmet_airmet(tac_text, product)
+        return run_theme_pack("sigmet-core", tac_text, product)
     if product == "AIRMET":
         from tac_validate.detectors import detector_mode, run_theme_pack
-        from tac_validate.theme_checks import lint_profile
 
         if detector_mode() == "legacy":
-            return _check_sigmet_airmet(tac_text, product, profile=profile)
-        token = lint_profile.set(profile)
-        try:
-            return run_theme_pack("airmet-core", tac_text, product)
-        finally:
-            lint_profile.reset(token)
+            return _check_sigmet_airmet(tac_text, product)
+        return run_theme_pack("airmet-core", tac_text, product)
     if product == "VAA":
         from tac_validate.detectors import detector_mode, run_theme_pack
-        from tac_validate.theme_checks import lint_profile
 
         if detector_mode() == "legacy":
             return _check_vaa(tac_text)
-        token = lint_profile.set(profile)
-        try:
-            return run_theme_pack("vaa-core", tac_text, product)
-        finally:
-            lint_profile.reset(token)
+        return run_theme_pack("vaa-core", tac_text, product)
     if product == "TCA":
         from tac_validate.detectors import detector_mode, run_theme_pack
-        from tac_validate.theme_checks import lint_profile
 
         if detector_mode() == "legacy":
-            return _check_tca(tac_text, profile=profile)
-        token = lint_profile.set(profile)
-        try:
-            return run_theme_pack("tca-core", tac_text, product)
-        finally:
-            lint_profile.reset(token)
+            return _check_tca(tac_text)
+        return run_theme_pack("tca-core", tac_text, product)
     if product == "SWXA":
-        return _check_swxa(tac_text, profile=profile)
+        return _check_swxa(tac_text)
     if product == "VONA":
         return _check_vona(tac_text)
     return []
@@ -132,8 +102,6 @@ def _template_rules(
 def check_product_rules(
     tac_text: str,
     product: str,
-    *,
-    profile: str = "annex3",
 ) -> list[Issue]:
     """
     Run the template rules and the value rules after parse-gate success.
@@ -144,15 +112,13 @@ def check_product_rules(
         Raw TAC text.
     product : str
         F6 product id.
-    profile : str, optional
-        ``annex3`` or ``iwxxm_us``. The value rules are the same for each. By default ``'annex3'``.
 
     Returns
     -------
     list[Issue]
         Findings with spans when possible.
     """
-    return _template_rules(tac_text, product, profile=profile) + check_value_bounds(tac_text, product)
+    return _template_rules(tac_text, product) + check_value_bounds(tac_text, product)
 
 
 __all__ = ["check_product_rules"]

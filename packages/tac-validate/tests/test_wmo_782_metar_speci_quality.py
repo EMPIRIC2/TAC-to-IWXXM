@@ -130,6 +130,11 @@ def test_nil_auto_conflict_errors() -> None:
     assert "NIL_AUTO_CONFLICT" in _codes(report)
 
 
+def test_keyword_after_the_station_emits_format_warning() -> None:
+    tac = "KJFK 211025Z METAR 18005KT 9999 FEW040 15/07 Q1013="
+    assert "FIRST_GROUPS_FORMAT" in _codes(lint(tac, product="METAR"))
+
+
 def test_valid_first_groups_do_not_emit_format_warning() -> None:
     tac = "METAR KJFK 211025Z 18005KT 9999 FEW040 15/07 Q1013="
     report = lint(tac, product="METAR")

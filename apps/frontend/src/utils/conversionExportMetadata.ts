@@ -102,7 +102,6 @@ export interface ConversionMetadataLibraryIds {
 export type ConversionExportContext = ConversionMetadataLibraryIds & {
   product: string;
   iwxxmVersion: string;
-  reportVariant?: string;
 };
 
 /**
@@ -115,7 +114,6 @@ export interface BuildConversionMetadataInput {
   convertedAt: number;
   product: string;
   iwxxmVersion: string;
-  reportVariant?: string;
   libraries: ConversionMetadataLibraryIds;
   checklist: ConversionMetadataChecklist;
   isGuest: boolean;
@@ -371,9 +369,6 @@ export function buildConversionExportMetadata(
     metadata.convert = {
       product: input.product,
       iwxxmVersion: input.iwxxmVersion,
-      ...(input.reportVariant?.trim()
-        ? { reportVariant: input.reportVariant.trim() }
-        : {}),
       convertedAt: new Date(input.convertedAt).toISOString(),
     };
   }

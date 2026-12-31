@@ -124,6 +124,21 @@ def test_tc_ev023_006_flag_emits_translation_centre() -> None:
     )
 
 
+def test_tc_ev023_006_flag_emits_translation_centre_on_a_forecast() -> None:
+    from tac2iwxxm import convert
+
+    result = convert(
+        "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020=",
+        product="TAF",
+        emit_translation_centre=True,
+        translation_centre_designator="KWBC",
+        translation_centre_name="Washington",
+    )
+    assert result.ok is True, result.issues
+    assert result.xml is not None
+    assert_emits_translation_centre(result.xml, designator="KWBC", name="Washington")
+
+
 def test_tc_ev023_006_explicit_false_still_omits() -> None:
     """Explicit ``emit_translation_centre=False`` keeps default omit behaviour."""
     from tac2iwxxm import convert

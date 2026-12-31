@@ -5,28 +5,20 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, cast
 
-from iwxxm_validate.ca_eccc_bundle import CA_ECCC_IWXXM_VERSION
-from iwxxm_validate.ca_eccc_validate import validate_ca_eccc_layered
 from iwxxm_validate.codelists import validate_codelist_references
 from iwxxm_validate.declared_package import apply_declared_package
 from iwxxm_validate.gml import validate_gml_references
 from iwxxm_validate.models import Issue, ValidationReport, issues_from_rust
 from iwxxm_validate.native import rust_available, rust_module
-from iwxxm_validate.paths import (
-    ca_xsd_path,
-    codelists_dir,
-    schematron_path,
-    us_catalog_path,
-)
+from iwxxm_validate.paths import codelists_dir, schematron_path
 from iwxxm_validate.pin_sch import PinSchError, assert_pin_schematron_match
 from iwxxm_validate.schematron import validate_schematron
 from iwxxm_validate.schematron_saxon import saxon_available, validate_schematron_saxon
-from iwxxm_validate.validate_levels import catalog_roots, report_from_issues
+from iwxxm_validate.validate_levels import report_from_issues
 from iwxxm_validate.wellformed import run_wellformed_lxml
 from iwxxm_validate.xsd import validate_xsd
 
 # Compat alias for tests that call private helpers on this module.
-_catalog_roots = catalog_roots
 _report_from_issues = report_from_issues
 
 
@@ -81,11 +73,6 @@ def _append_extended_levels(
 
 
 _DEFAULT_LEVELS: tuple[str, ...] = ("xsd", "schematron")
-_VALID_PROFILES = frozenset({"annex3", "iwxxm_us", "ca_eccc", "ca_msc_sigmet", "us_nws_convective_sigmet"})
-_ENGINE_PROFILE = {
-    "ca_msc_sigmet": "ca_eccc",
-    "us_nws_convective_sigmet": "iwxxm_us",
-}
 _VALID_LEVELS = frozenset({"wellformed", "xsd", "schematron", "gml", "codelists"})
 # XSD always runs on lxml (strict, local schema copies). The Rust XSD pass accepts
 # unknown elements and wrong types, so Rust keeps well-formedness and Schematron only.
@@ -97,7 +84,6 @@ def _saxon_schematron(
     xml_content: str,
     *,
     iwxxm_version: str,
-    profile: str,
     selected: tuple[str, ...],
 ) -> list[Issue]:
     """
@@ -114,8 +100,6 @@ def _saxon_schematron(
         IWXXM XML.
     iwxxm_version : str
         Release line.
-    profile : str
-        Profile id.
     selected : tuple[str, ...]
         Selected levels.
 
@@ -132,9 +116,7 @@ def _saxon_schematron(
     if rust_available() and any(issue.code == "SCHEMATRON_VALIDATE_ERROR" for issue in found):
         raw_rules: list[dict[str, Any]] = cast("Any", rust_module()).validate_document(
             xml_content,
-            xsd_path="",
             sch_path=str(schematron_path(iwxxm_version)),
-            catalog_roots=catalog_roots(iwxxm_version, profile=profile),
             levels=["schematron"],
         )
         issues.extend(issue for issue in issues_from_rust(raw_rules) if issue.severity == "error")
@@ -149,7 +131,7 @@ def _validate_core_levels(
     selected: tuple[str, ...],
 ) -> ValidationReport:
     """
-    Validate core levels for annex3 / iwxxm_us profiles.
+    Validate the selected levels.
 
     Parameters
     ----------
@@ -170,21 +152,6 @@ def _validate_core_levels(
     rust_levels = [level for level in selected if level in _RUST_LEVELS]
     lxml_levels = [level for level in selected if level in _LXML_LEVELS]
 
-    if profile == "iwxxm_us" and us_catalog_path() is None:
-        return ValidationReport(
-            ok=False,
-            iwxxm_version=iwxxm_version,
-            profile=profile,
-            issues=[
-                Issue(
-                    severity="error",
-                    code="US_CATALOG_NOT_FOUND",
-                    message="profile=iwxxm_us but vendor iwxxm-us catalog is missing",
-                    layer="xsd",
-                )
-            ],
-        )
-
     only_extended = not rust_levels and not lxml_levels
     if only_extended:
         issues = _append_extended_levels([], xml_content, iwxxm_version=iwxxm_version, selected=selected)
@@ -192,12 +159,12 @@ def _validate_core_levels(
 
     issues: list[Issue] = []
     if "xsd" in selected:
-        issues.extend(validate_xsd(xml_content, iwxxm_version, profile=profile))
+        issues.extend(validate_xsd(xml_content, iwxxm_version))
     malformed = any(issue.code == "XML_SYNTAX_ERROR" for issue in issues)
     if malformed or not rust_levels:
         pass
     elif "schematron" in selected and saxon_available():
-        issues.extend(_saxon_schematron(xml_content, iwxxm_version=iwxxm_version, profile=profile, selected=selected))
+        issues.extend(_saxon_schematron(xml_content, iwxxm_version=iwxxm_version, selected=selected))
     elif rust_available():
         rust = rust_module()
         assert rust is not None
@@ -219,9 +186,7 @@ def _validate_core_levels(
             )
         raw: list[dict[str, Any]] = rust.validate_document(
             xml_content,
-            xsd_path="",
             sch_path=sch,
-            catalog_roots=catalog_roots(iwxxm_version, profile=profile),
             levels=rust_levels,
         )
         issues.extend(issues_from_rust(raw))
@@ -241,7 +206,6 @@ def _validate_iwxxm(
     iwxxm_version: str,
     profile: str = "annex3",
     levels: Sequence[str] | None = None,
-    product: str | None = None,
 ) -> ValidationReport:
     """
     Validate IWXXM XML: strict lxml XSD, then full Schematron on SaxonC-HE.
@@ -258,12 +222,10 @@ def _validate_iwxxm(
     iwxxm_version :
         Release line (e.g. ``2023-1``).
     profile :
-        ``annex3`` (default), ``iwxxm_us``, or ``ca_eccc`` (MSC operational line).
+        ``annex3``, the one ICAO baseline.
     levels :
         Subset of ``wellformed``, ``xsd``, ``schematron``, ``gml``, ``codelists``.
         Default runs ``xsd`` and ``schematron``.
-    product :
-        API product enum for Canadian extension XSD selection when ``profile=ca_eccc``.
 
     Returns
     -------
@@ -271,7 +233,7 @@ def _validate_iwxxm(
         ``ok`` is ``False`` when any error-severity issue is present.
         Saxon and Rust Schematron do **not** emit ``SCHEMATRON_SKIPPED``.
     """
-    if profile not in _VALID_PROFILES:
+    if profile != "annex3":
         return ValidationReport(
             ok=False,
             iwxxm_version=iwxxm_version,
@@ -280,26 +242,10 @@ def _validate_iwxxm(
                 Issue(
                     severity="error",
                     code="INVALID_PROFILE",
-                    message=f"Unknown profile {profile!r}; expected annex3|iwxxm_us|ca_eccc",
+                    message=f"Unknown profile {profile!r}; expected annex3",
                     layer="xsd",
                 )
             ],
-        )
-    engine = _ENGINE_PROFILE.get(profile)
-    if engine is not None:
-        report = _validate_iwxxm(
-            xml_content,
-            iwxxm_version=iwxxm_version,
-            profile=engine,
-            levels=levels,
-            product=product,
-        )
-        return ValidationReport(
-            ok=report.ok,
-            iwxxm_version=report.iwxxm_version,
-            profile=profile,
-            issues=report.issues,
-            stages=report.stages,
         )
 
     selected = tuple(levels) if levels is not None else _DEFAULT_LEVELS
@@ -319,11 +265,7 @@ def _validate_iwxxm(
             ],
         )
 
-    iwxxm_version, rejection = apply_declared_package(
-        xml_content,
-        profile=profile,
-        iwxxm_version=iwxxm_version,
-    )
+    iwxxm_version, rejection = apply_declared_package(xml_content, iwxxm_version=iwxxm_version)
     if rejection is not None:
         return ValidationReport(
             ok=False,
@@ -349,56 +291,6 @@ def _validate_iwxxm(
             ],
         )
 
-    if profile == "ca_eccc":
-        if ca_xsd_path() is None:
-            return ValidationReport(
-                ok=False,
-                iwxxm_version=iwxxm_version,
-                profile=profile,
-                issues=[
-                    Issue(
-                        severity="error",
-                        code="CA_SCHEMA_NOT_FOUND",
-                        message="profile=ca_eccc but vendor iwxxm-ca schema pin is missing",
-                        layer="xsd",
-                    )
-                ],
-            )
-        if iwxxm_version != CA_ECCC_IWXXM_VERSION:
-            return ValidationReport(
-                ok=False,
-                iwxxm_version=iwxxm_version,
-                profile=profile,
-                issues=[
-                    Issue(
-                        severity="error",
-                        code="INVALID_IWXXM_VERSION",
-                        message=(
-                            f"profile=ca_eccc requires iwxxm_version {CA_ECCC_IWXXM_VERSION!r}, got {iwxxm_version!r}"
-                        ),
-                        layer="wmo_xsd",
-                    )
-                ],
-            )
-        core_levels = tuple(level for level in selected if level in _RUST_LEVELS | _LXML_LEVELS)
-        report = validate_ca_eccc_layered(
-            xml_content,
-            iwxxm_version=iwxxm_version,
-            product=product,
-            levels=core_levels or selected,
-        )
-        merged = _append_extended_levels(
-            list(report.issues), xml_content, iwxxm_version=iwxxm_version, selected=selected
-        )
-        ok = not any(issue.severity == "error" for issue in merged)
-        return ValidationReport(
-            ok=ok,
-            iwxxm_version=iwxxm_version,
-            profile=profile,
-            issues=merged,
-            stages=report.stages,
-        )
-
     return _validate_core_levels(
         xml_content,
         iwxxm_version=iwxxm_version,
@@ -413,7 +305,6 @@ def validate_iwxxm(
     iwxxm_version: str,
     profile: str = "annex3",
     levels: Sequence[str] | None = None,
-    product: str | None = None,
     output_policy_id: str | None = None,
 ) -> ValidationReport:
     """
@@ -433,8 +324,6 @@ def validate_iwxxm(
         Profile id. By default ``'annex3'``.
     levels : Sequence[str] or None, optional
         Levels. By default ``None``.
-    product : str or None, optional
-        Product id. By default ``None``.
     output_policy_id : str or None, optional
         Output policy ID. By default ``None``.
 
@@ -448,7 +337,6 @@ def validate_iwxxm(
         iwxxm_version=iwxxm_version,
         profile=profile,
         levels=levels,
-        product=product,
     )
     if output_policy_id is None or not output_policy_id.strip():
         return report

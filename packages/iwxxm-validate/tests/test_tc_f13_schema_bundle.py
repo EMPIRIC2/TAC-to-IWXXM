@@ -15,7 +15,6 @@ from iwxxm_validate.paths import (
     clear_path_caches,
     packaged_schemas_root,
     schematron_path,
-    us_catalog_path,
     vendor_iwxxm_root,
     xsd_path,
 )
@@ -50,14 +49,13 @@ def test_manifest_policy_excludes_modelling_and_translation() -> None:
 
 
 def test_sync_runtime_schemas_subset_layout() -> None:
-    """Sync copies XSD+rule+externalSchema+iwxxm-us; omits html/examples/modelling."""
+    """Sync copies XSD+rule+externalSchema; omits html/examples/modelling."""
     sync = _load_sync()
     summary = sync.sync(clean=True)
     assert summary["total_files"] > 50
     assert (SCHEMAS_ROOT / "iwxxm" / "2023-1" / "IWXXM" / "iwxxm.xsd").is_file()
     assert (SCHEMAS_ROOT / "iwxxm" / "2025-2" / "IWXXM" / "rule" / "iwxxm.sch").is_file()
     assert (SCHEMAS_ROOT / "iwxxm" / "externalSchema").is_dir()
-    assert (SCHEMAS_ROOT / "iwxxm-us" / "3.0" / "united-states-catalog.xml").is_file()
 
     # Exclusions
     assert not (SCHEMAS_ROOT / "iwxxm" / "2023-1" / "IWXXM" / "html").exists()
@@ -83,7 +81,6 @@ def test_packaged_paths_preferred_after_sync(monkeypatch: pytest.MonkeyPatch) ->
     assert "iwxxm_validate" in str(xsd).replace("\\", "/")
     assert "schemas/iwxxm/2023-1" in str(xsd).replace("\\", "/")
     assert schematron_path("2025-2").is_file()
-    assert us_catalog_path() is not None
     assert vendor_iwxxm_root().is_relative_to(SCHEMAS_ROOT) or str(SCHEMAS_ROOT) in str(vendor_iwxxm_root())
 
 
@@ -97,7 +94,6 @@ def test_vendor_fallback_when_packaged_absent(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.delenv("IWXXM_SCHEMAS_ROOT", raising=False)
 
     assert "vendor/schemas/iwxxm" in str(paths_mod.vendor_iwxxm_root()).replace("\\", "/")
-    assert "vendor/schemas/iwxxm-us" in str(paths_mod.vendor_iwxxm_us_root()).replace("\\", "/")
     assert paths_mod.xsd_path("2023-1").is_file()
 
 
@@ -113,7 +109,7 @@ def test_packaged_schemas_root_none_without_version_trees(monkeypatch: pytest.Mo
 
 
 def test_validate_iwxxm_guard_paths(monkeypatch: pytest.MonkeyPatch) -> None:
-    """SDK rejects bad profile/levels and missing US catalog / schema files."""
+    """SDK rejects bad profile/levels and missing schema files."""
     # Package ``__init__`` re-exports ``validate_iwxxm``, shadowing the submodule name.
     vi = importlib.import_module("iwxxm_validate.validate_iwxxm")
     validate_iwxxm = vi.validate_iwxxm
@@ -123,17 +119,6 @@ def test_validate_iwxxm_guard_paths(monkeypatch: pytest.MonkeyPatch) -> None:
 
     bad_levels = validate_iwxxm("<r/>", iwxxm_version="2023-1", levels=("nope",))
     assert bad_levels.issues[0].code == "INVALID_LEVELS"
-
-    monkeypatch.setattr(vi, "us_catalog_path", lambda: None)
-    missing_us = validate_iwxxm("<r/>", iwxxm_version="2023-1", profile="iwxxm_us")
-    assert missing_us.issues[0].code == "US_CATALOG_NOT_FOUND"
-
-    wrong_ver = validate_iwxxm("<r/>", iwxxm_version="2025-2", profile="ca_eccc")
-    assert wrong_ver.issues[0].code == "INVALID_IWXXM_VERSION"
-
-    monkeypatch.setattr(vi, "ca_xsd_path", lambda **_: None)
-    missing_ca = validate_iwxxm("<r/>", iwxxm_version="3.0.0", profile="ca_eccc")
-    assert missing_ca.issues[0].code == "CA_SCHEMA_NOT_FOUND"
 
     monkeypatch.setattr(vi, "saxon_available", lambda: False)
     monkeypatch.setattr(vi, "rust_available", lambda: False)
@@ -190,7 +175,6 @@ def test_wheel_contains_runtime_schema_subset(tmp_path: Path) -> None:
     assert any("iwxxm_validate/schemas/iwxxm/2023-1/IWXXM/iwxxm.xsd" in n for n in names)
     assert any("iwxxm_validate/schemas/iwxxm/2025-2/IWXXM/rule/iwxxm.sch" in n for n in names)
     assert any("iwxxm_validate/schemas/iwxxm/externalSchema/" in n for n in names)
-    assert any("united-states-catalog.xml" in n for n in names)
     assert "iwxxm-modelling" not in joined
     assert "/html/" not in joined
     assert "/examples/" not in joined

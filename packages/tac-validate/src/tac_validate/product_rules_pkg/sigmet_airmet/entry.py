@@ -14,7 +14,7 @@ from tac_validate.product_rules_pkg.sigmet_airmet.common_sigmet import *
 from tac_validate.product_rules_pkg.sigmet_airmet.va_tc_us import *
 
 
-def _check_sigmet_airmet(tac: str, product: str, *, profile: str = "annex3") -> list[Issue]:
+def _check_sigmet_airmet(tac: str, product: str) -> list[Issue]:
     """
     Internal helper ``_check_sigmet_airmet``.
 
@@ -24,8 +24,6 @@ def _check_sigmet_airmet(tac: str, product: str, *, profile: str = "annex3") -> 
         Argument ``tac``.
     product : object
         Argument ``product``.
-    profile : object
-        Argument ``profile``.
 
     Returns
     -------
@@ -90,15 +88,6 @@ def _check_sigmet_airmet(tac: str, product: str, *, profile: str = "annex3") -> 
             return issues
         # F24 theme A2 - OBS/STNR/intensity/TOP ABV (phenomenon families below).
         issues.extend(_check_airmet_a2(start=start, end=end, upper=upper))
-        issues.extend(
-            _check_ca_gfa_airmet(
-                product=product,
-                core=core,
-                body_start=start,
-                body_end=end,
-                profile=profile,
-            )
-        )
 
     families = _SIGMET_FAMILIES if product == "SIGMET" else _AIRMET_FAMILIES
     hit = _count_families(upper, families)

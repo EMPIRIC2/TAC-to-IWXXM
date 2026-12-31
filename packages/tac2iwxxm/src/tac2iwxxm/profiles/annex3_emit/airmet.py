@@ -107,7 +107,6 @@ def _airmet_analysis_collection_xml(
     collection_suffix: str,
     time_indicator: str,
     areas: list[dict[str, Any]],
-    outlook: dict[str, Any] | None = None,
 ) -> str:
     """
     Internal helper ``_airmet_analysis_collection_xml``.
@@ -129,17 +128,12 @@ def _airmet_analysis_collection_xml(
     areas : list[dict[str, Any]]
         Argument ``areas``.
 
-    outlook : dict[str, Any] | None, optional
-        Outlook area. IWXXM has room for one analysis, so it is one more member of it.
-
     Returns
     -------
     str
         Return value.
     """
     named = [(f"{collection_suffix}.{index}", area) for index, area in enumerate(areas, start=1)]
-    if outlook is not None:
-        named.append(("outlook.1", outlook))
     members = "\n".join(_airmet_evolving_member_xml(area, fir=fir, member_suffix=suffix) for suffix, area in named)
     return f"""  <iwxxm:analysis>
     <iwxxm:AIRMETEvolvingConditionCollection gml:id="evolving.{fir.lower()}.{collection_suffix}" timeIndicator="{escape(time_indicator)}">
@@ -150,13 +144,7 @@ def _airmet_analysis_collection_xml(
 """
 
 
-def emit_airmet_annex3(
-    ir: dict[str, Any],
-    *,
-    iwxxm_version: str,
-    phenomenon_href: str | None = None,
-    with_outlook: bool = False,
-) -> str:
+def emit_airmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     """
     Emit an IWXXM AIRMET document (F6.d / F24 A3 geometry fidelity / #731).
 
@@ -167,12 +155,6 @@ def emit_airmet_annex3(
 
     iwxxm_version : str
         IWXXM release line.
-
-    phenomenon_href : str | None, optional
-        Phenomenon codelist href.
-
-    with_outlook : bool, optional
-        True to write the outlook, which only the US profile does.
 
     Returns
     -------
@@ -283,21 +265,15 @@ def emit_airmet_annex3(
     if ir.get("no_weather"):
         return units.format(cancel_attr="") + "</iwxxm:AIRMET>\n"
 
-    phenom = phenomenon_href or _AIR_PHENOM_HREF.format(code=ir["phenomenon"])
+    phenom = _AIR_PHENOM_HREF.format(code=ir["phenomenon"])
     time_indicator = str(ir.get("time_indicator", "OBSERVATION"))
-    outlook_raw = ir.get("outlook") if with_outlook else None
     area_list_raw = ir.get("areas")
-    outlook_ir: dict[str, Any] | None = cast(dict[str, Any], outlook_raw) if isinstance(outlook_raw, dict) else None
     area_list: list[dict[str, Any]] = []
     if isinstance(area_list_raw, list):
         area_list.extend(
             cast(dict[str, Any], obj) for obj in cast(list[object], area_list_raw) if isinstance(obj, dict)
         )
-    has_multi = len(area_list) > 1
-    has_outlook = outlook_ir is not None
-    obs_areas = area_list or [ir]
-
-    if not has_multi and not has_outlook:
+    if len(area_list) <= 1:
         intensity = str(ir.get("intensity_change", "NO_CHANGE"))
         geometry = _sigmet_geometry_xml(ir, fir=fir)
         motion = _sigmet_motion_xml(ir)
@@ -324,8 +300,7 @@ def emit_airmet_annex3(
             fir=fir,
             collection_suffix="obs",
             time_indicator=time_indicator,
-            areas=obs_areas,
-            outlook=outlook_ir,
+            areas=area_list,
         )
 
     return (

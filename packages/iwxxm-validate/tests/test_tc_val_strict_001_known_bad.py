@@ -266,24 +266,6 @@ def test_tc_val_strict_006_bulletin_uses_collect_schema() -> None:
     assert set(codes) == {"XSD_VALIDATION_ERROR"}
 
 
-US_ADDENDUM = (
-    '<iwxxm:extension><iwxxm-us:Addendum xmlns:iwxxm-us="http://www.weather.gov/iwxxm-us/3.0">'
-    "<iwxxm-us:bogus>1</iwxxm-us:bogus></iwxxm-us:Addendum></iwxxm:extension>"
-)
-
-
-def test_tc_val_strict_006_us_profile_loads_the_us_extension_schema(metar_xml: str) -> None:
-    """TC-VAL-STRICT-006: IWXXM-US elements are declared for ``iwxxm_us`` and unknown without it."""
-    clear_xsd_cache()
-    assert validate_xsd(metar_xml, "2025-2", profile="iwxxm_us") == []
-    with_us = _swap(metar_xml, r"(</iwxxm:METAR>)", US_ADDENDUM.replace("\\", "\\\\") + r"\1")
-    us = validate_xsd(with_us, "2025-2", profile="iwxxm_us")
-    assert [issue.code for issue in us] == ["XSD_VALIDATION_ERROR"]
-    assert "bogus" in us[0].message
-    annex3 = validate_xsd(with_us, "2025-2")
-    assert "No matching global element declaration" in annex3[0].message
-
-
 def test_tc_val_strict_006_pin_lookup_falls_back_to_the_version_folder(tmp_path: Path) -> None:
     """TC-VAL-STRICT-006: a pinned IWXXM location resolves from any entry folder; an unknown pin does not."""
     found = local_schema_path("http://schemas.wmo.int/iwxxm/2025-2/iwxxm.xsd", tmp_path)
@@ -292,20 +274,6 @@ def test_tc_val_strict_006_pin_lookup_falls_back_to_the_version_folder(tmp_path:
     assert found.parts[-3:] == ("2025-2", "IWXXM", "iwxxm.xsd")
     assert local_schema_path("http://schemas.wmo.int/iwxxm/1999-9/iwxxm.xsd", tmp_path) is None
     assert local_schema_path("http://schemas.wmo.int/iwxxm/2025-2/absent.xsd", tmp_path) is None
-
-
-def test_tc_val_strict_006_include_form_when_iwxxm_has_no_namespace(tmp_path: Path) -> None:
-    """TC-VAL-STRICT-006: the joined US schema includes an IWXXM entry that has no target namespace."""
-    from iwxxm_validate.xsd import _us_entry_schema
-
-    plain = tmp_path / "plain.xsd"
-    plain.write_text('<schema xmlns="http://www.w3.org/2001/XMLSchema"/>', encoding="utf-8")
-    us_dir = tmp_path / "us"
-    us_dir.mkdir()
-    entry = _us_entry_schema(str(plain), str(us_dir))
-    text = entry.read_text(encoding="utf-8")
-    assert f'<include schemaLocation="{plain.as_uri()}"/>' in text
-    assert 'schemaLocation="iwxxm-us.xsd"' in text
 
 
 def test_tc_val_strict_005_missing_schematron_file_is_an_error_on_saxon(

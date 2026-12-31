@@ -133,7 +133,7 @@ def catalog_entries(*, limit: int | None = None) -> list[dict[str, Any]]:
         if not summary or summary.startswith(_BOILERPLATE_PREFIX):
             summary = (
                 f"Conversion profile {pid.upper() if pid.islower() else pid}: "
-                "national or Annex 3 TAC-to-IWXXM encoding rules for supported products."
+                "Annex 3 TAC-to-IWXXM encoding rules for supported products."
             )
         row: dict[str, Any] = {
             "id": pid,

@@ -1,14 +1,8 @@
-# emit map — annex3-family VAA (M4 / #1230).
+# emit map — annex3 VAA (M4 / #1230).
 schema_version: 1
 id: annex3-vaa-emit
 profiles:
   - annex3
-  - iwxxm_us
-  - au_bom
-  - nz_caa_met
-  - uk_metoffice
-  - jp_jma
-  - hk_hko
 products:
   - VAA
 iwxxm_versions:

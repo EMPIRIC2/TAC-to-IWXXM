@@ -22,128 +22,27 @@ def _ir_source_is_explicit_pack(ir_source: str | None) -> bool:
     return os.environ.get(IR_SOURCE_ENV, "").strip().lower() == "pack"
 
 
-def resolve_propagate_residuals_to_remarks(
-    profile: str,
-    value: bool | None,
-) -> bool:
+def _propagate_residuals_issue(tac: str, *, product: str) -> ConvertIssue | None:
     """
-    Resolve the effective ``propagate_residuals_to_remarks`` flag.
-
-    Parameters
-    ----------
-    profile : str
-        Emit key or semantic profile id (case-insensitive).
-
-    value : bool | None
-        Explicit override, or ``None`` to use the profile default table.
-
-    Returns
-    -------
-    bool
-        Effective flag. Omitted / unknown profiles default to ``False`` this cycle.
-    """
-    if value is not None:
-        return bool(value)
-    key = profile.strip().lower()
-    resolved = resolve_semantic_profile(profile, allow_emit_key=True)
-    if resolved is not None:
-        key = resolved.emit_key
-        canonical = resolved.canonical.lower()
-        if canonical in _PROPAGATE_RESIDUALS_DEFAULTS:
-            return _PROPAGATE_RESIDUALS_DEFAULTS[canonical]
-    return _PROPAGATE_RESIDUALS_DEFAULTS.get(key, False)
-
-
-def _residual_texts_to_append(
-    residual_texts: list[str],
-    *,
-    remarks_free_text: str,
-) -> list[str]:
-    """
-    Internal helper ``_residual_texts_to_append``.
-
-    Parameters
-    ----------
-    residual_texts : list[str]
-        Argument ``residual_texts``.
-
-    remarks_free_text : str
-        Argument ``remarks_free_text``.
-
-    Returns
-    -------
-    list[str]
-        Return value.
-    """
-    existing = remarks_free_text.strip()
-    existing_upper = existing.upper()
-    out: list[str] = []
-    for text in residual_texts:
-        cleaned = text.strip()
-        if not cleaned:
-            continue
-        if cleaned.upper() in existing_upper:
-            continue
-        out.append(cleaned)
-    return out
-
-
-def _apply_propagate_residuals(
-    tac: str,
-    *,
-    product: str,
-    profile_l: str,
-    ir: dict[str, Any],
-) -> tuple[dict[str, Any], ConvertIssue | None]:
-    """
-    Internal helper ``_apply_propagate_residuals``.
+    Say that decode residuals have no place in the XML.
 
     Parameters
     ----------
     tac : str
-        Argument ``tac``.
+        Source TAC text.
 
     product : str
-        Argument ``product``.
-
-    profile_l : str
-        Argument ``profile_l``.
-
-    ir : dict[str, Any]
-        Argument ``ir``.
+        Product code.
 
     Returns
     -------
-    tuple[dict[str, Any], ConvertIssue | None]
-        Return value.
+    ConvertIssue | None
+        The issue, or None when the decoder read each group.
     """
     decoded = decode_tac(tac, product=product)
-    residual_texts = [r.text for r in decoded.residuals if r.text and r.text.strip()]
-    if not residual_texts:
-        return ir, None
-
-    if profile_l in _REMARKS_HRT_EMIT_PROFILES:
-        existing = str(ir.get("remarks_free_text") or "")
-        to_append = _residual_texts_to_append(residual_texts, remarks_free_text=existing)
-        if not to_append:
-            return ir, None
-        combined = f"{existing} {' '.join(to_append)}".strip() if existing else " ".join(to_append)
-        updated = {
-            **ir,
-            "remarks_free_text": combined,
-            "remarks_present": True,
-        }
-        joined = " ".join(to_append)
-        issue = ConvertIssue(
-            severity="info",
-            code="RESIDUALS_PROPAGATED_TO_REMARKS",
-            message=("Decode residual token text appended to remarks / humanReadableText: " + joined),
-            location="remarks",
-        )
-        return updated, issue
-
-    # annex3 (and other non-HRT profiles): document no XML target; do not invent remarks.
-    issue = ConvertIssue(
+    if not any(r.text and r.text.strip() for r in decoded.residuals):
+        return None
+    return ConvertIssue(
         severity="info",
         code="RESIDUALS_PROPAGATED_TO_REMARKS",
         message=(
@@ -153,7 +52,6 @@ def _apply_propagate_residuals(
         ),
         location="remarks",
     )
-    return ir, issue
 
 
 def _content_bounds(tac: str) -> tuple[int, int]:

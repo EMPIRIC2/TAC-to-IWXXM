@@ -69,12 +69,12 @@ def test_format_quality_pr_comment_tables_by_product_profile(tmp_path: Path) -> 
         ],
     )
     _write_summary(
-        tmp_path / "iwxxm_us" / "quality-summary.json",
-        source="iwxxm_us-golden",
+        tmp_path / "other" / "quality-summary.json",
+        source="other-golden",
         rows=[
             {
                 "product": "METAR",
-                "profile": "iwxxm_us",
+                "profile": "other",
                 "match": 2,
                 "soft_diff": 0,
                 "fail": 0,
@@ -105,7 +105,7 @@ def test_format_quality_pr_comment_tables_by_product_profile(tmp_path: Path) -> 
     assert "| Product | Profile | Match | Soft-diff | Fail | Skip |" in out
     # Aggregated METAR x annex3 = 5+1 match
     assert "| `METAR` | `annex3` | 6 | 1 | 0 | 1 |" in out
-    assert "| `METAR` | `iwxxm_us` | 2 | 0 | 0 | 0 |" in out
+    assert "| `METAR` | `other` | 2 | 0 | 0 | 0 |" in out
     assert "| `TAF` | `annex3` | 3 | 0 | 1 | 0 |" in out
     assert "annex3-golden" in out or "Sources" in out
 
@@ -141,7 +141,7 @@ def test_parse_summary_profile_fallback_when_canonical_raises(
     _write_summary(
         path,
         source="fallback",
-        rows=[{"product": "METAR", "profile": "  IwXxM_Us ", "match": 1}],
+        rows=[{"product": "METAR", "profile": "  AnNeX3 ", "match": 1}],
     )
 
     def _boom(_raw: str) -> str:
@@ -153,4 +153,4 @@ def test_parse_summary_profile_fallback_when_canonical_raises(
     )
     source, rows = mod.parse_summary(path)
     assert source == "fallback"
-    assert rows == [(("METAR", "iwxxm_us"), (1, 0, 0, 0))]
+    assert rows == [(("METAR", "annex3"), (1, 0, 0, 0))]

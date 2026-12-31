@@ -25,12 +25,3 @@ def test_cavok_sets_cloud_and_visibility_ok() -> None:
     assert result.ok
     assert result.xml
     assert 'cloudAndVisibilityOK="true"' in result.xml
-
-
-def test_iwxxm_us_auto_sets_automated_station() -> None:
-    tac = "METAR KJFK 231751Z AUTO 18012KT 10SM CLR 15/07 A3005 RMK AO2 SLP176="
-    result = convert(tac, product="METAR", profile="US_FAA_NWS", iwxxm_version="2025-2")
-    assert result.ok
-    assert result.xml
-    assert 'automatedStation="true"' in result.xml
-    assert "iwxxm-us" in result.xml

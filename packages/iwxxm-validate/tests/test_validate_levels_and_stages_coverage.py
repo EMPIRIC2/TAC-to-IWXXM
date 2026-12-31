@@ -1,13 +1,10 @@
-"""Coverage for validate_levels helpers and ca_eccc_stages.run_rust_stage."""
+"""Coverage for validate_levels helpers."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import MagicMock
 
 import pytest
-from iwxxm_validate.ca_eccc_layers import STAGE_CA_XSD
-from iwxxm_validate.ca_eccc_stages import run_rust_stage
 from iwxxm_validate.models import Issue
 from iwxxm_validate.validate_levels import append_extended_levels
 
@@ -90,30 +87,3 @@ def test_append_extended_levels_gml_and_codelists_with_dir(
         selected=("gml", "codelists"),
     )
     assert {i.code for i in out} == {"GML_PROBE", "CL_PROBE"}
-
-
-def test_run_rust_stage_invokes_native_and_maps_layer(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Success: run_rust_stage maps native findings onto the caller stage."""
-    rust = MagicMock()
-    rust.validate_document.return_value = [
-        {
-            "layer": "xsd",
-            "severity": "error",
-            "code": "NATIVE_XSD",
-            "message": "rust fail",
-        }
-    ]
-    monkeypatch.setattr("iwxxm_validate.ca_eccc_stages.rust_module", lambda: rust)
-    issues = run_rust_stage(
-        "<root/>",
-        xsd_path="/tmp/x.xsd",
-        sch_path="/tmp/x.sch",
-        catalog_roots=["/tmp/cat"],
-        levels=["xsd"],
-        stage_id=STAGE_CA_XSD,
-    )
-    rust.validate_document.assert_called_once()
-    assert issues[0].code == "NATIVE_XSD"
-    assert issues[0].layer == STAGE_CA_XSD

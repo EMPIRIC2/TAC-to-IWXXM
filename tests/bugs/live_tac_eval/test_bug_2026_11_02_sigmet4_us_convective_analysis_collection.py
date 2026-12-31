@@ -12,16 +12,16 @@ Product-rule fix in tac2iwxxm convective emit — not a severity soften.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from iwxxm_validate import validate_iwxxm
 from tac2iwxxm.profiles.annex3_emit.sigmet import emit_convective_sigmet_annex3
 
 from tac2iwxxm import convert
 
-_FIXTURE_TAC = (
-    Path(__file__).resolve().parents[3]
-    / "packages/tac2iwxxm/tests/fixtures/profiles/US_FAA_NWS/SIGMET/valid/sigmet_conv_wst.tac"
+_CONVECTIVE_TAC = (
+    "MKCC CONVECTIVE SIGMET 11C VALID UNTIL 091055Z NE SD "
+    "FROM 30NNE FSD-60S OBH-60SE SNY-80W ANW-30NNE FSD "
+    "AREA TS MOV FROM 21055KT. TOPS ABV FL450.="
 )
 
 _ANALYSIS_COLLECTION = re.compile(
@@ -59,9 +59,10 @@ def test_emit_convective_wraps_analysis_collection() -> None:
     assert xml.count("</iwxxm:analysisCollection>") == 1
 
 
-def test_us_convective_fixture_clears_sigmet4_with_validate_iwxxm() -> None:
-    tac = _FIXTURE_TAC.read_text(encoding="utf-8")
-    result = convert(tac, product="SIGMET", profile="iwxxm_us", iwxxm_version="2025-2")
+def test_us_convective_report_clears_sigmet4_with_validate_iwxxm() -> None:
+    result = convert(
+        _CONVECTIVE_TAC, product="SIGMET", profile="annex3", iwxxm_version="2025-2"
+    )
     assert result.ok is True
     assert result.xml is not None
     assert _ANALYSIS_COLLECTION.search(result.xml)

@@ -1,24 +1,15 @@
-"""Profile allowlists for products Annex 3 already converts.
+"""Published advisories convert, also with the padding that a gateway adds.
 
-[Corpus: product §F36] [Corpus: domain-profiles] [Corpus: tests]
-
-US TCA, SWXA, and VONA, Australia VAA, and Canadian SIGMET/VAA follow the
-existing emitters. G-AIRMET stays out: the public feed is hazard polygons
-with no TAC.
+[Corpus: product §F6] [Corpus: tests]
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from iwxxm_validate import validate
-from tac2iwxxm.profiles.ca_eccc import emit_sigmet_ca_eccc, emit_vaa_ca_eccc
 from tac2iwxxm.slot_builders.vona import _strip_gateway_question_padding, parse_vona
 
 from tac2iwxxm import convert
-
-_FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 _KILAUEA_VONA = """\
 WMPA01 PHVO 230952
@@ -54,62 +45,24 @@ RMK: VA NOT IDENTIFIABLE ON CURRENT SATELLITE IMAGERY.
 NXT ADVISORY: 20260923/2030Z=
 """
 
-_GANDER_SIGMET = """\
-WSNT01 CWAO 231522
-CZQX SIGMET F2 VALID 231520/231920 CWUL-
-CZQX GANDER OCEANIC FIR/CTA SEV TURB OBS AT 1509Z WI 180NM WID LINE BTN N5630 W03900 - N6130 W03200 FL310/360 MOV WNW 10KT WKN=
-"""
 
-
-def _xsd_errors(xml: str, *, iwxxm_version: str, profile: str, product: str | None = None) -> list[str]:
-    report = validate(xml, iwxxm_version=iwxxm_version, profile=profile, product=product, levels=["xsd"])
+def _xsd_errors(xml: str, *, iwxxm_version: str, profile: str) -> list[str]:
+    report = validate(xml, iwxxm_version=iwxxm_version, profile=profile, levels=["xsd"])
     return [f"{issue.code}: {issue.message}" for issue in report.issues if issue.severity == "error"]
 
 
-def test_us_profile_converts_tca_swxa_and_vona() -> None:
-    cases = (
-        ("TCA", _FIXTURES / "annex3_golden" / "tca_a2_2.tac"),
-        ("SWXA", _FIXTURES / "annex3_golden" / "swxa_a7_3.tac"),
-        ("VONA", _FIXTURES / "annex3_golden" / "vona_a7_1.tac"),
-    )
-    for product, path in cases:
-        result = convert(
-            path.read_text(encoding="utf-8"), product=product, profile="US_FAA_NWS", iwxxm_version="2025-2"
-        )
-        assert result.ok, (product, result.issues)
-        assert _xsd_errors(result.xml, iwxxm_version="2025-2", profile=result.profile) == []
-
-
-def test_us_profile_converts_padded_kilauea_vona() -> None:
-    result = convert(_KILAUEA_VONA, product="VONA", profile="US_FAA_NWS", iwxxm_version="2025-2")
+def test_converts_padded_kilauea_vona() -> None:
+    result = convert(_KILAUEA_VONA, product="VONA", iwxxm_version="2025-2")
     assert result.ok, result.issues
     assert "KILAUEA" in result.xml
     assert _xsd_errors(result.xml, iwxxm_version="2025-2", profile=result.profile) == []
 
 
-def test_au_bom_converts_darwin_vaa() -> None:
-    result = convert(_DARWIN_VAA, product="VAA", profile="au_bom", iwxxm_version="2025-2")
+def test_converts_darwin_vaa() -> None:
+    result = convert(_DARWIN_VAA, product="VAA", iwxxm_version="2025-2")
     assert result.ok, result.issues
     assert "DUKONO" in result.xml
-    # iwxxm-validate schema profile is the emit key for general IWXXM (annex3).
     assert _xsd_errors(result.xml, iwxxm_version="2025-2", profile="annex3") == []
-
-
-def test_ca_eccc_converts_gander_sigmet_and_montreal_vaa() -> None:
-    sigmet = convert(_GANDER_SIGMET, product="SIGMET", profile="ca_eccc")
-    assert sigmet.ok, sigmet.issues
-    assert sigmet.iwxxm_version == "3.0.0"
-    assert "http://icao.int/iwxxm/3.0" in sigmet.xml
-    assert "SIGMET" in sigmet.xml
-
-    vaa_tac = (_FIXTURES / "profiles" / "CA_ECCC" / "VAA" / "ops" / "vaa_edziza_20260818_001.tac").read_text(
-        encoding="utf-8"
-    )
-    vaa = convert(vaa_tac, product="VAA", profile="ca_eccc")
-    assert vaa.ok, vaa.issues
-    assert vaa.iwxxm_version == "3.0.0"
-    assert "http://icao.int/iwxxm/3.0" in vaa.xml
-    assert "EDZIZA" in vaa.xml
 
 
 def test_gateway_padding_keeps_a_question_mark_in_the_remark() -> None:
@@ -121,10 +74,3 @@ def test_gateway_padding_keeps_a_question_mark_in_the_remark() -> None:
 def test_empty_vona_does_not_invent_a_centre() -> None:
     with pytest.raises(ValueError, match="VONA header"):
         parse_vona("", product="VONA")
-
-
-def test_ca_sigmet_and_vaa_emitters_require_the_msc_pin() -> None:
-    with pytest.raises(ValueError, match=r"3\.0\.0"):
-        emit_sigmet_ca_eccc({}, iwxxm_version="2025-2")
-    with pytest.raises(ValueError, match=r"3\.0\.0"):
-        emit_vaa_ca_eccc({}, iwxxm_version="2025-2")

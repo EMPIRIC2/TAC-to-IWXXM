@@ -145,9 +145,9 @@ def hatch_r5(tac_text: str, product: str) -> list[Issue]:
     return r5_remarks(tac_text, product)
 
 
-def hatch_r5_pk_and_extension(tac_text: str, product: str) -> list[Issue]:
+def hatch_r5_pk_wind(tac_text: str, product: str) -> list[Issue]:
     """
-    Declarative R5 residual: PK WND + iwxxm_us extension (SLP/P/T shape via YAML).
+    Declarative R5 residual: PK WND (SLP/P/T shape via YAML).
 
 
     Parameters
@@ -160,86 +160,29 @@ def hatch_r5_pk_and_extension(tac_text: str, product: str) -> list[Issue]:
     Returns
     -------
     list[Issue]
-        Declarative R5 residual: PK WND + iwxxm_us extension (SLP/P/T shape via YAML).
+        Declarative R5 residual: PK WND (SLP/P/T shape via YAML).
     """
     start, end, core, tokens = _tokens(tac_text)
     if "RMK" not in tokens:
         return []
-    from tac_validate.product_rules_pkg._common import (
-        _RMK_AO,
-        _RMK_P_OK,
-        _RMK_PK_VAL,
-        _RMK_SLP_OK,
-        _RMK_T_OK,
-        _append_remark_issue,
-    )
+    from tac_validate.product_rules_pkg._common import _RMK_PK_VAL, _append_remark_issue
 
-    rmk_i = tokens.index("RMK")
-    remark = tokens[rmk_i + 1 :]
+    remark = tokens[tokens.index("RMK") + 1 :]
     issues: list[Issue] = []
-    saw_us = False
-    i = 0
-    while i < len(remark):
-        tok = remark[i]
-        if tok in _RMK_AO:
-            saw_us = True
-            i += 1
+    for i, tok in enumerate(remark):
+        if tok != "PK":
             continue
-        if _RMK_SLP_OK.fullmatch(tok):
-            saw_us = True
-            i += 1
+        has_wnd = remark[i + 1 : i + 2] == ["WND"]
+        if has_wnd and any(_RMK_PK_VAL.fullmatch(value) for value in remark[i + 2 : i + 3]):
             continue
-        if tok.startswith("SLP") and tok[3:].isdigit():
-            # Malformed SLP handled by declarative finditer.
-            i += 1
-            continue
-        if _RMK_P_OK.fullmatch(tok):
-            saw_us = True
-            i += 1
-            continue
-        if len(tok) > 1 and tok[0] == "P" and tok[1:].isdigit():
-            i += 1
-            continue
-        if _RMK_T_OK.fullmatch(tok):
-            saw_us = True
-            i += 1
-            continue
-        if len(tok) > 1 and tok[0] == "T" and tok[1:].isdigit():
-            i += 1
-            continue
-        if tok == "PK":
-            has_wnd = i + 1 < len(remark) and remark[i + 1] == "WND"
-            has_val = has_wnd and i + 2 < len(remark) and _RMK_PK_VAL.fullmatch(remark[i + 2])
-            if has_val:
-                saw_us = True
-                i += 3
-                continue
-            span_tok = "WND" if has_wnd else "PK"
-            _append_remark_issue(
-                issues,
-                code="INVALID_REMARK",
-                message=f"{product} malformed remark PK WND (need dddss/tt)",
-                core=core,
-                body_start=start,
-                body_end=end,
-                token=span_tok,
-            )
-            if has_wnd:
-                i += 2
-            else:
-                i += 1
-            continue
-        i += 1
-
-    if saw_us and lint_profile.get() == "iwxxm_us":
         _append_remark_issue(
             issues,
-            code="REMARK_US_EXTENSION",
-            message=(f"{product} US remarks present (AO1/AO2/SLP/P/T/PK WND) - iwxxm_us profile awareness"),
+            code="INVALID_REMARK",
+            message=f"{product} malformed remark PK WND (need dddss/tt)",
             core=core,
             body_start=start,
             body_end=end,
-            token="RMK",
+            token="WND" if has_wnd else "PK",
         )
     return issues
 
@@ -284,10 +227,10 @@ def hatch_taf(tac_text: str, product: str) -> list[Issue]:
     list[Issue]
         Detector hatch for TAF core checklist (A5-1 + F20 gates).
     """
-    del product  # pack products: [TAF]; profile via lint_profile contextvar
+    del product  # pack products: [TAF]
     from tac_validate.product_rules_pkg.taf import _check_taf
 
-    return _check_taf(tac_text, profile=lint_profile.get())
+    return _check_taf(tac_text)
 
 
 def hatch_sigmet(tac_text: str, product: str) -> list[Issue]:
@@ -309,7 +252,7 @@ def hatch_sigmet(tac_text: str, product: str) -> list[Issue]:
     """
     from tac_validate.product_rules_pkg.sigmet_airmet import _check_sigmet_airmet
 
-    return _check_sigmet_airmet(tac_text, product, profile=lint_profile.get())
+    return _check_sigmet_airmet(tac_text, product)
 
 
 def hatch_airmet(tac_text: str, product: str) -> list[Issue]:
@@ -331,4 +274,4 @@ def hatch_airmet(tac_text: str, product: str) -> list[Issue]:
     """
     from tac_validate.product_rules_pkg.sigmet_airmet import _check_sigmet_airmet
 
-    return _check_sigmet_airmet(tac_text, product, profile=lint_profile.get())
+    return _check_sigmet_airmet(tac_text, product)

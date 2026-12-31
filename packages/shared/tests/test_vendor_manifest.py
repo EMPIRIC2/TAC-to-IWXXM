@@ -26,18 +26,6 @@ def _sample_bundle(local_path: str, *, tree_sha256: str = "a" * 64) -> dict[str,
     }
 
 
-def _sample_http_bundle(
-    local_path: str, *, tree_sha256: str = "a" * 64
-) -> dict[str, str]:
-    return {
-        "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/iwxxm-us-3.0-schemas.tgz",
-        "tag": "3.0",
-        "local_path": local_path,
-        "tree_sha256": tree_sha256,
-        "archive_sha256": "c" * 64,
-    }
-
-
 def _sample_profile_line_bundle(
     local_path: str, *, tree_sha256: str = "a" * 64
 ) -> dict[str, str]:
@@ -52,9 +40,7 @@ def _sample_profile_line_bundle(
 def _sample_for_bundle(
     name: str, local_path: str, *, tree_sha256: str = "a" * 64
 ) -> dict[str, str]:
-    """Pick GitHub vs HTTP vs profile-line sample factory from bundle name."""
-    if name in ("iwxxm-us", "iwxxm-ca"):
-        return _sample_http_bundle(local_path, tree_sha256=tree_sha256)
+    """Pick GitHub vs profile-line sample factory from bundle name."""
     if name == "iwxxm-3.0.0":
         return _sample_profile_line_bundle(local_path, tree_sha256=tree_sha256)
     return _sample_bundle(local_path, tree_sha256=tree_sha256)
@@ -82,8 +68,6 @@ def _required_bundles(
         "iwxxm-codelists",
         "iwxxm-modelling",
         "iwxxm-translation",
-        "iwxxm-us",
-        "iwxxm-ca",
     ):
         bundles[name] = _sample_for_bundle(
             name, f"vendor/schemas/{name}", tree_sha256=tree_sha256
@@ -134,8 +118,6 @@ def test_verify_manifest_integrity_detects_checksum_drift(tmp_path: Path) -> Non
         "iwxxm-codelists",
         "iwxxm-modelling",
         "iwxxm-translation",
-        "iwxxm-us",
-        "iwxxm-ca",
         "iwxxm-3.0.0",
     ):
         path = _bundle_tree_root(tmp_path, name)
@@ -175,8 +157,6 @@ def test_validate_manifest_schema_reports_missing_required_bundle() -> None:
     }
     errors = validate_manifest_schema(manifest)
     assert any("missing required bundle 'iwxxm-codelists'" in err for err in errors)
-    assert any("missing required bundle 'iwxxm-us'" in err for err in errors)
-    assert any("missing required bundle 'iwxxm-ca'" in err for err in errors)
     assert any("missing required bundle 'iwxxm-3.0.0'" in err for err in errors)
 
 
@@ -223,60 +203,6 @@ def test_validate_manifest_schema_rejects_non_object_bundle() -> None:
         {"schema_version": MANIFEST_SCHEMA_VERSION, "bundles": bundles}
     )
     assert any("bundle 'iwxxm' must be an object" in err for err in errors)
-
-
-def test_validate_http_bundle_requires_https_source_url() -> None:
-    bundles = _required_bundles()
-    bundles["iwxxm-us"] = {
-        "source_url": "http://example.com/schemas.tgz",
-        "tag": "3.0",
-        "local_path": "vendor/schemas/iwxxm-us",
-        "tree_sha256": "a" * 64,
-    }
-    errors = validate_manifest_schema(
-        {"schema_version": MANIFEST_SCHEMA_VERSION, "bundles": bundles}
-    )
-    assert any("source_url must be https://" in err for err in errors)
-
-
-def test_validate_http_bundle_reports_empty_fields_and_bad_archive_hash() -> None:
-    bundles = _required_bundles()
-    bundles["iwxxm-us"] = {
-        "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/x.tgz",
-        "tag": "   ",
-        "local_path": "vendor/schemas/iwxxm-us",
-        "tree_sha256": "a" * 64,
-        "archive_sha256": "short",
-    }
-    errors = validate_manifest_schema(
-        {"schema_version": MANIFEST_SCHEMA_VERSION, "bundles": bundles}
-    )
-    assert any("missing or empty 'tag'" in err for err in errors)
-    assert any("archive_sha256 must be 64 hex chars" in err for err in errors)
-
-
-def test_github_bundle_with_source_url_still_uses_github_rules() -> None:
-    """Dispatch is by bundle name, not presence of source_url (Sourcery #700)."""
-    bundles = _required_bundles()
-    bundles["iwxxm"] = {
-        **_sample_bundle("vendor/schemas/iwxxm"),
-        "source_url": "https://example.com/extra",
-    }
-    assert (
-        validate_manifest_schema(
-            {"schema_version": MANIFEST_SCHEMA_VERSION, "bundles": bundles}
-        )
-        == []
-    )
-
-
-def test_archive_sha256_rejects_non_hex() -> None:
-    bundles = _required_bundles()
-    bundles["iwxxm-us"]["archive_sha256"] = "g" * 64
-    errors = validate_manifest_schema(
-        {"schema_version": MANIFEST_SCHEMA_VERSION, "bundles": bundles}
-    )
-    assert any("archive_sha256 must be 64 hex chars" in err for err in errors)
 
 
 def test_verify_manifest_integrity_reports_non_object_bundles(tmp_path: Path) -> None:
@@ -327,8 +253,6 @@ def test_verify_manifest_integrity_skips_non_object_or_incomplete_bundle_entries
     for name in (
         "iwxxm-modelling",
         "iwxxm-translation",
-        "iwxxm-us",
-        "iwxxm-ca",
         "iwxxm-3.0.0",
     ):
         root = _bundle_tree_root(tmp_path, name)
@@ -376,8 +300,6 @@ def test_verify_manifest_integrity_passes_for_matching_tree(tmp_path: Path) -> N
         "iwxxm-codelists",
         "iwxxm-modelling",
         "iwxxm-translation",
-        "iwxxm-us",
-        "iwxxm-ca",
     ):
         root = _bundle_tree_root(tmp_path, name)
         root.mkdir(parents=True)

@@ -72,15 +72,7 @@ def _trend_forecasts(ir: dict[str, Any]) -> str:
     return "".join(parts)
 
 
-def build_observation_and_trends(
-    ir: dict[str, Any],
-    *,
-    addendum_extension: str = "",
-    peak_extension: str = "",
-    rvr_extension: str = "",
-    visibility_extension: str = "",
-    cloud_layer_extension: str = "",
-) -> tuple[str, str]:
+def build_observation_and_trends(ir: dict[str, Any]) -> tuple[str, str]:
     """
     Build IWXXM observation element and trailing trendForecast elements.
 
@@ -88,21 +80,6 @@ def build_observation_and_trends(
     ----------
     ir : dict[str, Any]
         Parsed METAR/SPECI IR.
-
-    addendum_extension : str, optional
-        Optional observation-level extension XML (iwxxm_us Addendum).
-
-    peak_extension : str, optional
-        Optional surface-wind extension XML (iwxxm_us peak wind).
-
-    rvr_extension : str, optional
-        Optional RVR extension XML (iwxxm_us AerodromeVariableRVR).
-
-    visibility_extension : str, optional
-        Optional horizontal-visibility extension XML (SectorVisibility / TowerVisibility).
-
-    cloud_layer_extension : str, optional
-        Optional CloudLayer extension XML (VariableCeilingHeight / VariableSkyCondition).
 
     Returns
     -------
@@ -122,10 +99,10 @@ def build_observation_and_trends(
     if ir.get("ca_minimal_observation"):
         cavok_attr = "false"
     elif not cavok:
-        vis_block = _visibility_block(ir, visibility_extension=visibility_extension)
-        rvr_block = _rvr_block(ir, rvr_extension=rvr_extension)
+        vis_block = _visibility_block(ir)
+        rvr_block = _rvr_block(ir)
         wx_block = _present_weather_block(ir)
-        cloud = _cloud_block(ir, cloud_layer_extension=cloud_layer_extension)
+        cloud = _cloud_block(ir)
     recent = _recent_weather_block(ir)
 
     if ir.get("temp_not_observable"):
@@ -151,7 +128,7 @@ def build_observation_and_trends(
 
     observation = f"""  <iwxxm:observation>
     <iwxxm:MeteorologicalAerodromeObservation gml:id="obs.1" cloudAndVisibilityOK="{cavok_attr}">
-{temp_xml}{dew_xml}{qnh_xml}{_surface_wind_inner(ir, peak_extension=peak_extension)}{vis_block}{rvr_block}{wx_block}{cloud}{recent}{_wind_shear_block(ir)}{_sea_block(ir)}{addendum_extension}    </iwxxm:MeteorologicalAerodromeObservation>
+{temp_xml}{dew_xml}{qnh_xml}{_surface_wind_inner(ir)}{vis_block}{rvr_block}{wx_block}{cloud}{recent}{_wind_shear_block(ir)}{_sea_block(ir)}    </iwxxm:MeteorologicalAerodromeObservation>
   </iwxxm:observation>
 """
     return observation, _trend_forecasts(ir)
@@ -271,6 +248,3 @@ def emit_metar_speci_annex3(
   </iwxxm:observationTime>
 {observation}{trends}</iwxxm:{root}>
 """
-
-
-aerodrome_block = _aerodrome_block

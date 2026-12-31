@@ -123,8 +123,8 @@ def sync(*, clean: bool = True) -> dict:
     Parameters
     ----------
     clean :
-        When True, remove files under ``iwxxm`` / ``iwxxm-us`` / ``iwxxm-ca`` that vendor no
-        longer has, after the copy (keeps ``MANIFEST.json``).
+        When True, remove files under ``iwxxm`` that vendor no longer has, after the
+        copy (keeps ``MANIFEST.json``).
 
     Returns
     -------
@@ -138,14 +138,12 @@ def sync(*, clean: bool = True) -> dict:
     versions: list[str] = list(policy["iwxxm_versions"])
 
     groups = {f"iwxxm/{version}": _version_files(version) for version in versions}
-    for name in ("iwxxm/externalSchema", "iwxxm-us", "iwxxm-ca"):
-        groups[name] = _tree_files(VENDOR / name, DEST_ROOT / name)
+    groups["iwxxm/externalSchema"] = _tree_files(VENDOR / "iwxxm/externalSchema", DEST_ROOT / "iwxxm/externalSchema")
     files = {target: src for group in groups.values() for target, src in group.items()}
 
     _publish(files)
     if clean:
-        for name in ("iwxxm", "iwxxm-us", "iwxxm-ca"):
-            _prune(DEST_ROOT / name, set(files))
+        _prune(DEST_ROOT / "iwxxm", set(files))
 
     counts = {name: len(group) for name, group in groups.items()}
     total_files = sum(counts.values())

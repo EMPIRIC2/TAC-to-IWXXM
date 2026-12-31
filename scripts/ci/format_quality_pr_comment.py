@@ -128,7 +128,7 @@ def format_markdown(
         "## Quality / golden outcomes",
         "",
         "Match / soft-diff / fail / skip by **product x profile** "
-        "(ready quality-matrix slots + annex3 / `iwxxm_us` goldens; "
+        "(ready quality-matrix slots + annex3 goldens; "
         "inventory `needs-fixture`/`oos` omitted from Skip).",
         "",
         "Match here counts **ready matrix inventory slots** and **golden live "

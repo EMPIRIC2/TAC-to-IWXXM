@@ -409,7 +409,7 @@ def test_extension_header_layers_select_and_ignore(tmp_path: Path, monkeypatch: 
     scoped = load_policy_catalog("annex3")
     assert scoped["annex3-metar-quality"].select == ("INVALID_VISIBILITY",)
     assert scoped["annex3-metar-quality"].ignore == ("MISSING_VISIBILITY",)
-    other = load_policy_catalog("iwxxm_us")
+    other = load_policy_catalog("other")
     assert other["annex3-metar-quality"].select == ()
 
     (overlay / "layer.yaml").write_text(

@@ -22,7 +22,6 @@ TARGETS: list[str] = [
     "convert.py",
     "bulletin.py",
     "emit_map.py",
-    "exchange_output.py",
     "library_yaml.py",
     "conversion_templates.py",
     "slot_builders/metar_speci.py",
@@ -30,8 +29,6 @@ TARGETS: list[str] = [
     "slot_builders/taf.py",
     "slot_builders/vaa_tca.py",
     "profiles/annex3.py",
-    "profiles/ca_eccc.py",
-    "profiles/iwxxm_us.py",
     "profiles/annex3_emit/sigmet.py",
 ]
 

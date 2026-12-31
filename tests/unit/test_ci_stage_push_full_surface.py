@@ -21,7 +21,6 @@ QUALITY_PUSH_ALWAYS = (
     "ahl-com-quality.yml",
     "airmet-quality.yml",
     "codelist-uri-drift.yml",
-    "iwxxm-us-compat-smoke.yml",
     "metar-quality.yml",
     "product-order-smoke.yml",
     "quality-matrices.yml",

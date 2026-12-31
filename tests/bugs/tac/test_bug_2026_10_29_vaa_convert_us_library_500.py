@@ -2,8 +2,7 @@
 
 Staging browser Convert of Tokyo VA Advisory (product=VAA) with
 ``LIB.CONVERSION.US_FAA_NWS`` (and sibling library ids) returned opaque HTTP 500
-because default-on pre-convert lint used emit profile ``iwxxm_us``, which is N/A
-for VAA.
+because the pre-convert lint used a profile that did not have VAA.
 
 [Corpus: product §F6] [Corpus: product §F10] [Corpus: api] [Corpus: tests]
 """
@@ -26,7 +25,7 @@ from src import api as api_module  # noqa: E402
 from src.utilities.security import verify_supabase_token  # noqa: E402
 
 VAA_TOKYO = (
-    ROOT / "packages/tac2iwxxm/tests/fixtures/profiles/JP_JMA/VAA/valid/vaa_tokyo.tac"
+    ROOT / "packages/tac2iwxxm/tests/fixtures/vaa/vaa_ahl_normal.txt"
 ).read_text(encoding="utf-8")
 
 
@@ -59,11 +58,3 @@ def test_bug_2026_10_29_vaa_converts_and_us_library_is_refused(
     assert response.status_code == 200, response.text[:800]
     (report,) = response.json()["reports"]
     assert "VolcanicAshAdvisory" in report["iwxxm"]
-
-
-def test_bug_2026_10_29_effective_lint_profile_falls_back_for_vaa() -> None:
-    """US emit profile must resolve to annex3 lint for VAA (N/A national lint)."""
-    from tac_validate.profiles import effective_lint_profile
-
-    assert effective_lint_profile("iwxxm_us", "VAA") == "annex3"
-    assert effective_lint_profile("iwxxm_us", "METAR") == "iwxxm_us"

@@ -400,36 +400,6 @@ def extract_jma_advisory(page_html: str) -> str | None:
     return cleaned or None
 
 
-_LINT_ENGINES = frozenset({"annex3", "iwxxm_us", "ca_eccc", "in_imd"})
-_SCHEMA_ENGINES = frozenset({"annex3", "iwxxm_us", "ca_eccc"})
-
-
-def _iwxxm_version(profile: ProfileTarget) -> str:
-    if profile.emit_key == "ca_eccc":
-        return "3.0.0"
-    return "2025-2"
-
-
-def _lint_engine(profile: ProfileTarget, product: str) -> str:
-    """Lint key the engine implements for this profile.
-
-    National profiles that do not have their own lint module share Annex 3
-    rules. ``in_imd`` is TAF-only.
-    """
-    if profile.emit_key == "in_imd" and product != "TAF":
-        return "annex3"
-    if profile.emit_key in _LINT_ENGINES:
-        return profile.emit_key
-    return "annex3"
-
-
-def _schema_engine(emit_key: str) -> str:
-    """Schema profile for XML produced under ``emit_key``."""
-    if emit_key in _SCHEMA_ENGINES:
-        return emit_key
-    return "annex3"
-
-
 def _findings_from_issues(check_name: str, issues: Sequence[object]) -> list[Finding]:
     findings: list[Finding] = []
     for issue in issues:
@@ -447,11 +417,6 @@ def _findings_from_issues(check_name: str, issues: Sequence[object]) -> list[Fin
     return findings
 
 
-def _unsupported_profile(converted: object) -> bool:
-    issues = getattr(converted, "issues", ())
-    return any(getattr(issue, "code", "") == "UNSUPPORTED_PROFILE" for issue in issues)
-
-
 def engine_check(bulletin: Bulletin, profile: ProfileTarget) -> list[Finding]:
     """Lint, convert, schema-validate, and decode one bulletin under one profile.
 
@@ -466,66 +431,34 @@ def engine_check(bulletin: Bulletin, profile: ProfileTarget) -> list[Finding]:
     from tac2iwxxm import convert
 
     findings: list[Finding] = []
-    version = _iwxxm_version(profile)
-    lint_key = _lint_engine(profile, bulletin.product)
     try:
-        linted = lint(bulletin.text, product=bulletin.product, profile=lint_key)
+        linted = lint(bulletin.text, product=bulletin.product, profile=profile.emit_key)
     except (ValueError, TypeError) as exc:
-        if lint_key != "annex3" and "use annex3" in str(exc):
-            linted = lint(bulletin.text, product=bulletin.product, profile="annex3")
-            findings.extend(_findings_from_issues("lint", linted.issues))
-        else:
-            findings.append(Finding("lint", "LINT_ERROR", str(exc)))
+        findings.append(Finding("lint", "LINT_ERROR", str(exc)))
     else:
         findings.extend(_findings_from_issues("lint", linted.issues))
 
     xml = ""
     # #1025: convert takes canonical semantic ids; emit_key remains for schema/lint.
-    convert_key = profile.profile_id
-    emit_for_schema = profile.emit_key
     try:
         converted = convert(
             bulletin.text,
             product=bulletin.product,
-            profile=convert_key,
-            iwxxm_version=version,
+            profile=profile.profile_id,
+            iwxxm_version="2025-2",
         )
     except (ValueError, TypeError) as exc:
         findings.append(Finding("convert", "CONVERT_ERROR", str(exc)))
-        converted = None
-    if (
-        converted is not None
-        and _unsupported_profile(converted)
-        and convert_key.upper() != "ICAO_2025"
-    ):
-        convert_key = "ICAO_2025"
-        emit_for_schema = "annex3"
-        version = "2025-2"
-        try:
-            converted = convert(
-                bulletin.text,
-                product=bulletin.product,
-                profile=convert_key,
-                iwxxm_version=version,
-            )
-        except (ValueError, TypeError) as exc:
-            findings.append(Finding("convert", "CONVERT_ERROR", str(exc)))
-            converted = None
-    if converted is not None:
+    else:
         findings.extend(_findings_from_issues("convert", converted.issues))
         xml = converted.xml or ""
-        if getattr(converted, "profile", None):
-            emit_for_schema = converted.profile
 
     if xml:
-        schema_key = _schema_engine(emit_for_schema)
-        schema_version = "3.0.0" if schema_key == "ca_eccc" else version
         try:
             validated = validate(
                 xml,
-                iwxxm_version=schema_version,
-                profile=schema_key,
-                product=bulletin.product,
+                iwxxm_version="2025-2",
+                profile=profile.emit_key,
             )
         except (ValueError, TypeError) as exc:
             findings.append(Finding("schema", "SCHEMA_ERROR", str(exc)))

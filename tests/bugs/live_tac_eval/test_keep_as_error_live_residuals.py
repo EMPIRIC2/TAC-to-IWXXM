@@ -39,54 +39,47 @@ _OKKK_INVALID_PROB = (
     "PROB30 TEM PO 0123/0203 0800 FG"
 )
 
-# (case_id, product, icao, tac, expected_error_codes)
-_KEEP_AS_ERROR_CASES: list[tuple[str, str, str, str, tuple[str, ...]]] = [
+# (case_id, product, tac, expected_error_codes)
+_KEEP_AS_ERROR_CASES: list[tuple[str, str, str, tuple[str, ...]]] = [
     (
         "khlc_auto_omitted_vis",
         "METAR",
-        "KHLC",
         _KHLC_MISSING_VIS,
         ("MISSING_VISIBILITY",),
     ),
     (
         "kden_auto_omitted_qnh",
         "METAR",
-        "KDEN",
         _KDEN_MISSING_QNH,
         ("MISSING_QNH",),
     ),
     (
         "cwdq_aws_omitted_vis_and_qnh",
         "METAR",
-        "CWDQ",
         _CWDQ_MISSING_VIS_QNH,
         ("MISSING_VISIBILITY", "MISSING_QNH"),
     ),
     (
         "k05u_auto_omitted_wind",
         "METAR",
-        "K05U",
         _K05U_MISSING_WIND,
         ("MISSING_WIND",),
     ),
     (
         "kden_auto_omitted_temp_dewpoint",
         "METAR",
-        "KDEN",
         _KDEN_MISSING_TEMP_DEWPOINT,
         ("MISSING_TEMP_DEWPOINT",),
     ),
     (
         "kjfk_omitted_obs_time",
         "METAR",
-        "KJFK",
         _KJFK_MISSING_OBS_TIME,
         ("MISSING_OBS_TIME",),
     ),
     (
         "okkk_malformed_prob",
         "TAF",
-        "OKKK",
         _OKKK_INVALID_PROB,
         ("INVALID_PROB",),
     ),
@@ -94,19 +87,18 @@ _KEEP_AS_ERROR_CASES: list[tuple[str, str, str, str, tuple[str, ...]]] = [
 
 
 @pytest.mark.parametrize(
-    ("case_id", "product", "icao", "tac", "codes"),
+    ("case_id", "product", "tac", "codes"),
     _KEEP_AS_ERROR_CASES,
     ids=[row[0] for row in _KEEP_AS_ERROR_CASES],
 )
 def test_live_omission_and_invalid_prob_stay_error(
     case_id: str,
     product: str,
-    icao: str,
     tac: str,
     codes: tuple[str, ...],
 ) -> None:
     """Each keep-as-error code must remain severity error under prefer/annex3."""
     del case_id  # used as parametrize id only
-    report = lint_annex3(tac, product=product, icao=icao)
+    report = lint_annex3(tac, product=product)
     for code in codes:
         assert_has_code(report, code, severity="error")

@@ -15,7 +15,6 @@ from tac_validate.theme_checks import (
     R4_CODES,
     R5_CODES,
     R8_CODES,
-    lint_profile,
     r3_weather,
     r4_cloud,
     r8_modifiers,
@@ -62,19 +61,14 @@ def test_theme_shadow_code_span_parity(theme: str, monkeypatch: pytest.MonkeyPat
     for case in cases:
         tac = _read(str(case["tac"]))
         product = str(case["product"])
-        profile = str(case.get("profile") or "annex3")
-        token = lint_profile.set(profile)
-        try:
-            monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "legacy")
-            legacy = [i for i in _check_metar_speci(tac, product, profile=profile) if i.code in codes]
-            monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "detector")
-            detector = [i for i in run_theme_pack(pack_id, tac, product) if i.code in codes]
-            cmp = compare_shadow(legacy, detector, codes=codes)
-            assert cmp.matched, (
-                f"{theme}/{case['id']}: legacy={sorted(cmp.legacy_keys)} detector={sorted(cmp.detector_keys)}"
-            )
-        finally:
-            lint_profile.reset(token)
+        monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "legacy")
+        legacy = [i for i in _check_metar_speci(tac, product) if i.code in codes]
+        monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "detector")
+        detector = [i for i in run_theme_pack(pack_id, tac, product) if i.code in codes]
+        cmp = compare_shadow(legacy, detector, codes=codes)
+        assert cmp.matched, (
+            f"{theme}/{case['id']}: legacy={sorted(cmp.legacy_keys)} detector={sorted(cmp.detector_keys)}"
+        )
 
 
 @pytest.mark.parametrize("theme", sorted(_THEME_PACKS))
@@ -130,7 +124,7 @@ def test_theme_coverage_edges(monkeypatch: pytest.MonkeyPatch) -> None:
     assert any(i.code == "NIL_REPORT" for i in hatch_r8("METAR KJFK 121255Z NIL=", "METAR"))
     assert any(i.code == "AUTO_PRESENT" for i in hatch_r8("METAR KJFK 121255Z AUTO 18008KT 10SM=", "METAR"))
 
-    from tac_validate.theme_checks import hatch_r4, hatch_r4_membership, hatch_r5, hatch_r5_pk_and_extension
+    from tac_validate.theme_checks import hatch_r4, hatch_r4_membership, hatch_r5, hatch_r5_pk_wind
 
     assert any(
         i.code == "CLOUD_CB_OR_TCU" for i in hatch_r4("METAR KJFK 121255Z 18008KT 10SM OVC015CB 22/18 A2992=", "METAR")
@@ -156,25 +150,8 @@ def test_theme_coverage_edges(monkeypatch: pytest.MonkeyPatch) -> None:
         i.code == "INVALID_REMARK"
         for i in hatch_r5("METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2 PK WND=", "METAR")
     )
+    assert any(i.code == "INVALID_REMARK" for i in hatch_r5_pk_wind("METAR KJFK 121255Z 18008KT 10SM RMK PK=", "METAR"))
     assert any(
         i.code == "INVALID_REMARK"
-        for i in hatch_r5_pk_and_extension("METAR KJFK 121255Z 18008KT 10SM RMK PK=", "METAR")
+        for i in hatch_r5_pk_wind("METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2 PK WND=", "METAR")
     )
-    assert any(
-        i.code == "INVALID_REMARK"
-        for i in hatch_r5_pk_and_extension(
-            "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005 RMK AO2 PK WND=", "METAR"
-        )
-    )
-    tok = lint_profile.set("iwxxm_us")
-    try:
-        assert any(
-            i.code == "REMARK_US_EXTENSION"
-            for i in hatch_r5_pk_and_extension("METAR KJFK 121255Z 18008KT 10SM RMK AO2 SLP125=", "METAR")
-        )
-        assert any(
-            i.code == "REMARK_US_EXTENSION"
-            for i in hatch_r5("METAR KJFK 121255Z 18008KT 10SM RMK AO2 SLP125=", "METAR")
-        )
-    finally:
-        lint_profile.reset(tok)

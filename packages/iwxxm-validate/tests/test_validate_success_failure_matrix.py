@@ -1,4 +1,4 @@
-"""Success / failure validate matrix across IWXXM versions and profiles."""
+"""Success / failure validate matrix across IWXXM versions."""
 
 from __future__ import annotations
 
@@ -87,8 +87,6 @@ def test_validate_minimal_xml_xsd_failure_annex3_2023_1() -> None:
     [
         ("annex3", "2023-1"),
         ("annex3", "2025-2"),
-        ("iwxxm_us", "2023-1"),
-        ("ca_eccc", "3.0.0"),
     ],
 )
 def test_validate_empty_document_fails_closed(profile: str, iwxxm_version: str) -> None:
@@ -97,18 +95,6 @@ def test_validate_empty_document_fails_closed(profile: str, iwxxm_version: str) 
     assert report.ok is False
     assert report.profile == profile
     assert report.iwxxm_version == iwxxm_version
-
-
-def test_validate_ca_eccc_wrong_version_is_validation_failure() -> None:
-    """Validation failure: ca_eccc requires the pinned 3.0.0 line."""
-    report = validate_iwxxm(
-        '<?xml version="1.0"?><root/>',
-        iwxxm_version="2023-1",
-        profile="ca_eccc",
-        levels=("xsd",),
-    )
-    assert report.ok is False
-    assert any(issue.code in {"INVALID_IWXXM_VERSION", "CA_SCHEMA_NOT_FOUND"} for issue in report.issues)
 
 
 def test_validate_success_path_when_fixture_present() -> None:

@@ -342,7 +342,7 @@ def _sigmet_tc_forecast_xml(ir: dict[str, Any], *, fir: str, begin: str) -> str:
 
 def emit_convective_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     """
-    Emit US ``CONVECTIVE SIGMET`` (WST) with iwxxm-us analysis shape (#919 M11).
+    Emit a US ``CONVECTIVE SIGMET`` (WST) as an ICAO SIGMET.
 
     Parameters
     ----------
@@ -355,7 +355,7 @@ def emit_convective_sigmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> 
     Returns
     -------
     str
-        US ``CONVECTIVE SIGMET`` (WST) with iwxxm-us analysis shape (#919 M11).
+        IWXXM document.
     """
     ns = _ns(iwxxm_version)
     fir = str(ir["fir"])

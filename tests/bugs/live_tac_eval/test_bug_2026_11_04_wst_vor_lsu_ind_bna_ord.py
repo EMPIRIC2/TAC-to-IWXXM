@@ -68,7 +68,7 @@ def test_wst_convert_ok_for_ord_lsu_ind_bna_chains() -> None:
         result = convert(
             tac,
             product="SIGMET",
-            profile="us_nws_convective_sigmet",
+            profile="annex3",
             iwxxm_version="2023-1",
         )
         assert result.ok is True, [f"{i.code}: {i.message}" for i in result.issues]

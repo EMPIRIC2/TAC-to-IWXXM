@@ -34,8 +34,6 @@ def sync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
         "iwxxm/2025-2/IWXXM/iwxxm.xsd",
         str(CODE_LIST),
         "iwxxm/externalSchema/gml.xsd",
-        "iwxxm-us/3.0/us.xsd",
-        "iwxxm-ca/3.0/ca.xsd",
     ):
         path = vendor / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -68,7 +66,7 @@ def _identity(root: Path) -> dict[Path, tuple[int, int]]:
 def test_tc_val_saxon_008_repeat_sync_touches_no_current_file(sync: ModuleType) -> None:
     """TC-VAL-SAXON-008: a repeat sync leaves each file that is already correct in place."""
     before = _identity(sync.DEST_ROOT)
-    assert len(before) == 6
+    assert len(before) == 4
     sync.sync()
     assert _identity(sync.DEST_ROOT) == before
 

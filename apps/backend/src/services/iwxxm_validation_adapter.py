@@ -22,7 +22,6 @@ _LAYER_MAP: dict[str, ValidationLayer] = {
     "schematron": ValidationLayer.SCHEMATRON,
     "gml": ValidationLayer.GML_REFERENCES,
     "codelists": ValidationLayer.WMO_CODELISTS,
-    "wmo_xsd": ValidationLayer.XML_SCHEMA,
 }
 
 
@@ -74,11 +73,7 @@ def _issues_for_level(report: ValidationReport, level: str) -> list[ValidationIs
         Return value.
     """
     backend_layer = _LAYER_MAP.get(level, ValidationLayer.XML_SCHEMA)
-    return [
-        pkg_issue_to_backend(issue, layer=backend_layer)
-        for issue in report.issues
-        if issue.layer == level or (level == "xsd" and issue.layer == "wmo_xsd")
-    ]
+    return [pkg_issue_to_backend(issue, layer=backend_layer) for issue in report.issues if issue.layer == level]
 
 
 def call_validate_iwxxm(
@@ -87,7 +82,6 @@ def call_validate_iwxxm(
     iwxxm_version: str,
     profile: str = "annex3",
     levels: Sequence[str] | None = None,
-    product: str | None = None,
 ) -> ValidationReport:
     """
     Invoke ``validate_iwxxm`` - single package entrypoint for backend IWXXM checks.
@@ -103,8 +97,6 @@ def call_validate_iwxxm(
         Argument ``profile``.
     levels : object
         Argument ``levels``.
-    product : object
-        Argument ``product``.
 
     Returns
     -------
@@ -116,7 +108,6 @@ def call_validate_iwxxm(
         iwxxm_version=iwxxm_version,
         profile=profile or "annex3",
         levels=levels,
-        product=product,
     )
 
 

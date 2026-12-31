@@ -68,8 +68,6 @@ def _cloud_layers(fcst: dict[str, Any]) -> list[dict[str, Any]]:
     clouds_raw = fcst.get("clouds")
     if isinstance(clouds_raw, list) and clouds_raw:
         return [cast(dict[str, Any], item) for item in cast(list[Any], clouds_raw) if isinstance(item, dict)]
-    if fcst.get("cloud_amount") and fcst.get("cloud_base_ft") is not None:
-        return [{"amount": fcst["cloud_amount"], "base_ft": fcst["cloud_base_ft"]}]
     return []
 
 

@@ -1,4 +1,4 @@
-"""Public ``convert()`` entrypoint (F6 products + F28 SWXA annex3 + iwxxm_us METAR/SPECI)."""
+"""Public ``convert()`` entrypoint (F6 products + F28 SWXA)."""
 
 from __future__ import annotations
 
@@ -16,10 +16,8 @@ from tac_decoding.packs import load_packs
 
 from tac2iwxxm.bulletin import BulletinSplitError, iwxxm_filename, parse_ahl
 from tac2iwxxm.completeness import append_lost_group_issues
-from tac2iwxxm.convert_allowlist import products_for
 from tac2iwxxm.decode import decode_tac
 from tac2iwxxm.emit_map import emit_with_map
-from tac2iwxxm.exchange_output import default_ca_translation_centre
 from tac2iwxxm.geometry.reference_point import UnknownVOR
 from tac2iwxxm.ir_source import IR_SOURCE_ENV, resolve_ir_source
 from tac2iwxxm.gml_ids import uuid_gml_ids
@@ -29,18 +27,11 @@ from tac2iwxxm.models import (
     ConvertIr,
     ConvertIssue,
     ConvertResult,
-    PropagateResidualsConfig,
 )
 from tac2iwxxm.pack_ir_map import PackIrMapError, map_spans_to_convert_ir, pack_id_for_product
 from tac2iwxxm.profile_registry import (
-    EMIT_ANNEX3,
-    EMIT_CA_ECCC,
-    EMIT_CA_MSC_SIGMET,
-    EMIT_IWXXM_US,
-    EMIT_US_NWS_CONVECTIVE_SIGMET,
+    SUPPORTED_IWXXM_VERSIONS,
     resolve_semantic_profile,
-    supported_iwxxm_versions_for_profile,
-    supported_report_variants_for_profile,
 )
 from tac2iwxxm.location_indicator import location_indicator_xml
 from tac2iwxxm.profiles.annex3 import obs_timestamp
@@ -48,7 +39,6 @@ from tac2iwxxm.profiles.annex3_emit import (
     emit_swxa_annex3,
     emit_vona_annex3,
 )
-from tac2iwxxm.profiles.ca_eccc import CA_IWXXM_VERSION
 from tac2iwxxm.slot_builders.metar_speci import fold_observation_case, parse_metar_speci
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_airmet, parse_sigmet
 from tac2iwxxm.slot_builders.sigmet_body import usage_marker
@@ -73,21 +63,7 @@ from metar_shared.time_tokens import is_incomplete_issue_time_message
 
 _SUPPORTED_PRODUCTS = frozenset({"METAR", "SPECI", "TAF", "SIGMET", "AIRMET", "VAA", "TCA", "SWXA", "VONA"})
 
-_SOURCE_UNAVAILABLE = {
-    "us_nws_g_airmet": ("United States G-AIRMET conversion is unavailable until a text bulletin is on file."),
-    "us_nws_vona": (
-        "United States volcano observatory notice conversion is unavailable until a complete notice is on file."
-    ),
-    "ca_msc_sigmet": ("Canadian SIGMET text conversion is unavailable until a text source is on file."),
-}
-
 _REPORT_STATUSES = frozenset({"NORMAL", "AMENDMENT", "CORRECTION"})
-
-_REMARK_SPAN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("malformed AO", re.compile(r"\bAO(?![12]\b)\w*\b")),
-    ("malformed SLP", re.compile(r"\bSLP(?!\d{3}\b)\w*\b")),
-    ("malformed PK WND", re.compile(r"\bPK\s+WND\b")),
-)
 
 # ICAO RMK plus national RMKS marker alias (CMO / Caribbean practice).
 _RMK_TOKEN = re.compile(r"\bRMKS?\b")
@@ -132,13 +108,6 @@ _STATION_AFTER_PRODUCT = re.compile(
     re.IGNORECASE,
 )
 
-_REMARKS_HRT_EMIT_PROFILES = frozenset({EMIT_IWXXM_US, EMIT_CA_ECCC})
-
-_PROPAGATE_RESIDUALS_DEFAULTS: PropagateResidualsConfig = {
-    EMIT_ANNEX3: False,
-    "icao_2025": False,
-}
-
 _STATUS_TEST = re.compile(r"(?im)^\s*STATUS:\s*TEST\s*$")
 
 _THIS_IS_A_TEST = re.compile(r"THIS IS A TEST", re.IGNORECASE)
@@ -164,20 +133,19 @@ _ADVISORY_CENTRE = {
     "SVO": re.compile(r"^SVO:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE),
 }
 
-_ROOT_OPEN = re.compile(r"(<(?:iwxxm|iwxxm-ca):[A-Za-z]+\b)([^>]*)(>)", re.DOTALL)
+_ROOT_OPEN = re.compile(r"(<iwxxm:[A-Za-z]+\b)([^>]*)(>)", re.DOTALL)
 
 
 def append_remarks_outcome_issues(
     *,
     tac: str,
     product_u: str,
-    profile_l: str,
     include_national_remarks: bool,
     ir: dict[str, Any],
     residual_spans: list[Any],
     issues: list[ConvertIssue],
 ) -> None:
-    """Append REMARKS_EXCLUDED / RETAINED / MARKER_RESIDUAL convert issues (T025).
+    """Append REMARKS_EXCLUDED / MARKER_RESIDUAL convert issues (T025).
 
     Parameters
     ----------
@@ -185,8 +153,6 @@ def append_remarks_outcome_issues(
         Source TAC text.
     product_u:
         Uppercased product id.
-    profile_l:
-        Resolved emit profile key.
     include_national_remarks:
         Operator / API national-remarks toggle.
     ir:
@@ -197,30 +163,13 @@ def append_remarks_outcome_issues(
         Mutable convert issue list to extend.
     """
     remarks_were_present = bool(_RMK_TOKEN.search(tac)) and product_u in {"METAR", "SPECI"}
-    if remarks_were_present and ((profile_l == EMIT_ANNEX3) or (not include_national_remarks)):
+    if remarks_were_present:
         rmk_match = _RMK_TOKEN.search(tac)
         issues.append(
             ConvertIssue(
                 severity="info",
                 code="REMARKS_EXCLUDED",
                 message="Remarks after RMK/RMKS stay out of the international report.",
-                location="remarks",
-                start=rmk_match.start() if rmk_match else None,
-                end=rmk_match.end() if rmk_match else None,
-            )
-        )
-    elif (
-        remarks_were_present
-        and include_national_remarks
-        and profile_l in {EMIT_IWXXM_US, EMIT_CA_ECCC}
-        and bool(ir.get("remarks_present"))
-    ):
-        rmk_match = _RMK_TOKEN.search(tac)
-        issues.append(
-            ConvertIssue(
-                severity="info",
-                code="REMARKS_RETAINED",
-                message="National remarks after RMK/RMKS were kept in the IWXXM result.",
                 location="remarks",
                 start=rmk_match.start() if rmk_match else None,
                 end=rmk_match.end() if rmk_match else None,
@@ -286,9 +235,7 @@ def append_vona_duration_issue(*, tac: str, ir: dict[str, Any], issues: list[Con
     )
 
 
-def append_unread_text_issues(
-    *, tac: str, product_u: str, profile_l: str, ir: dict[str, Any], issues: list[ConvertIssue]
-) -> None:
+def append_unread_text_issues(*, tac: str, product_u: str, ir: dict[str, Any], issues: list[ConvertIssue]) -> None:
     """Append one issue for each part of the report that is not in the IWXXM.
 
     An advisory line that cannot be read is an error, other text a warning.
@@ -299,11 +246,10 @@ def append_unread_text_issues(
         Source TAC text.
     product_u:
         Product code such as ``SIGMET``.
-    profile_l:
-        Emit profile. Some text is written by one national profile only.
     ir:
         Convert intermediate representation; ``unread_lines`` holds the text that
         was left out, with the label of its line for an advisory or a VONA.
+        ``us_only_text`` and ``ca_only_text`` hold national text that was recognised.
     issues:
         Mutable convert issue list to extend.
 
@@ -311,26 +257,20 @@ def append_unread_text_issues(
     --------
     >>> def warn(tac, product, lines):
     ...     found = []
-    ...     append_unread_text_issues(tac=tac, product_u=product, profile_l="annex3", ir=lines, issues=found)
+    ...     append_unread_text_issues(tac=tac, product_u=product, ir=lines, issues=found)
     ...     return found[0].code, found[0].start, found[0].end
     >>> warn("MOV: N SLW", "TCA", {"unread_lines": [{"label": "MOV", "text": "N SLW"}]})
     ('TCA_LINE_UNREADABLE', 5, 10)
     >>> warn("SEV TURB MOV E 10-15KT", "SIGMET", {"unread_lines": [{"label": "", "text": "10-15KT"}]})
     ('TAC_TEXT_LEFT_OUT', 15, 22)
     """
-    other_profile = [
-        text
-        for profile, key in ((EMIT_IWXXM_US, "us_only_text"), (EMIT_CA_ECCC, "ca_only_text"))
-        # The convective SIGMET profile uses the writer of the US profile.
-        if profile_l != profile and not (profile == EMIT_IWXXM_US and profile_l == EMIT_US_NWS_CONVECTIVE_SIGMET)
-        for text in cast(list[str], ir.get(key) or [])
-    ]
+    national = [*(ir.get("us_only_text") or []), *(ir.get("ca_only_text") or [])]
     lines = [
         line
         for line in cast(list[dict[str, str]], ir.get("unread_lines") or [])
-        if line["label"] or not any(line["text"] in text for text in other_profile)
+        if line["label"] or not any(line["text"] in text for text in national)
     ]
-    lines.extend({"label": "", "text": " ".join(text.split())} for text in other_profile)
+    lines.extend({"label": "", "text": " ".join(text.split())} for text in national)
     for line in lines:
         label, text = line["label"], line["text"]
         found = None

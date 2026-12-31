@@ -53,8 +53,7 @@ form = to_canonical_xml(converted_xml)
 ```
 
 Official pins include `3.0`, `2021-2`, `2023-1`, and `2025-2` (legacy `3.0.0` aliases
-`3.0`). Profile `annex3` is the default ICAO Annex 3 path; IWXXM-US is available when
-that schema set is present in the wheel.
+`3.0`). `annex3`, the ICAO Annex 3 baseline, is the only value of `profile`.
 
 ## CLI
 
@@ -80,7 +79,7 @@ iwxxm-validate --check-overlay "$IWXXM_VALIDATE_POLICY_DIR"
 ## Optional native extension
 
 Default `pip install` is pure Python. Building the PyO3 extension (requires `rustc` and
-`maturin`) enables faster well-formed + XSD + Schematron evaluation:
+`maturin`) enables faster well-formed + Schematron evaluation:
 
 ```bash
 # from a git checkout of the monorepo:

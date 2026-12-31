@@ -7,7 +7,6 @@ import re
 from typing import Any
 
 from tac2iwxxm.bulletin import BulletinSplitError, parse_ahl
-from tac2iwxxm.code_list_policy import resolve_national_href
 from tac2iwxxm.slot_builders.metar_speci import parse_statute_mile_fraction
 from tac2iwxxm.time_anchor import iso_stamp
 from tac2iwxxm.unread_text import READ, TacReader
@@ -43,7 +42,7 @@ _VIS_M = re.compile(r"(?<![\w/])(?P<vis>\d{4})(?![\w/])")
 
 _VIS_SM = TAF_STATUTE_MILE_GROUP
 
-_NCLWS = re.compile(r"\bWS(?P<height>\d{3})/(?P<dir>\d{3})(?P<spd>\d{2,3})KT\b")
+_NCLWS = re.compile(r"\bWS\d{3}/\d{5,6}KT\b")
 
 _CLOUD = re.compile(r"(?<![\w/])(?P<amt>FEW|SCT|BKN|OVC)(?P<base>\d{3}|///)(?P<ctype>CB|TCU)?(?![\w/])")
 
@@ -55,7 +54,7 @@ _SKC_CLR = re.compile(r"\b(?:SKC|CLR)\b")
 
 _VV = re.compile(r"\bVV(?P<vv>\d{3}|///)(?![A-Z0-9/])")
 
-_ALT_INHG = re.compile(r"\bA(?P<alt>\d{4})\b")
+_ALT_INHG = re.compile(r"\bA\d{4}\b")
 
 _NIL = re.compile(r"\bNIL\b")
 
@@ -117,12 +116,6 @@ _VIS_KM = re.compile(r"\b(?P<vis>\d{1,3})KM\b")
 
 _TAF3_MARKER = re.compile(r"\bTAF3(?:\s+VALID\s+TL\s+\d{6})?\b")
 
-_RMK_T_SERIES = re.compile(r"\bT\s+((?:M?\d{2}\s+)+M?\d{2})\b")
-
-_RMK_Q_SERIES = re.compile(r"\bQ\s+((?:\d{4}\s+)+\d{4})\b")
-
-_NZ_2000FT_WIND = re.compile(r"\b2000FT\s+WIND\s+(?P<dir>\d{3}|VRB)(?P<spd>\d{2,3})(?:G(?P<gust>\d{2,3}))?KT\b")
+_NZ_2000FT_WIND = re.compile(r"\b2000FT\s+WIND\s+(?:\d{3}|VRB)\d{2,3}(?:G\d{2,3})?KT\b")
 
 _NZ_QNH_MNM_MAX = re.compile(r"\bQNH\s+MNM\s+(?P<mnm>\d{4})\s+MAX\s+(?P<max>\d{4})\b")
-
-_CODE_CA_PRESENT_FORECAST_WEATHER = "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/present_and_forecast_weather"

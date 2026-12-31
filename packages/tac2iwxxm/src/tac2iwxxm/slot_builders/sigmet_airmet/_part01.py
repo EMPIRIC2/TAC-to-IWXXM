@@ -67,67 +67,6 @@ def _require_ordered_valid_period(
         raise ValueError(f"{product} valid period end must be after begin")
 
 
-def _detect_ca_gfa_phenomenon(body: str) -> str | None:
-    """
-    Internal helper ``_detect_ca_gfa_phenomenon``.
-
-    Parameters
-    ----------
-    body : str
-        Argument ``body``.
-
-    Returns
-    -------
-    str | None
-        Return value.
-    """
-    upper = body.upper()
-    for needle, code in _CA_GFA_PHENOMENA:
-        if needle in upper:
-            return code
-    return None
-
-
-def _parse_ca_gfa_structured(body: str, gfa_code: str) -> dict[str, Any] | None:
-    """
-    Internal helper ``_parse_ca_gfa_structured``.
-
-    Parameters
-    ----------
-    body : str
-        Argument ``body``.
-
-    gfa_code : str
-        Argument ``gfa_code``.
-
-    Returns
-    -------
-    dict[str, Any] | None
-        Return value.
-    """
-    if gfa_code not in {"SFC_VIS_and_BKN_CLD", "SFC_VIS_and_OVC_CLD"}:
-        return None
-    structured: dict[str, Any] = {}
-    sm = _GFA_SFC_VIS_SM.search(body)
-    if sm is not None:
-        metres = int(sm.group("vis")) * 1609
-        structured["surface_visibility_m"] = {"lower": metres, "higher": metres}
-    else:
-        vis_m = _GFA_SFC_VIS_M.search(body)
-        if vis_m is not None:
-            metres = int(vis_m.group("vis"))
-            structured["surface_visibility_m"] = {"lower": metres, "higher": metres}
-    cloud = _GFA_CLOUD_BASE.search(body)
-    if cloud is not None:
-        base_ft = int(cloud.group("base")) * 100
-        structured["cloud_base_ft"] = {"lower": base_ft, "higher": base_ft}
-    spd = re.search(r"\bMOV\s+[NSEW]{1,2}\s+(?P<spd>\d{2,3})KT\b", body.upper())
-    if spd is not None:
-        kt = int(spd.group("spd"))
-        structured["surface_wind_kt"] = {"lower": kt, "higher": kt}
-    return structured or None
-
-
 def _format_pos_list(points: list[tuple[float, float]]) -> str:
     """
     Join latitude and longitude pairs for a GML position list.

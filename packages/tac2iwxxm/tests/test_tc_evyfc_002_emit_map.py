@@ -56,16 +56,6 @@ def test_tc_evyfc_002_speci_uses_same_map() -> None:
     assert mapped.id == "annex3-metar-speci-emit"
 
 
-def test_load_catalog_has_us_and_ca() -> None:
-    catalog = load_emit_map_catalog()
-    assert "iwxxm-us-metar-speci-emit" in catalog
-    assert "ca-eccc-metar-speci-emit" in catalog
-    us = resolve_emit_map(profile="US_FAA_NWS", product="METAR", iwxxm_version="2025-2")
-    assert "iwxxm_us" in us.plugin
-    ca = resolve_emit_map(profile="ca_eccc", product="METAR", iwxxm_version="3.0.0")
-    assert "ca_eccc" in ca.plugin
-
-
 def test_emit_map_missing_raises() -> None:
     with pytest.raises(EmitMapError, match="no emit map"):
         resolve_emit_map(profile="ICAO_2025", product="SWXA", iwxxm_version="2025-2")
@@ -164,11 +154,6 @@ def test_starter_overlay_loads() -> None:
 
 def test_cli_emit_map_overlay() -> None:
     assert main(["--check-overlay", str(_EMIT_OVERLAY_DIR), "--overlay-kind", "emit-map"]) == 0
-
-
-def test_national_profile_routes_annex3_map() -> None:
-    mapped = resolve_emit_map(profile="au_bom", product="METAR", iwxxm_version="2025-2")
-    assert mapped.id == "annex3-metar-speci-emit"
 
 
 def test_restore_env_after_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -314,8 +299,6 @@ def test_tc_evyfc_002_sigmet_emit_map_no_product_kw() -> None:
     mapped = resolve_emit_map(profile="ICAO_2025", product="SIGMET", iwxxm_version="2025-2")
     assert mapped.id == "annex3-sigmet-emit"
     assert mapped.pass_product is False
-    us = resolve_emit_map(profile="US_FAA_NWS", product="SIGMET", iwxxm_version="2025-2")
-    assert mapped.id != us.id or "iwxxm_us" in us.plugin
     from tac2iwxxm.profiles.annex3_emit.sigmet import emit_sigmet_annex3
     from tac2iwxxm.slot_builders.sigmet_airmet import parse_sigmet
 
@@ -330,8 +313,6 @@ def test_tc_evyfc_002_airmet_vaa_tca_emit_maps() -> None:
     airmet = resolve_emit_map(profile="ICAO_2025", product="AIRMET", iwxxm_version="2025-2")
     assert airmet.id == "annex3-airmet-emit"
     assert airmet.pass_product is False
-    assert resolve_emit_map(profile="US_FAA_NWS", product="AIRMET", iwxxm_version="2025-2").id == "iwxxm-us-airmet-emit"
-    assert resolve_emit_map(profile="ca_eccc", product="AIRMET", iwxxm_version="3.0.0").id == "ca-eccc-airmet-emit"
     assert resolve_emit_map(profile="ICAO_2025", product="VAA", iwxxm_version="2025-2").id == "annex3-vaa-emit"
     assert resolve_emit_map(profile="ICAO_2025", product="TCA", iwxxm_version="2025-2").id == "annex3-tca-emit"
     from tac2iwxxm.profiles.annex3_emit.airmet import emit_airmet_annex3

@@ -11,11 +11,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-sys.path.insert(0, str(ROOT / "packages" / "tac2iwxxm" / "src"))
-from tac2iwxxm.ca_ops_corpus import ops_fixture_root  # noqa: E402
-
-_OPS_ROOT = ops_fixture_root(ROOT)
-
 
 def _restore_iwxxm_validate() -> None:
     for key in list(sys.modules):
@@ -48,27 +43,6 @@ def _restore_iwxxm_validate() -> None:
         ("scripts/codegen/iwxxm_xsd.py", ["--check"]),
         ("scripts/bench/validation_stack.py", []),
         ("scripts/iwxxm/codelist_uri_drift.py", []),
-        ("scripts/iwxxm/iwxxm_us_compat_gate.py", []),
-        (
-            "scripts/iwxxm/harvest_ca_eccc_ops.py",
-            ["--skip-network", "--fixtures-root", str(_OPS_ROOT)],
-        ),
-        (
-            "scripts/iwxxm/harvest_ca_eccc_vaac_tac.py",
-            ["--skip-network", "--fixtures-root", str(_OPS_ROOT)],
-        ),
-        (
-            "scripts/iwxxm/harvest_ops_corpus.py",
-            [
-                "--profile",
-                "CA_ECCC",
-                "--skip-network",
-                "--dry-run",
-                "--fixtures-root",
-                str(_OPS_ROOT),
-            ],
-        ),
-        ("scripts/iwxxm/probe_msc_datamart_drift.py", []),
     ],
 )
 def test_batch_b_main_entrypoint(

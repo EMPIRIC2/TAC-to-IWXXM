@@ -9,13 +9,12 @@ import re
 
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
-from tac_validate.station_scoped_policy import accepts_end_tx_tn
 from tac_validate.taf_amd import amd_modifier_present
 from tac_validate.taf_prob import ProbGroupKind, classify_probability_group
 from tac_validate.time_tokens import find_taf_issue_time_hit, incomplete_issue_time_message
 
 
-def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
+def _check_taf(tac: str) -> list[Issue]:
     """
     Internal helper ``_check_taf``.
 
@@ -23,8 +22,6 @@ def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
     ----------
     tac : object
         Argument ``tac``.
-    profile : object
-        Argument ``profile``.
 
     Returns
     -------
@@ -35,7 +32,6 @@ def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
     from tac_validate.product_rules_pkg.taf.change_groups import _check_taf_change_groups
     from tac_validate.product_rules_pkg.taf.national_t3 import (
         _check_taf_t3_elements,
-        _check_us_faa_nws_taf,
     )
 
     start, end, body = _body_span(tac)
@@ -205,7 +201,7 @@ def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
             split_taf_groups=True,
         )
     )
-    # T3 - TX/TN base-only (annex3); us_military accepts end TX/TN.
+    # T3 - TX/TN base-only, with the stations of _TX_TN_AFTER_CHANGE_STATIONS as the exception.
     _check_taf_t3_elements(
         issues,
         tokens=tokens,
@@ -213,39 +209,7 @@ def _check_taf(tac: str, *, profile: str = "annex3") -> list[Issue]:
         core=core,
         body_start=start,
         body_end=end,
-        profile=profile,
     )
-    issues.extend(
-        _check_ca_manair(
-            tokens,
-            product=product,
-            core=core,
-            body_start=start,
-            body_end=end,
-            profile=profile,
-        )
-    )
-    issues.extend(
-        _check_in_imd_taf(
-            tokens,
-            product=product,
-            core=core,
-            body_start=start,
-            body_end=end,
-            profile=profile,
-        )
-    )
-    issues.extend(
-        _check_us_faa_nws_taf(
-            tokens,
-            product=product,
-            core=core,
-            body_start=start,
-            body_end=end,
-            profile=profile,
-        )
-    )
-
     spaced_cavok = any(tokens[i : i + 5] == ["C", "A", "V", "O", "K"] for i in range(max(0, len(tokens) - 4)))
     issues.extend(
         _issue(
@@ -278,7 +242,6 @@ __all__ = [
     "Issue",
     "ProbGroupKind",
     "_check_taf",
-    "accepts_end_tx_tn",
     "amd_modifier_present",
     "classify_probability_group",
 ]

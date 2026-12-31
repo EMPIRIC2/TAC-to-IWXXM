@@ -45,18 +45,6 @@ def _required_minimal_bundles() -> dict[str, dict[str, object]]:
             "local_path": "vendor/schemas/iwxxm-translation",
             "tree_sha256": "a" * 64,
         },
-        "iwxxm-us": {
-            "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/x.tgz",
-            "tag": "3.0",
-            "local_path": "vendor/schemas/iwxxm-us",
-            "tree_sha256": "a" * 64,
-        },
-        "iwxxm-ca": {
-            "source_url": "https://example.com/iwxxm-ca.tgz",
-            "tag": "1.0",
-            "local_path": "vendor/schemas/iwxxm-ca",
-            "tree_sha256": "a" * 64,
-        },
         "iwxxm-3.0.0": {
             "parent_bundle": "iwxxm",
             "version_line": "3.0.0",
@@ -97,17 +85,6 @@ def test_validate_github_bundle_missing_required_fields() -> None:
     assert any("missing or empty 'upstream_repo'" in err for err in errors)
     assert any("missing or empty 'tag'" in err for err in errors)
     assert any("missing or empty 'commit_sha'" in err for err in errors)
-
-
-def test_validate_http_bundle_rejects_non_string_archive_sha() -> None:
-    bundles = _required_minimal_bundles()
-    bundles["iwxxm-us"]["archive_sha256"] = 12345  # type: ignore[assignment]
-    errors = validate_manifest_schema(
-        {"schema_version": MANIFEST_SCHEMA_VERSION, "bundles": bundles}
-    )
-    assert any(
-        "archive_sha256 must be 64 hex chars when present" in err for err in errors
-    )
 
 
 def test_validate_profile_line_missing_parent_bundle_field() -> None:

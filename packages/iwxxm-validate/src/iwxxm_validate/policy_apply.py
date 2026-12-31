@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from iwxxm_validate.inventory import load_assert_inventory
-from iwxxm_validate.models import Issue, StageResult, ValidationReport
+from iwxxm_validate.models import Issue, ValidationReport
 from iwxxm_validate.models.policy import PolicyError
 
 
@@ -65,24 +65,12 @@ def apply_output_policy_to_report(
         return issue.code in resolved.enabled
 
     issues = [issue for issue in report.issues if keep(issue)]
-    stages: list[StageResult] = []
-    for stage in report.stages:
-        kept = [issue for issue in stage.issues if keep(issue)]
-        stages.append(
-            StageResult(
-                stage=stage.stage,
-                label=stage.label,
-                ok=not any(issue.severity == "error" for issue in kept),
-                issues=kept,
-            )
-        )
     ok = not any(issue.severity == "error" for issue in issues)
     return ValidationReport(
         ok=ok,
         iwxxm_version=report.iwxxm_version,
         profile=report.profile,
         issues=issues,
-        stages=stages,
     )
 
 

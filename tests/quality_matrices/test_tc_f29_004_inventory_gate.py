@@ -15,14 +15,14 @@ from tests.quality_matrices.inventory_gate import (
 )
 
 
-def test_pilot_inventory_loads_95_rules() -> None:
+def test_pilot_inventory_loads_94_rules() -> None:
     rules = load_pilot_inventory()
     assert DEFAULT_INVENTORY_PATH.is_file()
-    assert len(rules) == 95
+    assert len(rules) == 94
     by_engine = {e: 0 for e in ("lint", "convert", "validate")}
     for rule in rules:
         by_engine[rule.engine] += 1
-    assert by_engine == {"lint": 36, "convert": 16, "validate": 43}
+    assert by_engine == {"lint": 35, "convert": 16, "validate": 43}
 
 
 def test_inventory_gate_passes_for_pilot_testdata() -> None:

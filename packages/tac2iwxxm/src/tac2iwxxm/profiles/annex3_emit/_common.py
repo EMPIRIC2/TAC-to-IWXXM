@@ -8,7 +8,6 @@ from xml.sax.saxutils import escape
 _NS = {
     "2025-2": "http://icao.int/iwxxm/2025-2",
     "2023-1": "http://icao.int/iwxxm/2023-1",
-    "3.0.0": "http://icao.int/iwxxm/3.0",
 }
 
 _CLOUD_HREF = "http://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome/{amt}"

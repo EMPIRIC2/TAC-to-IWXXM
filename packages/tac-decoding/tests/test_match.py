@@ -57,11 +57,10 @@ rules:
     pins = (
         MatchContext("2023-1", "annex3"),
         MatchContext("2025-2", "annex3"),
-        MatchContext("3.0.0", "ca_eccc"),
         MatchContext("not-a-pin", "other"),
     )
     spans = [match_tac("METAR", pack, context=pin).spans for pin in pins]
-    assert spans[0] == spans[1] == spans[2] == spans[3]
+    assert spans[0] == spans[1] == spans[2]
     bare = match_tac("METAR", pack)
     assert bare.spans == spans[0]
     assert bare.iwxxm_version is None
@@ -92,7 +91,7 @@ rules:
 
 def test_stub_and_empty_rules_keep_legacy_path() -> None:
     packs = {item.id: item for item in load_packs()}
-    stub = match_tac("WAFS body", packs["wafs"], context=MatchContext("3.0.0", "ca_eccc"))
+    stub = match_tac("WAFS body", packs["wafs"], context=MatchContext("2025-2", "annex3"))
     assert stub.spans == ()
     assert stub.residuals[0].code == "WAFS body"
     assert match_tac("", packs["wafs"]).residuals == ()

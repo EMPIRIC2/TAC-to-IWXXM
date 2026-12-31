@@ -18,7 +18,7 @@ def parse_metar_speci(tac: str, *, product: str) -> dict[str, Any]:
     Returns
     -------
     dict[str, Any]
-        Intermediate representation for annex3 / iwxxm_us XML emission and M-field.
+        Intermediate representation for annex3 XML emission and M-field.
 
     Raises
     ------
@@ -45,8 +45,6 @@ def parse_metar_speci(tac: str, *, product: str) -> dict[str, Any]:
         "nil": reader.take(_NIL) is not None,
         "correction": corrected,
         "auto": "AUTO" in body.split() or rtype == "LWIS",
-        # National report variant for CA_ECCC emit - see catalog.yaml metar_family_variants.
-        "ca_iwxxm_root": rtype,
     }
     if rtype == "LWIS":
         ir["ca_minimal_observation"] = True
@@ -60,11 +58,7 @@ def parse_metar_speci(tac: str, *, product: str) -> dict[str, Any]:
         else:
             _note_unread(ir, trends)
         if marker:
-            _parse_report_remarks(ir, remarks)
-        if rtype == "SAWR":
-            ir["ca_observing_system_href"] = (
-                "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/ObservingSystemType/SAWR"
-            )
+            ir["remarks_present"] = True
     _note_unread(ir, reader)
     _note_unread(ir, following)
     return ir
@@ -122,33 +116,3 @@ def _remark_marker(body: str) -> str:
     """
     marker = _RMK.search(body)
     return marker.group() if marker is not None else READ
-
-
-def _parse_report_remarks(ir: dict[str, Any], remarks: str) -> None:
-    """
-    Read the remarks, which only the national profiles write.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Parsed report that receives the remarks.
-    remarks : str
-        Text after ``RMK``.
-    """
-    if ir.get("ca_minimal_observation"):
-        ir["remarks_present"] = True
-        ir["remarks_text"] = remarks.strip()
-        ir["remarks_free_text"] = _remarks_free_text(remarks)
-    else:
-        _parse_remarks(remarks, ir)
-    _parse_ca_remarks(remarks, ir)
-    leftover = str(ir.get("remarks_free_text") or "")
-    if ir.get("density_altitude_ft") is not None or ir.get("density_altitude_missing"):
-        leftover = _CA_DENSITY_ALT_MISG.sub(" ", _CA_DENSITY_ALT.sub(" ", leftover))
-    if ir.get("ca_icing_href"):
-        leftover = _CA_ICE_REMARK.sub(" ", leftover)
-    leftover = re.sub(r"\s+", " ", leftover).strip(" =")
-    if leftover:
-        ir["remarks_free_text"] = leftover
-    else:
-        ir.pop("remarks_free_text", None)

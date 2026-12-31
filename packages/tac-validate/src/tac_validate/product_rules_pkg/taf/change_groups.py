@@ -10,7 +10,6 @@ import re
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
 from tac_validate.product_rules_pkg.taf.core import *
-from tac_validate.station_scoped_policy import accepts_end_tx_tn
 from tac_validate.taf_amd import amd_modifier_present
 from tac_validate.taf_prob import ProbGroupKind, classify_probability_group
 
@@ -345,7 +344,6 @@ __all__ = [
     "Issue",
     "ProbGroupKind",
     "_check_taf_change_groups",
-    "accepts_end_tx_tn",
     "amd_modifier_present",
     "classify_probability_group",
 ]

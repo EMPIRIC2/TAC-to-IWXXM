@@ -179,7 +179,7 @@ export interface paths {
         };
         /**
          * Live check for one airport and product
-         * @description Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.
+         * @description Fetch an allowlisted open feed for one airport, convert with the ICAO profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.
          */
         get: operations["live_check_api_v1_live_check_get"];
         put?: never;
@@ -1296,11 +1296,6 @@ export interface components {
              * @description Product id: METAR or TAF.
              */
             product: string;
-            /**
-             * Profile
-             * @description Conversion profile used for this station.
-             */
-            profile: string;
             /**
              * Provider
              * @description Allowlisted feed id: noaa, met_no, or knmi.

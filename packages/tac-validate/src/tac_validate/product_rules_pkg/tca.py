@@ -4,98 +4,11 @@
 
 from __future__ import annotations
 
-import re
-
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
 
 
-def _check_us_faa_nws_tca_overlay(body: str, *, profile: str) -> list[Issue]:
-    """
-    Internal helper ``_check_us_faa_nws_tca_overlay``.
-
-    Parameters
-    ----------
-    body : object
-        Argument ``body``.
-    profile : object
-        Argument ``profile``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    # ruff: noqa: F403, F405
-    if profile != "iwxxm_us":
-        return []
-    issues: list[Issue] = []
-    cb_m = _CB_LINE.search(body)
-    if cb_m is None:
-        return issues
-    cb_val = cb_m.group(1).strip().rstrip("=").upper()
-    if cb_val and cb_val != "NIL":
-        issues.append(
-            _issue(
-                "US_TCA_OBSERVED_CB_NOT_PROVIDED",
-                "TCA observed CB must be NIL under US_FAA_NWS - observed CB not provided",
-                start=cb_m.start(1),
-                end=cb_m.end(1),
-                location="cb",
-            )
-        )
-    return issues
-
-
-def _check_us_faa_nws_swxa_overlay(body: str, *, start: int, profile: str) -> list[Issue]:
-    """
-    Internal helper ``_check_us_faa_nws_swxa_overlay``.
-
-    Parameters
-    ----------
-    body : object
-        Argument ``body``.
-    start : object
-        Argument ``start``.
-    profile : object
-        Argument ``profile``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    if profile != "iwxxm_us":
-        return []
-    issues: list[Issue] = []
-    effect_m = _SWX_EFFECT_LINE.search(body)
-    if effect_m is not None:
-        effect_raw = effect_m.group(1).strip().rstrip("=")
-        if effect_raw.upper() == "SATCOM":
-            issues.append(
-                _issue(
-                    "US_SWXA_SATCOM_NOT_ISSUED",
-                    "SWXA SATCOM is not issued under US_FAA_NWS",
-                    start=start + effect_m.start(1),
-                    end=start + effect_m.end(1),
-                    location="swx_effect",
-                )
-            )
-    obs_m = _OBS_SWX_LINE.search(body)
-    if obs_m is not None and re.search(r"\bSATCOM\b", obs_m.group(1), re.IGNORECASE):
-        issues.append(
-            _issue(
-                "US_SWXA_SATCOM_NOT_ISSUED",
-                "SWXA SATCOM is not issued under US_FAA_NWS",
-                start=start + obs_m.start(1),
-                end=start + obs_m.end(1),
-                location="obs_swx",
-            )
-        )
-    return issues
-
-
-def _check_tca(tac: str, *, profile: str = "annex3") -> list[Issue]:
+def _check_tca(tac: str) -> list[Issue]:
     """
     Internal helper ``_check_tca``.
 
@@ -103,14 +16,13 @@ def _check_tca(tac: str, *, profile: str = "annex3") -> list[Issue]:
     ----------
     tac : object
         Argument ``tac``.
-    profile : object
-        Argument ``profile``.
 
     Returns
     -------
     object
         Return value.
     """
+    # ruff: noqa: F403, F405
     start, end, body = _body_span(tac)
     issues: list[Issue] = []
     if not _DTG_LINE.search(body):
@@ -205,5 +117,4 @@ def _check_tca(tac: str, *, profile: str = "annex3") -> list[Issue]:
                 location="next_advisory",
             )
         )
-    issues.extend(_check_us_faa_nws_tca_overlay(body, profile=profile))
     return issues

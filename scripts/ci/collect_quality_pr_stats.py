@@ -3,7 +3,7 @@
 
 Emits ``quality-summary.json`` files under ``--out`` for:
 
-* annex3 + iwxxm_us golden manifests (live convert + canonicalize compare)
+* annex3 golden manifest (live convert + canonicalize compare)
 * quality-matrix RuleCase inventory (ready / soft / fail only —
 
   ``needs-fixture`` / ``oos`` inventory gaps are **not** counted as Skip;
@@ -337,16 +337,6 @@ def main(argv: list[str] | None = None) -> int:
         out / "annex3-golden" / "quality-summary.json", "annex3-golden", annex3
     )
 
-    iwxxm_us = collect_golden_pack(
-        root / "packages/tac2iwxxm/tests/fixtures/iwxxm_us_golden/manifest.json",
-        default_profile="iwxxm_us",
-    )
-    _write_summary(
-        out / "iwxxm_us-golden" / "quality-summary.json",
-        "iwxxm_us-golden",
-        iwxxm_us,
-    )
-
     qm = collect_quality_matrix_inventory(root / "tests/quality_matrices")
     _write_summary(
         out / "quality-matrix" / "quality-summary.json",
@@ -354,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
         qm,
     )
 
-    total_rows = sum(len(_rows_from_agg(a)) for a in (annex3, iwxxm_us, qm))
+    total_rows = sum(len(_rows_from_agg(a)) for a in (annex3, qm))
     print(
         f"collect_quality_pr_stats: wrote summaries under {out} "
         f"({total_rows} product x profile rows)",

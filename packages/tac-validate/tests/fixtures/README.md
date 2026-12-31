@@ -24,7 +24,7 @@ S015 / EV-011 deepens **METAR** and **SPECI** under the F15 issue registry.
 | `negative/{taf,sigmet,…}/` | Other products (template/gate depth)      |
 | `manifest.json`            | Cases + `expected_codes`                  |
 
-Convert goldens live under `packages/tac2iwxxm/tests/fixtures/{annex3_golden,iwxxm_us_golden}/`
+Convert goldens live under `packages/tac2iwxxm/tests/fixtures/annex3_golden/`
 — do not duplicate full IWXXM XML here.
 
 ## Depth
@@ -54,7 +54,6 @@ Diagnostics assertions require product-rule codes/spans from
 | `weather_errors`       | `false` | R3 malformed present weather (`INVALID_WEATHER`)            |
 | `cloud_errors`         | `false` | R4 malformed cloud/VV height/suffix (`INVALID_CLOUD_TOKEN`) |
 | `cloud_cb_tcu_info`    | `true`  | R4 CB/TCU convective type (`CLOUD_CB_OR_TCU` info)          |
-| `remark_us_info`       | `true`  | R5 known US RMK tokens (`REMARK_US_EXTENSION` info)         |
 | `remark_errors`        | `false` | R5 malformed RMK groups (`INVALID_REMARK`)                  |
 | `r8_modifier_info`     | `true`  | R8 AUTO/COR/NIL/NOSIG/TEMPO/RVR/VRB·gust info codes         |
 | `r8_errors`            | `false` | R8 malformed NIL/RVR/wind (`INVALID_*`)                     |

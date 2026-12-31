@@ -1,6 +1,6 @@
 """TC-F6-038 — TAC template amendment catalog (EV-1274 / #1274).
 
-Loads the sibling catalog and the playbook rule. Does not change emitters.
+Loads the sibling catalog. Does not change emitters.
 [Corpus: product §F6] [Corpus: product §F15] [Corpus: domain-profiles] [Corpus: tests]
 """
 
@@ -12,7 +12,6 @@ import yaml
 
 _REPO = Path(__file__).resolve().parents[3]
 _CATALOG = _REPO / "config" / "profiles" / "template-amendments.yaml"
-_PLAYBOOK = _REPO / "config" / "profiles" / "NATIONAL_PROFILE_PLAYBOOK.md"
 _REQUIRED = {"id", "source", "product", "change", "inherits", "status", "tac_convertible"}
 _STATUSES = {"done", "partial", "not_started"}
 _NOT_CONVERTIBLE = {
@@ -60,10 +59,3 @@ def test_tc_f6_038_not_convertible() -> None:
         row = by_id[row_id]
         assert row["tac_convertible"] is False
         assert row["status"] == "done"
-
-
-def test_tc_f6_038_playbook_rule() -> None:
-    """The playbook treats a template update as a catalog row."""
-    text = _PLAYBOOK.read_text(encoding="utf-8")
-    assert "template-amendments.yaml" in text
-    assert "country lint delta" in text

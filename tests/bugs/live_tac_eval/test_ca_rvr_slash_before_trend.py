@@ -25,16 +25,12 @@ _BAD_RVR = "METAR KJFK 011200Z 18008KT 1/2SM R04/ABC VV005 10/10 A2992="
 
 
 def test_cyqt_rvr_ft_slash_n_not_invalid() -> None:
-    report = lint_with_profile(
-        _CYQT_SPECI, product="SPECI", profile="annex3", icao="CYQT"
-    )
+    report = lint_with_profile(_CYQT_SPECI, product="SPECI", profile="annex3")
     assert "INVALID_RVR" not in {i.code for i in report.issues}
 
 
 def test_cysb_rvr_ft_slash_d_not_invalid() -> None:
-    report = lint_with_profile(
-        _CYSB_SPECI, product="SPECI", profile="annex3", icao="CYSB"
-    )
+    report = lint_with_profile(_CYSB_SPECI, product="SPECI", profile="annex3")
     assert "INVALID_RVR" not in {i.code for i in report.issues}
 
 

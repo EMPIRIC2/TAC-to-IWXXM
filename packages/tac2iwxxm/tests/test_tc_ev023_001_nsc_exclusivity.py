@@ -118,7 +118,6 @@ def test_tc_ev023_001_nsc_cooccurrence_omits_layers(tac: str) -> None:
     ir = parse_metar_speci(tac, product=product)
     assert ir.get("nsc") is True
     assert ir.get("clouds") == []
-    assert "cloud_amount" not in ir
     result = convert(
         tac,
         product=product,

@@ -5,9 +5,9 @@ UJ-003,Register and login,apps/frontend,Auth,Restored (hybrid operator sessions)
 UJ-004,Resume & browse METAR work history (hybrid),apps/frontend,work history + operator workbench+hybrid operator sessions,T2 / T3,+ TC-hybrid operator sessions-001..004,Hybrid history (guest IDB + logged-in server),active,live_e2e=H6 /045/046
 UJ-005,Convert with product + profile via UI,apps/frontend,general TAC conversion,T2 / T3 (all 7 products),"TC-general TAC conversion-001, TAC conversion-001",general TAC conversion product-matrix Playwright (planned),active,live_e2e=H6
 UJ-006,Convert non-METAR product via API,HTTP API,general TAC conversion,T2 / T3,"TC-general TAC conversion-002, TAC conversion-002",API product-matrix pytest,active,live_e2e=H3 live
-UJ-007,Validate IWXXM-US profile document,apps/frontend / API,IWXXM validation + general TAC conversion,T2 / T3,"TC-general TAC conversion-003, TAC conversion-003",US-profile validate,active,live_e2e=H3 / H6
+UJ-007,Validate IWXXM-US profile document,apps/frontend / API,IWXXM validation + general TAC conversion,T2 / T3,"TC-general TAC conversion-003, TAC conversion-003",US-profile validate,retired,National profiles removed (FR-019)
 UJ-008,Unsupported / unknown product TAC,UI / API,general TAC conversion,T2 / T3,TC-general TAC conversion-010–012,error/edge specs,active,live_e2e=T2 (+ T3 smoke )
-UJ-009,US profile without iwxxm-us pin,UI / API,general TAC conversion,T2,,,active,
+UJ-009,US profile without iwxxm-us pin,UI / API,general TAC conversion,T2,,,retired,National profiles removed (FR-019)
 UJ-010,Malformed US REMARKS,UI / API,general TAC conversion,T0 / T2,,,active,
 UJ-011,Bulletin split → convert → Schematron (API),HTTP API,general TAC conversion,T2,"TC-general TAC conversion-030, TAC conversion-030",bulletin split API (T2),active,live_e2e=**H7** live
 UJ-012,TAC lint failure (`tac-validate`) via API,HTTP API,general TAC conversion,T2,TC-general TAC conversion-031,tac-validate fail API (T2),active,live_e2e=H3 optional smoke
@@ -38,7 +38,7 @@ UJ-036,WMO-passing Examples catalog + METAR/SPECI/TAF goldens,apps/frontend / CI
 UJ-037,VAA lint / convert→validate WMO golden,UI / API / CI,VAA quality bar (+general TAC conversion.f/TAC validate package),T0 / T2 / T3,quality bar-001..006,VAA registry + WMO golden (defaults),active,live_e2e=H4–H5 if FE
 UJ-038,TCA lint / convert→validate WMO golden,UI / API / CI,TCA quality bar (+general TAC conversion.f/TAC validate package),T0 / T2 / T3,quality bar-001..006,TCA registry + WMO golden (defaults),active,live_e2e=H4–H5 if FE
 UJ-039,Load official WMO IWXXM examples from sample menu,apps/frontend / CI,WMO example parity/operator workbench.g deepen,T0 / T2 / T3 / H4–H5,TC-EV024-004..006,Load official WMO examples from sample menu,active,live_e2e=H4–H5 if FE
-UJ-040,Convert METAR/SPECI with structured iwxxm-us REMARKS,library / API / CI,general TAC conversion.b deepen,T0 / T2 (+ T3 smoke if API ships),TC-EV025-001..007,Structured iwxxm-us REMARKS encode pack,active,live_e2e=— (API T3 optional)
+UJ-040,Convert METAR/SPECI with structured iwxxm-us REMARKS,library / API / CI,general TAC conversion.b deepen,T0 / T2 (+ T3 smoke if API ships),TC-EV025-001..007,Structured iwxxm-us REMARKS encode pack,retired,National profiles removed (FR-019)
 UJ-041,Promote sigmet-multi-location-VA to WMO passer,library / CI / catalog,SIGMET quality bar deepen ( soft; equality),T0 / T2,TC-EV025-008..009,sigmet-multi-location-VA equality / wmoPass,active,live_e2e=—
 UJ-042,Official WMO TAC peers decode with empty/allowlisted residuals,library / CI / workbench,WMO example parity/live decode/operator workbench.g deepen,T0 / T2 / T3 / H4–H5,TC-EV027-001..005,Official WMO TAC peers decode empty/allowlisted residuals,active,live_e2e=H4–H5 if FE
 UJ-043,Eight-family rules gap sweep + SWXA quality,UI / API / CI,SWXA quality bar + deepen,T0 / T2 / T3 / H4–H5 if FE,; quality bar-001..006,Eight-family lint/convert/validate + SWXA bar,active,live_e2e=H4–H5 if FE
@@ -60,7 +60,7 @@ UJ-057,Accumulate conversions → Download all ZIP,apps/frontend,operator workbe
 UJ-058,Validate existing IWXXM (paste / upload; no TAC),apps/frontend,operator workbench.s deepen,T0 / T2 / T3 / H4–H5,TC-EV057-838-001..005,Validate existing IWXXM paste/upload,active,live_e2e=**H4–H5 required**
 UJ-059,AHL bulletin lint/validate without heading flood,apps/frontend / API,operator workbench/general TAC conversion deepen,T0 / T2 / T3 / H4–H5,TC-EV060-1001-001..003,AHL bulletin lint/validate without heading flood,active,live_e2e=**H4–H5 required**
 UJ-060,IWXXM product pass-through (lint + IWXXM validation; no TAC convert),apps/frontend / API,operator workbench.t,T0 / T2 / T3 / H4–H5,TC-EV060-1003-001..004,IWXXM product pass-through lint+IWXXM validation,active,live_e2e=**H4–H5 required**
-UJ-061,Profile labeled at converter top (Annex 3 / IWXXM-US),apps/frontend,operator workbench/general TAC conversion deepen,T0 / T2 / T3 / H4–H5,TC-EV060-1002-001..003,Profile labeled at converter top,active,live_e2e=**H4–H5 required**
+UJ-061,Profile labeled at converter top (Annex 3 / IWXXM-US),apps/frontend,operator workbench/general TAC conversion deepen,T0 / T2 / T3 / H4–H5,TC-EV060-1002-001..003,Profile labeled at converter top,retired,One ICAO profile; national profiles removed (FR-019)
 UJ-062,Bulletin ID + Issuing Center labeled and applied,apps/frontend / API,operator workbench/general TAC conversion deepen,T0 / T2 / T3 / H4–H5,TC-EV060-1005-001..003,Bulletin ID + Issuing Center applied,active,live_e2e=**H4–H5 required**
 UJ-063,Conversion log_level changes logger verbosity,UI / API,parameterized rule matrices deepen,T0 / T2,TC-EV060-1004-001..002,Conversion log_level sets logger verbosity,active,live_e2e=T0/T2
 UJ-064,Validate IWXXM shows item-by-item readable decode,apps/frontend,IWXXM validation/live decode/workbench preview deepen,T0 / T2 / T3 / H4–H5,TC-EV061-1010-001..003,Validate IWXXM item-by-item readable decode,active,live_e2e=**H4–H5 required**
@@ -106,7 +106,7 @@ UJ-090,Staging residual decode + typo lint warnings (libraries),apps/frontend / 
 UJ-076,Five package-owned trust catalogs (tabbed),apps/frontend / API,operator workbench.v,T0 / T2 / T3 / H4–H5,TC-EVRPC-001..005,Five package-owned trust catalogs,active,live_e2e=**H4–H5 when FE ships**
 UJ-076a,Convert four-engine light selects + Send-drawer dissem,apps/frontend / API,operator workbench / live decode / dissemination drawer + AMHS SWIM AFS adapters,T0 / T2 / T3 / H4–H5,+ -*,Convert four-engine light selects + Send-drawer dissem; Profile Builder deleted,active,live_e2e=**H4–H5**
 UJ-076b,Decode via `tac-decoding` parity,apps/frontend / API,live decode,T0 / T2 / H4–H5,TC-EVRPC-009,tac-decoding parity,active,live_e2e=**H4–H5 when FE ships**
-UJ-078,Profile/validate/decode deepen ( residual + AU/NZ + station names),apps/frontend / API,operator workbench/live decode/national semantic profiles,T0 / T2 / T3 / H4–H5,; residual; residual,FE residual + AU/NZ implemented + station-name decode,active,live_e2e=**H4–H5 when FE ships**
+UJ-078,Validate/decode deepen ( residual + station names),apps/frontend / API,operator workbench/live decode,T0 / T2 / T3 / H4–H5,; residual; residual,FE residual + station-name decode,active,live_e2e=**H4–H5 when FE ships**
 UJ-077,"Pack-engine decode and convert, same operator panel",library / API,general TAC conversion/live decode (),T0 / T2; H4–H5 N/A,; TC-,Pack shadow + METAR/SPECI pack-IR emit when goldens match,active,live_e2e=H4–H5 N/A (no wire/UI change)
 UJ-079,Convert a SIGMET whose VOR is not in the checked-in table,library / API,general TAC conversion,T0; H4–H5 N/A,"TC-1271-001..004, TC-SPEED-001, TC-SPEED-004","Lookup in the OurAirports files of the package, then the checked-in VOR table; no download",active,live_e2e=H4–H5 N/A
 UJ-080,Browse enriched Decoding & Conversion catalog rows,apps/frontend / API,operator workbench.v / live decode,T0 / T2; H4–H5 only if wire breaks,TC-EV1308-001..004,Enriched Decoding & Conversion rule-catalog rows,active,live_e2e=T0/T2; H4–H5 if wire breaks
@@ -119,7 +119,7 @@ UJ-OPS-002,Prod apex redirects to app host,DNS / ingress / ops,platform independ
 UJ-DEV-001,Clone and run monorepo,`git clone` + `make dev`,"monorepo layout, workspace tooling",T0,,,active,
 UJ-DEV-002,Sync vendor schemas,Scheduled Action / manual,"vendor schema sync, vendor upstream sync, general TAC conversion",CI,TC-EV1318-001,Vendor sync checks out the full pinned tree and keeps nested profile-line snapshots,active,live_e2e=T0; H4–H5 N/A
 UJ-DEV-003,~~Merge GIFTs upstream~~,—,GIFTs package,Deprecated,,,active,
-UJ-DEV-003b,Maintain tac2iwxxm + iwxxm-us pins,Maintainer workflow,"general TAC conversion, vendor schema sync",CI,,,active,
+UJ-DEV-003b,Maintain tac2iwxxm + iwxxm pins,Maintainer workflow,"general TAC conversion, vendor schema sync",CI,,,active,
 UJ-DEV-004,Package CI for tac-validate + iwxxm-validate,`make test` / CI,"IWXXM validation, general TAC conversion, workspace tooling",T0 / CI,TC-general TAC conversion-032,`tac-validate` + `iwxxm-validate` package CI,active,live_e2e=—
 UJ-DEV-005,pip install published packages + convert/validate,clean venv,TAC validate package + published converter packages,T0 / CI,"validate package-001, validate package-001, TC-published converter packages-002",pip install packages,active,live_e2e=CI
 UJ-DEV-006,Rust crate CI (fmt/clippy/test + maturin),`make rust-check` / CI,"IWXXM validate package, published converter packages",T0 / CI,TC-EV045-001..007,Rust fmt/clippy/`cargo test` + maturin both crates,active,live_e2e=CI
