@@ -43,7 +43,7 @@ def _nil_reason(value: str) -> str | None:
     return _NIL_REASON.get(_clean(value).upper())
 
 
-def _next_advisory(value: str) -> dict[str, Any]:
+def _next_advisory(value: str, *, issue_iso: str) -> dict[str, Any]:
     """
     Read ``NXT ADVISORY`` or ``NXT MSG``.
 
@@ -51,6 +51,8 @@ def _next_advisory(value: str) -> dict[str, Any]:
     ----------
     value : str
         Field value.
+    issue_iso : str
+        Issue time. A time with no year and month is dated from it.
 
     Returns
     -------
@@ -61,8 +63,9 @@ def _next_advisory(value: str) -> dict[str, Any]:
     text = _clean(value).upper()
     match = _NEXT_TIME.fullmatch(text)
     if match:
+        dtg = "".join(match.group("dtg").split())
         return {
-            "time": _parse_dtg(match.group("dtg")),
+            "time": _parse_dtg(dtg) if _DTG_SHORT.match(dtg) else _day_hhmm_to_iso(dtg, issue_iso=issue_iso),
             "nil_reason": None,
             "before": bool(match.group("before")),
             "read": True,
@@ -325,7 +328,7 @@ def parse_vaa(tac: str, *, product: str = "VAA") -> dict[str, Any]:
     remarks = " ".join(fields.get("RMK", "").split())
     remarks_nil = not remarks or remarks.upper() == "NIL"
 
-    next_adv = _next_advisory(fields["NXT ADVISORY"]) if "NXT ADVISORY" in fields else {"read": True}
+    next_adv = _next_advisory(fields["NXT ADVISORY"], issue_iso=issue) if "NXT ADVISORY" in fields else {"read": True}
     if not next_adv["read"]:
         unread.append({"label": "NXT ADVISORY", "text": _clean(fields["NXT ADVISORY"])})
 

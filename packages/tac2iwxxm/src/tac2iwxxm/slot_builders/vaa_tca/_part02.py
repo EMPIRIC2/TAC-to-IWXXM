@@ -190,7 +190,7 @@ def parse_tca(tac: str, *, product: str = "TCA") -> dict[str, Any]:
     remarks_nil = not remarks or remarks.upper() == "NIL"
 
     nxt_label = "NXT MSG" if "NXT MSG" in fields else "NXT ADVISORY"
-    next_adv = _next_advisory(fields[nxt_label]) if nxt_label in fields else {"read": True}
+    next_adv = _next_advisory(fields[nxt_label], issue_iso=issue) if nxt_label in fields else {"read": True}
     if not next_adv["read"]:
         unread.append({"label": nxt_label, "text": _clean(fields[nxt_label])})
 
