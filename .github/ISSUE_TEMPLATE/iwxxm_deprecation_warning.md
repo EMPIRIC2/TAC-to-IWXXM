@@ -43,7 +43,7 @@ supported lines. Use this template only when a line is scheduled to become
 
 ## Notes
 
-<!-- Communications, blockers, United States (iwxxm-us) lag, golden CI impact -->
+<!-- Communications, blockers, golden CI impact -->
 
 ## References
 

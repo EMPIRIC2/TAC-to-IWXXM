@@ -53,8 +53,6 @@ def test_tc_evyfc_008_sots_exist() -> None:
         "packages/tac-validate/src/tac_validate/data/detectors/vaa-core.yaml",
         "packages/tac-validate/src/tac_validate/data/detectors/tca-core.yaml",
         "packages/tac2iwxxm/src/tac2iwxxm/data/emit_maps/annex3-airmet.yaml",
-        "packages/tac2iwxxm/src/tac2iwxxm/data/emit_maps/iwxxm-us-airmet.yaml",
-        "packages/tac2iwxxm/src/tac2iwxxm/data/emit_maps/ca-eccc-airmet.yaml",
         "packages/tac2iwxxm/src/tac2iwxxm/data/emit_maps/annex3-vaa.yaml",
         "packages/tac2iwxxm/src/tac2iwxxm/data/emit_maps/annex3-tca.yaml",
     )

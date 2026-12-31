@@ -54,7 +54,6 @@ _LOWER = {
     "TAF": "taf tncm 081200z 0812/0912 14006kt 9999 few020=",
 }
 _PINS = ("2023-1", "2025-2")
-_PROFILES = ("annex3", "iwxxm_us")
 
 
 @pytest.mark.parametrize(("product", "tac"), list(_VCSH.items()))
@@ -133,21 +132,6 @@ def test_gts_heading_strips_for_metar_speci_taf(product: str, tac: str) -> None:
 @pytest.mark.parametrize(("product", "tac"), list(_LOWER.items()))
 def test_lowercase_keywords_convert(product: str, tac: str) -> None:
     result = convert(tac, product=product, bulletin_date="2026-10-08")
-    assert result.ok is True
-    assert result.xml is not None
-
-
-@pytest.mark.parametrize("profile", _PROFILES)
-@pytest.mark.parametrize("iwxxm_version", _PINS)
-def test_metar_vcsh_on_profiles_and_pins(profile: str, iwxxm_version: str) -> None:
-    tac = _VCSH["METAR"]
-    result = convert(
-        tac,
-        product="METAR",
-        profile=profile,
-        iwxxm_version=iwxxm_version,
-        bulletin_date="2026-10-08",
-    )
     assert result.ok is True
     assert result.xml is not None
 

@@ -139,7 +139,7 @@ def test_tc_f6_037_failed_translation_keeps_the_test_marker(tac: str, product: s
     assert "translationFailedTAC" in xml
     assert _attr(xml, "permissibleUsage") == "NON-OPERATIONAL"
     assert _attr(xml, "permissibleUsageReason") == "TEST"
-    report = validate_iwxxm(xml, iwxxm_version="2025-2", profile="annex3", product=product)
+    report = validate_iwxxm(xml, iwxxm_version="2025-2", profile="annex3")
     assert [issue.message for issue in report.issues if issue.severity == "error"] == []
 
 

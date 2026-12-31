@@ -10,7 +10,6 @@
       "visibility_sm": 10,
       "temp_c": 15,
       "dewpoint_c": 7,
-      "altimeter_inhg": 30.05,
       "nil": false
     },
     "speci_basic": {
@@ -22,7 +21,6 @@
       "visibility_sm": 8,
       "temp_c": 12,
       "dewpoint_c": 6,
-      "altimeter_inhg": 30.01,
       "nil": false
     },
     "metar_nil": {

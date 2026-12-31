@@ -13,7 +13,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[3]
 VENDOR_EXAMPLE = REPO_ROOT / "vendor" / "schemas" / "iwxxm" / "2023-1" / "IWXXM" / "examples" / "metar-A3-1.xml"
 ANNEX3_GOLDEN = REPO_ROOT / "packages" / "tac2iwxxm" / "tests" / "fixtures" / "annex3_golden"
-IWXXM_US_GOLDEN = REPO_ROOT / "packages" / "tac2iwxxm" / "tests" / "fixtures" / "iwxxm_us_golden"
 
 
 @dataclass(frozen=True)
@@ -38,12 +37,6 @@ def _parity_cases() -> list[_ParityCase]:
             ANNEX3_GOLDEN / "speci_basic.golden.xml",
             "2023-1",
             "annex3",
-        ),
-        _ParityCase(
-            "us_metar_ao2_slp",
-            IWXXM_US_GOLDEN / "metar_us_ao2_slp.golden.xml",
-            "2023-1",
-            "iwxxm_us",
         ),
     ]
     return cases

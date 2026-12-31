@@ -1,4 +1,4 @@
-"""EV-013 / UJ-026 - convert API echoes REMARKS_EXCLUDED / retains iwxxm_us free text."""
+"""EV-013 / UJ-026 - convert API echoes REMARKS_EXCLUDED."""
 
 from __future__ import annotations
 
@@ -35,4 +35,4 @@ def test_annex3_convert_echoes_remarks_excluded(client: TestClient) -> None:
     assert "REMARKS_EXCLUDED" in codes
     assert body["ok"] is True
     xml = body["reports"][0]["iwxxm"] or ""
-    assert "iwxxm-us:Addendum" not in xml
+    assert "AO2" not in xml

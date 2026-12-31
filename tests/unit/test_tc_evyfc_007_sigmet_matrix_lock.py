@@ -93,14 +93,6 @@ def test_tc_evyfc_007_sigmet_sots_exist() -> None:
         / "data"
         / "emit_maps"
         / "annex3-sigmet.yaml",
-        _REPO
-        / "packages"
-        / "tac2iwxxm"
-        / "src"
-        / "tac2iwxxm"
-        / "data"
-        / "emit_maps"
-        / "iwxxm-us-sigmet.yaml",
     )
     for path in roots:
         assert path.is_file(), path

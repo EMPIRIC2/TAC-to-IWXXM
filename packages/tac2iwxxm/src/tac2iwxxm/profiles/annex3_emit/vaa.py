@@ -8,7 +8,12 @@ import re
 from typing import Any
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit._common import *
+from tac2iwxxm.profiles.annex3_emit.xml_values import (
+    namespace_of,
+    next_advisory_xml,
+    nil_attribute,
+    phenomenon_time_xml,
+)
 
 _VAA_FORBIDDEN_ROOTS = frozenset(
     {
@@ -61,9 +66,8 @@ def _vaa_text_xml(element: str, ir: dict[str, Any], slot: str) -> str:
     str
         The element.
     """
-    # ruff: noqa: F403, F405
     if ir.get(f"{slot}_nil_reason"):
-        return f"\n    <iwxxm:{element}{_nil_attr(str(ir[f'{slot}_nil_reason']))}/>"
+        return f"\n    <iwxxm:{element}{nil_attribute(str(ir[f'{slot}_nil_reason']))}/>"
     return f"\n    <iwxxm:{element}>{escape(str(ir.get(slot, '')))}</iwxxm:{element}>"
 
 
@@ -127,7 +131,6 @@ def _vaa_cloud_extent_xml(cloud: dict[str, Any], *, gid: str) -> str:
     str
         Return value.
     """
-    # ruff: noqa: F403, F405
     if cloud.get("lower") == "GND":
         limits = f"""
                             <aixm:upperLimit uom="FL">{int(cloud["upper_fl"])}</aixm:upperLimit>
@@ -204,7 +207,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     if claimed is not None and str(claimed) not in {"VolcanicAshAdvisory", "VAA"}:
         raise ValueError(f"VAA emitter product/root guard: unexpected iwxxm_root={claimed!r}")
 
-    ns = _ns(iwxxm_version)
+    ns = namespace_of(iwxxm_version)
     vaac = str(ir["vaac"])
     volcano = str(ir["volcano"])
     issue = str(ir["issue_time"])
@@ -225,7 +228,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
                 </gml:Point>
             </metce:position>"""
     elif ir.get("position_nil_reason"):
-        pos = f"\n            <metce:position{_nil_attr(str(ir['position_nil_reason']))}/>"
+        pos = f"\n            <metce:position{nil_attribute(str(ir['position_nil_reason']))}/>"
     # metce:EruptingVolcano requires eruptionDate; with no date the volcano is a plain metce:Volcano.
     volcano_el = "EruptingVolcano" if ir.get("eruption_date") else "Volcano"
     eruption_date_xml = ""
@@ -241,7 +244,9 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     elif ir.get("source_elevation_ft") is not None:
         elev = f'\n    <iwxxm:{elev_tag} uom="[ft_i]">{ir["source_elevation_ft"]}</iwxxm:{elev_tag}>'
     elif ir.get("source_elevation_nil_reason"):
-        elev = f'\n    <iwxxm:{elev_tag} uom="N/A"{_nil_attr(str(ir["source_elevation_nil_reason"]), nillable=True)}/>'
+        elev = (
+            f'\n    <iwxxm:{elev_tag} uom="N/A"{nil_attribute(str(ir["source_elevation_nil_reason"]), nillable=True)}/>'
+        )
     area = _vaa_text_xml("stateOrRegion", ir, "area") if ir.get("area") else ""
 
     obs_clouds: list[dict[str, Any]] = list(ir.get("observation_clouds") or [])
@@ -266,7 +271,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
             )
         observation = f"""
     <iwxxm:observation>
-        <iwxxm:VolcanicAshObservedOrEstimatedConditions gml:id="obs.{slug}" status="{obs_status}"{estimated}>{_phenomenon_time_xml(ir.get("observation_time"), gid="t.obs")}{wind_xml}{"".join(ash_xml)}
+        <iwxxm:VolcanicAshObservedOrEstimatedConditions gml:id="obs.{slug}" status="{obs_status}"{estimated}>{phenomenon_time_xml(ir.get("observation_time"), gid="t.obs")}{wind_xml}{"".join(ash_xml)}
         </iwxxm:VolcanicAshObservedOrEstimatedConditions>
     </iwxxm:observation>"""
     else:
@@ -296,7 +301,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
         forecast_blocks.append(
             f"""
     <iwxxm:forecast>
-        <iwxxm:VolcanicAshForecastConditions gml:id="fcst.{idx}" status="{escape(status)}">{_phenomenon_time_xml(fcst.get("time"), gid=f"t.fcst.{idx}")}{"".join(ash_xml_fcst)}
+        <iwxxm:VolcanicAshForecastConditions gml:id="fcst.{idx}" status="{escape(status)}">{phenomenon_time_xml(fcst.get("time"), gid=f"t.fcst.{idx}")}{"".join(ash_xml_fcst)}
         </iwxxm:VolcanicAshForecastConditions>
     </iwxxm:forecast>"""
         )
@@ -307,7 +312,7 @@ def emit_vaa_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     elif ir.get("remarks_nil"):
         remarks_xml = '\n    <iwxxm:remarks nilReason="http://codes.wmo.int/common/nil/inapplicable"/>'
 
-    next_xml = _next_advisory_xml(ir)
+    next_xml = next_advisory_xml(ir)
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <iwxxm:VolcanicAshAdvisory xmlns:iwxxm="{ns}"

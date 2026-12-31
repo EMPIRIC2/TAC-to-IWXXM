@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api/v1", tags=["Live check"])
     summary="Live check for one airport and product",
     description=(
         "Fetch an allowlisted open feed for one airport, convert with the "
-        "station profile, and return source TAC, our IWXXM, and provider "
+        "ICAO profile, and return source TAC, our IWXXM, and provider "
         "IWXXM when the feed included a pair. Providers: noaa, met_no, knmi."
     ),
 )
@@ -58,7 +58,6 @@ def live_check(
         icao=result.icao,
         product=result.product,
         provider=result.provider,
-        profile=result.profile,
         source_tac=result.source_tac,
         our_iwxxm=result.our_iwxxm,
         provider_iwxxm=result.provider_iwxxm,

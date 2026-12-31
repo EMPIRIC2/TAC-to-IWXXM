@@ -1,13 +1,8 @@
-# emit map — annex3-family TCA (M4 / #1230).
+# emit map — annex3 TCA (M4 / #1230).
 schema_version: 1
 id: annex3-tca-emit
 profiles:
   - annex3
-  - au_bom
-  - nz_caa_met
-  - uk_metoffice
-  - iwxxm_us
-  - in_imd
 products:
   - TCA
 iwxxm_versions:

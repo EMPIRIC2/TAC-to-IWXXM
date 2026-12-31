@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import pytest
-from tac2iwxxm.bulletin._part02 import _try_parse_normalized_line
+from tac2iwxxm.bulletin.operator_heading import _try_parse_normalized_line
 
 from tac2iwxxm import (
     BulletinSplitError,

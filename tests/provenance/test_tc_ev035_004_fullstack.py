@@ -18,7 +18,6 @@ def test_tc_ev035_004_fullstack_nonempty() -> None:
         "VONA_FM205_PACKAGE",
         "VONA_GUIDANCE_SILENT",
         "IWXXM_SCH_PIN",
-        "US_SCH_ABSENT",
         "AHL_SPECI_SP_LP",
     ],
 )

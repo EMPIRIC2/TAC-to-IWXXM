@@ -28,7 +28,6 @@ _PILOT_LINT_CODES: frozenset[str] = frozenset(
         "MISSING_QNH",
         "INVALID_CLOUD_TOKEN",
         "CLOUD_CB_OR_TCU",
-        "REMARK_US_EXTENSION",
         "INVALID_REMARK",
         "AUTO_PRESENT",
         "COR_PRESENT",

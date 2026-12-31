@@ -9,7 +9,7 @@ from tac2iwxxm.convert import convert
 from tac2iwxxm.emit_map import ENV_EMIT_MAP_DIR, clear_emit_map_catalog_cache, emit_with_map
 
 _FIXTURES = Path(__file__).resolve().parents[0] / "fixtures" / "annex3_golden"
-_SENTINEL = "python:tac2iwxxm.emit_map:emit_plugin_sentinel"
+_SENTINEL = "python:tac2iwxxm.emit_map.plugins:emit_plugin_sentinel"
 
 # profile, product, builtin map id, fixture, pin
 _CASES = [
@@ -19,8 +19,6 @@ _CASES = [
     ("annex3", "AIRMET", "annex3-airmet-emit", "airmet_a6_1a_ts.tac", "2025-2"),
     ("annex3", "VAA", "annex3-vaa-emit", "vaa_a7_2.tac", "2025-2"),
     ("annex3", "TCA", "annex3-tca-emit", "tca_a2_2.tac", "2025-2"),
-    ("iwxxm_us", "METAR", "iwxxm-us-metar-speci-emit", "metar_basic.tac", "2025-2"),
-    ("ca_eccc", "METAR", "ca-eccc-metar-speci-emit", "metar_basic.tac", "3.0.0"),
 ]
 
 

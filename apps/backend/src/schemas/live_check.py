@@ -19,8 +19,6 @@ class LiveCheckResponse(BaseModel):
         Product id: METAR or TAF.
     provider : str
         Allowlisted feed id: noaa, met_no, or knmi.
-    profile : str
-        Conversion profile used for this station.
     source_tac : str
         Traditional alphanumeric report from the feed.
     our_iwxxm : str or None
@@ -40,7 +38,6 @@ class LiveCheckResponse(BaseModel):
     icao: str = Field(description="ICAO airport code.")
     product: str = Field(description="Product id: METAR or TAF.")
     provider: str = Field(description="Allowlisted feed id: noaa, met_no, or knmi.")
-    profile: str = Field(description="Conversion profile used for this station.")
     source_tac: str = Field(description="Traditional alphanumeric report from the feed.")
     our_iwxxm: str | None = Field(
         default=None,

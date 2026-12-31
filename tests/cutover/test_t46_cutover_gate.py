@@ -23,13 +23,6 @@ ANNEX3_TEST = (
     / "tests"
     / "test_tc_f6_020_021_metar_speci_annex3.py"
 )
-US_TEST = (
-    REPO_ROOT
-    / "packages"
-    / "tac2iwxxm"
-    / "tests"
-    / "test_tc_f6_003_metar_speci_iwxxm_us.py"
-)
 E2E_UJ001 = REPO_ROOT / "apps" / "e2e" / "ui-redesign-convert.e2e.spec.ts"
 
 
@@ -58,9 +51,8 @@ def _imports_gifts(path: Path) -> list[str]:
     return hits
 
 
-def test_t46_annex3_and_us_golden_modules_present() -> None:
+def test_t46_annex3_golden_module_present() -> None:
     assert ANNEX3_TEST.is_file(), "annex3 golden suite missing (T4.1)"
-    assert US_TEST.is_file(), "iwxxm_us golden suite missing (T4.10)"
 
 
 def test_t46_uj001_e2e_spec_present() -> None:

@@ -18,7 +18,7 @@ from tac_decoding.packs import load_packs
 _REPO = Path(__file__).resolve().parents[3]
 _VENDOR = _REPO / "vendor" / "schemas" / "iwxxm"
 _PRODUCTS = Path(__file__).resolve().parents[1] / "src" / "tac2iwxxm" / "products"
-_ALL_PINS = ("2023-1", "2025-2", "3.0.0")
+_ALL_PINS = ("2023-1", "2025-2")
 _EXAMPLES = (
     ("metar-A3-1", "METAR"),
     ("speci-A3-2", "SPECI"),
@@ -26,7 +26,7 @@ _EXAMPLES = (
 
 
 def _tac_for(stem: str) -> str:
-    for pin in ("2025-2", "2023-1", "3.0.0"):
+    for pin in ("2025-2", "2023-1"):
         path = _VENDOR / pin / "IWXXM" / "examples" / f"{stem}.tac"
         if path.is_file():
             return path.read_text(encoding="utf-8")
@@ -126,7 +126,7 @@ def test_pack_ir_missing_pack_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 
     from tac2iwxxm.pack_ir_map import PackIrMapError
 
-    convert_mod = importlib.import_module("tac2iwxxm.convert")
+    convert_mod = importlib.import_module("tac2iwxxm.convert.tac_parser")
 
     def _no_packs(profile: str | None = None) -> tuple[object, ...]:
         _ = profile
@@ -158,7 +158,7 @@ def test_pack_convert_applies_profile_overlay(monkeypatch: pytest.MonkeyPatch, t
         encoding="utf-8",
     )
     monkeypatch.setenv("TAC_DECODING_PACK_DIR", str(tmp_path))
-    convert_mod = importlib.import_module("tac2iwxxm.convert")
+    convert_mod = importlib.import_module("tac2iwxxm.convert.tac_parser")
     seen_profile: list[str | None] = []
     seen_rules: list[str] = []
     real = convert_mod.load_packs
@@ -179,11 +179,10 @@ def test_pack_convert_applies_profile_overlay(monkeypatch: pytest.MonkeyPatch, t
 
 
 def test_auto_falls_back_when_pack_incomplete() -> None:
-    # CA altimeter is covered now; force residual by explicit incomplete match path
-    # via a TAC token the pack does not know (REMARKS AO2) — auto must not quarantine.
+    # A TAC token the pack does not know (REMARKS AO2) — auto must not quarantine.
     tac = "METAR CYUL 231800Z 24010KT 9999 FEW240 22/12 A3012 RMK AO2="
-    auto = convert(tac, product="METAR", profile="ca_eccc", iwxxm_version="3.0.0")
-    legacy = convert(tac, product="METAR", profile="ca_eccc", iwxxm_version="3.0.0", ir_source="legacy")
+    auto = convert(tac, product="METAR")
+    legacy = convert(tac, product="METAR", ir_source="legacy")
     assert legacy.ok
     assert auto.ok
     assert auto.xml == legacy.xml

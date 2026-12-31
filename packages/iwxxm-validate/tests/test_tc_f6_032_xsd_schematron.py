@@ -17,7 +17,6 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 VENDOR_IWXXM = REPO_ROOT / "vendor" / "schemas" / "iwxxm"
-VENDOR_IWXXM_US = REPO_ROOT / "vendor" / "schemas" / "iwxxm-us"
 EXAMPLE_METAR_2023_1 = VENDOR_IWXXM / "2023-1" / "IWXXM" / "examples" / "metar-A3-1.xml"
 XSD_2023_1 = VENDOR_IWXXM / "2023-1" / "IWXXM" / "iwxxm.xsd"
 SCH_2023_1 = VENDOR_IWXXM / "2023-1" / "IWXXM" / "rule" / "iwxxm.sch"
@@ -34,7 +33,6 @@ def test_vendor_pins_exist_for_xsd_and_schematron() -> None:
     """Vendor IWXXM pin must expose XSD + Schematron for package validation."""
     assert XSD_2023_1.is_file(), f"missing XSD pin: {XSD_2023_1}"
     assert SCH_2023_1.is_file(), f"missing Schematron pin: {SCH_2023_1}"
-    assert VENDOR_IWXXM_US.is_dir(), f"missing iwxxm-us pin tree: {VENDOR_IWXXM_US}"
 
 
 def test_validate_exports_public_entrypoints() -> None:
@@ -146,43 +144,6 @@ def test_validate_xsd_only_level_does_not_emit_schematron(vendor_metar_xml: str)
 
     assert not any(issue.layer == "schematron" for issue in report.issues)
     assert not any(issue.code == "SCHEMATRON_SKIPPED" for issue in report.issues)
-
-
-def test_validate_iwxxm_us_profile_resolves_without_fastapi() -> None:
-    """profile=iwxxm_us is accepted (fail-closed on bad XML is OK)."""
-    from iwxxm_validate import validate
-
-    stub = """<?xml version="1.0" encoding="UTF-8"?>
-<root xmlns="http://icao.int/iwxxm/2023-1"/>
-"""
-    report = validate(stub, iwxxm_version="2023-1", profile="iwxxm_us")
-    assert hasattr(report, "ok")
-    assert report.profile == "iwxxm_us"
-
-
-def test_validate_ca_eccc_profile_resolves_without_fastapi() -> None:
-    """TC-EV064-003: profile=ca_eccc accepted when vendor pin present."""
-    from iwxxm_validate import validate
-    from iwxxm_validate.paths import ca_xsd_path
-
-    assert ca_xsd_path() is not None, "iwxxm-ca vendor pin required for TC-EV064-003"
-
-    stub = """<?xml version="1.0" encoding="UTF-8"?>
-<root xmlns="http://icao.int/iwxxm/3.0"/>
-"""
-    report = validate(stub, iwxxm_version="3.0.0", profile="ca_eccc")
-    assert hasattr(report, "ok")
-    assert report.profile == "ca_eccc"
-    assert report.issues[0].code != "CA_SCHEMA_NOT_FOUND"
-
-
-def test_validate_ca_eccc_rejects_wrong_iwxxm_version() -> None:
-    """TC-EV064-003: ca_eccc requires IWXXM 3.0.0 operational line."""
-    from iwxxm_validate import validate
-
-    report = validate("<root/>", iwxxm_version="2025-2", profile="ca_eccc")
-    assert report.ok is False
-    assert report.issues[0].code == "INVALID_IWXXM_VERSION"
 
 
 def test_package_has_no_fastapi_or_supabase_imports() -> None:

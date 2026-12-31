@@ -188,9 +188,8 @@ def test_tc_val_strict_021_a_preview_with_a_bad_group_is_not_ok(groups: str, cod
     assert code in {issue.code for issue in preview.issues if issue.severity == "error"}
 
 
-@pytest.mark.parametrize("profile", ["annex3", "iwxxm_us"])
-def test_tc_val_strict_021_a_station_with_digits_has_no_icao_indicator(profile: str) -> None:
-    _, root, _ = _run(f"24010KT 9999 FEW010 {REST}", header="METAR K05U 160600Z", profile=profile)
+def test_tc_val_strict_021_a_station_with_digits_has_no_icao_indicator() -> None:
+    _, root, _ = _run(f"24010KT 9999 FEW010 {REST}", header="METAR K05U 160600Z")
     assert xpath_text(root, "//aixm:AirportHeliportTimeSlice/aixm:designator/text()") == ["K05U"]
     assert xpath_text(root, "//aixm:locationIndicatorICAO") == []
 
@@ -226,15 +225,9 @@ def test_tc_val_strict_021_a_quotation_mark_stays_in_the_untranslated_text(produ
 
 def test_tc_val_strict_021_lwis_quotes_what_the_limited_report_cannot_hold() -> None:
     tac = "LWIS CYXX 160600Z AUTO 24010KT 9999 10/05 A2992 NOSIG="
-    assert left_out(convert(tac, product="METAR", profile="ca_eccc"), tac) == ["NOSIG", "9999"]
-
-
-def test_tc_val_strict_021_us_profile_keeps_both_ends_of_every_visual_range() -> None:
-    groups = f"24010KT 1/2SM R04/1000V2000FT R10/1200V2400FT FG VV002 {REST}"
-    result, root, tac = _run(groups, profile="iwxxm_us")
-    assert left_out(result, tac) == []
-    ends = [node.text for node in root.iter() if etree.QName(node).localname in {"minimumRVR", "maximumRVR"}]
-    assert ends == ["305", "610", "366", "732"]
+    result = convert(tac, product="METAR")
+    assert left_out(result, tac) == ["NOSIG", "9999"]
+    assert "visibility" not in str(result.xml)
 
 
 def test_tc_val_strict_021_recent_weather_list_is_the_wmo_list() -> None:

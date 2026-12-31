@@ -73,7 +73,7 @@ def test_parse_summary_profile_fallback_when_canonical_raises(
         json.dumps(
             {
                 "source": "fallback",
-                "rows": [{"product": "METAR", "profile": "  IwXxM_Us ", "match": 1}],
+                "rows": [{"product": "METAR", "profile": "  AnNeX3 ", "match": 1}],
             }
         ),
         encoding="utf-8",
@@ -88,7 +88,7 @@ def test_parse_summary_profile_fallback_when_canonical_raises(
     )
     source, rows = mod.parse_summary(path)
     assert source == "fallback"
-    assert rows == [(("METAR", "iwxxm_us"), (1, 0, 0, 0))]
+    assert rows == [(("METAR", "annex3"), (1, 0, 0, 0))]
 
 
 def test_format_markdown_branches(monkeypatch: pytest.MonkeyPatch) -> None:

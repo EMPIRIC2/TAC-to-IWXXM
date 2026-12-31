@@ -99,11 +99,9 @@ TAC-to-IWXXM/
 │ ├── manifest.json # Pins upstream repo/tag/SHA or HTTP URL+hash per bundle
 │ └── schemas/
 │ ├── iwxxm/
-│ ├── iwxxm-ca/ # Canada / ECCC national extensions (when pinned)
 │ ├── iwxxm-codelists/
 │ ├── iwxxm-modelling/
-│ ├── iwxxm-translation/
-│ └── iwxxm-us/ # NOAA/MDL national extensions (general TAC conversion)
+│ └── iwxxm-translation/
 ├── workflows/ # Workflow YAML definitions
 ├── pyproject.toml # uv workspace root
 ├── pnpm-workspace.yaml
@@ -150,7 +148,7 @@ after contract spikes, close. **those spikes are now closed (–042, synthesis 2
 | **Profiles** | Semantic + exchange profile contracts, content, and operator-managed profile assets | Code: `tac2iwxxm/profiles/*`, `tac_validate/profiles.py`, `dissemination/exchange_registry.py`; content: `config/profiles/` | | Cross-version conversion framing , operator sharing , and quality backlog closeout deepen on top of the existing resolver and UI; destination credentials remain outside stored profile objects |
 | **Conversion** | TAC→IWXXM encode | `packages/tac2iwxxm` | | Exchange packaging vs dissemination |
 | **Decoding** | TAC→NL segments/summary + Decoding catalog | `packages/tac-decoding` (was tac2iwxxm) | / | Catalog export for operator workbench five-tab shell |
-| **Validation** | Staged TAC then IWXXM | `packages/tac-validate` + `packages/iwxxm-validate` | PipelineResult | Unified runtime; `ca_eccc` reference |
+| **Validation** | Staged TAC then IWXXM | `packages/tac-validate` + `packages/iwxxm-validate` | PipelineResult | Unified runtime |
 | **Adapters** | SQL/DB symmetric source/sink mapping | `packages/dissemination` (`db_preflight`, `writer_contract`, `sink`) | MappingConfig | Source poll; sink mapping runtime |
 | **Gateways / AFS** | AFTN/AMHS/EDIS/WIS2box + plan/audit | `packages/dissemination` (`edis`, `wis2`, `transports`, `packaging`) | DisseminationGateway | ** Planned:** façade + `health` + plan runtime |
 | **Dissemination** | Policy, plan, retry, delivery audit | Same + FE drawer + **ops surface** (`apps/frontend`) | DisseminationPlan | ** Planned:** audit on `DATABASE_URL` + ops UI |
@@ -185,13 +183,12 @@ Context: epic-922-synthesis (archived. see session-store `~/.cursor/workflow/EMP
 
 ### packages/tac2iwxxm
 
-- **semantic and exchange profiles delta **: Profile plugins evolve from flat `annex3` / `iwxxm_us` to
- **semantic** ids (`ICAO_2025`, `US_FAA_NWS`, …) with legacy aliases until cutover.
+- **semantic and exchange profiles delta **: One **semantic** profile, `ICAO_2025` (internal key `annex3`).
  **Exchange** profiles (`GLOBAL_AFS`, `APAC_ROBEX`, …) apply on packaging paths in
  `packages/dissemination`, not in the TAC lexer. See [](adr/-semantic-vs-exchange-profiles.md)
  and [domain/profiles/](domain/profiles).
 - **Purpose**: General TAC→IWXXM library (general TAC conversion). Python public API → **bulletin split** (WMO AHL)
- → versioned IR → product plugins → profile plugins (`annex3` / `iwxxm_us` → **semantic and exchange profiles** semantic ids)
+ → versioned IR → product plugins → ICAO profile plugin (`annex3`)
  → XML writer. library/CI metrics via companion validate packages.
 - **Products (v1)**: AIRMET, METAR, SIGMET, SPECI, TAF, VAA, TCA.
 - **Inputs**: TAC string/files **or bulletins**; `product`; `profile`; `iwxxm_version`; schema paths under vendor.
@@ -210,7 +207,7 @@ Context: epic-922-synthesis (archived. see session-store `~/.cursor/workflow/EMP
  third-party install.
 - **delta (TAF and SPECI quality bar)**: Deepen **TAF (general TAC conversion)** and **SPECI (general TAC conversion)** convert/golden
  fidelity: exceptional-rule tables from . guidance + 2025-2 corrections. expanded
- annex3 / `iwxxm_us` goldens; convert → `iwxxm-validate` round-trip. Roots `iwxxm:TAF` /
+ annex3 goldens; convert → `iwxxm-validate` round-trip. Roots `iwxxm:TAF` /
  `iwxxm:SPECI`.
 - **delta (SIGMET quality bar)**: Deepen **SIGMET (general TAC conversion)**: general `iwxxm:SIGMET` plus
  content-selected **`iwxxm:VolcanicAshSIGMET`** (VA phenomenon / WV AHL. still
@@ -325,7 +322,7 @@ for Quality Metrics compare use a clear primary path (not jargon-only `c14n`),
 with aliases during one CalVer window. DX tests: ``…``.
 
 - **Purpose**: IWXXM validation engine: XSD + Schematron against official release pins.
-- **Inputs**: IWXXM XML; `iwxxm_version`; optional `profile` (US catalogs when `iwxxm_us`).
+- **Inputs**: IWXXM XML; `iwxxm_version`; optional `profile` (`annex3` only).
 - **Outputs**: Validation report (pass/fail + messages).
 - **delta (IWXXM validate package)**: **Rust core** (well-formed + XSD + native Schematron/SVRL)
  via PyO3. Python SDK. pinned schemas **bundled** in the wheel. PyPI `iwxxm-validate` `0.1.0`.
@@ -335,7 +332,7 @@ with aliases during one CalVer window. DX tests: ``…``.
  compiler, vendored under `iwxxm_validate/data/schxslt`. Saxon evaluates every official rule.
  Code lists that the rules read with `document()` come from local files only; IWXXM 3.0.0
  reads the 2021-2 lists (D-035). XSD stays on lxml. The Rust core is the Schematron fallback
- when `saxonche` is not installed and still runs the `ca_eccc` profile; it reports each rule
+ when `saxonche` is not installed; it reports each rule
  it cannot evaluate as `SCHEMATRON_XPATH_UNSUPPORTED`. When Saxon stops on a rule it cannot
  evaluate (two values where a rule reads one), the file is rejected and Rust names the rules
  that failed. Saxon objects are kept for the life of the process. [Corpus: tech-spec]
@@ -843,20 +840,6 @@ build, the sitemap check, and the live gate.
 - **Source**: product-requirements deepen. evolve-decisions . amend.
 - **Follow-on**: / implements, (+ full dig ❌ US types).
 
-### iwxxm-us REMARKS encode + VA multi-location
-
-- **Purpose**: Dual-lane engine cycle: (A) encode/lint/golden/validate all dig ❌ iwxxm-us
- METAR/SPECI REMARKS types ( + adjacent checklist). (B) 
- `sigmet-multi-location-VA` annex3 golden soft→strict / catalog promote under .
- Deepen general TAC conversion / TAC validate package / IWXXM validation / IWXXM validate package / SIGMET quality bar. no new Fn.
-- **Status**: **In progress** .
-- **Components**: `packages/tac2iwxxm`, `packages/tac-validate`, `packages/iwxxm-validate`,
- annex3/`iwxxm_us` fixtures. catalog tier for . no new deployable / no new UI surface.
-- **Journeys / tests**: ****, ****. deepen /026/034/039. .
- 13 when API convert/validate ships.
-- **Non-goals**: USWX. vendor hand-edits. US in WMO menu. . . roadmap SWX/VONA/WAFS.
-- **Source**: product-requirements deepen. evolve-decisions . dig checklist children.
-
 ### Live decode translations + preview clarity
 
 - **Purpose**: live decode: value-aware decode explanations + deterministic plain-language `summary`
@@ -913,7 +896,6 @@ See [migration-plan.md](ops/migration-plan.md) for step-by-step big-bang procedu
 | `schemas/iwxxm-codelists` | `vendor/schemas/iwxxm-codelists` | Snapshot |
 | `schemas/iwxxm-modelling` | `vendor/schemas/iwxxm-modelling` | Snapshot |
 | `data/iwxxm-translation` | `vendor/schemas/iwxxm-translation` | Snapshot |
-| — | `vendor/schemas/iwxxm-us` | HTTP snapshot of `nws.weather.gov/schemas/iwxxm-us/3.0` + manifest URL/hash () |
 | `GIFTs` / `packages/gifts` | **removed** | Delete on first tac2iwxxm wire-up PR |
 | — | `packages/tac2iwxxm` | New MIT package (general TAC conversion) |
 | — | `packages/tac-validate` | New package ( amend) |
@@ -930,7 +912,7 @@ Separate GitHub repos (Metartoiwxxmfrontend, GIFTs fork, iwxxm forks) will be **
 
 ### Hard Constraints
 
-- iwxxm / iwxxm-* (and iwxxm-us) content is authoritative from upstream. read-only in vendor/.
+- iwxxm / iwxxm-* content is authoritative from upstream. read-only in vendor/.
 - Single git clone must be sufficient for local dev (`git clone`, no `--recurse-submodules`).
 - Render / DOKS: deploy **three** workloads: API + static frontend + ingest worker worker (
  **platform independence** moves primary hosting to DOKS. Render retired after soak).
@@ -945,7 +927,6 @@ Separate GitHub repos (Metartoiwxxmfrontend, GIFTs fork, iwxxm forks) will be **
 ### Assumptions
 
 - wmo-im continues publishing tagged releases on GitHub.
-- NOAA/MDL continues to publish IWXXM-US schemas suitable for vendor pinning.
 - Convert/lint/validate stay public. JWT only for work-session APIs (public operator app Amended).
 - ingest worker worker uses `DATABASE_URL` (DO), not Supabase service-role DB writers (platform independence).
 - `DISABLE_AUTH` dual path remains **retired**. no local/CI JWT bypass that weakens abuse controls.
@@ -969,7 +950,7 @@ Separate GitHub repos (Metartoiwxxmfrontend, GIFTs fork, iwxxm forks) will be **
 | Single METAR/SPECI Annex-3 conversion | < 2s | Typical (unchanged) |
 | Unified pipeline (lint + convert + Schematron) | TBD | Target &lt;5–15s informs ingest worker; measure in 04 |
 | Batch file upload (10 files) | < 10s | Depends on size |
-| SIGMET / AIRMET / VAA / TCA / US-profile | TBD | May exceed METAR until measured (04) |
+| SIGMET / AIRMET / VAA / TCA | TBD | May exceed METAR until measured (04) |
 | Vendor sync PR | Minutes | CI job; not user-facing |
 | Live lint/decode (debounced) | &lt; 500ms typical target | Abort in-flight; measure in 04 |
 | Soft-preview convert | TBD | May exceed hard convert; UI must cancel |

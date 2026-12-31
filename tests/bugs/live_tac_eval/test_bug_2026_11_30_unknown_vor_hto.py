@@ -71,7 +71,7 @@ def test_bug_2026_11_30_hto_wst_chains_convert() -> None:
         result = convert(
             tac,
             product="SIGMET",
-            profile="us_nws_convective_sigmet",
+            profile="annex3",
             iwxxm_version="2023-1",
         )
         assert result.ok is True, [f"{i.code}: {i.message}" for i in result.issues]
@@ -88,7 +88,7 @@ def test_bug_2026_11_30_truly_unknown_vor_still_fails_closed() -> None:
     result = convert(
         _HTO_43E.replace("HTO", "ZZZ"),
         product="SIGMET",
-        profile="us_nws_convective_sigmet",
+        profile="annex3",
         iwxxm_version="2023-1",
     )
     assert result.ok is False

@@ -5,18 +5,19 @@
 
 from __future__ import annotations
 
-from tac2iwxxm.profiles import annex3 as a3
+from tac2iwxxm.profiles.annex3.visibility import runway_range_block
+from tac2iwxxm.profiles.code_lists import NIL_MISSING
 
 
 def test_rvr_block_nils_when_visibility_below_1500_without_rvr() -> None:
-    block = a3._rvr_block({"visibility_m": 1207})
+    block = runway_range_block({"visibility_m": 1207})
     assert 'iwxxm:rvr xsi:nil="true"' in block
-    assert a3.NIL_MISSING in block
+    assert NIL_MISSING in block
 
 
 def test_rvr_block_omits_when_visibility_at_or_above_1500_without_rvr() -> None:
-    assert a3._rvr_block({"visibility_m": 1500}) == ""
-    assert a3._rvr_block({"visibility_m": 3200}) == ""
+    assert runway_range_block({"visibility_m": 1500}) == ""
+    assert runway_range_block({"visibility_m": 3200}) == ""
 
 
 def test_convert_low_sm_vis_without_rvr_includes_nil_rvr() -> None:

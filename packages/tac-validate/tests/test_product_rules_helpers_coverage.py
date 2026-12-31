@@ -19,8 +19,6 @@ from tac_validate.product_rules import (
 )
 from tac_validate.product_rules_pkg._common import _consume_wx_descriptors
 from tac_validate.product_rules_pkg.swxa import _check_swxa_spacewx_membership
-from tac_validate.product_rules_pkg.taf import _check_us_faa_nws_taf
-from tac_validate.product_rules_pkg.tca import _check_us_faa_nws_swxa_overlay, _check_us_faa_nws_tca_overlay
 
 
 def test_body_span_whitespace_only() -> None:
@@ -151,62 +149,6 @@ def test_airmet_cnl_short_circuits_families() -> None:
     assert not any(i.code == "MULTIPLE_PHENOMENA" for i in issues)
 
 
-def test_us_faa_nws_taf_overlay_rules() -> None:
-    tokens = ["TAF", "KJFK", "231730Z", "2318/2418", "24008KT", "9999", "BKN020", "BECMG", "2322/2400", "24015KT"]
-    becmg = _check_us_faa_nws_taf(
-        tokens,
-        product="TAF",
-        core="",
-        body_start=0,
-        body_end=10,
-        profile="iwxxm_us",
-    )
-    assert any(i.code == "US_TAF_BECMG_FORBIDDEN" for i in becmg)
-    assert _check_us_faa_nws_taf(tokens, product="TAF", core="", body_start=0, body_end=10, profile="annex3") == []
-
-    tempo_tokens = [
-        "TAF",
-        "KJFK",
-        "231730Z",
-        "2318/2418",
-        "24008KT",
-        "9999",
-        "BKN020",
-        "TEMPO",
-        "1606/1612",
-        "4000",
-        "-RA",
-    ]
-    tempo = _check_us_faa_nws_taf(
-        tempo_tokens,
-        product="TAF",
-        core="",
-        body_start=0,
-        body_end=10,
-        profile="iwxxm_us",
-    )
-    assert any(i.code == "US_TAF_TEMPO_MAX_4H" for i in tempo)
-
-    tl_only = _check_us_faa_nws_taf(
-        ["TAF", "TEMPO", "TL1200"],
-        product="TAF",
-        core="",
-        body_start=0,
-        body_end=10,
-        profile="iwxxm_us",
-    )
-    assert not any(i.code == "US_TAF_TEMPO_MAX_4H" for i in tl_only)
-    unknown_window = _check_us_faa_nws_taf(
-        ["TAF", "TEMPO", "UNKNOWN"],
-        product="TAF",
-        core="",
-        body_start=0,
-        body_end=10,
-        profile="iwxxm_us",
-    )
-    assert not any(i.code == "US_TAF_TEMPO_MAX_4H" for i in unknown_window)
-
-
 def test_metar_nil_auto_and_cor_emit_info() -> None:
     tac = "METAR KJFK 101851Z AUTO COR NIL="
     codes = {i.code for i in check_product_rules(tac, "METAR")}
@@ -248,28 +190,6 @@ def test_metar_cloud_membership_issues(monkeypatch: pytest.MonkeyPatch) -> None:
     assert type_issues
 
 
-def test_us_faa_nws_tca_and_swxa_overlays() -> None:
-    tca_no_cb = "TC ADVISORY\nDTG: 20040925/1800Z\nTCAC: MIAMI\nTC: IDA\n"
-    assert _check_us_faa_nws_tca_overlay(tca_no_cb, profile="iwxxm_us") == []
-
-    tca_cb = "TC ADVISORY\nDTG: 20040925/1800Z\nTCAC: MIAMI\nTC: IDA\nCB: OBSERVED\n"
-    tca_issues = _check_us_faa_nws_tca_overlay(tca_cb, profile="iwxxm_us")
-    assert any(i.code == "US_TCA_OBSERVED_CB_NOT_PROVIDED" for i in tca_issues)
-    tca_nil_cb = "TC ADVISORY\nCB: NIL\n"
-    assert _check_us_faa_nws_tca_overlay(tca_nil_cb, profile="iwxxm_us") == []
-
-    swxa_effect = "SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\nSWX EFFECT: SATCOM\n"
-    effect_issues = _check_us_faa_nws_swxa_overlay(swxa_effect, start=0, profile="iwxxm_us")
-    assert any(i.code == "US_SWXA_SATCOM_NOT_ISSUED" for i in effect_issues)
-    assert _check_us_faa_nws_swxa_overlay("SWX ADVISORY\n", start=0, profile="iwxxm_us") == []
-
-    swxa_obs = (
-        "SWX ADVISORY\nDTG: 20201108/0100Z\nSWXC: DONLON\nSWX EFFECT: HF COM\nOBS SWX: 08/0100Z SATCOM MOD IONOSPHERE\n"
-    )
-    obs_issues = _check_us_faa_nws_swxa_overlay(swxa_obs, start=0, profile="iwxxm_us")
-    assert any(i.code == "US_SWXA_SATCOM_NOT_ISSUED" for i in obs_issues)
-
-
 def test_swxa_spacewx_membership_branches() -> None:
     assert _check_swxa_spacewx_membership("DTG: 20201108/0100Z\nSWXC: DONLON\n", start=0) == []
 
@@ -303,37 +223,6 @@ def test_vona_onset_and_dur_non_nil_skip_info() -> None:
 def test_common_helper_remaining_empty_and_fallback_paths(monkeypatch: pytest.MonkeyPatch) -> None:
     from tac_validate.product_rules_pkg import _common
 
-    ca_issues = _common._check_ca_manobs(
-        ["XSM", "P6SM", "RMK", "PRESFR"],
-        product="METAR",
-        core="XSM P6SM RMK PRESFR",
-        body_start=0,
-        body_end=20,
-        profile="ca_eccc",
-    )
-    assert {"CA_STATUTE_MILE_VIS", "CA_REMARK_PRESFR"}.issubset({issue.code for issue in ca_issues})
-
-    assert (
-        _common._check_ca_manair(
-            [],
-            product="TAF",
-            core="",
-            body_start=0,
-            body_end=0,
-            profile="ca_eccc",
-        )
-        == []
-    )
-    assert (
-        _common._check_ca_gfa_airmet(
-            product="AIRMET",
-            core="",
-            body_start=0,
-            body_end=0,
-            profile="ca_eccc",
-        )
-        == []
-    )
     assert _common._forecast_or_obs_segments(["TEMPO"]) == [["TEMPO"]]
     assert _common._forecast_or_obs_segments([]) == []
 

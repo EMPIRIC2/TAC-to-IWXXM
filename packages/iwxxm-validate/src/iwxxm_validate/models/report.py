@@ -36,28 +36,6 @@ class Issue(msgspec.Struct, frozen=True):
     end: int | None = None
 
 
-class StageResult(msgspec.Struct, frozen=True):
-    """
-    Per-stage outcome for layered ``ca_eccc`` validation (EV-068).
-
-    Parameters
-    ----------
-    stage : str
-        Stage id aligned with ``catalog.yaml`` ``validation_stages`` (e.g. ``wmo_xsd``).
-    label : str
-        Operator-readable stage label (EV-048 - no planning tokens).
-    ok : bool
-        ``True`` when the stage has no error-severity issues.
-    issues : list[Issue]
-        Findings for this stage only.
-    """
-
-    stage: str
-    label: str
-    ok: bool
-    issues: list[Issue]
-
-
 class ValidationReport(msgspec.Struct, frozen=True):
     """
     Aggregate result of ``validate()``.
@@ -69,18 +47,15 @@ class ValidationReport(msgspec.Struct, frozen=True):
     iwxxm_version : str
         Requested IWXXM release line.
     profile : str
-        ``annex3``, ``iwxxm_us``, or ``ca_eccc``.
+        ``annex3``, the one ICAO baseline.
     issues : list[Issue]
         Ordered list of findings (may include non-blocking warnings).
-    stages : list[StageResult]
-        Per-stage breakdown when ``profile=ca_eccc`` layered validation runs.
     """
 
     ok: bool
     iwxxm_version: str
     profile: str
     issues: list[Issue]
-    stages: list[StageResult] = []
 
 
-__all__ = ["Issue", "StageResult", "ValidationReport"]
+__all__ = ["Issue", "ValidationReport"]

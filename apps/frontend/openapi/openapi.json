@@ -1244,11 +1244,6 @@
             "title": "Product",
             "type": "string"
           },
-          "profile": {
-            "description": "Conversion profile used for this station.",
-            "title": "Profile",
-            "type": "string"
-          },
           "provider": {
             "description": "Allowlisted feed id: noaa, met_no, or knmi.",
             "title": "Provider",
@@ -1276,7 +1271,6 @@
           "icao",
           "product",
           "provider",
-          "profile",
           "source_tac",
           "cached",
           "convert_ok"
@@ -3934,7 +3928,7 @@
     },
     "/api/v1/live-check": {
       "get": {
-        "description": "Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.",
+        "description": "Fetch an allowlisted open feed for one airport, convert with the ICAO profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi.",
         "operationId": "live_check_api_v1_live_check_get",
         "parameters": [
           {

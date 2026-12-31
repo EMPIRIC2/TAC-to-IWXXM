@@ -12,7 +12,8 @@ Operator paste with phonetic series (QUEBEC) and ``VALID UNTIL`` (no ICAO
 from __future__ import annotations
 
 import pytest
-from tac2iwxxm.bulletin import _is_kept_sigmet_report, split_bulletin
+from tac2iwxxm.bulletin import split_bulletin
+from tac2iwxxm.bulletin.report_splitter import _is_kept_sigmet_report
 from tac2iwxxm.geometry.reference_point import UnknownVOR
 from tac2iwxxm.heading_paste import HeadingPasteError, reports_for_convert
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_sigmet

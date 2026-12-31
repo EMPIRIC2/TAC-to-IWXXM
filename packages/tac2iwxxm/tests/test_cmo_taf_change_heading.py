@@ -11,7 +11,8 @@ from unittest.mock import patch
 import pytest
 from tac2iwxxm.bulletin import split_bulletin
 from tac2iwxxm.heading_paste import HeadingPasteError, reports_for_convert
-from tac2iwxxm.slot_builders.taf import _parse_change_groups, parse_taf
+from tac2iwxxm.slot_builders.taf import parse_taf
+from tac2iwxxm.slot_builders.taf.change_groups import parse_change_groups
 
 from tac2iwxxm import convert
 
@@ -169,10 +170,9 @@ def test_parse_change_groups_skips_unrecognized_chunks() -> None:
         "issue_hour": 16,
         "issue_minute": 0,
     }
-    # Package namespace is where exec'd _parse_change_groups resolves _CHANGE_GROUP.
-    with patch("tac2iwxxm.slot_builders.taf._CHANGE_GROUP") as change_group:
+    with patch("tac2iwxxm.slot_builders.taf.change_groups._CHANGE_GROUP") as change_group:
         change_group.findall.return_value = ["NOTACHANGE"]
-        assert _parse_change_groups(ir, "body") == []
+        assert parse_change_groups(ir, "body") == []
 
 
 def test_s_newline_before_change_group_tkpk() -> None:

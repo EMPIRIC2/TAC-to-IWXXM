@@ -1,8 +1,8 @@
 """Map a conversion profile to TAC quality and IWXXM output policy ids (#1216 M5).
 
 Validators stay dumb loaders. This module only resolves document ids.
-An optional ``TAC2IWXXM_PROFILE_DIR`` overlay layers policy ids onto one builtin
-binding for the conversion profile ids in its header.
+An optional ``TAC2IWXXM_PROFILE_DIR`` overlay layers policy ids onto the builtin
+``annex3`` binding for the conversion profile ids in its header.
 """
 
 from __future__ import annotations
@@ -14,80 +14,14 @@ from typing import cast
 
 import yaml
 
-from tac2iwxxm.profile_registry import resolve_semantic_profile
+from tac2iwxxm.profile_registry import EMIT_ANNEX3, resolve_semantic_profile
 
-_ANNEX3_POLICIES = ("annex3-metar-quality", "annex3-iwxxm-output")
 ENV_PROFILE_DIR = "TAC2IWXXM_PROFILE_DIR"
-
-# Shared TAF policy: PROB_PERIOD_WITHOUT_TEMPO → info (US / CA / UK / AU + children).
-# br_decea deferred until DECEA cite (EV-regional-profile-remainder C3).
-_TAF_PROB_PERIOD_INFO = "taf-prob-period-info-quality"
-_TAF_PROB_PERIOD_EMIT_KEYS = frozenset({"iwxxm_us", "ca_eccc", "uk_metoffice", "au_bom"})
-
-# National emit keys share the annex3 policy documents until a profile ships its own ids.
-_POLICY_BY_EMIT: dict[str, tuple[str, str]] = {
-    "annex3": _ANNEX3_POLICIES,
-    "iwxxm_us": _ANNEX3_POLICIES,
-    "us_military": _ANNEX3_POLICIES,
-    "latam_taf": _ANNEX3_POLICIES,
-    "ca_eccc": _ANNEX3_POLICIES,
-    "au_bom": _ANNEX3_POLICIES,
-    "nz_caa_met": _ANNEX3_POLICIES,
-    "uk_metoffice": _ANNEX3_POLICIES,
-    "br_decea": _ANNEX3_POLICIES,
-    "kr_kma": _ANNEX3_POLICIES,
-    "jp_jma": _ANNEX3_POLICIES,
-    "in_imd": _ANNEX3_POLICIES,
-    "hk_hko": _ANNEX3_POLICIES,
-    "us_nws_convective_sigmet": _ANNEX3_POLICIES,
-    "us_nws_g_airmet": _ANNEX3_POLICIES,
-    "us_nws_vona": _ANNEX3_POLICIES,
-    "ca_msc_sigmet": _ANNEX3_POLICIES,
-}
-
-
-def _emit_chain(emit_key: str) -> tuple[str, ...]:
-    """
-    Return lint-profile inherit chain for ``emit_key`` (root first).
-
-    Parameters
-    ----------
-    emit_key : str
-        Emit / lint profile id.
-
-    Returns
-    -------
-    tuple[str, ...]
-        Inherit chain.
-    """
-    try:
-        from tac_validate.lint_profile_catalog import profile_inherit_chain
-
-        return profile_inherit_chain(emit_key)
-    except Exception:
-        return (emit_key,)
-
-
-def _uses_taf_prob_period_info(emit_key: str) -> bool:
-    """
-    Return True when TAF should use the shared PROB-period info policy.
-
-    Parameters
-    ----------
-    emit_key : str
-        Emit / lint profile id.
-
-    Returns
-    -------
-    bool
-        True when the profile or an ancestor is US / CA / UK / AU.
-    """
-    return bool(_TAF_PROB_PERIOD_EMIT_KEYS.intersection(_emit_chain(emit_key)))
 
 
 class ProfileResolveError(ValueError):
     """
-    Conversion profile id is unknown or has no policy binding.
+    Conversion profile id is unknown, or an overlay cannot be read.
 
     Attributes
     ----------
@@ -124,7 +58,6 @@ class _ProfileOverlay:
     """Internal helper ``_ProfileOverlay``."""
 
     profiles: tuple[str, ...]
-    extends: str
     tac_quality_policy_id: str | None
     iwxxm_output_policy_id: str | None
 
@@ -214,7 +147,7 @@ def _load_profile_overlays() -> tuple[_ProfileOverlay, ...]:
         else:
             extends_values = extends_raw
         extends = _string_list(extends_values, label=f"{path.name} must extend one builtin")
-        if len(extends) != 1 or extends[0] not in _POLICY_BY_EMIT:
+        if len(extends) != 1 or extends[0] != EMIT_ANNEX3:
             if len(extends) != 1:
                 msg = f"{path.name} must extend one builtin"
             else:
@@ -224,7 +157,6 @@ def _load_profile_overlays() -> tuple[_ProfileOverlay, ...]:
         found.append(
             _ProfileOverlay(
                 profiles=profiles,
-                extends=extends[0],
                 tac_quality_policy_id=_optional_id(
                     mapping.get("tac_quality_policy_id"),
                     field="tac_quality_policy_id",
@@ -254,8 +186,8 @@ def resolve_validation_policies(
         Canonical conversion profile id or legacy alias (``ICAO_2025``, ``annex3``).
 
     product : str | None, optional
-        Optional F6 product id. When ``TAF`` / ``SIGMET`` and the emit key still
-        binds the METAR quality document, swap to the product quality id (M4 / #1230).
+        Optional F6 product id. ``TAF``, ``SIGMET``, ``AIRMET``, ``VAA`` and ``TCA``
+        have their own TAC quality document (M4 / #1230).
 
     tac_policy : str | None, optional
         Optional override for the TAC quality policy id (CLI ``--policy``).
@@ -272,28 +204,13 @@ def resolve_validation_policies(
     if resolved is None:
         msg = f"unknown conversion profile {profile!r}"
         raise ProfileResolveError(msg)
-    pair = _POLICY_BY_EMIT.get(resolved.emit_key)
-    if pair is None:
-        msg = f"no policy binding for profile {resolved.canonical!r}"
-        raise ProfileResolveError(msg)
-    tac_id, iwxxm_id = pair
-    product_u = (product or "").strip().upper()
-    if product_u == "TAF" and tac_id == "annex3-metar-quality":
-        tac_id = _TAF_PROB_PERIOD_INFO if _uses_taf_prob_period_info(resolved.emit_key) else "annex3-taf-quality"
-    elif product_u == "SIGMET" and tac_id == "annex3-metar-quality":
-        tac_id = "annex3-sigmet-quality"
-    elif product_u == "AIRMET" and tac_id == "annex3-metar-quality":
-        tac_id = "annex3-airmet-quality"
-    elif product_u == "VAA" and tac_id == "annex3-metar-quality":
-        tac_id = "annex3-vaa-quality"
-    elif product_u == "TCA" and tac_id == "annex3-metar-quality":
-        tac_id = "annex3-tca-quality"
+    product_l = (product or "").strip().lower()
+    quality = product_l if product_l in {"taf", "sigmet", "airmet", "vaa", "tca"} else "metar"
+    tac_id = f"annex3-{quality}-quality"
+    iwxxm_id = "annex3-iwxxm-output"
     keys = {resolved.emit_key, resolved.canonical, profile.strip()}
     for overlay in _load_profile_overlays():
         if keys.isdisjoint(overlay.profiles):
-            continue
-        shares_annex3 = pair == _ANNEX3_POLICIES and overlay.extends == "annex3"
-        if overlay.extends != resolved.emit_key and not shares_annex3:
             continue
         if overlay.tac_quality_policy_id:
             tac_id = overlay.tac_quality_policy_id

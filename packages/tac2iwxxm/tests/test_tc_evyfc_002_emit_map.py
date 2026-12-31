@@ -11,14 +11,14 @@ from tac2iwxxm.convert import convert
 from tac2iwxxm.emit_map import (
     ENV_EMIT_MAP_DIR,
     EmitMapError,
-    _parse_emit_map,
-    _resolve_python_plugin,
     check_emit_map_overlay_dir,
     clear_emit_map_catalog_cache,
     emit_with_map,
     load_emit_map_catalog,
     resolve_emit_map,
 )
+from tac2iwxxm.emit_map.map_parser import parse_emit_map
+from tac2iwxxm.emit_map.plugins import resolve_python_plugin
 from tac2iwxxm.profiles.annex3 import emit_metar_speci_annex3
 from tac2iwxxm.slot_builders.metar_speci import parse_metar_speci
 
@@ -54,16 +54,6 @@ def test_tc_evyfc_002_emit_with_map_matches_plugin() -> None:
 def test_tc_evyfc_002_speci_uses_same_map() -> None:
     mapped = resolve_emit_map(profile="ICAO_2025", product="SPECI", iwxxm_version="2023-1")
     assert mapped.id == "annex3-metar-speci-emit"
-
-
-def test_load_catalog_has_us_and_ca() -> None:
-    catalog = load_emit_map_catalog()
-    assert "iwxxm-us-metar-speci-emit" in catalog
-    assert "ca-eccc-metar-speci-emit" in catalog
-    us = resolve_emit_map(profile="US_FAA_NWS", product="METAR", iwxxm_version="2025-2")
-    assert "iwxxm_us" in us.plugin
-    ca = resolve_emit_map(profile="ca_eccc", product="METAR", iwxxm_version="3.0.0")
-    assert "ca_eccc" in ca.plugin
 
 
 def test_emit_map_missing_raises() -> None:
@@ -114,14 +104,14 @@ def test_check_emit_map_overlay_not_dir(tmp_path: Path) -> None:
 
 def test_parse_errors() -> None:
     with pytest.raises(EmitMapError, match="mapping"):
-        _parse_emit_map([], source_path="x")
+        parse_emit_map([], source_path="x")
     with pytest.raises(EmitMapError, match="id"):
-        _parse_emit_map(
+        parse_emit_map(
             {"profiles": ["annex3"], "products": ["METAR"], "plugin": "python:a:b"},
             source_path="x",
         )
     with pytest.raises(EmitMapError, match="kind"):
-        _parse_emit_map(
+        parse_emit_map(
             {
                 "id": "bad",
                 "kind": "xml_template",
@@ -132,11 +122,11 @@ def test_parse_errors() -> None:
             source_path="x",
         )
     with pytest.raises(EmitMapError, match="python:"):
-        _resolve_python_plugin("not-python")
+        resolve_python_plugin("not-python")
     with pytest.raises(EmitMapError, match="module:attr"):
-        _resolve_python_plugin("python:onlymodule")
+        resolve_python_plugin("python:onlymodule")
     with pytest.raises(EmitMapError, match="not callable"):
-        _resolve_python_plugin("python:tac2iwxxm.emit_map:ENV_EMIT_MAP_DIR")
+        resolve_python_plugin("python:tac2iwxxm.emit_map:ENV_EMIT_MAP_DIR")
 
 
 def test_overlay_unknown_extends(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -166,11 +156,6 @@ def test_cli_emit_map_overlay() -> None:
     assert main(["--check-overlay", str(_EMIT_OVERLAY_DIR), "--overlay-kind", "emit-map"]) == 0
 
 
-def test_national_profile_routes_annex3_map() -> None:
-    mapped = resolve_emit_map(profile="au_bom", product="METAR", iwxxm_version="2025-2")
-    assert mapped.id == "annex3-metar-speci-emit"
-
-
 def test_restore_env_after_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv(ENV_EMIT_MAP_DIR, "prior")
     check_emit_map_overlay_dir(tmp_path)
@@ -192,7 +177,7 @@ def test_overlay_non_mapping(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_optional_list_errors() -> None:
-    from tac2iwxxm.emit_map import _optional_string_list, _require_string_list
+    from tac2iwxxm.emit_map.map_parser import _optional_string_list, _require_string_list
 
     with pytest.raises(EmitMapError, match="non-empty list"):
         _optional_string_list([], label="profiles")
@@ -204,7 +189,7 @@ def test_optional_list_errors() -> None:
 
 def test_bad_plugin_string() -> None:
     with pytest.raises(EmitMapError, match="plugin must be"):
-        _parse_emit_map(
+        parse_emit_map(
             {
                 "id": "x",
                 "profiles": ["annex3"],
@@ -217,11 +202,12 @@ def test_bad_plugin_string() -> None:
 
 def test_empty_module_attr() -> None:
     with pytest.raises(EmitMapError, match="module:attr"):
-        _resolve_python_plugin("python::attr")
+        resolve_python_plugin("python::attr")
 
 
 def test_new_map_missing_fields_via_layer() -> None:
-    from tac2iwxxm.emit_map import EmitMap, _layer_overlay
+    from tac2iwxxm.emit_map import EmitMap
+    from tac2iwxxm.emit_map.catalog import _layer_overlay
 
     mapped = EmitMap(
         id="x",
@@ -237,7 +223,8 @@ def test_new_map_missing_fields_via_layer() -> None:
 
 
 def test_extends_must_be_string() -> None:
-    from tac2iwxxm.emit_map import EmitMap, _layer_overlay
+    from tac2iwxxm.emit_map import EmitMap
+    from tac2iwxxm.emit_map.catalog import _layer_overlay
 
     mapped = EmitMap(
         id="x",
@@ -314,8 +301,6 @@ def test_tc_evyfc_002_sigmet_emit_map_no_product_kw() -> None:
     mapped = resolve_emit_map(profile="ICAO_2025", product="SIGMET", iwxxm_version="2025-2")
     assert mapped.id == "annex3-sigmet-emit"
     assert mapped.pass_product is False
-    us = resolve_emit_map(profile="US_FAA_NWS", product="SIGMET", iwxxm_version="2025-2")
-    assert mapped.id != us.id or "iwxxm_us" in us.plugin
     from tac2iwxxm.profiles.annex3_emit.sigmet import emit_sigmet_annex3
     from tac2iwxxm.slot_builders.sigmet_airmet import parse_sigmet
 
@@ -330,8 +315,6 @@ def test_tc_evyfc_002_airmet_vaa_tca_emit_maps() -> None:
     airmet = resolve_emit_map(profile="ICAO_2025", product="AIRMET", iwxxm_version="2025-2")
     assert airmet.id == "annex3-airmet-emit"
     assert airmet.pass_product is False
-    assert resolve_emit_map(profile="US_FAA_NWS", product="AIRMET", iwxxm_version="2025-2").id == "iwxxm-us-airmet-emit"
-    assert resolve_emit_map(profile="ca_eccc", product="AIRMET", iwxxm_version="3.0.0").id == "ca-eccc-airmet-emit"
     assert resolve_emit_map(profile="ICAO_2025", product="VAA", iwxxm_version="2025-2").id == "annex3-vaa-emit"
     assert resolve_emit_map(profile="ICAO_2025", product="TCA", iwxxm_version="2025-2").id == "annex3-tca-emit"
     from tac2iwxxm.profiles.annex3_emit.airmet import emit_airmet_annex3
@@ -346,7 +329,7 @@ def test_tc_evyfc_002_airmet_vaa_tca_emit_maps() -> None:
 
 def test_pass_product_must_be_bool() -> None:
     with pytest.raises(EmitMapError, match="pass_product"):
-        _parse_emit_map(
+        parse_emit_map(
             {
                 "id": "x",
                 "profiles": ["annex3"],
@@ -361,6 +344,6 @@ def test_pass_product_must_be_bool() -> None:
 def test_plugin_cache_hit() -> None:
     clear_emit_map_catalog_cache()
     ref = "python:tac2iwxxm.profiles.annex3:emit_metar_speci_annex3"
-    first = _resolve_python_plugin(ref)
-    second = _resolve_python_plugin(ref)
+    first = resolve_python_plugin(ref)
+    second = resolve_python_plugin(ref)
     assert first is second

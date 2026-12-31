@@ -50,4 +50,4 @@ def hatch_tca(tac_text: str, product: str) -> list[Issue]:
     del product
     from tac_validate.product_rules_pkg.tca import _check_tca
 
-    return _check_tca(tac_text, profile=lint_profile.get())
+    return _check_tca(tac_text)

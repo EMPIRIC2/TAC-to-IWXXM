@@ -9,12 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
-from tac2iwxxm.conversion_templates import (
-    FIRST_PARTY_TEMPLATES,
-    ConversionTemplate,
-    list_first_party_templates,
-)
-from tac2iwxxm.profile_registry import shipped_product_semantic_wire_ids
+from tac2iwxxm.conversion_templates import ConversionTemplate, list_first_party_templates
+from tac2iwxxm.conversion_templates.catalog import FIRST_PARTY_TEMPLATES
+from tac2iwxxm.profile_registry import CANONICAL_ICAO_2025
 
 LibraryKind = Literal[
     "conversion",
@@ -45,7 +42,7 @@ def canonical_national_line_ids() -> tuple[str, ...]:
         Sorted OpenAPI-style ids such as ``ICAO_2025``.
     """
     # FR-019..022 / M1: first-party library seeds follow the product ship list.
-    return shipped_product_semantic_wire_ids()
+    return (CANONICAL_ICAO_2025.upper(),)
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,12 +141,12 @@ def _seed_body(kind: LibraryKind, national_line: str) -> dict[str, Any]:
         Return value.
     """
     if kind == "conversion":
-        from tac2iwxxm.conversion_schema_blocks import schema_blocks_for_national_line
+        from tac2iwxxm.conversion_schema_blocks import load_conversion_schema_blocks
 
         templates = [t.to_dict() for t in list_first_party_templates()]
         return {
             "rules": templates,
-            "schema_blocks": schema_blocks_for_national_line(national_line),
+            "schema_blocks": load_conversion_schema_blocks()["blocks"],
             "note": "TAC groups must match an associated conversion rule (AC11).",
         }
     if kind == "tac_validation":

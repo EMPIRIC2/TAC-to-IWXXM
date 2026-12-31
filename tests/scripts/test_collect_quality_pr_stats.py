@@ -32,7 +32,7 @@ def test_normalize_sticky_profile_fallback_when_canonical_raises(
         "tac_validate.lint_profile_ids.canonical_lint_profile_id",
         _boom,
     )
-    assert mod.normalize_sticky_profile("  IwXxM_Us ") == "iwxxm_us"
+    assert mod.normalize_sticky_profile("  AnNeX3 ") == "annex3"
     assert mod.normalize_sticky_profile(None) == ""  # type: ignore[arg-type]
 
 
@@ -161,7 +161,7 @@ cases:
     product: METAR
     profile: annex3
 - status: pass
-  meta: {product: SPECI, profile: iwxxm_us}
+  meta: {product: SPECI, profile: annex3}
 - status: needs-fixture
   meta: {product: TAF, profile: annex3}
 - status: oos
@@ -184,7 +184,7 @@ cases:
     assert ("TAF", "annex3") not in counts
     assert ("SIGMET", "annex3") not in counts
     assert counts.get(("METAR", "annex3"), [0, 0, 0, 0])[3] == 0
-    assert counts[("SPECI", "iwxxm_us")][0] >= 1
+    assert counts[("SPECI", "annex3")][0] >= 1
     assert counts[("AIRMET", "annex3")][1] >= 1
     assert counts[("SWXA", "annex3")][1] >= 1
     assert counts[("VAA", "annex3")][2] >= 1
@@ -225,7 +225,6 @@ def test_main_writes_summaries(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     rc = mod.main(["--repo-root", str(ROOT), "--out", str(out)])
     assert rc == 0
     assert (out / "annex3-golden" / "quality-summary.json").is_file()
-    assert (out / "iwxxm_us-golden" / "quality-summary.json").is_file()
     assert (out / "quality-matrix" / "quality-summary.json").is_file()
 
 

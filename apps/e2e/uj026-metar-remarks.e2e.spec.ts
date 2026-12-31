@@ -28,7 +28,7 @@ test.describe('UJ-026: METAR REMARKS exclusion', () => {
     const codes = payload.reports[0].issues.map((i: { code?: string }) => i.code);
     expect(codes).toContain('REMARKS_EXCLUDED');
     const xml = payload.reports[0].iwxxm;
-    expect(xml).not.toContain('iwxxm-us:Addendum');
+    expect(xml).not.toContain('AO2');
   });
 
   test('UI: convert with RMK still yields results', async ({ page }) => {

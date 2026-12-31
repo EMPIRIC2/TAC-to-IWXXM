@@ -353,24 +353,20 @@ def test_tc_val_strict_019_airmet_time_that_the_rules_refuse_is_named(when: str)
     assert not validation_errors(str(result.xml))
 
 
-def test_tc_val_strict_019_national_text_is_named_by_the_other_profiles() -> None:
+def test_tc_val_strict_019_national_text_is_named() -> None:
     chart = _airmet(f"ISOL TS OBS {RING} TOP ABV FL100 NC RMK GFACN31")
     result, _ = _run(chart)
     assert left_out(result, chart) == ["RMK GFACN31"]
-    national, _ = _run(chart, "ca_eccc")
-    assert left_out(national, chart) == []
 
-    outlook = (FIXTURES / "profiles/US_FAA_NWS/AIRMET/valid/airmet_ice_outlook.tac").read_text(encoding="utf-8")
+    outlook = (FIXTURES / "regional_formats/airmet_ice_outlook.tac").read_text(encoding="utf-8")
     result, _ = _run(outlook)
     assert left_out(result, outlook)[0].startswith("OTLK VALID 2100/0300 MOD ICE")
     assert not validation_errors(str(result.xml))
 
-    states = (FIXTURES / "profiles/US_FAA_NWS/SIGMET/valid/sigmet_conv_wst.tac").read_text(encoding="utf-8")
+    states = (FIXTURES / "regional_formats/sigmet_conv_wst.tac").read_text(encoding="utf-8")
     result, _ = _run(states)
     assert left_out(result, states) == ["11C", "NE SD", "AREA TS"]
     assert not validation_errors(str(result.xml))
-    national, _ = _run(states, "iwxxm_us")
-    assert left_out(national, states) == []
 
 
 @pytest.mark.parametrize(

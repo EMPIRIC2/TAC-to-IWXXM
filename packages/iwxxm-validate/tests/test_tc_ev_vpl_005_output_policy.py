@@ -160,7 +160,7 @@ def test_overlay_catalog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_apply_output_policy_drops_ignored_assert_and_keeps_xsd() -> None:
-    from iwxxm_validate.models import Issue, StageResult, ValidationReport
+    from iwxxm_validate.models import Issue, ValidationReport
     from iwxxm_validate.policy import OutputPolicyDocument, apply_output_policy_to_report
 
     catalog = load_output_policy_catalog()
@@ -182,16 +182,6 @@ def test_apply_output_policy_drops_ignored_assert_and_keeps_xsd() -> None:
             Issue(severity="error", code="XML_SYNTAX_ERROR", message="syntax", layer="xsd"),
             Issue(severity="warning", code="SCHEMATRON_SKIPPED", message="skip", layer="schematron"),
         ],
-        stages=[
-            StageResult(
-                stage="schematron",
-                label="Schematron",
-                ok=False,
-                issues=[
-                    Issue(severity="error", code="AIRMET.AIRMET-1", message="assert", layer="schematron"),
-                ],
-            )
-        ],
     )
 
     def _apply(policy_id: str) -> ValidationReport:
@@ -206,8 +196,6 @@ def test_apply_output_policy_drops_ignored_assert_and_keeps_xsd() -> None:
 
     narrowed = _apply("narrow-out")
     assert [issue.code for issue in narrowed.issues] == ["XML_SYNTAX_ERROR", "SCHEMATRON_SKIPPED"]
-    assert narrowed.stages[0].issues == []
-    assert narrowed.stages[0].ok is True
 
     identity = _apply("annex3-iwxxm-output")
     assert [issue.code for issue in identity.issues] == [
@@ -290,7 +278,7 @@ def test_extension_header_layers_ignore_for_profile(tmp_path: Path, monkeypatch:
     scoped = load_output_policy_catalog("annex3")
     assert scoped["annex3-iwxxm-output"].select == ("AIRMET.AIRMET-1",)
     assert scoped["annex3-iwxxm-output"].ignore == ("AIRMET.AIRMET-2",)
-    other = load_output_policy_catalog("ca_eccc")
+    other = load_output_policy_catalog("other")
     assert other["annex3-iwxxm-output"].ignore == ()
 
     (overlay / "layer.yaml").write_text(

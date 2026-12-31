@@ -7,14 +7,12 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit._common import *
-from tac2iwxxm.profiles.annex3_emit.sigmet import (
-    _hazard_stamp,
-    _near_validity_start,
-    _sequence_number,
-    _sigmet_geometry_xml,
-    _sigmet_motion_xml,
-)
+from tac2iwxxm.profiles.annex3_emit.sigmet.geometry import sigmet_geometry_xml
+from tac2iwxxm.profiles.annex3_emit.sigmet.hazard_times import hazard_times, time_near_validity_start
+from tac2iwxxm.profiles.annex3_emit.sigmet.header import sequence_number
+from tac2iwxxm.profiles.annex3_emit.sigmet.motion import sigmet_motion_xml
+from tac2iwxxm.profiles.annex3_emit.xml_values import namespace_of
+from tac2iwxxm.profiles.code_lists import AIR_PHENOM_HREF
 
 
 def _airmet_surface_xml(ir: dict[str, Any]) -> str:
@@ -86,14 +84,13 @@ def _airmet_evolving_member_xml(
     str
         Return value.
     """
-    # ruff: noqa: F403, F405
     intensity = str(area_ir.get("intensity_change", "NO_CHANGE"))
-    geometry = _sigmet_geometry_xml(
+    geometry = sigmet_geometry_xml(
         area_ir,
         fir=fir,
         gid=f"cond.{fir.lower()}.{member_suffix}",
     )
-    motion = _sigmet_motion_xml(area_ir)
+    motion = sigmet_motion_xml(area_ir)
     return f"""      <iwxxm:member>
         <iwxxm:AIRMETEvolvingCondition gml:id="cond.{fir.lower()}.{member_suffix}" intensityChange="{escape(intensity)}">{geometry}{motion}{_airmet_surface_xml(area_ir)}
         </iwxxm:AIRMETEvolvingCondition>
@@ -107,7 +104,6 @@ def _airmet_analysis_collection_xml(
     collection_suffix: str,
     time_indicator: str,
     areas: list[dict[str, Any]],
-    outlook: dict[str, Any] | None = None,
 ) -> str:
     """
     Internal helper ``_airmet_analysis_collection_xml``.
@@ -129,17 +125,12 @@ def _airmet_analysis_collection_xml(
     areas : list[dict[str, Any]]
         Argument ``areas``.
 
-    outlook : dict[str, Any] | None, optional
-        Outlook area. IWXXM has room for one analysis, so it is one more member of it.
-
     Returns
     -------
     str
         Return value.
     """
     named = [(f"{collection_suffix}.{index}", area) for index, area in enumerate(areas, start=1)]
-    if outlook is not None:
-        named.append(("outlook.1", outlook))
     members = "\n".join(_airmet_evolving_member_xml(area, fir=fir, member_suffix=suffix) for suffix, area in named)
     return f"""  <iwxxm:analysis>
     <iwxxm:AIRMETEvolvingConditionCollection gml:id="evolving.{fir.lower()}.{collection_suffix}" timeIndicator="{escape(time_indicator)}">
@@ -150,13 +141,7 @@ def _airmet_analysis_collection_xml(
 """
 
 
-def emit_airmet_annex3(
-    ir: dict[str, Any],
-    *,
-    iwxxm_version: str,
-    phenomenon_href: str | None = None,
-    with_outlook: bool = False,
-) -> str:
+def emit_airmet_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     """
     Emit an IWXXM AIRMET document (F6.d / F24 A3 geometry fidelity / #731).
 
@@ -168,21 +153,15 @@ def emit_airmet_annex3(
     iwxxm_version : str
         IWXXM release line.
 
-    phenomenon_href : str | None, optional
-        Phenomenon codelist href.
-
-    with_outlook : bool, optional
-        True to write the outlook, which only the US profile does.
-
     Returns
     -------
     str
         An IWXXM AIRMET document (F6.d / F24 A3 geometry fidelity / #731).
     """
-    ns = _ns(iwxxm_version)
+    ns = namespace_of(iwxxm_version)
     fir = str(ir["fir"])
     mwo = str(ir["mwo"])
-    issue, begin, end = _hazard_stamp(ir, "airmet")
+    issue, begin, end = hazard_times(ir)
     cancel = bool(ir.get("cancel"))
     override = ir.get("report_status")
     status = str(override) if override in {"NORMAL", "AMENDMENT", "CORRECTION"} else "NORMAL"
@@ -241,7 +220,7 @@ def emit_airmet_annex3(
       </aixm:timeSlice>
     </aixm:Airspace>
   </iwxxm:issuingAirTrafficServicesRegion>
-  <iwxxm:sequenceNumber>{_sequence_number(ir, "sequence")}</iwxxm:sequenceNumber>
+  <iwxxm:sequenceNumber>{sequence_number(ir, "sequence")}</iwxxm:sequenceNumber>
   <iwxxm:validPeriod>
     <gml:TimePeriod gml:id="t.valid">
       <gml:beginPosition>{begin}</gml:beginPosition>
@@ -259,6 +238,7 @@ def emit_airmet_annex3(
             int(ir["cancelled_from_hour"]),
             int(ir["cancelled_from_minute"]),
             legacy="2012-08",
+            period_start_day=int(ir["cancelled_from_day"]),
         )
         c_end = iso_stamp(
             ir,
@@ -266,10 +246,11 @@ def emit_airmet_annex3(
             int(ir["cancelled_to_hour"]),
             int(ir["cancelled_to_minute"]),
             legacy="2012-08",
+            period_start_day=int(ir["cancelled_from_day"]),
         )
         return (
             units.format(cancel_attr='\n    isCancelReport="true"')
-            + f"""  <iwxxm:cancelledReportSequenceNumber>{_sequence_number(ir, "cancelled_sequence")}</iwxxm:cancelledReportSequenceNumber>
+            + f"""  <iwxxm:cancelledReportSequenceNumber>{sequence_number(ir, "cancelled_sequence")}</iwxxm:cancelledReportSequenceNumber>
   <iwxxm:cancelledReportValidPeriod>
     <gml:TimePeriod gml:id="t.cancelled">
       <gml:beginPosition>{c_begin}</gml:beginPosition>
@@ -283,29 +264,23 @@ def emit_airmet_annex3(
     if ir.get("no_weather"):
         return units.format(cancel_attr="") + "</iwxxm:AIRMET>\n"
 
-    phenom = phenomenon_href or _AIR_PHENOM_HREF.format(code=ir["phenomenon"])
+    phenom = AIR_PHENOM_HREF.format(code=ir["phenomenon"])
     time_indicator = str(ir.get("time_indicator", "OBSERVATION"))
-    outlook_raw = ir.get("outlook") if with_outlook else None
     area_list_raw = ir.get("areas")
-    outlook_ir: dict[str, Any] | None = cast(dict[str, Any], outlook_raw) if isinstance(outlook_raw, dict) else None
     area_list: list[dict[str, Any]] = []
     if isinstance(area_list_raw, list):
         area_list.extend(
             cast(dict[str, Any], obj) for obj in cast(list[object], area_list_raw) if isinstance(obj, dict)
         )
-    has_multi = len(area_list) > 1
-    has_outlook = outlook_ir is not None
-    obs_areas = area_list or [ir]
-
-    if not has_multi and not has_outlook:
+    if len(area_list) <= 1:
         intensity = str(ir.get("intensity_change", "NO_CHANGE"))
-        geometry = _sigmet_geometry_xml(ir, fir=fir)
-        motion = _sigmet_motion_xml(ir)
+        geometry = sigmet_geometry_xml(ir, fir=fir)
+        motion = sigmet_motion_xml(ir)
         phenomenon_time = '      <iwxxm:phenomenonTime nilReason="http://codes.wmo.int/common/nil/missing"/>'
         if ir.get("hazard_hhmm"):
             phenomenon_time = f"""      <iwxxm:phenomenonTime>
         <gml:TimeInstant gml:id="t.phen">
-          <gml:timePosition>{_near_validity_start(begin, str(ir["hazard_hhmm"]))}</gml:timePosition>
+          <gml:timePosition>{time_near_validity_start(begin, str(ir["hazard_hhmm"]))}</gml:timePosition>
         </gml:TimeInstant>
       </iwxxm:phenomenonTime>"""
         obs_analysis = f"""  <iwxxm:analysis>
@@ -324,8 +299,7 @@ def emit_airmet_annex3(
             fir=fir,
             collection_suffix="obs",
             time_indicator=time_indicator,
-            areas=obs_areas,
-            outlook=outlook_ir,
+            areas=area_list,
         )
 
     return (

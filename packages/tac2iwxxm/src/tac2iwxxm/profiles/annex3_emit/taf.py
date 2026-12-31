@@ -8,8 +8,9 @@ from typing import Any, cast
 from xml.sax.saxutils import escape
 
 from tac2iwxxm.location_indicator import location_indicator_xml
-from tac2iwxxm.profiles.annex3_emit._common import *
 from tac2iwxxm.profiles.annex3_emit.taf_cloud import taf_cloud_block
+from tac2iwxxm.profiles.annex3_emit.xml_values import namespace_of
+from tac2iwxxm.profiles.code_lists import NIL_HREF, WX_HREF, YUDO_ELEV_M, YUDO_NAME, YUDO_POS
 from tac2iwxxm.taf_time_links import base_forecast_phenomenon_href
 from tac2iwxxm.visibility_measure import prevailing_from_statute_miles
 
@@ -47,7 +48,6 @@ def _taf_time_prefix(ir: dict[str, Any], day: int | None = None) -> str:
     str
         Return value.
     """
-    # ruff: noqa: F403, F405
     from tac2iwxxm.time_anchor import anchored_prefix
 
     day_value = int(ir.get("issue_day") or 1) if day is None else int(day)
@@ -92,14 +92,13 @@ def _taf_period(ir: dict[str, Any], *, from_key: str = "valid") -> tuple[str, st
     tuple[str, str]
         Return value.
     """
-    from tac2iwxxm.time_anchor import period_end_prefix
+    from tac2iwxxm.time_anchor import iso_stamp, period_end_prefix
 
     begin_day = int(ir[f"{from_key}_from_day"])
     end_day = int(ir[f"{from_key}_to_day"])
     legacy = _taf_legacy_prefix(ir)
-    begin_prefix = _taf_time_prefix(ir, begin_day)
     end_prefix = period_end_prefix(ir, begin_day, end_day, legacy=legacy)
-    begin = f"{begin_prefix}-{begin_day:02d}T{int(ir[f'{from_key}_from_hour']):02d}:00:00Z"
+    begin = iso_stamp(ir, begin_day, int(ir[f"{from_key}_from_hour"]), 0, legacy=legacy, period_start_day=begin_day)
     end = f"{end_prefix}-{end_day:02d}T{int(ir[f'{from_key}_to_hour']):02d}:00:00Z"
     return begin, end
 
@@ -124,13 +123,13 @@ def _taf_aerodrome_block(station: str, *, include_arp: bool) -> str:
     name = ""
     arp = ""
     if station == "YUDO":
-        name = f"\n          <aixm:name>{_YUDO_NAME}</aixm:name>"
+        name = f"\n          <aixm:name>{YUDO_NAME}</aixm:name>"
         if include_arp:
             arp = f"""
           <aixm:ARP>
             <aixm:ElevatedPoint gml:id="arp.{station.lower()}" srsDimension="2" axisLabels="Lat Long" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
-              <gml:pos>{_YUDO_POS}</gml:pos>
-              <aixm:elevation uom="M">{_YUDO_ELEV_M}</aixm:elevation>
+              <gml:pos>{YUDO_POS}</gml:pos>
+              <aixm:elevation uom="M">{YUDO_ELEV_M}</aixm:elevation>
               <aixm:verticalDatum>EGM_96</aixm:verticalDatum>
             </aixm:ElevatedPoint>
           </aixm:ARP>"""
@@ -235,9 +234,9 @@ def _taf_weather_block(fcst: dict[str, Any]) -> str:
     if not isinstance(codes, list) or not codes:
         return ""
     if codes == ["NSW"]:
-        return f'      <iwxxm:weather nilReason="{_NIL_HREF.format(reason="nothingOfOperationalSignificance")}"/>\n'
+        return f'      <iwxxm:weather nilReason="{NIL_HREF.format(reason="nothingOfOperationalSignificance")}"/>\n'
     return "".join(
-        f'      <iwxxm:weather xlink:href="{escape(_WX_HREF.format(code=str(code)))}"/>\n'
+        f'      <iwxxm:weather xlink:href="{escape(WX_HREF.format(code=str(code)))}"/>\n'
         for code in cast(list[Any], codes)
     )
 
@@ -336,12 +335,6 @@ def _taf_visibility_block(fcst: dict[str, Any]) -> str:
     str
         XML fragment, or empty when no visibility should be emitted.
     """
-    display_uom = fcst.get("visibility_display_uom")
-    if isinstance(display_uom, str):
-        vis = f'      <iwxxm:prevailingVisibility uom="{display_uom}">{fcst["visibility_display_value"]}</iwxxm:prevailingVisibility>\n'
-        if fcst.get("visibility_above"):
-            vis += "      <iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>\n"
-        return vis
     if fcst.get("visibility_m") is not None:
         vis = f'      <iwxxm:prevailingVisibility uom="m">{fcst["visibility_m"]}</iwxxm:prevailingVisibility>\n'
         if fcst.get("visibility_above"):
@@ -356,12 +349,7 @@ def _taf_visibility_block(fcst: dict[str, Any]) -> str:
     return ""
 
 
-def emit_taf_annex3(
-    ir: dict[str, Any],
-    *,
-    iwxxm_version: str,
-    forecast_extension: str = "",
-) -> str:
+def emit_taf_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     """
     Emit a minimal IWXXM TAF document for the annex3 profile.
 
@@ -373,15 +361,12 @@ def emit_taf_annex3(
     iwxxm_version : str
         IWXXM release line.
 
-    forecast_extension : str, optional
-        Forecast extension XML.
-
     Returns
     -------
     str
         A minimal IWXXM TAF document for the annex3 profile.
     """
-    ns = _ns(iwxxm_version)
+    ns = namespace_of(iwxxm_version)
     station = str(ir["station"])
     issue = _taf_issue_stamp(ir)
     gml_id = f"taf.basic.{station.lower()}"
@@ -458,7 +443,7 @@ def emit_taf_annex3(
     # TAF-7 and TAF-8 ask for wind and cloud. A TAF that gives none says so with a nil.
     wind = (
         _taf_wind_block(base_wind_src)
-        or f'      <iwxxm:surfaceWind nilReason="{_NIL_HREF.format(reason="missing")}"/>\n'
+        or f'      <iwxxm:surfaceWind nilReason="{NIL_HREF.format(reason="missing")}"/>\n'
     )
     weather = "" if ir.get("cavok") else _taf_weather_block(ir)
     vis = ""
@@ -466,11 +451,11 @@ def emit_taf_annex3(
     if not ir.get("cavok"):
         vis = _taf_visibility_block(ir)
         cloud = taf_cloud_block(ir, gml_id=f"cloud.base.{station.lower()}")
-        cloud = cloud or f'      <iwxxm:cloud nilReason="{_NIL_HREF.format(reason="missing")}"/>\n'
+        cloud = cloud or f'      <iwxxm:cloud nilReason="{NIL_HREF.format(reason="missing")}"/>\n'
     base_fcst = f"""  <iwxxm:baseForecast>
     <iwxxm:MeteorologicalAerodromeForecast gml:id="fcst.base.{station.lower()}" cloudAndVisibilityOK="{cavok}">
       <iwxxm:phenomenonTime xlink:href="{base_forecast_phenomenon_href()}"/>
-{vis}{wind}{weather}{cloud}{_taf_temperature_block(ir)}{forecast_extension}    </iwxxm:MeteorologicalAerodromeForecast>
+{vis}{wind}{weather}{cloud}{_taf_temperature_block(ir)}    </iwxxm:MeteorologicalAerodromeForecast>
   </iwxxm:baseForecast>
 """
     changes = _taf_change_forecasts(ir, station)

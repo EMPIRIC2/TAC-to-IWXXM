@@ -1,4 +1,4 @@
-"""Match an incoming IWXXM file to the package its profile is allowed to use."""
+"""Match an incoming IWXXM file to the packages that the ICAO baseline accepts."""
 
 from __future__ import annotations
 
@@ -13,13 +13,7 @@ _FRAGMENT_TO_LINE: dict[str, str] = {
     "2023-1": "2023-1",
     "3.0": "3.0.0",
 }
-_ALLOWED_LINES: dict[str, frozenset[str]] = {
-    "annex3": frozenset({"2025-2", "2023-1"}),
-    "iwxxm_us": frozenset({"2025-2", "2023-1"}),
-    "ca_eccc": frozenset({"3.0.0"}),
-    "ca_msc_sigmet": frozenset({"3.0.0"}),
-    "us_nws_convective_sigmet": frozenset({"2025-2", "2023-1"}),
-}
+_ALLOWED_LINES = frozenset({"2025-2", "2023-1"})
 _KNOWN_NAMESPACE = re.compile(r"http://icao\.int/iwxxm/(2025-2|2023-1|3\.0)(?![0-9A-Za-z.-])")
 _ANY_NAMESPACE = re.compile(r"http://icao\.int/iwxxm/([^\"'\s<>]+)")
 _REJECTION = "This file uses an IWXXM package this profile does not accept."
@@ -52,7 +46,6 @@ def declared_release_line(xml_content: str) -> str | None:
 def apply_declared_package(
     xml_content: str,
     *,
-    profile: str,
     iwxxm_version: str,
 ) -> tuple[str, Issue | None]:
     """
@@ -62,8 +55,6 @@ def apply_declared_package(
     ----------
     xml_content : str
         IWXXM XML document.
-    profile : str
-        ``annex3``, ``iwxxm_us``, or ``ca_eccc``.
     iwxxm_version : str
         Release line requested by the caller.
 
@@ -71,11 +62,11 @@ def apply_declared_package(
     -------
     tuple[str, Issue | None]
         The requested line, and a plain-language error when the file declares
-        a different package or a package this profile does not allow. A
+        a different package or a package that is not allowed. A
         document with no IWXXM namespace keeps the requested line.
     """
     declared = declared_release_line(xml_content)
-    if declared is None or (declared == iwxxm_version and declared in _ALLOWED_LINES[profile]):
+    if declared is None or (declared == iwxxm_version and declared in _ALLOWED_LINES):
         return iwxxm_version, None
     return iwxxm_version, Issue(
         severity="error",

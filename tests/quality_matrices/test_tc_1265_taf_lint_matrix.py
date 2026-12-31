@@ -1,9 +1,4 @@
-"""TC-1265 — TAF lint quality matrices are ready cases, not scaffolds.
-
-Annex 3 TAF codes, plus the profile overlays that already exist:
-iwxxm_us BECMG and TEMPO limits, ca_eccc non-convective wind shear,
-and in_imd TX/TN omission.
-"""
+"""TC-1265 — TAF lint quality matrices are ready cases, not scaffolds."""
 
 from __future__ import annotations
 
@@ -24,7 +19,7 @@ def test_tc_1265_taf_lint_needs_fixture_cleared() -> None:
     by_rule: dict[str, list[RuleCase]] = {}
     for case in cases:
         by_rule.setdefault(case.rule_id, []).append(case)
-    assert len(by_rule) == 29
+    assert len(by_rule) == 25
     for rule_id, group in by_rule.items():
         assert len(group) == 20, rule_id
         assert {case.bucket for case in group} == set(BUCKETS)
@@ -38,6 +33,6 @@ def test_tc_1265_taf_lint_ready_smoke() -> None:
         for case in load_rule_cases_tree(_TAF_ROOT)
         if case.engine == "lint" and case.status == "ready"
     ]
-    assert len(ready) == 29 * 20
+    assert len(ready) == 25 * 20
     for case in ready:
         run_rule_case(case)

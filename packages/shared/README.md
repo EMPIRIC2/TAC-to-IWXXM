@@ -1,7 +1,6 @@
 # metar-shared
 
-Shared helpers for the TAC to IWXXM toolchain (inherit-factory ports, XML
-canonicalization, env/config utilities, TAC station/AHL patterns).
+Shared helpers for the TAC to IWXXM toolchain (XML canonicalization, env/config utilities, TAC station/AHL patterns).
 
 Install:
 

@@ -33,12 +33,6 @@ SOURCE_NAMES: dict[str, str] = {
     "vona-ahl-fm205": "WMO AHL and FM 205 VONA guidance",
     "fmh-1": "FMH-1 (US Federal Meteorological Handbook No. 1)",
     "eu-2017-373": "Commission Implementing Regulation (EU) 2017/373",
-    "faa-aim": "FAA Aeronautical Information Manual",
-    "nws-iwxxm-us": "NWS IWXXM-US",
-    "manobs-ca": "MANOBS (Canada)",
-    "manair-ca": "MANAIR (Canada)",
-    "eccc-iwxxm-ca": "ECCC IWXXM-CA",
-    "imd-mausam": "IMD Mausam",
 }
 
 

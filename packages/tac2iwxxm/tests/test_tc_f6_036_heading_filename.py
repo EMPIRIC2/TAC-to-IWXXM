@@ -6,11 +6,8 @@
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
 
-from tac2iwxxm.exchange_output import build_ca_eccc_output_spec
-
-from tac2iwxxm import convert, parse_ahl
+from tac2iwxxm import convert
 
 _BULLETIN = "SAUS31 KZNY 121200\nMETAR KJFK 121151Z 18012KT 9999 FEW020 15/07 Q1013=\n"
 _FAILED = "SAUS31 KZNY 121200\nMETAR KJFK 121151Z INVALID 18012KT 9999 FEW020 15/07 Q1013=\n"
@@ -92,8 +89,8 @@ def test_tc_f6_036_bulletin_convert_returns_gzip_filename() -> None:
     assert not name.startswith("A_SA")
 
 
-def test_tc_f6_036_no_heading_is_not_invented_and_canada_stays_xml() -> None:
-    """A bare report gets an empty bulletin id. The Canada datamart name stays .xml."""
+def test_tc_f6_036_no_heading_is_not_invented() -> None:
+    """A bare report gets an empty bulletin id."""
     result = convert(
         _BARE,
         product="METAR",
@@ -106,15 +103,6 @@ def test_tc_f6_036_no_heading_is_not_invented_and_canada_stays_xml() -> None:
     assert result.ok is True, result.issues
     assert 'translatedBulletinID=""' in (result.xml or "")
     assert result.suggested_filename is None
-    parts = parse_ahl("SAUS31 KZNY 121200")
-    spec = build_ca_eccc_output_spec(
-        product="METAR",
-        parts=parts,
-        issued_at=datetime(2026, 8, 1, 12, 0, tzinfo=UTC),
-    )
-    assert spec.suggested_filename is not None
-    assert spec.suggested_filename.endswith(".xml")
-    assert not spec.suggested_filename.endswith(".xml.gz")
 
 
 def test_tc_f6_036_bbb_heading_is_kept_on_the_filename() -> None:
@@ -134,16 +122,6 @@ def test_tc_f6_036_bbb_heading_is_kept_on_the_filename() -> None:
     name = result.suggested_filename or ""
     assert name.startswith("A_LAUS31KZNY121200RRA")
     assert name.endswith(".xml.gz")
-
-
-def test_tc_f6_036_canada_convert_does_not_return_the_gzip_name() -> None:
-    """The Canada datamart name stays on the output spec; convert does not add .xml.gz."""
-    result = convert(
-        _BULLETIN,
-        product="METAR",
-        profile="ca_eccc",
-    )
-    assert result.suggested_filename is None
 
 
 def test_tc_f6_036_failed_heading_without_a_centre_omits_yuzz() -> None:

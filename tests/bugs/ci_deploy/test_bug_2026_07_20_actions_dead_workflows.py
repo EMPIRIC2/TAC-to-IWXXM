@@ -112,7 +112,6 @@ def test_bug_2026_07_20_sync_rejects_stale_hash_without_no_verify(
         "iwxxm-codelists",
         "iwxxm-modelling",
         "iwxxm-translation",
-        "iwxxm-us",
     ):
         shutil.copytree(fixture, repo / "vendor" / "schemas" / name)
 
@@ -151,13 +150,6 @@ def test_bug_2026_07_20_sync_rejects_stale_hash_without_no_verify(
                         "commit_sha": "f" * 40,
                         "local_path": "vendor/schemas/iwxxm-translation",
                         "tree_sha256": good,
-                    },
-                    "iwxxm-us": {
-                        "source_url": "https://example.invalid/iwxxm-us.tgz",
-                        "tag": "3.0",
-                        "local_path": "vendor/schemas/iwxxm-us",
-                        "tree_sha256": good,
-                        "archive_sha256": "0" * 64,
                     },
                 },
             },

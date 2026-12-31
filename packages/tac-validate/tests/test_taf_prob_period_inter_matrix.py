@@ -4,12 +4,9 @@ Dimensions (validation-only; lint does not mutate durable state):
   S  success - PROB TEMPO / period / INTER -> PROB_PRESENT info
   F  failure - INVALID_PROB for bare / BECMG / FM / PROB50;
      MISSING_CHANGE_PERIOD for INTER-no-period
-  V+ validation pass under annex3 and cited national prefers
+  V+ validation pass under annex3
   V- validation fail stays error (not softened)
-  M  N/A as CRUD - covered as prefer-profile resolve create/update semantics
-
-No Europe blanket: unmapped EU station (LFPG) uses base Annex 3 path, which
-also accepts standalone PROB+period as PROB_PRESENT (not a regional soften).
+  M  catalog and policy severity
 
 [Corpus: product §F20] [Corpus: domain] [Corpus: config/rules] [Corpus: tests]
 """
@@ -20,7 +17,6 @@ import pytest
 from tac_validate.api import lint, lint_with_profile
 from tac_validate.issue_registry import by_code
 from tac_validate.quality_policy_bind import resolve_tac_quality_policy_id
-from tac_validate.station_scoped_policy import resolve_profile_for_station
 from tac_validate.taf_prob import ProbGroupKind, classify_probability_group
 
 # --- fixtures ----------------------------------------------------------------
@@ -30,7 +26,7 @@ _PERIOD = "TAF CYOW 311440Z 3115/0118 VRB03KT P6SM FEW050 PROB30 0108/0112 1SM B
 _PERIOD_US = "TAF KSGF 301720Z 3018/0124 18008KT P6SM SCT050 PROB30 0106/0112 2SM BR="
 _PERIOD_UK = "TAF EGPF 311100Z 3112/0118 24012KT 9999 SCT025 PROB30 0103/0109 6000 RADZ BKN008="
 _PERIOD_AU = "TAF YPAD 301800Z 3018/3118 18010KT 9999 SCT030 PROB30 3106/3112 4000 SHRA="
-_PERIOD_EU_UNMAPPED = "TAF LFPG 301800Z 3018/3118 26012KT 9999 SCT030 PROB30 3106/3112 4000 SHRA="
+_PERIOD_EU = "TAF LFPG 301800Z 3018/3118 26012KT 9999 SCT030 PROB30 3106/3112 4000 SHRA="
 _INTER = "TAF NVVA 310500Z 3106/0106 11010KT 9999 SCT020 BKN040 PROB30 INTER 3106/3112 9000 SHRA BKN018="
 _INTER_AU = "TAF YSSY 301800Z 3018/3118 18010KT 9999 SCT030 PROB40 INTER 3106/3112 4000 SHRA="
 _BARE = "TAF MZBZ 081200Z 0812/0912 12010KT 9999 FEW020 PROB30 4000 TSRA="
@@ -38,13 +34,6 @@ _INTER_NO_PERIOD = "TAF NVVA 310500Z 3106/0106 11010KT 9999 SCT020 PROB30 INTER 
 _BECMG = "TAF HKJK 302300Z 3100/0106 02005KT 9999 BKN020 PROB30 BECMG 3114/3117 -RA FEW022CB BKN080="
 _FM = "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 PROB40 FM160200 15010MPS="
 _PROB50 = "TAF YUDO 151800Z 1600/1618 13005MPS 9000 BKN020 PROB50 TEMPO 1608/1612 2000 RADZ="
-
-_CITED_PREFERS = (
-    ("KSGF", "iwxxm_us", _PERIOD_US),
-    ("CYOW", "ca_eccc", _PERIOD),
-    ("EGPF", "uk_metoffice", _PERIOD_UK),
-    ("YPAD", "au_bom", _PERIOD_AU),
-)
 
 
 def _codes(report: object) -> set[str]:
@@ -69,30 +58,12 @@ def _assert_invalid_prob(report: object) -> None:
 
 @pytest.mark.parametrize(
     "tac",
-    [_TEMPO, _PERIOD, _INTER, _INTER_AU, _PERIOD_EU_UNMAPPED],
-    ids=["tempo", "period", "inter_nvva", "inter_au", "period_eu_unmapped"],
+    [_TEMPO, _PERIOD, _PERIOD_US, _PERIOD_UK, _PERIOD_AU, _PERIOD_EU, _INTER, _INTER_AU],
+    ids=["tempo", "period", "period_us", "period_uk", "period_au", "period_eu", "inter_nvva", "inter_au"],
 )
 def test_s_annex3_accepts_valid_prob_forms(tac: str) -> None:
-    """S x V+: Annex 3 base accepts TEMPO / period / INTER (no Europe soften)."""
-    _assert_prob_present_ok(lint(tac, product="TAF", profile="annex3"))
-
-
-@pytest.mark.parametrize(
-    ("station", "profile", "tac"),
-    _CITED_PREFERS,
-    ids=[p[1] for p in _CITED_PREFERS],
-)
-def test_s_cited_national_prefer_accepts_period(station: str, profile: str, tac: str) -> None:
-    """S x V+: cited national prefers remap standalone PROB+period (#1555)."""
-    assert resolve_profile_for_station(station) == profile
-    assert resolve_tac_quality_policy_id(profile, product="TAF") == ("taf-prob-period-info-quality")
+    """S x V+: Annex 3 base accepts TEMPO / period / INTER."""
     _assert_prob_present_ok(lint_with_profile(tac, product="TAF", profile="annex3"))
-
-
-def test_s_no_europe_blanket_prefix() -> None:
-    """S: LFPG stays unmapped - acceptance is base Annex 3, not EU prefer."""
-    assert resolve_profile_for_station("LFPG") is None
-    _assert_prob_present_ok(lint(_PERIOD_EU_UNMAPPED, product="TAF", profile="annex3"))
 
 
 # --- F / V- failure modes (INVALID_PROB stays error) -------------------------
@@ -113,17 +84,6 @@ def test_f_inter_missing_period_is_missing_change_period() -> None:
     codes = _codes(lint(_INTER_NO_PERIOD, product="TAF", profile="annex3"))
     assert "MISSING_CHANGE_PERIOD" in codes
     assert "INVALID_PROB" not in codes
-
-
-@pytest.mark.parametrize("profile", ["iwxxm_us", "ca_eccc", "uk_metoffice", "au_bom"])
-@pytest.mark.parametrize(
-    "tac",
-    [_BECMG, _FM, _BARE],
-    ids=["becmg", "fm", "bare"],
-)
-def test_f_national_prefer_does_not_soften_invalid_prob(profile: str, tac: str) -> None:
-    """F x V-: national prefer must not soften INVALID_PROB (#1555 out)."""
-    _assert_invalid_prob(lint(tac, product="TAF", profile=profile))
 
 
 def test_f_prob_inter_not_conflated_with_becmg() -> None:
@@ -160,7 +120,8 @@ def test_m_catalog_default_prob_period_is_info() -> None:
 
 def test_m_annex3_policy_maps_prob_period_info() -> None:
     """M: annex3-taf-quality binds PROB_PERIOD_WITHOUT_TEMPO -> info (#1555)."""
-    assert resolve_tac_quality_policy_id("annex3", product="TAF") == "annex3-taf-quality"
+    assert resolve_tac_quality_policy_id(product="TAF") == "annex3-taf-quality"
+    assert resolve_tac_quality_policy_id(product="TAF", tac_policy="mine") == "mine"
 
 
 # --- Classifier edges (validation unit) --------------------------------------

@@ -4,14 +4,6 @@ schema_version: 1
 id: annex3-metar-speci-emit
 profiles:
   - annex3
-  - au_bom
-  - nz_caa_met
-  - uk_metoffice
-  - br_decea
-  - kr_kma
-  - jp_jma
-  - in_imd
-  - hk_hko
 products:
   - METAR
   - SPECI

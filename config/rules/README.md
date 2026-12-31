@@ -42,10 +42,9 @@ Schematron is **blocking for release** (OPMET Guidelines). Conflict → defer to
 
 | Goal | Steps |
 |------|-------|
-| **Validate TAC** | Profile (`annex3` \| `iwxxm_us`) → [TAC_VALIDATION](../TAC_VALIDATION.md) L1–L5 → product checklists (**A3-2** METAR/SPECI · **A5-1** TAF · **A6** SIGMET/AIRMET · **A2-1/A2-2** VAA/TCA · US SPECI §2.5.2 + RMK keep-list) → vocab on codes.wmo.int → accept shape vs official `.tac` |
-| **Convert TAC→IWXXM** | [IWXXM_CONVERSION](../IWXXM_CONVERSION.md) decision order → product encode playbook → Guidance + pair → US RMK→iwxxm-us map when profile US → quarantine shell on fail → then validate |
+| **Validate TAC** | Profile (`annex3`) → [TAC_VALIDATION](../TAC_VALIDATION.md) L1–L5 → product checklists (**A3-2** METAR/SPECI · **A5-1** TAF · **A6** SIGMET/AIRMET · **A2-1/A2-2** VAA/TCA · US SPECI §2.5.2 + RMK keep-list) → vocab on codes.wmo.int → accept shape vs official `.tac` |
+| **Convert TAC→IWXXM** | [IWXXM_CONVERSION](../IWXXM_CONVERSION.md) decision order → product encode playbook → Guidance + pair → quarantine shell on fail → then validate |
 | **Validate IWXXM** | [IWXXM_VALIDATION](../IWXXM_VALIDATION.md) “How to validate one document” + **per-product playbook** → product XSD + golden prefix → G4+G5 same year line |
-| **US REMARKS path** | FMH-1 Ch.12 keep RMK → encode `iwxxm-us` elements (AO1→observingSystemType, SLP→seaLevelPressure, …) → combined catalogs |
 | **Bulletin / ops** | Guidelines 5th + [ICAO_OPMET_COMPLIANCE](../iwxxm/ICAO_OPMET_COMPLIANCE.md) after G5 |
 
 Gates: [COVERAGE_MATRIX.md](./COVERAGE_MATRIX.md) **G1–G7**. Hub E2E: [../README.md](../README.md).

@@ -9,14 +9,11 @@ This document states domain rules for TAC lint, TAC to IWXXM conversion, IWXXM
 validation, and conversion profiles. Detailed mining notes may stay in the local
 `docs/domain/` feeder.
 
-**Rebaseline (EV-requirements-baseline-csv / epic #1688):** M1 drops national
-US/CA (and other national) semantic wire ids, LWIS/SAWR variants, and the
-G-AIRMET live-map layer. Convert/API/catalog ship ICAO baseline only. Target
+**Rebaseline (EV-requirements-baseline-csv / epic #1688):** Convert, API, and
+catalog have the ICAO baseline only. There is no national semantic profile. Target
 pins remain `3.0`, `2021-2`, `2023-1`, `2025-2` with official Schematron and
 matching XSD fetched at build or runtime (FR-077 / NFR-016; D-019). Shared
 quality-bar regression uses those official releases (FR-032 / NFR-017; D-018).
-Do not add new work on dropped national paths. Emit packages and
-`catalog.yaml` rows may remain on disk until a later delete pass.
 
 ## Terms
 
@@ -119,26 +116,17 @@ other issue names gives a `TAC_GROUP_NOT_CONVERTED` warning, with the text and i
 
 ## Semantic vs exchange profiles
 
-Semantic profiles own TAC parse rules, REMARKS policy, and national IWXXM
-extensions. Exchange profiles own bulletin and routing packaging. Destination
+The semantic profile owns TAC parse rules and REMARKS policy. Exchange profiles own
+bulletin and routing packaging. Destination
 credentials for dissemination are not profile data. Those credentials stay in
 memory only for one send.
 
 Machine catalog: [config/profiles/catalog.yaml](../config/profiles/catalog.yaml).
 
-### Baseline semantic ids
+### Semantic id
 
-Wire aliases `annex3` / `iwxxm_us` were removed after 2026-10-31
-([#1025](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1025)). Callers use
-canonical ids. Internal emit keys (`annex3` / `iwxxm_us`) remain for plugin
-dispatch only.
-
-| ID | Former wire alias (removed) | Status |
-|----|-----------------------------|--------|
-| `ICAO_2025` | `annex3` | Implemented |
-| `US_FAA_NWS` | `iwxxm_us` | Implemented (emit package; product ship list is ICAO-only per M1) |
-| `CA_ECCC` | — | Implemented (national reference; product ship list ICAO-only per M1) |
-| Other nationals in catalog | — | Thin, planned, or deepen in progress |
+`ICAO_2025` is the only semantic profile. Its internal key is `annex3`. The
+`profile` argument accepts these two values; any other value fails.
 
 ### Baseline exchange ids
 

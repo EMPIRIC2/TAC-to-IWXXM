@@ -25,23 +25,9 @@ def body_tac(raw: str) -> str:
     return lines[-1] if lines else raw.strip()
 
 
-def icao_from_tac(tac: str, *, default: str = "") -> str:
-    """Best-effort ICAO from a METAR/SPECI/TAF body line."""
-    tokens = body_tac(tac).split()
-    if len(tokens) >= 2 and tokens[0].upper() in {"METAR", "SPECI", "TAF", "TAFAMD"}:
-        station = tokens[1]
-        if station.upper() in {"AMD", "COR"} and len(tokens) >= 3:
-            station = tokens[2]
-        if len(station) == 4 and station.isalpha():
-            return station.upper()
-    return default
-
-
-def lint_annex3(tac: str, *, product: str, icao: str | None = None):
+def lint_annex3(tac: str, *, product: str):
     """Lint body TAC under the annex3 profile used in the two-week dump."""
-    body = body_tac(tac)
-    station = icao or icao_from_tac(body) or None
-    return lint_with_profile(body, product=product, profile="annex3", icao=station)
+    return lint_with_profile(body_tac(tac), product=product, profile="annex3")
 
 
 def issue_codes(report) -> set[str]:

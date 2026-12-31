@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 from xml.sax.saxutils import escape
 
-from tac2iwxxm.profiles.annex3_emit._common import _CLOUD_HREF, _CLOUD_TYPE_HREF
+from tac2iwxxm.profiles.code_lists import CLOUD_HREF, CLOUD_TYPE_HREF
 
 _NIL_NSC = "http://codes.wmo.int/common/nil/nothingOfOperationalSignificance"
 _NIL_NCD = "http://codes.wmo.int/common/nil/notDetectedByAutoSystem"
@@ -68,8 +68,6 @@ def _cloud_layers(fcst: dict[str, Any]) -> list[dict[str, Any]]:
     clouds_raw = fcst.get("clouds")
     if isinstance(clouds_raw, list) and clouds_raw:
         return [cast(dict[str, Any], item) for item in cast(list[Any], clouds_raw) if isinstance(item, dict)]
-    if fcst.get("cloud_amount") and fcst.get("cloud_base_ft") is not None:
-        return [{"amount": fcst["cloud_amount"], "base_ft": fcst["cloud_base_ft"]}]
     return []
 
 
@@ -108,10 +106,10 @@ def _layer_xml(layer: dict[str, Any]) -> str:
     str
         ``iwxxm:layer`` wrapper XML.
     """
-    href = _CLOUD_HREF.format(amt=layer["amount"])
+    href = CLOUD_HREF.format(amt=layer["amount"])
     ctype_xml = ""
     if layer.get("cloud_type"):
-        thref = escape(_CLOUD_TYPE_HREF.format(ctype=str(layer["cloud_type"])))
+        thref = escape(CLOUD_TYPE_HREF.format(ctype=str(layer["cloud_type"])))
         ctype_xml = f'\n              <iwxxm:cloudType xlink:href="{thref}"/>'
     base_xml = _layer_base_xml(layer)
     return f"""          <iwxxm:layer>

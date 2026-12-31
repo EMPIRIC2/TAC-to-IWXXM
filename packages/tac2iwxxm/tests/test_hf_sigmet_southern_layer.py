@@ -6,7 +6,7 @@ import re
 
 from tac2iwxxm.convert import convert
 from tac2iwxxm.group_trace import trace_emitted_groups
-from tac2iwxxm.slot_builders.sigmet_airmet import _point_lat_lon
+from tac2iwxxm.slot_builders.sigmet_airmet.points import point_lat_lon
 
 _TAC = """WSPSZ1 NZKL 050806
 NZZO SIGMET 2 VALID 050811/051211 NZKL-
@@ -17,7 +17,7 @@ S 20KT INTSF="""
 
 
 def test_southern_oceanic_sigmet_keeps_polygon_and_feet_layer() -> None:
-    result = convert(_TAC, product="SIGMET", preview=True, profile="us_faa_nws")
+    result = convert(_TAC, product="SIGMET", preview=True)
     assert result.ok
     assert result.xml
     assert "PARSE_ERROR" not in [issue.code for issue in result.issues]
@@ -62,6 +62,6 @@ def test_point_without_latitude_hemisphere_stays_north() -> None:
         "N1020 E01000",
     )
     assert match is not None
-    lat, lon = _point_lat_lon(match)
+    lat, lon = point_lat_lon(match)
     assert lat > 0
     assert lon > 0

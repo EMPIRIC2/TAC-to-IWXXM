@@ -1,15 +1,12 @@
 """METAR/SPECI R-theme check bodies shared by legacy dispatch and detector hatches.
 
- #1216 M3: thin-wrap behind detector pack ids (D-VPL-G3). Profile for R5
-is supplied via ``lint_profile`` contextvar (hatches only receive tac + product).
+#1216 M3: thin-wrap behind detector pack ids (D-VPL-G3).
 """
 
 # pyright: reportPrivateUsage=false
 # pyright: reportWildcardImportFromLibrary=false, reportConstantRedefinition=false, reportUnknownVariableType=false, reportUnknownParameterType=false, reportUnknownArgumentType=false, reportInvalidTypeForm=false, reportUnusedImport=false, reportPrivateUsage=false, reportGeneralTypeIssues=false
 
 from __future__ import annotations
-
-import contextvars
 
 from tac_validate import membership
 from tac_validate.cloud_amount import known_base_convective_cloud
@@ -35,12 +32,10 @@ from tac_validate.product_rules_pkg._common import (
     _weather_in_register,
 )
 
-lint_profile: contextvars.ContextVar[str] = contextvars.ContextVar("lint_profile", default="annex3")
-
 R1_CODES = frozenset({"MISSING_CCCC", "MISSING_OBS_TIME", "ODD_FIELD_ORDER"})
 R3_CODES = frozenset({"INVALID_WEATHER", "UNKNOWN_WMO_MEMBERSHIP"})
 R4_CODES = frozenset({"INVALID_CLOUD_TOKEN", "CLOUD_CB_OR_TCU", "UNKNOWN_WMO_MEMBERSHIP"})
-R5_CODES = frozenset({"INVALID_REMARK", "REMARK_US_EXTENSION"})
+R5_CODES = frozenset({"INVALID_REMARK"})
 R8_CODES = frozenset(
     {
         "AUTO_PRESENT",
@@ -274,7 +269,7 @@ def r4_cloud(tac_text: str, product: str) -> list[Issue]:
 
 def r5_remarks(tac_text: str, product: str) -> list[Issue]:
     """
-    R5: US REMARKS malformed + iwxxm_us extension awareness.
+    R5: US REMARKS malformed.
 
 
     Parameters
@@ -287,7 +282,7 @@ def r5_remarks(tac_text: str, product: str) -> list[Issue]:
     Returns
     -------
     list[Issue]
-        R5: US REMARKS malformed + iwxxm_us extension awareness.
+        R5: US REMARKS malformed.
     """
     start, end, core, tokens = _tokens(tac_text)
     return _check_us_remarks(
@@ -296,7 +291,6 @@ def r5_remarks(tac_text: str, product: str) -> list[Issue]:
         core=core,
         body_start=start,
         body_end=end,
-        profile=lint_profile.get(),
     )
 
 
@@ -443,7 +437,6 @@ __all__ = [
     "annotations",
     "hatch_r1",
     "known_base_convective_cloud",
-    "lint_profile",
     "membership",
     "r1_identity_order",
     "r3_weather",

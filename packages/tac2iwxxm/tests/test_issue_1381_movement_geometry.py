@@ -6,11 +6,11 @@
 from __future__ import annotations
 
 import pytest
-from tac2iwxxm.slot_builders.sigmet_airmet import _DIR_DEG as SIGMET_DIRECTIONS
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_sigmet
+from tac2iwxxm.slot_builders.sigmet_airmet.patterns import DIR_DEG as SIGMET_DIRECTIONS
 from tac2iwxxm.slot_builders.sigmet_body import _DIRECTIONS as SIGMET_BODY_DIRECTIONS
-from tac2iwxxm.slot_builders.vaa_tca import _DIR_DEG as VAA_DIRECTIONS
-from tac2iwxxm.slot_builders.vaa_tca import _parse_ash_clouds
+from tac2iwxxm.slot_builders.vaa_tca.ash_clouds import read_ash_clouds
+from tac2iwxxm.slot_builders.vaa_tca.patterns import DIR_DEG as VAA_DIRECTIONS
 
 _HEADER = "USTV SIGMET 2 VALID 051330/051730 USTR- USTV TYUMEN FIR "
 _ASH_CLOUD = "FL250/300 N5400 E15930 - N5400 E16100 - N5300 E15945"
@@ -79,7 +79,7 @@ def test_line_side_builds_a_horizontal_surface(side: str) -> None:
 
 @pytest.mark.parametrize(("token", "degrees"), _SIXTEEN_POINTS)
 def test_vaa_ash_cloud_accepts_sixteen_compass_points(token: str, degrees: float) -> None:
-    clouds = _parse_ash_clouds(f"{_ASH_CLOUD} MOV {token} 12KT")
+    clouds = read_ash_clouds(f"{_ASH_CLOUD} MOV {token} 12KT")[0]
     assert clouds[0]["motion_dir_deg"] == degrees
     assert clouds[0]["motion_speed_kt"] == 12
 
@@ -95,7 +95,7 @@ def test_vaa_ash_cloud_accepts_sixteen_compass_points(token: str, degrees: float
     ],
 )
 def test_vaa_ash_cloud_accepts_speed_units(group: str, speed_key: str, speed: int) -> None:
-    clouds = _parse_ash_clouds(f"{_ASH_CLOUD} MOV E {group}")
+    clouds = read_ash_clouds(f"{_ASH_CLOUD} MOV E {group}")[0]
     assert clouds[0][speed_key] == speed
     other = "motion_speed_kt" if speed_key == "motion_speed_kmh" else "motion_speed_kmh"
     assert other not in clouds[0]
@@ -106,6 +106,6 @@ def test_nne_bearing_is_twenty_two_point_five() -> None:
     assert SIGMET_BODY_DIRECTIONS["NNE"] == 22.5
     assert VAA_DIRECTIONS["NNE"] == 22.5
     assert _sigmet("SEV TURB FCST SFC/FL100 MOV NNE NC=")["motion_dir_deg"] == 22.5
-    clouds = _parse_ash_clouds(f"{_ASH_CLOUD} MOV NNE 30KMH")
+    clouds = read_ash_clouds(f"{_ASH_CLOUD} MOV NNE 30KMH")[0]
     assert clouds[0]["motion_dir_deg"] == 22.5
     assert clouds[0]["motion_speed_kmh"] == 30

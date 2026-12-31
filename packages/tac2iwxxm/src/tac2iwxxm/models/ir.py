@@ -44,37 +44,6 @@ class TrendGroup(TypedDict, total=False):
     cavok: bool
 
 
-class LightningSector(TypedDict, total=False):
-    """Observed lightning sector remark."""
-
-    in_all_quadrants: bool
-    directions: list[str]
-
-
-class ObservedLightning(TypedDict, total=False):
-    """Parsed lightning remark payload."""
-
-    frequency: str
-    type_code: str
-    sector: LightningSector
-
-
-class HailstoneSize(TypedDict, total=False):
-    """Hail size remark."""
-
-    maximum_diameter_in: float
-    size_operator: str
-
-
-class SkyLevel(TypedDict, total=False):
-    """Sky condition / cloud character fragment."""
-
-    href: str
-    nil_reason: str
-    amount: str
-    base_ft: int
-
-
 class VaLocation(TypedDict, total=False):
     """Volcanic ash location entry on SIGMET IR."""
 
@@ -99,13 +68,8 @@ class ConvertIr(TypedDict, total=False):
     minute: int
     report_status: str
     remarks_present: bool
-    remarks_text: str
-    remark_issues: list[str]
     trends: list[TrendGroup]
     geometry: PolygonGeometry
-    observed_lightning: ObservedLightning
-    hailstone_size: HailstoneSize
-    character_of_the_sky: SkyLevel
     va_locations: list[VaLocation]
     phenomenon: str
     fir: str
@@ -114,29 +78,10 @@ class ConvertIr(TypedDict, total=False):
     extras: dict[str, Any]
 
 
-class PropagateResidualsConfig(TypedDict, total=False):
-    """Per-product defaults for residual→remarks propagation."""
-
-    METAR: bool
-    SPECI: bool
-    TAF: bool
-    SIGMET: bool
-    AIRMET: bool
-    VAA: bool
-    TCA: bool
-    SWXA: bool
-    VONA: bool
-
-
 __all__ = [
     "ConvertIr",
-    "HailstoneSize",
     "LatLonPoint",
-    "LightningSector",
-    "ObservedLightning",
     "PolygonGeometry",
-    "PropagateResidualsConfig",
-    "SkyLevel",
     "TrendGroup",
     "VaLocation",
 ]

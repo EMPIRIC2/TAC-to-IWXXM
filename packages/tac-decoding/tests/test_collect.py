@@ -15,18 +15,7 @@ import pytest
 from tac_decoding.decode import decode_tac, set_bulletin_splitter
 
 _REPO = Path(__file__).resolve().parents[3]
-_CA_COLLECT = (
-    _REPO
-    / "packages"
-    / "tac2iwxxm"
-    / "tests"
-    / "fixtures"
-    / "profiles"
-    / "CA_ECCC"
-    / "METAR"
-    / "ops"
-    / "metar_basic_ops.xml"
-)
+_WMO_METAR = _REPO / "vendor" / "schemas" / "iwxxm" / "2025-2" / "IWXXM" / "examples" / "metar-A3-1.xml"
 _VENDOR_FAILED = (
     _REPO / "vendor" / "schemas" / "iwxxm" / "2025-2" / "IWXXM" / "examples" / "metar-translation-failed.xml"
 )
@@ -127,8 +116,8 @@ def test_bare_iwxxm_without_failed_tac_is_collect_input() -> None:
 def test_collect_xml_only_walks_fields() -> None:
     from tac_decoding.collect import decode_collect, read_collect
 
-    # Wrap the CA ops METAR (no translationFailedTAC) in a COLLECT shell.
-    inner = _CA_COLLECT.read_text(encoding="utf-8")
+    # Wrap a WMO METAR (no translationFailedTAC) in a COLLECT shell.
+    inner = _WMO_METAR.read_text(encoding="utf-8")
     # Strip XML declaration from the inner document before nesting.
     body = inner.split("?>", 1)[-1].strip() if "?>" in inner else inner.strip()
     collect_xml = (
@@ -152,7 +141,7 @@ def test_collect_xml_only_walks_fields() -> None:
     assert result.product == "METAR"
     assert "COLLECT" in result.summary
     assert any(seg.code == "airTemperature" for seg in result.segments)
-    assert any("22.0" in seg.explanation for seg in result.segments)
+    assert any("17" in seg.explanation for seg in result.segments)
     assert result.residuals == []
 
 

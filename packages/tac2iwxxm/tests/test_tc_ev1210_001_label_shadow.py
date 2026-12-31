@@ -25,7 +25,7 @@ _MANIFEST = json.loads((_ANNEX3 / "manifest.json").read_text(encoding="utf-8"))
 
 _CASES = (
     ("vaa_a7_2", "VAA", "va-advisory-A7-2", ("2025-2",)),
-    ("tca_a2_2", "TCA", "tc-advisory-A2-2", ("2023-1", "2025-2", "3.0.0")),
+    ("tca_a2_2", "TCA", "tc-advisory-A2-2", ("2023-1", "2025-2")),
     ("swxa_a7_3", "SWXA", "spacewx-A7-3", ("2025-2",)),
     ("vona_a7_1", "VONA", "vona-A7-1", ("2025-2",)),
 )
@@ -47,9 +47,8 @@ class _FrozenClock(datetime):
 @pytest.fixture(autouse=True)
 def _one_moment(monkeypatch: pytest.MonkeyPatch) -> None:
     """Two conversions write the same translation time, also when a second passes between them."""
-    monkeypatch.setattr(importlib.import_module("tac2iwxxm.convert"), "datetime", _FrozenClock)
-    # The document of a failed translation imports datetime when it is written.
-    monkeypatch.setattr("datetime.datetime", _FrozenClock)
+    for module in ("converter", "failed_report_xml"):
+        monkeypatch.setattr(importlib.import_module(f"tac2iwxxm.convert.{module}"), "datetime", _FrozenClock)
 
 
 def _case(case_id: str) -> dict:
@@ -149,32 +148,3 @@ def test_annex3_rejects_3_0_0_in_shadow_the_same_way(
 
 
 _CA_STILL_REJECTED = tuple(case for case in _CASES if case[1] != "VAA")
-
-
-@pytest.mark.parametrize(("case_id", "product", "_stem", "_pins"), _CA_STILL_REJECTED)
-def test_ca_eccc_does_not_take_these_products(
-    case_id: str,
-    product: str,
-    _stem: str,
-    _pins: tuple[str, ...],
-) -> None:
-    tac = _tac(case_id)
-    legacy = convert(tac, product=product, profile="ca_eccc", iwxxm_version="3.0.0")
-    shadow = convert_shadow(tac, product=product, profile="ca_eccc", iwxxm_version="3.0.0")
-    assert legacy.ok is False
-    assert shadow.ok is False
-    assert shadow.xml == legacy.xml
-    assert shadow.match is None
-    assert any(issue.code == "UNSUPPORTED_PROFILE" for issue in legacy.issues)
-
-
-def test_ca_eccc_converts_vaa_the_same_way() -> None:
-    tac = _tac("vaa_a7_2")
-    legacy = convert(tac, product="VAA", profile="ca_eccc", iwxxm_version="3.0.0")
-    shadow = convert_shadow(tac, product="VAA", profile="ca_eccc", iwxxm_version="3.0.0")
-    assert legacy.ok is True
-    assert shadow.ok is True
-    assert shadow.xml == legacy.xml
-    assert shadow.match is not None
-    assert shadow.iwxxm_version == "3.0.0"
-    assert "http://icao.int/iwxxm/3.0" in (shadow.xml or "")
