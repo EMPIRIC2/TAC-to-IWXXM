@@ -793,136 +793,6 @@
       "note": "App 5 / Table A5-1"
     },
     {
-      "code": "CA_AIRMET_GFA",
-      "status": "ok",
-      "source_id": "manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1030",
-      "note": "MANAIR AIRMET amends GFA when hazard not already in current GFA (Amendment 15)"
-    },
-    {
-      "code": "CA_ALTIMETER_INHG",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "MANOBS altimeter A plus four digits (hundredths inHg)"
-    },
-    {
-      "code": "CA_ALTIMETER_NOT_OBS",
-      "status": "gap",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "Reopened: MANOBS specifies A plus four digits and pressure fail-safe; A//// not confirmed as valid"
-    },
-    {
-      "code": "CA_METAR_LWIS",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "MANOBS LWIS national report lead; metar-speci-ca LWIS substitution"
-    },
-    {
-      "code": "CA_METAR_SAWR",
-      "status": "ok",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "Schema-backed SAWR substitution in metar-speci-ca; not a MANOBS code form"
-    },
-    {
-      "code": "CA_METAR_UP_AWOS_ONLY",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
-      "note": "MANOBS present-weather UP (unknown precipitation) is AWOS-only"
-    },
-    {
-      "code": "CA_REMARK_MANOBS",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": null,
-      "note": "MANOBS Canadian remarks"
-    },
-    {
-      "code": "CA_REMARK_NOSPECI",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": null,
-      "note": "MANOBS NOSPECI remark"
-    },
-    {
-      "code": "CA_REMARK_PRESFR",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "MANOBS Canadian rapid pressure fall remark PRESFR"
-    },
-    {
-      "code": "CA_REMARK_PRESRR",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "MANOBS Canadian rapid pressure rise remark PRESRR"
-    },
-    {
-      "code": "CA_REMARK_SECTOR_VIS",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "MANOBS sector visibility remark; distinct from variable VIS and variable RVR"
-    },
-    {
-      "code": "CA_STATUTE_MILE_VIS",
-      "status": "ok",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1029",
-      "note": "MANOBS Canadian land-station visibility uses statute miles with SM"
-    },
-    {
-      "code": "CA_TAF_NCLWS",
-      "status": "ok",
-      "source_id": "manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "ticket": "#1030",
-      "note": "MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)"
-    },
-    {
       "code": "CHANGE_GROUP_EMPTY",
       "status": "paywall",
       "source_id": "icao-annex-3",
@@ -1337,56 +1207,6 @@
       "ticket": null,
       "source_attribution": "codes-wmo-int — https://codes.wmo.int/49-2 (wind group grammar; not a weather-notation list) · prior landing: https://codes.wmo.int/49-2",
       "note": "Wind not in AerodromePresentWeather list"
-    },
-    {
-      "code": "IN_TAF_TX_TN_OMITTED",
-      "status": "ok",
-      "source_id": "imd-mausam",
-      "source_url": "https://mausam.imd.gov.in/",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/in-imd-tac-mining-notes.md",
-      "ticket": "#1098",
-      "note": "India IMD TAF often omits TX/TN temperature extremes"
-    },
-    {
-      "code": "IWXXM_CA_CODE_REGISTRY",
-      "status": "ok",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/",
-      "consumer": "iwxxm-validate",
-      "dig": null,
-      "ticket": null,
-      "note": "Canadian code-ca registry landings"
-    },
-    {
-      "code": "IWXXM_CA_EXTENSION",
-      "status": "ok",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
-      "consumer": "iwxxm-validate",
-      "dig": null,
-      "ticket": null,
-      "note": "Canadian IWXXM extension elements"
-    },
-    {
-      "code": "IWXXM_US_ADDENDUM_REMARKS",
-      "status": "ok",
-      "source_id": "nws-iwxxm-us",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf",
-      "consumer": "iwxxm-validate",
-      "dig": null,
-      "ticket": null,
-      "note": "US remarks addendum encoding"
-    },
-    {
-      "code": "IWXXM_US_EXTENSION",
-      "status": "ok",
-      "source_id": "nws-iwxxm-us",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
-      "consumer": "iwxxm-validate",
-      "dig": null,
-      "ticket": null,
-      "note": "NWS iwxxm-us extension elements"
     },
     {
       "code": "MALFORMED_SOURCE_TOKEN",
@@ -1947,7 +1767,7 @@
       "consumer": "tac2iwxxm",
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": "EV-cmo-testlog-regressions",
-      "note": "National RMK/RMKS kept for US/CA emit when include_national_remarks"
+      "note": "RMK/RMKS kept as an XML comment"
     },
     {
       "code": "REMARKS_MARKER_RESIDUAL",
@@ -1958,15 +1778,6 @@
       "dig": "docs/domain/mining/icao-annex-3-mining-notes.md",
       "ticket": "EV-cmo-testlog-regressions",
       "note": "Undecoded RMK-like token residual while remarks enabled (e.g. RMKX)"
-    },
-    {
-      "code": "REMARK_US_EXTENSION",
-      "status": "ok",
-      "source_id": "fmh-1",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
-      "ticket": null
     },
     {
       "code": "REUP_REQUIRES_AUTO",
@@ -2429,76 +2240,6 @@
       "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/959",
       "source_attribution": "codes-wmo-int — https://codes.wmo.int/49-2 (offline vendor CSV/RDF membership) · prior landing: https://codes.wmo.int/49-2",
       "note": "Validated: tac-validate membership gate vs harvested wmo_membership.json"
-    },
-    {
-      "code": "US_METAR_INHG_ALTIMETER",
-      "status": "ok",
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
-      "note": "US METAR/SPECI altimeter uses inches of mercury A#### (national overlay)"
-    },
-    {
-      "code": "US_METAR_STATUTE_MILE_VIS",
-      "status": "ok",
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
-      "note": "US METAR/SPECI report prevailing visibility in statute miles with SM"
-    },
-    {
-      "code": "US_SWXA_SATCOM_NOT_ISSUED",
-      "status": "gap",
-      "source_id": null,
-      "source_url": null,
-      "consumer": "tac-validate",
-      "dig": null,
-      "ticket": "#871",
-      "note": "Backfilled from ISSUE_CATALOG membership"
-    },
-    {
-      "code": "US_TAF_BECMG_FORBIDDEN",
-      "status": "ok",
-      "source_id": "fmh-1",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/919",
-      "note": "US TAF does not use BECMG change groups (FAA GEN 1.7 / national overlay)"
-    },
-    {
-      "code": "US_TAF_PROB40_NOT_USED",
-      "status": "ok",
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/profiles/mining/EV-1120-profile-scoped-catalog.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1122",
-      "note": "NWS TAFs do not use PROB40 (FAA AIM meteorology / ICAO weather formats)"
-    },
-    {
-      "code": "US_TAF_TEMPO_MAX_4H",
-      "status": "ok",
-      "source_id": "fmh-1",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html",
-      "consumer": "tac-validate",
-      "dig": "docs/domain/mining/fmh1-2019-mining-notes.md",
-      "ticket": "https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/919",
-      "note": "US TAF TEMPO groups limited to 4 hours (national overlay)"
-    },
-    {
-      "code": "US_TCA_OBSERVED_CB_NOT_PROVIDED",
-      "status": "gap",
-      "source_id": null,
-      "source_url": null,
-      "consumer": "tac-validate",
-      "dig": null,
-      "ticket": "#871",
-      "note": "Backfilled from ISSUE_CATALOG membership"
     },
     {
       "code": "VAA_FCST_NO_VA_EXP",
@@ -3560,85 +3301,6 @@
       "source_url": "https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/wmo-information-system-wis/about-manual-gts/ahls-aviation-data-over-icao-afs",
       "ticket": null,
       "note": "AHL T1T2 source OK (); impl splitter/fixtures tracked separately from source"
-    },
-    {
-      "product": "METAR_US",
-      "role": "validation",
-      "disposition": "ok",
-      "source_id": "fmh-1",
-      "source_url": "https://www.weather.gov/",
-      "ticket": null
-    },
-    {
-      "product": "METAR_US",
-      "role": "conversion",
-      "disposition": "ok",
-      "source_id": "iwxxm-2025-2-schemas",
-      "source_url": "https://schemas.wmo.int/iwxxm/2025-2/examples/TAC-to-XML-Guidance.txt",
-      "ticket": null
-    },
-    {
-      "product": "METAR_US",
-      "role": "iwxxm-validation",
-      "disposition": "ok",
-      "source_id": "iwxxm-us",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
-      "ticket": "#870",
-      "note": "WMO XSD/SCH + US XSD OK; official US Schematron N/A not published ()"
-    },
-    {
-      "product": "METAR_US",
-      "role": "bulletin",
-      "disposition": "ok",
-      "source_id": "opmet-guidelines-5th",
-      "source_url": "https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/wmo-information-system-wis/about-manual-gts/ahls-aviation-data-over-icao-afs",
-      "ticket": null,
-      "note": "AHL T1T2 source OK ( / #872 closed as source-availability)"
-    },
-    {
-      "product": "QVACI",
-      "role": "iwxxm-validation",
-      "disposition": "gap",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://community.wmo.int/iwxxm",
-      "ticket": "#1028",
-      "note": "CA-ECCC-QVACI-VERSION-GAP"
-    },
-    {
-      "product": "SIGMET",
-      "role": "bulletin",
-      "disposition": "ok",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://eccc-msc.github.io/open-data/msc-data/aviation/iwxxm/readme_aviation-iwxxm-datamart_en/",
-      "ticket": "#1028",
-      "note": "CA filename/AHL; profile CA_ECCC (additive to opmet row)"
-    },
-    {
-      "product": "METAR",
-      "role": "validation",
-      "disposition": "ok",
-      "source_id": "manobs-manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "ticket": "#1029",
-      "note": "CA_ECCC MANOBS Amd2 P0 reaffirm; ALT.NOT_OBS gap"
-    },
-    {
-      "product": "TAF",
-      "role": "validation",
-      "disposition": "ok",
-      "source_id": "manobs-manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "ticket": "#1030",
-      "note": "CA_ECCC MANAIR Amd15 NCLWS + WX national"
-    },
-    {
-      "product": "AIRMET",
-      "role": "validation",
-      "disposition": "ok",
-      "source_id": "manobs-manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "ticket": "#1030",
-      "note": "CA_ECCC MANAIR Amd15 GFA + SFC + phenomena membership"
     }
   ],
   "full_stack_rules": [
@@ -3685,17 +3347,6 @@
       "ticket": null
     },
     {
-      "rule_id": "US_SCH_ABSENT",
-      "role": "iwxxm-validation",
-      "source_id": "iwxxm-us",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
-      "dig": "docs/domain/mining/iwxxm-us-metar-speci-pdf-mining-notes.md",
-      "status": "N/A",
-      "pin_version": "3.0",
-      "ticket": "#870",
-      "note": "Official US Schematron not published — N/A artifact ()"
-    },
-    {
       "rule_id": "AHL_SPECI_SP_LP",
       "role": "bulletin",
       "source_id": "opmet-guidelines-5th",
@@ -3705,94 +3356,6 @@
       "pin_version": "2025-2",
       "ticket": null,
       "note": "fixtures/ahl/sp_speci — matrix refresh may close #872"
-    },
-    {
-      "rule_id": "CA-ECCC-FILENAME",
-      "role": "bulletin",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://eccc-msc.github.io/open-data/msc-data/aviation/iwxxm/readme_aviation-iwxxm-datamart_en/",
-      "dig": "docs/domain/mining/eccc-iwxxm-ca-mining-notes.md",
-      "status": "ok",
-      "pin_version": "3.0.0",
-      "ticket": "#1028/#1031",
-      "note": "CCCC issuer semantics"
-    },
-    {
-      "rule_id": "CA-ECCC-PRODUCT-AHL",
-      "role": "bulletin",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://eccc-msc.github.io/open-data/msc-data/aviation/iwxxm/readme_aviation-iwxxm-datamart_en/",
-      "dig": "docs/domain/mining/eccc-iwxxm-ca-mining-notes.md",
-      "status": "ok",
-      "pin_version": "3.0.0",
-      "ticket": "#1028/#1031",
-      "note": "Product header families"
-    },
-    {
-      "rule_id": "CA-ECCC-QVACI-VERSION-GAP",
-      "role": "iwxxm-validation",
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://community.wmo.int/iwxxm",
-      "dig": "docs/domain/mining/eccc-iwxxm-ca-mining-notes.md",
-      "status": "gap",
-      "pin_version": "3.0.0",
-      "ticket": "#1028",
-      "note": "Blocked under CA_ECCC IWXXM 3.0.0"
-    },
-    {
-      "rule_id": "CA-ECCC-FILENAME-SUBSET",
-      "role": "bulletin",
-      "source_id": "eccc-iwxxm-doc-pdfs",
-      "source_url": "https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/wmo-information-system-wis/about-manual-gts/ahls-aviation-data-over-icao-afs",
-      "dig": "docs/domain/mining/eccc-iwxxm-doc-pdfs-mining-notes.md",
-      "status": "ok",
-      "pin_version": "3.0.0",
-      "ticket": "#1031",
-      "note": "MSC ⊂ WMO filename grammar"
-    },
-    {
-      "rule_id": "CA_ALTIMETER_NOT_OBS",
-      "role": "validation",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "status": "gap",
-      "pin_version": "3.0.0",
-      "ticket": "#1029",
-      "note": "Reopened do not treat A//// as MANOBS-valid without stronger authority"
-    },
-    {
-      "rule_id": "CA_TAF_NCLWS",
-      "role": "validation",
-      "source_id": "manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "status": "ok",
-      "pin_version": "3.0.0",
-      "ticket": "#1030",
-      "note": "MANAIR Amd15 §2.6.9"
-    },
-    {
-      "rule_id": "CA_AIRMET_GFA",
-      "role": "conversion",
-      "source_id": "manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "status": "ok",
-      "pin_version": "3.0.0",
-      "ticket": "#1030",
-      "note": "MANAIR Amd15 §6.8.8"
-    },
-    {
-      "rule_id": "CA_METAR_IWXXM_DUAL",
-      "role": "bulletin",
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "dig": "docs/domain/mining/manobs-manair-ca-mining-notes.md",
-      "status": "ok",
-      "pin_version": "3.0.0",
-      "ticket": "#1029",
-      "note": "MANOBS §11.1"
     }
   ],
   "revisited_executable": [

@@ -20,13 +20,13 @@ PY_LINT := apps/backend/src apps/backend/tests \
 .PHONY: install test test-unit vendor-sync fetch-iwxxm-schemas verify-iwxxm-official-pins \
 	test-official-schema-quality export-iwxxm-versions openapi-refresh update-reference-locations sbom sbom-check tip-diff-iwxxm \
 	pypi-calver-bump \
-	iwxxm-us-compat-smoke codelist-uri-drift \
+	codelist-uri-drift \
 	test-unit-workspace test-unit-workspace-py test-unit-shared-py test-unit-shared-js test-unit-workspace-js \
 	test-unit-backend test-integration-backend test-unit-auth test-unit-frontend \
 	test-unit-tac2iwxxm test-unit-reference-lookup test-unit-iwxxm-validate test-unit-tac-validate \
 	test-unit-dissemination test-unit-workflows test-unit-worker test-bugs \
 	test-schemathesis test-mutation test-mutation-poc test-mutation-python test-mutation-js \
-	build-tac2iwxxm-native build-iwxxm-validate-native convert-allowlist \
+	build-tac2iwxxm-native build-iwxxm-validate-native \
 	test-tac2iwxxm-native test-iwxxm-validate-native rust-check \
 	perf-converter-baseline test-converter-pr-gate test-unit-fast lint-fast \
 	db-migrate test-alembic \
@@ -76,7 +76,6 @@ PY_LINT := apps/backend/src apps/backend/tests \
 	install-hooks pre-commit-run pre-push-run ci-prepush \
 	catalog-regen catalog-check \
 	membership-regen membership-check \
-	ca-ops-harvest ca-ops-check \
 	generate-quality-metrics \
 	issue-registry-guard \
 	cursor-no-home-paths-guard \
@@ -146,16 +145,6 @@ membership-check: membership-regen
 # #1216 — mined TAC + IWXXM validation YAML is generated only.
 validation-catalog-check:
 	$(UV) run python scripts/iwxxm/mine_validation_library_catalogs.py --check
-
-# EV-072 M2 / #1036 — offline CA_ECCC MSC datamart ops corpus (pin-date harvest)
-ca-ops-harvest:
-	$(UV) run python scripts/iwxxm/harvest_ca_eccc_ops.py --pin-date 2026-08-24
-	$(UV) run python scripts/iwxxm/harvest_ca_eccc_vaac_tac.py --pin-date 2026-08-24
-
-ca-ops-check: ca-ops-harvest
-	@git diff --quiet -- packages/tac2iwxxm/tests/fixtures/profiles/CA_ECCC/ops_manifest.json \
-		|| (echo "ops_manifest.json drift — run make ca-ops-harvest and commit"; \
-		git diff --stat -- packages/tac2iwxxm/tests/fixtures/profiles/CA_ECCC/ops_manifest.json; exit 1)
 
 # F15 — hard-fail on severity= literals in rule modules (T2.2a / E11-32)
 issue-registry-guard:
@@ -420,10 +409,6 @@ test-unit-tac-decoding:
 		--cov-report=term-missing --cov-fail-under=100 -v
 	$(UV) run python scripts/ci/check_per_file_coverage.py packages/tac-decoding/coverage.json
 
-# Print the Hydra-composed convert allowlist. Extra overrides: ARGS='--override ...'
-convert-allowlist:
-	$(UV) run python scripts/tac2iwxxm/compose_convert_allowlist.py $(ARGS)
-
 # Build optional PyO3 extension (requires rustc + maturin). T4.3.
 build-tac2iwxxm-native:
 	cd packages/tac2iwxxm && $(UV) run maturin develop --manifest-path rust/Cargo.toml --uv
@@ -526,10 +511,6 @@ pypi-calver-bump:
 # S046 / EV-038 / #852 — XSD/SCH/example stem deltas between vendor pins
 tip-diff-iwxxm:
 	$(UV) run python scripts/vendor/tip_diff_iwxxm.py --from 2023-1 --to 2025-2
-
-# S046 / EV-038 / #853 — iwxxm-us gate report + annex3/US smoke (D-S046-853)
-iwxxm-us-compat-smoke:
-	$(UV) run python scripts/iwxxm/iwxxm_us_compat_gate.py --smoke
 
 # S046 / EV-038 / #859 — SCH RDF ↔ codelist CSV URI drift (D-S046-859; non-flake)
 codelist-uri-drift:
@@ -935,7 +916,7 @@ test-live-feeds:
 	@$(load_dotenv); \
 	$(UV) run pytest tests/live/test_national_feeds.py -m live_api -v --tb=short --no-cov
 
-# TC-LIVE-PROFILE — public bulletin sample under each implemented semantic profile.
+# TC-LIVE-PROFILE — public bulletin sample under the ICAO profile.
 # Manual only. Not part of test-live. Exit code is the check result.
 test-live-profile:
 	@$(load_dotenv); \

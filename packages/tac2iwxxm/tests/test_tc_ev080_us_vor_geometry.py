@@ -1,11 +1,10 @@
-"""TC-EV080 - US_FAA_NWS SIGMET VOR reference geometry (EV-080 / #919 M9).
+"""TC-EV080 - SIGMET VOR reference geometry (EV-080 / #919 M9).
 
-[Corpus: product §F36] [Corpus: tests §TC-EV080] [Corpus: domain-profiles §US_FAA_NWS]
+[Corpus: tests §TC-EV080]
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from unittest.mock import patch
 
@@ -19,26 +18,7 @@ from tac2iwxxm.geometry.reference_point import (
 )
 from tac2iwxxm.slot_builders.sigmet_airmet import parse_sigmet
 
-from metar_shared.xml_canonical import canonicalize_xml
-from tac2iwxxm import convert
-
-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "profiles" / "US_FAA_NWS"
-MANIFEST_PATH = FIXTURES / "manifest.json"
-IWXXM_VERSION = "2025-2"
-PROFILE = "US_FAA_NWS"
-
-VOR_VALID_CASES = ("sigmet_vor_chain", "sigmet_vor_single")
-
-
-def _load_manifest() -> dict:
-    if not MANIFEST_PATH.is_file():
-        pytest.fail(f"missing US_FAA_NWS manifest: {MANIFEST_PATH}")
-    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-
-
-@pytest.fixture(scope="module")
-def us_manifest() -> dict:
-    return _load_manifest()
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "regional_formats"
 
 
 def test_tc_ev080_001_offset_nm_cardinals() -> None:
@@ -54,7 +34,7 @@ def test_tc_ev080_001_offset_nm_cardinals() -> None:
 
 def test_tc_ev080_002_vor_chain_parse_vertices() -> None:
     """VOR FROM chain yields closed polygon with ≥3 vertices."""
-    tac = (FIXTURES / "SIGMET/valid/sigmet_vor_chain.tac").read_text(encoding="utf-8")
+    tac = (FIXTURES / "sigmet_vor_chain.tac").read_text(encoding="utf-8")
     ir = parse_sigmet(tac)
     geom = ir["geometry"]
     assert geom["kind"] == "polygon"
@@ -65,30 +45,9 @@ def test_tc_ev080_002_vor_chain_parse_vertices() -> None:
 
 def test_tc_ev080_003_unknown_vor_raises() -> None:
     """Unknown VOR id fails closed."""
-    tac = (FIXTURES / "SIGMET/invalid/sigmet_vor_unknown.tac").read_text(encoding="utf-8")
+    tac = (FIXTURES / "sigmet_vor_unknown.tac").read_text(encoding="utf-8")
     with pytest.raises(UnknownVOR):
         parse_sigmet(tac)
-
-
-@pytest.mark.parametrize("case_id", VOR_VALID_CASES)
-def test_tc_ev080_004_manifest_and_convert(case_id: str, us_manifest: dict) -> None:
-    """Manifest rows convert to profile goldens with polygon/point geometry."""
-    case = next(c for c in us_manifest["cases"] if c["id"] == case_id)
-    assert case["rule_id"] == "US.SIGMET.GEOM.VOR"
-    tac_path = FIXTURES / case["tac"]
-    golden_path = FIXTURES / case["golden"]
-    tac = tac_path.read_text(encoding="utf-8")
-    expected = golden_path.read_text(encoding="utf-8")
-    result = convert(
-        tac,
-        product="SIGMET",
-        profile=PROFILE,
-        iwxxm_version=IWXXM_VERSION,
-    )
-    assert result.ok, result.issues
-    assert result.xml is not None
-    assert canonicalize_xml(result.xml) == canonicalize_xml(expected)
-    assert "gml:posList" in result.xml or "gml:pos>" in result.xml
 
 
 def test_tc_ev080_005_resolve_fixture_vors() -> None:
@@ -135,3 +94,18 @@ def test_tc_ev080_010_polygon_already_closed() -> None:
     assert result is not None
     assert result["kind"] == "polygon"
     assert len(result["pos_list"].split()) == 6
+
+
+def test_vor_to_chain_and_wsw() -> None:
+    """``FROM ... TO ...`` chains and ``WSW`` bearings parse."""
+    with pytest.raises(UnknownVOR):
+        parse_vor_reference_geometry("FROM 30WSW FOD TO DBQ TO 50NW DEC MOD ICE")
+    known = parse_vor_reference_geometry(
+        "FROM 10SSW EED TO 30NNE BZA TO 50S TRM TO 10SSW EED MOD ICE BTN FRZLVL AND FL200"
+    )
+    assert known is not None
+    assert known["kind"] == "polygon"
+    table = {"DBQ": {"lat": 42.0, "lon": -90.6}, "MKC": {"lat": 39.0, "lon": -94.7}}
+    bare = ReferencePointGeometryParser(table).parse_from_body("FROM DBQ TO MKC MOD ICE")
+    assert bare is not None
+    assert len(bare.get("reference_points", [])) == 2

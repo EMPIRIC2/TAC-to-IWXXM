@@ -167,14 +167,9 @@ def _parse_sky(reader: TacReader) -> dict[str, Any]:
         return {"vertical_visibility_ft": int(token) * 100}
     if reader.take(_SKC_CLR) is not None:
         # CLR maps to CloudAmountReportedAtAerodrome/SKC (no CLR concept URI).
-        return {"clouds": [{"amount": "SKC", "base_inapplicable": True}], "cloud_amount": "SKC"}
+        return {"clouds": [{"amount": "SKC", "base_inapplicable": True}]}
     clouds = _parse_clouds(reader)
-    if not clouds:
-        return {}
-    out: dict[str, Any] = {"clouds": clouds, "cloud_amount": clouds[0]["amount"]}
-    if "base_ft" in clouds[0]:
-        out["cloud_base_ft"] = clouds[0]["base_ft"]
-    return out
+    return {"clouds": clouds} if clouds else {}
 
 
 def _parse_forecast_body(reader: TacReader) -> dict[str, Any]:

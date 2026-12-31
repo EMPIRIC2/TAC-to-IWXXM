@@ -26,7 +26,7 @@ _KNOWN_TT: frozenset[str] = frozenset({"SA", "SP", "FC", "FT", "FK", "FN", "FV",
 # METAR/SPECI/TAF/SIGMET/AIRMET use '='. VAA/TCA/SWXA/VONA may omit it.
 _REPORT = re.compile(r".+?=", re.DOTALL)
 
-LintReportFn = Callable[[str, str, str], LintReport]
+LintReportFn = Callable[[str, str], LintReport]
 
 
 def looks_like_ahl(text: str) -> bool:
@@ -206,7 +206,6 @@ def lint_ahl_bulletin(
     text: str,
     *,
     product: str,
-    profile: str,
     lint_report: LintReportFn,
 ) -> LintReport:
     """
@@ -218,8 +217,6 @@ def lint_ahl_bulletin(
         Full bulletin including AHL line.
     product : str
         TAC product for contained reports.
-    profile : str
-        ``annex3`` or ``iwxxm_us``.
     lint_report : LintReportFn
         Inner lint for a single TAC report (must not re-enter AHL split).
 
@@ -250,7 +247,7 @@ def lint_ahl_bulletin(
     contained = _contained_reports(remainder)
     for rel_start, report_text in contained:
         delta = rest_start + rel_start
-        inner = lint_report(report_text, product, profile)
+        inner = lint_report(report_text, product)
         shifted, inner_fixes = _shift_report(inner, delta)
         issues.extend(shifted)
         fixes.extend(inner_fixes)

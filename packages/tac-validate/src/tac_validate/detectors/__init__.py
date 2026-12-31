@@ -53,7 +53,6 @@ from tac_validate.detectors.window import (
 from tac_validate.issue_registry import issue_from
 from tac_validate.match_port import match_port_spans
 from tac_validate.product_rules_pkg._common import _strip_research_refs
-from tac_validate.theme_checks import lint_profile
 
 __all__ = [
     "DEFAULT_LINT_BUDGET",
@@ -90,7 +89,6 @@ __all__ = [
     "example_python_hatch_emit",
     "issue_from",
     "issue_keys",
-    "lint_profile",
     "load_detector_catalog",
     "load_detector_pack",
     "match_port_spans",

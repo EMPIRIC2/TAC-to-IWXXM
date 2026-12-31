@@ -61,7 +61,7 @@ def test_reload_conversion_catalog_meta_roundtrip() -> None:
 
 def test_catalog_entries_limit() -> None:
     assert catalog_entries(limit=0) == []
-    assert len(catalog_entries(limit=2)) == 2
+    assert len(catalog_entries(limit=1)) == 1
 
 
 def test_load_conversion_catalog_meta_resources_not_file(

@@ -16,7 +16,7 @@ from tac2iwxxm import convert
 
 _NIL_MISSING = "http://codes.wmo.int/common/nil/missing"
 _HAPPY = "METAR KJFK 231751Z 18012KT 10SM FEW040 15/07 A3005="
-_PROFILES = ("annex3", "ca_eccc")
+_PROFILES = ("annex3",)
 
 # (case_id, product, tac, lint_codes, xml_nil_snippets)
 _OMIT_CASES: list[tuple[str, str, str, tuple[str, ...], tuple[str, ...]]] = [
@@ -120,9 +120,7 @@ def test_omitted_field_emits_nilreason_and_lint_stays_error(
     for snippet in nil_snippets:
         assert snippet in result.xml
 
-    icao = re.search(r"\b([A-Z]{4})\b", tac)
-    assert icao is not None
-    report = lint_with_profile(tac, product=product, profile=profile, icao=icao.group(1))
+    report = lint_with_profile(tac, product=product, profile=profile)
     for code in lint_codes:
         matched = [i for i in report.issues if i.code == code]
         assert matched, f"expected {code} in {[i.code for i in report.issues]}"
@@ -142,7 +140,7 @@ def test_present_fields_do_not_get_spurious_nilreason(profile: str) -> None:
     assert "prevailingVisibility" in result.xml
     assert not any(i.code == "TRANSLATION_FAILED" for i in result.issues)
 
-    report = lint_with_profile(_HAPPY, product="METAR", profile=profile, icao="KJFK")
+    report = lint_with_profile(_HAPPY, product="METAR", profile=profile)
     assert not any(i.code.startswith("MISSING_") for i in report.issues)
 
 
@@ -198,7 +196,7 @@ def test_cor_update_omit_visibility_emits_nilreason_with_lint_error() -> None:
     assert result.xml is not None
     assert f'<iwxxm:visibility xsi:nil="true" nilReason="{_NIL_MISSING}"/>' in result.xml
     assert not any(i.code == "TRANSLATION_FAILED" for i in result.issues)
-    report = lint_with_profile(tac, product="METAR", profile="ICAO_2025", icao="MZBZ")
+    report = lint_with_profile(tac, product="METAR", profile="ICAO_2025")
     matched = [i for i in report.issues if i.code == "MISSING_VISIBILITY"]
     assert matched
     assert all(i.severity == "error" for i in matched)

@@ -157,16 +157,9 @@ def test_glossary_location_resolver_soft_fail(tmp_path: Path) -> None:
     assert _load_yaml_tokens(missing) == {}
 
 
-def test_convert_content_bounds_and_remark_span_miss() -> None:
-    from tac2iwxxm.convert import _content_bounds, _remark_span
+def test_convert_content_bounds() -> None:
+    from tac2iwxxm.convert import _content_bounds
 
     assert _content_bounds("") == (0, 0)
     assert _content_bounds("   \n") == (0, 4)
     assert _content_bounds("  METAR  ")[0] == 2
-    # Needle present but pattern does not match → fall through to (None, None)
-    assert _remark_span("METAR KJFK NOSIG", "malformed AO token") == (None, None)
-    # Needle + match → span
-    start, end = _remark_span("METAR KJFK RMK AO9", "malformed AO token")
-    assert start is not None
-    assert end is not None
-    assert end > start

@@ -54,9 +54,9 @@ RUN ln -s /app/vendor/schemas /app/schemas
 RUN uv sync --frozen --no-dev --package metar-backend
 
 # Schematron engines. SaxonC-HE (saxonche, installed by uv sync) evaluates every
-# official rule. The Rust validator (iwxxm_validate._rust) is the fallback and
-# runs the Canadian profile. The build fails when Saxon cannot compile the rules
-# of a release or the Rust validator does not import.
+# official rule. The Rust validator (iwxxm_validate._rust) is the fallback.
+# The build fails when Saxon cannot compile the rules of a release or the Rust
+# validator does not import.
 # The toolchain is removed in the same layer to keep the image small.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \

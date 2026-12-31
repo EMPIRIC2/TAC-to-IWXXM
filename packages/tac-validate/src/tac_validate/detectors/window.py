@@ -17,7 +17,6 @@ from tac_validate.issue_registry import issue_from
 from tac_validate.match_port import match_port_spans
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import _strip_research_refs
-from tac_validate.theme_checks import lint_profile
 
 _AHL_HEADING_LINE = _tac_patterns.AHL_HEADING_LINE_BBB3
 
@@ -172,6 +171,5 @@ __all__ = [
     "_resolve_python",
     "_strip_research_refs",
     "issue_from",
-    "lint_profile",
     "match_port_spans",
 ]

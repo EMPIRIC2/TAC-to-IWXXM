@@ -10,7 +10,7 @@
 “Conversion” = TAC → IWXXM mapping / nilReason / href.  
 “IWXXM val” = XSD + Schematron + offline RDF for produced XML.
 
-Profiles: **`annex3`** (ICAO/WMO core) · **`iwxxm_us`** (US national extensions) · **`ca_eccc`** (Canada MSC: IWXXM 3.0.0 + `iwxxm-ca`).
+Profile: **`annex3`** (ICAO/WMO core).
 
 **Strategies (how to apply these cells):** [../README.md](../README.md) §End-to-end strategy ·
 [../TAC_VALIDATION.md](../TAC_VALIDATION.md) §Validation strategy ·
@@ -46,7 +46,6 @@ Profiles: **`annex3`** (ICAO/WMO core) · **`iwxxm_us`** (US national extensions
 | VAA | App 2 §3.1.2 · **A2-1 checklist** | Colour registry · METCE Volcano | `volcanicAshAdvisory.xsd` · `va-advisory-A7-2` |
 | TCA | App 2 §5.1.1/§5.1.3 · **A2-2 checklist** | METCE TropicalCyclone | `tropicalCycloneAdvisory.xsd` · `tc-advisory-A2-2` |
 | VONA | PANS-MET / Doc 10157 cite · vendor `vona-A7-1` labels · AviationColourCode | **SoT** (S045/EV-037): ICAO → FM205 → `vona.xsd`/`iwxxm.sch` → AHL `WM`→`LM` → `vona-A7-1` → [cookbook](../../sessions/S040-iwxxm-corpus-quality/reports/t2.1-vona-encode-cookbook.md) **derived**; Guidance silence ⚠ non-blocking ([#869](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/869)) | `vona.xsd` · `vona-A7-1` |
-| METAR US | FMH-1 §12 + **§2.5.2.a** + **RMK→iwxxm-us map** | Structured Addendum elements | WMO XSD+SCH ✅ · US XSD ✅ · **US SCH N/A** ([#870](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/870)) |
 
 Detail: [TAC_VALIDATION](../TAC_VALIDATION.md) · [IWXXM_CONVERSION](../IWXXM_CONVERSION.md) · [IWXXM_VALIDATION](../IWXXM_VALIDATION.md).
 
@@ -57,7 +56,7 @@ Detail: [TAC_VALIDATION](../TAC_VALIDATION.md) · [IWXXM_CONVERSION](../IWXXM_CO
 | F6 product | TAC validation URL? | Conversion URL? | IWXXM validation URL? | Gap vs GIFTs |
 |------------|---------------------|-----------------|-----------------------|--------------|
 | **METAR** | ✅ Annex 3 (paywall; [dig](../mining/icao-annex-3-mining-notes.md) Table A3-2, CAVOK, AUTO/missing) + codes.wmo.int weather/nils; FMH-1 for US | ✅ TAC-to-XML-Guidance + FM 205 + examples | ✅ schemas.wmo.int/2025-2 + SCH | **S015/EV-011 (#732)**: F15 registry + **R1–R8 themes closed** (lint/fixtures/goldens/adjacency) — [research catalog](../../sessions/S015-metar-lint-quality/reports/metar-research-catalog.md) · [ISSUE_CATALOG](./ISSUE_CATALOG.md) · [context](../../context/metar-lint-quality.md) |
-| **SPECI** | ✅ same as METAR (+ App 3 §2.3.2 shall / §2.3.3 Rec thresholds) | ✅ same package `metarSpeci.xsd` | ✅ same | **F15** R1–R8 + adjacency closed; **F20 / #734** S1–S3 themes closed (lint deepen + misclass guards + annex3/`iwxxm_us` goldens) — [research catalog](../../sessions/S020-aerodrome-quality/reports/taf-speci-research-catalog.md) · S020/EV-015 |
+| **SPECI** | ✅ same as METAR (+ App 3 §2.3.2 shall / §2.3.3 Rec thresholds) | ✅ same package `metarSpeci.xsd` | ✅ same | **F15** R1–R8 + adjacency closed; **F20 / #734** S1–S3 themes closed (lint deepen + misclass guards + annex3 goldens) — [research catalog](../../sessions/S020-aerodrome-quality/reports/taf-speci-research-catalog.md) · S020/EV-015 |
 | **TAF** | ✅ Annex 3 App 5 (§1.3 change/PROB; Table A5-2) / Doc 8896 (paywall); vocab via 49-2 / 306 | ✅ Guidance + examples (CNL/NIL/AMD) | ✅ `taf.xsd` + SCH | **F20 / #735** T1–T4 themes closed (lint + annex3 goldens; residual convert deepen filed below) — [research catalog](../../sessions/S020-aerodrome-quality/reports/taf-speci-research-catalog.md) · S020/EV-015 |
 | **SIGMET** | ✅ Annex 3 Ch.7 + App 6 phenomena/validity (paywall); SigWxPhenomena registry; **+** [EUR Doc 014](../mining/icao-eur-doc-14-sigmet-airmet-2023-mining-notes.md) public TAC guide | ✅ Guidance + examples + FM 205 (+ METCE for TC/VA members); EUR Doc 014 AHL `WS`/`WV`/`WC`→`LS`/`LV`/`LY` | ✅ `sigmet.xsd` + SCH (+ METCE 1.2) | **F23 / #733+#739** S025/EV-019 — **G1–G3 / V1–V3 / C1 closed or deferred**; **TC SIGMET #738 closed** S036/EV-029 M7 (`TropicalCycloneSIGMET` path + `tc-sigmet-quality`); deepen → [#829](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/829) |
 | **AIRMET** | ✅ Annex 3 Ch.7 + App 6; AirWxPhenomena + VIS-cause lists; **+** [EUR Doc 014](../mining/icao-eur-doc-14-sigmet-airmet-2023-mining-notes.md) | ✅ Guidance + examples + FM 205; EUR Doc 014 AHL `WA`→`LW` | ✅ `airmet.xsd` + SCH | **F24 / #731** S026/EV-020 — WMO `airmet-A6-1a-TS` default golden + registry (in progress) |
@@ -65,29 +64,23 @@ Detail: [TAC_VALIDATION](../TAC_VALIDATION.md) · [IWXXM_CONVERSION](../IWXXM_CO
 | **TCA** | ✅ Annex 3 App 2 §5.1.1 (≥34 kt) · §5.1.3 **shall** IWXXM + Table **A2-2** | ✅ Guidance + examples + FM 205 + METCE `TropicalCyclone` | ✅ `tropicalCycloneAdvisory.xsd` (+ METCE embed) | **F27 / #737** S027/EV-021 — T1–T3/C1 closed prior; **#820/#823 B4** deepen **S036/EV-029 M10** |
 | **SWXA** | ✅ Annex 3 App 2 Table **A2-3** (cite); SpaceWx registry (F28) | ✅ Guidance + `spacewx-A7-3` (+ A7-4/5 deferred); AHL `FN`→`LN` | ✅ `spaceWeatherAdvisory.xsd` + SCH | **F28 Done — S036/EV-029 M11** · #740/#823 **closed**; PR #828 |
 | **VONA** | ✅ Vendor `vona-A7-1` + PANS-MET cite (Doc 10157 paywall); AviationColourCode registry (F32) | ⚠ Guidance **silent** (non-blocking [#869](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/869)) — SoT = ICAO + FM205 + AHL `WM`→`LM` + XSD/SCH/`vona-A7-1`; cookbook **derived** ([remine dig](../mining/vona-encode-remine-ev035-mining-notes.md); [PROVENANCE_MAP](./PROVENANCE_MAP.md); S045/EV-037) | ✅ `vona.xsd` + SCH | **F32 Done — S040/EV-032 M2** · [#741](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/741) **closed**; S045/EV-037 SoT disposition · children under #846 |
-| **METAR (US)** | ✅ FMH-1 Ch.12 + SPECI §2.5.2 ([dig](../mining/fmh1-2019-mining-notes.md)) + NWS FMH-1 registry | ✅ Body + RMK → iwxxm-us `extension` | ✅ WMO XSD · ✅ US XSD · ✅ WMO SCH · **N/A** official US Schematron (not published [#870](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/870)); semantic/fixtures separate ([PROVENANCE_MAP](./PROVENANCE_MAP.md); S045/EV-037) | GIFTs stripped REMARKS |
-| **METAR (CA)** | ✅ MANOBS Amd2 ([dig](../mining/manobs-manair-ca-mining-notes.md)) · **#1029** section deepen | ✅ IWXXM 3.0.0 + `iwxxm-ca` emitter (EV-064–067) | ✅ Layered `ca_eccc` validate (EV-068/069) | **EV-098 / #1029:** P0 reaffirm; `ALT.NOT_OBS` **reopen**; VIS.SECTOR/VAR + RVR.VAR stubs; SAWR=XSD provenance · #1028 datamart redirect |
-| **TAF (CA)** | ✅ MANAIR **Amd15** ([dig](../mining/manobs-manair-ca-mining-notes.md)) · **#1030** | ✅ NCLWS + IC weather + AMD (EV-064/070) | ✅ WMO 3.0.0 XSD+SCH + `taf-ca.xsd` (EV-069) | **EV-098 / #1030:** NCLWS deepen; WX national (`SA`+BL/DR; no SHPL); ops archive mined |
-| **AIRMET (CA)** | ✅ MANAIR Amd15 GFA + E.5 ([dig](../mining/manobs-manair-ca-mining-notes.md)) · **#1030** | ✅ phenomenon + GFA structured fields (EV-064/070) | ✅ WMO 3.0.0 XSD+SCH + `airmet-ca.xsd` + code-ca (EV-069) | **EV-098 / #1030:** GFA delta + SFC wind/VIS/cloud + six observed code-ca members; no invented URIs |
-| **SIGMET (CA)** | ✅ Annex 3 + ECCC headers ([datamart dig](../mining/eccc-iwxxm-ca-mining-notes.md)) | ⚠ exchange emit EV-076; no TAC convert overlay | ✅ WMO 3.0.0 XSD+SCH; **no** `sigmet-ca.xsd` (skip `ca_xsd`) | **EV-098**: ops SIGMET **mined** + filename sample; QVACI **gap** under 3.0.0 · **#1031** SIGMET PDF guide (partial anchors; conversion stubs held) |
 | **Bulletin / AHL** | ✅ WMO AHL page **v1.0.1** (fetched 2026-08-01) | ✅ AHL T1T2 TAC↔IWXXM + BBB prefixes + [OPMET Guidelines 5th](../mining/OPMET-IWXXM-Exchange-Guidelines-5th-mining-notes.md) (`A_…xml.gz`, COLLECT) | COLLECT / iwxxm-collect (vendor `externalSchema`; = `wmo-im/collect` 1.2) | **S036/EV-029 M1 closed** — shared `parse_ahl` / `map_t1t2` / BBB / `iwxxm_filename` in `tac2iwxxm` (+ dissemination thin wrap); body **split** still METAR/SPECI until per-family Ms; WIS2 ≠ COLLECT ([Tier B](../mining/wmo-im-tier-b-mining-notes.md)) |
 
 ---
 
-## Profile × source class
+## Source class
 
-| Source class | annex3 | iwxxm_us | Primary consumer |
-|--------------|--------|----------|------------------|
-| ICAO Annex 3 / Doc 8896 | ✅ (paywall) | National differences → FMH-1 / NWS instructions | `tac-validate` |
-| WMO 306 Vol I.1 (TAC FM) | ✅ (e-Library) | — | `tac-validate` |
-| WMO 306 Vol I.3 / FM 205 | ✅ ([2023 dig](../mining/WMO-306-vI-3-2023-mining-notes.md); historical [2019/upd-2021](../mining/WMO-306-vI-3-2019-upd-2021-mining-notes.md) **1–272 complete** · #798) | extension hook only | `tac2iwxxm` |
-| codes.wmo.int | ✅ | + BUFR flags for some US attrs | both encode + validate |
-| wmo-im/iwxxm XSD+SCH | ✅ (`…/iwxxm/<pin>/rule/`; **not** top-level [schemas.wmo.int/rule/](https://schemas.wmo.int/rule/) — that index is IWXXM 1.x / foundation mirror only — [dig](../mining/schemas-wmo-int-rule-mining-notes.md)) | base only | `iwxxm-validate` |
-| iwxxm-us 3.0 | — | ✅ | `tac2iwxxm` + combined validate |
-| FMH-1 / codes.nws.noaa.gov | — | ✅ | US REMARKS / national TAC |
-| iwxxm-translation | informative fixtures | examples under us site | golden tests (Amd79-80-2023: 14 METAR + 20 SPECI under `metar/` + TAF/VAA/TCA; suite IWXXM **2023-1** — [parity dig](../mining/iwxxm-translation-parity-mining-notes.md) · #797) |
-| iwxxm-modelling (UML/EA) | informative provenance for SCH/XSD generation | — | design only — see [notes](../mining/iwxxm-modelling-v2025-2-mining-notes.md) |
-| ICAO APAC IWXXM FAQs (3rd Ed. Mar 2025) | informative | — | encode/ops gotchas (NSC, `translationFailedTAC`, translationCentre, COLLECT) — [dig](../mining/icao-apac-iwxxm-faqs-3rd-2025-mining-notes.md) · #797 |
+| Source class | annex3 | Primary consumer |
+|--------------|--------|------------------|
+| ICAO Annex 3 / Doc 8896 | ✅ (paywall) | `tac-validate` |
+| WMO 306 Vol I.1 (TAC FM) | ✅ (e-Library) | `tac-validate` |
+| WMO 306 Vol I.3 / FM 205 | ✅ ([2023 dig](../mining/WMO-306-vI-3-2023-mining-notes.md); historical [2019/upd-2021](../mining/WMO-306-vI-3-2019-upd-2021-mining-notes.md) **1–272 complete** · #798) | `tac2iwxxm` |
+| codes.wmo.int | ✅ | both encode + validate |
+| wmo-im/iwxxm XSD+SCH | ✅ (`…/iwxxm/<pin>/rule/`; **not** top-level [schemas.wmo.int/rule/](https://schemas.wmo.int/rule/) — that index is IWXXM 1.x / foundation mirror only — [dig](../mining/schemas-wmo-int-rule-mining-notes.md)) | `iwxxm-validate` |
+| FMH-1 / codes.nws.noaa.gov | ✅ (RMK group shapes) | US REMARKS / national TAC |
+| iwxxm-translation | informative fixtures | golden tests (Amd79-80-2023: 14 METAR + 20 SPECI under `metar/` + TAF/VAA/TCA; suite IWXXM **2023-1** — [parity dig](../mining/iwxxm-translation-parity-mining-notes.md) · #797) |
+| iwxxm-modelling (UML/EA) | informative provenance for SCH/XSD generation | design only — see [notes](../mining/iwxxm-modelling-v2025-2-mining-notes.md) |
+| ICAO APAC IWXXM FAQs (3rd Ed. Mar 2025) | informative | encode/ops gotchas (NSC, `translationFailedTAC`, translationCentre, COLLECT) — [dig](../mining/icao-apac-iwxxm-faqs-3rd-2025-mining-notes.md) · #797 |
 
 ---
 
@@ -186,7 +179,6 @@ without a new approved Fn. Cite this table from epic #846 roll-ups.
 | OPMET IWXXM Exchange Guidelines 5th (public) | — | Translation Centre; partial translation; `permissibleUsage` | Schematron-by-version / partial % (ROC stats) | cite + bulletin AMHS |
 | ICAO APAC IWXXM FAQs 3rd (public, informative) | NSC exclusivity warn | NSC omit layers; `translationFailedTAC`; translationCentre gate; FIR→polygon | NSC co-occurrence SCH smoke | COLLECT multi-version NS hooks (F16–F19; `dissemination.collect_namespaces`) · cite · #800 · [theme map](../../sessions/S030-apac-encode-validate/reports/apac-encode-theme-fixture-map.md) |
 | wmo-im/iwxxm `IWXXM/` tree (#804 dig) | Official `.tac` accept | Stem×surface wire; Guidance re-scrape | Pin XSD/SCH + examples | Examples catalog (UJ-039) · [tree dig](../mining/wmo-im-iwxxm-IWXXM-tree-mining-notes.md) |
-| IWXXM-US METAR/SPECI.pdf (#773) | US REMARKS types | `iwxxm_us` extension encode gaps → children | Combined catalog | US samples only (not WMO menu) · [PDF dig](../mining/iwxxm-us-metar-speci-pdf-mining-notes.md) |
 | WIS2 aviation (cookbook/guide/WTH/wis2box) | — | — (no TAC encode) | — | F8 routing / F17 citation. Reference node is the WMO org repo. Leaves still `metar`/`taf`/`qvaci` · [#806](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/806) · [dig](../mining/wmo-wis2-orgs-mining-notes.md) |
 | Doc 10003 published (paywall) | — | translation-centre metadata / exchange | version/transition prose if present | cite |
 | Doc 10003 Advance 2014 draft (historical) | — | IWXXM v1 lineage; weather lists obsolete | 1.0RC2 sample only | lineage notes |
@@ -210,70 +202,12 @@ Hard themes from [metar-research-catalog.md](../../sessions/S015-metar-lint-qual
 | **R2** Visibility SM / m / fractions / 9999 | `INVALID_VISIBILITY` / `MISSING_VISIBILITY` | Units in IWXXM | XSD units | ✅ closed |
 | **R3** Weather phenomena grammar | `INVALID_WEATHER` | wx → IWXXM | SCH where applicable | ✅ closed |
 | **R4** Clouds / CAVOK / VV / CB·TCU | `INVALID_CLOUD_TOKEN` / `CLOUD_CB_OR_TCU` | CAVOK → `cloudAndVisibilityOK` | SCH | ✅ closed |
-| **R5** US RMK (AO1/AO2/SLP/P/T/PK WND) | `REMARK_US_EXTENSION` / `INVALID_REMARK` | `iwxxm_us` extensions | US schema | ✅ closed |
-| **R6** Golden convert + SCH | — | Expanded annex3 + iwxxm_us manifests | M-parse / M-xsd / M-sch / M-golden | ✅ closed |
+| **R5** US RMK (AO1/AO2/SLP/P/T/PK WND) | `INVALID_REMARK` | — | — | ✅ closed |
+| **R6** Golden convert + SCH | — | Expanded annex3 manifests | M-parse / M-xsd / M-sch / M-golden | ✅ closed |
 | **R7** METAR↔SPECI adjacency | Shared pack; no silent cross-product | Same `metarSpeci` path | SPECI goldens + TC-F15-005 | ✅ closed |
 | **R8** AUTO / COR / NIL / NOSIG / TEMPO / RVR / VRB·gust | Registry + accept/negative each | AUTO/CAVOK fidelity where fixtures allow | As fixtures allow | ✅ closed |
 
 Non–R-theme gaps (broader aviation nils, full COLLECT packing) remain outside F15 HARD scope.
-
----
-
-## METAR / TAF / AIRMET — CA_ECCC lint pack (EV-071 / #1038)
-
-Hard themes from [manobs-manair-ca-mining-notes.md](../mining/manobs-manair-ca-mining-notes.md) (P0+P1 METAR/SPECI,
-TAF NCLWS, AIRMET GFA). Codes live in [ISSUE_CATALOG.md](./ISSUE_CATALOG.md) /
-`packages/tac-validate` registry under `profile=ca_eccc`.
-
-| Theme | Lint (F12/F15/F36) | Convert (F6) | Validate / goldens | Status |
-|-------|--------------------|--------------|--------------------|--------|
-| **C1** Statute-mile visibility + altimeter (`A` + 4 digits) | `CA_STATUTE_MILE_VIS` / `CA_ALTIMETER_INHG` / `CA_ALTIMETER_NOT_OBS` | `ca_eccc` emit (EV-064–067) | `metar-speci-ca.xsd` | ✅ M1 closed · **EV-098/#1029:** `CA_ALTIMETER_NOT_OBS` **reopened** (MANOBS vs `A////`); fixture `9999` cleanup backlog |
-| **C2** MANOBS RMK family (SLP/PRESFR/PRESRR/NOSPECI/sector vis) | `CA_REMARK_*` codes | Addendum emit | XSD | ✅ closed M1 · #1029 deepen PRES*/SLP; split VIS.VAR / RVR.VAR stubs |
-| **C3** National METAR leads LWIS / SAWR | `CA_METAR_LWIS` / `CA_METAR_SAWR` + parse gate | `iwxxm-ca` roots | layered validate | ✅ closed M1 · #1029 SAWR provenance → XSD (not MANOBS) |
-| **C4** TAF NCLWS | `CA_TAF_NCLWS` | NCLWS convert (EV-064/070) | `taf-ca.xsd` | ✅ closed M1 · **#1030** MANAIR Amd15 §2.6.9 deepen |
-| **C5** AIRMET GFA phenomenon | `CA_AIRMET_GFA` (+ SFC / phenomena membership stubs) | GFA structured fields (EV-070) | `airmet-ca.xsd` + code-ca | ✅ closed M1 · **#1030** Amd15 §6.8.8 / E.5 deepen |
-| **C6** Profile isolation vs `iwxxm_us` | No cross-profile bleed | separate emit keys | — | ✅ closed M1 (TC-EV071-002) |
-| **C7** API pre-convert lint wire | `semantic_profile=CA_ECCC` on `/convert` | — | — | ✅ closed M1 (TC-EV071-003) |
-| **C8** Quality matrix + catalog links | `tests/quality_matrices/inventory/ca_eccc_lint.yml` | — | — | ✅ closed M1 (TC-EV071-004) |
-
-Residual MANOBS book rules (CONTRAILS/AURORA; variable RVR / VIS.VAR stubs from #1029; LTG TAC↔XML mapping) remain P2 / #1039, not silent omission. **Held:** monolithic Addendum TAC rule; invented code-ca URIs; new goldens until local `taf-ca`/`airmet-ca` QName parse.
-
-Exchange-output packaging for aerodrome products is **closed** ([#1032](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1032) / EV-071..073). See table below.
-
----
-
-## CA_ECCC exchange output + COLLECT (EV-071..073 / #1032)
-
-Profile-driven MSC operational packaging: reusable contract per playbook [#1044](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/1044) type F.
-
-| Theme | Convert (F6) | Validate layer 6 | Status |
-|-------|--------------|------------------|--------|
-| **X1** METAR filename + WMO header (`A_LACN`) | `exchange_output` + API `output_spec` | packaging checks | ✅ EV-071 M2 (#1032, #1040) · TC-EV071-005..009 |
-| **X2** SPECI / TAF / AIRMET headers (`A_LPCN` / `A_LTCN` / `A_LWCN`) | same | layer-6 per product | ✅ EV-072 M1 · TC-EV072-001..006 |
-| **X3** MSC ops corpus (pin-date harvest) | — | layer-6 on fixtures | ✅ EV-072 M2 (#1036) · TC-EV072-007..010 |
-| **X4** COLLECT envelope + `bulletinIdentifier` | `wrap_ca_eccc_collect` | inner product unchanged | ✅ EV-073 M1 · TC-EV073-001..005 |
-| **X5** Profile + `IWXXM_CA` wire (#1042) | FE auto-wire | fail-closed vendor pin | ✅ EV-073 M2 · TC-EV073-006..009 |
-| **X6** SIGMET exchange *emit* | `exchange_output` + ops filename spec | layer-6 on ops fixtures | ✅ EV-076 / #1061 · TC-EV1061-* |
-| **X7** VAA exchange *emit* | validate-first only | ops validate when harvest available | **waived** D-EV074-vaa-follow |
-
-#1032 umbrella **closed** on GitHub 2026-08-24; EV-075 audit confirms aerodrome + COLLECT AC met on `stage`.
-
----
-
-## SIGMET / VAA — CA_ECCC validate-first ops (EV-074 / #1043)
-
-MSC publishes SIGMET (`A_LSCN` / `A_LYCN` / `A_LVCN`) and VAA (`A_LUCN`) IWXXM 3.0.0 on the
-datamart. No `sigmet-ca.xsd` / `vaa-ca.xsd` is published. Playbook type P (reusable
-validate-first slice before convert investment).
-
-| Theme | Harvest / fixtures | Validate | Convert | Status |
-|-------|--------------------|----------|---------|--------|
-| **S1** ≥2 SIGMET ops IWXXM | datamart pin-date (`weather` kinds, czeg+czqm) | wellformed + WMO 3.0.0 XSD+SCH | OOS | ✅ EV-074 |
-| **S2** ≥1 VAA ops TAC (target ≥2) | Montreal VAAC pin (D-EV074-vaa-waiver-tac) | annex3 VAA lint | OOS | ✅ EV-077 (1 live at pin; datamart vaa/ still 404) |
-| **S3** `ca_xsd` N/A skip | — | skip not-applicable; not `CA_PRODUCT_XSD_NOT_FOUND` | — | ✅ EV-074 |
-| **S4** Catalog + coverage | `catalog.yaml` products + this table | — | — | ✅ EV-074 |
-| **S5** `#1033` code-ca SIGMET | note only | do not ship rules | — | ✅ EV-074 (note-only) |
-| **S6** Aerodrome CA regression | — | METAR/SPECI/TAF/AIRMET stack unchanged | unchanged | ✅ EV-074 (existing tests) |
 
 ---
 
@@ -290,13 +224,13 @@ mining notes (see catalog Sources). Codes extend [ISSUE_CATALOG.md](./ISSUE_CATA
 | **T1** TAF NIL / CNL / AMD / COR | Registry + negatives | `reportStatus` / cancel / nil baseForecast | SCH | ✅ closed (lint M1; convert goldens M2) |
 | **T2** TAF change groups FM/BECMG/TEMPO/PROB + TL/AT | Validity / PROB rules | Ordered `changeForecast` | SCH | ✅ lint closed (M1); **deferred** convert deepen — no FM/BECMG/TEMPO/PROB golden pack this cycle (follow-on) |
 | **T3** TAF TX/TN on base only; CAVOK/NSC/NSW/VV/// | Checklist | Guidance exceptional map | XSD/SCH | ✅ closed (lint M1; CAVOK convert golden M2) |
-| **T4** TAF golden convert + SCH | — | Expanded annex3 (+ iwxxm_us) | M-xsd / M-sch / M-golden | ✅ closed annex3 pack (M2) + `taf_us_altimeter` baseline; **deferred** additional `iwxxm_us` TAF cases (follow-on) |
+| **T4** TAF golden convert + SCH | — | Expanded annex3 | M-xsd / M-sch / M-golden | ✅ closed annex3 pack (M2) |
 | **S1** SPECI exceptional rules (shared METAR/SPECI) | Deepen pack + negatives | `iwxxm:SPECI` root | Existing + expand | ✅ closed (lint M3 T3.1–T3.2; convert via S3 goldens) |
 | **S2** SPECI↔METAR mis-classification | Product hint / Auto-detect | Per-report identity | TC-F20-006 | ✅ closed (MISSING_PRODUCT_KEYWORD + convert mismatch; TC-F20-006) |
-| **S3** SPECI golden convert + SCH | — | Expand annex3 / iwxxm_us | M-xsd / M-sch | ✅ closed (annex3 + `iwxxm_us` goldens T3.5–T3.6; TC-F20-003) |
+| **S3** SPECI golden convert + SCH | — | Expand annex3 | M-xsd / M-sch | ✅ closed (annex3 goldens T3.5–T3.6; TC-F20-003) |
 | **C1** Common rules (reportStatus, nilReasons, CRS, one-report) | ✅ where TAC tokens (AMD/COR/NIL/NSC + `MULTI_REPORT_BULLETIN`); **convert-only** (lint N/A): 2-D CRS (`srsName`/`srsDimension`/`axisLabels`), `translationFailedTAC`, COLLECT packing, code-list URIs — no TAC surface; catalog §C1 | Guidance common table | Round-trip | ✅ lint closed (T4.2); **deferred** convert-only CRS / `translationFailedTAC` / COLLECT / code-list URIs (no TAC lint surface) |
 
-HARD themes closed or explicitly deferred above (E15-5). Residual convert deepen (T2 changeForecast goldens; extra T4 `iwxxm_us` TAF; C1 CRS convert) is follow-on, not silent omission.
+HARD themes closed or explicitly deferred above (E15-5). Residual convert deepen (T2 changeForecast goldens; C1 CRS convert) is follow-on, not silent omission.
 
 ---
 
@@ -344,11 +278,6 @@ without TAC lint surface follow F20 C1 pattern, not silent omission.
 - [x] F26 acc: VAA WMO default golden + registry themes V1–V3/C1 (S027 / EV-021; #736)
 - [x] F27 acc: TCA WMO default golden + registry themes T1–T3/C1 (S027 / EV-021; #737)
 - [x] F32 acc: VONA themes N1–N4 / C1 closed or deferred to children (S040 / EV-032; #741)
-- [x] F36 acc: CA_ECCC lint pack METAR/TAF/AIRMET themes C1–C8 closed (EV-071 M1 / #1038; see table above)
-- [x] F36 acc: CA_ECCC exchange output + COLLECT themes X1–X5 closed; #1032 umbrella verified EV-075
-- [x] F36 acc: CA_ECCC SIGMET validate-first ops S1–S6 closed or waived (EV-074 / #1043)
-- [x] F36 acc: CA_ECCC SIGMET exchange emit closed (EV-076 / #1061); VAA exchange emit waived (D-EV074-vaa-follow); VAA TAC validate-first (EV-077)
-- [x] F36 acc: CA_ECCC #916 P1 closeout verified (EV-078)
 
 ---
 
@@ -455,35 +384,13 @@ Discovery-first cycle: mine → promote durable rows → wire sample menu / vali
 |-----------------|-------------|--------|
 | Pin `IWXXM/` folder×relevancy + stem×surface (V/C/U/D) | [tree dig](../mining/wmo-im-iwxxm-IWXXM-tree-mining-notes.md) · example table above · UJ-039 catalog | ✅ M1 |
 | Org / sibling refresh; explicit #806 WIS2 skip | [org dig](../mining/wmo-im-org-mining-notes.md) | ✅ M2 |
-| US METAR/SPECI.pdf + modelling + VLab URL rows | [RULE_SOURCE_URLS §5](./RULE_SOURCE_URLS.md) · [PDF dig](../mining/iwxxm-us-metar-speci-pdf-mining-notes.md) | ✅ M3 |
 | `wmoReference` catalog tier + VA EGGX multi-location menu | amend · `examplesCatalog.ts` · FIXTURE_GAPS | ✅ M5 |
 | In-scope stems on validate CI (XML well-formed/XSD/GML) | `test_wmo_canonical_examples` + loader inventory (M6) | ✅ / wire |
 | Multi-location VA **convert** equality | [#809](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/809) — **closed**; catalog **wmoPass** (S033/EV-026) | ✅ |
 | TC SIGMET A6-2 menu encode bar | [#738](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/738) **closed**; [#829](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/829) **closed**; [#835](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/835) **closed** (EV-032 M1 → `wmoPass`) | ✅ menu **`wmoPass`** |
 | SWXA sample menu / encode bar | [#740](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/740) **closed** (F28 / M11); A7-3 unlocked; A7-4/5 deferred; WAFS/QVACI OOS | ✅ / ❌ OOS |
 | VONA sample menu / encode bar | [#741](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/741) **closed** (F32 / EV-032 M2); `vona-A7-1` **`wmoPass`**; guidance-silent cookbook SoT | ✅ menu **`wmoPass`** |
-| US Variable RVR / Lightning / SnowIncrease+sensors | [#810](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/810) · [#811](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/811) · [#812](https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/812) | #810/#811/#812 ✅ encode (S032 T1–T3) |
 | Guidance topic ↔ SCH assert ↔ lint map residuals | Gap list → #809 + #800 survivors | ⚠ → children |
-
-### METAR (US) — #773 type checklist (durable summary)
-
-Full type×TAC×encode×validate table lives in the [PDF dig](../mining/iwxxm-us-metar-speci-pdf-mining-notes.md). Matrix status for planning:
-
-| Cluster | Encode | Validate | Fixture | Child focus |
-|---------|--------|----------|---------|-------------|
-| Addendum / AO2 / SLP / PK WND | ⚠ partial | ⚠ | ⚠ | F15 deepen continue |
-| Variable RVR | ✅ S032/#810 | ⚠ | ✅ TC-EV025-001 | Validate smoke M6 |
-| Wind shift / FROPA | ✅ S032/M4.1 | ⚠ | ✅ TC-EV025-004 | Validate smoke M6 |
-| Lightning / VisuallyObservablePhenomena | ✅ S032/#811+#M4.2+#M4.3 | ⚠ | ✅ TC-EV025-002/004 | Validate smoke M6 |
-| Sky / convective / hail | ✅ S032/M4.2 | ⚠ | ✅ TC-EV025-004 | Validate smoke M6 |
-| SnowIncrease / sensor outage | ✅ S032/#812 | ⚠ | ✅ TC-EV025-003 | Validate smoke M6 |
-| Sector / obscuration / second-site / tower | ✅ S032/M4.3 | ⚠ | ✅ TC-EV025-004 | Validate smoke M6 |
-| Variable CIG / SKY / VIS | ✅ S032/M4.4 | ⚠ | ✅ TC-EV025-004 | Validate smoke M6 |
-| MaxMin / precip ProcessedProperty / AO hrefs | ✅ S032/M4.5 | ⚠ | ✅ TC-EV025-004 | Validate smoke M6 |
-| Addendum residuals / RecentWeather | ✅ S032/M4.6 | ⚠ | ✅ TC-EV025-004 | Validate smoke M6 |
-| Codelist hrefs (NWS) | ✅ S032/M4.5 (AO + statistical) | ⚠ | ✅ TC-EV025-004 | Prefer codes.nws.noaa.gov |
-
-Do **not** mix US examples into the WMO sample menu (UJ-039 / E24-C).
 
 ---
 

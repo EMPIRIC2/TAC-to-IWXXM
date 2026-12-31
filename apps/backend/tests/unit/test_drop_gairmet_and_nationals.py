@@ -1,4 +1,4 @@
-"""Drop-guard: G-AIRMET map layer + national profile HTTP reject (FR-012/013/019..022).
+"""Drop-guard: G-AIRMET map layer (FR-013).
 
 [Corpus: fr] epic #1688
 """

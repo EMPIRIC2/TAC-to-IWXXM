@@ -15,7 +15,7 @@ from tests.quality_matrices.loaders import BUCKETS, RuleCase, load_rule_cases_tr
 from tests.quality_matrices.runners import run_rule_case
 
 _ROOT = Path(__file__).resolve().parent / "testdata" / "lint"
-_PRODUCTS = ("sigmet", "airmet", "vaa", "tca", "swxa", "vona", "ca_eccc")
+_PRODUCTS = ("sigmet", "airmet", "vaa", "tca", "swxa", "vona")
 
 
 def _ready(product: str) -> list[RuleCase]:
@@ -41,7 +41,7 @@ def test_tc_1265_other_products_slots_are_ready() -> None:
 
 
 def test_tc_1265_other_products_ready_smoke() -> None:
-    """Execute every ready slot for the non-METAR products and the Canadian profile."""
+    """Execute every ready slot for the non-METAR products."""
     ready = [case for product in _PRODUCTS for case in _ready(product)]
     assert len(ready) >= 60 * 20
     for case in ready:

@@ -14,16 +14,6 @@ from metar_shared.constants import (
     VITE_SUPABASE_URL_ENV,
 )
 from metar_shared.env import parse_comma_separated_origins
-from metar_shared.inherit_factory import (
-    DEFAULT_PROFILE_IDS,
-    PREFER_PRODUCTS,
-    EffectiveBundle,
-    InheritNode,
-    LayerOverrides,
-    empty_bundle,
-    resolve_inherit_tree,
-    should_prefer_station,
-)
 from metar_shared.models import AhlHeadingParts, StationIcao
 from metar_shared.supabase_env import (
     get_supabase_publishable_key,
@@ -50,9 +40,7 @@ from metar_shared.xml_canonical import (
 __all__ = [
     "AHL_HEADING_LINE",
     "AHL_HEADING_LINE_BBB3",
-    "DEFAULT_PROFILE_IDS",
     "METAR_CORS_ORIGINS_ENV",
-    "PREFER_PRODUCTS",
     "STATION_ICAO_FULLMATCH",
     "STATION_ICAO_TOKEN",
     "VITE_API_BASE_URL_ENV",
@@ -60,14 +48,10 @@ __all__ = [
     "VITE_SUPABASE_PUBLISHABLE_KEY_ENV",
     "VITE_SUPABASE_URL_ENV",
     "AhlHeadingParts",
-    "EffectiveBundle",
-    "InheritNode",
-    "LayerOverrides",
     "StationIcao",
     "canonicalize_xml",
     "compare_canonical_xml",
     "diff_canonical_xml",
-    "empty_bundle",
     "get_config_env",
     "get_cors_origins_from_config",
     "get_frontend_url_from_config",
@@ -81,6 +65,4 @@ __all__ = [
     "parse_comma_separated_origins",
     "parse_station_icao",
     "replace_ahl_heading_mapping",
-    "resolve_inherit_tree",
-    "should_prefer_station",
 ]

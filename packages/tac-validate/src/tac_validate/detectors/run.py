@@ -17,7 +17,6 @@ from tac_validate.issue_registry import issue_from
 from tac_validate.match_port import match_port_spans
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import _strip_research_refs
-from tac_validate.theme_checks import lint_profile
 
 _AHL_HEADING_LINE = _tac_patterns.AHL_HEADING_LINE_BBB3
 
@@ -246,12 +245,7 @@ def run_theme_pack(pack_id: str, tac_text: str, product: str) -> list[Issue]:
         Run one builtin/overlay detector pack by id (empty if missing or product mismatch).
     """
     spans = match_port_spans.get()
-    strict = (
-        spans is not None
-        and pack_id in _ANNEX3_METAR_THEME_PACKS
-        and product.upper() == "METAR"
-        and lint_profile.get() == "annex3"
-    )
+    strict = spans is not None and pack_id in _ANNEX3_METAR_THEME_PACKS and product.upper() == "METAR"
     if strict and not spans:
         return [
             issue_from(
@@ -262,7 +256,7 @@ def run_theme_pack(pack_id: str, tac_text: str, product: str) -> list[Issue]:
                 end=len(tac_text),
             )
         ]
-    catalog = load_detector_catalog(lint_profile.get())
+    catalog = load_detector_catalog("annex3")
     pack = catalog.get(pack_id)
     if pack is None:
         msg = f"detector pack {pack_id!r} not found"
@@ -349,7 +343,6 @@ __all__ = [
     "example_python_hatch_emit",
     "issue_from",
     "issue_keys",
-    "lint_profile",
     "match_port_spans",
     "run_detector_pack",
     "run_r2_visibility_detectors",

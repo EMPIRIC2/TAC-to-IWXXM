@@ -58,15 +58,6 @@ See JSON `catalog_codes[]`. Status ∈ {ok, gap, paywall, N/A}. Umbrella for res
 | VONA | conversion | warn | vona-ahl-fm205 | #869 (non-blocking Guidance silence) |
 | VONA | iwxxm-validation | ok | iwxxm-2025-2-schemas | — |
 | VONA | bulletin | ok | opmet-guidelines-5th | — |
-| METAR_US | validation | ok | fmh-1 | — |
-| METAR_US | conversion | ok | iwxxm-2025-2-schemas | — |
-| METAR_US | iwxxm-validation | ok | iwxxm-us | #870 (US SCH N/A; WMO+US XSD OK) |
-| METAR_US | bulletin | ok | opmet-guidelines-5th | — |
-| QVACI | iwxxm-validation | gap | eccc-iwxxm-ca | #1028 (`CA-ECCC-QVACI-VERSION-GAP` — no IWXXM 3.0 package) |
-| METAR/SPECI/TAF/AIRMET/SIGMET/VAA (CA exchange) | bulletin | ok | eccc-iwxxm-ca | #1028 (`CA-ECCC-FILENAME` / `CA-ECCC-PRODUCT-AHL`) |
-| METAR (CA) | validation | ok | manobs-manair-ca | #1029 (MANOBS Amd2; `CA_ALTIMETER_NOT_OBS` gap) |
-| TAF (CA) | validation | ok | manobs-manair-ca | #1030 (MANAIR Amd15 NCLWS + WX) |
-| AIRMET (CA) | validation | ok | manobs-manair-ca | #1030 (GFA + SFC + phenomena membership) |
 
 _Full grid in JSON `matrix_cells[]`._
 
@@ -78,16 +69,7 @@ _Full grid in JSON `matrix_cells[]`._
 | `VONA_FM205_PACKAGE` | conversion | ok | — |
 | `VONA_GUIDANCE_SILENT` | conversion | **N/A** | #869 (upstream silence; non-blocking) |
 | `IWXXM_SCH_PIN` | iwxxm-validation | ok | — |
-| `US_SCH_ABSENT` | iwxxm-validation | **N/A** | #870 (official US SCH not published) |
 | `AHL_SPECI_SP_LP` | bulletin | ok | — |
-| `CA-ECCC-FILENAME` | bulletin | ok | #1028 / #1031 |
-| `CA-ECCC-PRODUCT-AHL` | bulletin | ok | #1028 / #1031 |
-| `CA-ECCC-FILENAME-SUBSET` | bulletin | ok | #1031 (MSC ⊂ WMO AHL) |
-| `CA-ECCC-QVACI-VERSION-GAP` | iwxxm-validation | **gap** | #1028 |
-| `CA_ALTIMETER_NOT_OBS` | validation | **gap** | #1029 (reopened vs MANOBS) |
-| `CA_TAF_NCLWS` | validation | ok | #1030 |
-| `CA_AIRMET_GFA` | conversion | ok | #1030 |
-| `CA_METAR_IWXXM_DUAL` | bulletin | ok | #1029 |
 
 ## Gaps raised (TC-EV035-006)
 

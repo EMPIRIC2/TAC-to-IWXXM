@@ -15,20 +15,6 @@ from tac2iwxxm.slot_builders import sigmet_airmet as sa
 
 
 def test_metar_speci_helper_edges(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert ms._slp_code_to_hpa(650) == pytest.approx(965.0)
-    assert ms._lightning_type_code("ICCC") == "ICCC" or ms._lightning_type_code("ICCC") is not None
-    # mixed unique that hits join fallback is pragma-covered; exercise pair codes
-    assert ms._lightning_type_code("ICCG") == "ICCG"
-    assert ms._parse_sm_fraction("1 1/2") == pytest.approx(1.5)
-    assert ms._rwy_location_description("RWYX") == "RUNWAY X" or "RUNWAY" in ms._rwy_location_description("RWY99Z")
-    assert "TDZ" in ms._rwy_location_description("RWY15R TDZ")
-    assert ms._parse_second_location_remark("RWY11") is None
-    assert ms._parse_sector_visibility_remark("VIS M1/2 N")["below_sensor_minimum"] is True
-    assert ms._parse_ca_remarks
-    ir: dict[str, Any] = {}
-    ms._parse_ca_remarks("DENSITY ALT MISG", ir)
-    assert ir.get("density_altitude_missing") is True
-
     # _REPORT match failure after outer search succeeds
     monkeypatch.setattr(ms, "_REPORT", re.compile(r"^NEVER$"))
     with pytest.raises(ValueError, match="unable to parse METAR/SPECI report"):
@@ -37,12 +23,11 @@ def test_metar_speci_helper_edges(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_metar_lwis_remarks_path() -> None:
     ir = ms.parse_metar_speci(
-        "LWIS CYUL 121200Z AUTO 18005KT 10SM SCT020 M01/M05 A2992 RMK SLP123 DENSITY ALT 2500FT=",
+        "LWIS CYUL 121200Z AUTO 18005KT 10SM SCT020 M01/M05 A2992 RMK SLP123=",
         product="METAR",
     )
     assert ir["report_type"] == "LWIS"
     assert ir.get("remarks_present") is True
-    assert ir.get("density_altitude_ft") == 2500 or "remarks" in ir
 
 
 # ---------------------------------------------------------------------------
@@ -76,7 +61,7 @@ def test_sigmet_airmet_polygon_close_and_conus_edges() -> None:
         "WAUS01 KKCI 091200 AIRMET SIERRA UPDT 1 FOR IFR AND MTN OBSC VALID UNTIL 091800 AIRMET ICE...MOD ICE="
     )
     assert conus is not None
-    assert conus["header_style"] == "conus_updt"
+    assert conus["phenomenon"] == "SFC_VIS"
 
     with pytest.raises(ValueError, match="unable to parse AIRMET outlook"):
         sa._parse_airmet_outlook("NO OTLK HERE", default_phenomenon="MOD_ICE")

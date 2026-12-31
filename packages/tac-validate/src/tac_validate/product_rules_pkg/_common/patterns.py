@@ -98,24 +98,11 @@ _CLOUD_OK = re.compile(
 _CLOUD_LIKE = re.compile(r"^(?:(?:FEW|SCT|BKN|OVC)(?![A-Z])|VV|NSC|NCD|SKC|CLR|[A-Z]{3}\d{3})")
 # Layered amounts only (NSC exclusivity / TC-EV023-001) - not VV/NSC/NCD/SKC/CLR.
 _LAYER_CLOUD_TOKEN = re.compile(r"^(?:FEW|SCT|BKN|OVC)\d{3}(?:CB|TCU)?$")
-# R5: US METAR remarks (iwxxm_us) - AO1/AO2, SLP###, P####, T########, PK WND dddss/tt.
-_RMK_AO = frozenset({"AO1", "AO2"})
+# R5: US METAR remarks - SLP###, P####, T########, PK WND dddss/tt.
 _RMK_SLP_OK = re.compile(r"^SLP\d{3}$")
 _RMK_P_OK = re.compile(r"^P\d{4}$")
 _RMK_T_OK = re.compile(r"^T\d{8}$")
 _RMK_PK_VAL = re.compile(r"^\d{5}/\d{2,4}$")
-_RMK_PRES_CA = re.compile(r"^PRES(?:FR|RR)$")
-_RMK_NOSPECI = re.compile(r"^NOSPECI$")
-_RMK_SECTOR_VIS_IN_TEXT = re.compile(r"\bVIS\s+M?(?:(?:\d+\s+)?\d/\d|\d+)(?!V)(?!\s+RWY)\s*(?:N|NE|E|SE|S|SW|W|NW)\b")
-_NCLWS_TAC = re.compile(r"^WS\d{3}/\d{3}\d{2,3}KT$")
-_CA_GFA_PHENOM = re.compile(
-    r"\b(?:FRQ|OCNL)\s+TCU\s+ISOL\s+TS(?:GR)?\b|\bSFC\s+VIS\s+AND\s+(?:BKN|OVC)\s+CLD\b",
-    re.IGNORECASE,
-)
-_GFA_CHART = re.compile(r"\bRMK\s+GFACN\d+\b", re.IGNORECASE)
-_TAF_VIS_SM = re.compile(r"^P?\d{1,2}SM$")
-_ALT_INHG_BODY = re.compile(r"\bA\d{4}\b")
-_ALT_NOT_OBS_BODY = re.compile(r"\bA////(?=\s|$)")
 _WX_TOKEN_SHAPE = re.compile(r"^(?://|[+-]{1,2}[A-Z]{2,8}|[A-Z]{2,8}[+-]|[+-]?[A-Z]{2,8})$")
 _TEMP = re.compile(r"\bM?\d{2}/M?\d{2}\b")
 _QNH = re.compile(r"\b[QA]\d{4}\b")
@@ -231,7 +218,7 @@ _TAF_SKIP = frozenset({"TAF", "AMD", "COR", "NIL", "CNL", "CAVOK"})
 
 _RESEARCH_REF_RE = re.compile(
     r"(?:\s*[-" + "\u2013\u2014" + r";/]?\s*)?research\s+[A-Za-z]?\d+"
-    r"(?:\s*/\s*(?:[A-Za-z]?\d+|#\d+|iwxxm_us))*",
+    r"(?:\s*/\s*(?:[A-Za-z]?\d+|#\d+))*",
     re.IGNORECASE,
 )
 # Compound feature+theme crumbs first (e.g. ``F26 theme V1``, ``F28 theme SX1``).
@@ -258,9 +245,6 @@ __all__ = [
     "_AIRMET_FAMILIES",
     "_AIRMET_NO_SEQ",
     "_AIRMET_SEQ",
-    "_ALT_INHG_BODY",
-    "_ALT_NOT_OBS_BODY",
-    "_CA_GFA_PHENOM",
     "_CB_LINE",
     "_CLOUD_LIKE",
     "_CLOUD_OK",
@@ -270,13 +254,11 @@ __all__ = [
     "_DUR_LINE",
     "_EMPTY_PARENS_RE",
     "_FN_THEME_RE",
-    "_GFA_CHART",
     "_ICAO",
     "_LAYER_CLOUD_PARTS",
     "_LAYER_CLOUD_TOKEN",
     "_MAX_WIND_LINE",
     "_METAR_SPECI_SKIP",
-    "_NCLWS_TAC",
     "_NO_SWX_EXP",
     "_NO_VA_EXP",
     "_NXT_ADVISORY_LINE",
@@ -289,13 +271,9 @@ __all__ = [
     "_QNH_NOT_OBS",
     "_RECENT_WX",
     "_RESEARCH_REF_RE",
-    "_RMK_AO",
     "_RMK_LINE",
-    "_RMK_NOSPECI",
     "_RMK_PK_VAL",
-    "_RMK_PRES_CA",
     "_RMK_P_OK",
-    "_RMK_SECTOR_VIS_IN_TEXT",
     "_RMK_SLP_OK",
     "_RMK_T_OK",
     "_RVR",
@@ -339,7 +317,6 @@ __all__ = [
     "_TAF_TL",
     "_TAF_TX_TN",
     "_TAF_VALIDITY",
-    "_TAF_VIS_SM",
     "_TC_LINE",
     "_TEMP",
     "_TEMP_DEWPOINT_NIL",

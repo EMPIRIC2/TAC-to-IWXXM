@@ -54,7 +54,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build iwxxm-validate native for CA_ECCC SIGMET and VAA ops
+      - name: Build iwxxm-validate native
         run: bash scripts/ci/ensure_iwxxm_validate_native.sh
 
       - name: Run VAA quality pack

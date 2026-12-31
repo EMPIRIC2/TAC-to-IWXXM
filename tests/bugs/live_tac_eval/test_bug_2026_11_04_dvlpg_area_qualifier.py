@@ -107,7 +107,7 @@ DVLPG TS MOV FROM 22025KT. TOPS TO FL340.
 )
 def test_dvlpg_area_live_prefer_lint_no_false_error(place_key: str, tac: str) -> None:
     """Success: prefer lint accepts canonical DVLPG AREA after FROM ring."""
-    report = lint_with_profile(tac, product="SIGMET", profile="annex3", icao="KKCI")
+    report = lint_with_profile(tac, product="SIGMET", profile="annex3")
     matched = [i for i in report.issues if i.code == "DVLPG_AREA_QUALIFIER"]
     assert not matched, (
         place_key,
@@ -117,9 +117,7 @@ def test_dvlpg_area_live_prefer_lint_no_false_error(place_key: str, tac: str) ->
 
 def test_dvlpg_in_from_ring_still_errors() -> None:
     """Failure: DVLPG glued into the FROM ring still raises DVLPG_AREA_QUALIFIER."""
-    report = lint_with_profile(
-        _DVLPG_IN_FROM_RING, product="SIGMET", profile="annex3", icao="KKCI"
-    )
+    report = lint_with_profile(_DVLPG_IN_FROM_RING, product="SIGMET", profile="annex3")
     matched = [i for i in report.issues if i.code == "DVLPG_AREA_QUALIFIER"]
     assert matched
     assert all(i.severity == "error" for i in matched)
@@ -130,9 +128,7 @@ def test_dvlpg_in_from_ring_still_errors() -> None:
 
 def test_dvlpg_without_area_still_errors() -> None:
     """Failure: incomplete DVLPG (no AREA) still raises DVLPG_AREA_QUALIFIER."""
-    report = lint_with_profile(
-        _DVLPG_WITHOUT_AREA, product="SIGMET", profile="annex3", icao="KKCI"
-    )
+    report = lint_with_profile(_DVLPG_WITHOUT_AREA, product="SIGMET", profile="annex3")
     matched = [i for i in report.issues if i.code == "DVLPG_AREA_QUALIFIER"]
     assert matched
     assert all(i.severity == "error" for i in matched)

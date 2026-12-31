@@ -18,7 +18,6 @@
 | **iwxxm-translation** | Public GitHub | Suite tip = **2023-1** XML vs pin **2025-2** | Label **informative**; no byte-match to pin encode ([parity dig](../mining/iwxxm-translation-parity-mining-notes.md)) |
 | **ICAO APAC IWXXM FAQs** | Public APAC MET eDocs PDF | None | Label **informative**; cite edition + section; PDF under `.local/` only |
 | **FMH-1** | Public OFCM/ICAMS PDF | None | Handbook URL; still do not claim ICAO copyright |
-| **iwxxm-us** | Public nws.weather.gov | None | Pin 3.0 tarball SHA in manifest |
 | **NWS Codes Registry** | Public | None | `codes.nws.noaa.gov/FMH-1` |
 
 ---

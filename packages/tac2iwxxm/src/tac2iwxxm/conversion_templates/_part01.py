@@ -242,7 +242,7 @@ def _builtin_catalog() -> dict[str, ConversionTemplate]:
         access="first_party",
         iwxxm_block="iwxxm:WindObservation",
         sample="18012G20KT",
-        profiles=("ICAO_2025", "US_FAA_NWS", "CA_ECCC"),
+        profiles=("ICAO_2025",),
         slots=(
             Slot("ddd", "direction", "digits", digits=3, iwxxm_field="WindObservation / direction"),
             Slot("ff", "speed", "digits", digits=2, iwxxm_field="WindObservation / speed"),
@@ -270,7 +270,7 @@ def _builtin_catalog() -> dict[str, ConversionTemplate]:
         access="first_party",
         iwxxm_block="iwxxm:AerodromeCloudLayer",
         sample="FEW050",
-        profiles=("ICAO_2025", "US_FAA_NWS", "CA_ECCC"),
+        profiles=("ICAO_2025",),
         slots=(
             Slot(
                 "amt",
@@ -294,7 +294,7 @@ def _builtin_catalog() -> dict[str, ConversionTemplate]:
         access="first_party",
         iwxxm_block="iwxxm:AerodromeHorizontalVisibility",
         sample="10SM",
-        profiles=("ICAO_2025", "US_FAA_NWS"),
+        profiles=("ICAO_2025",),
         slots=(
             Slot(
                 "vv",

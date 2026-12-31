@@ -62,8 +62,6 @@ def test_parsers_and_pins_still_present_after_ir_projection() -> None:
     assert present("metar_speci.py")
     assert present("sigmet_airmet.py")
     assert not (_PRODUCTS / "metar_speci.py").is_file()
-    from tac2iwxxm.profile_registry import supported_iwxxm_versions_for_profile
+    from tac2iwxxm.profile_registry import SUPPORTED_IWXXM_VERSIONS
 
-    assert "2023-1" in supported_iwxxm_versions_for_profile("annex3")
-    assert "2025-2" in supported_iwxxm_versions_for_profile("annex3")
-    assert supported_iwxxm_versions_for_profile("ca_eccc") == frozenset({"3.0.0"})
+    assert {"2023-1", "2025-2"} == set(SUPPORTED_IWXXM_VERSIONS)

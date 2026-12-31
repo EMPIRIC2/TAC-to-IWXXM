@@ -84,11 +84,6 @@ engines:
       kind: registry_code
       code: CLOUD_CB_OR_TCU
     slots: *id001
-  - id: REMARK_US_EXTENSION
-    native:
-      kind: registry_code
-      code: REMARK_US_EXTENSION
-    slots: *id001
   - id: INVALID_REMARK
     native:
       kind: registry_code

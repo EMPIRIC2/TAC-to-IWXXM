@@ -13,7 +13,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 METAR/SPECI"
     product: METAR/SPECI
     change: "IWXXM removed runway state, deposits, contamination, and friction coefficient."
-    inherits: [annex3, iwxxm_us, ca_eccc]
+    inherits: [annex3]
     status: done
     tac_convertible: true
 
@@ -21,7 +21,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 METAR/SPECI"
     product: METAR/SPECI
     change: "IWXXM RVR multiplicity is zero to many. TAC does not carry an unlimited number of RVR groups."
-    inherits: [annex3, iwxxm_us, ca_eccc]
+    inherits: [annex3]
     status: done
     tac_convertible: false
 
@@ -29,7 +29,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 METAR/SPECI"
     product: METAR/SPECI
     change: "IWXXM may carry temperature and dew point in tenths of a degree. Annex 3 TAC temperature is whole degrees."
-    inherits: [annex3, iwxxm_us, ca_eccc]
+    inherits: [annex3]
     status: done
     tac_convertible: false
 
@@ -37,7 +37,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 and RC2 Volcanic Ash Advisory"
     product: VAA
     change: "summitElevation became sourceElevation, then sourceElevationAMSL."
-    inherits: [annex3, iwxxm_us, ca_eccc]
+    inherits: [annex3]
     status: done
     tac_convertible: true
 
@@ -45,7 +45,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 Volcanic Ash Advisory"
     product: VAA
     change: "colourCode was removed from the volcanic ash advisory."
-    inherits: [annex3, iwxxm_us, ca_eccc]
+    inherits: [annex3]
     status: done
     tac_convertible: true
 
@@ -53,7 +53,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC2 Volcanic Ash Advisory"
     product: VAA
     change: "iwxxm:volcano uses a volcano property and the emitter writes metce:EruptingVolcano."
-    inherits: [annex3, iwxxm_us, ca_eccc]
+    inherits: [annex3]
     status: done
     tac_convertible: true
 
@@ -61,7 +61,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 Space Weather Advisory"
     product: SWXA
     change: "phenomenon was replaced by effect."
-    inherits: [annex3, iwxxm_us]
+    inherits: [annex3]
     status: done
     tac_convertible: true
 
@@ -69,7 +69,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 Space Weather Advisory"
     product: SWXA
     change: "intensityAndRegion carries the intensity and coverage of a space weather event."
-    inherits: [annex3, iwxxm_us]
+    inherits: [annex3]
     status: done
     tac_convertible: true
 
@@ -77,7 +77,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC1 Space Weather Advisory"
     product: SWXA
     change: "replacedAdvisoryNumber multiplicity is zero to four. The emitter writes one element per number present."
-    inherits: [annex3, iwxxm_us]
+    inherits: [annex3]
     status: done
     tac_convertible: true
 
@@ -85,7 +85,7 @@ amendments:
     source: "vendor/schemas/iwxxm/2025-2/IWXXM/ReleaseNotes-IWXXM.txt §2025-2 RC2 Space Weather Advisory"
     product: SWXA
     change: "Advisory locationIndicator multiplicity is one to six. The emitter writes a locationIndicator on each region."
-    inherits: [annex3, iwxxm_us]
+    inherits: [annex3]
     status: partial
     tac_convertible: true
 

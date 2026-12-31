@@ -132,7 +132,7 @@ def _annex3_gml_id(ir: dict[str, Any], product: str) -> str:
     return f"{root}.basic.{station}"
 
 
-def _visibility_block(ir: dict[str, Any], *, visibility_extension: str = "") -> str:
+def _visibility_block(ir: dict[str, Any]) -> str:
     """
     Internal helper ``_visibility_block``.
 
@@ -140,9 +140,6 @@ def _visibility_block(ir: dict[str, Any], *, visibility_extension: str = "") -> 
     ----------
     ir : dict[str, Any]
         Argument ``ir``.
-
-    visibility_extension : str, optional
-        Argument ``visibility_extension``.
 
     Returns
     -------
@@ -166,18 +163,15 @@ def _visibility_block(ir: dict[str, Any], *, visibility_extension: str = "") -> 
                 f'\n          <iwxxm:minimumVisibilityDirection uom="deg">'
                 f"{ir['min_visibility_dir_deg']}</iwxxm:minimumVisibilityDirection>"
             )
-    vis_uom = str(ir.get("visibility_display_uom") or "m")
-    vis_val = ir.get("visibility_display_value", ir["visibility_m"])
-    ext = f"\n{visibility_extension}" if visibility_extension else ""
     return f"""      <iwxxm:visibility>
         <iwxxm:AerodromeHorizontalVisibility>
-          <iwxxm:prevailingVisibility uom="{vis_uom}">{vis_val}</iwxxm:prevailingVisibility>{vis_op}{min_vis}{ext}
+          <iwxxm:prevailingVisibility uom="m">{ir["visibility_m"]}</iwxxm:prevailingVisibility>{vis_op}{min_vis}
         </iwxxm:AerodromeHorizontalVisibility>
       </iwxxm:visibility>
 """
 
 
-def _rvr_block(ir: dict[str, Any], *, rvr_extension: str = "") -> str:
+def _rvr_block(ir: dict[str, Any]) -> str:
     """
     Internal helper ``_rvr_block``.
 
@@ -185,9 +179,6 @@ def _rvr_block(ir: dict[str, Any], *, rvr_extension: str = "") -> str:
     ----------
     ir : dict[str, Any]
         Argument ``ir``.
-
-    rvr_extension : str, optional
-        Argument ``rvr_extension``.
 
     Returns
     -------
@@ -206,15 +197,14 @@ def _rvr_block(ir: dict[str, Any], *, rvr_extension: str = "") -> str:
             return f'      <iwxxm:rvr xsi:nil="true" nilReason="{NIL_MISSING}"/>\n'
         return ""
     first = cast(dict[str, Any], rvr_raw)
-    parts = [_runway_visual_range(first, key=str(first["runway"]).lower(), extension=rvr_extension)]
+    parts = [_runway_visual_range(first, key=str(first["runway"]).lower())]
     more = cast(list[dict[str, Any]], ir.get("more_rvr") or [])
     for idx, entry in enumerate(more, start=2):
-        extension = str(entry.get("extension") or "")
-        parts.append(_runway_visual_range(entry, key=f"{idx}.{entry['runway']}".lower(), extension=extension))
+        parts.append(_runway_visual_range(entry, key=f"{idx}.{entry['runway']}".lower()))
     return "".join(parts)
 
 
-def _runway_visual_range(rvr: dict[str, Any], *, key: str, extension: str) -> str:
+def _runway_visual_range(rvr: dict[str, Any], *, key: str) -> str:
     """
     Write the visual range of one runway.
 
@@ -224,8 +214,6 @@ def _runway_visual_range(rvr: dict[str, Any], *, key: str, extension: str) -> st
         Runway, range and tendency.
     key : str
         Text that makes the identifiers unique in the report.
-    extension : str
-        ``iwxxm_us`` extension with the two ends of a range, or an empty string.
 
     Returns
     -------
@@ -236,21 +224,17 @@ def _runway_visual_range(rvr: dict[str, Any], *, key: str, extension: str) -> st
     tend_attr = f' pastTendency="{tend}"' if tend else ""
     if rvr.get("not_observable"):
         mean_xml = f'          <iwxxm:meanRVR uom="N/A" xsi:nil="true" nilReason="{NIL_NOT_OBS}"/>'
-    elif rvr.get("variable") and extension:
-        # iwxxm-us: mean withheld; min/max live in AerodromeVariableRVR extension.
-        mean_xml = f'          <iwxxm:meanRVR uom="m" xsi:nil="true" nilReason="{NIL_WITHHELD}"/>'
     elif rvr.get("variable"):
-        # annex3 path: no US extension - emit midpoint mean for XSD shape.
+        # The schema has no place for the two ends of a range - emit midpoint mean for XSD shape.
         mid = round((int(rvr["min_m"]) + int(rvr["max_m"])) / 2)
         mean_xml = f'          <iwxxm:meanRVR uom="m">{mid}</iwxxm:meanRVR>'
     else:
         op = str(rvr.get("operator") or "")
         op_xml = f"\n          <iwxxm:meanRVROperator>{op}</iwxxm:meanRVROperator>" if op else ""
         mean_xml = f'          <iwxxm:meanRVR uom="m">{rvr["mean_m"]}</iwxxm:meanRVR>{op_xml}'
-    ext = f"\n{extension}" if extension else ""
     return f"""      <iwxxm:rvr>
         <iwxxm:AerodromeRunwayVisualRange{tend_attr}>
-{_runway_xml(str(rvr["runway"]), key)}{mean_xml}{ext}
+{_runway_xml(str(rvr["runway"]), key)}{mean_xml}
         </iwxxm:AerodromeRunwayVisualRange>
       </iwxxm:rvr>
 """
@@ -310,7 +294,7 @@ def _recent_weather_block(ir: dict[str, Any]) -> str:
     return ("\n".join(parts) + "\n") if parts else ""
 
 
-def _cloud_block(ir: dict[str, Any], *, cloud_layer_extension: str = "") -> str:
+def _cloud_block(ir: dict[str, Any]) -> str:
     """
     Internal helper ``_cloud_block``.
 
@@ -318,9 +302,6 @@ def _cloud_block(ir: dict[str, Any], *, cloud_layer_extension: str = "") -> str:
     ----------
     ir : dict[str, Any]
         Argument ``ir``.
-
-    cloud_layer_extension : str, optional
-        Argument ``cloud_layer_extension``.
 
     Returns
     -------
@@ -344,20 +325,9 @@ def _cloud_block(ir: dict[str, Any], *, cloud_layer_extension: str = "") -> str:
     if isinstance(clouds_raw, list) and clouds_raw:
         cloud_items = cast(list[Any], clouds_raw)
         layers.extend(cast(dict[str, Any], item) for item in cloud_items if isinstance(item, dict))
-    elif ir.get("cloud_amount") and ir.get("cloud_base_ft") is not None:
-        layers = [{"amount": ir["cloud_amount"], "base_ft": ir["cloud_base_ft"]}]
     if not layers:
         return ""
-    # Attach US variable CIG/SKY extensions to the first BKN/OVC (ceiling) layer.
-    ceil_idx = 0
-    for i, layer in enumerate(layers):
-        if str(layer.get("amount") or "") in {"BKN", "OVC"}:
-            ceil_idx = i
-            break
-    joined = "\n".join(
-        _cloud_layer_xml(layer, extension=cloud_layer_extension if i == ceil_idx else "")
-        for i, layer in enumerate(layers)
-    )
+    joined = "\n".join(_cloud_layer_xml(layer) for layer in layers)
     return f"""      <iwxxm:cloud>
         <iwxxm:AerodromeCloud>
 {joined}
@@ -366,7 +336,7 @@ def _cloud_block(ir: dict[str, Any], *, cloud_layer_extension: str = "") -> str:
 """
 
 
-def _surface_wind_inner(ir: dict[str, Any], *, peak_extension: str = "") -> str:
+def _surface_wind_inner(ir: dict[str, Any]) -> str:
     """
     Internal helper ``_surface_wind_inner``.
 
@@ -374,9 +344,6 @@ def _surface_wind_inner(ir: dict[str, Any], *, peak_extension: str = "") -> str:
     ----------
     ir : dict[str, Any]
         Argument ``ir``.
-
-    peak_extension : str, optional
-        Argument ``peak_extension``.
 
     Returns
     -------
@@ -411,7 +378,7 @@ def _surface_wind_inner(ir: dict[str, Any], *, peak_extension: str = "") -> str:
         )
     return f"""      <iwxxm:surfaceWind>
         <iwxxm:AerodromeSurfaceWind variableWindDirection="{var_attr}">{wind_dir}{wind_speed}{wind_gust}{extremes}
-{peak_extension}        </iwxxm:AerodromeSurfaceWind>
+        </iwxxm:AerodromeSurfaceWind>
       </iwxxm:surfaceWind>
 """
 

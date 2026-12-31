@@ -15,7 +15,6 @@ PRODUCTS = [
     "TCA",
     "SWXA",
     "VONA",
-    "METAR_US",
 ]
 ROLES = ["validation", "conversion", "iwxxm-validation", "bulletin"]
 

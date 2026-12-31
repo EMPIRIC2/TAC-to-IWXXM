@@ -21,7 +21,7 @@ _VENDOR = _REPO / "vendor" / "schemas" / "iwxxm"
 _PACK_IR_MAP = Path(__file__).resolve().parents[1] / "src" / "tac2iwxxm" / "pack_ir_map.py"
 _PRODUCTS = Path(__file__).resolve().parents[1] / "src" / "tac2iwxxm" / "products"
 _SLOT = Path(__file__).resolve().parents[1] / "src" / "tac2iwxxm" / "slot_builders"
-_ALL_PINS = ("2023-1", "2025-2", "3.0.0")
+_ALL_PINS = ("2023-1", "2025-2")
 
 _IN_BAR: tuple[tuple[str, str], ...] = (
     ("metar-A3-1", "METAR"),
@@ -53,7 +53,7 @@ _DELETED_PRODUCT_MODULES = (
 
 
 def _tac_for(stem: str) -> str:
-    for pin in ("2025-2", "2023-1", "3.0.0"):
+    for pin in ("2025-2", "2023-1"):
         path = _VENDOR / pin / "IWXXM" / "examples" / f"{stem}.tac"
         if path.is_file():
             return path.read_text(encoding="utf-8")

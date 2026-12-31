@@ -5,21 +5,15 @@ from __future__ import annotations
 import msgspec
 import pytest
 from iwxxm_validate.models import (
-    CodeListDeviation,
-    CodeListPolicy,
     Issue,
     OutputPolicyCatalog,
     OutputPolicyDocument,
     PinSchBundle,
     ResolvedOutputPolicy,
     RustIssueDict,
-    StageResult,
     ValidationReport,
     issue_from_rust_mapping,
-    issues_from_rust,
 )
-from iwxxm_validate.models.ca_eccc import CaEcccSchemaBundle
-from iwxxm_validate.models.code_list import CodeListEntryRaw
 from iwxxm_validate.models.policy import OutputPolicyRaw
 
 
@@ -61,28 +55,12 @@ def test_validation_report_wire_keys_round_trip() -> None:
                 layer="xsd",
             )
         ],
-        stages=[
-            StageResult(
-                stage="wmo_xsd",
-                label="WMO schema",
-                ok=False,
-                issues=[
-                    Issue(
-                        severity="error",
-                        code="XSD_ERROR",
-                        message="schema fail",
-                        layer="wmo_xsd",
-                    )
-                ],
-            )
-        ],
     )
     raw = msgspec.json.decode(msgspec.json.encode(report))
-    assert set(raw) >= {"ok", "iwxxm_version", "profile", "issues", "stages"}
+    assert set(raw) >= {"ok", "iwxxm_version", "profile", "issues"}
     assert raw["issues"][0]["code"] == "XSD_ERROR"
     restored = msgspec.json.decode(msgspec.json.encode(report), type=ValidationReport)
     assert restored.ok is False
-    assert restored.stages[0].stage == "wmo_xsd"
 
 
 def test_rust_issue_dict_converts_to_issue() -> None:
@@ -97,13 +75,6 @@ def test_rust_issue_dict_converts_to_issue() -> None:
     issue = issue_from_rust_mapping(raw)
     assert issue.layer == "schematron"
     assert issue.code == "SCHEMATRON_ASSERT"
-
-
-def test_issues_from_rust_layer_map_override() -> None:
-    """Mutation-style remap: stage override wins when mapped layer differs."""
-    raw = [{"severity": "error", "code": "X", "message": "m", "layer": "xsd"}]
-    issues = issues_from_rust(raw, layer_map={"xsd": "wmo_xsd"}, stage_id="ca_xsd")
-    assert issues[0].layer == "ca_xsd"
 
 
 def test_output_policy_raw_builds_document() -> None:
@@ -167,33 +138,8 @@ def test_output_policy_catalog_mutation_create_update_delete() -> None:
     assert not catalog.contains("base")
 
 
-def test_code_list_entry_raw_builds_deviation() -> None:
-    """Validation success: CodeListEntryRaw nested dict becomes CodeListDeviation."""
-    raw: CodeListEntryRaw = {
-        "id": "d1",
-        "area": "cloud",
-        "token": "FEW",
-        "kind": "extend",
-        "ca_uri": "https://example.test/ca/few",
-        "disallow_global": False,
-        "products": ["METAR"],
-    }
-    entry = CodeListDeviation(
-        id=raw["id"],
-        area=raw["area"],
-        token=raw["token"],
-        kind=raw["kind"],
-        global_uri=None,
-        ca_uri=raw.get("ca_uri"),
-        disallow_global=bool(raw.get("disallow_global")),
-        products=tuple(raw.get("products") or ()),
-    )
-    policy = CodeListPolicy(profile="CA_ECCC", entries=(entry,))
-    assert policy.resolve_ca_uri(area="cloud", token="FEW") == "https://example.test/ca/few"
-
-
 def test_resolved_output_policy_and_bundles_are_models() -> None:
-    """Model field presence for ResolvedOutputPolicy / PinSchBundle / CaEcccSchemaBundle."""
+    """Model field presence for ResolvedOutputPolicy / PinSchBundle."""
     from pathlib import Path
 
     resolved = ResolvedOutputPolicy(
@@ -212,11 +158,3 @@ def test_resolved_output_policy_and_bundles_are_models() -> None:
         namespace_uri="http://icao.int/iwxxm/2023-1",
     )
     assert pin.pin == "2023-1"
-    bundle = CaEcccSchemaBundle(
-        iwxxm_version="3.0.0",
-        core_xsd=Path("/tmp/core.xsd"),
-        schematron=Path("/tmp/core.sch"),
-        extension_root=Path("/tmp/ca"),
-        aggregate_ca_xsd=None,
-    )
-    assert bundle.aggregate_ca_xsd is None

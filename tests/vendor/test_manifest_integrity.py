@@ -25,7 +25,7 @@ MANIFEST_PATH = ROOT / "vendor" / "manifest.json"
 
 @pytest.mark.migration
 class TestTcM002ManifestIntegrity:
-    """Manifest pins must match vendored schema trees (WMO + iwxxm-us)."""
+    """Manifest pins must match vendored schema trees."""
 
     def test_manifest_integrity_passes(self) -> None:
         """Step 1-2: manifest validation reports no drift."""
@@ -40,39 +40,13 @@ class TestTcM002ManifestIntegrity:
         for name in VENDOR_BUNDLE_NAMES:
             assert name in bundles, f"missing bundle pin: {name}"
 
-    def test_iwxxm_us_http_pin_fields(self) -> None:
-        """TC-F6-M001 / T1.5: iwxxm-us uses NWS HTTPS archive + hashes."""
-        manifest = load_manifest(MANIFEST_PATH)
-        entry = manifest["bundles"]["iwxxm-us"]
-        assert entry["source_url"].startswith(
-            "https://nws.weather.gov/schemas/iwxxm-us/3.0/"
-        )
-        assert entry["tag"] == "3.0"
-        assert entry["local_path"] == "vendor/schemas/iwxxm-us"
-        assert len(entry["tree_sha256"]) == 64
-        assert len(entry["archive_sha256"]) == 64
-        assert (ROOT / "vendor/schemas/iwxxm-us/3.0/metarSpeci.xsd").is_file()
-
-    def test_iwxxm_ca_http_pin_fields(self) -> None:
-        """TC-EV064-001: iwxxm-ca MSC HTTPS index + XSD tree (EV-064 / #916)."""
-        manifest = load_manifest(MANIFEST_PATH)
-        entry = manifest["bundles"]["iwxxm-ca"]
-        assert entry["source_url"].startswith(
-            "https://dd.weather.gc.ca/today/aviation/iwxxm/schema"
-        )
-        assert entry["tag"] == "3.0"
-        assert entry["local_path"] == "vendor/schemas/iwxxm-ca"
-        assert len(entry["tree_sha256"]) == 64
-        assert (ROOT / "vendor/schemas/iwxxm-ca/3.0/iwxxm-ca.xsd").is_file()
-        assert (ROOT / "vendor/schemas/iwxxm-ca/3.0/metar-speci-ca.xsd").is_file()
-
-    def test_iwxxm_3_0_0_core_tree_for_ca(self) -> None:
-        """TC-EV064-001: IWXXM 3.0.0 core vendored for CA extension imports."""
+    def test_iwxxm_3_0_0_core_tree(self) -> None:
+        """The IWXXM 3.0.0 core is vendored."""
         core = ROOT / "vendor/schemas/iwxxm/3.0.0/IWXXM/iwxxm.xsd"
         assert core.is_file(), f"missing IWXXM 3.0.0 core: {core}"
 
-    def test_tc_ev068_001_profile_line_bundle_pin(self) -> None:
-        """TC-EV068-001: CA_ECCC profile line formalized in vendor manifest."""
+    def test_release_line_bundle_pin(self) -> None:
+        """The 3.0.0 release line has a pin in the vendor manifest."""
         manifest = load_manifest(MANIFEST_PATH)
         assert "iwxxm-3.0.0" in manifest["bundles"]
         entry = manifest["bundles"]["iwxxm-3.0.0"]
@@ -82,8 +56,8 @@ class TestTcM002ManifestIntegrity:
         assert len(entry["tree_sha256"]) == 64
         assert (ROOT / "vendor/schemas/iwxxm/3.0.0/IWXXM/iwxxm.xsd").is_file()
 
-    def test_tc_ev068_001_profile_line_in_required_bundles(self) -> None:
-        """TC-EV068-001: profile-line bundle participates in integrity checks."""
+    def test_release_line_in_required_bundles(self) -> None:
+        """The release-line bundle takes part in the integrity checks."""
         assert "iwxxm-3.0.0" in PROFILE_LINE_BUNDLE_NAMES
         assert "iwxxm-3.0.0" in VENDOR_BUNDLE_NAMES
 

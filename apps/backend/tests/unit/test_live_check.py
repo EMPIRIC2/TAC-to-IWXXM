@@ -34,7 +34,6 @@ from live_check_test_support import (
 from src.services.live_check import (
     LiveCheckError,
     LiveCheckService,
-    profile_for_icao,
     set_live_check_service,
 )
 from src.services.live_check_models import ensure_product_keyword
@@ -51,17 +50,21 @@ def _clear_service() -> None:
     set_live_check_service(None)
 
 
-@pytest.mark.parametrize(
-    ("icao", "expected"),
-    [
-        ("KJFK", "iwxxm_us"),
-        ("CYYZ", "ca_eccc"),
-        ("EGLL", "annex3"),
-        ("EHRD", "annex3"),
-    ],
-)
-def test_profile_for_icao(icao: str, expected: str) -> None:
-    assert profile_for_icao(icao) == expected
+@pytest.mark.parametrize("icao", ["KJFK", "CYYZ", "EGLL"])
+def test_every_station_uses_the_icao_profile(icao: str) -> None:
+    seen: dict[str, object] = {}
+
+    def convert(*_args: object, **kwargs: object) -> SimpleNamespace:
+        seen.update(kwargs)
+        return _ok_convert()
+
+    svc = LiveCheckService(
+        http_get=lambda *_a, **_k: _FakeResponse(_TAC.replace("KJFK", icao)),  # type: ignore[arg-type,return-value]
+        convert_fn=convert,
+        allowlist=_ALLOW,
+    )
+    svc.check(icao=icao, product="METAR", provider="noaa")
+    assert seen["profile"] == "annex3"
 
 
 @pytest.mark.parametrize(
@@ -106,7 +109,6 @@ def test_noaa_success_with_provider_iwxxm() -> None:
         allowlist=_ALLOW,
     )
     result = svc.check(icao="KJFK", product="METAR", provider="noaa")
-    assert result.profile == "iwxxm_us"
     assert result.source_tac == _TAC
     assert result.our_iwxxm == _XML
     assert result.provider_iwxxm == _XML
@@ -128,7 +130,6 @@ def test_met_no_attribution_and_tac_only() -> None:
         allowlist=_ALLOW,
     )
     result = svc.check(icao="ENGM", product="METAR", provider="met_no")
-    assert result.profile == "annex3"
     assert result.provider_iwxxm is None
     assert result.attribution is not None
     assert "CC BY" in result.attribution
@@ -312,7 +313,7 @@ def test_convert_uses_tac2iwxxm_when_not_injected(monkeypatch: pytest.MonkeyPatc
 
     monkeypatch.setitem(sys.modules, "tac2iwxxm", SimpleNamespace(convert=fake_convert))
     svc = LiveCheckService(convert_fn=None, allowlist=_ALLOW)
-    xml, ok, _issues = svc._convert(_TAC, "METAR", "iwxxm_us")
+    xml, ok, _issues = svc._convert(_TAC, "METAR")
     assert ok is True
     assert xml == _XML
     assert calls

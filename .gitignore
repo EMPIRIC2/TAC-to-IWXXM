@@ -193,7 +193,6 @@ packages/iwxxm-validate/rust/target/
 
 # E10-34 — synced runtime schema subset (generated; MANIFEST.json is tracked)
 packages/iwxxm-validate/src/iwxxm_validate/schemas/iwxxm/
-packages/iwxxm-validate/src/iwxxm_validate/schemas/iwxxm-us/
 packages/iwxxm-validate/src/iwxxm_validate/schemas/LAST_SYNC.json
 packages/iwxxm-validate/.schema-sync-*/
 
@@ -207,9 +206,6 @@ tmp/
 
 # EV-docs-spine — full legacy dumps (keep on disk; spine is root MD + CSV)
 /docs/local-feeders/
-
-# EV-088 profile scaffold working copies (merge into catalog.yaml by hand)
-docs/domain/profiles/_scaffold_out/
 
 # Local scratch: hook adapter, quality-run output, fetched QA plugin
 .claude/hooks/

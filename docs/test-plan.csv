@@ -55,8 +55,6 @@ TC-F23-003,VA SIGMET accept → convert → XSD+Schematron,,,UJ-034,,,,,document
 TC-F23-004,SIGMET/VA negative fixtures → registry diagnostics,,,UJ-034,,,,,documented,heading_level=3
 TC-F23-005,Workbench SIGMET (+ VA) lint+convert smoke,,,UJ-034,,,,,documented,heading_level=3
 TC-F23-006,SIGMET / VA SIGMET / VAA adjacency guards,,,,,,,,documented,heading_level=3
-TC-EV-RPR-001,PTRO/PTSA exact prefer → iwxxm_us PROB info (C1),,,UJ-035,,,,,documented,heading_level=3
-TC-EV-RPR-002,Y* → au_bom + PROB emit-key (C2),,,UJ-035,,,,,documented,heading_level=3
 TC-EV-RPR-004,BoM `tt///` dewpoint-not-observable (C4),,,UJ-035,,,,,documented,heading_level=3
 TC-EV-RPR-005,CIS runway-state ≠ INVALID_RVR (C5),,,UJ-035,,,,,documented,heading_level=3
 TC-EV-RPR-006,MOV STNR adjacency (C6),,,UJ-035,,,,,documented,heading_level=3
@@ -94,22 +92,14 @@ TC-EV023-008,COLLECT / multi-version namespaces (P2),,,UJ-039,,,,,documented,hea
 TC-EV023-009,Optional encode QA + coverage matrix (P2),,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-001,folderxrelevancy + examples matrix,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-002,org / sibling refresh,,,UJ-039,,,,,documented,heading_level=3
-TC-EV024-003,IWXXM-US / MDL coverage checklist,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-004,Sample menu lists official WMO stems,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-005,Load WMO sample into editor,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-006,Strict vs reference badge (deepen),,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-007,Validate/CI wire in-scope stems,,,UJ-039,,,,,documented,heading_level=3
 TC-EV024-008,Durable promotions + child issues,,,UJ-039,,,,,documented,heading_level=3
-TC-EV025-001,Variable RVR / meanRVR withheld,,,UJ-040,,,,,documented,heading_level=3
-TC-EV025-002,Lightning / VisuallyObservablePhenomena,,,UJ-040,,,,,documented,heading_level=3
-TC-EV025-003,SnowIncrease + sensor outage,,,UJ-040,,,,,documented,heading_level=3
-TC-EV025-004,Adjacent dig ❌ US types pack,,,UJ-039,,,,,documented,heading_level=3
-TC-EV025-005,US fixtures stay out of WMO sample menu ( deepen),,,UJ-039,,,,,documented,heading_level=3
-TC-EV025-006,Malformed US REMARKS diagnostics ( deepen),,,UJ-026,,,,,documented,heading_level=3
 TC-EV025-007,Unparsed REMARKS retain in humanReadableText ( deepen),,,UJ-041,,,,,documented,heading_level=3
 TC-EV025-008,sigmet-multi-location-VA package golden,,,UJ-041,,,,,documented,heading_level=3
 TC-EV025-009,catalog promote to wmoPass,,,UJ-039,,,,,documented,heading_level=3
-TC-EV025-010,Combined-catalog validate smoke for US extension blocks (IWXXM validation/IWXXM validate package),,,UJ-039,,examplesCatalog.ts,,,documented,heading_level=3
 TC-EV027-001,Inventory of official WMO TAC peers,,,UJ-042,,examplesCatalog.ts,,,documented,heading_level=3
 TC-EV027-002,Catalog ∪ FIXTURE_GAPS completeness (deepen),,,UJ-039,,examplesCatalog.ts,,,documented,heading_level=3
 TC-EV027-003,Decode residual matrix — empty or allowlisted,,,UJ-042,,examplesCatalog.ts,,,documented,heading_level=3
@@ -287,7 +277,6 @@ TC-EV060-1003-001,Valid IWXXM product pass-through,,,UJ-061,,,,,documented,headi
 TC-EV060-1003-002,TAC text under product=iwxxm is not-XML,,,UJ-061,,,,,documented,heading_level=3
 TC-EV060-1003-003,Convert disabled or no-op,,,UJ-061,,,,,documented,heading_level=3
 TC-EV060-1003-004,FileConverter / QM / accumulate honor IWXXM product,,,UJ-061,,,,,documented,heading_level=3
-TC-EV060-1002-001,Profile labeled at converter top,,,UJ-061,,,,,documented,heading_level=3
 TC-EV060-1002-002,Keyboard/accessible Profile,,,UJ-062,,,,,documented,heading_level=3
 TC-EV060-1002-003,FileConverter / QM honor profile,,,UJ-062,,,,,documented,heading_level=3
 TC-EV060-1005-001,Bulletin fields used on convert,,,UJ-062,,,,,documented,heading_level=3
@@ -334,7 +323,6 @@ TC-EV1318-001,Vendor sync full checkout,,,UJ-DEV-002,,tests/bugs/ci_deploy/test_
 TC-EV1317-001,Dissemination catalog content,,,UJ-086,,packages/dissemination/tests/test_tc_ev1317_exchange_catalog.py,,,documented,heading_level=3
 TC-EV1149-001,Workbench profile counts distinguish zero from unavailable,,,UJ-072g,,FileConverter.test.tsx,,,documented,heading_level=3
 TC-EVBRIDGE-001,Five Profile builder sub-tabs,,,UJ-072g,,,,,documented,heading_level=3
-TC-EVBRIDGE-002,National profile split into five defaults,,,,,,,,documented,heading_level=3
 TC-EVBRIDGE-003,Fork-on-edit default,,,,,,,,documented,heading_level=3
 TC-EVBRIDGE-004,Non-deletable defaults; deletable forks,,,,,,,,documented,heading_level=3
 TC-EVBRIDGE-005,Dropped chrome absent,,,,,,,,documented,heading_level=3
@@ -358,70 +346,6 @@ TC-EVCPU-005,Guided assembly shell present (Phase A),,,UJ-072e,,,,,documented,he
 TC-EVCPU-006,Advanced pattern panel secondary,,,UJ-072e,,,,,documented,heading_level=3
 TC-EVCPU-007,+ Beta on Profile Builder surfaces,,,UJ-072e,,,,,documented,heading_level=3
 TC-EVCPU-008,Must-not-break bridge,,,,,,,,documented,heading_level=3
-TC-EV064-001,Vendor pin iwxxm-ca + IWXXM 3.0.0 core,,,,,,,,documented,heading_level=3
-TC-EV064-002,Convert METAR CA_ECCC golden,,,,,,,,documented,heading_level=3
-TC-EV064-003,Validate CA extension XSD path,,,,,,,,documented,heading_level=3
-TC-EV064-004,API CA_ECCC wire matrix,,,,,,,,documented,heading_level=3
-TC-EV064-005,FE profile picker CA_ECCC,,,,,,,,documented,heading_level=3
-TC-EV064-006,Forecast product E2E (TAF or AIRMET),,,,,,,,documented,heading_level=3
-TC-EV066-001,PRESRR remark golden,,,,,test_tc_ev064_002_ca_eccc_goldens.py,,,documented,heading_level=3
-TC-EV066-002,Altimeter not observable (`A////`),,,,,test_tc_ev064_002_ca_eccc_goldens.py,,,documented,heading_level=3
-TC-EV066-003,SLP + hourly T remark combo,,,,,test_tc_ev064_002_ca_eccc_goldens.py,,,documented,heading_level=3
-TC-EV066-004,Canadian RMK lint deepen,,,,,test_tc_ev064_002_ca_eccc_goldens.py,,,documented,heading_level=3
-TC-EV068-001,Profile-pinned 3.0.0 bundle integrity,,,,,test_tc_ev064_002_ca_eccc_goldens.py,,,documented,heading_level=3
-TC-EV068-002,Layered validate stages + product XSD selection,,,,,test_tc_ev064_002_ca_eccc_goldens.py,,,documented,heading_level=3
-TC-EV068-003,golden validate gate,,,,,test_tc_ev064_002_ca_eccc_goldens.py,,,documented,heading_level=3
-TC-EV068-004,API `extensions=IWXXM_CA` wire,,,,,,,,documented,heading_level=3
-TC-EV068-005,Datamart METAR sample (informative),,,,,,,,documented,heading_level=3
-TC-EV069-001,All CA stages implemented,,,,,,,,documented,heading_level=3
-TC-EV069-002,TAF NCLWS full stack,,,,,,,,documented,heading_level=3
-TC-EV069-003,code-ca membership gate,,,,,,,,documented,heading_level=3
-TC-EV069-004,Layer attribution preserved with full stack,,,,,,,,documented,heading_level=3
-TC-EV070-001,TAF present_and_forecast_weather encode,,,,,,,,documented,heading_level=3
-TC-EV070-002,TAF MANAIR amendment slice,,,,,,,,documented,heading_level=3
-TC-EV070-003,AIRMET GFA structured fields,,,,,,,,documented,heading_level=3
-TC-EV070-004,AIRMET phenomenon vocabulary,,,,,,,,documented,heading_level=3
-TC-EV070-005,Convert → validate round-trip,,,,,,,,documented,heading_level=3
-TC-EV070-006,Manifest rule_id promotion,,,,,,,,documented,heading_level=3
-TC-EV071-001,CA lint pack — ≥10 rules with fixtures,,,,,,,,documented,heading_level=3
-TC-EV071-002,Profile isolation CA vs US,,,,,,,,documented,heading_level=3
-TC-EV071-003,API pre-convert CA lint wire,,,,,,,,documented,heading_level=3
-TC-EV071-004,Quality matrix METAR (CA) rows,,,,,,,,documented,heading_level=3
-TC-EV071-005,MSC METAR filename pattern,,,,,,,,documented,heading_level=3
-TC-EV071-006,WMO header METAR (`A_LACN`),,,,,,,,documented,heading_level=3
-TC-EV071-007,Translation centre metadata golden,,,,,,,,documented,heading_level=3
-TC-EV071-008,API convert output spec exposure,,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV071-009,Datamart fixture round-trip,,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV072-001,SPECI exchange output (`A_LPCN`),,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV072-002,TAF exchange output (`A_LTCN`),,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV072-003,AIRMET exchange output (`A_LWCN`),,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV072-004,Layer-6 goldens per aerodrome product,,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV072-005,API output_spec SPECI/TAF/AIRMET,,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV072-006,Catalog exchange_output all products,,,,,exchange_output.py,,,documented,heading_level=3
-TC-EV072-007,Ops harvest script pin-date reproducibility,,,,,,,,documented,heading_level=3
-TC-EV072-008,Ops METAR fixture count,,,,,,,,documented,heading_level=3
-TC-EV072-009,Ops SPECI/TAF/AIRMET fixture counts,,,,,,,,documented,heading_level=3
-TC-EV072-010,Ops IWXXM packaging checks,,,,,,,,documented,heading_level=3
-TC-EV073-001,COLLECT wrap idempotency,,,,,,,,documented,heading_level=3
-TC-EV073-002,MSC bulletinIdentifier,,,,,,,,documented,heading_level=3
-TC-EV073-003,Inner product round-trip,,,,,,,,documented,heading_level=3
-TC-EV073-004,Ops fixture shell parity,,,,,,,,documented,heading_level=3
-TC-EV073-005,Convert COLLECT output mode,,,,,,,,documented,heading_level=3
-TC-EV073-006,FE IWXXM_CA auto-wire,,,,,,,,documented,heading_level=3
-TC-EV073-007,Profile metadata surfacing,,,,,,,,documented,heading_level=3
-TC-EV073-008,Fail-closed vendor pin,,,,,,,,documented,heading_level=3
-TC-EV073-009,E2E CA_ECCC convert + validate,,,,,,,,documented,heading_level=3
-TC-EV074-001,Harvest script SIGMET/VAA pin URLs,,,,,,,,documented,heading_level=3
-TC-EV074-002,Ops SIGMET fixture count,,,,,,,,documented,heading_level=3
-TC-EV074-003,Ops VAA fixture count,,,,,,,,documented,heading_level=3
-TC-EV074-004,SIGMET WMO 3.0.0 under CA profile,,,,,,,,documented,heading_level=3
-TC-EV074-005,VAA VAAC TAC validate-first,,,,,,,,documented,heading_level=3
-TC-EV074-011,VAA VAAC TAC lint green,,,,,,,,documented,heading_level=3
-TC-EV074-006,ca_xsd skipped not-applicable,,,,,,,,documented,heading_level=3
-TC-EV074-007,Catalog lists SIGMET/VAA,,,,,,,,documented,heading_level=3
-TC-EV074-008,Coverage matrix CA SIGMET/VAA row,,,,,,,,documented,heading_level=3
-TC-EV074-009,Aerodrome CA regression,,,,,,,,documented,heading_level=3
-TC-EV074-010,code-ca SIGMET note-only,,,,,,,,documented,heading_level=3
 TC-EV075-001,aerodrome exchange output regression,,,,,,,,documented,heading_level=3
 TC-EV075-002,COLLECT + ops corpus regression,,,,,,,,documented,heading_level=3
 TC-EV075-003,SIGMET validate-first + waived residuals documented,,,,,,,,documented,heading_level=3
@@ -459,7 +383,6 @@ TC-EV078-002,VAA TAC + AIRMET ops regression,,,UJ-069,,,,,documented,heading_lev
 TC-EV078-003,Coverage matrix residuals waived,,,UJ-069,,,,,documented,heading_level=3
 TC-EV078-004,Standing docs parity post,,,UJ-069,,,,,documented,heading_level=3
 TC-EV063-001,Alias annex3 ≡ ICAO_2025 convert parity,,,UJ-069,,,,,documented,heading_level=3
-TC-EV063-002,US_FAA_NWS ≡ iwxxm_us RMK semantics,,,UJ-069,,,,,documented,heading_level=3
 TC-EV063-003,Unknown semantic or exchange profile → 400,,,UJ-069,,,,,documented,heading_level=3
 TC-EV063-004,Exchange packaging default GLOBAL_AFS,,,UJ-069,,,,,documented,heading_level=3
 TC-EV063-005,Exchange profile ≠ dissemination credentials,,,UJ-069,,,,,documented,heading_level=3
@@ -482,50 +405,19 @@ TC-EV1222-004,GLOBAL_AFS regression,,,UJ-069,,,,,documented,heading_level=3
 TC-EV093-001,Profile options = all canonicals + aliases,,,UJ-069,,,,,documented,heading_level=3
 TC-EV093-002,FE sends semantic_profile uppercase,,,UJ-069,,,,,documented,heading_level=3
 TC-EV093-003,Legacy aliases still convert,,,UJ-069,,,,,documented,heading_level=3
-TC-EV093-004,CA_ECCC pin / metadata unchanged,,,UJ-069,,,,,documented,heading_level=3
 TC-EV093-005,Profile trust copy,,,UJ-069,,,,,documented,heading_level=3
 TC-EV093-006,H4–H5 / e2e semantic + exchange,,,UJ-069,,,,,documented,heading_level=3
-TC-EV087-001,Registry resolves AU_BOM and NZ_CAA_MET,,,UJ-069,,,,,documented,heading_level=3
-TC-EV087-002,AU INTER parsed distinct from TEMPO,,,,,,,,documented,heading_level=3
-TC-EV087-003,AU INTER emit policy (no invented enum),,,,,,,,documented,heading_level=3
-TC-EV087-004,AU TAF3 RMK flag,,,,,profile_registry.py,,,documented,heading_level=3
-TC-EV087-005,NZ domestic vs international TAF fixtures,,,,,profile_registry.py,,,documented,heading_level=3
 TC-EV087-006,Unknown semantic profile fail-closed,,,,,profile_registry.py,,,documented,heading_level=3
-TC-EV088-001,Playbook lists issue types A–P,,,,,profile_registry.py,,,documented,heading_level=3
-TC-EV088-002,Template stubs present,,,,,profile_registry.py,,,documented,heading_level=3
-TC-EV088-003,Catalog YAML parses,,,,,profile_registry.py,,,documented,heading_level=3
-TC-EV088-004,README and link playbook,,,,,profile_registry.py,,,documented,heading_level=3
-TC-EV088-005,Scaffold dry-run,,,,,profile_registry.py,,,documented,heading_level=3
-TC-EV088-006,Scaffold rejects bad id,,,,,scripts/ci/check_cursor_no_home_paths.py,,,documented,heading_level=3
 TC-EV096-001,Triage note (≥5 themes),,,,,scripts/ci/check_cursor_no_home_paths.py,,,documented,heading_level=3
 TC-EV096-002,Rule + skill landed,,,,,scripts/ci/check_cursor_no_home_paths.py,,,documented,heading_level=3
 TC-EV096-003,Machine-local path class covered,,,,,scripts/ci/check_cursor_no_home_paths.py,,,documented,heading_level=3
 TC-EV096-004,Stage→main vs evolve CI expectations,,,,,,,,documented,heading_level=3
 TC-EV096-005,Frontend coverage / Mutation pnpm / Vendor sync documented,,,,,,,,documented,heading_level=3
-TC-EV098-001,Datamart triage complete (Docs),,,,,,,,documented,heading_level=3
-TC-EV098-002,MSC doc PDF catalogue (Docs),,,,,,,,documented,heading_level=3
-TC-EV098-003,MANOBS P0 fixtures (Build),,,,,,,,documented,heading_level=3
-TC-EV098-004,MANAIR TAF national extension (Build),,,,,,,,documented,heading_level=3
-TC-EV098-005,AIRMET GFA phenomena ↔ code-ca (Build),,,,,,,,documented,heading_level=3
-TC-EV094-001,Catalog deepen hygiene,,,,,,,,documented,heading_level=3
-TC-EV094-002,Attributed fixture corpora (Build),,,,,,,,documented,heading_level=3
-TC-EV094-003,KR/JP SPECI allowlist (Build),,,,,,,,documented,heading_level=3
-TC-EV094-004,IN_IMD TX/TN lint overlay (Build),,,,,,,,documented,heading_level=3
-TC-EV-USMIL-TX-TN-001,US military end-of-TAF TX/TN (Build),,,,,test_tc_ev970_001_convert_nf_cleared.py,,,documented,heading_level=3
-TC-EV-STATION-TX-TN-001,Military and LatAm station TX/TN profiles,,,,,test_tc_ev970_001_convert_nf_cleared.py,,,documented,heading_level=3
 TC-EV094-005,GAMET parse-only held,,,,,test_tc_ev970_001_convert_nf_cleared.py,,,documented,heading_level=3
-TC-EV094-006,Must-not-break prior nationals,,,,,test_tc_ev970_001_convert_nf_cleared.py,,,documented,heading_level=3
 TC-EV970-001,Convert needs-fixture cleared,,,,,test_tc_ev970_001_convert_nf_cleared.py,,,documented,heading_level=3
 TC-EV970-002,Lint needs-fixture cleared,,,,,test_tc_ev970_002_lint_nf_cleared.py,,,documented,heading_level=3
 TC-EV970-003,Convert ready cases execute,,,,,,,,documented,heading_level=3
-TC-EV094-007,Thin/compat manifest accounting by profile,,,,,,,,documented,heading_level=3
-TC-EV094-008,Thin/compat manifest accounting totals,,,,,,,,documented,heading_level=3
-TC-EV089-001,Catalog lists six profile ids,,,UJ-DEV-009,,,,,documented,heading_level=3
-TC-EV089-002,Semantic stubs present,,,UJ-DEV-009,,,,,documented,heading_level=3
 TC-EV089-003,GAMET spike is parse-only,,,UJ-DEV-009,,,,,documented,heading_level=3
-TC-EV089-004,Scaffold dry-run still works after stubs,,,UJ-DEV-009,,,,,documented,heading_level=3
-TC-EV089-005,UK_METOFFICE registry + fixture smoke (Build),,,UJ-DEV-009,,,,,documented,heading_level=3
-TC-EV089-006,"Remaining packs smoke (Build, per PR)",,,UJ-DEV-009,,,,,documented,heading_level=3
 TC-EV089-007,Unknown semantic id still rejected,,,UJ-DEV-009,,,,,documented,heading_level=3
 TC-EV061-1015-001,Promote PR required-check inventory,,,UJ-DEV-009,,,,,documented,heading_level=3
 TC-EV061-1015-002,Merge blocked when a required check is red/missing,,,UJ-057,,,,,documented,heading_level=3
@@ -552,7 +444,6 @@ TC-EV035-004,Encode / SCH / bulletin cite parity (full stack),,,,,,,,documented,
 TC-EV035-005,Behavioral dense asserts for revisited executable rules,,,,,,,,documented,heading_level=3
 TC-EV035-006,Gap raise gate (no silent invent),,,,,,,,documented,heading_level=3
 TC-EV037-001,VONA SoT / Guidance silence,,,,,,,,documented,heading_level=3
-TC-EV037-002,IWXXM-US Schematron N/A,,,,,,,,documented,heading_level=3
 TC-EV037-003,Bulletin AHL source vs impl columns,,,,,,,,documented,heading_level=3
 TC-EV037-004,GitHub ticket disposition closeout,,,,,,,,documented,heading_level=3
 TC-EV038-001,WAFS / QVACI / SIGWX XML-only OOS (G5),,,UJ-050,,,,,documented,heading_level=3
@@ -560,7 +451,6 @@ TC-EV038-002,iwxxm-modelling delta watch (G8),,,UJ-050,,,,,documented,heading_le
 TC-EV038-003,Deprecation calendar / reminder template,,,UJ-050,,,,,documented,heading_level=3
 TC-EV038-004,FE/OpenAPI IWXXM versions from single SoT,,,UJ-050,,,,,documented,heading_level=3
 TC-EV038-005,Sync-PR tip-diff summary,,,UJ-050,,,,,documented,heading_level=3
-TC-EV038-006,iwxxm-us compatibility gate,,,UJ-050,,,,,documented,heading_level=3
 TC-EV038-007,Version picker Latest / Previous labels,,,UJ-050,,,,,documented,heading_level=3
 TC-EV038-008,codes.wmo.int vs vendor codelist drift (G6),,,,,,,,documented,heading_level=3
 TC-EV038-009,iwxxm-translation failed-case parity (G7),,,,,,,,documented,heading_level=3
@@ -581,7 +471,6 @@ TC-EV050-003,Harvest cadence vs manifest pin,,,,,,,,documented,heading_level=3
 TC-EV050-004,Aggressive fixture expansion ( gaps),,,,,,,,documented,heading_level=3
 TC-EV050-005,Validated satisfied,,,UJ-045,,,,,documented,heading_level=3
 TC-EV050-006,design-only compose note,,,UJ-045,,,,,documented,heading_level=3
-TC-EV050-007,annex3 vs iwxxm_us membership/lint compare,,,UJ-045,,,,,documented,heading_level=3
 TC-EV050-008,True-error profile fixes,,,UJ-045,,,,,documented,heading_level=3
 TC-F31-001,Guest convert + local-only history,,,UJ-045,,,,,documented,heading_level=3
 TC-F31-002,Persistent guest loss-of-progress notice,,,UJ-045,,,,,documented,heading_level=3
@@ -632,7 +521,6 @@ TC-LIVE-004,Live Playwright –007,,,UJ-048,,00-preflight.e2e.spec.ts,,,document
 TC-LIVE-F6-001,/ TAC conversion-002 / TAC conversion-003,,,UJ-005,,packages/tac2iwxxm/tests/test_issue_667_metar_remarks.py,,,documented,heading_level=3
 TC-F6-001,UI convert all 7 products annex3,,,UJ-005,,packages/tac2iwxxm/tests/test_issue_667_metar_remarks.py,,,documented,heading_level=3
 TC-F6-002,API convert product matrix,,,UJ-006,,packages/tac2iwxxm/tests/test_issue_667_metar_remarks.py,,,documented,heading_level=3
-TC-F6-003,Validate iwxxm_us METAR/SPECI/TAF,,,UJ-007,,packages/tac2iwxxm/tests/test_issue_667_metar_remarks.py,,,documented,heading_level=3
 TC-F6-010,/ TC-general TAC conversion-011 / TC-general TAC conversion-012,,,UJ-008,,packages/tac2iwxxm/tests/test_issue_667_metar_remarks.py,,,documented,heading_level=3
 TC-F6-013,METAR REMARKS retain / exclusion,,,UJ-001,,packages/tac2iwxxm/tests/test_issue_667_metar_remarks.py,,,documented,heading_level=3
 TC-F6-020,M-parse / M-xsd / M-sch on golden pack,,,UJ-001,,,,,documented,heading_level=3
@@ -647,7 +535,6 @@ TC-F6-038,TAC template amendments,,,,,,,,documented,heading_level=3
 TC-F6-039,No fictional translation centre,,,,,,,,documented,heading_level=3
 TC-F6-040,Gzip XML bytes,,,,,test_tc_f6_042_selectable_profiles.py,,,documented,heading_level=3
 TC-F6-041,Failed-shell minimum identity fields,,,,,test_tc_f6_042_selectable_profiles.py,,,documented,heading_level=3
-TC-F6-042,Selectable profiles for uncovered formats,,,,,test_tc_f6_042_selectable_profiles.py,,,documented,heading_level=3
 TC-F6-043,Operational TAC profile coverage delta (docs),,,,,,,,documented,heading_level=3
 TC-F6-044,Bulletin month rejects an impossible day,,,,,,,,documented,heading_level=3
 TC-F6-045,TAF variable wind keeps knots,,,UJ-CONVERT,,packages/tac2iwxxm/tests/test_taf_variable_wind_knots.py; packages/tac2iwxxm/tests/test_tac_wind_uom_preserve_matrix.py,,,documented,heading_level=3; METAR/SPECI/TAF/SIGMET KT|MPS UOM preserve matrix
@@ -669,7 +556,7 @@ TC-F6-031,TAC lint failure,,,UJ-012,,,,,documented,heading_level=3
 TC-F6-032,iwxxm-validate package suite (UJ-DEV-004),,,UJ-DEV-004,,,,,documented,heading_level=3
 TC-F6-033,Backend thin wrappers,,,UJ-011,,,,,documented,heading_level=3
 TC-LIVE-F6-030,H7 live bulletin gate,,,UJ-011,,tests/test_playwright_e2e.py,,,documented,heading_level=3
-TC-F6-M001,tac2iwxxm workspace + iwxxm-us manifest,,,UJ-DEV-003b,,tests/test_playwright_e2e.py,,,documented,heading_level=3
+TC-F6-M001,tac2iwxxm workspace + vendor manifest,,,UJ-DEV-003b,,tests/test_playwright_e2e.py,,,documented,heading_level=3
 TC-LIVE-005,Stale Test Migration,,,UJ-004,,tests/test_playwright_e2e.py,,,documented,heading_level=3
 TC-LIVE-006,Live work history (work history),,,UJ-004,,,,,documented,heading_level=3
 TC-EV036,(workspace tooling) — local-first CI _(superseded for husky day-to-day by )_,,,,,,,,documented,heading_level=3
@@ -689,8 +576,6 @@ TC-EVRPC-006..008,Dropdown selection hard cutover,,,UJ-076a,,,,,documented,headi
 TC-EVYCL-001..006,Convert light UX + FE hard-cut redo,,,UJ-076a,,,,,documented,heading_level=3
 TC-EVRPC-009,tac-decoding parity,,,UJ-076b,,,,,documented,heading_level=3
 TC-EVPVD-001,Profile Builder authoring absent,,,UJ-076,,,,,documented,heading_level=3
-TC-EVPVD-002,AU_BOM catalog implemented + convert goldens,,,UJ-020,,,,,documented,heading_level=3
-TC-EVPVD-003,NZ_CAA_MET catalog implemented + convert goldens,,,UJ-020,,,,,documented,heading_level=3
 TC-EVPVD-004,Station name on decode hit,,,UJ-020,,,,,documented,heading_level=3
 TC-EVPVD-005,Station name soft-fail,,,UJ-DEV-010,,,,,documented,heading_level=3
 TC-EVPVD-006,residual catalog follow,,,UJ-DEV-010,,,,,documented,heading_level=3
@@ -764,7 +649,6 @@ COV-,Journey coverage for,coverage,Auth / hybrid operator sessions,UJ-003,,**Res
 COV-,Journey coverage for,coverage,work history + operator workbench+hybrid operator sessions,UJ-004,,Hybrid history (guest IDB + logged-in server),H6 /045/046,,mapped,tc= + TC-hybrid operator sessions-001..004
 COV-,Journey coverage for,coverage,general TAC conversion,UJ-005,,general TAC conversion product-matrix Playwright (planned),H6,,mapped,"tc=TC-general TAC conversion-001, TAC conversion-001"
 COV-,Journey coverage for,coverage,general TAC conversion,UJ-006,,API product-matrix pytest,H3 live,,mapped,"tc=TC-general TAC conversion-002, TAC conversion-002"
-COV-,Journey coverage for,coverage,IWXXM validation + general TAC conversion,UJ-007,,US-profile validate,H3 / H6,,mapped,"tc=TC-general TAC conversion-003, TAC conversion-003"
 COV-–010,Journey coverage for –010,coverage,general TAC conversion,UJ-008–010,,error/edge specs,T2 (+ T3 smoke ),,mapped,tc=TC-general TAC conversion-010–012
 COV-,Journey coverage for,coverage,general TAC conversion,UJ-011,,bulletin split API (T2),**H7** live,,mapped,"tc=TC-general TAC conversion-030, TAC conversion-030"
 COV-,Journey coverage for,coverage,general TAC conversion,UJ-012,,tac-validate fail API (T2),H3 optional smoke,,mapped,tc=TC-general TAC conversion-031
@@ -797,7 +681,6 @@ COV-,Journey coverage for,coverage,WMO example parity,UJ-036,,WMO-passing Exampl
 COV-,Journey coverage for,coverage,VAA quality bar,UJ-037,,VAA registry + WMO golden (defaults),H4–H5 if FE,,mapped,tc= quality bar-001..006
 COV-,Journey coverage for,coverage,TCA quality bar,UJ-038,,TCA registry + WMO golden (defaults),H4–H5 if FE,,mapped,tc= quality bar-001..006
 COV-,Journey coverage for,coverage,WMO example parity/operator workbench.g deepen,UJ-039,,Load official WMO examples from sample menu,H4–H5 if FE,,mapped,tc=
-COV-,Journey coverage for,coverage,general TAC conversion.b deepen,UJ-040,,Structured iwxxm-us REMARKS encode pack,— (API T3 optional),,mapped,tc=
 COV-,Journey coverage for,coverage,SIGMET quality bar deepen,UJ-041,,sigmet-multi-location-VA equality / wmoPass,—,,mapped,tc=
 COV-,Journey coverage for,coverage,WMO example parity/live decode/operator workbench.g deepen,UJ-042,,Official WMO TAC peers decode empty/allowlisted residuals,H4–H5 if FE,,mapped,tc=
 COV-,Journey coverage for,coverage,SWXA quality bar + general TAC conversion/TAC validate package/IWXXM validation/IWXXM validate package/METAR and SPECI quality bar/TAF and SPECI quality bar/SIGMET quality bar/AIRMET quality bar/VAA quality bar/TCA quality bar deepen,UJ-043,,Eight-family lint/convert/validate + SWXA bar,H4–H5 if FE,,mapped,tc=; quality bar-001..006
@@ -819,7 +702,6 @@ COV-,Journey coverage for,coverage,operator workbench.r deepen,UJ-057,,Accumulat
 COV-,Journey coverage for,coverage,operator workbench.s deepen,UJ-058,,Validate existing IWXXM paste/upload,**H4–H5 required**,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench/general TAC conversion deepen,UJ-059,,AHL bulletin lint/validate without heading flood,**H4–H5 required**,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench.t,UJ-060,,IWXXM product pass-through lint+IWXXM validation,**H4–H5 required**,,mapped,tc=
-COV-,Journey coverage for,coverage,operator workbench/general TAC conversion deepen,UJ-061,,Profile labeled at converter top,**H4–H5 required**,,mapped,tc=
 COV-,Journey coverage for,coverage,operator workbench/general TAC conversion deepen,UJ-062,,Bulletin ID + Issuing Center applied,**H4–H5 required**,,mapped,tc=
 COV-,Journey coverage for,coverage,parameterized rule matrices deepen,UJ-063,,Conversion log_level sets logger verbosity,T0/T2,,mapped,tc=
 COV- /,Journey coverage for /,coverage,hybrid operator sessions deepen,UJ-003 / UJ-046,,Auth register/login/logout/persist UAT,**H4–H5 required**,,mapped,tc=
@@ -839,7 +721,7 @@ COV-,Journey coverage for,coverage,operator workbench.q,UJ-085,,"Quality metrics
 COV-,Journey coverage for,coverage,operator workbench.v / dissemination drawer + AMHS SWIM AFS adapters,UJ-086,,Dissemination catalog rows have readable summaries and public source metadata,T0; existing route,,mapped,tc=
 COV-,Journey coverage for,coverage,live decode/METAR and SPECI quality bar,UJ-090,,Staging residual families decode + per-typo lint warnings; Decoding library / lint catalog e2e,**H4–H5** (catalog/library),,mapped,tc=
 COV-UJ-DEV-002,Journey coverage for UJ-DEV-002,coverage,vendor upstream sync,UJ-DEV-002,,Vendor sync checks out the full pinned tree and keeps nested profile-line snapshots,T0; H4–H5 N/A,,mapped,tc=
-COV-,Journey coverage for,coverage,national semantic profiles/live decode/operator workbench,UJ-078,,FE residual + AU/NZ implemented + station-name decode,**H4–H5 when FE ships**,,mapped,tc=; residual; residual
+COV-,Journey coverage for,coverage,live decode/operator workbench,UJ-078,,FE residual + station-name decode,**H4–H5 when FE ships**,,mapped,tc=; residual; residual
 COV-UJ-DEV-010,Journey coverage for UJ-DEV-010,coverage,IWXXM validation/general TAC conversion/live decode/TAC validate package/METAR and SPECI quality bar,UJ-DEV-010,,Overlay honesty matrix + cookbook/examples + preflight (SDK/deployer),H4–H5 **N/A**,,mapped,tc=
 COV-UJ-DEV-011,Journey coverage for UJ-DEV-011,coverage,IWXXM validation/general TAC conversion/live decode/TAC validate package/published converter packages/METAR and SPECI quality bar,UJ-DEV-011,,Full YAML end-state incl. convert emit ; templates; pin↔SCH,H4–H5 **N/A** unless UI/OpenAPI,,mapped,tc= (+ retained)
 COV-UJ-DEV-013,Journey coverage for UJ-DEV-013,coverage,general TAC conversion/live decode/METAR and SPECI quality bar (),UJ-DEV-013,,Declarative detector hatches; YAML ICAO→name table; emit `plugin:` swap goldens,H4–H5 **N/A**,,mapped,tc=
@@ -989,7 +871,7 @@ TC-VAL-STRICT-021,No METAR or SPECI text is dropped in silence,unit,F15;F20;F2,U
 TC-VAL-STRICT-022,No space weather advisory or VONA text is dropped in silence,unit,F28;F32;F2,UJ-056,"Each value that the schema can hold is in the IWXXM, with the longitudes and levels of a region, each effect and an ash height as a flight level; a bad group is a nil and the rest converts; any other text gives one TAC_TEXT_LEFT_OUT warning that quotes it and gives its place; an untranslated VONA is valid and holds the TAC in its remarks; for each report shape in the quality matrices, fixtures and WMO examples, a change to any number changes the IWXXM or a warning",packages/tac2iwxxm/tests/test_tc_val_strict_022_swxa_vona_text.py,make test-unit-tac2iwxxm,ci,active,
 TC-VAL-STRICT-023,A METAR or SPECI bulletin with no terminator keeps each report,unit,F6;F15;F20,UJ-056,"A report with no trailing = after a bulletin heading is one report, and it ends at the next METAR or SPECI; POST /api/v1/convert with bulletin_id and issuing_center gives 200 for it (apps/backend/tests/infrastructure/test_smoke.py)",packages/tac2iwxxm/tests/test_tc_val_strict_023_bulletin_without_terminator.py,make test-unit-tac2iwxxm,ci,active,
 TC-VAL-STRICT-024,Each conversion says whether part of the TAC is lost,unit,F6;F7;F2,UJ-056,A group whose value is not in the IWXXM and that no other issue quotes gives one TAC_GROUP_NOT_CONVERTED warning with its place; also when the parser reads it and the writer drops it; no WMO example of any product gives the warning; POST /api/v1/convert returns complete false for lost text or a failed conversion; Convert and Results then say Not complete and not Passed,packages/tac2iwxxm/tests/test_tc_val_strict_024_convert_completeness.py;apps/backend/tests/unit/test_tc_val_strict_024_convert_complete_api.py;apps/frontend/src/app/components/results/validHeadline.test.ts,make test-unit-tac2iwxxm;make test-unit-backend;make test-unit-frontend,ci,active,
-TC-VAL-STRICT-026,Six national or partial groups are converted or no longer named as lost,unit,F6;F36;F2,UJ-056,"US convective SIGMET hazards have their NWS code and no warning; R27///// and a repeated space weather intensity give no false warning, and a real loss of each still does; Canada writes the VA DTG of an ash cloud that is not available and the GFACN chart as humanReadableText; US AIRMET freezing levels have their range, their places and valid XML, and the outlook is a member of the one analysis; unknown places stay named",packages/tac2iwxxm/tests/test_tc_val_strict_026_national_and_partial_groups.py;packages/iwxxm-validate/tests/test_tc_ev070_001_ca_taf_airmet_deepen.py,make test-unit-tac2iwxxm; make test-unit-iwxxm-validate,ci,active,
+TC-VAL-STRICT-026,Six national or partial groups are converted or no longer named as lost,unit,F6;F36;F2,UJ-056,"US convective SIGMET hazards have their NWS code and no warning; R27///// and a repeated space weather intensity give no false warning, and a real loss of each still does; US AIRMET freezing levels have their range, their places and valid XML, and the outlook is a member of the one analysis; unknown places stay named",packages/tac2iwxxm/tests/test_tc_val_strict_026_national_and_partial_groups.py,make test-unit-tac2iwxxm,ci,active,
 TC-UIR-COPY-001,Owner to-dos never reach the pages,unit,F7,UJ-098,No page source or data file holds a bracketed owner to-do such as [Confirm with CMO]; unagreed settings read provisional or not set up,apps/frontend/src/utils/ownerTodoCopy.test.ts,make test-unit-frontend,ci,active,
 TC-CI-DB-001,CI jobs get no hosted product database,unit,F30,,"No workflow passes the DATABASE_URL secret to a job; the API log line for the database engine names the host only, never the user or password",tests/scripts/test_tc_ci_db_001_no_hosted_database.py;apps/backend/tests/unit/test_tc_ci_db_001_engine_log.py,uv run pytest tests/scripts,ci,active,
 TC-SCH-FULL-001,Converter ids are uuid version 4 and links resolve,unit,F6;F2,UJ-056,"Every official 2023-1 and 2025-2 TAC example converts to XML where each gml:id is uuid.<UUID v4> and unique, each in-file link points at an id, strict XSD passes, the same TAC gives the same XML and another TAC gives other ids",packages/tac2iwxxm/tests/test_tc_sch_full_001_converter_output.py,make test-unit-tac2iwxxm,ci,active,
@@ -1003,7 +885,6 @@ TC-VAL-SAXON-003,An engine failure is an error, not a pass,unit,F2;F13,UJ-056,"M
 TC-VAL-SAXON-004,Every entry point uses Saxon when it is installed,unit,F2;F13,UJ-056,"validate, validate_iwxxm and validate_schematron give no issue for a valid official example; saxon_ready is true only when Saxon is installed and the rules compile; a process that started Saxon in a worker thread ends with exit code 0",packages/iwxxm-validate/tests/test_tc_val_saxon_001_engine.py,make test-unit-iwxxm-validate,ci,active,
 TC-VAL-SAXON-005,Saxon rejects faults the Rust engine cannot check,unit,F2;F13,UJ-056,"NON-OPERATIONAL with no reason is rejected by Common.BasicReport-1 and a bad cloud amount link by Common.CloudLayer.amount; with Saxon switched off the same files pass and the report names unevaluated rules",packages/iwxxm-validate/tests/test_tc_val_strict_001_known_bad.py,make test-unit-iwxxm-validate,ci,active,
 TC-VAL-SAXON-006,Official examples pass with every rule evaluated,unit,F2;F13,UJ-056,"Every official 2023-1 and 2025-2 example passes XSD and Schematron with no issue at all; every official 3.0.0 example passes Schematron",packages/iwxxm-validate/tests/test_tc_val_strict_001_known_bad.py,make test-unit-iwxxm-validate,ci,active,
-TC-VAL-SAXON-007,The Canadian profile does not move to Saxon when Rust is missing,unit,F2;F13,UJ-056,validate_ca_eccc_layered without Rust gives SCHEMATRON_SKIPPED and does not call Saxon,packages/iwxxm-validate/tests/test_ca_eccc_validate_failures.py,make test-unit-iwxxm-validate,ci,active,
 TC-VAL-SAXON-008,A schema sync does not disturb a running validator,unit,F2;F13,UJ-056,"A repeat sync leaves each correct file untouched (same inode and change time); a changed file is swapped whole; only files and folders that vendor no longer has are removed",packages/iwxxm-validate/tests/test_tc_val_saxon_008_schema_sync_in_place.py,make test-unit-iwxxm-validate,ci,active,
 TC-ROUTE-001,Every removed API route answers 404,unit,API,,Each of the 99 removed operations answers 404 or 405; a kept route next to it still answers,apps/backend/tests/unit/test_fr102_route_removal.py,make test-unit-backend,ci,active,FR-102 FR-105 D-037 D-038
 TC-ROUTE-002,The API exposes exactly the kept operations,unit,API,,The live OpenAPI operations equal the pinned list of 34,apps/backend/tests/unit/test_fr102_route_removal.py,make test-unit-backend,ci,active,FR-102 FR-105 D-037 D-038

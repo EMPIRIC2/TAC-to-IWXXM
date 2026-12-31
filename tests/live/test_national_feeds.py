@@ -47,7 +47,6 @@ def _assert_converts(sample: FeedSample) -> None:
         converted.xml,
         iwxxm_version=_IWXXM_VERSION,
         profile="annex3",
-        product=sample.product,
     )
     xsd_errors = [issue for issue in validated.issues if issue.severity == "error"]
     assert validated.ok, (

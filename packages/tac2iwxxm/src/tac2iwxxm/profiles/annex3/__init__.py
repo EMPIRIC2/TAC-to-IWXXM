@@ -7,7 +7,6 @@ from pathlib import Path as _Path
 
 __all__ = [
     "NS",
-    "aerodrome_block",
     "build_observation_and_trends",
     "emit_metar_speci_annex3",
     "obs_timestamp",

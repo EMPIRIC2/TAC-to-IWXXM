@@ -10,7 +10,6 @@ from tac_validate import membership
 from tac_validate.issue_registry import issue_from
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
-from tac_validate.product_rules_pkg.tca import _check_us_faa_nws_swxa_overlay
 
 
 def _check_swxa_spacewx_membership(body: str, *, start: int) -> list[Issue]:
@@ -73,7 +72,7 @@ def _check_swxa_spacewx_membership(body: str, *, start: int) -> list[Issue]:
     return issues
 
 
-def _check_swxa(tac: str, *, profile: str = "annex3") -> list[Issue]:
+def _check_swxa(tac: str) -> list[Issue]:
     """
     Internal helper ``_check_swxa``.
 
@@ -81,8 +80,6 @@ def _check_swxa(tac: str, *, profile: str = "annex3") -> list[Issue]:
     ----------
     tac : object
         Argument ``tac``.
-    profile : object
-        Argument ``profile``.
 
     Returns
     -------
@@ -148,5 +145,4 @@ def _check_swxa(tac: str, *, profile: str = "annex3") -> list[Issue]:
                 location="next_advisory",
             )
         )
-    issues.extend(_check_us_faa_nws_swxa_overlay(body, start=start, profile=profile))
     return issues

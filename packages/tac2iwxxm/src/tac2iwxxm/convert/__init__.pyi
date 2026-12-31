@@ -13,14 +13,9 @@ def convert(
     iwxxm_version: str | None = ...,
     **kwargs: object,
 ) -> ConvertResult: ...
-def resolve_propagate_residuals_to_remarks(
-    *args: object,
-    **kwargs: object,
-) -> object: ...
 
 __all__ = [
     "ConvertError",
     "ConvertResult",
     "convert",
-    "resolve_propagate_residuals_to_remarks",
 ]

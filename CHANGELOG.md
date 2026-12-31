@@ -36,14 +36,8 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `complete`. When it is false, Convert and Results say "Not complete" and not "Passed",
   because XSD and Schematron cannot see a value that is absent (TC-VAL-STRICT-024).
   [Corpus: product §F6] [Corpus: product §F7] [Corpus: api] [Corpus: ui-style]
-- US and Canadian reports keep more of the TAC. A US convective SIGMET has the National
-  Weather Service code of its own hazard, for example `LineSvrTS`; before, each one said
-  `AreaTS`. A US AIRMET has the range of the freezing level and the line through the places
-  after `ALG`, its freezing levels obey the schema, and the outlook is a second condition of
-  the one analysis that IWXXM allows. The Canadian profile writes the chart after `RMK` and
-  the time of an ash cloud that is not available as `humanReadableText`. `R27/////`, a space
-  weather intensity that a region repeats and an outlook period without `Z` no longer give a
-  false warning (TC-VAL-STRICT-026). [Corpus: product §F6] [Corpus: domain]
+- `R27/////`, a space weather intensity that a region repeats and an outlook period without `Z`
+  no longer give a false warning (TC-VAL-STRICT-026). [Corpus: product §F6] [Corpus: domain]
 - UI redesign phase 2: Convert, Results and History rebuilt to the design canvas.
   Convert shows one result panel (Notes, Decoded, IWXXM, Validation, Files), the
   step while converting with Cancel, where a failed report stopped and how to fix
@@ -127,8 +121,7 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   could not check are rejected with the rule named (for example a non-operational
   report with no reason, or a link that is not in its WMO code list). Code lists
   are read from local files only; IWXXM 3.0.0 uses the 2021-2 lists (D-035). The
-  Rust engine stays as the fallback and still runs the Canadian profile, which reports
-  a skipped check when Rust is not installed (TC-VAL-SAXON-007).
+  Rust engine stays as the fallback.
   `GET /health` is `healthy` only with Saxon, and the API and worker images fail
   to build when Saxon cannot compile the rules (TC-VAL-SAXON-001 to
   TC-VAL-SAXON-006, TC-VAL-STRICT-008). The images grow by about 109 MB.
@@ -169,6 +162,26 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Removed
+- **Breaking:** The national profiles are gone: the United States, Canada, Australia, New Zealand,
+  the United Kingdom, Brazil, Korea, Japan, India, Hong Kong, US military and Latin American TAF.
+  `ICAO_2025` is the only profile, and any other name is an error. The converted IWXXM of ICAO
+  reports does not change. National remarks are still read, and a warning says what the IWXXM
+  leaves out (FR-012, FR-018 to FR-022, FR-070). [Corpus: product §F6] [Corpus: domain]
+  - TAC checks no longer pick national rules by station. The errors `US_TAF_BECMG_FORBIDDEN` and
+    `US_TAF_TEMPO_MAX_4H` and the notes `REMARK_US_EXTENSION` and `CA_*` are gone.
+  - TX and TN after a change group stay a note at 12 stations: KBIX, KCVS, KDOV, KGRK, KNID, KNYL,
+    KPOE, KSZL, SEQM, SKBO, SKBQ and SVMI. This is now also true inside a bulletin.
+  - The answer of `GET /api/v1/live-check` has no `profile`. US and Canadian stations convert under
+    ICAO there too. [Corpus: api]
+  - Python packages: `tac2iwxxm` loses `convert(report_variant=)`, the modules `profiles.iwxxm_us`,
+    `profiles.ca_eccc`, `exchange_output`, `ca_collect_packaging`, `ca_ops_corpus`,
+    `convert_allowlist`, `convert_resolve`, `code_list_policy` and `models.exchange`, the profile
+    helpers for wire ids, versions and report variants, and `hydra-core`. `tac-validate` loses
+    `prefer_station_profile`, `effective_lint_profile`, `lint_profile`, `SUPPORTED_PROFILES` and
+    `lint_with_profile(icao=)`. `iwxxm-validate` loses `product`, `ValidationReport.stages`, the
+    `iwxxm-us` and `iwxxm-ca` schemas and the options `--product` and `--extensions`.
+    `metar-shared` loses `inherit_factory` and its exports, `HTTP_BUNDLE_NAMES` and
+    `HTTP_BUNDLE_REQUIRED_FIELDS`.
 - **Breaking:** The API is small JSON now. `/convert`, `/lint-tac`, `/decode-tac` and
   `/validate` take JSON in place of form fields, with few inputs: `tac`, `product`, and for
   convert `iwxxm_version`, `heading` and `date`. `/convert` still takes files. Any other input
@@ -275,8 +288,7 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   that still has no place in the IWXXM gives one `TAC_TEXT_LEFT_OUT` warning that quotes
   it and gives its position, for example the speed of `MOV E 10-15KT`, or a movement
   next to a forecast position (rule SIGMET-7). US-only text (affected states, AIRMET
-  outlook, freezing levels) is written by the US profile only, so the other profiles
-  give valid IWXXM (TC-VAL-STRICT-019). [Corpus: product §F23] [Corpus: product §F24]
+  outlook, freezing levels) is not written, so the IWXXM is valid (TC-VAL-STRICT-019). [Corpus: product §F23] [Corpus: product §F24]
   [Corpus: domain]
 - Converted IWXXM now meets official Schematron rules that the validator did not
   check before. Every `gml:id` is `uuid.` plus a version 4 UUID, derived from the

@@ -13,8 +13,8 @@
 
 `validate_iwxxm` and `validate` now run Schematron on SaxonC-HE (`saxonche`) with
 SchXslt. Every rule is evaluated, with no rewrites or stand-ins. The native
-(Rust) row above is the fallback when `saxonche` is not installed, and it still
-runs the `ca_eccc` profile. XSD runs on lxml with local schema copies.
+(Rust) row above is the fallback when `saxonche` is not installed. XSD runs on lxml
+only, with local schema copies; the native engine has no XSD pass.
 [Corpus: product §F2] [Corpus: tech-spec]
 
 ## Disposition (hard this cycle)

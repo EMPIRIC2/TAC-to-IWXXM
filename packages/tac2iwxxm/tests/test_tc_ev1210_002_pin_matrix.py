@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 from tac2iwxxm.convert import convert
-from tac2iwxxm.profile_registry import supported_iwxxm_versions_for_profile
+from tac2iwxxm.profile_registry import SUPPORTED_IWXXM_VERSIONS
 from tac2iwxxm.shadow import convert_shadow
 
 _REPO = Path(__file__).resolve().parents[3]
 _VENDOR = _REPO / "vendor" / "schemas" / "iwxxm"
 _PRODUCTS = Path(__file__).resolve().parents[1] / "src" / "tac2iwxxm" / "products"
-_ALL_PINS = ("2023-1", "2025-2", "3.0.0")
+_ALL_PINS = ("2023-1", "2025-2")
 
 # stem, product — SIGMET stays one product for ordinary / VA / TC examples.
 _EXAMPLES = (
@@ -39,7 +39,7 @@ def _pins_on_disk(stem: str) -> tuple[str, ...]:
 
 
 def _tac_for(stem: str) -> str:
-    for pin in ("2025-2", "2023-1", "3.0.0"):
+    for pin in ("2025-2", "2023-1"):
         path = _VENDOR / pin / "IWXXM" / "examples" / f"{stem}.tac"
         if path.is_file():
             return path.read_text(encoding="utf-8")
@@ -50,13 +50,13 @@ def _tac_for(stem: str) -> str:
 def test_delete_gate_pins_match_disk() -> None:
     """Do not invent pins. VAA / SWXA / VONA stay 2025-2 only."""
     expected = {
-        "metar-A3-1": ("2023-1", "2025-2", "3.0.0"),
-        "taf-A5-2": ("2023-1", "2025-2", "3.0.0"),
-        "airmet-A6-1a-TS": ("2023-1", "2025-2", "3.0.0"),
-        "sigmet-A6-1a-TS": ("2023-1", "2025-2", "3.0.0"),
-        "sigmet-VA-EGGX": ("2023-1", "2025-2", "3.0.0"),
-        "sigmet-A6-2-TC": ("2023-1", "2025-2", "3.0.0"),
-        "tc-advisory-A2-2": ("2023-1", "2025-2", "3.0.0"),
+        "metar-A3-1": ("2023-1", "2025-2"),
+        "taf-A5-2": ("2023-1", "2025-2"),
+        "airmet-A6-1a-TS": ("2023-1", "2025-2"),
+        "sigmet-A6-1a-TS": ("2023-1", "2025-2"),
+        "sigmet-VA-EGGX": ("2023-1", "2025-2"),
+        "sigmet-A6-2-TC": ("2023-1", "2025-2"),
+        "tc-advisory-A2-2": ("2023-1", "2025-2"),
         "va-advisory-A7-2": ("2025-2",),
         "spacewx-A7-3": ("2025-2",),
         "vona-A7-1": ("2025-2",),
@@ -104,20 +104,6 @@ def test_legacy_parsers_remain() -> None:
         assert not (_PRODUCTS / name).is_file(), name
 
 
-def test_version_matrix_still_lists_profile_pins() -> None:
-    annex3 = supported_iwxxm_versions_for_profile("annex3")
-    assert "2023-1" in annex3
-    assert "2025-2" in annex3
-    assert "3.0.0" not in annex3
-    ca = supported_iwxxm_versions_for_profile("ca_eccc")
-    assert ca == frozenset({"3.0.0"})
-
-
 def test_tc_f4_001_2023_1_remains_a_global_line() -> None:
     """TC-F4-001: 2023-1 stays selectable on the global window."""
-    annex3 = supported_iwxxm_versions_for_profile("annex3")
-    us = supported_iwxxm_versions_for_profile("iwxxm_us")
-    assert "2023-1" in annex3
-    assert "2023-1" in us
-    assert "3.0.0" not in annex3
-    assert "3.0.0" not in us
+    assert {"2023-1", "2025-2"} == set(SUPPORTED_IWXXM_VERSIONS)

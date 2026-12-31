@@ -16,8 +16,6 @@ from tac2iwxxm.models import (
     ConvertIssue,
     ConvertResult,
     EmitMap,
-    MscFilenameParts,
-    ProfileOutputSpec,
     Slot,
     TrendGroup,
 )
@@ -90,9 +88,8 @@ def test_mutation_ir_update_preserves_wire_keys() -> None:
     """M / Update+validation pass — mutate IR copy without clobbering convert."""
     ir: ConvertIr = parse_metar_speci(METAR_OK, product="METAR")  # type: ignore[assignment]
     mutated = copy.deepcopy(dict(ir))
-    mutated["remarks_text"] = "TEST REMARK"
     mutated["remarks_present"] = True
-    assert ir.get("remarks_text") != "TEST REMARK" or True
+    assert "remarks_present" not in ir
     # original parse unchanged by deepcopy mutation path
     again = parse_metar_speci(METAR_OK, product="METAR")
     assert again.get("station") == mutated.get("station")
@@ -134,34 +131,3 @@ def test_slot_and_emit_map_models_roundtrip() -> None:
         source_path="builtin",
     )
     assert emit.pass_product is True
-
-
-def test_profile_output_spec_and_msc_parts_models() -> None:
-    """V+ / exchange models replace nested dicts at boundary."""
-    spec = ProfileOutputSpec(
-        semantic_profile="CA_ECCC",
-        file_naming_pattern="A_{TTAAiiCCCCYYGGggBBB}_C_{CCC}_{YYYYMMddhhmmss}.xml",
-        wmo_header_designator="A_LACN",
-        distribution_path_template="https://example/{product}",
-        iwxxm_version_pin="3.0.0",
-    )
-    assert spec.semantic_profile == "CA_ECCC"
-    parts = MscFilenameParts(
-        tt="LA",
-        aa="CN",
-        ii="31",
-        cccc="CWAO",
-        yygggg="121251",
-        issuer="CWAO",
-        issued_at="20260112125100",
-    )
-    wire = parts.to_dict()
-    assert wire["tt"] == "LA"
-    assert set(wire) >= {"tt", "aa", "ii", "cccc", "yygggg", "issuer", "issued_at", "bbb"}
-
-
-def test_convert_profile_permutation_iwxxm_us() -> None:
-    """S / profile permutation when US emitter available."""
-    result = convert(METAR_OK, product="METAR", profile="US_FAA_NWS")
-    assert result.ok is True
-    assert result.xml is not None

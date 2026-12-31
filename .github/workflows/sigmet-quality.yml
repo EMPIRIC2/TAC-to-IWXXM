@@ -13,7 +13,6 @@ on:
       - "packages/tac2iwxxm/src/tac2iwxxm/models.py"
       - "packages/tac2iwxxm/src/tac2iwxxm/profiles/annex3.py"
       - "packages/tac2iwxxm/src/tac2iwxxm/profiles/annex3_products.py"
-      - "packages/tac2iwxxm/src/tac2iwxxm/profiles/iwxxm_us.py"
       - "packages/tac2iwxxm/src/tac2iwxxm/products/sigmet_airmet.py"
       - "packages/tac2iwxxm/tests/test_tc_ev029_007_sigmet_gap_fixtures.py"
       - "packages/tac2iwxxm/tests/fixtures/sigmet/**"
@@ -50,7 +49,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build iwxxm-validate native for CA_ECCC SIGMET ops
+      - name: Build iwxxm-validate native
         run: bash scripts/ci/ensure_iwxxm_validate_native.sh
 
       - name: Run SIGMET quality pack

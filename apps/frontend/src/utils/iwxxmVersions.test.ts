@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CA_ECCC_IWXXM_VERSION,
   DEFAULT_IWXXM_VERSION,
   IWXXM_VERSION_OPTIONS,
   IWXXM_VERSIONS_SOT,
   coerceIwxxmVersion,
-  coerceIwxxmVersionForProfile,
-  isMscOperationalLine,
   iwxxmVersionOfXml,
-  iwxxmVersionOptionsForProfile,
   roleLabel,
   versionOptionLabel,
 } from './iwxxmVersions';
@@ -40,28 +36,6 @@ describe('iwxxmVersions SoT (#851 / #854)', () => {
     expect(coerceIwxxmVersion('2023-1')).toBe('2023-1');
     expect(coerceIwxxmVersion('2.1')).toBe(DEFAULT_IWXXM_VERSION);
     expect(coerceIwxxmVersion(null)).toBe(DEFAULT_IWXXM_VERSION);
-  });
-
-  it('pins IWXXM 3.0.0 for Canadian operational lines', () => {
-    const pinned = [
-      {
-        value: CA_ECCC_IWXXM_VERSION,
-        label: '3.0.0 (CA MSC operational)',
-        role: 'latest',
-      },
-    ];
-    expect(iwxxmVersionOptionsForProfile('CA_ECCC')).toEqual(pinned);
-    expect(iwxxmVersionOptionsForProfile('ca_eccc')).toEqual(pinned);
-    expect(iwxxmVersionOptionsForProfile('CA_MSC_SIGMET')).toEqual(pinned);
-    expect(iwxxmVersionOptionsForProfile('ca-msc-sigmet')).toEqual(pinned);
-    expect(isMscOperationalLine('CA_ECCC')).toBe(true);
-    expect(isMscOperationalLine('CA_MSC_SIGMET')).toBe(true);
-    expect(isMscOperationalLine('ICAO_2025')).toBe(false);
-    expect(coerceIwxxmVersionForProfile('CA_MSC_SIGMET', '2025-2')).toBe(
-      CA_ECCC_IWXXM_VERSION,
-    );
-    expect(coerceIwxxmVersionForProfile('ICAO_2025', '2023-1')).toBe('2023-1');
-    expect(iwxxmVersionOptionsForProfile('ICAO_2025')).toEqual(IWXXM_VERSION_OPTIONS);
   });
 
   it('reads the version of a document, or the default without a supported one', () => {

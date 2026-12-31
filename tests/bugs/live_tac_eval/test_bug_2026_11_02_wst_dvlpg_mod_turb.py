@@ -138,7 +138,7 @@ AREA TS MOV FROM 22010KT. TOPS TO FL300.
 )
 def test_dvlpg_live_wst_convert_ok_with_geometry(place_key: str, tac: str) -> None:
     """Success: live DVLPG AREA after FROM ring converts with geometry."""
-    result = convert(tac, product="SIGMET", profile="iwxxm_us", iwxxm_version="2025-2")
+    result = convert(tac, product="SIGMET", profile="annex3", iwxxm_version="2025-2")
     assert result.ok, (place_key, result.issues)
     assert result.xml is not None
     assert "posList" in result.xml or "pos " in result.xml
@@ -162,7 +162,7 @@ def test_area_ts_and_dmshg_line_still_convert_ok() -> None:
     """Success: existing AREA / DMSHG LINE stops are unchanged."""
     for tac in (_AREA_TS_OK, _DMSHG_LINE_OK):
         result = convert(
-            tac, product="SIGMET", profile="iwxxm_us", iwxxm_version="2025-2"
+            tac, product="SIGMET", profile="annex3", iwxxm_version="2025-2"
         )
         assert result.ok, result.issues
         assert result.xml is not None
@@ -196,7 +196,7 @@ def test_unknown_vor_still_fail_closed() -> None:
     result = convert(
         _UNKNOWN_VOR_FAIL,
         product="SIGMET",
-        profile="iwxxm_us",
+        profile="annex3",
         iwxxm_version="2025-2",
     )
     assert result.ok is False

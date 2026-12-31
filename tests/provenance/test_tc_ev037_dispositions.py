@@ -50,28 +50,6 @@ def test_tc_ev037_001_vona_sot_guidance_nonblocking() -> None:
     assert cell.get("ticket") in {"#869", "869"}
 
 
-def test_tc_ev037_002_us_schematron_na() -> None:
-    data = load_map()
-    text = COVERAGE.read_text(encoding="utf-8")
-    assert "US SCH N/A" in text or "US Schematron" in text
-    assert "#870" in text
-
-    absent = next(
-        r for r in data["full_stack_rules"] if r["rule_id"] == "US_SCH_ABSENT"
-    )
-    assert absent["status"] == "N/A"
-    assert absent.get("ticket") in {"#870", "870"}
-
-    cell = next(
-        c
-        for c in data["matrix_cells"]
-        if c["product"] == "METAR_US" and c["role"] == "iwxxm-validation"
-    )
-    assert cell["disposition"] == "ok"
-    note = (cell.get("note") or "").lower()
-    assert "n/a" in note or "schematron" in note
-
-
 def test_tc_ev037_003_ahl_source_columns() -> None:
     text = COVERAGE.read_text(encoding="utf-8")
     for col in (
@@ -103,7 +81,6 @@ def test_tc_ev037_004_disposals_recorded() -> None:
     assert "872" in disposals
     # Disposed gaps removed from gaps[]
     gap_ids = {g.get("id") for g in data.get("gaps") or []}
-    assert "US_SCH_ABSENT" not in gap_ids
     assert "VONA_GUIDANCE_SILENT" not in gap_ids
 
     gap_report = Path(REPO / data["gap_report"])
@@ -116,7 +93,6 @@ def test_tc_ev037_004_disposals_recorded() -> None:
     ("rule_id", "status"),
     [
         ("VONA_GUIDANCE_SILENT", "N/A"),
-        ("US_SCH_ABSENT", "N/A"),
     ],
 )
 def test_tc_ev037_fullstack_status(rule_id: str, status: str) -> None:

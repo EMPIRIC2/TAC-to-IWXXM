@@ -197,30 +197,6 @@ def _quarantine_xml(
     )
 
 
-def _remark_span(tac: str, message: str) -> tuple[int | None, int | None]:
-    """
-    Return start/end for a remark diagnostic message when a known needle matches.
-
-    Parameters
-    ----------
-    tac : str
-        Source TAC text.
-    message : str
-        Diagnostic message that may name a remarks token.
-
-    Returns
-    -------
-    tuple[int | None, int | None]
-        Inclusive span into ``tac``, or ``(None, None)`` when no needle matches.
-    """
-    for needle, pattern in _REMARK_SPAN_PATTERNS:
-        if needle in message:
-            match = pattern.search(tac)
-            if match is not None:
-                return match.start(), match.end()
-    return None, None
-
-
 class ConvertError(ValueError):
     """
     Fatal conversion failure.
@@ -443,7 +419,7 @@ def _inject_translation_centre(
 
 def _xml_gzip(xml: str | None, suggested_filename: str | None) -> bytes | None:
     """
-    Gzip the IWXXM text when the suggested name ends in ``.xml.gz``.
+    Gzip the IWXXM text when there is a suggested name.
 
     Parameters
     ----------
@@ -463,6 +439,6 @@ def _xml_gzip(xml: str | None, suggested_filename: str | None) -> bytes | None:
     >>> _xml_gzip(None, None) is None
     True
     """
-    if xml and suggested_filename and suggested_filename.endswith(".xml.gz"):
+    if xml and suggested_filename:
         return gzip.compress(xml.encode("utf-8"))
     return None

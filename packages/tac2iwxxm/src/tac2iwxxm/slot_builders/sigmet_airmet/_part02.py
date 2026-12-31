@@ -27,23 +27,6 @@ def _parse_until_token(until: str, *, issue_day: int | None = None) -> tuple[int
     return issue_day if issue_day is not None else 9, hour, minute
 
 
-def _attach_us_airmet_hazard(ir: dict[str, Any]) -> None:
-    """
-    Internal helper ``_attach_us_airmet_hazard``.
-
-    Parameters
-    ----------
-    ir : dict[str, Any]
-        Argument ``ir``.
-    """
-    phen = ir.get("phenomenon")
-    if phen == "SFC_VIS" and (ir.get("conus_series") or re.search(r"\bIFR\b", str(ir.get("raw", "")), re.I)):
-        ir["us_airmet_hazard"] = {
-            "href": _NWS_HAZARD_IFR,
-            "causing_ifr_conditions": True,
-        }
-
-
 def _split_airmet_main_and_outlook(body: str) -> tuple[str, str | None]:
     """
     Internal helper ``_split_airmet_main_and_outlook``.
@@ -139,74 +122,6 @@ def _phenomenon_from_conus_for_text(for_text: str) -> str:
     return _detect_phenomenon(for_text, _AIR_PHENOMENA) or "TS"
 
 
-def _frzlvl_boundary(text: str, *, closed: bool) -> dict[str, Any]:
-    """
-    Read the points of a freezing level.
-
-    Parameters
-    ----------
-    text : str
-        Points from navigation aids, such as ``GLD-SLN-30W BDF``.
-    closed : bool
-        True for ``BOUNDED BY``. Points after ``ALG`` make a line, which can end where it starts.
-
-    Returns
-    -------
-    dict[str, Any]
-        ``pos_list`` and ``closed``, or nothing when a point is not known or there is only one.
-    """
-    try:
-        geometry = parse_vor_reference_geometry(f"FROM {text}")
-    except (UnknownVOR, ValueError):
-        return {}
-    if geometry is None or geometry["kind"] != "polygon":
-        return {}
-    points = geometry["reference_points"]
-    if closed or points[0] == points[-1]:
-        return {"pos_list": geometry["pos_list"], "closed": True}
-    # The parser adds the first point again to close the ring.
-    return {"pos_list": " ".join(geometry["pos_list"].split()[:-2]), "closed": False}
-
-
-def _parse_frzlvl_section(text: str) -> dict[str, Any]:
-    """
-    Read the part of an AIRMET that starts with ``FRZLVL...``.
-
-    Parameters
-    ----------
-    text : str
-        Text of the part.
-
-    Returns
-    -------
-    dict[str, Any]
-        Range of the freezing level, ``isopleths``, and the ``unread`` points.
-    """
-    isopleths: list[dict[str, Any]] = []
-    section: dict[str, Any] = {"isopleths": isopleths, "multiple_levels": False, "unread": []}
-    ranging = _FRZLVL_RANGING.search(text)
-    if ranging is not None:
-        section["ranging_from"] = ranging.group("from").upper()
-        section["ranging_to"] = int(ranging.group("to"))
-    multi = _MULT_FRZLVL.search(text)
-    if multi is not None:
-        section["multiple_levels"] = True
-        section["multi_lo"] = int(multi.group("lo"))
-        section["multi_hi"] = int(multi.group("hi"))
-        section["multi_boundary"] = {}
-        if multi.group("boundary"):
-            section["multi_boundary"] = _frzlvl_boundary(multi.group("boundary"), closed=True)
-            if not section["multi_boundary"]:
-                section["unread"].append(multi.group("boundary"))
-    for match in _FRZLVL_ALG.finditer(text):
-        boundary = match.group("boundary").strip()
-        places = _frzlvl_boundary(boundary, closed=False)
-        if not places:
-            section["unread"].append(boundary)
-        isopleths.append({"alt": match.group("alt").upper(), "boundary": boundary, **places})
-    return section
-
-
 def _try_parse_conus_airmet(text: str) -> dict[str, Any] | None:
     """
     Internal helper ``_try_parse_conus_airmet``.
@@ -246,7 +161,6 @@ def _try_parse_conus_airmet(text: str) -> dict[str, Any] | None:
         "valid_to_minute": until_minute,
         "phenomenon": _phenomenon_from_conus_for_text(match.group("for_text")),
         "fir_name": fir,
-        "conus_series": match.group("series").upper(),
         "conus_update": int(match.group("upd")),
         "conus_for_text": match.group("for_text").strip(),
         "header_style": "conus_updt",
@@ -300,7 +214,7 @@ def _airmet_area_ir(segment: str, *, default_phenomenon: str | None = None) -> d
 
 def _parse_airmet_outlook(outlook_text: str, *, default_phenomenon: str) -> dict[str, Any]:
     """
-    Internal helper ``_parse_airmet_outlook``.
+    Read the area of an outlook. IWXXM has no place for it, so it gives only the text left out.
 
     Parameters
     ----------
@@ -318,14 +232,7 @@ def _parse_airmet_outlook(outlook_text: str, *, default_phenomenon: str) -> dict
     match = _OTLK_VALID.search(outlook_text)
     if match is None:
         raise ValueError("unable to parse AIRMET outlook valid period")
-    from_hhmm = match.group("from")
-    to_hhmm = match.group("to")
     tail = outlook_text[match.end() :].strip()
     if tail.startswith("..."):
         tail = tail[3:].strip()
-    outlook = _airmet_area_ir(tail, default_phenomenon=default_phenomenon)
-    outlook["valid_from_hour"] = int(from_hhmm[0:2])
-    outlook["valid_from_minute"] = int(from_hhmm[2:4])
-    outlook["valid_to_hour"] = int(to_hhmm[0:2])
-    outlook["valid_to_minute"] = int(to_hhmm[2:4])
-    return outlook
+    return _airmet_area_ir(tail, default_phenomenon=default_phenomenon)

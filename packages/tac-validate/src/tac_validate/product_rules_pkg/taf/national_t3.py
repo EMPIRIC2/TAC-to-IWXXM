@@ -5,86 +5,16 @@
 
 from __future__ import annotations
 
-import re
-
 from tac_validate.models import Issue
 from tac_validate.product_rules_pkg._common import *
 from tac_validate.product_rules_pkg.taf.core import *
-from tac_validate.station_scoped_policy import accepts_end_tx_tn
 from tac_validate.taf_amd import amd_modifier_present
 from tac_validate.taf_prob import ProbGroupKind, classify_probability_group
 
-
-def _check_us_faa_nws_taf(
-    tokens: list[str],
-    *,
-    product: str,
-    core: str,
-    body_start: int,
-    body_end: int,
-    profile: str = "annex3",
-) -> list[Issue]:
-    """
-    Internal helper ``_check_us_faa_nws_taf``.
-
-    Parameters
-    ----------
-    tokens : object
-        Argument ``tokens``.
-    product : object
-        Argument ``product``.
-    core : object
-        Argument ``core``.
-    body_start : object
-        Argument ``body_start``.
-    body_end : object
-        Argument ``body_end``.
-    profile : object
-        Argument ``profile``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    if profile != "iwxxm_us" or product != "TAF":
-        return []
-    issues: list[Issue] = []
-    if "BECMG" in tokens:
-        issues.append(
-            _issue(
-                "US_TAF_BECMG_FORBIDDEN",
-                f"{product} BECMG is forbidden under US_FAA_NWS - FMH-1 / FAA GEN 1.7",
-                start=body_start,
-                end=body_end,
-                location="change_group",
-            )
-        )
-    for i, tok in enumerate(tokens):
-        if tok != "TEMPO":
-            continue
-        window = tokens[i + 1] if i + 1 < len(tokens) else ""
-        duration_h: int | None = None
-        m = re.fullmatch(r"(\d{2})(\d{2})/(\d{2})(\d{2})", window)
-        if m is not None:
-            start_h = int(m.group(2))
-            end_h = int(m.group(4))
-            duration_h = (end_h - start_h) if end_h >= start_h else (24 - start_h + end_h)
-        elif _TAF_TL.fullmatch(window):
-            # TL-only TEMPO without explicit window - cannot compute duration here.
-            duration_h = None
-        if duration_h is not None and duration_h > 4:
-            issues.append(
-                _issue(
-                    "US_TAF_TEMPO_MAX_4H",
-                    f"{product} TEMPO exceeds 4h maximum under US_FAA_NWS - FMH-1",
-                    start=body_start,
-                    end=body_end,
-                    location="change_group",
-                )
-            )
-        break
-    return issues
+# These stations put TX/TN after the change groups: a note there, an error elsewhere.
+_TX_TN_AFTER_CHANGE_STATIONS = frozenset(
+    {"KBIX", "KCVS", "KDOV", "KGRK", "KNID", "KNYL", "KPOE", "KSZL", "SEQM", "SKBO", "SKBQ", "SVMI"}
+)
 
 
 def _taf_first_change_index(tokens: list[str]) -> int | None:
@@ -115,7 +45,6 @@ def _check_taf_t3_elements(
     core: str,
     body_start: int,
     body_end: int,
-    profile: str = "annex3",
 ) -> None:
     """
     Internal helper ``_check_taf_t3_elements``.
@@ -134,17 +63,15 @@ def _check_taf_t3_elements(
         Argument ``body_start``.
     body_end : object
         Argument ``body_end``.
-    profile : str, optional
-        Lint profile id. ``us_military`` and ``latam_taf`` allow TX/TN after
-        change groups.
     """
     change_i = _taf_first_change_index(tokens)
     tx_tn_toks = [(i, t) for i, t in enumerate(tokens) if _TAF_TX_TN.fullmatch(t)]
     if tx_tn_toks:
         on_change = any(change_i is not None and i >= change_i for i, _t in tx_tn_toks)
         first_tok = tx_tn_toks[0][1]
-        # us_military / latam_taf: trailing TX/TN is info (EV-station-profile-tx-tn).
-        if on_change and not accepts_end_tx_tn(profile):
+        # The station follows TAF, or TAF and one AMD or COR.
+        station = next((t for t in tokens[1:3] if t not in {"AMD", "COR"}), None)
+        if on_change and station not in _TX_TN_AFTER_CHANGE_STATIONS:
             _emit_token_info(
                 issues,
                 code="INVALID_TX_TN",
@@ -220,9 +147,7 @@ __all__ = [
     "Issue",
     "ProbGroupKind",
     "_check_taf_t3_elements",
-    "_check_us_faa_nws_taf",
     "_taf_first_change_index",
-    "accepts_end_tx_tn",
     "amd_modifier_present",
     "classify_probability_group",
 ]

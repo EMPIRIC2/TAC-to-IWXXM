@@ -36,7 +36,7 @@ def test_standalone_prob_period_no_prob_period_without_tempo() -> None:
 
 
 def test_standalone_prob_period_prefer_path_clean() -> None:
-    report = lint_with_profile(_EFHK, product="TAF", profile="annex3", icao="EFHK")
+    report = lint_with_profile(_EFHK, product="TAF", profile="annex3")
     assert "PROB_PERIOD_WITHOUT_TEMPO" not in {i.code for i in report.issues}
 
 

@@ -9,10 +9,11 @@ from pathlib import Path
 
 from tac_validate.api import lint_with_profile
 from tac_validate.codec import json_encoder
+from tac_validate.lint_profile_ids import canonical_lint_profile_id
 from tac_validate.overlay_check import check_tac_policy_overlay_dir
 from tac_validate.policy import PolicyError
 from tac_validate.products import PRODUCTS
-from tac_validate.profiles import SUPPORTED_PROFILES
+from tac_validate.profiles import PROFILE_ANNEX3
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -64,61 +65,6 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _lint_profile(emit_key: str) -> str:
-    """
-    Internal helper ``_lint_profile``.
-
-    Parameters
-    ----------
-    emit_key : object
-        Argument ``emit_key``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    if emit_key in SUPPORTED_PROFILES:
-        return emit_key
-    return "annex3"
-
-
-def _bound_policy(profile: str, policy: str | None, *, product: str | None = None) -> tuple[str, str]:
-    """
-    Internal helper ``_bound_policy``.
-
-    Parameters
-    ----------
-    profile : object
-        Argument ``profile``.
-    policy : object
-        Argument ``policy``.
-    product : object
-        Argument ``product``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    from tac_validate.lint_profile_catalog import load_lint_profiles
-    from tac_validate.lint_profile_ids import canonical_lint_profile_id
-    from tac_validate.quality_policy_bind import resolve_tac_quality_policy_id
-
-    profile_l = canonical_lint_profile_id(profile)
-    if profile_l not in load_lint_profiles():
-        raise PolicyError(f"unknown conversion profile {profile!r}")
-    try:
-        policy_id = resolve_tac_quality_policy_id(
-            profile_l,
-            product=product,
-            tac_policy=policy,
-        )
-    except Exception as exc:
-        raise PolicyError(str(exc)) from exc
-    return _lint_profile(profile_l), policy_id
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     """
     Run ``tac-validate`` CLI.
@@ -155,18 +101,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"error: cannot read {path}: {exc}", file=sys.stderr)
         return 1
 
-    try:
-        lint_profile, policy_id = _bound_policy(args.profile, args.policy, product=args.product)
-    except PolicyError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+    if canonical_lint_profile_id(args.profile) != PROFILE_ANNEX3:
+        print(f"error: unknown conversion profile {args.profile!r}", file=sys.stderr)
         return 2
 
     try:
         report = lint_with_profile(
             text,
             product=args.product,
-            profile=lint_profile,
-            tac_policy=policy_id or None,
+            profile=args.profile,
+            tac_policy=args.policy,
         )
     except PolicyError as exc:
         print(f"error: {exc}", file=sys.stderr)

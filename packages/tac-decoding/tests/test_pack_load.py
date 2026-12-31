@@ -76,7 +76,7 @@ def test_overlay_extends_one_builtin_for_profile(monkeypatch: pytest.MonkeyPatch
     assert wind.explain == "Overlay wind {0}"
     assert any(rule.id == "station" for rule in scoped["metar"].rules)
     assert any(rule.id == "extra_group" for rule in scoped["metar"].rules)
-    other = {pack.id: pack for pack in load_packs(profile="iwxxm_us")}
+    other = {pack.id: pack for pack in load_packs(profile="other")}
     assert all(rule.explain != "Overlay wind {0}" for rule in other["metar"].rules)
 
 

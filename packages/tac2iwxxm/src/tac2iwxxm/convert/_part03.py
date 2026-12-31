@@ -14,7 +14,6 @@ def convert(
     translation_centre_designator: str = "",
     translation_centre_name: str = "",
     report_status: str | None = None,
-    report_variant: str | None = None,
     propagate_residuals_to_remarks: bool | None = None,
     include_national_remarks: bool = True,
     ir_source: str | None = None,
@@ -32,7 +31,7 @@ def convert(
         One of the F6 products or ``SWXA`` (F28).
 
     profile : str, optional
-        Canonical semantic id (default ``ICAO_2025``). Former aliases ``annex3`` / ``iwxxm_us`` are rejected (#1025).
+        Canonical semantic id (default ``ICAO_2025``). The internal key ``annex3`` is also accepted.
 
     iwxxm_version : str | None, optional
         Target IWXXM release line.
@@ -60,14 +59,13 @@ def convert(
         body-derived COR → CORRECTION behavior.
 
     propagate_residuals_to_remarks : bool | None, optional
-        When ``True``, fold decode residual token text into the profile remarks /
-        ``humanReadableText`` path (or document no XML target on annex3). When
-        ``None``, use the semantic-profile default (annex3 / ICAO_2025 → off).
+        When ``True``, report decode residual text in an info issue: annex3 has no
+        XML element for it. ``None`` is off.
 
     include_national_remarks : bool, optional
-        When ``False``, strip national RMK content from the IR before emit and
-        report ``REMARKS_EXCLUDED`` (WMO-No. 782: RMK is not for international
-        dissemination). Default ``True`` keeps profile behaviour.
+        The IWXXM never has the RMK content (WMO-No. 782: RMK is not for
+        international dissemination). When ``True`` (default), a remarks-like
+        token that was not read gives a ``REMARKS_MARKER_RESIDUAL`` warning.
 
     ir_source : str | None, optional
         ``legacy``, ``pack``, or ``auto`` (default). ``auto`` uses pack IR for
@@ -89,7 +87,7 @@ def convert(
     product_u = product.upper()
     if product_u in {"METAR", "SPECI"}:
         tac = fold_observation_case(tac)
-    requested_iwxxm_version = iwxxm_version or "2025-2"
+    effective_iwxxm_version = iwxxm_version or "2025-2"
     resolved = resolve_semantic_profile(profile, allow_emit_key=True)
     if resolved is None:
         profile_l = profile.lower()
@@ -101,7 +99,7 @@ def convert(
         xml = (
             _preview_stub_xml(
                 product_u,
-                requested_iwxxm_version,
+                effective_iwxxm_version,
                 f"UNSUPPORTED_PROFILE: {issue.message}",
             )
             if preview
@@ -111,7 +109,7 @@ def convert(
             ok=False,
             product=product_u,
             profile=profile_l,
-            iwxxm_version=requested_iwxxm_version,
+            iwxxm_version=effective_iwxxm_version,
             xml=xml,
             issues=[issue],
         )
@@ -123,17 +121,7 @@ def convert(
     issued_at = datetime.now(UTC)
     issued_text = issued_at.strftime("%Y-%m-%dT%H:%M:%SZ")
     bulletin_id = _compact_bulletin_id(heading) if heading is not None else None
-    suggested_filename = (
-        iwxxm_filename(heading, issued_at=issued_at, gzip=True)
-        if heading is not None and profile_l != EMIT_CA_ECCC
-        else None
-    )
-    do_propagate = resolve_propagate_residuals_to_remarks(profile_l, propagate_residuals_to_remarks)
-    effective_iwxxm_version = (
-        CA_IWXXM_VERSION
-        if profile_l in {EMIT_CA_ECCC, EMIT_CA_MSC_SIGMET} and iwxxm_version is None
-        else requested_iwxxm_version
-    )
+    suggested_filename = iwxxm_filename(heading, issued_at=issued_at, gzip=True) if heading is not None else None
 
     def _quarantine_result(message: str) -> ConvertResult:
         """
@@ -236,27 +224,12 @@ def convert(
 
     if product_u not in _SUPPORTED_PRODUCTS:
         return _fail("UNSUPPORTED_PRODUCT", f"product {product_u!r} not supported yet")
-    gated = products_for(profile_l)
-    if gated is not None and product_u not in gated:
-        return _fail(
-            "UNSUPPORTED_PROFILE",
-            f"profile {profile_l} not supported yet for product {product_u!r}",
-        )
-    supported_versions = supported_iwxxm_versions_for_profile(profile_l)
-    if effective_iwxxm_version not in supported_versions:
-        if profile_l == EMIT_CA_ECCC:
-            message = f"profile ca_eccc requires iwxxm_version {CA_IWXXM_VERSION!r}, got {effective_iwxxm_version!r}"
-        else:
-            message = (
-                f"profile {profile_l} supports iwxxm_version(s) {sorted(supported_versions)!r}, "
-                f"got {effective_iwxxm_version!r}"
-            )
+    if effective_iwxxm_version not in SUPPORTED_IWXXM_VERSIONS:
         return _fail(
             "INVALID_IWXXM_VERSION",
-            message,
+            f"profile {profile_l} supports iwxxm_version(s) {sorted(SUPPORTED_IWXXM_VERSIONS)!r}, "
+            f"got {effective_iwxxm_version!r}",
         )
-    if profile_l in _SOURCE_UNAVAILABLE:
-        return _fail("SOURCE_UNAVAILABLE", _SOURCE_UNAVAILABLE[profile_l])
     if not preview:
         # TC-EVYFC-004 / D-YFC-05: fail-closed pin↔SCH (soft-preview waived).
         try:
@@ -269,23 +242,6 @@ def convert(
                 assert_pin_schematron_match(effective_iwxxm_version)
             except PinSchError as exc:
                 return _fail("PIN_SCH_MISMATCH", str(exc))
-    resolved_report_variant: str | None = None
-    if report_variant is not None and report_variant.strip():
-        resolved_report_variant = report_variant.strip().upper()
-        supported_variants = supported_report_variants_for_profile(profile_l, product_u)
-        if not supported_variants:
-            return _fail(
-                "INVALID_REPORT_VARIANT",
-                f"profile {profile_l} does not define report variants for product {product_u!r}",
-            )
-        if resolved_report_variant not in supported_variants:
-            return _fail(
-                "INVALID_REPORT_VARIANT",
-                (
-                    f"profile {profile_l} supports report_variant(s) {sorted(supported_variants)!r} "
-                    f"for product {product_u!r}, got {resolved_report_variant!r}"
-                ),
-            )
 
     status_override: str | None = None
     if report_status is not None:
@@ -322,33 +278,11 @@ def convert(
         )
         if time_anchor is not None:
             ir = {**ir, "time_anchor": time_anchor}
-        if resolved_report_variant is not None and profile_l == EMIT_CA_ECCC and product_u == "METAR":
-            ir = {**ir, "ca_iwxxm_root": resolved_report_variant}
         if status_override is not None:
             ir = {**ir, "report_status": status_override}
-        if not include_national_remarks and product_u in {"METAR", "SPECI"}:
-            ir = {
-                **ir,
-                "remarks_present": False,
-                "remarks_free_text": "",
-                "remark_issues": [],
-            }
-        if do_propagate:
-            ir, propagate_issue = _apply_propagate_residuals(
-                tac,
-                product=product_u,
-                profile_l=profile_l,
-                ir=ir,
-            )
-        if profile_l == EMIT_US_NWS_CONVECTIVE_SIGMET:
-            if not ir.get("convective"):
-                return _fail(
-                    "NOT_CONVECTIVE_SIGMET",
-                    "This profile converts United States convective SIGMET text, not an international SIGMET.",
-                )
-            xml = _emit(product_u, EMIT_IWXXM_US, ir, effective_iwxxm_version)
-        else:
-            xml = _emit(product_u, profile_l, ir, effective_iwxxm_version)
+        if propagate_residuals_to_remarks:
+            propagate_issue = _propagate_residuals_issue(tac, product=product_u)
+        xml = _emit(product_u, profile_l, ir, effective_iwxxm_version)
     except ImpossibleTacDay as exc:
         message = str(exc)
         if preview or not _should_quarantine(tac, product_u):
@@ -412,7 +346,6 @@ def convert(
     append_remarks_outcome_issues(
         tac=tac,
         product_u=product_u,
-        profile_l=profile_l,
         include_national_remarks=include_national_remarks,
         ir=cast(dict[str, Any], ir),
         residual_spans=residual_spans,
@@ -420,30 +353,7 @@ def convert(
     )
     if product_u == "VONA":
         append_vona_duration_issue(tac=tac, ir=cast(dict[str, Any], ir), issues=issues)
-    append_unread_text_issues(
-        tac=tac, product_u=product_u, profile_l=profile_l, ir=cast(dict[str, Any], ir), issues=issues
-    )
-    if profile_l in {EMIT_CA_ECCC, EMIT_IWXXM_US}:
-        raw_remarks: object = ir.get("remark_issues")
-        if isinstance(raw_remarks, list):
-            for item in cast(list[object], raw_remarks):
-                message = str(item)
-                remark_start, remark_end = _remark_span(tac, message)
-                issues.append(
-                    ConvertIssue(
-                        severity="warning",
-                        code="MALFORMED_REMARKS",
-                        message=message,
-                        location="remarks",
-                        start=remark_start,
-                        end=remark_end,
-                    )
-                )
-
-    if profile_l == EMIT_CA_ECCC:
-        if not translation_centre_designator:
-            translation_centre_designator, translation_centre_name = default_ca_translation_centre()
-        emit_translation_centre = True
+    append_unread_text_issues(tac=tac, product_u=product_u, ir=cast(dict[str, Any], ir), issues=issues)
 
     # A VONA is a feature collection: the schema gives it no translation attributes.
     if emit_translation_centre and product_u != "VONA":

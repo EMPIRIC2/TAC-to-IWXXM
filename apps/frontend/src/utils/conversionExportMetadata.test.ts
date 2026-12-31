@@ -165,7 +165,6 @@ describe('buildConversionExportMetadata', () => {
     convertedAt: Date.parse('2026-09-15T12:00:00.000Z'),
     product: 'METAR',
     iwxxmVersion: '2025-2',
-    reportVariant: '',
     libraries,
     checklist: defaultConversionMetadataChecklist(),
     isGuest: true,
@@ -316,14 +315,6 @@ describe('buildConversionExportMetadata', () => {
       infoCount: 0,
       issueCount: 0,
     });
-  });
-
-  it('includes report variant when set', () => {
-    const metadata = buildConversionExportMetadata({
-      ...baseInput,
-      reportVariant: 'LWIS',
-    });
-    expect(metadata.convert).toMatchObject({ reportVariant: 'LWIS' });
   });
 });
 

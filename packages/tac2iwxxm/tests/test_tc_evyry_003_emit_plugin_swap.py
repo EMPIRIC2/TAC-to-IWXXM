@@ -19,8 +19,6 @@ _CASES = [
     ("annex3", "AIRMET", "annex3-airmet-emit", "airmet_a6_1a_ts.tac", "2025-2"),
     ("annex3", "VAA", "annex3-vaa-emit", "vaa_a7_2.tac", "2025-2"),
     ("annex3", "TCA", "annex3-tca-emit", "tca_a2_2.tac", "2025-2"),
-    ("iwxxm_us", "METAR", "iwxxm-us-metar-speci-emit", "metar_basic.tac", "2025-2"),
-    ("ca_eccc", "METAR", "ca-eccc-metar-speci-emit", "metar_basic.tac", "3.0.0"),
 ]
 
 

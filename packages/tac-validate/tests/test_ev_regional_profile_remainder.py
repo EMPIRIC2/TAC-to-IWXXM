@@ -12,8 +12,6 @@ from tac_validate.product_rules_pkg.sigmet_airmet import (
     _check_airmet_a2,
     _is_us_domestic_ws_sigmet,
 )
-from tac_validate.quality_policy_bind import resolve_tac_quality_policy_id
-from tac_validate.station_scoped_policy import resolve_profile_for_station
 
 _PTRO_TAF = "TAF PTRO 011200Z 0112/0212 09010KT P6SM SCT020 PROB30 0118/0122 3SM BR="
 _YSSY_TAF = "TAF YSSY 011200Z 0112/0218 18012KT 9999 SCT025 PROB30 0118/0122 4000 SHRA BKN012="
@@ -53,19 +51,13 @@ OCNL SEV TURB BTN FL180 AND FL280. RPTD BY ACFT.
 _INTL = "YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD FIR OBSC TS FCST="
 
 
-def test_c1_ptro_ptsa_exact_prefer() -> None:
-    assert resolve_profile_for_station("PTRO") == "iwxxm_us"
-    assert resolve_profile_for_station("PTSA") == "iwxxm_us"
-    assert resolve_profile_for_station("PTKK") is None
+def test_c1_ptro_prob_info() -> None:
     report = lint_with_profile(_PTRO_TAF, product="TAF", profile="annex3")
     assert "PROB_PERIOD_WITHOUT_TEMPO" not in {i.code for i in report.issues}
     assert any(i.code == "PROB_PRESENT" and i.severity == "info" for i in report.issues)
 
 
-def test_c2_y_prefix_au_bom_prob_info() -> None:
-    assert resolve_profile_for_station("YSSY") == "au_bom"
-    assert resolve_profile_for_station("YCFS") == "au_bom"
-    assert resolve_tac_quality_policy_id("au_bom", product="TAF") == "taf-prob-period-info-quality"
+def test_c2_yssy_prob_info() -> None:
     report = lint_with_profile(_YSSY_TAF, product="TAF", profile="annex3")
     assert "PROB_PERIOD_WITHOUT_TEMPO" not in {i.code for i in report.issues}
     assert any(i.code == "PROB_PRESENT" and i.severity == "info" for i in report.issues)

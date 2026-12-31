@@ -61,8 +61,6 @@ class LiveCheckResult:
         METAR or TAF.
     provider : str
         Feed id.
-    profile : str
-        Conversion profile.
     source_tac : str
         Source TAC text.
     our_iwxxm : str or None
@@ -82,7 +80,6 @@ class LiveCheckResult:
     icao: str
     product: str
     provider: str
-    profile: str
     source_tac: str
     our_iwxxm: str | None
     provider_iwxxm: str | None
@@ -90,32 +87,6 @@ class LiveCheckResult:
     cached: bool
     convert_ok: bool
     convert_issues: list[str]
-
-
-def profile_for_icao(icao: str) -> str:
-    """Choose conversion profile from the ICAO station id.
-
-    Parameters
-    ----------
-    icao : str
-        Station id.
-
-    Returns
-    -------
-    str
-        ``iwxxm_us``, ``ca_eccc``, or ``annex3``.
-
-    Examples
-    --------
-    >>> profile_for_icao("KJFK")
-    'iwxxm_us'
-    """
-    code = icao.strip().upper()
-    if code.startswith("K"):
-        return "iwxxm_us"
-    if code.startswith("CY"):
-        return "ca_eccc"
-    return "annex3"
 
 
 def ensure_product_keyword(text: str, product: str) -> str:

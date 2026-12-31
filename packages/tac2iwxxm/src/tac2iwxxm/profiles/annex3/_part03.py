@@ -102,7 +102,7 @@ def _sea_block(ir: dict[str, Any]) -> str:
 """
 
 
-def _cloud_layer_xml(layer: dict[str, Any], *, extension: str = "") -> str:
+def _cloud_layer_xml(layer: dict[str, Any]) -> str:
     """
     Write one cloud layer of an observation or of a trend.
 
@@ -110,8 +110,6 @@ def _cloud_layer_xml(layer: dict[str, Any], *, extension: str = "") -> str:
     ----------
     layer : dict[str, Any]
         Amount, base and type. A ``..._not_observable`` flag gives a nil.
-    extension : str, optional
-        National extension of the layer.
 
     Returns
     -------
@@ -134,11 +132,10 @@ def _cloud_layer_xml(layer: dict[str, Any], *, extension: str = "") -> str:
     elif layer.get("cloud_type"):
         href = escape(CLOUD_TYPE_HREF.format(ctype=str(layer["cloud_type"])))
         kind = f'\n              <iwxxm:cloudType xlink:href="{href}"/>'
-    ext = f"\n{extension}" if extension else ""
     return f"""          <iwxxm:layer>
             <iwxxm:CloudLayer>
               {amount}
-              {base}{kind}{ext}
+              {base}{kind}
             </iwxxm:CloudLayer>
           </iwxxm:layer>"""
 

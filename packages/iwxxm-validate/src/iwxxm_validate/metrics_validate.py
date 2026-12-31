@@ -35,7 +35,7 @@ def validate_for_quality_metrics(
     iwxxm_version : str
         Release line (e.g. ``2025-2``).
     profile : str, optional
-        ``annex3`` or ``iwxxm_us``. By default ``'annex3'``.
+        ``annex3``, the one ICAO baseline. By default ``'annex3'``.
     levels : Sequence[str] or None, optional
         Subset of ``xsd`` / ``schematron``. Default runs both.
 

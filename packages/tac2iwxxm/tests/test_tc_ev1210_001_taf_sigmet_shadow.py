@@ -2,8 +2,7 @@
 
 HTTP and ``convert`` keep one SIGMET product. Ordinary, volcanic-ash, and
 tropical-cyclone reports select different packs from the legacy parse.
-Annex 3 keeps ``2023-1`` and ``2025-2``. ``ca_eccc`` keeps ``3.0.0`` for TAF
-and AIRMET, and still rejects SIGMET. [Corpus: tests] [Corpus: api]
+Annex 3 keeps ``2023-1`` and ``2025-2``. [Corpus: tests] [Corpus: api]
 """
 
 from __future__ import annotations
@@ -21,7 +20,6 @@ from metar_shared.xml_canonical import canonicalize_xml
 _REPO = Path(__file__).resolve().parents[3]
 _VENDOR = _REPO / "vendor" / "schemas" / "iwxxm"
 _ANNEX3 = Path(__file__).resolve().parent / "fixtures" / "annex3_golden"
-_CA = Path(__file__).resolve().parent / "fixtures" / "profiles" / "CA_ECCC"
 
 # product stays SIGMET for all three SIGMET packs.
 _CASES = (
@@ -35,9 +33,7 @@ _ANNEX3_PINS = ("2025-2", "2023-1")
 _NS = {
     "2025-2": "http://icao.int/iwxxm/2025-2",
     "2023-1": "http://icao.int/iwxxm/2023-1",
-    "3.0.0": "http://icao.int/iwxxm/3.0",
 }
-_PINS = ("2023-1", "2025-2", "3.0.0")
 
 
 class _FrozenClock(datetime):
@@ -68,7 +64,7 @@ def test_vendor_example_stays_on_every_existing_pin(
     stem: str,
     _golden: str,
 ) -> None:
-    for pin in _PINS:
+    for pin in _ANNEX3_PINS:
         path = _VENDOR / pin / "IWXXM" / "examples" / f"{stem}.xml"
         assert path.is_file(), path
 
@@ -175,35 +171,3 @@ def test_unparsed_sigmet_still_uses_the_ordinary_pack() -> None:
     assert shadow.xml == legacy.xml
     assert shadow.pack_id == "sigmet"
     assert shadow.match is not None
-
-
-@pytest.mark.parametrize(
-    ("product", "relative"),
-    [
-        ("TAF", "TAF/valid/taf_amd.tac"),
-        ("AIRMET", "AIRMET/valid/airmet_gfa.tac"),
-    ],
-)
-def test_ca_eccc_shadow_keeps_3_0_0_xml(product: str, relative: str) -> None:
-    tac = (_CA / relative).read_text(encoding="utf-8")
-    legacy = convert(tac, product=product, profile="ca_eccc", iwxxm_version="3.0.0")
-    shadow = convert_shadow(tac, product=product, profile="ca_eccc", iwxxm_version="3.0.0")
-    assert legacy.ok is True
-    assert shadow.xml == legacy.xml
-    assert shadow.iwxxm_version == "3.0.0"
-    assert shadow.profile == "ca_eccc"
-    assert shadow.pack_id == product.lower()
-    assert shadow.xml is not None
-    assert _NS["3.0.0"] in shadow.xml
-
-
-def test_ca_eccc_converts_sigmet_the_same_way() -> None:
-    tac = _tac("sigmet_a6_1a_ts.tac")
-    legacy = convert(tac, product="SIGMET", profile="ca_eccc", iwxxm_version="3.0.0")
-    shadow = convert_shadow(tac, product="SIGMET", profile="ca_eccc", iwxxm_version="3.0.0")
-    assert legacy.ok is True
-    assert shadow.ok is True
-    assert shadow.xml == legacy.xml
-    assert shadow.match is not None
-    assert shadow.iwxxm_version == "3.0.0"
-    assert "http://icao.int/iwxxm/3.0" in (shadow.xml or "")
