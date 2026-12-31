@@ -1,11 +1,7 @@
-"""Detector DSL models."""
-
-# pyright: reportPrivateUsage=false
-# pyright: reportWildcardImportFromLibrary=false, reportConstantRedefinition=false, reportUnknownVariableType=false, reportUnknownParameterType=false, reportUnknownArgumentType=false, reportInvalidTypeForm=false, reportUnusedImport=false, reportPrivateUsage=false, reportGeneralTypeIssues=false
+"""Data types of the detector packs."""
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
@@ -14,14 +10,10 @@ from tac_validate.models import Issue
 
 DetectorStage = Literal["parse_gate", "token", "cross_field"]
 DetectorKind = Literal["finditer", "require_search", "python", "token_scan"]
-
 ENV_DETECTOR_DIR = "TAC_VALIDATE_DETECTOR_DIR"
 ENV_DETECTOR_MODE = "TAC_VALIDATE_DETECTOR_MODE"  # legacy | shadow | detector
 DEFAULT_LINT_BUDGET = 10_000
-
 PythonDetector = Callable[[str, str], list[Issue]]
-
-_TOKEN_RE = re.compile(r"\S+")
 
 
 class DetectorError(ValueError):
@@ -184,20 +176,3 @@ class ShadowCompareResult:
     matched: bool
     legacy_keys: frozenset[tuple[str, int | None, int | None]]
     detector_keys: frozenset[tuple[str, int | None, int | None]]
-
-
-__all__ = [
-    "DEFAULT_LINT_BUDGET",
-    "ENV_DETECTOR_DIR",
-    "ENV_DETECTOR_MODE",
-    "_TOKEN_RE",
-    "DetectorError",
-    "DetectorKind",
-    "DetectorPack",
-    "DetectorRule",
-    "DetectorStage",
-    "EmitSpec",
-    "PreprocessSpec",
-    "PythonDetector",
-    "ShadowCompareResult",
-]

@@ -254,7 +254,7 @@ def test_format_operator_message_skips_none_kwargs() -> None:
 
 def test_strip_unresolved_braces_conversion_and_omit_paths() -> None:
     """Failure path: strip helper covers !r/!s/!a/plain/unknown field branches."""
-    from tac_validate.issue_registry import _strip_unresolved_braces
+    from tac_validate.issue_registry.lookup import _strip_unresolved_braces
 
     values: dict[str, object] = {"token": "X", "product": "METAR"}
     # ``{token!r:>1}`` bypasses the exact ``{token!r}`` pre-replace so parse

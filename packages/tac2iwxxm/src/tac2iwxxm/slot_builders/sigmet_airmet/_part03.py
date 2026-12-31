@@ -63,25 +63,6 @@ def _strip_siga0_heading(text: str) -> str:
     return _AWIPS_ID.sub("", "\n".join(lines))
 
 
-def _convective_hazard_code(hazard: re.Match[str]) -> str:
-    """
-    Name of a convective hazard in the code list of the National Weather Service.
-
-    Parameters
-    ----------
-    hazard : re.Match[str]
-        Match of ``_CONVECTIVE_HAZARD``.
-
-    Returns
-    -------
-    str
-        Code such as ``AreaTS`` or ``LineSvrEmbeddedTS``.
-    """
-    shape = {"AREA": "Area", "LINE": "Line", "ISOL": "Isolated"}[hazard.group("shape").upper()]
-    kind = hazard.group("kind").upper()
-    return f"{shape}{'Svr' if 'SEV' in kind else ''}{'Embedded' if 'EMBD' in kind else ''}TS"
-
-
 def _parse_convective_sigmet(
     text: str,
     *,
@@ -142,15 +123,11 @@ def _parse_convective_sigmet(
         "valid_to_minute": to_m,
         "convective": True,
         "convective_tag": tag,
-        "affected_states": states,
         "fir_name": f"{unit} FIC",
         "raw": text,
-        "us_sigmet_hazard": {"tag": tag},
     }
     reader = TacReader(match.group("body"))
     hazard = reader.take(_CONVECTIVE_HAZARD)
-    if hazard is not None:
-        ir["us_sigmet_hazard"]["href"] = _NWS_SIGMET_HAZARD.format(code=_convective_hazard_code(hazard))
     motion = reader.take(_CONVECTIVE_MOTION)
     if motion is not None:
         ir["motion_dir_deg"] = int(motion.group("dir"))
@@ -161,7 +138,7 @@ def _parse_convective_sigmet(
     if vor_geometry is not None:
         ir["geometry"] = vor_geometry
         reader.mark(0, len(geom_src))
-    # Only the US profile has an element for the tag, the states and this list of hazards.
+    # IWXXM has no element for the tag, the states and this list of hazards.
     ir["us_only_text"] = [tag, states]
     if hazard is not None:
         ir["us_only_text"].append(hazard.group())
@@ -239,6 +216,7 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
     if conv is not None:
         if ahl_tt is not None:
             conv["ahl_tt"] = ahl_tt
+            conv["issue_day"] = issue_day
         return conv
     domestic = _parse_us_domestic_ws_sigmet(
         text,
@@ -250,6 +228,7 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
     if domestic is not None:
         if ahl_tt is not None:
             domestic["ahl_tt"] = ahl_tt
+            domestic["issue_day"] = issue_day
         return domestic
     unmarked, no_weather = without_usage_marker(text)
     match = _SIGMET.match(unmarked)
@@ -306,6 +285,7 @@ def parse_sigmet(tac: str, *, product: str = "SIGMET") -> dict[str, Any]:
         header_unread.append(" ".join(extras))
     if ahl_tt is not None:
         ir["ahl_tt"] = ahl_tt
+        ir["issue_day"] = issue_day
     _enrich_hazard_body(ir, body)
     _collect_unread(ir, header=[*header_unread, second_report])
     if not ir.get("cancel") and not ir.get("phenomenon") and not no_weather:
@@ -424,18 +404,10 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
         if frzlvl_from_outlook is not None:
             frzlvl_body = frzlvl_from_outlook
             outlook_body = outlook_hazard
-    if ahl_tt is not None:
+    if ahl_match is not None:
         ir["ahl_tt"] = ahl_tt
-    gfa_code = _detect_ca_gfa_phenomenon(hazard_body)
-    if gfa_code is not None:
-        ir["ca_gfa_phenomenon"] = gfa_code
-        structured = _parse_ca_gfa_structured(hazard_body, gfa_code)
-        if structured is not None:
-            ir["ca_gfa_structured"] = structured
-    chart = _GFA_CHART.search(hazard_body)
-    if chart is not None:
-        ir["gfa_chart_id"] = chart.group(1).upper()
-    hazard_body, ir["ca_only_text"] = _without_ca_gfa_text(hazard_body, structured=gfa_code is not None)
+        ir["issue_day"] = int(ahl_match.group("yygggg")[:2])
+    hazard_body, ir["ca_only_text"] = _without_ca_gfa_text(hazard_body)
     area_segments = _split_airmet_areas(hazard_body)
     default_phenomenon = ir.get("phenomenon")
     default_phenomenon_s = str(default_phenomenon) if default_phenomenon is not None else None
@@ -447,25 +419,13 @@ def parse_airmet(tac: str, *, product: str = "AIRMET") -> dict[str, Any]:
         _enrich_hazard_body(ir, hazard_body)
     us_only_text: list[str] = ir.setdefault("us_only_text", [])
     if frzlvl_body is not None:
-        ir["frzlvl_section"] = _parse_frzlvl_section(frzlvl_body)
-        header_unread = [*header_unread, *ir["frzlvl_section"].pop("unread")]
         us_only_text.append(frzlvl_body)
     if outlook_body is not None:
         if default_phenomenon_s is None:
             raise ValueError("AIRMET body missing phenomenon")
-        outlook = _parse_airmet_outlook(outlook_body, default_phenomenon=default_phenomenon_s)
-        outlook["valid_from_day"] = ir["valid_from_day"]
-        if outlook["valid_to_hour"] < outlook["valid_from_hour"] or (
-            outlook["valid_to_hour"] == outlook["valid_from_hour"]
-            and outlook["valid_to_minute"] < outlook["valid_from_minute"]
-        ):
-            outlook["valid_to_day"] = ir["valid_to_day"] + 1
-        else:
-            outlook["valid_to_day"] = ir["valid_to_day"]
-        ir["outlook"] = outlook
+        ir["outlook"] = _parse_airmet_outlook(outlook_body, default_phenomenon=default_phenomenon_s)
         us_only_text.append(outlook_body)
-    if not any(ir.get(key) for key in ("cancel", "phenomenon", "ca_gfa_phenomenon", "no_weather")):
+    if not any(ir.get(key) for key in ("cancel", "phenomenon", "no_weather")):
         raise ValueError("AIRMET body missing phenomenon")
-    _attach_us_airmet_hazard(ir)
     _collect_unread(ir, header=header_unread)
     return ir

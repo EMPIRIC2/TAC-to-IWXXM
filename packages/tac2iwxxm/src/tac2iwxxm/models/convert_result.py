@@ -10,7 +10,6 @@ import msgspec
 # one: the international report has no remarks. ``PARTIAL_DECODE`` is about the decoder.
 INCOMPLETE_CODES = frozenset(
     {
-        "MALFORMED_REMARKS",
         "REMARKS_MARKER_RESIDUAL",
         "TAC_GROUP_NOT_CONVERTED",
         "TAC_TEXT_LEFT_OUT",
@@ -68,10 +67,10 @@ class ConvertResult(msgspec.Struct, frozen=True):
         Product id (e.g. ``METAR``, ``SPECI``).
 
     profile : str
-        Internal emitter key (``annex3`` or ``iwxxm_us``).
+        Internal emitter key (``annex3``).
 
     semantic_profile : str
-        Canonical semantic id (``icao_2025`` or ``us_faa_nws``).
+        Canonical semantic id (``icao_2025``).
 
     deprecated_alias_used : bool
         ``True`` when a legacy alias id was supplied on input.
@@ -90,11 +89,11 @@ class ConvertResult(msgspec.Struct, frozen=True):
 
     suggested_filename : str | None
         Guideline ``A_…xml.gz`` name when the input has an abbreviated heading.
-        ``None`` when there is no heading, and for the Canada datamart name.
+        ``None`` when there is no heading.
 
     xml_gzip : bytes | None
-        Gzip of ``xml`` when ``suggested_filename`` ends in ``.xml.gz``.
-        ``None`` when the name is absent or ends in ``.xml``.
+        Gzip of ``xml`` for ``suggested_filename``.
+        ``None`` when the name is absent.
     """
 
     ok: bool

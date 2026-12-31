@@ -24,11 +24,12 @@ def _quarantine_identity(product: str, tac: str, now: str) -> str:
         Identity XML, or an empty string when the shell already has its fields.
     """
     if product == "TAF":
-        return _valid_period_xml(tac, now)
+        return valid_period_xml(tac=tac, now=now)
     if product in {"SIGMET", "AIRMET"}:
         unit = _ATS_UNIT.search(tac)
         name = unit.group(1) if unit else None
-        return _unit_xml("issuingAirTrafficServicesUnit", name, unit_type="FIC") + _valid_period_xml(tac, now)
+        unit_element = unit_xml(tag="issuingAirTrafficServicesUnit", name=name, unit_type="FIC")
+        return unit_element + valid_period_xml(tac=tac, now=now)
     centres = {
         "VAA": ("issuingVolcanicAshAdvisoryCentre", "VAAC", "OTHER:VAAC"),
         "TCA": ("issuingTropicalCycloneAdvisoryCentre", "TCAC", "OTHER:TCAC"),
@@ -38,7 +39,7 @@ def _quarantine_identity(product: str, tac: str, now: str) -> str:
     if spec is None:
         return ""
     tag, label, unit_type = spec
-    return _unit_xml(tag, _advisory_centre(tac, label), unit_type=unit_type)
+    return unit_xml(tag=tag, name=advisory_centre(tac=tac, label=label), unit_type=unit_type)
 
 
 def _failed_vona_xml(tac: str, *, ns: str, time_block: str) -> str:
@@ -62,7 +63,7 @@ def _failed_vona_xml(tac: str, *, ns: str, time_block: str) -> str:
     str
         Valid notice with nil elements and the TAC.
     """
-    centre = _unit_xml("originatingCentre", _advisory_centre(tac, "SVO"), unit_type="OTHER:SVO")
+    centre = unit_xml(tag="originatingCentre", name=advisory_centre(tac=tac, label="SVO"), unit_type="OTHER:SVO")
 
     def _nil(*tags: str) -> str:
         """
@@ -78,7 +79,7 @@ def _failed_vona_xml(tac: str, *, ns: str, time_block: str) -> str:
         str
             One line for each element.
         """
-        return "".join(f'  <iwxxm:{tag} nilReason="{_NIL_MISSING}"/>\n' for tag in tags)
+        return "".join(f'  <iwxxm:{tag} nilReason="{NIL_MISSING}"/>\n' for tag in tags)
 
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -91,8 +92,8 @@ def _failed_vona_xml(tac: str, *, ns: str, time_block: str) -> str:
         f"{time_block}{centre}"
         "  <iwxxm:phenomenonCategory>volcanicObservations</iwxxm:phenomenonCategory>\n"
         f"{_nil('feature', 'stateOrRegion', 'noticeNumber')}"
-        f'  <iwxxm:currentColourCode xsi:nil="true" nilReason="{_NIL_MISSING}"/>\n'
-        f'  <iwxxm:previousColourCode xsi:nil="true" nilReason="{_NIL_MISSING}"/>\n'
+        f'  <iwxxm:currentColourCode xsi:nil="true" nilReason="{NIL_MISSING}"/>\n'
+        f'  <iwxxm:previousColourCode xsi:nil="true" nilReason="{NIL_MISSING}"/>\n'
         f"{_nil('contacts')}"
         f"  <iwxxm:remarks>translationFailedTAC: {escape(' '.join(tac.split()))}</iwxxm:remarks>\n"
         f"{_nil('nextNotice')}"
@@ -131,8 +132,8 @@ def _quarantine_xml(
     from datetime import datetime
     from xml.sax.saxutils import escape
 
-    root = _QUARANTINE_ROOT.get(product, product)
-    ns = _PREVIEW_NS.get(iwxxm_version, _PREVIEW_NS["2025-2"])
+    root = REPORT_ELEMENTS.get(product, product)
+    ns = IWXXM_NAMESPACES.get(iwxxm_version, IWXXM_NAMESPACES["2025-2"])
     gml_id = f"{product.lower()}.translation.failed"
     quotes = {'"': "&quot;"}
     failed_tac = escape(" ".join(tac.split()), quotes)
@@ -195,30 +196,6 @@ def _quarantine_xml(
         f"{time_block}{aerodrome}{_quarantine_identity(product, tac, now)}"
         f"</iwxxm:{root}>\n"
     )
-
-
-def _remark_span(tac: str, message: str) -> tuple[int | None, int | None]:
-    """
-    Return start/end for a remark diagnostic message when a known needle matches.
-
-    Parameters
-    ----------
-    tac : str
-        Source TAC text.
-    message : str
-        Diagnostic message that may name a remarks token.
-
-    Returns
-    -------
-    tuple[int | None, int | None]
-        Inclusive span into ``tac``, or ``(None, None)`` when no needle matches.
-    """
-    for needle, pattern in _REMARK_SPAN_PATTERNS:
-        if needle in message:
-            match = pattern.search(tac)
-            if match is not None:
-                return match.start(), match.end()
-    return None, None
 
 
 class ConvertError(ValueError):
@@ -443,7 +420,7 @@ def _inject_translation_centre(
 
 def _xml_gzip(xml: str | None, suggested_filename: str | None) -> bytes | None:
     """
-    Gzip the IWXXM text when the suggested name ends in ``.xml.gz``.
+    Gzip the IWXXM text when there is a suggested name.
 
     Parameters
     ----------
@@ -463,6 +440,6 @@ def _xml_gzip(xml: str | None, suggested_filename: str | None) -> bytes | None:
     >>> _xml_gzip(None, None) is None
     True
     """
-    if xml and suggested_filename and suggested_filename.endswith(".xml.gz"):
+    if xml and suggested_filename:
         return gzip.compress(xml.encode("utf-8"))
     return None

@@ -132,7 +132,7 @@ class LabelledLines:
         return time
 
 
-def read_time(reader: TacReader) -> str | None:
+def read_time(reader: TacReader, *, issue_iso: str | None = None) -> str | None:
     """
     Take the first ``YYYYMMDD/HHMMZ`` or ``DD/HHMMZ`` group that is a real time.
 
@@ -140,6 +140,8 @@ def read_time(reader: TacReader) -> str | None:
     ----------
     reader : TacReader
         Line of the report. A group that is not a real time stays unread.
+    issue_iso : str | None, optional
+        Issue time, for a line that gives a later time. ``DD/HHMMZ`` is dated from it.
 
     Returns
     -------
@@ -157,6 +159,11 @@ def read_time(reader: TacReader) -> str | None:
     if match is None:
         return None
     group = "".join(match.group().split())
+    if issue_iso is not None and group[2] == "/":
+        time = nearest_time(group[:2], group[3:7], issue_iso)
+        if time is not None:
+            reader.mark(*match.span())
+        return time
     # No year and month: bulletin anchor or current UTC date (conversion time).
     time = short_dtg_to_iso(group) or f"{group[:4]}-{group[4:6]}-{group[6:8]}T{group[9:11]}:{group[11:13]}:00Z"
     try:

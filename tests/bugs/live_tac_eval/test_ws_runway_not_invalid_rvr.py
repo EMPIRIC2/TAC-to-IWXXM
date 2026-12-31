@@ -20,7 +20,7 @@ _BAD_RVR = "METAR KJFK 011200Z 18008KT 1/2SM R04/ABC VV005 10/10 A2992="
 
 
 def test_skbo_ws_runway_not_invalid_rvr_prefer() -> None:
-    report = lint_with_profile(_SKBO_WS, product="METAR", profile="annex3", icao="SKBO")
+    report = lint_with_profile(_SKBO_WS, product="METAR", profile="annex3")
     assert "INVALID_RVR" not in {i.code for i in report.issues}
 
 

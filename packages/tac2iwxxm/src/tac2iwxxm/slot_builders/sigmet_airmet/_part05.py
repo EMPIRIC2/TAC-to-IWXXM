@@ -193,8 +193,7 @@ def _apply_levels(ir: dict[str, Any], reader: TacReader) -> None:
     inline_frz = reader.take(_INLINE_FRZLVL)
     if inline_frz is not None:
         ir["inline_frzlvl_lo"] = int(inline_frz.group("lo"))
-        ir["inline_frzlvl_hi"] = int(inline_frz.group("hi"))
-        # Only the US profile has an element for both freezing levels.
+        # IWXXM has no element for the higher freezing level.
         ir["us_only_text"] = [inline_frz.group(0)]
     if frzlvl_band is not None:
         ir["lower_surface"] = "FRZLVL"

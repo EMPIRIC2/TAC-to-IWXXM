@@ -3,25 +3,15 @@
 from __future__ import annotations
 
 from tac_validate.models import Issue
-from tac_validate.product_rules_pkg import wmo782_extended
-from tac_validate.product_rules_pkg.wmo782._emit import (
-    dedupe,
-    parse_temp_c,
-    rvr_value_on_scale,
-    split_obs_trend,
-)
-from tac_validate.product_rules_pkg.wmo782.quality_core import (
-    _check_wmo782_first_groups_and_modifiers,
-    _check_wmo782_visibility_quality,
+from tac_validate.product_checks.issues import dedupe
+from tac_validate.product_checks.wmo782.group_values import parse_temp_c, rvr_value_on_scale, split_obs_trend
+from tac_validate.product_checks.wmo782.identity import check_wmo782_first_groups_and_modifiers
+from tac_validate.product_checks.wmo782.visibility import (
     _vis_meters_on_reporting_scale,
+    check_wmo782_visibility_quality,
 )
-from tac_validate.product_rules_pkg.wmo782.weather import check_weather
-from tac_validate.product_rules_pkg.wmo782.wind_shear import check_wind_shear
-
-
-def test_wmo782_extended_shim_exports_checker() -> None:
-    assert callable(wmo782_extended.check_wmo782_extended)
-    assert "check_wmo782_extended" in wmo782_extended.__all__
+from tac_validate.product_checks.wmo782.weather import check_weather
+from tac_validate.product_checks.wmo782.wind import check_wind
 
 
 def test_emit_helpers_scale_temp_trend_and_dedupe() -> None:
@@ -62,7 +52,7 @@ def test_visibility_scale_helper_and_empty_identity() -> None:
     assert _vis_meters_on_reporting_scale(5500) is False
 
     assert (
-        _check_wmo782_first_groups_and_modifiers(
+        check_wmo782_first_groups_and_modifiers(
             [],
             product="METAR",
             core="",
@@ -71,7 +61,7 @@ def test_visibility_scale_helper_and_empty_identity() -> None:
         )
         == []
     )
-    issues = _check_wmo782_first_groups_and_modifiers(
+    issues = check_wmo782_first_groups_and_modifiers(
         ["METAR"],
         product="METAR",
         core="METAR",
@@ -82,7 +72,7 @@ def test_visibility_scale_helper_and_empty_identity() -> None:
 
 
 def test_directional_visibility_off_scale_and_cavok_low_vis() -> None:
-    issues = _check_wmo782_visibility_quality(
+    issues = check_wmo782_visibility_quality(
         ["1234SW"],
         product="METAR",
         core="1234SW",
@@ -92,11 +82,9 @@ def test_directional_visibility_off_scale_and_cavok_low_vis() -> None:
     )
     assert any(i.code == "DIRECTIONAL_VISIBILITY_FORMAT" for i in issues)
 
-    from tac_validate.product_rules_pkg.wmo782.quality_core import (
-        _check_wmo782_metar_speci_quality,
-    )
+    from tac_validate.product_checks.wmo782.checklist import check_wmo782_metar_speci_quality
 
-    cavok_issues = _check_wmo782_metar_speci_quality(
+    cavok_issues = check_wmo782_metar_speci_quality(
         ["METAR", "KJFK", "211025Z", "18005KT", "CAVOK", "4000", "15/07", "Q1013"],
         product="METAR",
         core="METAR KJFK 211025Z 18005KT CAVOK 4000 15/07 Q1013",
@@ -120,7 +108,7 @@ def test_weather_dr_bl_pairing_branch() -> None:
 
 
 def test_wind_calm_gust_p_indicator_and_variation_branches() -> None:
-    calm = check_wind_shear(
+    calm = check_wind(
         ["00000KT", "180V270"],
         product="METAR",
         core="00000KT 180V270",
@@ -129,7 +117,7 @@ def test_wind_calm_gust_p_indicator_and_variation_branches() -> None:
     )
     assert any(i.code == "WIND_CALM_MISENCODE" for i in calm)
 
-    high = check_wind_shear(
+    high = check_wind(
         ["270100KT"],
         product="METAR",
         core="270100KT",
@@ -139,7 +127,7 @@ def test_wind_calm_gust_p_indicator_and_variation_branches() -> None:
     assert any(i.code == "WIND_HIGH_SPEED_P_INDICATOR" for i in high)
 
     # Mean < 3 kt and span outside 60..180.
-    low_mean_narrow = check_wind_shear(
+    low_mean_narrow = check_wind(
         ["18002KT", "010V050"],
         product="METAR",
         core="18002KT 010V050",
@@ -149,7 +137,7 @@ def test_wind_calm_gust_p_indicator_and_variation_branches() -> None:
     assert any(i.code == "WIND_VARIATION_SPAN" for i in low_mean_narrow)
 
     # Mean >= 3 kt with valid span (no variation issue) plus WS format / exclusivity.
-    ok_var = check_wind_shear(
+    ok_var = check_wind(
         ["18005KT", "090V180"],
         product="METAR",
         core="18005KT 090V180",
@@ -158,7 +146,7 @@ def test_wind_calm_gust_p_indicator_and_variation_branches() -> None:
     )
     assert not any(i.code == "WIND_VARIATION_SPAN" for i in ok_var)
 
-    bad_ws = check_wind_shear(
+    bad_ws = check_wind(
         ["18005KT", "WS", "XX"],
         product="METAR",
         core="18005KT WS XX",
@@ -167,7 +155,7 @@ def test_wind_calm_gust_p_indicator_and_variation_branches() -> None:
     )
     assert any(i.code == "WIND_SHEAR_FORMAT" for i in bad_ws)
 
-    exclusive = check_wind_shear(
+    exclusive = check_wind(
         ["18005KT", "WS", "ALL", "RWY", "WS", "R24"],
         product="METAR",
         core="18005KT WS ALL RWY WS R24",

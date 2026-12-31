@@ -9,8 +9,7 @@ from tac_validate.issue_registry import format_operator_message
 
 WHY_LEN = 160
 _REF_TAIL = re.compile(
-    r"(?:\s+-\s+(?:A\d-\d\b.*|App \d.*|FAQ .*|FMH-1.*|Guidance .*|A\d .*|A\d-\d.*"
-    r"|ca_eccc profile awareness|iwxxm_us profile awareness|MAN(?:OBS|AIR) CA overlay)"
+    r"(?:\s+-\s+(?:A\d-\d\b.*|App \d.*|FAQ .*|FMH-1.*|Guidance .*|A\d .*|A\d-\d.*)"
     r"|\s+\(info\)|\s+ICAO)$"
 )
 _DAMAGED = re.compile(r"'[^']*\s'|\(\w* \)|\bas(?: [A-Z])?$|uses because")

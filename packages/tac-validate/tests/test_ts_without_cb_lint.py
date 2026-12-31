@@ -11,7 +11,7 @@ from __future__ import annotations
 from tac_decoding import decode_tac
 from tac_validate import lint
 from tac_validate.issue_registry import by_code
-from tac_validate.product_rules_pkg._common.patterns import _WX_SIGNIFICANT
+from tac_validate.product_checks.patterns import WX_SIGNIFICANT
 
 # CMO week-1 MWCR: PROB30 TEMPO … TS without CB (fail) / with CB (pass).
 _MWCR_TS_NO_CB = "TAF MWCR 081100Z 0812/0912 08009KT 9999 FEW018 SCT040 PROB30 TEMPO 0817/0822 TS="
@@ -21,8 +21,8 @@ _METAR_TS_WITH_CB = "METAR MWCR 072000Z 13008KT 9999 TS SCT016CB 32/25 Q1013="
 
 
 def test_bare_ts_is_significant_weather_not_residual() -> None:
-    assert _WX_SIGNIFICANT.fullmatch("TS")
-    assert _WX_SIGNIFICANT.fullmatch("VCTS")
+    assert WX_SIGNIFICANT.fullmatch("TS")
+    assert WX_SIGNIFICANT.fullmatch("VCTS")
     decoded = decode_tac(_MWCR_TS_NO_CB, product="TAF")
     residual_texts = [r.text for r in decoded.residuals]
     assert "TS" not in residual_texts
@@ -71,7 +71,7 @@ def test_vcts_does_not_require_station_cb() -> None:
 
 def test_ts_with_vv_or_auto_solidus_cloud_skips_cb_warning() -> None:
     """VV*** and AUTO FEW/// stand in for CB accompaniment (WMO-No. 782)."""
-    from tac_validate.product_rules_pkg.wmo782.weather import (
+    from tac_validate.product_checks.wmo782.thunderstorm_cloud import (
         _segment_has_cb_accompaniment,
         _taf_forecast_segments,
     )

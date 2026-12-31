@@ -596,7 +596,7 @@
       "id": "accept_metar_r5_rmk_ao2_slp",
       "product": "METAR",
       "theme": "R5",
-      "cite": "US RMK AO2+SLP; research R5 / iwxxm_us",
+      "cite": "US RMK AO2+SLP; research R5",
       "tac": "accept/metar_r5_rmk_ao2_slp.tac",
       "ok": true
     },
@@ -604,7 +604,7 @@
       "id": "accept_metar_r5_rmk_ao1",
       "product": "METAR",
       "theme": "R5",
-      "cite": "US RMK AO1; research R5 / iwxxm_us",
+      "cite": "US RMK AO1; research R5",
       "tac": "accept/metar_r5_rmk_ao1.tac",
       "ok": true
     },
@@ -612,7 +612,7 @@
       "id": "accept_metar_r5_rmk_precip",
       "product": "METAR",
       "theme": "R5",
-      "cite": "US RMK P#### precip; research R5 / iwxxm_us",
+      "cite": "US RMK P#### precip; research R5",
       "tac": "accept/metar_r5_rmk_precip.tac",
       "ok": true
     },
@@ -620,15 +620,23 @@
       "id": "accept_metar_r5_rmk_temp_tenths",
       "product": "METAR",
       "theme": "R5",
-      "cite": "US RMK T########; research R5 / iwxxm_us",
+      "cite": "US RMK T########; research R5",
       "tac": "accept/metar_r5_rmk_temp_tenths.tac",
+      "ok": true
+    },
+    {
+      "id": "accept_metar_r5_rmk_pk_wnd",
+      "product": "METAR",
+      "theme": "R5",
+      "cite": "US RMK PK WND; research R5",
+      "tac": "accept/metar_r5_rmk_pk_wnd.tac",
       "ok": true
     },
     {
       "id": "accept_speci_r5_rmk_ao2",
       "product": "SPECI",
       "theme": "R5",
-      "cite": "SPECI US RMK AO2; research R5 / iwxxm_us",
+      "cite": "SPECI US RMK AO2; research R5",
       "tac": "accept/speci_r5_rmk_ao2.tac",
       "ok": true
     },
@@ -1684,52 +1692,6 @@
       "tac": "accept/speci_r4_bkn_tcu.tac",
       "ok": true,
       "expected_codes": ["CLOUD_CB_OR_TCU"],
-      "expected_severity": "info",
-      "require_spans": true
-    }
-  ],
-  "remark_us_info": [
-    {
-      "id": "metar_r5_rmk_ao2_slp_info",
-      "product": "METAR",
-      "theme": "R5",
-      "cite": "AO2/SLP \u2192 INFO iwxxm_us awareness; research R5",
-      "tac": "accept/metar_r5_rmk_ao2_slp.tac",
-      "ok": true,
-      "expected_codes": ["REMARK_US_EXTENSION"],
-      "expected_severity": "info",
-      "require_spans": true
-    },
-    {
-      "id": "metar_r5_rmk_temp_tenths_info",
-      "product": "METAR",
-      "theme": "R5",
-      "cite": "T######## \u2192 INFO iwxxm_us; research R5",
-      "tac": "accept/metar_r5_rmk_temp_tenths.tac",
-      "ok": true,
-      "expected_codes": ["REMARK_US_EXTENSION"],
-      "expected_severity": "info",
-      "require_spans": true
-    },
-    {
-      "id": "metar_r5_rmk_pk_wnd_info",
-      "product": "METAR",
-      "theme": "R5",
-      "cite": "PK WND \u2192 INFO iwxxm_us; research R5",
-      "tac": "accept/metar_r5_rmk_pk_wnd.tac",
-      "ok": true,
-      "expected_codes": ["REMARK_US_EXTENSION"],
-      "expected_severity": "info",
-      "require_spans": true
-    },
-    {
-      "id": "speci_r5_rmk_ao2_info",
-      "product": "SPECI",
-      "theme": "R5",
-      "cite": "SPECI AO2 \u2192 INFO iwxxm_us; research R5",
-      "tac": "accept/speci_r5_rmk_ao2.tac",
-      "ok": true,
-      "expected_codes": ["REMARK_US_EXTENSION"],
       "expected_severity": "info",
       "require_spans": true
     }

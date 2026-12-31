@@ -13,7 +13,6 @@ from tac2iwxxm.profiles.annex3_emit._common import (
 def test_annex3_emit_ns_known_versions() -> None:
     assert _ns("2025-2") == "http://icao.int/iwxxm/2025-2"
     assert _ns("2023-1") == "http://icao.int/iwxxm/2023-1"
-    assert _ns("3.0.0") == "http://icao.int/iwxxm/3.0"
 
 
 def test_annex3_emit_ns_unknown_version_raises() -> None:

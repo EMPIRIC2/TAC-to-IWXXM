@@ -28,36 +28,9 @@ def _content_bounds(tac_text: str) -> tuple[int, int, str]:
     return leading, leading + len(stripped), stripped
 
 
-_CA_METAR_FAMILY_LEADS: tuple[str, ...] = ("METAR", "LWIS", "SAWR")
-
-
-def _parse_gate_keywords(product: str, profile: str) -> tuple[str, ...]:
-    """
-    Internal helper ``_parse_gate_keywords``.
-
-    Parameters
-    ----------
-    product : object
-        Argument ``product``.
-    profile : object
-        Argument ``profile``.
-
-    Returns
-    -------
-    object
-        Return value.
-    """
-    base = PRODUCT_KEYWORDS[product]
-    if profile == "ca_eccc" and product == "METAR":
-        return _CA_METAR_FAMILY_LEADS
-    return base
-
-
 def check_parse_gate(
     tac_text: str,
     product: str,
-    *,
-    profile: str = "annex3",
 ) -> tuple[list[Issue], list[Fix]]:
     """
     Run parse-gate checks shared across products.
@@ -68,8 +41,6 @@ def check_parse_gate(
         Raw TAC text.
     product : str
         F6 product id.
-    profile : str, optional
-        Profile id. By default ``'annex3'``.
 
     Returns
     -------
@@ -102,7 +73,7 @@ def check_parse_gate(
         )
         return issues, fixes
 
-    keywords = _parse_gate_keywords(product, profile)
+    keywords = PRODUCT_KEYWORDS[product]
     upper = stripped.upper()
     if not any(keyword in upper for keyword in keywords):
         issues.append(
@@ -148,14 +119,11 @@ def check_parse_gate(
 def check_product_rules(
     tac_text: str,
     product: str,
-    *,
-    profile: str = "annex3",
 ) -> list[Issue]:
     """
     Product-specific checklist / template-gate rules (F12 / E10-21).
 
     Delegates to ``product_rules`` after parse-gate success.
-    ``profile`` is reserved for L5 gating (EV-050); L3 membership is shared.
 
 
     Parameters
@@ -164,8 +132,6 @@ def check_product_rules(
         TAC text.
     product : str
         Product id.
-    profile : str, optional
-        Profile id. By default ``'annex3'``.
 
     Returns
     -------
@@ -174,7 +140,7 @@ def check_product_rules(
     """
     from tac_validate.product_rules import check_product_rules as _impl
 
-    return _impl(tac_text, product, profile=profile)
+    return _impl(tac_text, product)
 
 
 __all__ = ["check_parse_gate", "check_product_rules"]

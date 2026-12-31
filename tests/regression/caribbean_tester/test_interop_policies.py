@@ -2,7 +2,7 @@
 
 Policies (single product truth):
 - Soft preview never presents as publishable Valid.
-- annex3 excludes RMK; iwxxm_us may retain remarks.
+- Convert excludes RMK and says so.
 - GTS/AHL peels for METAR/SPECI/TAF; SIGMET uses bulletin split.
 - SIGMET CNL → isCancelReport; DECR → WEAKEN.
 - VRB wind keeps knot units.
@@ -49,15 +49,12 @@ def test_soft_preview_notes_missing_visibility_and_cloud_solidus() -> None:
     )
 
 
-def test_annex3_excludes_rmk_while_iwxxm_us_may_retain() -> None:
+def test_convert_excludes_rmk() -> None:
     tac = "METAR TTPP 080700Z 00000KT 9000 VCSH FEW015 27/24 Q1013 NOSIG RMK VCSH S="
     annex = convert(tac, product="METAR", profile="annex3", bulletin_date="2026-10-08")
     assert annex.ok is True
     assert annex.xml is not None
     assert any(issue.code == "REMARKS_EXCLUDED" for issue in annex.issues)
-    us = convert(tac, product="METAR", profile="iwxxm_us", bulletin_date="2026-10-08")
-    assert us.ok is True
-    assert us.xml is not None
 
 
 def test_sigmet_cnl_and_decr_coexist_as_distinct_behaviors() -> None:
@@ -104,7 +101,7 @@ def test_cor_keyword_does_not_bypass_missing_visibility() -> None:
     assert not any(issue.code == "TRANSLATION_FAILED" for issue in result.issues)
     from tac_validate.api import lint_with_profile
 
-    lint_report = lint_with_profile(tac, product="METAR", profile="annex3", icao="MZBZ")
+    lint_report = lint_with_profile(tac, product="METAR", profile="annex3")
     assert any(issue.code == "MISSING_VISIBILITY" for issue in lint_report.issues)
     assert all(
         issue.severity == "error"

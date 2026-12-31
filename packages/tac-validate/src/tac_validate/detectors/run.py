@@ -1,25 +1,19 @@
-"""Detector pack execution."""
+"""Run detector packs on a report."""
 
-# ruff: noqa: F403, F405
-# pyright: reportWildcardImportFromLibrary=false, reportConstantRedefinition=false, reportUnknownVariableType=false, reportUnknownParameterType=false, reportUnknownArgumentType=false, reportInvalidTypeForm=false, reportUnusedImport=false, reportPrivateUsage=false, reportGeneralTypeIssues=false
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Literal
+from collections.abc import Sequence
 
-from metar_shared import tac_patterns as _tac_patterns
-from tac_validate.detectors.catalog_load import *
-from tac_validate.detectors.models import *
-from tac_validate.detectors.parse_rules import *
-from tac_validate.detectors.window import *
+from tac_validate.detectors.catalog_load import load_detector_catalog
+from tac_validate.detectors.models import DEFAULT_LINT_BUDGET, DetectorError, DetectorPack, ShadowCompareResult
+from tac_validate.detectors.window import emit_issue, prepare_window, resolve_python
 from tac_validate.issue_registry import issue_from
 from tac_validate.match_port import match_port_spans
 from tac_validate.models import Issue
-from tac_validate.product_rules_pkg._common import _strip_research_refs
-from tac_validate.theme_checks import lint_profile
+from tac_validate.product_checks.tokens import body_span
 
-_AHL_HEADING_LINE = _tac_patterns.AHL_HEADING_LINE_BBB3
+_TOKEN_RE = re.compile(r"\S+")
 
 
 def run_detector_pack(
@@ -52,7 +46,7 @@ def run_detector_pack(
     product_u = product.upper()
     if product_u not in pack.products:
         return []
-    body_start, body_end, body = _body_span(tac_text)
+    body_start, body_end, body = body_span(tac_text)
     upper = body.upper()
     issues: list[Issue] = []
     emitted_codes: set[str] = set()
@@ -60,12 +54,12 @@ def run_detector_pack(
     for rule in pack.rules:
         if rule.skip_if_codes and any(code in emitted_codes for code in rule.skip_if_codes):
             continue
-        window, win_off = _prepare_window(upper, rule.preprocess)
+        window, win_off = prepare_window(upper, rule.preprocess)
         if rule.skip_if_match and re.search(rule.skip_if_match, window, rule.flags):
             continue
         if rule.kind == "python":
             assert rule.python_ref is not None
-            hatch_issues = _resolve_python(rule.python_ref)(tac_text, product_u)
+            hatch_issues = resolve_python(rule.python_ref)(tac_text, product_u)
             issues.extend(hatch_issues)
             for item in hatch_issues:
                 emitted_codes.add(item.code)
@@ -87,7 +81,7 @@ def run_detector_pack(
                 emit = rule.on_ok if ok_re.fullmatch(token) is not None else rule.on_fail
                 if emit is None:
                     continue
-                issue = _emit_issue(
+                issue = emit_issue(
                     emit,
                     product=product_u,
                     body_start=body_start,
@@ -112,7 +106,7 @@ def run_detector_pack(
                 if steps > budget:
                     msg = f"{product_u} lint detector budget exceeded"
                     raise DetectorError(msg)
-                issue = _emit_issue(
+                issue = emit_issue(
                     rule.on_match,
                     product=product_u,
                     body_start=body_start,
@@ -131,7 +125,7 @@ def run_detector_pack(
                 msg = f"{product_u} lint detector budget exceeded"
                 raise DetectorError(msg)
             if compiled.search(window) is None:
-                issue = _emit_issue(
+                issue = emit_issue(
                     rule.on_fail,
                     product=product_u,
                     body_start=body_start,
@@ -148,19 +142,13 @@ def run_detector_pack(
 
 
 def issue_keys(issues: Sequence[Issue]) -> frozenset[tuple[str, int | None, int | None]]:
-    """
-    Shadow-compare keys: code + span.
+    """Return the code, start and end of each issue, to compare two runs.
 
-
-    Parameters
-    ----------
-    issues : Sequence[Issue]
-        Issues.
-
-    Returns
-    -------
-    frozenset[tuple[str, int or None, int or None]]
-        Shadow-compare keys: code + span.
+    Examples
+    --------
+    >>> from tac_validate.issue_registry import issue_from
+    >>> issue_keys([issue_from('MISSING_WIND', start=0, end=5)])
+    frozenset({('MISSING_WIND', 0, 5)})
     """
     return frozenset((i.code, i.start, i.end) for i in issues)
 
@@ -171,23 +159,12 @@ def compare_shadow(
     *,
     codes: frozenset[str],
 ) -> ShadowCompareResult:
-    """
-    Compare legacy vs detector issues filtered to ``codes``.
+    """Compare the issues of the Python checks with those of the detector packs, for the given codes only.
 
-
-    Parameters
-    ----------
-    legacy : Sequence[Issue]
-        Legacy.
-    detector : Sequence[Issue]
-        Detector.
-    codes : frozenset[str]
-        Codes.
-
-    Returns
-    -------
-    ShadowCompareResult
-        Compare legacy vs detector issues filtered to ``codes``.
+    Examples
+    --------
+    >>> compare_shadow([], [], codes=frozenset({'MISSING_WIND'})).matched
+    True
     """
     leg = issue_keys([i for i in legacy if i.code in codes])
     det = issue_keys([i for i in detector if i.code in codes])
@@ -195,21 +172,12 @@ def compare_shadow(
 
 
 def run_r2_visibility_detectors(tac_text: str, product: str) -> list[Issue]:
-    """
-    Convenience: run builtin R2 visibility pack.
+    """Run the pack for METAR and SPECI visibility.
 
-
-    Parameters
-    ----------
-    tac_text : str
-        TAC text.
-    product : str
-        Product id.
-
-    Returns
-    -------
-    list[Issue]
-        Convenience: run builtin R2 visibility pack.
+    Examples
+    --------
+    >>> [issue.code for issue in run_r2_visibility_detectors('METAR KJFK 121255Z 18008KT 22/18=', 'METAR')]
+    ['MISSING_VISIBILITY']
     """
     return run_theme_pack("metar-speci-r2-visibility", tac_text, product)
 
@@ -227,31 +195,15 @@ _ANNEX3_METAR_THEME_PACKS = frozenset(
 
 
 def run_theme_pack(pack_id: str, tac_text: str, product: str) -> list[Issue]:
-    """
-    Run one builtin/overlay detector pack by id (empty if missing or product mismatch).
+    """Run one pack by its id; an unknown id is an error.
 
-
-    Parameters
-    ----------
-    pack_id : str
-        Pack ID.
-    tac_text : str
-        TAC text.
-    product : str
-        Product id.
-
-    Returns
-    -------
-    list[Issue]
-        Run one builtin/overlay detector pack by id (empty if missing or product mismatch).
+    Examples
+    --------
+    >>> [issue.code for issue in run_theme_pack('taf-core', 'TAF KJFK 231730Z NIL=', 'TAF')]
+    ['NIL_REPORT']
     """
     spans = match_port_spans.get()
-    strict = (
-        spans is not None
-        and pack_id in _ANNEX3_METAR_THEME_PACKS
-        and product.upper() == "METAR"
-        and lint_profile.get() == "annex3"
-    )
+    strict = spans is not None and pack_id in _ANNEX3_METAR_THEME_PACKS and product.upper() == "METAR"
     if strict and not spans:
         return [
             issue_from(
@@ -262,7 +214,7 @@ def run_theme_pack(pack_id: str, tac_text: str, product: str) -> list[Issue]:
                 end=len(tac_text),
             )
         ]
-    catalog = load_detector_catalog(lint_profile.get())
+    catalog = load_detector_catalog("annex3")
     pack = catalog.get(pack_id)
     if pack is None:
         msg = f"detector pack {pack_id!r} not found"
@@ -285,42 +237,24 @@ def run_theme_pack(pack_id: str, tac_text: str, product: str) -> list[Issue]:
 
 
 def example_python_hatch(tac_text: str, product: str) -> list[Issue]:
-    """
-    No-op python hatch used by unit tests.
+    """Return no issue; the tests use it as a rule function.
 
-
-    Parameters
-    ----------
-    tac_text : str
-        TAC text.
-    product : str
-        Product id.
-
-    Returns
-    -------
-    list[Issue]
-        No-op python hatch used by unit tests.
+    Examples
+    --------
+    >>> example_python_hatch('METAR=', 'METAR')
+    []
     """
     _ = (tac_text, product)
     return []
 
 
 def example_python_hatch_emit(tac_text: str, product: str) -> list[Issue]:
-    """
-    Python hatch that emits INVALID_VISIBILITY for skip_if / emitted_codes coverage.
+    """Return one INVALID_VISIBILITY issue; the tests use it as a rule function.
 
-
-    Parameters
-    ----------
-    tac_text : str
-        TAC text.
-    product : str
-        Product id.
-
-    Returns
-    -------
-    list[Issue]
-        Python hatch that emits INVALID_VISIBILITY for skip_if / emitted_codes coverage.
+    Examples
+    --------
+    >>> [issue.code for issue in example_python_hatch_emit('METAR=', 'METAR')]
+    ['INVALID_VISIBILITY']
     """
     _ = tac_text
     return [
@@ -332,26 +266,3 @@ def example_python_hatch_emit(tac_text: str, product: str) -> list[Issue]:
             end=0,
         )
     ]
-
-
-__all__ = [
-    "_AHL_HEADING_LINE",
-    "_ANNEX3_METAR_THEME_PACKS",
-    "Any",
-    "Callable",
-    "Issue",
-    "Literal",
-    "Mapping",
-    "Sequence",
-    "_strip_research_refs",
-    "compare_shadow",
-    "example_python_hatch",
-    "example_python_hatch_emit",
-    "issue_from",
-    "issue_keys",
-    "lint_profile",
-    "match_port_spans",
-    "run_detector_pack",
-    "run_r2_visibility_detectors",
-    "run_theme_pack",
-]

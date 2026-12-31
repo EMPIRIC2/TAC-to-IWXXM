@@ -14,16 +14,10 @@ from tac2iwxxm.models.conversion_template import (
 )
 from tac2iwxxm.models.convert_result import INCOMPLETE_CODES, ConvertIssue, ConvertResult
 from tac2iwxxm.models.emit_map import EmitMap, EmitMapError
-from tac2iwxxm.models.exchange import MscFilenameParts, ProfileOutputSpec
 from tac2iwxxm.models.ir import (
     ConvertIr,
-    HailstoneSize,
     LatLonPoint,
-    LightningSector,
-    ObservedLightning,
     PolygonGeometry,
-    PropagateResidualsConfig,
-    SkyLevel,
     TrendGroup,
     VaLocation,
 )
@@ -51,20 +45,13 @@ __all__ = [
     "ConvertResult",
     "EmitMap",
     "EmitMapError",
-    "HailstoneSize",
     "LatLonPoint",
     "LibraryKindName",
     "LibraryLifecycle",
     "LibraryYamlReport",
-    "LightningSector",
-    "MscFilenameParts",
-    "ObservedLightning",
     "PolygonGeometry",
-    "ProfileOutputSpec",
-    "PropagateResidualsConfig",
     "RegexDiagnostic",
     "RegexSeverity",
-    "SkyLevel",
     "Slot",
     "SlotMode",
     "SlotType",

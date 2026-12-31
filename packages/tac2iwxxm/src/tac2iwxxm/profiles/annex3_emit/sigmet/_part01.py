@@ -101,6 +101,7 @@ def _hazard_stamp(ir: dict[str, Any], prefix: str) -> tuple[str, str, str]:
         int(ir["valid_from_hour"]),
         int(ir["valid_from_minute"]),
         legacy=legacy,
+        period_start_day=from_day,
     )
     begin = issue
     end = iso_stamp(
@@ -109,7 +110,7 @@ def _hazard_stamp(ir: dict[str, Any], prefix: str) -> tuple[str, str, str]:
         int(ir["valid_to_hour"]),
         int(ir["valid_to_minute"]),
         legacy=legacy,
-        after_day=from_day,
+        period_start_day=from_day,
     )
     return issue, begin, end
 

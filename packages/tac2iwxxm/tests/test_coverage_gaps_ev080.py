@@ -14,8 +14,8 @@ from tac2iwxxm.bulletin import AhlParts, BulletinSplitError, format_ahl, split_b
 from tac2iwxxm.codelists import _rdf_concept_members
 from tac2iwxxm.convert import (
     _inject_translation_centre,
-    _tac_looks_like_product,
     convert,
+    should_quarantine,
 )
 from tac2iwxxm.decode import (
     DecodeSegment,
@@ -26,17 +26,13 @@ from tac2iwxxm.decode import (
     _looks_like_ahl_bulletin,
     _sentence_from_segment,
 )
-from tac2iwxxm.exchange_output import parse_msc_exchange_filename
 from tac2iwxxm.geometry.reference_point import ReferencePointGeometryParser
 from tac2iwxxm.glossary import set_location_name_resolver
 from tac2iwxxm.products import fir_geometry as fg
 from tac2iwxxm.profile_registry import known_semantic_profile_ids
 from tac2iwxxm.profiles import annex3 as a3
-from tac2iwxxm.profiles import ca_eccc as ca
-from tac2iwxxm.profiles import iwxxm_us as us
 from tac2iwxxm.profiles.annex3_emit import sigmet as sig_emit
 from tac2iwxxm.profiles.annex3_emit import swxa as swxa_emit
-from tac2iwxxm.profiles.annex3_emit import taf as taf_emit
 from tac2iwxxm.profiles.annex3_emit import tca as tca_emit
 from tac2iwxxm.profiles.annex3_emit import vaa as vaa_emit
 from tac2iwxxm.slot_builders import metar_speci as ms
@@ -70,32 +66,14 @@ def test_reference_point_empty_from_chain(monkeypatch: pytest.MonkeyPatch) -> No
     assert ReferencePointGeometryParser().parse_from_body("FROM X MOV NE") is None
 
 
-def test_parse_msc_invalid_bbb_falls_back_normal() -> None:
-    # BBB matches filename pattern but fails bbb_to_report_status (BulletinSplitError ⊂ ValueError)
-    parsed = parse_msc_exchange_filename("A_LTCN22CWAO241200ZZZ_C_CWAO_20260824120000.xml")
-    assert parsed is not None
-    parts, _issued = parsed
-    assert parts.report_status == "NORMAL"
-    assert parts.bbb == "ZZZ"
-
-
 def test_taf_missing_valid_without_nil_raises() -> None:
     with pytest.raises(ValueError, match="unable to parse TAF header"):
         parse_taf("TAF KJFK 231730Z 18005KT=")
 
 
 def test_convert_unknown_product_lead_and_guards() -> None:
-    assert _tac_looks_like_product("HELLO", "NOT_A_PRODUCT") is False
+    assert should_quarantine(tac="HELLO", product="NOT_A_PRODUCT") is False
     assert _inject_translation_centre("no-root-here", designator="CWAO", name="MSC") == "no-root-here"
-
-    bad_ca = convert(
-        "METAR CYUL 010000Z NIL=",
-        product="TCA",
-        profile="ca_eccc",
-        iwxxm_version="3.0.0",
-    )
-    assert bad_ca.ok is False
-    assert any(i.code == "UNSUPPORTED_PROFILE" for i in bad_ca.issues)
 
     bad_status = convert(
         "METAR KJFK 010000Z NIL=",
@@ -105,17 +83,6 @@ def test_convert_unknown_product_lead_and_guards() -> None:
     )
     assert bad_status.ok is False
     assert any(i.code == "INVALID_REPORT_STATUS" for i in bad_status.issues)
-
-    # CA path with designator already set skips default centre branch
-    ok = convert(
-        "METAR CYUL 121200Z 18005KT 9999 SCT020 10/05 Q1013=",
-        product="METAR",
-        profile="ca_eccc",
-        iwxxm_version="3.0.0",
-        translation_centre_designator="CWAO",
-        translation_centre_name="MSC",
-    )
-    assert ok.ok is True
 
 
 def test_codelists_skips_non_prefix_concepts(tmp_path: Any) -> None:
@@ -232,21 +199,14 @@ def test_fir_geometry_degenerate_wi_and_relative_none(monkeypatch: pytest.Monkey
     assert clipped[0] == clipped[-1]
 
 
-def test_annex3_emit_taf_display_vis_without_above() -> None:
-    xml = taf_emit._taf_visibility_block({"visibility_display_uom": "m", "visibility_display_value": 8000})
-    assert "prevailingVisibility" in xml
-    assert "ABOVE" not in xml
-
-
 # ---------------------------------------------------------------------------
-# annex3 / ca_eccc / iwxxm_us / emit guards
+# annex3 / emit guards
 # ---------------------------------------------------------------------------
 
 
 def test_annex3_variable_rvr_midpoint_and_legacy_trends() -> None:
     block = a3._rvr_block(
         {"rvr": {"runway": "09L", "variable": True, "min_m": 200, "max_m": 400}},
-        rvr_extension="",
     )
     assert "meanRVR" in block
     assert "300" in block
@@ -272,95 +232,6 @@ def test_annex3_variable_rvr_midpoint_and_legacy_trends() -> None:
     )
     assert "NOSIG" in trends or "nilReason" in trends
     assert "TEMPORARY" in trends or "trendForecast" in trends
-
-
-def test_ca_eccc_weather_skip_empty_and_gfa_empty(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert ca._ca_taf_weather_extension_inner({"ca_forecast_weather_hrefs": ["", 1, "http://x"]})
-    # structured dict with no usable nested dicts → len(parts)==1 → ""
-    assert ca._gfa_structured_extension({"fir": "CZUL", "ca_gfa_structured": {"noise": True}}) == ""
-    assert ca._inject_airmet_gfa_extension("<root/>", "<ext/>") == "<root/>"
-
-
-def test_iwxxm_us_helper_edge_branches() -> None:
-    assert us._us_gml_id({"station": "KJFK", "rvr": {"variable": True}}, "METAR").endswith("kjfk")
-    # Lightning without sector keys
-    xml = us._observed_lightning_xml({"type_href": "http://x/IC"})
-    assert "ObservedLightning" in xml
-    xml2 = us._convective_cloud_xml({"cloud_type_href": "http://x/CB"})
-    assert "ConvectiveCloudLocation" in xml2
-
-    # recent weather with unknown begin/end minutes
-    recent = us._recent_weather_addendum_inner(
-        {
-            "day": 1,
-            "hour": 12,
-            "recent_weather_us": [
-                "skip",
-                {"phenomenon_href": "http://x/RA"},
-            ],
-        }
-    )
-    assert "indeterminatePosition" in recent
-
-    assert us._variable_rvr_extension({"rvr": {"variable": False}}) == ""
-    assert (
-        us.emit_metar_speci_iwxxm_us(
-            {
-                "station": "KJFK",
-                "day": 1,
-                "hour": 12,
-                "minute": 0,
-                "visibility_m": 9999,
-                "wind_dir_deg": 180,
-                "wind_speed_kt": 5,
-                "temp_c": 10,
-                "dewpoint_c": 5,
-                "qnh_hpa": 1013,
-                "report_status": "AMENDMENT",
-            },
-            product="METAR",
-            iwxxm_version="2025-2",
-        ).count("reportStatus")
-        >= 1
-    )
-
-    assert us._airmet_subperiod_extension(
-        {
-            "valid_from_day": 9,
-            "valid_from_hour": 12,
-            "valid_from_minute": 0,
-        },
-        {
-            "valid_from_day": 9,
-            "valid_from_hour": 18,
-            "valid_from_minute": 0,
-            "valid_to_day": 9,
-            "valid_to_hour": 22,
-            "valid_to_minute": 0,
-            "inline_frzlvl_lo": 40,
-            "inline_frzlvl_hi": 120,
-        },
-    )
-    assert us._flight_level_layer_xml("SFC", "fl.x")
-    assert us._airmet_freezing_level_forecast_extension({"frzlvl_section": {"isopleths": []}}) == ""
-    assert us._inject_first_evolving_extension("<x/>", "") == "<x/>"
-    assert us._inject_first_evolving_extension("<x></iwxxm:AIRMETEvolvingCondition>", "INNER").count("INNER") == 1
-    assert us._inject_first_evolving_extension("<no-token/>", "INNER") == "<no-token/>"
-
-    assert us._airmet_weather_hazards_extension({"us_airmet_hazard": {}}) == ""
-    assert "causingLLWSConditions" in us._airmet_weather_hazards_extension(
-        {
-            "us_airmet_hazard": {
-                "href": "http://x/IFR",
-                "causing_ifr_conditions": True,
-                "causing_llws_conditions": True,
-            }
-        }
-    )
-    assert us._sigmet_weather_hazards_extension({"us_sigmet_hazard": {}}) == ""
-    assert 'isSevere="true"' in us._sigmet_weather_hazards_extension(
-        {"us_sigmet_hazard": {"href": "http://x/TS", "tag": "A", "is_severe": True}}
-    )
 
 
 def test_vaa_swxa_tca_emit_guards_and_sparse() -> None:
@@ -493,20 +364,6 @@ def test_decode_bulletin_report_find_fallback(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_metar_speci_helper_edges(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert ms._slp_code_to_hpa(650) == pytest.approx(965.0)
-    assert ms._lightning_type_code("ICCC") == "ICCC" or ms._lightning_type_code("ICCC") is not None
-    # mixed unique that hits join fallback is pragma-covered; exercise pair codes
-    assert ms._lightning_type_code("ICCG") == "ICCG"
-    assert ms._parse_sm_fraction("1 1/2") == pytest.approx(1.5)
-    assert ms._rwy_location_description("RWYX") == "RUNWAY X" or "RUNWAY" in ms._rwy_location_description("RWY99Z")
-    assert "TDZ" in ms._rwy_location_description("RWY15R TDZ")
-    assert ms._parse_second_location_remark("RWY11") is None
-    assert ms._parse_sector_visibility_remark("VIS M1/2 N")["below_sensor_minimum"] is True
-    assert ms._parse_ca_remarks
-    ir: dict[str, Any] = {}
-    ms._parse_ca_remarks("DENSITY ALT MISG", ir)
-    assert ir.get("density_altitude_missing") is True
-
     # _REPORT match failure after outer search succeeds
     monkeypatch.setattr(ms, "_REPORT", re.compile(r"^NEVER$"))
     with pytest.raises(ValueError, match="unable to parse METAR/SPECI report"):
@@ -515,12 +372,11 @@ def test_metar_speci_helper_edges(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_metar_lwis_remarks_path() -> None:
     ir = ms.parse_metar_speci(
-        "LWIS CYUL 121200Z AUTO 18005KT 10SM SCT020 M01/M05 A2992 RMK SLP123 DENSITY ALT 2500FT=",
+        "LWIS CYUL 121200Z AUTO 18005KT 10SM SCT020 M01/M05 A2992 RMK SLP123=",
         product="METAR",
     )
     assert ir["report_type"] == "LWIS"
     assert ir.get("remarks_present") is True
-    assert ir.get("density_altitude_ft") == 2500 or "remarks" in ir
 
 
 # ---------------------------------------------------------------------------
@@ -554,7 +410,7 @@ def test_sigmet_airmet_polygon_close_and_conus_edges() -> None:
         "WAUS01 KKCI 091200 AIRMET SIERRA UPDT 1 FOR IFR AND MTN OBSC VALID UNTIL 091800 AIRMET ICE...MOD ICE="
     )
     assert conus is not None
-    assert conus["header_style"] == "conus_updt"
+    assert conus["phenomenon"] == "SFC_VIS"
 
     with pytest.raises(ValueError, match="unable to parse AIRMET outlook"):
         sa._parse_airmet_outlook("NO OTLK HERE", default_phenomenon="MOD_ICE")
@@ -703,50 +559,12 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert "TropicalCycloneAdvisory" in bare
 
-    # iwxxm_us sector / hazard false-attr paths
-    assert "extremeCCW" in us._observed_lightning_xml({"sector": {"ccw_deg": 10.5, "cw_deg": 20.0}})
-    assert "extremeCCW" in us._convective_cloud_xml(
-        {"sector": {"ccw_deg": 0, "cw_deg": 90}, "direction_of_motion_deg": 180}
-    )
-    assert "AIRMETWeatherHazards" in us._airmet_weather_hazards_extension(
-        {"us_airmet_hazard": {"href": "http://x/IFR"}}
-    )
-    assert "SIGMETWeatherHazards" in us._sigmet_weather_hazards_extension(
-        {"us_sigmet_hazard": {"href": "http://x/TS", "tag": "  "}}
-    )
-    parent = {
-        "product": "AIRMET",
-        "fir": "KKCI",
-        "mwo": "KKCI",
-        "sequence": 1,
-        "valid_from_day": 9,
-        "valid_from_hour": 12,
-        "valid_from_minute": 0,
-        "valid_to_day": 9,
-        "valid_to_hour": 18,
-        "valid_to_minute": 0,
-        "phenomenon": "MOD_ICE",
-        "fir_name": "KKCI",
-        "us_airmet_hazard": {"href": "http://x/ICE"},
-        "outlook": {
-            "valid_from_day": 9,
-            "valid_from_hour": 18,
-            "valid_from_minute": 0,
-            "valid_to_day": 9,
-            "valid_to_hour": 22,
-            "valid_to_minute": 0,
-            "phenomenon": "MOD_ICE",
-        },
-    }
-    assert "AIRMET" in us.emit_airmet_iwxxm_us(parent, iwxxm_version="2025-2")
-
     # metres visibility path
     ir_m = ms.parse_metar_speci(
         "METAR KJFK 121151Z 18005KT 8000 SCT020 10/05 Q1013=",
         product="METAR",
     )
     assert ir_m.get("visibility_m") == 8000
-    assert ms._parse_second_location_remark("VIS M1/4 RWY11") is not None
     ir_lwis = ms.parse_metar_speci(
         "LWIS CYUL 121200Z AUTO 18005KT 10SM SCT020 M01/M05 A2992 RMK SLP123=",
         product="METAR",
@@ -763,7 +581,6 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ir_tc.get("geometry", {}).get("kind") == "circle"
     ir_wi: dict[str, Any] = {"stationary": False}
     sa._enrich_hazard_body(ir_wi, "WI N5000 E01000 - N5100 E01000 MOD ICE")
-    assert sa._parse_frzlvl_section("FRZLVL...RANGING FROM SFC-120 ACRS AREA")["multiple_levels"] is False
 
     from tac2iwxxm.slot_builders.sigmet_airmet import _parse_convective_sigmet
 
@@ -798,20 +615,13 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     assert fg._ensure_closed_ring([(1.0, 2.0), (1.0, 2.0)]) == [(1.0, 2.0), (1.0, 2.0)]
     assert fg._ensure_closed_ring([(1.0, 2.0), (3.0, 4.0)])[0] == (1.0, 2.0)
 
-    # metar: // wx skip; lightning no sector; second-loc without M; max-only 6h;
-    # no metre/SM vis; trend parse None
+    # metar: // wx skip; no metre/SM vis; trend parse None
     trend = ms._parse_trend_group(
         {"day": 1, "hour": 12, "minute": 0, "station": "KJFK"},
         "TEMPO",
         "TL1300 //",
     )
     assert trend is not None
-    # sector absent → skip sector assign (428→430 false)
-    lit = ms._parse_lightning_remark("OCNL LTGIC DSNT")
-    assert lit is not None
-    assert "sector" not in lit
-    assert ms._parse_second_location_remark("CIG 005 VIS 1/2 RWY11") is not None
-    assert any("max_c" in r for r in ms._parse_max_min_temperatures("10123"))
     # CAVOK → no vis_m rebind branch false
     ir_cav = ms.parse_metar_speci(
         "METAR KJFK 121151Z 18005KT CAVOK 10/05 Q1013 TEMPO BADTOKEN=",
@@ -819,10 +629,6 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert ir_cav.get("cavok") is True
 
-    # GFA structured SM + metres + cloud + wind
-    assert sa._parse_ca_gfa_structured("3SM BKN010 MOV NE 15KT", "SFC_VIS_and_BKN_CLD")
-    assert sa._parse_ca_gfa_structured("0800M OVC015", "SFC_VIS_and_OVC_CLD")
-    assert sa._parse_ca_gfa_structured("NOPE", "SFC_VIS_and_BKN_CLD") is None
     # VA FL band path (elif lo/hi) + fcst polygon
     ir_va2: dict[str, Any] = {"stationary": False, "phenomenon": "VA"}
     sa._enrich_hazard_body(
@@ -836,8 +642,6 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     sa._enrich_hazard_body(ir_tc2, "TC GLORIA MOV W 10KT")
     assert ir_tc2.get("tropical_cyclone_name") == "Gloria"
     assert "tropical_cyclone_position" not in ir_tc2
-    # FRZLVL section with MULT
-    assert sa._parse_frzlvl_section("MULT FRZLVL 040-120")["multiple_levels"] is True
     # CONUS with issue group (585 true) vs wmo_time already hit; force elif false via issue present
     assert (
         sa._try_parse_conus_airmet(
@@ -857,46 +661,6 @@ def test_ev080_remaining_branch_fill(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert no_vor is not None
     assert "geometry" not in no_vor
-
-    # iwxxm_us gml id: rvr dict not variable; empty sector dicts; outlook token miss
-    assert us._us_gml_id({"station": "KJFK", "rvr": {"variable": False, "min_m": 1}}, "METAR")
-    assert "ObservedLightning" in us._observed_lightning_xml({"sector": {"noise": True}})
-    assert "ConvectiveCloudLocation" in us._convective_cloud_xml({"sector": {"noise": True}})
-    # outlook present but member id absent → skip injection (1024 false)
-    bare_air = {
-        "product": "AIRMET",
-        "fir": "YYYY",
-        "mwo": "KKCI",
-        "sequence": 1,
-        "valid_from_day": 9,
-        "valid_from_hour": 12,
-        "valid_from_minute": 0,
-        "valid_to_day": 9,
-        "valid_to_hour": 18,
-        "valid_to_minute": 0,
-        "phenomenon": "MOD_ICE",
-        "fir_name": "YYYY",
-        "outlook": {
-            "valid_from_day": 9,
-            "valid_from_hour": 18,
-            "valid_from_minute": 0,
-            "valid_to_day": 9,
-            "valid_to_hour": 22,
-            "valid_to_minute": 0,
-        },
-    }
-    import tac2iwxxm.profiles.annex3_emit as ap_mod
-
-    real_airmet_emit = ap_mod.emit_airmet_annex3
-
-    def _strip_outlook_token(ir: dict[str, Any], *, iwxxm_version: str, with_outlook: bool) -> str:
-        return real_airmet_emit(ir, iwxxm_version=iwxxm_version, with_outlook=with_outlook).replace(
-            'gml:id="cond.yyyy.outlook.1"',
-            'gml:id="cond.yyyy.obs.9"',
-        )
-
-    monkeypatch.setattr(ap_mod, "emit_airmet_annex3", _strip_outlook_token)
-    assert "AIRMET" in us.emit_airmet_iwxxm_us(bare_air, iwxxm_version="2025-2")
 
     # vis only in trend → early pass, obs rebind finds none (1104→1109 false)
     ir_novis = ms.parse_metar_speci(

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "source": "PROVENANCE_MAP.json catalog_codes",
   "codes": {
     "ADVISORY_NUMBER_FORMAT": {
@@ -86,97 +86,6 @@
       "status": "paywall",
       "note": "App 5 / Table A5-1",
       "source_attribution": "icao-annex-3 - access:paywall - https://store.icao.int/en/annex-3-meteorological-service-for-international-air-navigation-1 - App 5 / Table A5-1"
-    },
-    "CA_AIRMET_GFA": {
-      "source_id": "manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "status": "ok",
-      "note": "MANAIR AIRMET amends GFA when hazard not already in current GFA (Amendment 15)",
-      "source_attribution": "manair-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html - MANAIR AIRMET amends GFA when hazard not already in current GFA (Amendment 15)"
-    },
-    "CA_ALTIMETER_INHG": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS altimeter A plus four digits (hundredths inHg)",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS altimeter A plus four digits (hundredths inHg)"
-    },
-    "CA_ALTIMETER_NOT_OBS": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "gap",
-      "note": "Reopened: MANOBS specifies A plus four digits and pressure fail-safe; A//// not confirmed as valid",
-      "source_attribution": "manobs-ca - access:gap - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - Reopened: MANOBS specifies A plus four digits and pressure fail-safe; A//// not confirmed as valid"
-    },
-    "CA_METAR_LWIS": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS LWIS national report lead; metar-speci-ca LWIS substitution",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS LWIS national report lead; metar-speci-ca LWIS substitution"
-    },
-    "CA_METAR_SAWR": {
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
-      "status": "ok",
-      "note": "Schema-backed SAWR substitution in metar-speci-ca; not a MANOBS code form",
-      "source_attribution": "eccc-iwxxm-ca - https://dd.weather.gc.ca/today/aviation/iwxxm/schema/ - Schema-backed SAWR substitution in metar-speci-ca; not a MANOBS code form"
-    },
-    "CA_METAR_UP_AWOS_ONLY": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS present-weather UP (unknown precipitation) is AWOS-only",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS present-weather UP (unknown precipitation) is AWOS-only"
-    },
-    "CA_REMARK_MANOBS": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS Canadian remarks",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS Canadian remarks"
-    },
-    "CA_REMARK_NOSPECI": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS NOSPECI remark",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS NOSPECI remark"
-    },
-    "CA_REMARK_PRESFR": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS Canadian rapid pressure fall remark PRESFR",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS Canadian rapid pressure fall remark PRESFR"
-    },
-    "CA_REMARK_PRESRR": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS Canadian rapid pressure rise remark PRESRR",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS Canadian rapid pressure rise remark PRESRR"
-    },
-    "CA_REMARK_SECTOR_VIS": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS sector visibility remark; distinct from variable VIS and variable RVR",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS sector visibility remark; distinct from variable VIS and variable RVR"
-    },
-    "CA_STATUTE_MILE_VIS": {
-      "source_id": "manobs-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html",
-      "status": "ok",
-      "note": "MANOBS Canadian land-station visibility uses statute miles with SM",
-      "source_attribution": "manobs-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manobs-surface-observations.html - MANOBS Canadian land-station visibility uses statute miles with SM"
-    },
-    "CA_TAF_NCLWS": {
-      "source_id": "manair-ca",
-      "source_url": "https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html",
-      "status": "ok",
-      "note": "MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)",
-      "source_attribution": "manair-ca - https://www.canada.ca/en/environment-climate-change/services/weather-manuals-documentation/manair-standards-procedures-aviation-weather-forecasts-8th-ed.html - MANAIR non-convective LLWS group WShhh/dddffKT (Amendment 15)"
     },
     "CB_RADIUS_UNUSUAL": {
       "source_id": null,
@@ -527,41 +436,6 @@
       "status": "ok",
       "note": "Wind not in AerodromePresentWeather list",
       "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Wind not in AerodromePresentWeather list"
-    },
-    "IN_TAF_TX_TN_OMITTED": {
-      "source_id": "imd-mausam",
-      "source_url": "https://mausam.imd.gov.in/",
-      "status": "ok",
-      "note": "India IMD TAF often omits TX/TN temperature extremes",
-      "source_attribution": "imd-mausam - https://mausam.imd.gov.in/ - India IMD TAF often omits TX/TN temperature extremes"
-    },
-    "IWXXM_CA_CODE_REGISTRY": {
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/",
-      "status": "ok",
-      "note": "Canadian code-ca registry landings",
-      "source_attribution": "eccc-iwxxm-ca - https://dd.weather.gc.ca/today/aviation/iwxxm/code-ca/ - Canadian code-ca registry landings"
-    },
-    "IWXXM_CA_EXTENSION": {
-      "source_id": "eccc-iwxxm-ca",
-      "source_url": "https://dd.weather.gc.ca/today/aviation/iwxxm/schema/",
-      "status": "ok",
-      "note": "Canadian IWXXM extension elements",
-      "source_attribution": "eccc-iwxxm-ca - https://dd.weather.gc.ca/today/aviation/iwxxm/schema/ - Canadian IWXXM extension elements"
-    },
-    "IWXXM_US_ADDENDUM_REMARKS": {
-      "source_id": "nws-iwxxm-us",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf",
-      "status": "ok",
-      "note": "US remarks addendum encoding",
-      "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/documents/METAR%20and%20SPECI.pdf - US remarks addendum encoding"
-    },
-    "IWXXM_US_EXTENSION": {
-      "source_id": "nws-iwxxm-us",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
-      "status": "ok",
-      "note": "NWS iwxxm-us extension elements",
-      "source_attribution": "nws-iwxxm-us - https://nws.weather.gov/schemas/iwxxm-us/3.0/ - NWS iwxxm-us extension elements"
     },
     "LEVELS_REVERSED": {
       "source_id": null,
@@ -1057,15 +931,8 @@
       "source_id": "wmo-782",
       "source_url": "https://library.wmo.int/idurl/4/35728",
       "status": "ok",
-      "note": "National RMK/RMKS kept for US/CA emit when include_national_remarks",
-      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - National RMK/RMKS kept for US/CA emit when include_national_remarks"
-    },
-    "REMARK_US_EXTENSION": {
-      "source_id": "fmh-1",
-      "source_url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/",
-      "status": "ok",
-      "note": null,
-      "source_attribution": "fmh-1 - https://nws.weather.gov/schemas/iwxxm-us/3.0/"
+      "note": "RMK/RMKS kept as an XML comment",
+      "source_attribution": "wmo-782 - https://library.wmo.int/idurl/4/35728 - RMK/RMKS kept as an XML comment"
     },
     "REUP_REQUIRES_AUTO": {
       "source_id": "wmo-782",
@@ -1437,55 +1304,6 @@
       "status": "ok",
       "note": "Validated: tac-validate membership gate vs harvested wmo_membership.json",
       "source_attribution": "codes-wmo-int - https://codes.wmo.int/ui/resources/WMO-Codes-Registry_user-guide-v1.0.pdf - Validated: tac-validate membership gate vs harvested wmo_membership.json"
-    },
-    "US_METAR_INHG_ALTIMETER": {
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
-      "status": "ok",
-      "note": "US METAR/SPECI altimeter uses inches of mercury A#### (national overlay)",
-      "source_attribution": "faa-aim - https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html - US METAR/SPECI altimeter uses inches of mercury A#### (national overlay)"
-    },
-    "US_METAR_STATUTE_MILE_VIS": {
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
-      "status": "ok",
-      "note": "US METAR/SPECI report prevailing visibility in statute miles with SM",
-      "source_attribution": "faa-aim - https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html - US METAR/SPECI report prevailing visibility in statute miles with SM"
-    },
-    "US_SWXA_SATCOM_NOT_ISSUED": {
-      "source_id": null,
-      "source_url": null,
-      "status": "gap",
-      "note": "Backfilled from ISSUE_CATALOG membership",
-      "source_attribution": "access:gap - Backfilled from ISSUE_CATALOG membership"
-    },
-    "US_TAF_BECMG_FORBIDDEN": {
-      "source_id": "fmh-1",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html",
-      "status": "ok",
-      "note": "US TAF does not use BECMG change groups (FAA GEN 1.7 / national overlay)",
-      "source_attribution": "fmh-1 - https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html - US TAF does not use BECMG change groups (FAA GEN 1.7 / national overlay)"
-    },
-    "US_TAF_PROB40_NOT_USED": {
-      "source_id": "faa-aim",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
-      "status": "ok",
-      "note": "NWS TAFs do not use PROB40 (FAA AIM meteorology / ICAO weather formats)",
-      "source_attribution": "faa-aim - https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html - NWS TAFs do not use PROB40 (FAA AIM meteorology / ICAO weather formats)"
-    },
-    "US_TAF_TEMPO_MAX_4H": {
-      "source_id": "fmh-1",
-      "source_url": "https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html",
-      "status": "ok",
-      "note": "US TAF TEMPO groups limited to 4 hours (national overlay)",
-      "source_attribution": "fmh-1 - https://www.faa.gov/air_traffic/publications/atpubs/aip_html/part1_gen_section_1.7.html - US TAF TEMPO groups limited to 4 hours (national overlay)"
-    },
-    "US_TCA_OBSERVED_CB_NOT_PROVIDED": {
-      "source_id": null,
-      "source_url": null,
-      "status": "gap",
-      "note": "Backfilled from ISSUE_CATALOG membership",
-      "source_attribution": "access:gap - Backfilled from ISSUE_CATALOG membership"
     },
     "VAA_FCST_NO_VA_EXP": {
       "source_id": "icao-annex-3",

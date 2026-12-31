@@ -2,7 +2,7 @@
 
 Does not change emitters. Annex 3 ``2025-2`` and ``2023-1`` keep the same
 nilReason values. Space-weather intensity stays on ``common/nil``. VONA stays
-on ``iwxxm/nil``. Canada 3.0.0 does not use ``iwxxm/nil``.
+on ``iwxxm/nil``.
 [Corpus: product §F6] [Corpus: tests §TC-F6-035]
 """
 
@@ -15,7 +15,6 @@ from tac2iwxxm import convert
 
 _FIXTURES = Path(__file__).resolve().parent / "fixtures"
 _ANNEX3 = _FIXTURES / "annex3_golden"
-_CA_METAR = _FIXTURES / "profiles" / "CA_ECCC" / "METAR" / "valid" / "metar_basic.tac"
 
 _COMMON = "http://codes.wmo.int/common/nil/"
 _IWXXM = "http://codes.wmo.int/iwxxm/nil/"
@@ -72,12 +71,3 @@ def test_tc_f6_035_vona_stays_on_iwxxm_nil() -> None:
     assert "translationFailedTAC: " in previous
     assert set(_reasons(previous)) == {"http://codes.wmo.int/common/nil/missing"}
     assert "iwxxm/nil" not in previous
-
-
-def test_tc_f6_035_canada_metar_does_not_use_iwxxm_nil() -> None:
-    """Canada 3.0.0 is unchanged and does not pick up the IWXXM nil list."""
-    tac = _CA_METAR.read_text(encoding="utf-8")
-    xml = _convert(tac, product="METAR", profile="ca_eccc", iwxxm_version="3.0.0")
-    assert "iwxxm/nil" not in xml
-    for uri in _reasons(xml):
-        assert not uri.startswith(_IWXXM)

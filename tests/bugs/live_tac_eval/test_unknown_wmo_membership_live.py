@@ -27,9 +27,7 @@ E03407 - S2654 E03434 - S2619 E03142 TOP FL400=
 
 
 def test_kcgi_concatenated_rabr_emits_unknown_wmo_membership() -> None:
-    report = lint_with_profile(
-        _KCGI_METAR, product="METAR", profile="annex3", icao="KCGI"
-    )
+    report = lint_with_profile(_KCGI_METAR, product="METAR", profile="annex3")
     membership = [i for i in report.issues if i.code == "UNKNOWN_WMO_MEMBERSHIP"]
     assert membership
     assert any("-RABR" in i.message for i in membership)

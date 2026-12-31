@@ -1,42 +1,26 @@
-"""Detector window prep and issue emit."""
+"""Cut the text a rule looks at, find its Python function, and build its issue."""
 
-# ruff: noqa: F403, F405
-# pyright: reportWildcardImportFromLibrary=false, reportConstantRedefinition=false, reportUnknownVariableType=false, reportUnknownParameterType=false, reportUnknownArgumentType=false, reportInvalidTypeForm=false, reportUnusedImport=false, reportPrivateUsage=false, reportGeneralTypeIssues=false
 from __future__ import annotations
 
 import importlib
 import re
-from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Literal, cast
+from typing import cast
 
-from metar_shared import tac_patterns as _tac_patterns
-from tac_validate.detectors.catalog_load import *
-from tac_validate.detectors.models import *
-from tac_validate.detectors.parse_rules import *
+from tac_validate.detectors.models import DetectorError, EmitSpec, PreprocessSpec, PythonDetector
 from tac_validate.issue_registry import issue_from
-from tac_validate.match_port import match_port_spans
 from tac_validate.models import Issue
-from tac_validate.product_rules_pkg._common import _strip_research_refs
-from tac_validate.theme_checks import lint_profile
-
-_AHL_HEADING_LINE = _tac_patterns.AHL_HEADING_LINE_BBB3
+from tac_validate.product_checks.message_cleanup import strip_research_refs
+from tac_validate.product_checks.patterns import AHL_HEADING_LINE
 
 
-def _prepare_window(body: str, prep: PreprocessSpec) -> tuple[str, int]:
-    """
-    Internal helper ``_prepare_window``.
+def prepare_window(body: str, prep: PreprocessSpec) -> tuple[str, int]:
+    """Return the part of the report a rule looks at, and where it starts.
 
-    Parameters
-    ----------
-    body : object
-        Argument ``body``.
-    prep : object
-        Argument ``prep``.
-
-    Returns
-    -------
-    object
-        Return value.
+    Examples
+    --------
+    >>> from tac_validate.detectors.models import PreprocessSpec
+    >>> prepare_window('METAR KJFK RMK AO2=', PreprocessSpec(before='RMK'))
+    ('METAR KJFK ', 0)
     """
     text = body
     offset = 0
@@ -61,7 +45,7 @@ def _prepare_window(body: str, prep: PreprocessSpec) -> tuple[str, int]:
         kept = [
             line
             for line in text.splitlines(keepends=True)
-            if not _AHL_HEADING_LINE.match(line.strip("\n").strip("\r").strip())
+            if not AHL_HEADING_LINE.match(line.strip("\n").strip("\r").strip())
         ]
         text = "".join(kept)
         # Keep offset 0 so spans match legacy metar_speci visibility (stripped window
@@ -71,19 +55,13 @@ def _prepare_window(body: str, prep: PreprocessSpec) -> tuple[str, int]:
     return text, offset
 
 
-def _resolve_python(ref: str) -> PythonDetector:
-    """
-    Internal helper ``_resolve_python``.
+def resolve_python(ref: str) -> PythonDetector:
+    """Return the function that a ``python:module:name`` reference points to.
 
-    Parameters
-    ----------
-    ref : object
-        Argument ``ref``.
-
-    Returns
-    -------
-    object
-        Return value.
+    Examples
+    --------
+    >>> resolve_python('python:tac_validate.theme_checks:hatch_r3').__name__
+    'hatch_r3'
     """
     if not ref.startswith("python:"):
         msg = f"python ref must start with python:: {ref!r}"
@@ -104,7 +82,7 @@ def _resolve_python(ref: str) -> PythonDetector:
     return cast(PythonDetector, fn)
 
 
-def _emit_issue(
+def emit_issue(
     emit: EmitSpec,
     *,
     product: str,
@@ -113,28 +91,14 @@ def _emit_issue(
     window_offset: int,
     match: re.Match[str] | None,
 ) -> Issue:
-    """
-    Internal helper ``_emit_issue``.
+    """Build the issue of a rule, at the match or for the whole report.
 
-    Parameters
-    ----------
-    emit : object
-        Argument ``emit``.
-    product : object
-        Argument ``product``.
-    body_start : object
-        Argument ``body_start``.
-    body_end : object
-        Argument ``body_end``.
-    window_offset : object
-        Argument ``window_offset``.
-    match : object
-        Argument ``match``.
-
-    Returns
-    -------
-    object
-        Return value.
+    Examples
+    --------
+    >>> from tac_validate.detectors.models import EmitSpec
+    >>> spec = EmitSpec(code='MISSING_WIND', location='wind', message_template='{product} no wind')
+    >>> emit_issue(spec, product='METAR', body_start=0, body_end=5, window_offset=0, match=None).message
+    'METAR no wind'
     """
     capture = ""
     start = body_start
@@ -149,7 +113,7 @@ def _emit_issue(
             capture = match.group(0)
             start = body_start + window_offset + match.start(0)
             end = body_start + window_offset + match.end(0)
-    message = _strip_research_refs(emit.message_template.format(product=product, capture=capture))
+    message = strip_research_refs(emit.message_template.format(product=product, capture=capture))
     return issue_from(
         emit.code,
         message=message,
@@ -157,21 +121,3 @@ def _emit_issue(
         end=end,
         location=emit.location,
     )
-
-
-__all__ = [
-    "_AHL_HEADING_LINE",
-    "Any",
-    "Callable",
-    "Issue",
-    "Literal",
-    "Mapping",
-    "Sequence",
-    "_emit_issue",
-    "_prepare_window",
-    "_resolve_python",
-    "_strip_research_refs",
-    "issue_from",
-    "lint_profile",
-    "match_port_spans",
-]

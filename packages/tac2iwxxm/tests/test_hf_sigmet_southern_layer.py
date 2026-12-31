@@ -17,7 +17,7 @@ S 20KT INTSF="""
 
 
 def test_southern_oceanic_sigmet_keeps_polygon_and_feet_layer() -> None:
-    result = convert(_TAC, product="SIGMET", preview=True, profile="us_faa_nws")
+    result = convert(_TAC, product="SIGMET", preview=True)
     assert result.ok
     assert result.xml
     assert "PARSE_ERROR" not in [issue.code for issue in result.issues]

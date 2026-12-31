@@ -1,26 +1,14 @@
-"""TAC quality policy load + resolve.
+"""Data types and errors of the TAC quality policies."""
 
-Draft lifecycle warns on unknown registry codes; activate fails closed.
-"""
-
-# pyright: reportWildcardImportFromLibrary=false, reportConstantRedefinition=false, reportUnknownVariableType=false, reportUnknownParameterType=false, reportUnknownArgumentType=false, reportInvalidTypeForm=false, reportUnusedImport=false, reportPrivateUsage=false, reportGeneralTypeIssues=false
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from importlib import resources
-from pathlib import Path
-from typing import Any, Literal, cast
-
-from tac_validate.issue_registry import ISSUES, by_code, catalog_entries
-from tac_validate.models import Issue, LintReport
+from typing import Literal
 
 PolicyLifecycle = Literal["draft", "activated"]
-
 MAX_EXTENDS_DEPTH = 5
 ENV_POLICY_DIR = "TAC_VALIDATE_POLICY_DIR"
-
-_SEVERITIES = frozenset({"error", "warning", "info"})
 
 
 class PolicyError(ValueError):
@@ -153,30 +141,3 @@ class ResolvedPolicy:
     warnings: tuple[str, ...]
     can_activate: bool
     chain: tuple[str, ...]
-
-
-__all__ = [
-    "ENV_POLICY_DIR",
-    "ISSUES",
-    "MAX_EXTENDS_DEPTH",
-    "_SEVERITIES",
-    "Any",
-    "Issue",
-    "LintReport",
-    "Literal",
-    "Mapping",
-    "Path",
-    "PolicyActivationError",
-    "PolicyCycleError",
-    "PolicyDepthError",
-    "PolicyDocument",
-    "PolicyError",
-    "PolicyLifecycle",
-    "ResolvedPolicy",
-    "annotations",
-    "by_code",
-    "cast",
-    "catalog_entries",
-    "dataclass",
-    "resources",
-]

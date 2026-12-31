@@ -51,4 +51,4 @@ def test_uj026_live_remarks_excluded(
     (report,) = resp.json()["reports"]
     codes = [issue["code"] for issue in report["issues"]]
     assert "REMARKS_EXCLUDED" in codes, codes
-    assert "iwxxm-us:Addendum" not in (report["iwxxm"] or "")
+    assert "AO2" not in (report["iwxxm"] or "")

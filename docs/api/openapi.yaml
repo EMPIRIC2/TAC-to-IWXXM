@@ -1113,7 +1113,7 @@ paths:
       tags:
         - Live check
       summary: Live check for one airport and product
-      description: "Fetch an allowlisted open feed for one airport, convert with the station profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi."
+      description: "Fetch an allowlisted open feed for one airport, convert with the ICAO profile, and return source TAC, our IWXXM, and provider IWXXM when the feed included a pair. Providers: noaa, met_no, knmi."
       operationId: live_check_api_v1_live_check_get
       parameters:
         -
@@ -2712,10 +2712,6 @@ components:
           type: string
           title: Provider
           description: "Allowlisted feed id: noaa, met_no, or knmi."
-        profile:
-          type: string
-          title: Profile
-          description: Conversion profile used for this station.
         source_tac:
           type: string
           title: Source Tac
@@ -2763,7 +2759,6 @@ components:
         - icao
         - product
         - provider
-        - profile
         - source_tac
         - cached
         - convert_ok

@@ -107,35 +107,6 @@ def test_annex3_remarks_excluded_keeps_body_weather(present: PresentCase) -> Non
     assert excluded.location == "remarks"
 
 
-def test_remarks_mutation_include_national_remarks_toggle() -> None:
-    """M update: include_national_remarks true keeps US remarks; false drops them."""
-    tac = _metar(present="VCSH", recent="RESH", remarks="RMK AO2 VCSH-N")
-    kept = convert(
-        tac,
-        product="METAR",
-        profile="US_FAA_NWS",
-        include_national_remarks=True,
-        bulletin_date="2026-10-08",
-    )
-    omitted = convert(
-        tac,
-        product="METAR",
-        profile="US_FAA_NWS",
-        include_national_remarks=False,
-        bulletin_date="2026-10-08",
-    )
-    assert kept.ok
-    assert omitted.ok
-    assert kept.xml is not None
-    assert omitted.xml is not None
-    _assert_present(kept.xml, "VCSH")
-    _assert_recent(kept.xml, "SH")
-    _assert_present(omitted.xml, "VCSH")
-    _assert_recent(omitted.xml, "SH")
-    assert any(i.code == "REMARKS_EXCLUDED" for i in omitted.issues)
-    assert not any(i.code == "REMARKS_EXCLUDED" for i in kept.issues)
-
-
 def test_validation_failure_unknown_recent_left_out() -> None:
     """F x V-: unknown RE* body is not emitted as recentWeather."""
     tac = _metar(present="TS", recent="REFOO")

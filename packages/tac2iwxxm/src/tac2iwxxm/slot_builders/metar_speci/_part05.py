@@ -24,5 +24,5 @@ def _product_matches_rtype(product: str, rtype: str) -> bool:
     rtype_u = rtype.upper()
     if product_u == rtype_u:
         return True
-    # CA_ECCC: API product METAR/SPECI accepts MANOBS LWIS/SAWR TAC leads (#1039).
+    # API product METAR/SPECI accepts MANOBS LWIS/SAWR TAC leads (#1039).
     return bool(product_u in {"METAR", "SPECI"} and rtype_u in {"LWIS", "SAWR"})

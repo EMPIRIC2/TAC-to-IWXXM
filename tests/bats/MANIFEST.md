@@ -11,7 +11,6 @@
 | `scripts/ci/run_dissemination_coverage.sh` | `tests/bats/ci/run_dissemination_coverage.bats` |
 | `scripts/ci/run_ev032_a6_2_tc_canary.sh` | `tests/bats/ci/run_ev032_a6_2_tc_canary.bats` |
 | `scripts/ci/run_ev032_vona_canary.sh` | `tests/bats/ci/run_ev032_vona_canary.bats` |
-| `scripts/ci/run_iwxxm_us_compat_smoke.sh` | `tests/bats/ci/run_iwxxm_us_compat_smoke.bats` |
 | `scripts/ci/run_metar_quality.sh` | `tests/bats/ci/run_metar_quality.bats` |
 | `scripts/ci/run_mutation_js.sh` | `tests/bats/ci/run_mutation_js.bats` |
 | `scripts/ci/run_mutation_python.sh` | `tests/bats/ci/run_mutation_python.bats` |
@@ -68,4 +67,4 @@
 | `scripts/supabase/local-dev.sh` | `tests/bats/supabase/local-dev.bats` |
 | `scripts/vendor/sync-iwxxm.sh` | `tests/bats/vendor/sync-iwxxm.bats` |
 
-**Count:** 71 scripts / 71 bats
+**Count:** 70 scripts / 70 bats

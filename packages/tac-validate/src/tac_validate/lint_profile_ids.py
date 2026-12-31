@@ -1,8 +1,7 @@
 """Canonical lint-profile id casing for catalog / sticky / QM consumers.
 
-Catalog keys are lowercase. Quality-matrix YAML historically used UPPERCASE
-leaf ids (``CA_MSC_SIGMET``, ``US_NWS_*``). Sticky collectors should casefold
-through this helper so Match keys align with ``lint_profiles.yaml``.
+The id is lowercase. Quality-matrix YAML also uses ``ANNEX3`` and ``ICAO_2025``.
+Sticky collectors should casefold through this helper so Match keys align.
 
 [Corpus: product §F15] [Corpus: product §F36]
 """
@@ -36,12 +35,8 @@ def canonical_lint_profile_id(raw: str) -> str:
 
     Examples
     --------
-    >>> canonical_lint_profile_id("CA_MSC_SIGMET")
-    'ca_msc_sigmet'
-    >>> canonical_lint_profile_id(" iwxxm_us ")
-    'iwxxm_us'
-    >>> canonical_lint_profile_id("us-nws-vona")
-    'us_nws_vona'
+    >>> canonical_lint_profile_id(" ICAO-2025 ")
+    'annex3'
     """
     key = (raw or "").strip().lower().replace("-", "_")
     return PROFILE_ID_ALIASES.get(key, key)

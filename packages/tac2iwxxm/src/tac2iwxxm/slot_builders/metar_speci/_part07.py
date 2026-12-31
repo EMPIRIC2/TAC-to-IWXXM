@@ -211,7 +211,7 @@ def _read_sky(reader: TacReader) -> dict[str, Any]:
 
 def _note_cloud_details(ir: dict[str, Any]) -> None:
     """
-    Add the cloud fields that the soft preview and older callers use.
+    Add the cloud fields that the soft preview uses.
 
     Parameters
     ----------
@@ -223,10 +223,6 @@ def _note_cloud_details(ir: dict[str, Any]) -> None:
         ir["cloud_height_incomplete"] = True
     if any(layer.get("amount_not_observable") for layer in layers):
         ir["cloud_amount_not_observable"] = True
-    if layers and "amount" in layers[0]:
-        ir["cloud_amount"] = layers[0]["amount"]
-    if layers and "base_ft" in layers[0]:
-        ir["cloud_base_ft"] = layers[0]["base_ft"]
 
 
 def _read_weather(reader: TacReader) -> list[str]:
@@ -313,15 +309,12 @@ def _read_pressure(reader: TacReader, ir: dict[str, Any], *, remarks: str) -> No
     if qnh is not None:
         # #1412: a reported Q group is already hectopascals, so an A group with it stays unread.
         ir["qnh_hpa"] = float(qnh.group("qnh"))
-        inches = _ALT_INHG.search(reader.text)
+        return
+    inches = reader.take(_ALT_INHG)
+    if inches is None:
+        ir["qnh_missing"] = True
     else:
-        inches = reader.take(_ALT_INHG)
-        if inches is None:
-            ir["qnh_missing"] = True
-            return
         ir["qnh_hpa"] = _inhg_to_hpa(inches.group("alt"))
-    if inches is not None:
-        ir["altimeter_inhg"] = int(inches.group("alt")) / 100.0
 
 
 def _rvr_entry(group: re.Match[str]) -> dict[str, Any]:
@@ -357,8 +350,6 @@ def _rvr_entry(group: re.Match[str]) -> dict[str, Any]:
         "variable": True,
         "min_m": low,
         "max_m": round(int(group.group("max")) * metre),
-        "below_sensor_minimum": group.group("op") == "M",
-        "above_sensor_maximum": group.group("max_op") == "P",
     }
 
 
@@ -380,7 +371,7 @@ def _read_rvr(reader: TacReader, ir: dict[str, Any]) -> None:
     ir["rvr"] = first
     if others:
         ir["more_rvr"] = others
-    # The base schema has only a mean, so the two ends of a range are in the US extension alone.
+    # The schema has only a mean, so the two ends of a range are left out.
     ranges = [group.group() for group in groups if group.group("max")]
     if ranges:
         ir["us_only_text"] = ranges

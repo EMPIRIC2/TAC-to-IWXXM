@@ -7,13 +7,9 @@
 from __future__ import annotations
 
 from tac_validate.api import lint, lint_with_profile
-from tac_validate.product_rules_pkg._common import _check_r8_pack
-from tac_validate.product_rules_pkg.sigmet_airmet import (
-    _check_airmet_a2,
-    _is_us_domestic_ws_sigmet,
-)
-from tac_validate.quality_policy_bind import resolve_tac_quality_policy_id
-from tac_validate.station_scoped_policy import resolve_profile_for_station
+from tac_validate.product_checks.sigmet_airmet.airmet_checks import check_airmet_movement_and_status
+from tac_validate.product_checks.sigmet_airmet.us_sigmet import is_us_domestic_ws_sigmet
+from tac_validate.theme_checks.modifiers import _check_r8_pack
 
 _PTRO_TAF = "TAF PTRO 011200Z 0112/0212 09010KT P6SM SCT020 PROB30 0118/0122 3SM BR="
 _YSSY_TAF = "TAF YSSY 011200Z 0112/0218 18012KT 9999 SCT025 PROB30 0118/0122 4000 SHRA BKN012="
@@ -53,19 +49,13 @@ OCNL SEV TURB BTN FL180 AND FL280. RPTD BY ACFT.
 _INTL = "YUDD SIGMET 2 VALID 101200/101600 YUSO- YUDD FIR OBSC TS FCST="
 
 
-def test_c1_ptro_ptsa_exact_prefer() -> None:
-    assert resolve_profile_for_station("PTRO") == "iwxxm_us"
-    assert resolve_profile_for_station("PTSA") == "iwxxm_us"
-    assert resolve_profile_for_station("PTKK") is None
+def test_c1_ptro_prob_info() -> None:
     report = lint_with_profile(_PTRO_TAF, product="TAF", profile="annex3")
     assert "PROB_PERIOD_WITHOUT_TEMPO" not in {i.code for i in report.issues}
     assert any(i.code == "PROB_PRESENT" and i.severity == "info" for i in report.issues)
 
 
-def test_c2_y_prefix_au_bom_prob_info() -> None:
-    assert resolve_profile_for_station("YSSY") == "au_bom"
-    assert resolve_profile_for_station("YCFS") == "au_bom"
-    assert resolve_tac_quality_policy_id("au_bom", product="TAF") == "taf-prob-period-info-quality"
+def test_c2_yssy_prob_info() -> None:
     report = lint_with_profile(_YSSY_TAF, product="TAF", profile="annex3")
     assert "PROB_PERIOD_WITHOUT_TEMPO" not in {i.code for i in report.issues}
     assert any(i.code == "PROB_PRESENT" and i.severity == "info" for i in report.issues)
@@ -104,7 +94,7 @@ def test_c6_habana_mov_stnr_info() -> None:
 
 def test_c6_airmet_mov_stnr_info() -> None:
     """AIRMET MOV STNR (no direction) is stationary info, not INVALID_STNR_MOVEMENT."""
-    issues = _check_airmet_a2(start=0, end=40, upper="AIRMET ISOL TS OBS MOV STNR WKN")
+    issues = check_airmet_movement_and_status(start=0, end=40, upper="AIRMET ISOL TS OBS MOV STNR WKN")
     codes = {i.code for i in issues}
     assert "STNR_MOVEMENT" in codes
     assert "INVALID_STNR_MOVEMENT" not in codes
@@ -163,7 +153,7 @@ def test_c7_tc_phonetic_series_with_icao_valid_not_domestic_gate() -> None:
 
 def test_c7_domestic_gate_excludes_convective_and_hazard_tokens() -> None:
     """Direct shape helper: convective / TC / VA never classify as domestic WS."""
-    assert _is_us_domestic_ws_sigmet("CONVECTIVE SIGMET 47E VALID UNTIL 2355Z") is False
-    assert _is_us_domestic_ws_sigmet("SIGMET TANGO 1 TC IN-FA OBS") is False
-    assert _is_us_domestic_ws_sigmet("SIGMET TANGO 1 VA ERUPTION") is False
-    assert _is_us_domestic_ws_sigmet("WSUS06 KKCI SIGMET YANKEE 1") is True
+    assert is_us_domestic_ws_sigmet("CONVECTIVE SIGMET 47E VALID UNTIL 2355Z") is False
+    assert is_us_domestic_ws_sigmet("SIGMET TANGO 1 TC IN-FA OBS") is False
+    assert is_us_domestic_ws_sigmet("SIGMET TANGO 1 VA ERUPTION") is False
+    assert is_us_domestic_ws_sigmet("WSUS06 KKCI SIGMET YANKEE 1") is True

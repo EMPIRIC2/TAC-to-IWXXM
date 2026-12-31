@@ -12,13 +12,8 @@ from pathlib import Path
 import pytest
 import yaml
 from tac_validate.api import extract_station_icao, lint
-from tac_validate.product_rules_pkg._common import (
-    _ICAO,
-    _METAR_SPECI_SKIP,
-    _TAF_SKIP,
-    _first_icao,
-    _first_icao_index,
-)
+from tac_validate.product_checks.patterns import ICAO, METAR_SPECI_SKIP, TAF_SKIP
+from tac_validate.product_checks.tokens import first_icao, first_icao_index
 
 _R1_YAML = (
     Path(__file__).resolve().parents[1]
@@ -39,16 +34,16 @@ _R1_YAML = (
     ids=["k10u", "k05u", "k1f0", "kjfk", "egll"],
 )
 def test_icao_token_fullmatch_accepts_letter_first(token: str) -> None:
-    assert _ICAO.fullmatch(token) is not None
+    assert ICAO.fullmatch(token) is not None
 
 
 @pytest.mark.parametrize(
     ("tokens", "skip", "expected"),
     [
-        (["METAR", "K10U", "302035Z"], _METAR_SPECI_SKIP, "K10U"),
-        (["SPECI", "COR", "K05U", "302045Z"], _METAR_SPECI_SKIP, "K05U"),
-        (["TAF", "AMD", "K1F0", "302030Z"], _TAF_SKIP, "K1F0"),
-        (["METAR", "AUTO", "KJFK", "302035Z"], _METAR_SPECI_SKIP, "KJFK"),
+        (["METAR", "K10U", "302035Z"], METAR_SPECI_SKIP, "K10U"),
+        (["SPECI", "COR", "K05U", "302045Z"], METAR_SPECI_SKIP, "K05U"),
+        (["TAF", "AMD", "K1F0", "302030Z"], TAF_SKIP, "K1F0"),
+        (["METAR", "AUTO", "KJFK", "302035Z"], METAR_SPECI_SKIP, "KJFK"),
     ],
     ids=["metar-digit", "speci-cor-digit", "taf-amd-digit", "metar-auto-letter"],
 )
@@ -57,8 +52,8 @@ def test_first_icao_skips_keywords(
     skip: frozenset[str],
     expected: str,
 ) -> None:
-    assert _first_icao(tokens, skip) == expected
-    assert _first_icao_index(tokens, skip) == tokens.index(expected)
+    assert first_icao(tokens, skip) == expected
+    assert first_icao_index(tokens, skip) == tokens.index(expected)
 
 
 @pytest.mark.parametrize(
@@ -95,22 +90,22 @@ def test_r1_detector_yaml_pattern_is_letter_first_with_digits() -> None:
     ids=["digit-first", "digit-lead", "all-digit", "too-short"],
 )
 def test_icao_token_fullmatch_rejects_invalid(token: str) -> None:
-    assert _ICAO.fullmatch(token) is None
+    assert ICAO.fullmatch(token) is None
 
 
 def test_auto_matches_shape_but_is_skipped_as_keyword() -> None:
     """AUTO is letter+3 alnum; skip sets keep it from counting as CCCC."""
-    assert _ICAO.fullmatch("AUTO") is not None
-    assert _first_icao(["METAR", "AUTO", "302035Z"], _METAR_SPECI_SKIP) is None
+    assert ICAO.fullmatch("AUTO") is not None
+    assert first_icao(["METAR", "AUTO", "302035Z"], METAR_SPECI_SKIP) is None
 
 
 @pytest.mark.parametrize(
     ("tokens", "skip"),
     [
-        (["METAR", "10UK", "302035Z"], _METAR_SPECI_SKIP),
-        (["METAR", "302035Z", "AUTO"], _METAR_SPECI_SKIP),
-        (["TAF", "151800Z", "1600/1618"], _TAF_SKIP),
-        ([], _METAR_SPECI_SKIP),
+        (["METAR", "10UK", "302035Z"], METAR_SPECI_SKIP),
+        (["METAR", "302035Z", "AUTO"], METAR_SPECI_SKIP),
+        (["TAF", "151800Z", "1600/1618"], TAF_SKIP),
+        ([], METAR_SPECI_SKIP),
     ],
     ids=["digit-first", "time-only", "taf-no-station", "empty"],
 )
@@ -118,8 +113,8 @@ def test_first_icao_returns_none_when_absent(
     tokens: list[str],
     skip: frozenset[str],
 ) -> None:
-    assert _first_icao(tokens, skip) is None
-    assert _first_icao_index(tokens, skip) is None
+    assert first_icao(tokens, skip) is None
+    assert first_icao_index(tokens, skip) is None
 
 
 @pytest.mark.parametrize(

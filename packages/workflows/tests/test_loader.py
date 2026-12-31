@@ -16,8 +16,8 @@ pytestmark = pytest.mark.unit
 
 
 def test_resolve_env_refs(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("INGEST_PROFILE", "iwxxm_us")
-    assert resolve_env_refs("${ENV:INGEST_PROFILE}") == "iwxxm_us"
+    monkeypatch.setenv("INGEST_PROFILE", "annex3")
+    assert resolve_env_refs("${ENV:INGEST_PROFILE}") == "annex3"
     assert resolve_env_refs({"a": "${ENV:MISSING}"}) == {"a": ""}
 
 

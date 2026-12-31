@@ -16,7 +16,7 @@ See JSON `pct_with_tests` (**97.9%** with tests; 5 deferred walkthrough/auth/emp
 |-------|--------|------|
 | Soft preview vs publish | Soft preview never equals Valid; a report with an error issue has `ok: false` | `test_interop_policies.py`, FE `resultCard` |
 | Issue code meaning | Every code an answer can hold is in the rule code list with its meaning (`OUTPUT_VALIDATION_WARNING` is replaced by the code of each failed check) | `apps/backend/tests/unit/test_fr105_json_api.py` (TC-API-003) |
-| RMK annex3 vs iwxxm_us | annex3 emits `REMARKS_EXCLUDED`; iwxxm_us may retain | `test_annex3_excludes_rmk_while_iwxxm_us_may_retain` |
+| RMK | Convert leaves RMK out and emits `REMARKS_EXCLUDED` | `test_convert_excludes_rmk` |
 | GTS / AHL | Library peels AHL for METAR/SPECI/TAF; TT must match product (SA ok for SPECI; METAR body under SPECI → empty_bulletin) | cross-product GTS tests + heading_paste |
 | SIGMET CNL vs DECR | CNL → `isCancelReport`; DECR → `WEAKEN` | `test_sigmet_cnl_and_decr_coexist_as_distinct_behaviors` |
 | VRB units | Keep `[kn_i]` | cross-product VRB tests |

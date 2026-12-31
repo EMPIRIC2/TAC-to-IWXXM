@@ -11,9 +11,3 @@ def test_conversion_library_icao_resolves_engine_profile() -> None:
     assert asset is not None
     assert asset.kind == "conversion"
     assert asset.engine_profile_id == "ICAO_2025"
-
-
-def test_conversion_library_us_resolves_engine_profile() -> None:
-    """US Conversion library dropped with national profiles (FR-019 / M1)."""
-    asset = get_first_party_library_asset("LIB.CONVERSION.US_FAA_NWS")
-    assert asset is None

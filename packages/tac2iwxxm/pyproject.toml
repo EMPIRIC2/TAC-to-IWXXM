@@ -7,7 +7,6 @@ license = { text = "MIT" }
 requires-python = ">=3.12"
 keywords = ["iwxxm", "metar", "tac", "aviation", "weather", "wmo"]
 dependencies = [
-  "hydra-core==1.3.7",
   "msgspec==0.21.1",
   "metar-shared==2026.11.5",
   "pyyaml==6.0.3",
@@ -53,19 +52,11 @@ packages = ["src/tac2iwxxm"]
 "src/tac2iwxxm/data/dissemination_transforms.yaml" = "tac2iwxxm/data/dissemination_transforms.yaml"
 "src/tac2iwxxm/data/decoding_library_entries.yaml" = "tac2iwxxm/data/decoding_library_entries.yaml"
 "src/tac2iwxxm/data/emit_maps/annex3-metar-speci.yaml" = "tac2iwxxm/data/emit_maps/annex3-metar-speci.yaml"
-"src/tac2iwxxm/data/emit_maps/iwxxm-us-metar-speci.yaml" = "tac2iwxxm/data/emit_maps/iwxxm-us-metar-speci.yaml"
-"src/tac2iwxxm/data/emit_maps/ca-eccc-metar-speci.yaml" = "tac2iwxxm/data/emit_maps/ca-eccc-metar-speci.yaml"
 "src/tac2iwxxm/data/emit_maps/annex3-taf.yaml" = "tac2iwxxm/data/emit_maps/annex3-taf.yaml"
-"src/tac2iwxxm/data/emit_maps/iwxxm-us-taf.yaml" = "tac2iwxxm/data/emit_maps/iwxxm-us-taf.yaml"
-"src/tac2iwxxm/data/emit_maps/ca-eccc-taf.yaml" = "tac2iwxxm/data/emit_maps/ca-eccc-taf.yaml"
 "src/tac2iwxxm/data/emit_maps/annex3-sigmet.yaml" = "tac2iwxxm/data/emit_maps/annex3-sigmet.yaml"
-"src/tac2iwxxm/data/emit_maps/iwxxm-us-sigmet.yaml" = "tac2iwxxm/data/emit_maps/iwxxm-us-sigmet.yaml"
 "src/tac2iwxxm/data/emit_maps/annex3-airmet.yaml" = "tac2iwxxm/data/emit_maps/annex3-airmet.yaml"
-"src/tac2iwxxm/data/emit_maps/iwxxm-us-airmet.yaml" = "tac2iwxxm/data/emit_maps/iwxxm-us-airmet.yaml"
-"src/tac2iwxxm/data/emit_maps/ca-eccc-airmet.yaml" = "tac2iwxxm/data/emit_maps/ca-eccc-airmet.yaml"
 "src/tac2iwxxm/data/emit_maps/annex3-vaa.yaml" = "tac2iwxxm/data/emit_maps/annex3-vaa.yaml"
 "src/tac2iwxxm/data/emit_maps/annex3-tca.yaml" = "tac2iwxxm/data/emit_maps/annex3-tca.yaml"
-"src/tac2iwxxm/conf/convert_allowlist.yaml" = "tac2iwxxm/conf/convert_allowlist.yaml"
 
 # Maturin builds the optional PyO3 cdylib (T4.3). Pure-Python hatch wheel
 # remains the default ``uv sync`` path; CI rust job runs ``maturin develop``.
@@ -119,7 +110,5 @@ known_first_party = ["tac2iwxxm"]
 pep621_dev_dependency_groups = ["dev"]
 
 [tool.deptry.per_rule_ignores]
-# Baseline debt: lxml / omegaconf arrive via hydra-core and optional extras; declare explicitly in a follow-up.
-DEP003 = ["lxml", "omegaconf"]
-# Optional validate extra; runtime import is lazy inside convert/_chunks (deptry misses .src).
-DEP002 = ["iwxxm-validate"]
+# Packages of the optional validate extra: convert imports iwxxm-validate when needed, and the caller imports tac-validate.
+DEP002 = ["iwxxm-validate", "tac-validate"]

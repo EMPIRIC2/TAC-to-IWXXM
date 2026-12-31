@@ -24,7 +24,7 @@ from iwxxm_validate.canonical_xml import (
     to_canonical_xml,
 )
 from iwxxm_validate.metrics_validate import validate_for_quality_metrics
-from iwxxm_validate.models import Issue, StageResult, ValidationReport
+from iwxxm_validate.models import Issue, ValidationReport
 from iwxxm_validate.native import clear_schema_caches, rust_available, rust_module
 from iwxxm_validate.validate_iwxxm import validate_iwxxm
 
@@ -32,7 +32,6 @@ __version__ = "2026.11.5.1"
 
 __all__ = [
     "Issue",
-    "StageResult",
     "ValidationReport",
     "__version__",
     "c14n_equal",

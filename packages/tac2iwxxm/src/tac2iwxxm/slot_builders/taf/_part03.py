@@ -140,7 +140,7 @@ def _split_first_report(body: str) -> tuple[str, str, str]:
 
 def _parse_base_forecast(ir: dict[str, Any], text: str) -> None:
     """
-    Read the base forecast, with the groups that one national profile can write.
+    Read the base forecast, with the national groups that IWXXM cannot hold.
 
     Parameters
     ----------
@@ -151,24 +151,10 @@ def _parse_base_forecast(ir: dict[str, Any], text: str) -> None:
     """
     reader = TacReader(text)
     # A shear group holds a wind, so read it before the surface wind.
-    shear = reader.take(_NCLWS)
-    if shear is not None:
-        ir["nclws"] = {
-            "layer_top_ft": int(shear.group("height")) * 100,
-            "wind_dir_deg": int(shear.group("dir")),
-            "wind_speed_kt": int(shear.group("spd")),
-        }
-        ir.setdefault("ca_only_text", []).append(shear.group())
-    crystals = reader.take(_ICE_CRYSTALS)
-    if crystals is not None:
-        href = resolve_national_href(area="forecast_weather", token="IC")
-        ir["ca_forecast_weather_hrefs"] = [href or f"{_CODE_CA_PRESENT_FORECAST_WEATHER}/IC"]
-        ir.setdefault("ca_only_text", []).append(crystals.group())
-    altimeter = reader.take(_ALT_INHG)
-    if altimeter is not None:
-        # US TAF forecast lowest altimeter (hundredths inHg).
-        ir["forecast_altimeter_inhg"] = int(altimeter.group("alt")) / 100.0
-        ir.setdefault("us_only_text", []).append(altimeter.group())
+    for key, pattern in (("ca_only_text", _NCLWS), ("ca_only_text", _ICE_CRYSTALS), ("us_only_text", _ALT_INHG)):
+        group = reader.take(pattern)
+        if group is not None:
+            ir.setdefault(key, []).append(group.group())
     ir.update(_parse_forecast_body(reader))
     _note_unread(ir, reader)
 

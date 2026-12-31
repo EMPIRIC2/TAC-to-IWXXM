@@ -1,4 +1,4 @@
-"""Resolve IWXXM / IWXXM-US schema paths (packaged, cache, or vendor).
+"""Resolve IWXXM schema paths (packaged, cache, or vendor).
 
 Resolution order (FR-077 / NFR-016 / D-019):
 
@@ -189,64 +189,6 @@ def vendor_iwxxm_root() -> Path:
     return repo_root() / "vendor" / "schemas" / "iwxxm"
 
 
-def vendor_iwxxm_us_root() -> Path:
-    """
-    Return ``iwxxm-us`` schema root (packaged subset or vendor pin).
-
-
-    Returns
-    -------
-    Path
-        ``iwxxm-us`` schema root (packaged subset or vendor pin).
-    """
-    packaged = packaged_schemas_root()
-    if packaged is not None:
-        return packaged / "iwxxm-us"
-    return repo_root() / "vendor" / "schemas" / "iwxxm-us"
-
-
-def vendor_iwxxm_ca_root() -> Path:
-    """
-    Return ``iwxxm-ca`` schema root (packaged subset or vendor pin).
-
-
-    Returns
-    -------
-    Path
-        ``iwxxm-ca`` schema root (packaged subset or vendor pin).
-    """
-    packaged = packaged_schemas_root()
-    if packaged is not None:
-        return packaged / "iwxxm-ca"
-    return repo_root() / "vendor" / "schemas" / "iwxxm-ca"
-
-
-def ca_xsd_path(*, tag: str = "3.0") -> Path | None:
-    """
-    Return MSC ``iwxxm-ca.xsd`` aggregate when the vendor pin is present.
-
-    Parameters
-    ----------
-    tag : str, optional
-        Pin subdirectory (default ``3.0`` per ``vendor/manifest.json``).
-
-
-    Returns
-    -------
-    Path or None
-        MSC ``iwxxm-ca.xsd`` aggregate when the vendor pin is present.
-    """
-    root = vendor_iwxxm_ca_root()
-    candidates = [
-        root / tag / "iwxxm-ca.xsd",
-        root / "iwxxm-ca.xsd",
-    ]
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return None
-
-
 def _candidate_iwxxm_roots() -> list[Path]:
     """
     Ordered roots that may contain pin directories.
@@ -392,29 +334,6 @@ def codelists_dir(iwxxm_version: str) -> Path:
     return path
 
 
-def us_catalog_path() -> Path | None:
-    """
-    Return IWXXM-US catalog path when present.
-
-    Prefers ``3.0/united-states-catalog.xml`` under the vendored / packaged pin.
-
-
-    Returns
-    -------
-    Path or None
-        IWXXM-US catalog path when present.
-    """
-    root = vendor_iwxxm_us_root()
-    candidates = [
-        root / "3.0" / "united-states-catalog.xml",
-        root / "united-states-catalog.xml",
-    ]
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return None
-
-
 def clear_path_caches() -> None:
     """
     Clear cached version directory lookups (tests / after schema sync).
@@ -423,7 +342,6 @@ def clear_path_caches() -> None:
 
 
 __all__ = [
-    "ca_xsd_path",
     "clear_path_caches",
     "codelists_dir",
     "official_pins_catalog_path",
@@ -433,10 +351,7 @@ __all__ = [
     "require_pin_cache",
     "schema_cache_root",
     "schematron_path",
-    "us_catalog_path",
-    "vendor_iwxxm_ca_root",
     "vendor_iwxxm_root",
-    "vendor_iwxxm_us_root",
     "version_dir",
     "xsd_path",
 ]

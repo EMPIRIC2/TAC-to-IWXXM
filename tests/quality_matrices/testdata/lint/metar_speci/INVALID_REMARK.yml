@@ -63,7 +63,7 @@ cases:
     - INVALID_REMARK
   meta:
     product: METAR
-    profile: iwxxm_us
+    profile: annex3
     cite: EV-970-S2 INVALID_REMARK/sad
 - bucket: sad
   case_id: '02'
@@ -75,7 +75,7 @@ cases:
     - INVALID_REMARK
   meta:
     product: METAR
-    profile: iwxxm_us
+    profile: annex3
     cite: EV-970-S2 INVALID_REMARK/sad
 - bucket: sad
   case_id: '03'
@@ -87,7 +87,7 @@ cases:
     - INVALID_REMARK
   meta:
     product: METAR
-    profile: iwxxm_us
+    profile: annex3
     cite: EV-970-S2 INVALID_REMARK/sad
 - bucket: sad
   case_id: '04'
@@ -99,7 +99,7 @@ cases:
     - INVALID_REMARK
   meta:
     product: METAR
-    profile: iwxxm_us
+    profile: annex3
     cite: EV-970-S2 INVALID_REMARK/sad
 - bucket: sad
   case_id: '05'
@@ -111,7 +111,7 @@ cases:
     - INVALID_REMARK
   meta:
     product: SPECI
-    profile: iwxxm_us
+    profile: annex3
     cite: EV-970-S2 INVALID_REMARK/sad
 - bucket: edge_pass
   case_id: '01'

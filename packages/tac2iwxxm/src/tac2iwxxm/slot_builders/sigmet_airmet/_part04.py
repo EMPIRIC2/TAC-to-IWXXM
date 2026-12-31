@@ -73,7 +73,6 @@ def _parse_us_domestic_ws_sigmet(
         "valid_to_day": to_d,
         "valid_to_hour": to_h,
         "valid_to_minute": to_m,
-        "affected_states": states,
         "fir_name": f"{unit} FIC",
         "raw": text,
         "us_domestic_ws": True,

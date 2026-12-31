@@ -16,7 +16,7 @@ from tac_validate.detectors import (
     run_detector_pack,
     run_r2_visibility_detectors,
 )
-from tac_validate.product_rules_pkg.metar_speci import _check_metar_speci
+from tac_validate.product_checks.metar_speci import check_metar_speci
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 _MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
@@ -53,7 +53,7 @@ def test_r2_shadow_code_span_parity(case: dict[str, object], monkeypatch: pytest
     tac = _read(str(case["tac"]))
     product = str(case["product"])
     monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "legacy")
-    legacy = [i for i in _check_metar_speci(tac, product) if i.code in _R2_CODES]
+    legacy = [i for i in check_metar_speci(tac, product) if i.code in _R2_CODES]
     monkeypatch.setenv("TAC_VALIDATE_DETECTOR_MODE", "detector")
     detector = run_r2_visibility_detectors(tac, product)
     cmp = compare_shadow(legacy, detector, codes=_R2_CODES)

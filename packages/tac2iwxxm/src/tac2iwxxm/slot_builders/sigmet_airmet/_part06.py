@@ -398,16 +398,14 @@ def _split_report(body: str) -> tuple[str, str]:
     return body[: end.start()], re.sub(r"\bNNNN\b", "", body[end.start() :]).strip(" =")
 
 
-def _without_ca_gfa_text(body: str, *, structured: bool) -> tuple[str, list[str]]:
+def _without_ca_gfa_text(body: str) -> tuple[str, list[str]]:
     """
-    Take out the graphical area forecast text that only the Canadian profile writes.
+    Take out the Canadian graphical area forecast text, which IWXXM cannot hold.
 
     Parameters
     ----------
     body : str
         AIRMET hazard text.
-    structured : bool
-        True when the body names a graphical area forecast phenomenon.
 
     Returns
     -------
@@ -415,8 +413,8 @@ def _without_ca_gfa_text(body: str, *, structured: bool) -> tuple[str, list[str]
         Body without that text, and the text taken out.
     """
     patterns = [_GFA_CHART]
-    if structured:
-        patterns += [_phenomenon_pattern(needle) for needle, _ in _CA_GFA_PHENOMENA]
+    if any(needle in body.upper() for needle in _CA_GFA_PHENOMENA):
+        patterns += [_phenomenon_pattern(needle) for needle in _CA_GFA_PHENOMENA]
         patterns += [_GFA_SFC_VIS_SM, _GFA_SFC_VIS_M, _GFA_CLOUD_BASE]
     taken: list[str] = []
     for pattern in patterns:

@@ -51,7 +51,6 @@ def test_convert_remarks_include_mutation_keeps_ok() -> None:
         _MULTIDIR,
         product="METAR",
         bulletin_date="2026-10-08",
-        profile="US_FAA_NWS",
         include_national_remarks=True,
     )
     assert result.xml is not None

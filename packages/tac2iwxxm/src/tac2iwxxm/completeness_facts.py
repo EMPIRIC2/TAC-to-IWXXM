@@ -12,7 +12,6 @@ from collections.abc import Callable
 
 _TEXT = re.compile(r">([^<>]*[^<>\s][^<>]*)<")
 _ATTRIBUTE = re.compile(r' (?=\w)(?!xmlns|gml:id|srs|axisLabels|codeSpace|uom|xsi:|translat)([\w:]+)="([^"]*)"')
-_NATIONAL = re.compile(r"<iwxxm-(?:us|ca):(\w+)")
 _STAMP = re.compile(r"\d{4}-\d{2}-(\d{2})T(\d{2}):(\d{2}):\d{2}Z?")
 _NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])")
 PART_OF_WORD = re.compile(r"[A-Z0-9]+")
@@ -54,7 +53,6 @@ class Facts:
                 texts.append(value.rsplit("/", 1)[-1])
             else:
                 texts += (value, f"{name}_{value}")
-        texts.extend(_NATIONAL.findall(xml))
         text = html.unescape("\n".join(texts)).upper()
         self.words = Counter(WORD_OF_TAC.findall(text))
         for token, count in list(self.words.items()):
@@ -273,10 +271,9 @@ def _pressure(facts: Facts, match: re.Match[str]) -> bool:
     Returns
     -------
     bool
-        True when the document holds it in inches or in hectopascals.
+        True when the document holds it in hectopascals.
     """
-    inches = int(match[1]) / 100
-    return facts.has_number(inches) or facts.has_number(inches * 33.8639, tolerance=0.6)
+    return facts.has_number(int(match[1]) * 0.338639, tolerance=0.6)
 
 
 def _visibility_miles(facts: Facts, match: re.Match[str]) -> bool:
@@ -293,13 +290,11 @@ def _visibility_miles(facts: Facts, match: re.Match[str]) -> bool:
     Returns
     -------
     bool
-        True when the document holds it in miles, feet or metres.
+        True when the document holds it in metres.
     """
     miles = float(match[1] or 0) + (float(match[2]) / float(match[3]) if match[2] else 0)
     metres = (miles * _METRES["SM"], 10000.0) if miles >= 6 else (miles * _METRES["SM"],)
-    # A national writer can keep the miles in one forecast and use metres in the next.
-    in_miles = facts.numbers[miles] + facts.numbers[miles * 5280]
-    return in_miles >= facts.need or facts.has_number(*metres, *([miles] if in_miles else []), tolerance=50)
+    return facts.has_number(*metres, tolerance=50)
 
 
 def _runway_range(facts: Facts, match: re.Match[str]) -> bool:

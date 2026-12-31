@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tac_validate import lint
 from tac_validate.issue_registry import ISSUES
-from tac_validate.product_rules_pkg._common import _strip_research_refs
+from tac_validate.product_checks.message_cleanup import strip_research_refs
 
 _FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -30,7 +30,7 @@ def test_registry_message_templates_have_no_research_tokens() -> None:
 def test_strip_research_refs_cleans_templates_that_would_leak() -> None:
     dirty = "METAR CAVOK present - research T3 / S1"
     assert _RESEARCH.search(dirty)
-    cleaned = _strip_research_refs(dirty)
+    cleaned = strip_research_refs(dirty)
     assert not _RESEARCH.search(cleaned)
     assert "CAVOK" in cleaned
 

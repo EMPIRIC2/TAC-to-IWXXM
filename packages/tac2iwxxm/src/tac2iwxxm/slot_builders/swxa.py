@@ -231,7 +231,7 @@ def _read_effects(report: LabelledLines) -> list[tuple[str, str | None]]:
     return effects
 
 
-def _read_next_advisory(report: LabelledLines) -> tuple[str | None, bool]:
+def _read_next_advisory(report: LabelledLines, *, issue_iso: str) -> tuple[str | None, bool]:
     """
     Read the time of the next advisory.
 
@@ -239,6 +239,8 @@ def _read_next_advisory(report: LabelledLines) -> tuple[str | None, bool]:
     ----------
     report : LabelledLines
         Advisory; text that is not read is recorded there.
+    issue_iso : str
+        Issue time.
 
     Returns
     -------
@@ -247,7 +249,7 @@ def _read_next_advisory(report: LabelledLines) -> tuple[str | None, bool]:
     """
     reader = TacReader(report.value("NXT ADVISORY").upper())
     none_follows = reader.take(_NO_NEXT) is not None
-    time = None if none_follows else read_time(reader)
+    time = None if none_follows else read_time(reader, issue_iso=issue_iso)
     for text in reader.unread(_NEXT_TIME if time else None):
         report.leave_out("NXT ADVISORY", text)
     return time, none_follows
@@ -329,7 +331,7 @@ def parse_swxa(tac: str, *, product: str = "SWXA") -> dict[str, Any]:
 
     remarks = report.value("RMK")
     remarks_nil = remarks.upper() == "NIL"
-    next_time, next_nil = _read_next_advisory(report)
+    next_time, next_nil = _read_next_advisory(report, issue_iso=issue)
     return {
         "product": "SWXA",
         "iwxxm_root": "SpaceWeatherAdvisory",

@@ -351,13 +351,13 @@
       "packet_item_id": "N1q",
       "source_file": "TT/regional N-series",
       "test_node_ids": [
-        "tests/regression/caribbean_tester/test_interop_policies.py::test_annex3_excludes_rmk_while_iwxxm_us_may_retain",
+        "tests/regression/caribbean_tester/test_interop_policies.py::test_convert_excludes_rmk",
         "packages/tac2iwxxm/tests/test_default_remarks.py"
       ],
       "status": "COVERED",
-      "notes": "RMK annex3 vs US profile \u2014 interop locked",
+      "notes": "RMK left out of the IWXXM",
       "products": [],
-      "interop_policy": "annex3: REMARKS_EXCLUDED. iwxxm_us may retain. No contradiction."
+      "interop_policy": "REMARKS_EXCLUDED info."
     },
     {
       "packet_item_id": "N2",
@@ -677,15 +677,15 @@
       "interop_policy": "Soft preview badge \u2260 Valid. Publish requires hard convert without blocking codes."
     },
     {
-      "packet_item_id": "INTEROP-RMK-ANNEX3-VS-US",
+      "packet_item_id": "INTEROP-RMK",
       "source_file": "cross-Service",
       "test_node_ids": [
-        "tests/regression/caribbean_tester/test_interop_policies.py::test_annex3_excludes_rmk_while_iwxxm_us_may_retain"
+        "tests/regression/caribbean_tester/test_interop_policies.py::test_convert_excludes_rmk"
       ],
       "status": "COVERED",
-      "notes": "Annex3 drops RMK; iwxxm_us retains when configured",
+      "notes": "Convert leaves RMK out",
       "products": [],
-      "interop_policy": "annex3: REMARKS_EXCLUDED info. iwxxm_us: remarks path available. No contradiction."
+      "interop_policy": "REMARKS_EXCLUDED info."
     },
     {
       "packet_item_id": "INTEROP-GTS-ALL-PRODUCTS",

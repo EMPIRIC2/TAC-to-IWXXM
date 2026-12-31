@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -10,7 +9,7 @@ from typing import Any
 import lxml.etree as _lxml_etree
 
 from iwxxm_validate.models import Issue
-from iwxxm_validate.paths import repo_root, us_catalog_path, vendor_iwxxm_root, version_dir, xsd_path
+from iwxxm_validate.paths import repo_root, vendor_iwxxm_root, version_dir, xsd_path
 
 _XSD_LAYER_DEFAULT = "xsd"
 
@@ -153,86 +152,15 @@ def _schema_entry(path: Path) -> Path:
     return path
 
 
-@lru_cache(maxsize=32)
-def _compile_schema_file(xsd_file: str) -> Any:
-    """
-    Compile an XSD, reading imported schemas from local copies.
-
-    Parameters
-    ----------
-    xsd_file : str
-        Path of the XSD.
-
-    Returns
-    -------
-    Any
-        Compiled ``lxml`` schema.
-    """
-    path = _schema_entry(Path(xsd_file))
-    parser = etree.XMLParser(no_network=True)
-    parser.resolvers.add(_LocalSchemaResolver(path.parent))
-    return etree.XMLSchema(etree.parse(str(path), parser))
-
-
-_US_NAMESPACE = "http://www.weather.gov/iwxxm-us/3.0"
-_XSD_NAMESPACE = "http://www.w3.org/2001/XMLSchema"
-
-
-@lru_cache(maxsize=8)
-def _us_entry_schema(iwxxm_xsd: str, us_dir: str) -> Path:
-    """
-    Write a schema that joins the IWXXM XSD and the IWXXM-US extension XSDs.
-
-    IWXXM-US elements sit in their own namespace inside IWXXM extension
-    points, so a strict check needs both sets of declarations.
-
-    Parameters
-    ----------
-    iwxxm_xsd : str
-        IWXXM XSD to import.
-    us_dir : str
-        Folder with the IWXXM-US ``*.xsd`` files.
-
-    Returns
-    -------
-    Path
-        Entry XSD in a temporary folder, next to the IWXXM-US include list.
-    """
-    out = Path(tempfile.mkdtemp(prefix="iwxxm-us-xsd-"))
-    includes = "".join(
-        f'<include schemaLocation="{path.resolve().as_uri()}"/>' for path in sorted(Path(us_dir).glob("*.xsd"))
-    )
-    (out / "iwxxm-us.xsd").write_text(
-        f'<schema xmlns="{_XSD_NAMESPACE}" targetNamespace="{_US_NAMESPACE}" '
-        f'elementFormDefault="qualified">{includes}</schema>',
-        encoding="utf-8",
-    )
-    entry = out / "entry.xsd"
-    iwxxm_ns = etree.parse(iwxxm_xsd).getroot().get("targetNamespace") or ""
-    iwxxm_import = (
-        f'<import namespace="{iwxxm_ns}" schemaLocation="{Path(iwxxm_xsd).as_uri()}"/>'
-        if iwxxm_ns
-        else f'<include schemaLocation="{Path(iwxxm_xsd).as_uri()}"/>'
-    )
-    entry.write_text(
-        f'<schema xmlns="{_XSD_NAMESPACE}">{iwxxm_import}'
-        f'<import namespace="{_US_NAMESPACE}" schemaLocation="iwxxm-us.xsd"/></schema>',
-        encoding="utf-8",
-    )
-    return entry
-
-
 @lru_cache(maxsize=16)
-def _compile_schema(iwxxm_version: str, profile: str = "annex3") -> Any:
+def _compile_schema(iwxxm_version: str) -> Any:
     """
-    Compile the IWXXM XSD of a release.
+    Compile the IWXXM XSD of a release, reading imported schemas from local copies.
 
     Parameters
     ----------
     iwxxm_version : str
         IWXXM release line.
-    profile : str, optional
-        ``iwxxm_us`` adds the IWXXM-US extension XSDs. By default ``'annex3'``.
 
     Returns
     -------
@@ -240,19 +168,12 @@ def _compile_schema(iwxxm_version: str, profile: str = "annex3") -> Any:
         Compiled ``lxml`` schema.
     """
     path = _schema_entry(xsd_path(iwxxm_version).resolve())
-    us_catalog = us_catalog_path() if profile == "iwxxm_us" else None
-    if us_catalog is not None:
-        path = _us_entry_schema(str(path), str(us_catalog.parent.resolve()))
-    return _compile_schema_file(str(path))
+    parser = etree.XMLParser(no_network=True)
+    parser.resolvers.add(_LocalSchemaResolver(path.parent))
+    return etree.XMLSchema(etree.parse(str(path), parser))
 
 
-def _validate_against_schema(
-    xml_content: str,
-    schema: Any,
-    *,
-    layer: str,
-    schema_label: str,
-) -> list[Issue]:
+def _validate_against_schema(xml_content: str, schema: Any) -> list[Issue]:
     """
     Internal helper ``_validate_against_schema``.
 
@@ -262,10 +183,6 @@ def _validate_against_schema(
         Argument ``xml_content``.
     schema : object
         Argument ``schema``.
-    layer : object
-        Argument ``layer``.
-    schema_label : object
-        Argument ``schema_label``.
 
     Returns
     -------
@@ -280,7 +197,7 @@ def _validate_against_schema(
                 severity="error",
                 code="XML_SYNTAX_ERROR",
                 message=f"XML parsing failed: {exc}",
-                layer=layer,
+                layer=_XSD_LAYER_DEFAULT,
                 location=f"line {getattr(exc, 'lineno', '?')}",
             )
         ]
@@ -293,7 +210,7 @@ def _validate_against_schema(
                 severity="error",
                 code="XSD_VALIDATE_ERROR",
                 message=f"XSD validation error: {exc}",
-                layer=layer,
+                layer=_XSD_LAYER_DEFAULT,
             )
         ]
 
@@ -305,7 +222,7 @@ def _validate_against_schema(
             severity="error",
             code="XSD_VALIDATION_ERROR",
             message=str(err.message),
-            layer=layer,
+            layer=_XSD_LAYER_DEFAULT,
             location=f"line {err.line}, column {err.column}",
         )
         for err in schema.error_log
@@ -316,69 +233,13 @@ def _validate_against_schema(
                 severity="error",
                 code="XSD_VALIDATION_ERROR",
                 message="XSD validation failed with no error log details",
-                layer=layer,
+                layer=_XSD_LAYER_DEFAULT,
             )
         )
     return issues
 
 
-def validate_xsd_at_path(
-    xml_content: str,
-    xsd_file: Path | str,
-    *,
-    layer: str = _XSD_LAYER_DEFAULT,
-) -> list[Issue]:
-    """
-    Validate XML against an explicit XSD file path.
-
-    Parameters
-    ----------
-    xml_content : str
-        XML document text.
-    xsd_file : Path or str
-        Absolute or relative path to the XSD schema file.
-    layer : str, optional
-        Issue ``layer`` / stage id for findings (e.g. ``ca_xsd``). By default ``_XSD_LAYER_DEFAULT``.
-
-    Returns
-    -------
-    list[Issue]
-        Empty on success; otherwise schema / parse findings.
-    """
-    path = Path(xsd_file)
-    if not path.is_file():
-        return [
-            Issue(
-                severity="error",
-                code="SCHEMA_NOT_AVAILABLE",
-                message=f"XSD not found at {path}",
-                layer=layer,
-            )
-        ]
-    try:
-        schema = _compile_schema_file(str(path.resolve()))
-    except etree.XMLSchemaParseError as exc:
-        return [
-            Issue(
-                severity="error",
-                code="SCHEMA_PARSE_ERROR",
-                message=f"Failed to parse XSD schema: {exc}",
-                layer=layer,
-            )
-        ]
-    except Exception as exc:
-        return [
-            Issue(
-                severity="error",
-                code="SCHEMA_NOT_AVAILABLE",
-                message=f"Schema at {path} not available: {exc}",
-                layer=layer,
-            )
-        ]
-    return _validate_against_schema(xml_content, schema, layer=layer, schema_label=str(path))
-
-
-def validate_xsd(xml_content: str, iwxxm_version: str, *, profile: str = "annex3") -> list[Issue]:
+def validate_xsd(xml_content: str, iwxxm_version: str) -> list[Issue]:
     """
     Validate IWXXM XML against the vendored XSD.
 
@@ -395,7 +256,7 @@ def validate_xsd(xml_content: str, iwxxm_version: str, *, profile: str = "annex3
         Empty on success; otherwise schema / parse findings.
     """
     try:
-        schema = _compile_schema(iwxxm_version, profile)
+        schema = _compile_schema(iwxxm_version)
     except FileNotFoundError as exc:
         return [
             Issue(
@@ -424,12 +285,7 @@ def validate_xsd(xml_content: str, iwxxm_version: str, *, profile: str = "annex3
             )
         ]
 
-    return _validate_against_schema(
-        xml_content,
-        schema,
-        layer=_XSD_LAYER_DEFAULT,
-        schema_label=iwxxm_version,
-    )
+    return _validate_against_schema(xml_content, schema)
 
 
 def clear_xsd_cache() -> None:
@@ -437,7 +293,6 @@ def clear_xsd_cache() -> None:
     Clear compiled XSD cache (tests).
     """
     _compile_schema.cache_clear()
-    _compile_schema_file.cache_clear()
 
 
-__all__ = ["clear_xsd_cache", "validate_xsd", "validate_xsd_at_path"]
+__all__ = ["clear_xsd_cache", "validate_xsd"]

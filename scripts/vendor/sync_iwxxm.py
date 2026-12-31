@@ -167,9 +167,6 @@ def sync_from_manifest(
                 )
                 raise ValueError(msg)
 
-    # HTTP archive bundles (e.g. iwxxm-us) are pinned offline; refresh via dedicated
-    # sync helper / PR — not the wmo-im GitHub fetch path above.
-
     if verify:
         result = verify_manifest_integrity(repo_root, manifest_path=manifest_path)
         if not result.ok:

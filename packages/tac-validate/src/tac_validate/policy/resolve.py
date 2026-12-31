@@ -1,19 +1,132 @@
-"""TAC quality policy load + resolve.
+"""Merge a policy with its parents, then apply it to a lint report.
 
-Draft lifecycle warns on unknown registry codes; activate fails closed.
+A draft policy warns about an unknown issue code. An activated policy refuses it.
 """
 
-# ruff: noqa: F403, F405
-# pyright: reportWildcardImportFromLibrary=false, reportConstantRedefinition=false, reportUnknownVariableType=false, reportUnknownParameterType=false, reportUnknownArgumentType=false, reportInvalidTypeForm=false, reportUnusedImport=false, reportPrivateUsage=false, reportGeneralTypeIssues=false
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Literal
 
 from tac_validate.issue_registry import ISSUES, by_code, catalog_entries
 from tac_validate.models import Issue, LintReport
-from tac_validate.policy.load import *
-from tac_validate.policy.models import *
+from tac_validate.policy.load import load_policy_catalog
+from tac_validate.policy.models import (
+    MAX_EXTENDS_DEPTH,
+    PolicyActivationError,
+    PolicyCycleError,
+    PolicyDepthError,
+    PolicyDocument,
+    PolicyError,
+    PolicyLifecycle,
+    ResolvedPolicy,
+)
+
+
+def _default_codes_for_product(product: str | None) -> frozenset[str]:
+    """Return the issue codes of a product, or all codes when there is no product."""
+    if product is None:
+        return frozenset(spec.code for spec in ISSUES)
+    return frozenset(spec.code for spec in catalog_entries(product=product))
+
+
+def _unknown(code: str) -> bool:
+    """Return whether the registry does not have the code."""
+    try:
+        by_code(code)
+    except KeyError:
+        return True
+    return False
+
+
+def _validate_code_refs(
+    codes: set[str],
+    *,
+    lifecycle: PolicyLifecycle,
+    activate: bool,
+) -> tuple[str, ...]:
+    """Warn about unknown issue codes, or raise when the policy is activated."""
+    unknown = sorted(code for code in codes if _unknown(code))
+    warnings = [f"unknown registry code {code!r}" for code in unknown]
+    if unknown and (activate or lifecycle == "activated"):
+        msg = "; ".join(warnings)
+        raise PolicyActivationError(msg)
+    return tuple(warnings)
+
+
+def _chain_docs(
+    doc: PolicyDocument,
+    policies: Mapping[str, PolicyDocument],
+) -> tuple[PolicyDocument, ...]:
+    """Return the parents of a policy and then the policy itself, and refuse a loop."""
+
+    def depth_of(current: PolicyDocument, seen: frozenset[str]) -> int:
+        """
+        Return the ``extends`` depth of ``current``.
+
+        Parameters
+        ----------
+        current : PolicyDocument
+            Policy document to measure.
+        seen : frozenset[str]
+            Ancestor policy ids already visited.
+
+        Returns
+        -------
+        int
+            ``0`` when ``current`` has no parents, otherwise one more than the deepest parent.
+
+        Raises
+        ------
+        PolicyCycleError
+            When ``current.id`` is already in ``seen``.
+        PolicyError
+            When a parent id is missing from ``policies``.
+
+        """
+        if current.id in seen:
+            msg = f"extends cycle involving {current.id!r}"
+            raise PolicyCycleError(msg)
+        if not current.extends:
+            return 0
+        depths: list[int] = []
+        for parent_id in current.extends:
+            parent = policies.get(parent_id)
+            if parent is None:
+                msg = f"unknown extends parent {parent_id!r}"
+                raise PolicyError(msg)
+            depths.append(depth_of(parent, seen | {current.id}))
+        return 1 + max(depths)
+
+    if depth_of(doc, frozenset()) > MAX_EXTENDS_DEPTH:
+        msg = f"extends depth exceeds {MAX_EXTENDS_DEPTH}"
+        raise PolicyDepthError(msg)
+
+    def walk(current: PolicyDocument, stack: tuple[str, ...]) -> list[PolicyDocument]:
+        # Cycles already rejected by depth_of; stack is for ordered ancestry only.
+        """
+        Return ancestors of ``current``, then ``current``.
+
+        Parameters
+        ----------
+        current : PolicyDocument
+            Policy document to expand.
+        stack : tuple[str, ...]
+            Ancestor ids already on this path.
+
+        Returns
+        -------
+        list[PolicyDocument]
+            Parents in extend order, with ``current`` last.
+
+        """
+        out: list[PolicyDocument] = []
+        for parent_id in current.extends:
+            parent = policies[parent_id]
+            out.extend(walk(parent, (*stack, current.id)))
+        out.append(current)
+        return out
+
+    return tuple(walk(doc, ()))
 
 
 def resolve_policy(
@@ -146,21 +259,3 @@ def apply_policy_to_report(
         fixes=list(report.fixes),
         profile=report.profile,
     )
-
-
-__all__ = [
-    "ENV_POLICY_DIR",
-    "ISSUES",
-    "MAX_EXTENDS_DEPTH",
-    "_SEVERITIES",
-    "Any",
-    "Issue",
-    "LintReport",
-    "Literal",
-    "Mapping",
-    "PolicyLifecycle",
-    "apply_policy_to_report",
-    "by_code",
-    "catalog_entries",
-    "resolve_policy",
-]

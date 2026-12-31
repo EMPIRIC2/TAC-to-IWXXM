@@ -345,7 +345,7 @@ jobs:
               tac-decoding --help >/dev/null
               ;;
             metar-shared)
-              python -c "from metar_shared.inherit_factory import should_prefer_station; print('metar-shared ok')"
+              python -c "from metar_shared import canonicalize_xml; print('metar-shared ok')"
               ;;
             reference-lookup)
               python -c "from reference_lookup import lookup_coordinate; print('reference-lookup ok')"

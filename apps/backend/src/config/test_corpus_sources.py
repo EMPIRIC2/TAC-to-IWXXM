@@ -2,7 +2,7 @@
 Test Corpus Sources Configuration
 
 Defines external test corpora for IWXXM validation, including official WMO
-translation pairs, NWS examples, and operational API snapshots.
+translation pairs and operational API snapshots.
 """
 
 from pathlib import Path
@@ -58,18 +58,6 @@ TEST_CORPUS_SOURCES: dict[str, dict[str, Any]] = {
         "enabled": False,  # Superseded by wmo_canonical_examples
         "url": "https://github.com/wmo-im/iwxxm",
         "deprecation_note": "Use wmo_canonical_examples instead for versioned examples",
-    },
-    "nws_iwxxm_us": {
-        "type": "snapshot_fetch",
-        "url": "https://nws.weather.gov/schemas/iwxxm-us/3.0/examples/metars/",
-        "snapshot_path": PROJECT_ROOT / "backend" / "test-data" / "external" / "nws-iwxxm-us",
-        "description": "NWS operational METAR/SPECI with US extensions",
-        "products": ["METAR", "SPECI"],
-        "priority": "edge_cases",
-        "update_frequency": "weekly",
-        "enabled": True,
-        "max_samples": 100,  # Limit snapshot size
-        "validation_notes": "May contain IWXXM-US extensions not in base schema",
     },
     "aviationweather_api": {
         "type": "live_api_snapshot",

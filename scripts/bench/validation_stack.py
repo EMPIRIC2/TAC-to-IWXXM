@@ -267,7 +267,7 @@ def measure_layer(
     iwxxm_version :
         IWXXM release line for convert/validate layers.
     profile :
-        ``annex3`` or ``iwxxm_us``.
+        ``annex3`` or ``ICAO_2025``.
 
     Returns
     -------

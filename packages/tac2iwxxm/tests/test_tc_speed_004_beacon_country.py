@@ -44,7 +44,7 @@ TABLE_ONLY = {
     ],
 )
 def test_a_sigmet_is_at_the_us_beacon(ident: str, position: str) -> None:
-    result = convert(TAC.format(ident), product="SIGMET", profile="US_FAA_NWS", iwxxm_version="2025-2")
+    result = convert(TAC.format(ident), product="SIGMET", iwxxm_version="2025-2")
     assert result.ok, result.issues
     assert position in (result.xml or "")
 

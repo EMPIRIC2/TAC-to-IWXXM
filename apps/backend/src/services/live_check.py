@@ -27,7 +27,6 @@ from src.services.live_check_models import (
     LiveCheckResult,
     attribution_for,
     ensure_product_keyword,
-    profile_for_icao,
 )
 
 ConvertFn = Callable[..., object]
@@ -40,7 +39,6 @@ __all__ = [
     "LiveCheckService",
     "ensure_product_keyword",
     "get_live_check_service",
-    "profile_for_icao",
     "set_live_check_service",
 ]
 
@@ -178,7 +176,6 @@ class LiveCheckService:
                     icao=c.icao,
                     product=c.product,
                     provider=c.provider,
-                    profile=c.profile,
                     source_tac=c.source_tac,
                     our_iwxxm=c.our_iwxxm,
                     provider_iwxxm=c.provider_iwxxm,
@@ -190,13 +187,11 @@ class LiveCheckService:
 
         self._pacer.check(provider_l, now=now)
         source_tac, provider_iwxxm = self._fetcher.fetch(provider_l, code, product_u)
-        profile = profile_for_icao(code)
-        our_iwxxm, convert_ok, issues = self._convert(source_tac, product_u, profile)
+        our_iwxxm, convert_ok, issues = self._convert(source_tac, product_u)
         result = LiveCheckResult(
             icao=code,
             product=product_u,
             provider=provider_l,
-            profile=profile,
             source_tac=source_tac,
             our_iwxxm=our_iwxxm,
             provider_iwxxm=provider_iwxxm,
@@ -209,8 +204,8 @@ class LiveCheckService:
             self._cache[key] = (now, result)
         return result
 
-    def _convert(self, tac: str, product: str, profile: str) -> tuple[str | None, bool, list[str]]:
-        """Convert TAC to IWXXM with the station profile.
+    def _convert(self, tac: str, product: str) -> tuple[str | None, bool, list[str]]:
+        """Convert TAC to IWXXM with the ICAO profile.
 
         Parameters
         ----------
@@ -218,8 +213,6 @@ class LiveCheckService:
             Source TAC.
         product : str
             Product id.
-        profile : str
-            Conversion profile.
 
         Returns
         -------
@@ -234,7 +227,7 @@ class LiveCheckService:
         outcome = convert(
             ensure_product_keyword(tac, product),
             product=product,
-            profile=profile,
+            profile="annex3",
             iwxxm_version="2025-2",
         )
         ok = bool(getattr(outcome, "ok", False))

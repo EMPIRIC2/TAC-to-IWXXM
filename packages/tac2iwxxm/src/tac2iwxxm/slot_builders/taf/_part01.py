@@ -167,14 +167,9 @@ def _parse_sky(reader: TacReader) -> dict[str, Any]:
         return {"vertical_visibility_ft": int(token) * 100}
     if reader.take(_SKC_CLR) is not None:
         # CLR maps to CloudAmountReportedAtAerodrome/SKC (no CLR concept URI).
-        return {"clouds": [{"amount": "SKC", "base_inapplicable": True}], "cloud_amount": "SKC"}
+        return {"clouds": [{"amount": "SKC", "base_inapplicable": True}]}
     clouds = _parse_clouds(reader)
-    if not clouds:
-        return {}
-    out: dict[str, Any] = {"clouds": clouds, "cloud_amount": clouds[0]["amount"]}
-    if "base_ft" in clouds[0]:
-        out["cloud_base_ft"] = clouds[0]["base_ft"]
-    return out
+    return {"clouds": clouds} if clouds else {}
 
 
 def _parse_forecast_body(reader: TacReader) -> dict[str, Any]:
@@ -282,10 +277,10 @@ def _taf_day_hour_stamp(ir: dict[str, Any], ddhh: str, *, minute: int = 0) -> st
     legacy = "2012-08" if ir.get("station") == "YUDO" else "2023-06"
     day = int(ddhh[0:2])
     hour = int(ddhh[2:4])
-    # In a TAF that runs into the next month, a smaller day is in that month.
     start = int(ir["valid_from_day"])
-    after_day = start if day < start and int(ir["valid_to_day"]) < start else None
-    return iso_stamp(ir, day, hour, minute, legacy=legacy, after_day=after_day)
+    # Only a TAF that runs into the next month has a later time with a smaller day.
+    period_start_day = start if int(ir["valid_to_day"]) < start else min(day, start)
+    return iso_stamp(ir, day, hour, minute, legacy=legacy, period_start_day=period_start_day)
 
 
 def _taf_valid_end_stamp(ir: dict[str, Any]) -> str:
@@ -309,7 +304,7 @@ def _taf_valid_end_stamp(ir: dict[str, Any]) -> str:
         int(ir["valid_to_hour"]),
         0,
         legacy=legacy,
-        after_day=int(ir["valid_from_day"]),
+        period_start_day=int(ir["valid_from_day"]),
     )
 
 
@@ -334,4 +329,5 @@ def _taf_valid_begin_stamp(ir: dict[str, Any]) -> str:
         int(ir["valid_from_hour"]),
         0,
         legacy=legacy,
+        period_start_day=int(ir["valid_from_day"]),
     )

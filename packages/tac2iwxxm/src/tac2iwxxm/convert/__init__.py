@@ -8,7 +8,6 @@ from pathlib import Path as _Path
 __all__ = [
     "ConvertError",
     "convert",
-    "resolve_propagate_residuals_to_remarks",
 ]
 
 _shared = _import_module("tac2iwxxm.convert._shared")

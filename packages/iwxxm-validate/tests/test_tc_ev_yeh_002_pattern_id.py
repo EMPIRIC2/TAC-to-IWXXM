@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from iwxxm_validate.models import Issue, StageResult, ValidationReport
+from iwxxm_validate.models import Issue, ValidationReport
 from iwxxm_validate.native import rust_available, rust_module
 from iwxxm_validate.policy import apply_output_policy_to_report
 
@@ -32,9 +32,7 @@ def _rows(sch: Path, xml: str = "<root/>") -> list[dict[str, str]]:
     assert rust is not None
     raw = rust.validate_document(
         xml,
-        xsd_path="",
         sch_path=str(sch),
-        catalog_roots=[],
         levels=["schematron"],
     )
     return list(raw)
@@ -62,17 +60,6 @@ def test_empty_select_keeps_pattern_id_and_generic_code_is_not_dropped() -> None
             Issue(severity="error", code="AIRMET.AIRMET-1", message="named", layer="schematron"),
             Issue(severity="error", code="SCHEMATRON_ASSERT", message="unnamed", layer="schematron"),
             Issue(severity="error", code="XSD_VALIDATION_ERROR", message="xsd", layer="xsd"),
-        ],
-        stages=[
-            StageResult(
-                stage="schematron",
-                label="Schematron",
-                ok=False,
-                issues=[
-                    Issue(severity="error", code="AIRMET.AIRMET-1", message="named", layer="schematron"),
-                    Issue(severity="error", code="SCHEMATRON_ASSERT", message="unnamed", layer="schematron"),
-                ],
-            )
         ],
     )
     kept = apply_output_policy_to_report(report, "annex3-iwxxm-output", profile="annex3")
@@ -110,7 +97,6 @@ def test_nonempty_select_drops_omitted_pattern_id(tmp_path: Path, monkeypatch: p
             Issue(severity="error", code="AIRMET.AIRMET-1", message="named", layer="schematron"),
             Issue(severity="error", code="SCHEMATRON_ASSERT", message="unnamed", layer="schematron"),
         ],
-        stages=[],
     )
     narrowed = apply_output_policy_to_report(report, "annex3-iwxxm-output", profile="annex3")
     assert [issue.code for issue in narrowed.issues] == ["SCHEMATRON_ASSERT"]

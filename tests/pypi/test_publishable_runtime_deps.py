@@ -37,7 +37,6 @@ THIRD_PARTY: frozenset[str] = frozenset(
         "aiosmtplib",
         "aiosqlite",
         "asyncpg",
-        "hydra-core",
         "httpx",
         "lxml",
         "msgspec",

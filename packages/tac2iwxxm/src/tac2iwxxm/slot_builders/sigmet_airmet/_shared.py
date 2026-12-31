@@ -8,7 +8,7 @@ import re
 from functools import cache
 from typing import Any, cast
 
-from tac2iwxxm.geometry.reference_point import UnknownVOR, parse_vor_reference_geometry
+from tac2iwxxm.geometry.reference_point import parse_vor_reference_geometry
 from tac2iwxxm.slot_builders.sigmet_body import (
     direction_midpoint,
     flight_information_region_name,
@@ -67,7 +67,7 @@ _LINE_SIDE_OFFSET_DEG = 0.05
 
 # Hazard of a United States convective SIGMET, such as ``AREA TS`` or ``LINE SEV EMBD TS``.
 _CONVECTIVE_HAZARD = re.compile(
-    r"\b(?P<shape>AREA|LINE|ISOL)\s+(?P<kind>(?:(?:SEV|EMBD)\s+){0,2})TS\b",
+    r"\b(?:AREA|LINE|ISOL)\s+(?:(?:SEV|EMBD)\s+){0,2}TS\b",
     re.IGNORECASE,
 )
 
@@ -101,10 +101,6 @@ _US_DOMESTIC_WS_HAZARD_SPLIT = re.compile(
 )
 
 _US_DOMESTIC_WS_BLW = re.compile(r"\bBLW\s+(?:FL)?(?P<fl>\d{2,3})\b", re.IGNORECASE)
-
-_NWS_HAZARD_IFR = "http://nws.weather.gov/codes/NWSI10-811/HazardTypes/IFR"
-
-_NWS_SIGMET_HAZARD = "https://codes.nws.noaa.gov/NWSI-10-811/SIGMETWeatherPhenomena/{code}"
 
 _SE_BOX = re.compile(
     r"\bS OF N(?P<lat>\d{1,2})\s+AND E OF W(?P<lon>\d{1,3})\b",
@@ -169,21 +165,21 @@ _AIR_PHENOMENA = (
 )
 
 _CA_GFA_PHENOMENA = (
-    ("FRQ TCU ISOL TSGR", "FRQ_TCU_ISOL_TSGR"),
-    ("FRQ TCU ISOL TS", "FRQ_TCU_ISOL_TS"),
-    ("OCNL TCU ISOL TSGR", "OCNL_TCU_ISOL_TSGR"),
-    ("OCNL TCU ISOL TS", "OCNL_TCU_ISOL_TS"),
-    ("SFC VIS AND OVC CLD", "SFC_VIS_and_OVC_CLD"),
-    ("SFC VIS AND BKN CLD", "SFC_VIS_and_BKN_CLD"),
+    "FRQ TCU ISOL TSGR",
+    "FRQ TCU ISOL TS",
+    "OCNL TCU ISOL TSGR",
+    "OCNL TCU ISOL TS",
+    "SFC VIS AND OVC CLD",
+    "SFC VIS AND BKN CLD",
 )
 
-_GFA_CHART = re.compile(r"\bRMK\s+(GFACN\d+)\b", re.IGNORECASE)
+_GFA_CHART = re.compile(r"\bRMK\s+GFACN\d+\b", re.IGNORECASE)
 
-_GFA_SFC_VIS_SM = re.compile(r"\b(?P<vis>\d{1,2})SM\b")
+_GFA_SFC_VIS_SM = re.compile(r"\b\d{1,2}SM\b")
 
-_GFA_SFC_VIS_M = re.compile(r"\b(?P<vis>\d{4})M\b")
+_GFA_SFC_VIS_M = re.compile(r"\b\d{4}M\b")
 
-_GFA_CLOUD_BASE = re.compile(r"\b(?:BKN|OVC)(?P<base>\d{3})\b")
+_GFA_CLOUD_BASE = re.compile(r"\b(?:BKN|OVC)\d{3}\b")
 
 _DIR_DEG = {
     "N": 0,
@@ -212,7 +208,7 @@ _INTENSITY = {
 }
 
 _OTLK_VALID = re.compile(
-    r"\bOTLK\s+VALID\s+(?P<from>\d{4})[-/](?P<to>\d{4})Z?",
+    r"\bOTLK\s+VALID\s+\d{4}[-/]\d{4}Z?",
     re.IGNORECASE,
 )
 
@@ -231,23 +227,9 @@ _CONUS_AIRMET = re.compile(
 
 _FRZLVL_SECTION = re.compile(r"\bFRZLVL\.\.\.", re.IGNORECASE)
 
-_FRZLVL_RANGING = re.compile(
-    r"FRZLVL\.\.\.RANGING FROM (?P<from>SFC|\d{3})-(?P<to>\d{3})\s+ACRS AREA",
-    re.IGNORECASE,
-)
-
-# Points up to the next freezing level or the end of the text.
-_FRZLVL_BOUNDARY = r"(?P<boundary>[A-Z0-9][A-Z0-9\s\-]*?)(?=\s+(?:\d{3}|SFC)\s+ALG|\s+MULT\s+FRZLVL|\s*\.|\s*=|$)"
-
-_MULT_FRZLVL = re.compile(
-    rf"MULT FRZLVL (?P<lo>\d{{3}})-(?P<hi>\d{{3}})(?:\s+BOUNDED\s+BY\s+{_FRZLVL_BOUNDARY})?", re.IGNORECASE
-)
-
-_FRZLVL_ALG = re.compile(rf"(?P<alt>SFC|\d{{3}})\s+ALG\s+{_FRZLVL_BOUNDARY}", re.IGNORECASE)
-
 _FRZLVL_BAND = re.compile(r"\bBTN\s+FRZLVL\s+(?P<rest>AND\s+FL\s?(?P<fl>\d{2,3}))\b", re.IGNORECASE)
 
-_INLINE_FRZLVL = re.compile(r"\bFRZLVL\s+(?P<lo>\d{3})-(?P<hi>\d{3})\b", re.IGNORECASE)
+_INLINE_FRZLVL = re.compile(r"\bFRZLVL\s+(?P<lo>\d{3})-\d{3}\b", re.IGNORECASE)
 
 _CONUS_AIR_LEAD = re.compile(r"^AIRMET\s+[A-Z]+\.\.\.", re.IGNORECASE)
 

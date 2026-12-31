@@ -62,7 +62,6 @@ def test_router_success_and_failure() -> None:
         assert ok.status_code == 200
         body = ok.json()
         assert body["icao"] == "KJFK"
-        assert body["profile"] == "iwxxm_us"
         assert body["source_tac"] == _TAC
         assert body["our_iwxxm"] == _XML
 

@@ -51,19 +51,13 @@ def test_fe_pickers_render_options_from_sot_module() -> None:
     util = _FE_SOT_UTIL.read_text(encoding="utf-8")
     assert "generated/iwxxm_versions.json" in util
     assert "IWXXM_VERSION_OPTIONS" in util
-    assert "iwxxmVersionOptionsForProfile" in util
     assert "Latest" in util
     assert "Previous" in util
 
     for path in _FE_PICKER_FILES:
         text = path.read_text(encoding="utf-8")
         assert "iwxxmVersions" in text, f"{path.name} must import iwxxmVersions SoT module"
-        if path.name in {"FileConverter.tsx", "fileConverterDeps.ts"}:
-            assert "iwxxmVersionOptionsForProfile" in text, (
-                f"{path.name} must use profile-scoped iwxxmVersionOptionsForProfile"
-            )
-        else:
-            assert "IWXXM_VERSION_OPTIONS" in text, f"{path.name} must use IWXXM_VERSION_OPTIONS"
+        assert "IWXXM_VERSION_OPTIONS" in text, f"{path.name} must use IWXXM_VERSION_OPTIONS"
 
 
 def test_api_default_version_matches_sot_default() -> None:

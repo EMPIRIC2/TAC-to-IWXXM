@@ -3,12 +3,12 @@
 Build ``config/rules/rule_examples.json`` from repo TAC fixtures and the real linter.
 
 Every candidate TAC comes from a tracked fixture or test input. The script lints
-each candidate with :func:`tac_validate.lint` under each lint profile that the
-product supports. For each TAC lint code in the issue registry it keeps:
+each candidate with :func:`tac_validate.lint`. For each TAC lint code in the
+issue registry it keeps:
 
 * ``fail``: a candidate for which the linter reports the code.
-* ``pass``: a candidate of the same product and profile for which the linter
-  does not report the code. A close edit of ``fail`` wins; otherwise the
+* ``pass``: a candidate of the same product for which the linter does not
+  report the code. A close edit of ``fail`` wins; otherwise the
   shortest clean report of that product.
 
 Codes without a verified pair get no entry. The unit test
@@ -34,7 +34,6 @@ from rule_example_text import edit_why, short_why
 from tac_validate import lint
 from tac_validate.ahl import looks_like_ahl
 from tac_validate.issue_registry import ISSUES, by_code
-from tac_validate.lint_profile_catalog import load_lint_profiles
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "config" / "rules" / "rule_examples.json"
@@ -72,7 +71,7 @@ _REPORT_SPLIT = re.compile(r"=\s*\n\s*\n|=\s*\n(?=(?:METAR|SPECI|TAF)\b)")
 @dataclass
 class Linted:
     """
-    One candidate TAC linted under one profile.
+    One linted candidate TAC.
 
     Attributes
     ----------
@@ -80,8 +79,6 @@ class Linted:
         Candidate TAC.
     product : str
         Product the text was linted as.
-    profile : str
-        Lint profile id.
     codes : dict[str, str]
         Reported code to first rendered message.
     errors : int
@@ -92,7 +89,6 @@ class Linted:
 
     text: str
     product: str
-    profile: str
     codes: dict[str, str] = field(default_factory=dict)
     errors: int = 0
     total: int = 0
@@ -190,6 +186,7 @@ def _py_texts() -> list[str]:
                 for node in ast.walk(tree)
                 if isinstance(node, ast.Constant)
                 and isinstance(node.value, str)
+                and "{" not in node.value  # not a template a test fills in
                 and infer_product(node.value)
             )
     return out
@@ -238,7 +235,7 @@ def collect_candidates() -> list[tuple[str, str]]:
 
 def lint_all(candidates: list[tuple[str, str]]) -> list[Linted]:
     """
-    Lint every candidate under every profile its product supports.
+    Lint every candidate.
 
     Parameters
     ----------
@@ -250,28 +247,24 @@ def lint_all(candidates: list[tuple[str, str]]) -> list[Linted]:
     list[Linted]
         One row per successful lint run.
     """
-    profiles = load_lint_profiles()
     out: list[Linted] = []
     for text, product in candidates:
-        for profile_id, spec in profiles.items():
-            if product not in spec.products:
-                continue
-            try:
-                report = lint(text, product=product, profile=profile_id)
-            except ValueError:
-                continue
-            row = Linted(text=text, product=product, profile=profile_id)
-            for issue in report.issues:
-                row.codes.setdefault(issue.code, issue.message)
-            row.errors = sum(1 for i in report.issues if i.severity == "error")
-            row.total = len(report.issues)
-            out.append(row)
+        try:
+            report = lint(text, product=product)
+        except ValueError:
+            continue
+        row = Linted(text=text, product=product)
+        for issue in report.issues:
+            row.codes.setdefault(issue.code, issue.message)
+        row.errors = sum(1 for i in report.issues if i.severity == "error")
+        row.total = len(report.issues)
+        out.append(row)
     return out
 
 
-def _fail_key(row: Linted) -> tuple[bool, bool, bool, int, int, int]:
+def _fail_key(row: Linted) -> tuple[bool, bool, int, int, int]:
     """
-    Sort key: annex3 first, single short report, fewest other findings.
+    Sort key: single short report, fewest other findings.
 
     Parameters
     ----------
@@ -284,7 +277,6 @@ def _fail_key(row: Linted) -> tuple[bool, bool, bool, int, int, int]:
         Sort key.
     """
     return (
-        row.profile != "annex3",
         looks_like_ahl(row.text),
         len(row.text) > SHORT_LEN,
         row.errors,
@@ -316,10 +308,7 @@ def _pick_pass(
     options = [
         r
         for r in pool
-        if r.product == fail.product
-        and r.profile == fail.profile
-        and code not in r.codes
-        and r.text != fail.text
+        if r.product == fail.product and code not in r.codes and r.text != fail.text
     ]
     if not options:
         return None
@@ -374,7 +363,7 @@ def build_entry(code: str, runs: list[Linted]) -> dict[str, str] | None:
             )
         return {
             "product": fail.product,
-            "profile": fail.profile,
+            "profile": "annex3",
             "fail": fail.text,
             "fail_why": short_why(
                 fail.codes[code], by_code(code).message_template, fail.product

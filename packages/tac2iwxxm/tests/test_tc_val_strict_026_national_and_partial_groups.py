@@ -11,19 +11,17 @@ import sys
 from pathlib import Path
 
 import pytest
-from iwxxm_validate import rust_available, validate_iwxxm
+from iwxxm_validate import validate_iwxxm
 from tac2iwxxm.completeness import lost_words
 
 from tac2iwxxm import ConvertResult, convert
 
 sys.path.insert(0, str(Path(__file__).parent / "fixtures"))
 
-from advisory_line_helpers import FIXTURES, VAA
+from advisory_line_helpers import VAA
 from left_out_text_helpers import left_out
 
-US = {"profile": "iwxxm_us", "iwxxm_version": "2025-2"}
-CANADA = {"profile": "ca_eccc", "iwxxm_version": "3.0.0"}
-CODES = "https://codes.nws.noaa.gov/NWSI-10-811/SIGMETWeatherPhenomena/"
+ICAO = {"profile": "annex3", "iwxxm_version": "2025-2"}
 
 
 def _lost(result: ConvertResult, tac: str) -> list[str]:
@@ -36,7 +34,7 @@ def _convert(tac: str, product: str, options: dict[str, str]) -> tuple[ConvertRe
     """Convert, and make sure that the document obeys the schema and the rules of the profile."""
     result = convert(tac, product=product, **options)
     xml = str(result.xml)
-    report = validate_iwxxm(xml, iwxxm_version=options["iwxxm_version"], profile=options["profile"], product=product)
+    report = validate_iwxxm(xml, iwxxm_version=options["iwxxm_version"], profile=options["profile"])
     assert [issue.message for issue in report.issues if issue.severity == "error"] == []
     return result, xml
 
@@ -48,48 +46,19 @@ def _convective(text: str) -> str:
     )
 
 
-@pytest.mark.parametrize(
-    ("hazard", "code"),
-    [
-        ("AREA TS", "AreaTS"),
-        ("AREA SEV TS", "AreaSvrTS"),
-        ("AREA EMBD TS", "AreaEmbeddedTS"),
-        ("AREA SEV EMBD TS", "AreaSvrEmbeddedTS"),
-        ("LINE TS", "LineTS"),
-        ("LINE SEV TS", "LineSvrTS"),
-        ("LINE EMBD TS", "LineEmbeddedTS"),
-        ("LINE SEV EMBD TS", "LineSvrEmbeddedTS"),
-        ("ISOL TS", "IsolatedTS"),
-        ("ISOL SEV TS", "IsolatedSvrTS"),
-        ("ISOL EMBD TS", "IsolatedEmbeddedTS"),
-        ("ISOL SEV EMBD TS", "IsolatedSvrEmbeddedTS"),
-    ],
-)
-def test_convective_hazard_has_its_own_code(hazard: str, code: str) -> None:
-    tac = _convective(f"{hazard} MOV FROM 21055KT")
-    result, xml = _convert(tac, "SIGMET", US)
-    assert f'<iwxxm-us:weatherPhenomenon xlink:href="{CODES}{code}"/>' in xml
-    assert 'SIGMETWeatherHazards tag="11C"' in xml
+@pytest.mark.parametrize("shape", ["AREA", "LINE", "ISOL"])
+@pytest.mark.parametrize("kind", ["TS", "SEV TS", "EMBD TS", "SEV EMBD TS"])
+def test_convective_hazard_is_named_as_left_out(shape: str, kind: str) -> None:
+    tac = _convective(f"{shape} {kind} MOV FROM 21055KT")
+    result, xml = _convert(tac, "SIGMET", ICAO)
     assert '<iwxxm:directionOfMotion uom="deg">210</iwxxm:directionOfMotion>' in xml
     assert '<iwxxm:speedOfMotion uom="[kn_i]">55</iwxxm:speedOfMotion>' in xml
-    assert _lost(result, tac) == []
-    # The NWS list is part of the US profile only.
-    assert hazard in left_out(convert(tac, product="SIGMET"), tac)
+    assert f"{shape} {kind}" in left_out(result, tac)
 
 
-def test_convective_hazard_that_is_not_in_the_list_is_not_guessed() -> None:
+def test_convective_hazard_of_another_shape_is_named_as_left_out() -> None:
     tac = _convective("DVLPG TS MOV FROM 21055KT")
-    result, xml = _convert(tac, "SIGMET", US)
-    assert 'SIGMETWeatherHazards tag="11C"' in xml
-    assert CODES not in xml
-    assert "DVLPG TS" in left_out(result, tac)
-
-
-def test_convective_profile_gives_no_warning_for_what_it_writes() -> None:
-    tac = _convective("AREA TS MOV FROM 21055KT")
-    result = convert(tac, product="SIGMET", profile="us_nws_convective_sigmet", iwxxm_version="2025-2")
-    assert f"{CODES}AreaTS" in str(result.xml)
-    assert _lost(result, tac) == []
+    assert "DVLPG TS" in left_out(convert(tac, product="SIGMET"), tac)
 
 
 METAR = "METAR TTPP 111800Z 09012KT 9999 R27///// FEW022 31/24 Q1013 NOSIG="
@@ -149,121 +118,3 @@ def _ash(kind: str, cloud: str) -> str:
     )
     assert count == 1
     return tac
-
-
-@pytest.mark.parametrize("kind", ["OBS", "EST"])
-def test_canada_keeps_the_ash_time_when_there_is_no_observation(kind: str) -> None:
-    tac = _ash(kind, "NOT AVBL")
-    result = convert(tac, product="VAA", **CANADA)
-    xml = str(result.xml)
-    assert f"<iwxxm-ca:humanReadableText>{kind} VA DTG: 11/1720Z</iwxxm-ca:humanReadableText>" in xml
-    assert "11/1720Z" not in _lost(result, tac)
-    # Text for people is not in the international report, so the warning stays there.
-    assert "11/1720Z" in _lost(convert(tac, product="VAA", iwxxm_version="2023-1"), tac)
-
-
-def test_canada_writes_no_text_when_the_observation_has_its_time() -> None:
-    assert "humanReadableText" not in str(convert(VAA, product="VAA", **CANADA).xml)
-
-
-@pytest.mark.parametrize(("name", "chart"), [("airmet_gfa", "GFACN31"), ("airmet_gfa_sfc_vis", "GFACN32")])
-def test_canada_writes_the_chart_of_an_airmet(name: str, chart: str) -> None:
-    tac = (FIXTURES / f"profiles/CA_ECCC/AIRMET/valid/{name}.tac").read_text(encoding="utf-8")
-    result = convert(tac, product="AIRMET", **CANADA)
-    xml = str(result.xml)
-    assert f"<iwxxm-ca:humanReadableText>{chart}</iwxxm-ca:humanReadableText>" in xml
-    assert _lost(result, tac) == []
-
-
-def _us_airmet(freezing_levels: str) -> str:
-    return f"YUDD AIRMET 2 VALID 151520/152100 YUSO-\nYUDD SHANLON FIR MOD ICE OBS SFC/FL120 STNR NC\n{freezing_levels}"
-
-
-def _levels(xml: str) -> list[tuple[str, str, str]]:
-    """Height, multiple levels and kind of line of each freezing level of the AIRMET."""
-    return [
-        (
-            (re.findall(r'<aixm:upperLimit uom="FL">(\d+)<', isopleth) or ["SFC"])[0],
-            re.findall(r"multipleLevels>(\w+)<", isopleth)[0],
-            (re.findall(r"<iwxxm-us:(\w+)Boundary>", isopleth) or [""])[0],
-        )
-        for isopleth in re.findall(r"<iwxxm-us:isopleth>.*?</iwxxm-us:isopleth>", xml, re.DOTALL)
-    ]
-
-
-@pytest.mark.parametrize(
-    ("text", "levels", "lost"),
-    [
-        (
-            "FRZLVL...RANGING FROM 040-120 ACRS AREA\n040 ALG SNY-ANW-30W OBH-50S FSD",
-            [("40", "false", ""), ("120", "false", ""), ("40", "false", "open")],
-            [],
-        ),
-        (
-            "FRZLVL...RANGING FROM SFC-120 ACRS AREA\nSFC ALG SNY-ANW-FSD\n080 ALG SNY-ANW-FSD-SNY",
-            [("SFC", "false", ""), ("120", "false", ""), ("SFC", "false", "open"), ("80", "false", "closed")],
-            [],
-        ),
-        (
-            "FRZLVL...MULT FRZLVL 015-085 BOUNDED BY SNY-ANW-FSD",
-            [("15", "true", "closed"), ("85", "true", "closed")],
-            [],
-        ),
-        ("FRZLVL...MULT FRZLVL 015-085", [("15", "true", ""), ("85", "true", "")], []),
-        # A place that is not in the table, or one place only, gives no line.
-        ("FRZLVL...040 ALG SNY-ZZZ-ANW", [("40", "false", "")], ["SNY-ZZZ-ANW"]),
-        ("FRZLVL...040 ALG SNY", [("40", "false", "")], ["SNY"]),
-        ("FRZLVL...040 ALG 12345", [("40", "false", "")], ["12345"]),
-        (
-            "FRZLVL...MULT FRZLVL 015-085 BOUNDED BY SNY-ZZZ-ANW",
-            [("15", "true", ""), ("85", "true", "")],
-            ["SNY-ZZZ-ANW"],
-        ),
-    ],
-)
-def test_freezing_levels_of_a_us_airmet(text: str, levels: list[tuple[str, str, str]], lost: list[str]) -> None:
-    tac = _us_airmet(text)
-    result, xml = _convert(tac, "AIRMET", US)
-    assert _levels(xml) == levels
-    assert _lost(result, tac) == lost
-
-
-def test_open_freezing_level_does_not_return_to_its_start() -> None:
-    _, xml = _convert(_us_airmet("FRZLVL...040 ALG SNY-ANW-30W OBH-50S FSD"), "AIRMET", US)
-    line = re.findall(r"openBoundary>\s*<gml:posList[^>]*>([^<]+)<", xml)[0].split()
-    assert len(line) == 8
-    assert line[:2] != line[-2:]
-
-
-@pytest.mark.parametrize(
-    "name", ["airmet_frzlvl_section", "airmet_ice_outlook", "airmet_waus_multisection", "airmet_zulu_updt_ice"]
-)
-def test_us_airmet_references_are_valid(name: str) -> None:
-    tac = (FIXTURES / f"profiles/US_FAA_NWS/AIRMET/valid/{name}.tac").read_text(encoding="utf-8")
-    result, _ = _convert(tac, "AIRMET", US)
-    named = " ".join(_lost(result, tac))
-    assert not re.search(r"2100-0300|2100/0300|\b(?:040|060|100|120)\b|FSD", named)
-
-
-def test_outlook_period_that_is_not_in_the_document_is_named() -> None:
-    tac = (FIXTURES / "profiles/US_FAA_NWS/AIRMET/valid/airmet_waus_multisection.tac").read_text(encoding="utf-8")
-    xml = str(convert(tac, product="AIRMET", **US).xml)
-    broken = re.sub(r"T03:00:00Z", "T04:00:00Z", xml)
-    assert broken != xml
-    assert "2100-0300" in [word.group() for word in lost_words(tac, "AIRMET", broken)]
-
-
-def test_canada_writes_no_text_for_an_airmet_without_a_chart() -> None:
-    tac = (FIXTURES / "profiles/CA_ECCC/AIRMET/valid/airmet_gfa.tac").read_text(encoding="utf-8")
-    assert "humanReadableText" not in str(convert(tac.replace(" RMK GFACN31", ""), product="AIRMET", **CANADA).xml)
-
-
-@pytest.mark.parametrize("name", ["airmet_gfa", "airmet_gfa_sfc_vis", "OBS", "EST"])
-def test_canadian_text_is_valid(name: str) -> None:
-    if not rust_available():
-        pytest.skip("Canadian extensions need iwxxm_validate._rust (make build-iwxxm-validate-native)")
-    if name in {"OBS", "EST"}:
-        _convert(_ash(name, "NOT AVBL"), "VAA", CANADA)
-    else:
-        tac = (FIXTURES / f"profiles/CA_ECCC/AIRMET/valid/{name}.tac").read_text(encoding="utf-8")
-        _convert(tac, "AIRMET", CANADA)

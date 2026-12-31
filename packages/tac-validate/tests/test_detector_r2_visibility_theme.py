@@ -8,14 +8,13 @@ from pathlib import Path
 import pytest
 from tac_validate.detectors import (
     DetectorError,
-    _parse_preprocess,
     load_detector_catalog,
     load_detector_pack,
     run_detector_pack,
     run_r2_visibility_detectors,
     run_theme_pack,
 )
-from tac_validate.theme_checks import lint_profile
+from tac_validate.detectors.parse_rules import _parse_preprocess
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 _MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
@@ -40,15 +39,9 @@ def _r2_cases() -> list[dict[str, object]]:
 
 
 def test_detector_error_matrix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from tac_validate.detectors import (
-        EmitSpec,
-        PreprocessSpec,
-        _emit_issue,
-        _parse_emit,
-        _prepare_window,
-        _re_flags,
-        _resolve_python,
-    )
+    from tac_validate.detectors import EmitSpec, PreprocessSpec
+    from tac_validate.detectors.parse_rules import _parse_emit, _re_flags
+    from tac_validate.detectors.window import emit_issue, prepare_window, resolve_python
 
     with pytest.raises(DetectorError, match="flags entries"):
         _re_flags([1])
@@ -106,20 +99,20 @@ def test_detector_error_matrix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
             load_detector_pack(path)
 
     with pytest.raises(DetectorError, match="python:"):
-        _resolve_python("notpython:x")
+        resolve_python("notpython:x")
     with pytest.raises(DetectorError, match="module:attr"):
-        _resolve_python("python:onlymodule")
+        resolve_python("python:onlymodule")
     with pytest.raises(DetectorError, match="module:attr"):
-        _resolve_python("python:mod:")
+        resolve_python("python:mod:")
     with pytest.raises(DetectorError, match="module:attr"):
-        _resolve_python("python::attr")
+        resolve_python("python::attr")
     with pytest.raises(DetectorError, match="not callable"):
-        _resolve_python("python:tac_validate.detectors:ENV_DETECTOR_DIR")
+        resolve_python("python:tac_validate.detectors:ENV_DETECTOR_DIR")
 
-    window, off = _prepare_window("ABC=", PreprocessSpec(strip_terminator=True, before="ZZ"))
+    window, off = prepare_window("ABC=", PreprocessSpec(strip_terminator=True, before="ZZ"))
     assert window == "ABC"
     assert off == 0
-    window2, off2 = _prepare_window("ABC=RMK FOO", PreprocessSpec(strip_terminator=True, before="RMK"))
+    window2, off2 = prepare_window("ABC=RMK FOO", PreprocessSpec(strip_terminator=True, before="RMK"))
     assert "RMK" not in window2
     assert off2 == 0
     emit = EmitSpec(
@@ -133,7 +126,7 @@ def test_detector_error_matrix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
     m = _re.search(r"(a)", "a")
     assert m is not None
-    issue = _emit_issue(emit, product="METAR", body_start=0, body_end=1, window_offset=0, match=m)
+    issue = emit_issue(emit, product="METAR", body_start=0, body_end=1, window_offset=0, match=m)
     assert issue.code == "INVALID_VISIBILITY"
 
     monkeypatch.setenv("TAC_VALIDATE_DETECTOR_DIR", str(tmp_path / "missing-dir-file"))
@@ -298,20 +291,10 @@ def test_extension_header_layers_detector_rules(tmp_path: Path, monkeypatch: pyt
     assert rules["missing_visibility"].on_fail.message_template == "{product} overlay"
     assert "extra_group" in rules
     assert "invalid_visibility" in rules
-    other = load_detector_catalog("iwxxm_us")
+    other = load_detector_catalog("other")
     assert all(rule.id != "extra_group" for rule in other["metar-speci-r2-visibility"].rules)
-    annex3 = lint_profile.set("annex3")
-    try:
-        layered = run_theme_pack("metar-speci-r2-visibility", "METAR X=", "METAR")
-    finally:
-        lint_profile.reset(annex3)
+    layered = run_theme_pack("metar-speci-r2-visibility", "METAR X=", "METAR")
     assert any(issue.message == "METAR overlay" for issue in layered)
-    other_profile = lint_profile.set("iwxxm_us")
-    try:
-        plain = run_theme_pack("metar-speci-r2-visibility", "METAR X=", "METAR")
-    finally:
-        lint_profile.reset(other_profile)
-    assert all(issue.message != "METAR overlay" for issue in plain)
 
     (overlay / "layer.yaml").write_text(
         "schema_version: 1\nid: metar-speci-r2-visibility\nstage: token\nproducts: [METAR]\n"

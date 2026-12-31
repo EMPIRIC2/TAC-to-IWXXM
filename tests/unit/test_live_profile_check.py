@@ -86,8 +86,8 @@ def test_schema_parse_is_separate_from_document_errors(tmp_path: Path) -> None:
         for feed, product in REQUIRED_FEEDS
     ]
 
-    def _split(bulletin: Bulletin, profile: ProfileTarget) -> list[Finding]:
-        if bulletin.feed == "awc-metar" and profile.profile_id == "CA_ECCC":
+    def _split(bulletin: Bulletin, _profile: ProfileTarget) -> list[Finding]:
+        if bulletin.feed == "awc-metar":
             return [
                 Finding(
                     check="schema",
@@ -117,7 +117,6 @@ def test_schema_parse_is_separate_from_document_errors(tmp_path: Path) -> None:
                 "TCA",
                 "VONA",
             ),
-            _profile("CA_ECCC", "METAR"),
         ),
         check=_split,
         summary_path=summary_path,
@@ -207,14 +206,14 @@ def test_missing_required_feed_fails(
     assert "failure MISSING_FEED jma-vaac" in capsys.readouterr().out
 
 
-def test_one_report_runs_under_each_profile_that_lists_the_product(
+def test_one_report_runs_per_feed_when_the_profile_lists_the_product(
     tmp_path: Path,
 ) -> None:
-    """One bulletin per feed is checked once per matching semantic profile."""
-    seen: list[tuple[str, str]] = []
+    """One bulletin per feed is checked once, for a listed product only."""
+    seen: list[str] = []
 
-    def _record(bulletin: Bulletin, profile: ProfileTarget) -> list[Finding]:
-        seen.append((bulletin.feed, profile.profile_id))
+    def _record(bulletin: Bulletin, _profile: ProfileTarget) -> list[Finding]:
+        seen.append(bulletin.feed)
         return []
 
     bulletins = [
@@ -223,29 +222,18 @@ def test_one_report_runs_under_each_profile_that_lists_the_product(
     ]
     run_check(
         bulletins,
-        profiles=(
-            _profile("ICAO_2025", "METAR", "TAF", "SIGMET", "VAA"),
-            _profile("JP_JMA", "VAA"),
-            _profile("US_FAA_NWS", "METAR"),
-        ),
+        profiles=(_profile("ICAO_2025", "METAR", "VAA"),),
         check=_record,
         summary_path=tmp_path / "summary.json",
     )
-    assert ("jma-vaac", "ICAO_2025") in seen
-    assert ("jma-vaac", "JP_JMA") in seen
-    assert ("awc-metar", "US_FAA_NWS") in seen
-    assert ("awc-metar", "JP_JMA") not in seen
-    assert seen.count(("awc-metar", "ICAO_2025")) == 1
+    assert seen == ["awc-metar", "noaa-vaa", "jma-vaac"]
 
 
 def test_load_semantic_profiles_skips_exchange_and_stubs() -> None:
     """Only implemented semantic profiles are targets. GLOBAL_AFS is exchange."""
     profiles = load_semantic_profiles()
     ids = {profile.profile_id for profile in profiles}
-    assert "ICAO_2025" in ids
-    assert "CA_ECCC" in ids
-    assert "GLOBAL_AFS" not in ids
-    assert "APAC_ROBEX" not in ids
+    assert ids == {"ICAO_2025"}
 
 
 def test_stdout_names_schema_parse_on_its_own_line(
@@ -266,7 +254,7 @@ def test_stdout_names_schema_parse_on_its_own_line(
         bulletins,
         profiles=(
             _profile(
-                "CA_ECCC",
+                "ICAO_2025",
                 "METAR",
                 "TAF",
                 "SIGMET",
@@ -422,40 +410,3 @@ def test_annex3_metar_engine_check_has_no_error() -> None:
         ProfileTarget(profile_id="ICAO_2025", emit_key="annex3", products=("METAR",)),
     )
     assert [item for item in findings if item.severity == "error"] == []
-
-
-def test_national_profile_does_not_report_missing_engine() -> None:
-    """A profile with no lint or schema module is checked with the Annex 3 engine."""
-    bulletin = Bulletin(
-        feed="awc-metar",
-        product="METAR",
-        text="METAR EGLL 231520Z 21008KT 9999 FEW030 12/08 Q1020 NOSIG=",
-    )
-    findings = engine_check(
-        bulletin,
-        ProfileTarget(profile_id="AU_BOM", emit_key="au_bom", products=("METAR",)),
-    )
-    codes = {item.code for item in findings if item.severity == "error"}
-    assert "LINT_ERROR" not in codes
-    assert "INVALID_PROFILE" not in codes
-    assert codes == set()
-
-
-def test_canada_uses_annex3_when_national_lint_does_not_apply() -> None:
-    """Canada lint does not cover SIGMET; the check uses Annex 3 rules."""
-    bulletin = Bulletin(
-        feed="awc-sigmet-intl",
-        product="SIGMET",
-        text=(
-            "YUDD SIGMET 2 VALID 101200/101600 YUSO - YUDD FIR SEV TURB FCST "
-            "WI N2700 E01700 - N2700 E02000 - N2500 E02000 - N2500 E01700 - "
-            "N2700 E01700 FL250/370 MOV E 20KT NC="
-        ),
-    )
-    findings = engine_check(
-        bulletin,
-        ProfileTarget(profile_id="CA_ECCC", emit_key="ca_eccc", products=("SIGMET",)),
-    )
-    messages = " ".join(item.message for item in findings)
-    assert "not applicable" not in messages
-    assert "UNSUPPORTED_PROFILE" not in {item.code for item in findings}

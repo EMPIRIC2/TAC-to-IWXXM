@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Ensure iwxxm-validate PyO3 is built for CA_ECCC 3.0.0 XSD (xmloxide + catalog roots).
-# EV-068: quality packs and tac2iwxxm jobs call validate() on ca_eccc goldens; without
-# native extension, Python/lxml hits SCHEMA_PARSE_ERROR on GML imports.
+# Build the Rust part of iwxxm-validate: well-formed XML and Schematron (xmloxide).
+# The quality packs and the tac2iwxxm jobs call validate(), which uses it (EV-068).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -19,7 +18,7 @@ if ! command -v rustc >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> Building iwxxm-validate native extension (CA_ECCC XSD gate)"
+echo "==> Building iwxxm-validate native extension"
 "${UV}" pip install maturin
 (
   cd packages/iwxxm-validate

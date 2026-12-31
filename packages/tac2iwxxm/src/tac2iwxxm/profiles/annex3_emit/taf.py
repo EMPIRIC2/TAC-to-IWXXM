@@ -92,14 +92,13 @@ def _taf_period(ir: dict[str, Any], *, from_key: str = "valid") -> tuple[str, st
     tuple[str, str]
         Return value.
     """
-    from tac2iwxxm.time_anchor import period_end_prefix
+    from tac2iwxxm.time_anchor import iso_stamp, period_end_prefix
 
     begin_day = int(ir[f"{from_key}_from_day"])
     end_day = int(ir[f"{from_key}_to_day"])
     legacy = _taf_legacy_prefix(ir)
-    begin_prefix = _taf_time_prefix(ir, begin_day)
     end_prefix = period_end_prefix(ir, begin_day, end_day, legacy=legacy)
-    begin = f"{begin_prefix}-{begin_day:02d}T{int(ir[f'{from_key}_from_hour']):02d}:00:00Z"
+    begin = iso_stamp(ir, begin_day, int(ir[f"{from_key}_from_hour"]), 0, legacy=legacy, period_start_day=begin_day)
     end = f"{end_prefix}-{end_day:02d}T{int(ir[f'{from_key}_to_hour']):02d}:00:00Z"
     return begin, end
 
@@ -336,12 +335,6 @@ def _taf_visibility_block(fcst: dict[str, Any]) -> str:
     str
         XML fragment, or empty when no visibility should be emitted.
     """
-    display_uom = fcst.get("visibility_display_uom")
-    if isinstance(display_uom, str):
-        vis = f'      <iwxxm:prevailingVisibility uom="{display_uom}">{fcst["visibility_display_value"]}</iwxxm:prevailingVisibility>\n'
-        if fcst.get("visibility_above"):
-            vis += "      <iwxxm:prevailingVisibilityOperator>ABOVE</iwxxm:prevailingVisibilityOperator>\n"
-        return vis
     if fcst.get("visibility_m") is not None:
         vis = f'      <iwxxm:prevailingVisibility uom="m">{fcst["visibility_m"]}</iwxxm:prevailingVisibility>\n'
         if fcst.get("visibility_above"):
@@ -356,12 +349,7 @@ def _taf_visibility_block(fcst: dict[str, Any]) -> str:
     return ""
 
 
-def emit_taf_annex3(
-    ir: dict[str, Any],
-    *,
-    iwxxm_version: str,
-    forecast_extension: str = "",
-) -> str:
+def emit_taf_annex3(ir: dict[str, Any], *, iwxxm_version: str) -> str:
     """
     Emit a minimal IWXXM TAF document for the annex3 profile.
 
@@ -372,9 +360,6 @@ def emit_taf_annex3(
 
     iwxxm_version : str
         IWXXM release line.
-
-    forecast_extension : str, optional
-        Forecast extension XML.
 
     Returns
     -------
@@ -470,7 +455,7 @@ def emit_taf_annex3(
     base_fcst = f"""  <iwxxm:baseForecast>
     <iwxxm:MeteorologicalAerodromeForecast gml:id="fcst.base.{station.lower()}" cloudAndVisibilityOK="{cavok}">
       <iwxxm:phenomenonTime xlink:href="{base_forecast_phenomenon_href()}"/>
-{vis}{wind}{weather}{cloud}{_taf_temperature_block(ir)}{forecast_extension}    </iwxxm:MeteorologicalAerodromeForecast>
+{vis}{wind}{weather}{cloud}{_taf_temperature_block(ir)}    </iwxxm:MeteorologicalAerodromeForecast>
   </iwxxm:baseForecast>
 """
     changes = _taf_change_forecasts(ir, station)
