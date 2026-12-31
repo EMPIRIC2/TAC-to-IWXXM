@@ -3,19 +3,13 @@
 # Excluded entirely: iwxxm_xsd (), frontend generated/, components/ui/.
 
 apps/backend/src/api.py  # 586
-apps/backend/src/clients/aviation_weather_client.py  # 828
 apps/backend/src/clients/wmo_codelists_client.py  # 563
-apps/backend/src/config/iwxxm_versions.py  # 817
 apps/backend/src/schemas/validation.py  # 796
 apps/backend/src/services/airport_reconciliation.py  # 567
-apps/backend/src/services/live_map_cache.py  # 641
-apps/backend/src/services/live_map_refresh.py  # 627
 apps/backend/src/services/schema_discovery_poller.py  # 582
 apps/backend/src/services/schema_mirror_service.py  # 506
-apps/backend/src/services/validation_orchestrator.py  # 527
 apps/backend/src/testing/metar_test_generator.py  # 733
 apps/backend/src/utilities/codelist_parser.py  # 711
-apps/backend/src/utilities/observability.py  # 777
 apps/backend/src/utilities/schema_registry.py  # 516
 apps/backend/src/validation/semantic_rules.py  # 888
 apps/backend/tests/edge_cases/test_task_3_4_failure_categorization.py  # 521
@@ -32,12 +26,10 @@ apps/backend/tests/unit/test_work_session_service_unit.py  # 575
 apps/frontend/src/app/App.test.tsx  # 872
 apps/frontend/src/app/components/LiveWorldMap.test.tsx  # 737
 apps/frontend/src/app/components/LiveWorldMap.tsx  # 867
-apps/frontend/src/utils/airportsData.ts  # 1056
 apps/frontend/src/utils/api.test.ts  # 1750
 apps/frontend/src/utils/api.ts  # 1055
 apps/frontend/src/utils/liveMap.test.ts  # 546
 apps/frontend/src/utils/liveMap.ts  # 929
-apps/frontend/src/utils/operatorVisibleCopy.ts  # 949
 apps/frontend/supabase/functions/make-server-2e3cda33/index.ts  # 1033
 apps/frontend/supabase/functions/server/index.ts  # 801
 apps/frontend/supabase/functions/server/index.tsx  # 780

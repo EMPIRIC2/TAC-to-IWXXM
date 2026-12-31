@@ -11,7 +11,7 @@ on:
       - "vendor/schemas/iwxxm/**"
       - "vendor/schemas/iwxxm-us/**"
       - "vendor/manifest.json"
-      - "apps/backend/src/config/iwxxm_versions.py"
+      - "apps/backend/src/config/iwxxm_versions/**"
       - "packages/tac2iwxxm/src/tac2iwxxm/profiles/iwxxm_us.py"
       - "packages/tac2iwxxm/tests/test_tc_f6_003_metar_speci_iwxxm_us.py"
       - "packages/tac2iwxxm/tests/test_tc_f6_020_021_metar_speci_annex3.py"

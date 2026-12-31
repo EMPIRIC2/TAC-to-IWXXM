@@ -2,7 +2,7 @@
 """
 Export IWXXM supported-versions SoT to committed JSON for FE + OpenAPI/CI.
 
-Source: ``apps/backend/src/config/iwxxm_versions.py`` (``DEFAULT_VERSION``,
+Source: ``apps/backend/src/config/iwxxm_versions/releases.py`` (``DEFAULT_VERSION``,
 ``SUPPORTED_VERSIONS[*].status`` → ``role``).
 
 Output: ``apps/frontend/src/generated/iwxxm_versions.json``

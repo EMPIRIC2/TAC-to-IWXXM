@@ -102,7 +102,7 @@ backend/
 │   ├── __main__.py                      # Entry point
 │   ├── api.py                           # FastAPI app (84% coverage)
 │   ├── config/
-│   │   └── iwxxm_versions.py            # NEW: IWXXM version configuration
+│   │   └── iwxxm_versions/              # NEW: IWXXM version configuration
 │   ├── schemas/
 │   │   └── iwxxm_validation.py          # IWXXM validation (92%)
 │   ├── utilities/
@@ -131,7 +131,7 @@ Overall: 475+ tests passing, 70%+ coverage
 Module Coverage:
   src/schemas/__init__.py            100% ✅
   src/utilities/__init__.py          100% ✅
-  src/config/iwxxm_versions.py       100% ✅ (NEW)
+  src/config/iwxxm_versions/         100% ✅ (NEW)
   src/utilities/schema_registry.py    98% ✅ (NEW)
   src/utilities/gifts_adapter.py      95% ✅ (NEW)
   src/utilities/codelist_parser.py    92% ✅ (NEW)
@@ -258,7 +258,7 @@ The answer is `{"ok": true, "reports": [{"ok": true, "tac": "...", "iwxxm": "...
 
 ### Core Modules (NEW in Phase 10)
 
-**1. Version Configuration** (`src/config/iwxxm_versions.py`)
+**1. Version Configuration** (`src/config/iwxxm_versions/`)
 
 - Centralized version metadata
 - Supported versions: 2025-2 (latest), 2023-1 (previous)
