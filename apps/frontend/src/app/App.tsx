@@ -33,6 +33,7 @@ import { dropUnknownStoredTheme } from '@/utils/storedTheme';
 import { requireApiBaseUrl } from '@/utils/apiBase';
 import type { WorkSession } from '@metar/shared';
 import { migrateGuestSessionStorageToIndexedDb } from '@/utils/localWorkSessionStore';
+import { openWorkSession } from '@/utils/workStore';
 import { useAppRoute } from '@/hooks/useAppRoute';
 import { useAuthSession } from '@/hooks/useAuthSession';
 import type { AppView } from '@/utils/appRoutes';
@@ -73,7 +74,7 @@ function App() {
   const [catalogFocusCode, setCatalogFocusCode] = useState<string | null>(null);
   const [glossaryFocusTermId, setGlossaryFocusTermId] = useState<string | null>(null);
   const [registeredEmail, setRegisteredEmail] = useState('');
-  /** TAC handed off from Live map / Map Send or History → Convert. */
+  /** TAC handed off from Live map or Live feed → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
   /** The pending report came from Live feed: convert it and open Results. */
   const [pendingOpensResults, setPendingOpensResults] = useState(false);
@@ -147,8 +148,7 @@ function App() {
   };
 
   const handleLoadWorkSession = (session: WorkSession) => {
-    setPendingMapTac(session.manual_tac);
-    setPendingOpensResults(false);
+    openWorkSession(session);
     setCurrentView('converter');
   };
 

@@ -518,6 +518,7 @@ vi.mock('./components/beta/map/LiveMapPage', () => ({
 import App from './App';
 import { acknowledgeSiteTerms } from '@/utils/privacyPreferences';
 import { DISPLAY_PREFERENCES_STORAGE_KEY } from '@/utils/displayPreferences';
+import { getWorkState } from '@/utils/workStore';
 
 /** Turn on "Show Beta features" so the menu lists the Beta pages (FR-083). */
 function showBetaPages() {
@@ -713,9 +714,11 @@ describe('App Component (F31 optional Auth)', () => {
     render(<App />);
     await user.click(screen.getByTestId('open-history'));
     await user.click(screen.getByTestId('open-session'));
-    expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
-      'METAR TTPP 111800Z=',
-    );
+    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    expect(getWorkState()).toMatchObject({
+      draft: 'METAR TTPP 111800Z=',
+      draftSessionId: 'sess-1',
+    });
   });
 
   it('reaches catalog and history from the primary shell nav', async () => {
@@ -832,14 +835,12 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('consume-pending-map-tac')).toHaveTextContent(
       'METAR TTPP',
     );
-    // Opposite state: a History hand-off does not convert on its own.
+    // Opposite state: History hands over no report to convert on its own.
     await user.click(screen.getByTestId('consume-pending-map-tac'));
     await user.click(screen.getByTestId('open-history'));
     await user.click(screen.getByTestId('open-session'));
-    expect(screen.getByTestId('file-converter')).toHaveAttribute(
-      'data-opens-results',
-      'false',
-    );
+    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    expect(screen.queryByTestId('consume-pending-map-tac')).not.toBeInTheDocument();
   });
 
   it('passes the sign-in state to Preferences', async () => {

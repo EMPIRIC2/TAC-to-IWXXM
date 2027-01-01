@@ -16,6 +16,7 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _BACKEND = _REPO_ROOT / "apps" / "backend"
@@ -203,4 +204,45 @@ def test_tc_route_003_unused_tables_drop_and_come_back_empty(
             assert (
                 conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() == 0
             ), table
+    _run_upgrade(url)
+
+
+def _insert_session(engine: Engine, product: str) -> None:
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO tac_work_sessions (user_id, product, status) "
+                "VALUES (gen_random_uuid(), :product, 'finished')"
+            ),
+            {"product": product},
+        )
+
+
+def _session_products(engine: Engine) -> list[str]:
+    query = "SELECT product FROM tac_work_sessions ORDER BY product"
+    with engine.connect() as conn:
+        return list(conn.execute(text(query)).scalars())
+
+
+@pytest.mark.integration
+def test_work_sessions_accept_vona(alembic_database_url: str) -> None:
+    """History saves VONA as VONA; rows that are there stay as they are (FR-061, FR-088)."""
+    url = alembic_database_url
+    engine = create_engine(url)
+    _empty_database(engine)
+    _run_upgrade(url, "20261228_0046")
+    before = _schema(engine)
+    _insert_session(engine, "sigmet")
+    with pytest.raises(IntegrityError):
+        _insert_session(engine, "vona")
+
+    _run_upgrade(url)
+    _insert_session(engine, "vona")
+    assert _session_products(engine) == ["sigmet", "vona"]
+    with pytest.raises(IntegrityError):
+        _insert_session(engine, "other")
+
+    command.downgrade(_alembic_config(url), "20261228_0046")
+    assert _schema(engine) == before
+    assert _session_products(engine) == ["sigmet", "sigmet"]
     _run_upgrade(url)

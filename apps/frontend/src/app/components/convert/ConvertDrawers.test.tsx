@@ -339,7 +339,7 @@ describe('Draft and hand-over', () => {
     expect(getWorkState().draft).toBe('METAR');
   });
 
-  it('loads a report handed over from Live map or History', async () => {
+  it('loads a report handed over from Live map', async () => {
     installWorkApi();
     const { onPendingTacConsumed } = renderPage({ pendingTac: 'METAR KJFK 111800Z=' });
     await waitFor(() =>

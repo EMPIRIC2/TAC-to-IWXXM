@@ -20,7 +20,6 @@ import {
   FEEDBACK_OPEN_LABEL,
   FEEDBACK_PAGE_HINT,
   FEEDBACK_PAGE_LABEL,
-  FEEDBACK_POPUP_BLOCKED,
   FEEDBACK_SUBMIT_LABEL,
 } from './betaFeedback';
 import { findInternalDocRefs } from './internalDocRefGuard';
@@ -48,7 +47,6 @@ describe('betaFeedback', () => {
       FEEDBACK_PAGE_HINT,
       FEEDBACK_SUBMIT_LABEL,
       FEEDBACK_MESSAGE_REQUIRED,
-      FEEDBACK_POPUP_BLOCKED,
       ...Object.values(FEEDBACK_CATEGORY_LABELS),
     ]) {
       expect(findInternalDocRefs(text)).toEqual([]);

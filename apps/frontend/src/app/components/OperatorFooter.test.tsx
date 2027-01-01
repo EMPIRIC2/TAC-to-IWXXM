@@ -6,27 +6,18 @@
  * const _ = true;
  */
 
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { toast } from 'sonner';
 
 import { OperatorFooter } from './OperatorFooter';
 import { getApiBaseUrl } from '@/utils/apiBase';
-import {
-  FEEDBACK_MESSAGE_REQUIRED,
-  FEEDBACK_OPEN_LABEL,
-  FEEDBACK_POPUP_BLOCKED,
-} from '@/utils/betaFeedback';
+import { FEEDBACK_MESSAGE_REQUIRED, FEEDBACK_OPEN_LABEL } from '@/utils/betaFeedback';
 import {
   SHELL_FOOTER_LABELS,
   SHELL_GITHUB_URL,
   SHELL_PYPI_URL,
 } from '@/utils/shellNav';
-
-vi.mock('sonner', () => ({
-  toast: { error: vi.fn() },
-}));
 
 describe('OperatorFooter layout', () => {
   it('puts GitHub, PyPI, API, Privacy, Feedback, and Terms on one line', () => {
@@ -120,13 +111,8 @@ describe('OperatorFooter layout', () => {
 });
 
 describe('OperatorFooter feedback', () => {
-  beforeEach(() => {
-    vi.mocked(toast.error).mockClear();
-  });
-
   it('shows Feedback and opens the beta-feedback URL from the dialog', async () => {
     const user = userEvent.setup();
-    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
     render(<OperatorFooter onOpenPrivacy={vi.fn()} onOpenTerms={vi.fn()} />);
 
     const footer = screen.getByTestId('operator-footer');
@@ -164,37 +150,28 @@ describe('OperatorFooter feedback', () => {
     expect(body).not.toMatch(/METAR|<\?xml/);
 
     await user.click(submit);
-    expect(open).toHaveBeenCalledWith(href, '_blank', 'noopener,noreferrer');
-    expect(toast.error).not.toHaveBeenCalled();
     expect(screen.queryByTestId('feedback-dialog')).not.toBeInTheDocument();
-    open.mockRestore();
   });
 
-  it('asks for a message and toasts when the browser blocks the tab', async () => {
+  it('asks for a message, and leaves out the fields that are empty', async () => {
     const user = userEvent.setup();
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
     render(<OperatorFooter onOpenPrivacy={vi.fn()} onOpenTerms={vi.fn()} />);
 
     await user.click(screen.getByRole('button', { name: 'Open feedback' }));
     await user.click(screen.getByTestId('feedback-submit'));
-    expect(open).not.toHaveBeenCalled();
     expect(screen.getByText(FEEDBACK_MESSAGE_REQUIRED)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Message'), 'Need a clearer error');
     await user.clear(screen.getByLabelText('Page (optional)'));
-    await user.click(screen.getByTestId('feedback-submit'));
-    expect(open).toHaveBeenCalledOnce();
-    const blockedUrl = new URL(String(open.mock.calls[0]?.[0]));
-    const body = blockedUrl.searchParams.get('body') ?? '';
-    expect(blockedUrl.searchParams.get('labels')).toBe('beta-feedback');
+    const href = screen.getByTestId('feedback-submit').getAttribute('href') ?? '';
+    const url = new URL(href);
+    const body = url.searchParams.get('body') ?? '';
+    expect(url.searchParams.get('labels')).toBe('beta-feedback');
     expect(body).toContain('Category: Bug');
     expect(body).toContain('Need a clearer error');
     expect(body).not.toContain('Contact:');
     expect(body).not.toContain('Page:');
     expect(body).not.toMatch(/METAR|<\?xml/);
-    expect(toast.error).toHaveBeenCalledWith(FEEDBACK_POPUP_BLOCKED);
-    expect(screen.getByTestId('feedback-dialog')).toBeInTheDocument();
-    open.mockRestore();
   });
 
   it('closes feedback when the dialog close control is used', async () => {
@@ -211,21 +188,5 @@ describe('OperatorFooter feedback', () => {
 
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByTestId('feedback-dialog')).not.toBeInTheDocument();
-  });
-
-  it('submits the feedback form and opens the issue', async () => {
-    const user = userEvent.setup();
-    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
-    render(<OperatorFooter onOpenPrivacy={vi.fn()} onOpenTerms={vi.fn()} />);
-
-    await user.click(screen.getByRole('button', { name: 'Open feedback' }));
-    await user.type(screen.getByLabelText('Message'), 'Form submit path');
-    const form = screen.getByTestId('feedback-dialog').querySelector('form');
-    expect(form).toBeInstanceOf(HTMLFormElement);
-    fireEvent.submit(form as HTMLFormElement);
-
-    expect(open).toHaveBeenCalled();
-    expect(screen.queryByTestId('feedback-dialog')).not.toBeInTheDocument();
-    open.mockRestore();
   });
 });
