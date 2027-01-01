@@ -290,13 +290,13 @@ export async function login(data: LoginRequest): Promise<AuthResponse> {
 }
 
 /**
- * Logout the current user via Supabase Auth.
+ * End the sign-in on this device only.
  * @example
  * const _ = true;
  */
 export async function logout(): Promise<void> {
   try {
-    await getSupabaseClient().auth.signOut();
+    await getSupabaseClient().auth.signOut({ scope: 'local' });
   } catch (error) {
     console.error('Logout error:', error);
   } finally {

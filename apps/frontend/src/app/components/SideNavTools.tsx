@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 import { CircleHelp, User } from 'lucide-react';
+import { toast } from 'sonner';
 
 import type { AppView } from '@/utils/appRoutes';
 import {
@@ -57,12 +58,17 @@ function AccountCard({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const signOut = async (scope: (typeof SHELL_SIGN_OUT_SCOPES)[number]['scope']) => {
-    if (await signOutWithScope(scope)) {
-      setMenuOpen(false);
-      setTimeout(() => {
-        void onLogout();
-      }, 500);
+    if (!(await signOutWithScope(scope))) {
+      return;
     }
+    setMenuOpen(false);
+    if (scope === 'others') {
+      toast.success('Your other devices are signed out.');
+      return;
+    }
+    setTimeout(() => {
+      void onLogout();
+    }, 500);
   };
 
   return (

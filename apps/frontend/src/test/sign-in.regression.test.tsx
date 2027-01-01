@@ -53,6 +53,15 @@ function fakeNetwork(answers: Record<string, unknown>): Call[] {
   return calls;
 }
 
+/** Sign in from the side menu. */
+async function signIn(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByTestId('sign-in-button'));
+  await user.type(screen.getByLabelText('Email'), EMAIL);
+  await user.type(screen.getByLabelText('Password'), 'secret1');
+  await user.click(screen.getByRole('button', { name: 'Sign in to account' }));
+  await screen.findByTestId('logout-button');
+}
+
 /** Open Create account and fill it in. */
 async function fillRegisterPage(user: ReturnType<typeof userEvent.setup>) {
   window.history.replaceState({}, '', '/register');
@@ -127,5 +136,23 @@ describe('sign-in', () => {
         { email: EMAIL, type: 'signup' },
       ),
     );
+  });
+
+  it('keeps this device signed in after "Sign out other devices"', async () => {
+    const user = userEvent.setup();
+    const calls = fakeNetwork({
+      'POST /auth/v1/token': session('first'),
+      'POST /auth/v1/logout': {},
+    });
+    render(<App />);
+    await signIn(user);
+    await user.click(screen.getByTestId('logout-button'));
+    await user.click(screen.getByRole('button', { name: 'Sign out other devices' }));
+    await new Promise((resolve) => setTimeout(resolve, 800));
+
+    expect(screen.getByTestId('logout-button')).toBeInTheDocument();
+    expect(
+      calls.filter((call) => call.path.startsWith('/auth/v1/logout')),
+    ).toMatchObject([{ path: '/auth/v1/logout?scope=others' }]);
   });
 });
