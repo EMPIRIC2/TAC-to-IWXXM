@@ -77,7 +77,7 @@ function mapUser(user: User | null | undefined): AuthUser {
   return {
     id: user?.id || '',
     email: user?.email || '',
-    metadata: (user?.user_metadata || {}) as AuthUser['metadata'],
+    metadata: user?.user_metadata || {},
   };
 }
 
@@ -132,7 +132,7 @@ export async function confirmEmail(data: {
   token_hash: string;
   type?: string;
 }): Promise<AuthResponse> {
-  const type = (data.type || 'email') as EmailOtpType;
+  const type = data.type || 'email';
   const { data: result, error } = await getSupabaseClient().auth.verifyOtp({
     token_hash: data.token_hash,
     type,

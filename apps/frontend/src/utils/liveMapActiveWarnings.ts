@@ -28,7 +28,7 @@ export const LIVE_MAP_WARNING_PRODUCTS = [
  * @example
  * const _ = true;
  */
-export type WarningCard = {
+export interface WarningCard {
   id: string;
   product: string;
   productLabel: string;
@@ -38,9 +38,9 @@ export type WarningCard = {
   severity: number;
   validToMs: number | null;
   placeKey: string;
-};
+}
 
-const PHENOMENA: Array<[RegExp, string]> = [
+const PHENOMENA: [RegExp, string][] = [
   [/\b(?:OBSC|EMBD|FRQ|SQL)?\s*TS(?:GR)?\b/, 'thunderstorms'],
   [/\bSEV TURB\b/, 'severe turbulence'],
   [/\bMOD TURB\b/, 'moderate turbulence'],

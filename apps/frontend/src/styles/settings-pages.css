@@ -946,7 +946,6 @@
     --px: calc(1rem / 14);
 
     line-height: normal;
-
     position: fixed;
     inset: 0;
     z-index: 70;

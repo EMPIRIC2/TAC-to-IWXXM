@@ -57,7 +57,7 @@ export function detectTacProduct(
   tacText: string,
   defaultProduct: TacProduct = 'METAR',
 ): TacProduct {
-  const match = tacText.match(PRODUCT_RE);
+  const match = PRODUCT_RE.exec(tacText);
   if (!match) {
     return defaultProduct;
   }

@@ -29,7 +29,10 @@ export interface FieldStatus {
   text: string;
 }
 
-type Spanned = { start?: number | null; end?: number | null };
+interface Spanned {
+  start?: number | null;
+  end?: number | null;
+}
 
 /** Whether an item of an answer has a place in the text. */
 function hasPlace<T extends Spanned>(item: T): item is T & TextPlace {

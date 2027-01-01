@@ -32,6 +32,5 @@ export interface WorkSessionConversionLog {
  * @example
  * const _ = true;
  */
-export type WorkSessionConversionParams = StoredConverterPreferences & {
-  [key: string]: unknown;
-};
+export type WorkSessionConversionParams = StoredConverterPreferences &
+  Record<string, unknown>;

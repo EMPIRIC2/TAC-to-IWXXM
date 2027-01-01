@@ -28,7 +28,10 @@ type StopWire = Schemas['ConvertStopPoint'];
 export const MAX_TAC_CHARS = 100_000;
 
 /** Item with an optional character span. */
-type Spanned = { start?: number | null; end?: number | null };
+interface Spanned {
+  start?: number | null;
+  end?: number | null;
+}
 /** Moves the span of an item from API offsets to page offsets. */
 type SpanMapper = <T extends Spanned>(item: T) => T;
 

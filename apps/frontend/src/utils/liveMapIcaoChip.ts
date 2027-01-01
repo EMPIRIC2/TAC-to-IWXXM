@@ -7,12 +7,12 @@
 import L from 'leaflet';
 import { pointerSlack } from '@/utils/liveMap';
 
-type PointerPath = {
+interface PointerPath {
   _clickTolerance?: () => number;
   _containsPoint?: (point: L.Point, closed?: boolean) => boolean;
   _point?: L.Point;
   _radius?: number;
-};
+}
 
 /**
  * Keep the pointer on the dot or along the edge. [Corpus: product §F37]
@@ -44,7 +44,7 @@ export function fitPointerTarget(
   }
   if (kind === 'circle') {
     path._containsPoint = function (point: L.Point) {
-      const shape = this as PointerPath;
+      const shape = this;
       if (!shape._point || shape._radius === undefined) {
         return false;
       }

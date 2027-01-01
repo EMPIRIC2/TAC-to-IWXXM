@@ -2,7 +2,7 @@
  * Fixed continent and sub-region markers for the live map.
  */
 
-type MapRegion = {
+interface MapRegion {
   name: string;
   continent: string;
   west: number;
@@ -10,7 +10,7 @@ type MapRegion = {
   east: number;
   north: number;
   anchor: [number, number];
-};
+}
 
 const SUBREGIONS: MapRegion[] = [
   {

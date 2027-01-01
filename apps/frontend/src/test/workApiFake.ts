@@ -85,7 +85,7 @@ export function installWorkApi(routes: FakeRoutes = {}) {
   };
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
-    const key = (Object.keys(PATHS) as Array<keyof FakeRoutes>).find((name) =>
+    const key = (Object.keys(PATHS) as (keyof FakeRoutes)[]).find((name) =>
       url.endsWith(PATHS[name]),
     );
     if (!key) {

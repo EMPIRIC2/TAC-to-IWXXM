@@ -22,7 +22,7 @@ export function importErrorMessage(error: unknown): string {
   if (error instanceof DOMException && error.name === 'QuotaExceededError') {
     return WORK_COPY.storageFull;
   }
-  if (error instanceof Error && /^Not a history file/.test(error.message)) {
+  if (error instanceof Error && error.message.startsWith('Not a history file')) {
     return WORK_COPY.importNotJson;
   }
   return WORK_COPY.importFailed;

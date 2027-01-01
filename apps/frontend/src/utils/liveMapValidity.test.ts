@@ -240,7 +240,7 @@ describe('liveMapValidity — mutation modes', () => {
 });
 
 describe('liveMapValidity — product × filter permutations', () => {
-  const products: Array<{ product: string; tac: string; active: boolean }> = [
+  const products: { product: string; tac: string; active: boolean }[] = [
     {
       product: 'taf',
       tac: 'TAF KJFK 131200Z 1312/1412 18010KT',

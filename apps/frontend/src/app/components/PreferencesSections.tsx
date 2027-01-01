@@ -123,7 +123,7 @@ export function AppearanceSection(props: SectionProps) {
               value={option.id}
               checked={draft.theme === option.id}
               data-testid={`pref-theme-${option.id}`}
-              onChange={() => onChange({ ...draft, theme: option.id as ThemeId })}
+              onChange={() => onChange({ ...draft, theme: option.id })}
             />
             {option.label}
           </label>

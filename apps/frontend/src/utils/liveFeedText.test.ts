@@ -110,7 +110,7 @@ describe('feedNote', () => {
     const item = makeItem({
       result: 'warn',
       warning_count: 2,
-      issues: ['RMK not parsed', 'x', ' '],
+      issues: ['RMK not parsed', 'X', ' '],
     });
     expect(feedNote(item)).toBe('Converted. 2 warnings: RMK not parsed; x.');
   });

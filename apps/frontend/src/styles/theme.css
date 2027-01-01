@@ -307,7 +307,6 @@
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --radius: 2px;
-
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
@@ -322,7 +321,6 @@
   --input-background: var(--card);
   --switch-background: var(--rule);
   --ring: var(--primary);
-
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);

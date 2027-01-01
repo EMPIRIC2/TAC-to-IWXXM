@@ -35,7 +35,7 @@ export const LIVE_MAP_FLAG_NIL = 'NIL';
  * @example
  * const _ = true;
  */
-export type StationRow = {
+export interface StationRow {
   icao: string;
   name: string;
   observation: LiveReport | null;
@@ -50,7 +50,7 @@ export type StationRow = {
   agree: string;
   nextTaf: string;
   speciInLastHour: boolean;
-};
+}
 
 /**
  * Newest METAR or SPECI at a station.

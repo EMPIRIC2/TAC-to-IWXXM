@@ -166,7 +166,7 @@ describe('examplesCatalog WMO-passers (TC-F25-003)', () => {
 
   it('registers every EV-027 inventory happy-path official seed (TC-EV027-002)', () => {
     // Mirrors packages/tac2iwxxm/tests/fixtures/wmo_official_tac_inventory.py registered peers.
-    const expected: ReadonlyArray<{ id: string; seed: string }> = [
+    const expected: readonly { id: string; seed: string }[] = [
       { id: 'metar_a3_1', seed: 'metar-A3-1' },
       { id: 'speci_a3_2', seed: 'speci-A3-2' },
       { id: 'taf_a5_1', seed: 'taf-A5-1' },

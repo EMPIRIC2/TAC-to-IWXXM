@@ -95,7 +95,7 @@ export function resolveSessionProduct(snapshot: ConverterSnapshot): WorkSessionP
  * const _ = true;
  */
 export function extractSessionTitle(manualInput: string): string {
-  const match = manualInput.match(ICAO_RE);
+  const match = ICAO_RE.exec(manualInput);
   const icao = match?.[1] ?? 'TAC';
   const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
   return `${icao} · ${stamp}`;

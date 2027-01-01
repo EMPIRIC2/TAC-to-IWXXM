@@ -5,11 +5,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-type MockSupabaseClient = {
+interface MockSupabaseClient {
   auth: { signOut: ReturnType<typeof vi.fn> };
   from: ReturnType<typeof vi.fn>;
   publicUrl?: string;
-};
+}
 
 const { createClient } = vi.hoisted(() => ({
   createClient: vi.fn(

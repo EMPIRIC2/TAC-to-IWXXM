@@ -273,7 +273,7 @@ const SPACE_WEATHER: LineRule = {
       observed ? 'Observation time' : 'Forecast time',
       stampSlice(region, stamp),
     );
-    if (/NO SWX EXP/.test(value)) {
+    if (value.includes('NO SWX EXP')) {
       const none = region.take(/<iwxxm:intensityAndRegion nilReason="[^"]*"\/>/);
       return {
         words: `${when}: no space weather expected`,

@@ -30,8 +30,9 @@ export function prettyPrintXml(xml: string, indent = 2): string {
   let depth = 0;
   const lines: string[] = [];
   for (const token of tokens) {
-    const isClosing = /^<\//.test(token);
-    const isSelfClosing = /\/>$/.test(token) || /^<\?/.test(token) || /^<!/.test(token);
+    const isClosing = token.startsWith('</');
+    const isSelfClosing =
+      token.endsWith('/>') || token.startsWith('<?') || token.startsWith('<!');
     const isOpening = /^<[^/!?][^>]*>$/.test(token) && !isSelfClosing;
 
     if (isClosing) {

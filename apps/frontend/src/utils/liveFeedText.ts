@@ -134,7 +134,7 @@ function bare(issue: string): string {
  */
 function lowerFirst(text: string): string {
   const second = text.charAt(1);
-  if (second && second === second.toUpperCase()) {
+  if (second !== '' && second === second.toUpperCase()) {
     return text;
   }
   return text.charAt(0).toLowerCase() + text.slice(1);

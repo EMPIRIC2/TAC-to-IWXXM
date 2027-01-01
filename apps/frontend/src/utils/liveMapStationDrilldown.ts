@@ -44,7 +44,7 @@ export function latestReportForProduct(
  * const _ = true;
  */
 export function extractMetarTrendFragment(tac: string): string | null {
-  const match = tac.match(/\bTREND\s+([^=]+?)(?:\s*=\s*$|$)/i);
+  const match = /\bTREND\s+([^=]+?)(?:\s*=\s*$|$)/i.exec(tac);
   if (!match) {
     return null;
   }
@@ -62,7 +62,7 @@ export function extractMetarTrendFragment(tac: string): string | null {
  */
 export function extractTafOutlookSnippet(tac: string): string | null {
   const normalized = tac.replace(/\s+/g, ' ').trim();
-  const change = normalized.match(/\b(BECMG|TEMPO|PROB\d{2}|FM\d{4})\b[\s\S]*/i);
+  const change = /\b(BECMG|TEMPO|PROB\d{2}|FM\d{4})\b[\s\S]*/i.exec(normalized);
   if (change) {
     const snippet = change[0].slice(0, 160);
     return snippet.length < change[0].length ? `${snippet}…` : snippet;

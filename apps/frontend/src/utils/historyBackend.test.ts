@@ -175,7 +175,7 @@ describe('browser history (guest)', () => {
 
 describe('account history (signed in)', () => {
   it('pages the list, saves, trashes, restores, empties, exports and imports with the token', async () => {
-    const calls: Array<[string, RequestInit | undefined]> = [];
+    const calls: [string, RequestInit | undefined][] = [];
     const session = sampleSession();
     vi.stubGlobal(
       'fetch',

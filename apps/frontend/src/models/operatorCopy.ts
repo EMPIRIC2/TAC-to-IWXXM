@@ -3,7 +3,7 @@
  * @example
  * const _ = true;
  */
-export type OperatorVisibleCopyEntry = {
+export interface OperatorVisibleCopyEntry {
   id: string;
   text: string;
-};
+}

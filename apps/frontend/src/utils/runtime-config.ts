@@ -4,7 +4,7 @@
  * const _ = true;
  */
 
-export type MetarRuntimeConfig = {
+export interface MetarRuntimeConfig {
   environment: string;
   api: {
     baseUrl: string;
@@ -19,7 +19,7 @@ export type MetarRuntimeConfig = {
   };
   /** Optional Sentry DSN (EV-052); unset = disabled. */
   sentryDsn?: string;
-};
+}
 
 let cachedConfig: MetarRuntimeConfig | null = null;
 

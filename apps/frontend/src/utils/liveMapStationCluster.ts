@@ -9,12 +9,12 @@ import { type LivePlace } from '@/utils/liveMap';
  * @example
  * const _ = true;
  */
-export type StationCluster = {
+export interface StationCluster {
   stationKey: string;
   latitude: number;
   longitude: number;
   members: LivePlace[];
-};
+}
 
 /**
  * True when the place draws as a station point (not an area shape).

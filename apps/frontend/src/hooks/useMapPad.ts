@@ -92,12 +92,12 @@ export interface MapPad extends MapPadProps {
   setView: (view: MapView | null) => void;
   setChosen: (index: number | null) => void;
   setGhost: (ghost: MapGhost | null) => void;
-  startDrag: (event: ReactPointerEvent<Element>, drag: MapDrag) => void;
+  startDrag: (event: ReactPointerEvent, drag: MapDrag) => void;
   /** Run an action for an arrow key: 1 or -1 up, and 1 or -1 to the right. */
   onArrows: (event: KeyboardEvent, action: (up: number, right: number) => void) => void;
   /** Put a shape on the map in place of the drawing. */
   place: (kind: ShapeKind, at: Point) => void;
-  pan: (event: ReactPointerEvent<Element>) => void;
+  pan: (event: ReactPointerEvent) => void;
 }
 
 const ARROWS: Record<string, readonly [number, number] | undefined> = {
@@ -140,7 +140,7 @@ function useDrag(svg: RefObject<SVGSVGElement>, size: MapSize) {
   const [isDragging, setIsDragging] = useState(false);
   useEffect(() => () => stop.current(), []);
 
-  const startDrag = (event: ReactPointerEvent<Element>, drag: MapDrag) => {
+  const startDrag = (event: ReactPointerEvent, drag: MapDrag) => {
     if (event.button !== 0) {
       return;
     }

@@ -18,10 +18,10 @@ export type GlossaryMatchSegment =
   | { kind: 'text'; value: string }
   | { kind: 'term'; value: string; entry: Annex3GlossaryEntry };
 
-type PatternRow = {
+interface PatternRow {
   phrase: string;
   entry: Annex3GlossaryEntry;
-};
+}
 
 /** Escape RegExp metacharacters. */
 function escapeRegExp(value: string): string {

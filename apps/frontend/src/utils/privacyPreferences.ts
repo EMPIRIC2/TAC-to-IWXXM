@@ -304,7 +304,7 @@ export function applyGpcToPreferences(
  */
 export function canPersistWorkHistoryLocal(prefs?: PrivacyPreferences): boolean {
   const resolved = prefs ?? loadPrivacyPreferences();
-  return resolved.workHistoryLocal === true;
+  return resolved.workHistoryLocal;
 }
 
 /**

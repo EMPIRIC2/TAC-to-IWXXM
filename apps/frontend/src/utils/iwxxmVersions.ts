@@ -48,7 +48,7 @@ export const IWXXM_VERSION_IDS = IWXXM_VERSIONS_SOT.versions.map((v) => v.id);
 export type IwxxmVersionId = (typeof IWXXM_VERSION_IDS)[number];
 
 /** Default IWXXM line (matches Python ``DEFAULT_VERSION``). */
-export const DEFAULT_IWXXM_VERSION = IWXXM_VERSIONS_SOT.default as IwxxmVersionId;
+export const DEFAULT_IWXXM_VERSION = IWXXM_VERSIONS_SOT.default;
 
 /**
  * Narrow unknown prefs / form values to a supported SoT id.
@@ -60,7 +60,7 @@ export const DEFAULT_IWXXM_VERSION = IWXXM_VERSIONS_SOT.default as IwxxmVersionI
  */
 export function coerceIwxxmVersion(value: unknown): IwxxmVersionId {
   if (typeof value === 'string' && IWXXM_VERSION_IDS.includes(value)) {
-    return value as IwxxmVersionId;
+    return value;
   }
   return DEFAULT_IWXXM_VERSION;
 }
