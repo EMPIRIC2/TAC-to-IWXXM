@@ -4,22 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { LivePlace } from '@/utils/liveMap';
-import {
-  clusterAriaLabel,
-  clusterByStation,
-  clusterReportChoices,
-  placeWithReportIndex,
-} from '@/utils/liveMapStationCluster';
-import {
-  defaultTacOverlayVisibility,
-  overlayApplies,
-  overlayMatchCount,
-  placeFeedsOverlay,
-  TAC_OVERLAY_LAYERS,
-  toggleTacOverlay,
-  windIntensityBand,
-  windIntensityRadius,
-} from '@/utils/liveMapTacLayers';
+import { clusterByStation } from '@/utils/liveMapStationCluster';
 import {
   newestTac,
   parseTacOverlayFields,
@@ -144,44 +129,6 @@ describe('tempTokenToC', () => {
   });
 });
 
-describe('TAC overlay visibility', () => {
-  it('defaults every overlay off and toggles one id independently', () => {
-    const initial = defaultTacOverlayVisibility();
-    for (const layer of TAC_OVERLAY_LAYERS) {
-      expect(initial[layer.id]).toBe(false);
-    }
-    const thunderOn = toggleTacOverlay(initial, 'thunder');
-    expect(thunderOn.thunder).toBe(true);
-    expect(thunderOn.ice).toBe(false);
-    expect(thunderOn.precip).toBe(false);
-    const thunderOff = toggleTacOverlay(thunderOn, 'thunder');
-    expect(thunderOff.thunder).toBe(false);
-  });
-
-  it('reports empty match counts when no TAC feeds the overlay', () => {
-    expect(overlayMatchCount([], 'thunder')).toBe(0);
-    expect(
-      overlayMatchCount(
-        [{ reports: [{ tac: 'METAR KAAA 131200Z CAVOK' }] }],
-        'thunder',
-      ),
-    ).toBe(0);
-    expect(placeFeedsOverlay(metarTs.reports, 'thunder')).toBe(true);
-    expect(placeFeedsOverlay(metarTs.reports, 'precip')).toBe(true);
-    expect(placeFeedsOverlay(metarIce.reports, 'ice')).toBe(true);
-    expect(overlayApplies(parseTacOverlayFields(thunderTac), 'windVector')).toBe(true);
-    expect(overlayApplies(parseTacOverlayFields(thunderTac), 'precip')).toBe(true);
-    expect(overlayApplies(parseTacOverlayFields(thunderTac), 'thunder')).toBe(true);
-    expect(overlayApplies(parseTacOverlayFields(iceTac), 'ice')).toBe(true);
-    expect(
-      overlayApplies(parseTacOverlayFields('METAR KAAA VRB03KT'), 'windVector'),
-    ).toBe(false);
-    expect(
-      overlayApplies(parseTacOverlayFields('METAR KAAA VRB03KT'), 'windIntensity'),
-    ).toBe(true);
-  });
-});
-
 describe('newestTac and gust parsing', () => {
   it('returns empty when there are no reports and keeps gustKt when present', () => {
     expect(newestTac([])).toBe('');
@@ -195,19 +142,6 @@ describe('newestTac and gust parsing', () => {
       'METAR KJFK 131200Z 18012KT TSRA TSRA 12/08',
     );
     expect(duplicatePrecip.precipCodes).toEqual(['TSRA']);
-  });
-});
-
-describe('wind intensity encoding', () => {
-  it.each([
-    [0, 'calm', 4],
-    [10, 'light', 6],
-    [20, 'moderate', 8],
-    [30, 'strong', 10],
-    [40, 'gale', 12],
-  ] as const)('speed %s → band %s radius %s', (kt, band, radius) => {
-    expect(windIntensityBand(kt)).toBe(band);
-    expect(windIntensityRadius(kt)).toBe(radius);
   });
 });
 
@@ -226,13 +160,6 @@ describe('clusterByStation', () => {
       return;
     }
     expect(jfk.members).toHaveLength(2);
-    const choices = clusterReportChoices(jfk);
-    expect(choices).toHaveLength(2);
-    expect(choices[0]?.label).toMatch(/METAR|SPECI/);
-    expect(clusterAriaLabel(jfk)).toContain('KJFK');
-    expect(clusterAriaLabel(jfk)).toMatch(/2/);
-    expect(placeWithReportIndex(metarTs, 0)?.reports).toHaveLength(1);
-    expect(placeWithReportIndex(metarTs, 9)).toBeNull();
   });
 
   it('returns an empty list when there are no station points', () => {
@@ -246,6 +173,5 @@ describe('clusterByStation', () => {
     if (!alone) {
       return;
     }
-    expect(clusterAriaLabel(alone)).toBe('CYYZ');
   });
 });

@@ -11,6 +11,7 @@
 @layer components {
   .wp-page {
     --px: calc(1rem / 14);
+
     /* Tailwind spacing steps on these pages are design px (4 px a step) at the 14px root. */
     --spacing: calc(4 * var(--px));
 
@@ -349,6 +350,7 @@
 
   .wp-tag--quiet {
     background: var(--muted);
+
     /* Secondary text, not muted: 12px text needs 4.5:1 on the muted fill (ADV-FE-13). */
     color: var(--text-secondary);
   }
@@ -403,6 +405,7 @@
 
   .wp-dl {
     display: grid;
+
     /* Shrinks at large text on narrow screens instead of running past the panel (ADV-FE-10). */
     grid-template-columns:
       minmax(min(calc(140 * var(--px)), 40%), calc(230 * var(--px)))

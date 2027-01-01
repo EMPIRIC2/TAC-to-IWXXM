@@ -75,6 +75,7 @@
     gap: calc(14 * var(--px));
     align-self: flex-start;
     box-sizing: border-box;
+
     /* 260px with the 1px border of the wrapper. */
     width: calc(260 * var(--px) - 1px);
     max-height: 100dvh;

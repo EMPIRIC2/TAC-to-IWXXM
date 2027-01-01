@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { PasswordReset } from './PasswordReset';
 
 const mockRequestPasswordReset = vi.hoisted(() => vi.fn());
-const mockConfirmPasswordReset = vi.hoisted(() => vi.fn());
+const mockChangePassword = vi.hoisted(() => vi.fn());
 const mockToast = vi.hoisted(() => ({
   success: vi.fn(),
   error: vi.fn(),
@@ -13,18 +13,20 @@ const mockToast = vi.hoisted(() => ({
 
 vi.mock('@/utils/authService', () => ({
   requestPasswordReset: mockRequestPasswordReset,
-  confirmPasswordReset: mockConfirmPasswordReset,
+}));
+
+vi.mock('@/utils/accountApi', async (original) => ({
+  ...(await original<typeof import('@/utils/accountApi')>()),
+  changePassword: mockChangePassword,
 }));
 
 vi.mock('sonner', () => ({
   toast: mockToast,
 }));
 
-vi.mock('../ThemeToggle', () => ({
-  ThemeToggle: () => <div data-testid="theme-toggle">Theme Toggle</div>,
-}));
-
 describe('PasswordReset', () => {
+  const props = { signedIn: false, onBackToLogin: vi.fn(), onLeave: vi.fn() };
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -34,7 +36,7 @@ describe('PasswordReset', () => {
   });
 
   it('renders request step by default', () => {
-    render(<PasswordReset onBackToLogin={vi.fn()} />);
+    render(<PasswordReset {...props} />);
 
     expect(screen.getByRole('heading', { name: 'Reset password' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
@@ -44,7 +46,7 @@ describe('PasswordReset', () => {
   });
 
   it('shows email-required error when request form is submitted empty', async () => {
-    render(<PasswordReset onBackToLogin={vi.fn()} />);
+    render(<PasswordReset {...props} />);
 
     fireEvent.submit(
       screen
@@ -61,7 +63,7 @@ describe('PasswordReset', () => {
     const user = userEvent.setup();
     mockRequestPasswordReset.mockResolvedValueOnce(undefined);
 
-    render(<PasswordReset onBackToLogin={vi.fn()} />);
+    render(<PasswordReset {...props} />);
 
     await user.type(screen.getByLabelText('Email'), 'pilot@example.com');
     await user.click(screen.getByRole('button', { name: /send reset email/i }));
@@ -78,7 +80,7 @@ describe('PasswordReset', () => {
     const user = userEvent.setup();
     mockRequestPasswordReset.mockRejectedValueOnce(new Error('Reset unavailable'));
 
-    render(<PasswordReset onBackToLogin={vi.fn()} />);
+    render(<PasswordReset {...props} />);
 
     await user.type(screen.getByLabelText('Email'), 'pilot@example.com');
     await user.click(screen.getByRole('button', { name: /send reset email/i }));
@@ -88,131 +90,21 @@ describe('PasswordReset', () => {
     });
   });
 
-  it('renders reset step when token is provided', () => {
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken="token-123" />);
-
-    expect(screen.getByLabelText('New password')).toBeInTheDocument();
-    expect(screen.getByLabelText(/type the new password again/i)).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /update password/i }),
-    ).toBeInTheDocument();
-  });
-
-  it('shows password mismatch error in reset step', async () => {
-    const user = userEvent.setup();
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken="token-123" />);
-
-    await user.type(screen.getByLabelText('New password'), 'secret123');
-    await user.type(
-      screen.getByLabelText(/type the new password again/i),
-      'different456',
-    );
-    await user.click(screen.getByRole('button', { name: /update password/i }));
-
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Passwords do not match');
-    });
-  });
-
-  it('updates password successfully and redirects back after delay', async () => {
-    const user = userEvent.setup({ delay: null });
-    const onBackToLogin = vi.fn();
-    mockConfirmPasswordReset.mockResolvedValueOnce(undefined);
-
-    render(<PasswordReset onBackToLogin={onBackToLogin} resetToken="token-123" />);
-
-    await user.type(screen.getByLabelText('New password'), 'secret123');
-    await user.type(screen.getByLabelText(/type the new password again/i), 'secret123');
-    await user.click(screen.getByRole('button', { name: /update password/i }));
-
-    await waitFor(() => {
-      expect(mockConfirmPasswordReset).toHaveBeenCalledWith('token-123', 'secret123');
-      expect(mockToast.success).toHaveBeenCalledWith(
-        '✓ Password updated successfully! Redirecting to login...',
-      );
-    });
-
-    // Component sleeps 2s before redirect; keep real timers (fake timers leak
-    // across FileConverter suites under coverage) with CI headroom.
-    await waitFor(
-      () => {
-        expect(onBackToLogin).toHaveBeenCalledTimes(1);
-      },
-      { timeout: 10_000 },
-    );
-  });
-
-  it('shows missing token error if resetToken is absent in reset flow', async () => {
-    const user = userEvent.setup();
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken={undefined} />);
-
-    await user.type(screen.getByLabelText('Email'), 'pilot@example.com');
-    await user.click(screen.getByRole('button', { name: /send reset email/i }));
-
-    await waitFor(() => {
-      expect(mockRequestPasswordReset).toHaveBeenCalled();
-    });
-  });
-
   it('calls onBackToLogin from back button', async () => {
     const user = userEvent.setup();
     const onBackToLogin = vi.fn();
 
-    render(<PasswordReset onBackToLogin={onBackToLogin} />);
+    render(<PasswordReset {...props} onBackToLogin={onBackToLogin} />);
 
     await user.click(screen.getByRole('link', { name: /back to login/i }));
     expect(onBackToLogin).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows missing new password error in reset step', async () => {
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken="token-123" />);
-
-    // Button is disabled when fields are empty; submit form directly to test handler
-    const form = screen
-      .getByLabelText('New password')
-      .closest('form') as HTMLFormElement;
-    fireEvent.submit(form);
-
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Please enter a new password');
-    });
-  });
-
-  it('shows short password error in reset step', async () => {
-    const user = userEvent.setup();
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken="token-123" />);
-
-    await user.type(screen.getByLabelText('New password'), '12345');
-    await user.type(screen.getByLabelText(/type the new password again/i), '12345');
-    await user.click(screen.getByRole('button', { name: /update password/i }));
-
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith(
-        'Password must be at least 6 characters',
-      );
-    });
-  });
-
-  it('shows update error when confirmPasswordReset fails', async () => {
-    const user = userEvent.setup();
-    mockConfirmPasswordReset.mockRejectedValueOnce(new Error('Token expired'));
-
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken="token-123" />);
-
-    await user.type(screen.getByLabelText('New password'), 'secret123');
-    await user.type(screen.getByLabelText(/type the new password again/i), 'secret123');
-    await user.click(screen.getByRole('button', { name: /update password/i }));
-
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Token expired');
-    });
   });
 
   it('shows generic request errors for non-Error rejections', async () => {
     const user = userEvent.setup();
     mockRequestPasswordReset.mockRejectedValueOnce('offline');
 
-    render(<PasswordReset onBackToLogin={vi.fn()} />);
+    render(<PasswordReset {...props} />);
 
     await user.type(screen.getByLabelText('Email'), 'pilot@example.com');
     await user.click(screen.getByRole('button', { name: /send reset email/i }));
@@ -224,34 +116,36 @@ describe('PasswordReset', () => {
     });
   });
 
-  it('shows generic update errors for non-Error rejections', async () => {
+  it('sets the new password after a recovery link', async () => {
     const user = userEvent.setup();
-    mockConfirmPasswordReset.mockRejectedValueOnce('expired');
-
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken="token-123" />);
+    const onLeave = vi.fn();
+    mockChangePassword.mockRejectedValueOnce(new Error('Use another password'));
+    render(<PasswordReset {...props} signedIn onLeave={onLeave} />);
+    const save = screen.getByRole('button', { name: 'Save password' });
 
     await user.type(screen.getByLabelText('New password'), 'secret123');
-    await user.type(screen.getByLabelText(/type the new password again/i), 'secret123');
-    await user.click(screen.getByRole('button', { name: /update password/i }));
+    await user.type(screen.getByLabelText('Type the new password again'), 'secret12');
+    await user.click(save);
+    expect(screen.getByRole('alert')).toHaveTextContent('are not the same');
+    await user.type(screen.getByLabelText('Type the new password again'), '3');
+    await user.click(save);
+    expect(await screen.findByText('Use another password')).toBeInTheDocument();
+    expect(onLeave).not.toHaveBeenCalled();
 
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Failed to update password');
-    });
+    await user.click(save);
+    await waitFor(() => expect(onLeave).toHaveBeenCalledTimes(1));
+    expect(mockChangePassword).toHaveBeenLastCalledWith('secret123');
+    expect(mockToast.success).toHaveBeenCalledWith(
+      'Password changed. You are signed in.',
+    );
   });
 
-  it('blocks password update when the reset token disappears before submit', async () => {
+  it('keeps the old password on Cancel', async () => {
     const user = userEvent.setup();
-    const { rerender } = render(
-      <PasswordReset onBackToLogin={vi.fn()} resetToken="token-123" />,
-    );
-
-    await user.type(screen.getByLabelText('New password'), 'secret123');
-    await user.type(screen.getByLabelText(/type the new password again/i), 'secret123');
-    rerender(<PasswordReset onBackToLogin={vi.fn()} resetToken={undefined} />);
-    await user.click(screen.getByRole('button', { name: /update password/i }));
-
-    await waitFor(() => {
-      expect(mockToast.error).toHaveBeenCalledWith('Reset token not found');
-    });
+    const onLeave = vi.fn();
+    render(<PasswordReset {...props} signedIn onLeave={onLeave} />);
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(mockChangePassword).not.toHaveBeenCalled();
   });
 });

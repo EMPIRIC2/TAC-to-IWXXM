@@ -1,0 +1,758 @@
+{
+  "apps/frontend/src/app/App.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/App.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/Annex3GlossaryPage.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/CodeNameDictionaryPage.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/FeedbackDialog.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/HelpPage.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/OperatorFooter.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/PasswordForm.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/PreferencesData.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/PreferencesPage.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/PreferencesPreview.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/PreferencesSections.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/ProfileAccount.tsx": {
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/app/components/ProfileData.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/ProfilePage.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/app/components/RuleRowItem.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/RulesCatalogPage.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/SideNav.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/SideNav.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/SideNavTools.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/auth/AuthCallback.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/auth/Login.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/auth/Register.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/BetaPrimitives.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/BetaPrimitives.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/feed/FeedRow.tsx": {
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/app/components/beta/feed/LiveFeedPage.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/feed/LiveFeedPage.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/feed/useLiveFeed.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthAuditDrawer.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthCompare.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthContent.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthFilters.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthHead.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthIncidentDrawer.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthIncidentFields.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthIncidentLog.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthNeedsAction.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthScheduleDrawer.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthScheduleForm.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthScheduleList.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthStations.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/HealthTable.tsx": {
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/StationHealthBetaPage.findings.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/StationHealthBetaPage.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/StationHealthBetaPage.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/health/useHealthPageState.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapCanvas.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapFilterPanel.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapPage.fixes.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapPage.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapPage.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapSelected.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapStations.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/LiveMapStationsTable.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/beta/map/useLiveMapPageData.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ConvertDrawers.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ConvertInputPanel.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ConvertOptionsDrawer.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ConvertPage.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ConvertPage.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ConvertRun.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ConvertStatusPanels.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/ReportEntry.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/form/ObservedWeather.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/form/ReportForm.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/guided/GuidedAnswer.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/guided/GuidedForm.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/guided/GuidedReview.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/map/MapPad.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/convert/map/MapPad.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/glossary/GlossaryTerm.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/history/HistoryPage.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/history/HistoryPage.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/app/components/history/HistoryRows.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/results/ResultsPage.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/results/ResultsPage.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/ui/dialog.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/app/components/workpages/ChoiceField.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/data/airports/unitedStatesAndCanada.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/fixtures/examples/examplesCatalog.test.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/fixtures/examples/examplesCatalog.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/hooks/useConvertDraft.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/hooks/useConvertRun.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/hooks/useHistory.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/hooks/useTacForm.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/main.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/accountApi.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/accountApi.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/utils/airportsData.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/annex3GlossaryMatch.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/apiBase.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/utils/authService.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/breakdown/advisory.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/utils/breakdown/advisoryAsh.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 4
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/breakdown/advisoryOther.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/breakdown/aerodrome.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/breakdown/aerodrome.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 11
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/breakdown/aerodromeGroups.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/breakdown/hazard.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 5
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/breakdown/hazardArea.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/utils/breakdown/terms.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/utils/browserLabel.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/convertFlow.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/convertFlow.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/convertHazardCopy.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/internalDocRefGuard.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveConvertLayout.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/utils/liveFeedText.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveFeedText.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapForecastDecode.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapMetarDecode.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapPage.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapPageCopy.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapPageFilters.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapPageHealth.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapPageMetrics.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapStationDrilldown.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "apps/frontend/src/utils/liveMapValidity.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapValidity.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/liveMapViews.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/localWorkSessionStore.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/localWorkSessionStore.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/mapView.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/operatorVisibleCopy.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/privacyPreferences.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/rulesCatalogModel.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/stationHealthOverviewApi.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/stationHealthPageCells.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/stationHealthPageCopy.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/stationHealthPageModel.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/tacForm/actions.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/tacProduct.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/workPagesCopy.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/frontend/src/utils/workSessionApi.ts": {
+    "complexity": {
+      "count": 1
+    }
+  }
+}

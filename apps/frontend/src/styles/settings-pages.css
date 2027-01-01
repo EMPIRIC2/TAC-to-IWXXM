@@ -881,6 +881,25 @@
     font-size: 0.875rem;
   }
 
+  /* A button inside a sentence that looks like a link. */
+  .pg-textlink {
+    border: none;
+    padding: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .pg-textlink:hover {
+    color: var(--primary-hover);
+  }
+
+  [data-underline-links='true'] .pg-textlink {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   .pg-auth-rule {
     border-top: 1px solid var(--rule);
     padding-top: calc(14 * var(--px));
@@ -946,7 +965,6 @@
     --px: calc(1rem / 14);
 
     line-height: normal;
-
     position: fixed;
     inset: 0;
     z-index: 70;

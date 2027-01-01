@@ -106,8 +106,8 @@ def test_omit_policy_rejects_hand_written_omit(tmp_path: Path) -> None:
     assert not audit.ok
 
 
-def test_omit_policy_allows_generated_omit(tmp_path: Path) -> None:
-    _member(tmp_path, omit="*/iwxxm_xsd/v*/**")
+def test_omit_policy_allows_test_omit(tmp_path: Path) -> None:
+    _member(tmp_path, omit="**/tests/**")
     audit = mod.run_audit([], None, omits_only=True, root=tmp_path)
     assert audit.ok
 

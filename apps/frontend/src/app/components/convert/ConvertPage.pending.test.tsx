@@ -1,6 +1,6 @@
 /**
  * Convert takes a report handed over from Live feed, converts it at once and
- * opens Results; History and Live map hand-offs only load the text.
+ * opens Results; a Live map hand-off only loads the text.
  * [Corpus: fr FR-085 FR-090] [Corpus: tests TC-UIR-220]
  */
 import { render, screen, waitFor } from '@testing-library/react';
@@ -81,7 +81,7 @@ describe('Convert page: handed-over reports', () => {
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
-  it('only loads the text for a History or Live map hand-off', () => {
+  it('only loads the text for a Live map hand-off', () => {
     const fetchMock = installWorkApi();
     const { onNavigate } = renderPending({});
     expect(screen.getByTestId('tac-editor')).toHaveValue(GOOD_METAR);

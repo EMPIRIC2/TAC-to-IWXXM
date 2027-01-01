@@ -8,8 +8,6 @@ import type { LivePlace } from '@/models/liveMap';
 import {
   compareMetarTrendToTafOutlook,
   latestReportForProduct,
-  selectedLayerQueryStationsMode,
-  speciIntroducedSinceMetar,
 } from './liveMapStationDrilldown';
 import type { StationCluster } from './liveMapStationCluster';
 
@@ -18,11 +16,6 @@ function cluster(members: LivePlace[]): StationCluster {
 }
 
 describe('liveMapStationDrilldown matrix', () => {
-  it('read/query happy path — stations product query', () => {
-    const q = selectedLayerQueryStationsMode(new Set(), ['metar', 'taf', 'sigmet']);
-    expect(q).toMatch(/^metar,speci,taf/);
-  });
-
   it('mutation update — newest report wins', () => {
     const c = cluster([
       {
@@ -42,26 +35,6 @@ describe('liveMapStationDrilldown matrix', () => {
   it('failure — missing METAR returns null', () => {
     const c = cluster([]);
     expect(latestReportForProduct(c, 'metar')).toBeNull();
-  });
-
-  it('success — SPECI since METAR', () => {
-    const c = cluster([
-      {
-        place_key: 'KJFK',
-        product: 'metar',
-        latitude: 40,
-        longitude: -73,
-        reports: [{ tac: 'M', observed_at: '2026-01-01T08:00:00Z' }],
-      },
-      {
-        place_key: 'KJFK',
-        product: 'speci',
-        latitude: 40,
-        longitude: -73,
-        reports: [{ tac: 'S', observed_at: '2026-01-01T09:00:00Z' }],
-      },
-    ]);
-    expect(speciIntroducedSinceMetar(c)).toHaveLength(1);
   });
 
   it('success — trend comparison differs', () => {

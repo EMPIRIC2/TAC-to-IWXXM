@@ -78,7 +78,10 @@ function setup(layers: MapLayer[], props: Partial<MapPadProps> = {}) {
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const map = () => screen.getByRole('group', { name: /^Map\./ });
 const land = () => map().querySelector('.tf-map__land')?.getAttribute('d');
-type Place = { clientX: number; clientY: number };
+interface Place {
+  clientX: number;
+  clientY: number;
+}
 
 /** Pull something from one place to another. */
 function drag(target: Element, from: Place, to: Place) {

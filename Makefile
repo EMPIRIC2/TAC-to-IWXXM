@@ -108,6 +108,7 @@ lint-fast:
 	$(UV) run pre-commit run ruff-check --all-files
 	$(UV) run pre-commit run prettier-check --all-files
 	$(UV) run pre-commit run eslint --all-files
+	$(UV) run pre-commit run stylelint --all-files
 
 pre-commit-run:
 	# Opt-in full local parity (not husky default after EV-047).
@@ -235,6 +236,7 @@ lint-py:
 
 lint-js:
 	$(PNPM) run lint:js
+	$(PNPM) run lint:css
 
 lint-backend:
 	$(UV) run ruff check --force-exclude apps/backend/src apps/backend/tests
@@ -492,10 +494,6 @@ bench-validation-stack:
 		exit 1; \
 	fi
 	$(UV) run python scripts/bench/validation_stack.py
-
-# F11 — xsdata codegen from pinned XSD (T3.6).
-codegen-iwxxm-xsd:
-	$(UV) run python scripts/codegen/iwxxm_xsd.py
 
 # S046 / EV-038 / #851 — Python SoT → FE generated JSON (D-S046-sot)
 export-iwxxm-versions:

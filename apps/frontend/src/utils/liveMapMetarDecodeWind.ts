@@ -15,12 +15,12 @@ const MISSING = '\u2014';
  * @example
  * const _ = true;
  */
-export type WindFields = {
+export interface WindFields {
   wind: string;
   windSpeedKt: number | null;
   windGustKt: number | null;
   windDirectionDeg: number | null;
-};
+}
 
 /**
  * Sixteen-point compass label for a wind direction.

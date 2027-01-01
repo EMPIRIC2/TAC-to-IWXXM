@@ -81,6 +81,17 @@ Main Python application source code, including utilities, services, API routes, 
 - `services/` - Business logic (evaluation, validation orchestration, etc.)
 - `clients/` - External API clients (aviation weather, OpenAIP, etc.)
 
+**Packages with one module for each job:**
+
+- `config/iwxxm_versions/` - `releases` (version tables), `lookup`, `channels`, `project_root`, `schema_files`
+- `clients/aviation_weather_client/` - `client`, `file_cache`
+- `services/live_map_cache/` - `models`, `report_times`, `table`, `cache`
+- `services/live_map_refresh/` - `feed`, `report_parsing`, `translation`, `schedule`
+- `services/validation_orchestrator/` - `result`, `orchestrator`
+- `utilities/observability/` - `metrics`, `http_metrics`, `json_log`, `loki`, `redaction`, `logging_setup`
+
+Import the public names from the package, for example `from src.services.live_map_cache import LiveMapCache`.
+
 ### tests/
 
 Test suite with 1,090+ tests organized by functionality:

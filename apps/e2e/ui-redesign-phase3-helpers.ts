@@ -28,9 +28,7 @@ export const REFERENCE_WIDTHS = [390, 820, 1280, 1440, 1920] as const;
 export const KEYS = {
   display: 'tac-to-iwxxm.display-preferences',
   app: 'tac-to-iwxxm.app-preferences',
-  converter: 'metar_converter_preferences',
   siteTerms: 'tac_privacy_preferences',
-  liveWorkbench: 'tac_live_workbench_preferences',
   /** localStorage: "Keep me signed in" was off. */
   signInSessionOnly: 'tac-to-iwxxm.sign-in-session-only',
   /** sessionStorage: this browser session made the sign-in. */
@@ -165,25 +163,19 @@ export interface SupabaseLog {
   requests: { method: string; url: string; body: unknown }[];
 }
 
-/**
- * Sign in without a real Auth service: seed the app tokens and the
- * supabase-js session, and answer Supabase REST calls with fakes.
- * Every other Supabase call is aborted so no real request leaves.
- */
-export async function signInWithRoutedSupabase(page: Page): Promise<SupabaseLog> {
-  const log: SupabaseLog = { requests: [] };
-  const token = fakeJwt(FAKE_USER.email);
+/** Start the app signed in: seed the session that supabase-js stores. */
+export async function seedSignIn(
+  page: Page,
+  token: string,
+  user: { id: string; email: string } = FAKE_USER,
+): Promise<void> {
   await page.addInitScript(
-    ([accessToken, sessionKey, user]) => {
+    ([accessToken, sessionKey, storedUser]) => {
       // Seed once, so a sign-out is not undone by a reload.
       if (sessionStorage.getItem('e2e-signed-in-seeded') === '1') {
         return;
       }
       sessionStorage.setItem('e2e-signed-in-seeded', '1');
-      const expiresAt = Math.floor(Date.now() / 1000) + 3600;
-      localStorage.setItem('access_token', accessToken);
-      localStorage.setItem('refresh_token', 'e2e-refresh-token');
-      localStorage.setItem('expires_at', String(expiresAt));
       localStorage.setItem(
         sessionKey,
         JSON.stringify({
@@ -191,13 +183,23 @@ export async function signInWithRoutedSupabase(page: Page): Promise<SupabaseLog>
           refresh_token: 'e2e-refresh-token',
           token_type: 'bearer',
           expires_in: 3600,
-          expires_at: expiresAt,
-          user: JSON.parse(user),
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          user: JSON.parse(storedUser),
         }),
       );
     },
-    [token, SUPABASE_SESSION_KEY, JSON.stringify(FAKE_USER)] as const,
+    [token, SUPABASE_SESSION_KEY, JSON.stringify(user)] as const,
   );
+}
+
+/**
+ * Sign in without a real Auth service: seed the session and answer Supabase
+ * REST calls with fakes. Every other Supabase call is aborted so no real
+ * request leaves.
+ */
+export async function signInWithRoutedSupabase(page: Page): Promise<SupabaseLog> {
+  const log: SupabaseLog = { requests: [] };
+  await seedSignIn(page, fakeJwt(FAKE_USER.email));
   const cors = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': '*',

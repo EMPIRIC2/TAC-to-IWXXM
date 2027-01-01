@@ -21,6 +21,7 @@ function buildClient(): SupabaseClient {
     );
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- the package types tables as any
   return createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: true,
@@ -35,22 +36,6 @@ function buildClient(): SupabaseClient {
  * const _ = true;
  */
 export function getSupabaseClient(): SupabaseClient {
-  if (!client) {
-    client = buildClient();
-  }
+  client ??= buildClient();
   return client;
 }
-
-/**
- * Lazy Supabase client proxy for legacy imports.
- *
- * @deprecated Prefer ``getSupabaseClient()`` — kept for existing imports.
- */
-export const supabase = new Proxy({} as SupabaseClient, {
-  get(_target, prop) {
-    const value = (getSupabaseClient() as unknown as Record<string | symbol, unknown>)[
-      prop
-    ];
-    return typeof value === 'function' ? value.bind(getSupabaseClient()) : value;
-  },
-});

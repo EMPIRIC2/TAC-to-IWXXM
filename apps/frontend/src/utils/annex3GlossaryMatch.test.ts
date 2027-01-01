@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isLimitedMeaningHoverExcluded,
-  segmentGlossaryText,
-} from './annex3GlossaryMatch';
+import { segmentGlossaryText } from './annex3GlossaryMatch';
 
 describe('annex3GlossaryMatch', () => {
   it('matches longest phrase before shorter tokens (TC-F38-003)', () => {
@@ -29,11 +26,6 @@ describe('annex3GlossaryMatch', () => {
   });
 
   it('does not match limited-meaning verbs for hover (TC-F38-006)', () => {
-    expect(isLimitedMeaningHoverExcluded('provide')).toBe(true);
-    expect(isLimitedMeaningHoverExcluded('issue')).toBe(true);
-    expect(isLimitedMeaningHoverExcluded('supply')).toBe(true);
-    expect(isLimitedMeaningHoverExcluded('SIGMET')).toBe(false);
-    expect(isLimitedMeaningHoverExcluded('  Issue  ')).toBe(true);
     const segments = segmentGlossaryText('Please provide and issue or supply data');
     expect(segments.every((s) => s.kind === 'text')).toBe(true);
   });

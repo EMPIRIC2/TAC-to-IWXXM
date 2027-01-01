@@ -45,7 +45,7 @@ const savedTexts = async () => {
 
 /** Service whose answers to one report wait until they are let go. */
 function holdDecodeOf(station: string) {
-  let letGo = () => undefined as void;
+  let letGo: () => void = () => undefined;
   const held = new Promise<void>((resolve) => {
     letGo = () => resolve();
   });

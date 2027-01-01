@@ -16,7 +16,6 @@ SHARED_VITEST = ROOT / "packages/shared/vitest.config.ts"
 
 # Executable FE modules that must not be excluded from coverage measurement.
 FORBIDDEN_FE_EXCLUDES = (
-    "tacEditorSpans.ts",
     "ConvertInputPanel.tsx",
     "gunzip.ts",
     "App.tsx",

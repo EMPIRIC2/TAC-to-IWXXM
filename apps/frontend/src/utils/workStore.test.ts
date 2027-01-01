@@ -10,14 +10,11 @@ import {
   WORK_STORE_KEY,
   activeReport,
   getWorkState,
-  patchReport,
   putReport,
   putResult,
   readStored,
-  removeReport,
   resetWorkStore,
   setWorkState,
-  subscribeWork,
 } from './workStore';
 
 beforeEach(() => {
@@ -66,36 +63,6 @@ describe('work store', () => {
       runIds: ['a', null],
     });
     expect(stored.draftSessionId).toBe('s');
-  });
-
-  it('puts, patches, removes and tells subscribers', () => {
-    const listener = vi.fn();
-    const off = subscribeWork(listener);
-    putReport(sampleReport('a'));
-    putReport(sampleReport('b'));
-    expect(getWorkState().reports.map((r) => r.id)).toEqual(['b', 'a']);
-    expect(activeReport(getWorkState())?.id).toBe('b');
-    putReport(sampleReport('a', { outputName: 'NEW' }));
-    expect(getWorkState().reports.map((r) => r.id)).toEqual(['a', 'b']);
-    patchReport('b', { sessionId: 's1' });
-    expect(getWorkState().reports.find((r) => r.id === 'b')?.sessionId).toBe('s1');
-    removeReport('b');
-    expect(getWorkState().activeId).toBe('a');
-    removeReport('a');
-    expect(getWorkState().activeId).toBeNull();
-    putReport(sampleReport('c'));
-    putReport(sampleReport('d'));
-    setWorkState({ activeId: 'd' });
-    removeReport('c');
-    expect(getWorkState().activeId).toBe('d');
-    expect(listener).toHaveBeenCalled();
-    off();
-    listener.mockClear();
-    setWorkState({ draft: 'x' });
-    expect(listener).not.toHaveBeenCalled();
-    expect(JSON.parse(sessionStorage.getItem(WORK_STORE_KEY) as string).draft).toBe(
-      'x',
-    );
   });
 
   it('remembers the result of each report by its place', () => {

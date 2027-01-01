@@ -45,22 +45,6 @@ export const LIVE_MAP_SPACE = 'Space weather has no map location.';
  */
 export const LIVE_MAP_ERROR = 'The live map could not be loaded.';
 /**
- * LIVE_MAP_PENDING.
- */
-export const LIVE_MAP_PENDING = 'Translation is pending.';
-/**
- * LIVE_MAP_AREA.
- */
-export const LIVE_MAP_AREA = 'Area';
-/**
- * LIVE_MAP_LATEST.
- */
-export const LIVE_MAP_LATEST = 'Latest';
-/**
- * LIVE_MAP_IWXXM.
- */
-export const LIVE_MAP_IWXXM = 'IWXXM';
-/**
  * LIVE_MAP_TAC.
  */
 export const LIVE_MAP_TAC = 'TAC';
@@ -133,10 +117,6 @@ export const LIVE_MAP_PHENOMENA = [
  * const _ = true;
  */
 export type { MapTimePreset } from '@/models/liveMap';
-/**
- * LIVE_MAP_DECODE.
- */
-export const LIVE_MAP_DECODE = 'Decode';
 /**
  * LIVE_MAP_PANEL.
  */

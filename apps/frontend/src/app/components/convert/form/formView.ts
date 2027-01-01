@@ -25,7 +25,7 @@ import {
   pathOf,
   repeated,
 } from '@/utils/tacForm/types';
-import { hasUnit, type TacUnits } from '@/utils/tacForm/units';
+import { hasUnit } from '@/utils/tacForm/units';
 
 /**
  * Data of the form parts.
@@ -70,7 +70,7 @@ export function examplesOf(view: FormView, id: string): readonly string[] {
   if (name === 'period' && fieldOf(view.control.form, `${row}.kind`)?.text === 'FM') {
     return UNIT_EXAMPLES.FM as readonly string[];
   }
-  const units: TacUnits = unitsOf(view.control.state);
+  const units = unitsOf(view.control.state);
   const unit = hasUnit(name) ? units[name] : '';
   return UNIT_EXAMPLES[unit] ?? infoOf(id).examples;
 }

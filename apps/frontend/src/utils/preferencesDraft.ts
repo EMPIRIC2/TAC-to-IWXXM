@@ -22,7 +22,6 @@ import {
   writeDisplayPreferences,
   type DisplayPreferences,
 } from './displayPreferences';
-import { getAccessToken } from './authService';
 import { getSupabaseClient } from './supabase/client';
 
 /**
@@ -139,9 +138,6 @@ export async function pushDraftToAccount(
   draft: PreferencesDraft,
   now: Date = new Date(),
 ): Promise<boolean> {
-  if (!getAccessToken()) {
-    return false;
-  }
   try {
     const { error } = await getSupabaseClient().auth.updateUser({
       data: { preferences: draft, preferences_saved_at: now.toISOString() },
@@ -174,12 +170,8 @@ export function accountCopyIsNewer(savedAt: unknown): boolean {
  * const _ = true;
  */
 export async function newerAccountDraft(): Promise<PreferencesDraft | null> {
-  const token = getAccessToken();
-  if (!token) {
-    return null;
-  }
   try {
-    const { data } = await getSupabaseClient().auth.getUser(token);
+    const { data } = await getSupabaseClient().auth.getUser();
     const meta = (data.user?.user_metadata ?? {}) as Record<string, unknown>;
     const stored = meta.preferences as Partial<PreferencesDraft> | undefined;
     if (!stored || !accountCopyIsNewer(meta.preferences_saved_at)) {
@@ -235,9 +227,7 @@ export function appearanceAnswer(theme: ThemeId): string {
  * const _ = true;
  */
 export function convertingAnswer(app: AppPreferences): string {
-  return app.defaultReportType === 'auto'
-    ? 'Auto-detect the report type.'
-    : `${app.defaultReportType} by default.`;
+  return app.keepRemarks ? 'Remarks are kept.' : 'Remarks are left out.';
 }
 
 /**

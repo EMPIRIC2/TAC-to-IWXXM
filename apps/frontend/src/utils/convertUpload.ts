@@ -63,7 +63,7 @@ export async function readReportFile(file: File): Promise<UploadedReport> {
 }
 
 /** IWXXM root element names and the report type each one is. */
-const ROOT_PRODUCTS: Array<[RegExp, string]> = [
+const ROOT_PRODUCTS: [RegExp, string][] = [
   [/<iwxxm:SPECI\b/, 'SPECI'],
   [/<iwxxm:METAR\b/, 'METAR'],
   [/<iwxxm:TAF\b/, 'TAF'],

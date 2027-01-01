@@ -25,12 +25,12 @@ import { placesMatch, pointOf } from '@/utils/liveWorldMapHelpers';
  * @example
  * const _ = true;
  */
-export type LiveWorldMapFetchSinks = {
+export interface LiveWorldMapFetchSinks {
   setPlaces: Dispatch<SetStateAction<LivePlace[]>>;
   setError: (message: string) => void;
   setPhase: (phase: 'loading' | 'ready' | 'refreshing') => void;
   setRefreshTick: Dispatch<SetStateAction<number>>;
-};
+}
 
 /**
  * Load places for the view and refresh them every minute.

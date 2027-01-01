@@ -10,7 +10,6 @@ import {
   PRIVACY_PREFS_STORAGE_KEY,
   PRIVACY_SCHEMA_VERSION,
   STORAGE_INVENTORY,
-  acknowledgePrivacyNotice,
   acknowledgeSiteTerms,
   applyGpcToPreferences,
   clearPrivacyPreferences,
@@ -19,7 +18,6 @@ import {
   hasAcknowledgedSiteTerms,
   loadPrivacyPreferences,
   savePrivacyPreferences,
-  shouldShowPrivacyNotice,
 } from './privacyPreferences';
 
 describe('privacyPreferences (TC-F22)', () => {
@@ -35,31 +33,6 @@ describe('privacyPreferences (TC-F22)', () => {
   });
 
   describe('TC-F22-001: First-visit privacy notice', () => {
-    it('shows notice when preferences have never been acknowledged', () => {
-      expect(shouldShowPrivacyNotice()).toBe(true);
-    });
-
-    it('hides notice after acknowledge and persists across load', () => {
-      const afterAck = acknowledgePrivacyNotice();
-      expect(afterAck.noticeAcknowledgedAt).toBeTruthy();
-      expect(afterAck.noticeSchemaVersion).toBe(PRIVACY_SCHEMA_VERSION);
-      expect(shouldShowPrivacyNotice()).toBe(false);
-
-      const reloaded = loadPrivacyPreferences();
-      expect(reloaded.noticeAcknowledgedAt).toBe(afterAck.noticeAcknowledgedAt);
-      expect(shouldShowPrivacyNotice()).toBe(false);
-    });
-
-    it('re-shows notice after preference schema version bump', () => {
-      acknowledgePrivacyNotice();
-      expect(shouldShowPrivacyNotice()).toBe(false);
-
-      savePrivacyPreferences({
-        schemaVersion: PRIVACY_SCHEMA_VERSION + 1,
-      });
-      expect(shouldShowPrivacyNotice()).toBe(true);
-    });
-
     it('discloses IndexedDB work history in the storage inventory (no CMP)', () => {
       const idb = STORAGE_INVENTORY.find((item) => item.kind === 'indexedDB');
       expect(idb).toBeDefined();
@@ -120,8 +93,6 @@ describe('privacyPreferences (TC-F22)', () => {
 
       const loaded = loadPrivacyPreferences();
       expect(loaded.saleOrSharingOptOut).toBe(false);
-      expect(loaded.noticeAcknowledgedAt).toBeNull();
-      expect(shouldShowPrivacyNotice()).toBe(true);
     });
   });
 

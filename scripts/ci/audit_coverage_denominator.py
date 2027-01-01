@@ -16,7 +16,7 @@ Checks
 3. Every hand-written ``*.py`` file under the member's coverage ``source`` tree
    appears in the report (files hidden by ``omit`` are listed as missing).
 4. ``[tool.coverage.*] omit`` entries in member ``pyproject.toml`` files only use
-   allowed patterns (tests, ``__main__``, generated ``iwxxm_xsd/v*``). Any other
+   allowed patterns (tests, ``__main__``). Any other
    whole-file omit of hand-written code fails.
 
 Usage
@@ -53,10 +53,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Whole-file omit patterns that are allowed (generated code and test files only).
-# : generated xsdata trees under iwxxm_xsd/v*.
+# Whole-file omit patterns that are allowed (test files only).
 ALLOWED_OMIT_MARKERS = (
-    "iwxxm_xsd/v",
     "tests/",
     "/tests",
     "test_*.py",

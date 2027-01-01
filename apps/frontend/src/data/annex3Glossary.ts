@@ -13,7 +13,7 @@ export const ANNEX3_GLOSSARY_CITATION = 'ICAO Annex 3 (2025), Chapter 1' as cons
  * @example
  * const _ = true;
  */
-export type Annex3GlossaryEntry = {
+export interface Annex3GlossaryEntry {
   /** Stable slug for deep links. */
   id: string;
   /** Primary display term. */
@@ -26,18 +26,18 @@ export type Annex3GlossaryEntry = {
   pageBody: string;
   /** Source citation line. */
   citation: typeof ANNEX3_GLOSSARY_CITATION;
-};
+}
 
 /**
  * Type `Annex3LimitedMeaningNote`.
  * @example
  * const _ = true;
  */
-export type Annex3LimitedMeaningNote = {
+export interface Annex3LimitedMeaningNote {
   id: string;
   term: string;
   note: string;
-};
+}
 
 /**
  * Hover-eligible glossary entries (longest-match prefers multi-word terms).

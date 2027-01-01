@@ -643,6 +643,7 @@
   .bp-t tbody td,
   .bp-t tbody th {
     height: calc(24 * var(--px));
+
     /* The design page sets no line height, so rows use the normal one. */
     line-height: normal;
   }

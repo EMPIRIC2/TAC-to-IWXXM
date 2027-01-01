@@ -1,7 +1,7 @@
 """
 SoT drift CI for IWXXM supported versions (S046 / EV-038 / #851 / TC-EV038-004).
 
-Python ``iwxxm_versions.py`` is the runtime source of truth. A generated committed
+Python ``iwxxm_versions/releases.py`` is the runtime source of truth. A generated committed
 JSON artifact must match it; FE picker options and API defaults must agree.
 
 Path lock (T2.1): ``apps/frontend/src/generated/iwxxm_versions.json``
@@ -19,11 +19,6 @@ from src.models.public_api import ConvertOptions, ValidateRequest
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 GENERATED_JSON = _REPO_ROOT / "apps" / "frontend" / "src" / "generated" / "iwxxm_versions.json"
-# EV-040: UserPreferencesDialog no longer hosts IWXXM version. UI redesign phase 2: Convert has no
-# IWXXM version picker (the design has none); the admin settings panel keeps the SoT options.
-_FE_PICKER_FILES = (
-    _REPO_ROOT / "apps" / "frontend" / "src" / "app" / "components" / "admin" / "SystemSettingsPanel.tsx",
-)
 _FE_SOT_UTIL = _REPO_ROOT / "apps" / "frontend" / "src" / "utils" / "iwxxmVersions.ts"
 
 
@@ -46,24 +41,10 @@ def test_generated_json_exists_and_matches_python_sot() -> None:
     assert loaded == expected_sot_payload()
 
 
-def test_fe_pickers_render_options_from_sot_module() -> None:
-    """FE pickers must import SoT helpers (not hardcoded version lists)."""
+def test_website_reads_versions_from_the_generated_file() -> None:
+    """The website takes its version list from the generated file, not from its own list."""
     util = _FE_SOT_UTIL.read_text(encoding="utf-8")
     assert "generated/iwxxm_versions.json" in util
-    assert "IWXXM_VERSION_OPTIONS" in util
-    assert "iwxxmVersionOptionsForProfile" in util
-    assert "Latest" in util
-    assert "Previous" in util
-
-    for path in _FE_PICKER_FILES:
-        text = path.read_text(encoding="utf-8")
-        assert "iwxxmVersions" in text, f"{path.name} must import iwxxmVersions SoT module"
-        if path.name in {"FileConverter.tsx", "fileConverterDeps.ts"}:
-            assert "iwxxmVersionOptionsForProfile" in text, (
-                f"{path.name} must use profile-scoped iwxxmVersionOptionsForProfile"
-            )
-        else:
-            assert "IWXXM_VERSION_OPTIONS" in text, f"{path.name} must use IWXXM_VERSION_OPTIONS"
 
 
 def test_api_default_version_matches_sot_default() -> None:

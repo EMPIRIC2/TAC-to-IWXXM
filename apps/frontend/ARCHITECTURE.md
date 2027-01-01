@@ -176,36 +176,6 @@ if (profile.approval_status !== 'approved') {
 
 ---
 
-### **Admin Approval** (`UserApprovalPanel.tsx`)
-
-```typescript
-// Admin queries pending users from database
-const { data } = await supabase
-  .from('user_profiles')
-  .select('*')
-  .eq('approval_status', 'pending');
-
-// Admin approves user - direct database update
-const { error } = await supabase
-  .from('user_profiles')
-  .update({
-    approval_status: 'approved',
-    approved_at: new Date().toISOString(),
-    approved_by: adminUserId,
-  })
-  .eq('id', userId);
-```
-
-**What happens:**
-
-1. Admin sees list of pending users (RLS allows admins to see all)
-2. Admin clicks "Approve" or "Reject"
-3. Frontend directly updates `user_profiles` table
-4. RLS policy ensures only admins can update approval_status
-5. User can now log in (both verified + approved)
-
----
-
 ## Security: Row Level Security (RLS)
 
 The `user_profiles` table uses **Postgres Row Level Security** to control access:
@@ -457,7 +427,6 @@ SELECT * FROM user_profiles;
 | `/src/app/components/auth/Register.tsx`             | Direct Supabase signup            |
 | `/src/app/components/auth/Login.tsx`                | Direct Supabase signin + DB query |
 | `/src/app/components/auth/EmailVerification.tsx`    | Check verification + approval     |
-| `/src/app/components/admin/UserApprovalPanel.tsx`   | Direct DB updates via RLS         |
 | `/supabase/migrations/001_create_user_profiles.sql` | Database schema + RLS             |
 | `/utils/supabase/client.tsx`                        | Supabase client singleton         |
 

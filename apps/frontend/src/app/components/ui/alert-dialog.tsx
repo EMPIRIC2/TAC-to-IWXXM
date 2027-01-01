@@ -16,15 +16,6 @@ function AlertDialog({
 }
 
 /**
- * Function `AlertDialogTrigger`.
- */
-function AlertDialogTrigger({
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
-  return <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />;
-}
-
-/**
  * Function `AlertDialogPortal`.
  */
 function AlertDialogPortal({
@@ -71,19 +62,6 @@ function AlertDialogContent({
         {...props}
       />
     </AlertDialogPortal>
-  );
-}
-
-/**
- * Function `AlertDialogHeader`.
- */
-function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="alert-dialog-header"
-      className={cn('flex flex-col gap-2 text-center sm:text-left', className)}
-      {...props}
-    />
   );
 }
 
@@ -169,9 +147,7 @@ export {
   AlertDialog,
   AlertDialogPortal,
   AlertDialogOverlay,
-  AlertDialogTrigger,
   AlertDialogContent,
-  AlertDialogHeader,
   AlertDialogFooter,
   AlertDialogTitle,
   AlertDialogDescription,

@@ -30,6 +30,7 @@
     z-index: 1;
     padding: calc(4 * var(--px)) calc(12 * var(--px));
     border-radius: 9999px;
+
     /* --selected on --on-solid passes 4.5:1 in light, dark, hc and hcd. */
     background: var(--selected);
     color: var(--on-solid);

@@ -7,25 +7,25 @@
  * @example
  * const _ = true;
  */
-export type TacWindParse = {
+export interface TacWindParse {
   directionDeg: number | null;
   speedKt: number;
   gustKt: number | null;
   variable: boolean;
-};
+}
 
 /**
  * Overlay fields decoded from one TAC string.
  * @example
  * const _ = true;
  */
-export type TacOverlayParse = {
+export interface TacOverlayParse {
   wind: TacWindParse | null;
   temperatureC: number | null;
   precipCodes: string[];
   hasThunder: boolean;
   hasIce: boolean;
-};
+}
 
 const WIND_RE = /\b(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT\b/;
 /** METAR temp/dewpoint after the body; avoid RVR `R04/P1500` and time groups. */
@@ -70,7 +70,7 @@ export function tempTokenToC(raw: string): number {
  */
 export function parseTacOverlayFields(tac: string): TacOverlayParse {
   const text = tac.toUpperCase();
-  const windMatch = text.match(WIND_RE);
+  const windMatch = WIND_RE.exec(text);
   let wind: TacWindParse | null = null;
   if (windMatch) {
     const variable = windMatch[1] === 'VRB';
@@ -81,7 +81,7 @@ export function parseTacOverlayFields(tac: string): TacOverlayParse {
       variable,
     };
   }
-  const tempMatch = text.match(TEMP_RE);
+  const tempMatch = TEMP_RE.exec(text);
   const tempToken = tempMatch?.[1];
   const temperatureC = tempToken ? tempTokenToC(tempToken) : null;
   const precipCodes: string[] = [];
@@ -113,6 +113,6 @@ export function parseTacOverlayFields(tac: string): TacOverlayParse {
  * @example
  * const _ = true;
  */
-export function newestTac(reports: ReadonlyArray<{ tac: string }>): string {
+export function newestTac(reports: readonly { tac: string }[]): string {
   return reports[0]?.tac ?? '';
 }

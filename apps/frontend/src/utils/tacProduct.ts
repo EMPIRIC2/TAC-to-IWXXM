@@ -41,18 +41,6 @@ export type ConvertProduct = (typeof CONVERT_PRODUCTS)[number];
  */
 export type TacProductSelection = ConvertProduct | 'auto';
 
-/**
- * Whether a stored/UI product string is a known convert selection (incl. auto).
- *
- * @param value - Candidate product string
- * @returns True when `value` is auto or a CONVERT_PRODUCTS member
- * @example
- * const _ = true;
- */
-export function isConvertProductSelection(value: string): value is TacProductSelection {
-  return value === 'auto' || (CONVERT_PRODUCTS as readonly string[]).includes(value);
-}
-
 const PRODUCT_RE =
   /\b(AIRMET|SIGMET|SPECI|METAR|TAF|VAA|TCA|SWXA|VONA|SWX\s+ADVISORY|VOLCANIC\s+ASH|TROPICAL\s+CYCLONE)\b/i;
 
@@ -69,7 +57,7 @@ export function detectTacProduct(
   tacText: string,
   defaultProduct: TacProduct = 'METAR',
 ): TacProduct {
-  const match = tacText.match(PRODUCT_RE);
+  const match = PRODUCT_RE.exec(tacText);
   if (!match) {
     return defaultProduct;
   }

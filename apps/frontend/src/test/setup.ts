@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom';
-import { expect, afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import {
   acknowledgeSiteTerms,
   hasAcknowledgedSiteTerms,
@@ -190,7 +190,6 @@ Object.defineProperty(window, 'matchMedia', {
 
 // Mock IntersectionObserver
 global.IntersectionObserver = class IntersectionObserver {
-  constructor() {}
   /**
    *
    */
@@ -213,7 +212,6 @@ global.IntersectionObserver = class IntersectionObserver {
 
 // Mock ResizeObserver used by Radix and charting components
 global.ResizeObserver = class ResizeObserver {
-  constructor() {}
   /**
    *
    */

@@ -2,12 +2,14 @@
  * Curated airport ICAO catalog for METAR lookup (data only).
  */
 import type { Airport } from '@/models/airport';
-import { airportsDataPart1 } from './airportsCatalog.part1';
-import { airportsDataPart2 } from './airportsCatalog.part2';
-import { airportsDataPart3 } from './airportsCatalog.part3';
+import { asiaAndOceaniaAirports } from './airports/asiaAndOceania';
+import { europeAirports } from './airports/europe';
+import { latinAmericaAndAfricaAirports } from './airports/latinAmericaAndAfrica';
+import { unitedStatesAndCanadaAirports } from './airports/unitedStatesAndCanada';
 
 export const airportsData: Airport[] = [
-  ...airportsDataPart1,
-  ...airportsDataPart2,
-  ...airportsDataPart3,
+  ...unitedStatesAndCanadaAirports,
+  ...europeAirports,
+  ...asiaAndOceaniaAirports,
+  ...latinAmericaAndAfricaAirports,
 ];

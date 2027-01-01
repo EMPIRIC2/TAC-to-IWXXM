@@ -2174,7 +2174,7 @@ export interface components {
          * @description Product ids stored on ``tac_work_sessions.product`` (lowercase).
          * @enum {string}
          */
-        WorkSessionProduct: "airmet" | "metar" | "sigmet" | "speci" | "taf" | "vaa" | "tca" | "swxa";
+        WorkSessionProduct: "airmet" | "metar" | "sigmet" | "speci" | "taf" | "vaa" | "tca" | "swxa" | "vona";
         /**
          * WorkSessionStatus
          * @description Lifecycle status for a user's TAC work session.

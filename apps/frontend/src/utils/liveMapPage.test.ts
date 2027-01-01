@@ -10,7 +10,6 @@ import {
   filterPagePlaces,
   filtersForStation,
   LMP_DEFAULT_FILTERS,
-  noCountry,
   normalizeStation,
   passesShow,
   productsQuery,
@@ -239,6 +238,8 @@ describe('filters', () => {
         NOW + 7_200_000,
       ),
     ).toEqual([]);
+    const noReport = { ...car, reports: [] };
+    expect(filterPagePlaces([noReport], LMP_DEFAULT_FILTERS, NOW)).toEqual([noReport]);
   });
 
   it('asks for the products the filters can show', () => {
@@ -274,7 +275,6 @@ describe('filters', () => {
     expect(filtersForStation('QQQQ').icao).toBe('all');
     expect(normalizeStation(' ttpp ')).toBe('TTPP');
     expect(normalizeStation('TT')).toBe('');
-    expect(noCountry()).toBeUndefined();
   });
 
   it('applies the Show choices', () => {
@@ -285,7 +285,7 @@ describe('filters', () => {
         {
           ...metar(
             'TKPK',
-            'SPECI TKPK 111750Z 09012KT 9999 Q1013=',
+            'SPECI TKPK 111750Z ///// 9999 Q1013=',
             '2026-12-11T17:50:00Z',
           ),
           product: 'speci',

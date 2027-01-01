@@ -2,8 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   createWorkSession,
   deleteWorkSession,
-  getWorkSession,
-  listAdminWorkSessions,
   listWorkSessions,
   restoreWorkSession,
   updateWorkSession,
@@ -80,22 +78,6 @@ describe('workSessionApi', () => {
     expect(row.id).toBe('sess-1');
   });
 
-  it('fetches a single work session by id', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => ({ id: 'sess-1', status: 'draft' }),
-    } as Response);
-
-    const row = await getWorkSession('token-abc', 'sess-1');
-    expect(row.id).toBe('sess-1');
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://api.test/api/v1/work-sessions/sess-1',
-      expect.objectContaining({
-        headers: expect.objectContaining({ Authorization: 'Bearer token-abc' }),
-      }),
-    );
-  });
-
   it('updates and deletes sessions', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
@@ -143,36 +125,6 @@ describe('workSessionApi', () => {
     );
   });
 
-  it('lists admin work sessions', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => ({ items: [], total: 0, page: 1, limit: 50 }),
-    } as Response);
-
-    await listAdminWorkSessions('admin-token', { status: 'wip', limit: 50 });
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://api.test/admin/work-sessions?status=wip&limit=50',
-      expect.objectContaining({
-        headers: expect.objectContaining({ Authorization: 'Bearer admin-token' }),
-      }),
-    );
-  });
-
-  it('lists admin work sessions with page filter', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => ({ items: [], total: 0, page: 2, limit: 10 }),
-    } as Response);
-
-    await listAdminWorkSessions('admin-token', { page: 2, limit: 10 });
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://api.test/admin/work-sessions?page=2&limit=10',
-      expect.any(Object),
-    );
-  });
-
   it('lists sessions without query string when filters omitted', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,
@@ -187,52 +139,30 @@ describe('workSessionApi', () => {
     );
   });
 
-  it('throws status text when the API message is not a string', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: false,
-      status: 500,
-      statusText: 'Server Error',
-      json: async () => ({ message: ['validation failed'] }),
-    } as Response);
-
-    await expect(getWorkSession('token-abc', 'sess-1')).rejects.toThrow('Server Error');
-  });
-
-  it('throws status text when error JSON cannot be parsed', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: false,
-      status: 502,
-      statusText: 'Bad Gateway',
-      json: async () => {
+  it.each([
+    [
+      500,
+      'Server Error',
+      async () => ({ message: ['validation failed'] }),
+      'Server Error',
+    ],
+    [418, '', async () => ({ message: '' }), 'HTTP 418'],
+    [
+      502,
+      'Bad Gateway',
+      async () => {
         throw new Error('invalid json');
       },
-    } as unknown as Response);
-
-    await expect(getWorkSession('token-abc', 'sess-1')).rejects.toThrow('Bad Gateway');
-  });
-
-  it('throws HTTP status code when error message and status text are empty', async () => {
+      'Bad Gateway',
+    ],
+  ])('says what failed for HTTP %i "%s"', async (status, statusText, json, message) => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
-      status: 418,
-      statusText: '',
-      json: async () => ({ message: '' }),
-    } as Response);
+      status,
+      statusText,
+      json,
+    } as unknown as Response);
 
-    await expect(getWorkSession('token-abc', 'sess-1')).rejects.toThrow('HTTP 418');
-  });
-
-  it('lists admin sessions without query when no filters provided', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => ({ items: [], total: 0, page: 1, limit: 20 }),
-    } as Response);
-
-    await listAdminWorkSessions('admin-token');
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://api.test/admin/work-sessions',
-      expect.any(Object),
-    );
+    await expect(listWorkSessions('token-abc')).rejects.toThrow(message);
   });
 });

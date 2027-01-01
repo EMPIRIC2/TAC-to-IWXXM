@@ -36,7 +36,6 @@ REQUIRED_SURFACE_IDS = frozenset(
 REQUIRED_APPROVED_OMITS = frozenset(
     {
         "vendor",
-        "iwxxm_xsd_generated",
         "bugs",
         "e2e-playwright",
     }
@@ -45,7 +44,6 @@ REQUIRED_APPROVED_OMITS = frozenset(
 # Executable FE modules that must be listed for removal (not approved excludes).
 FE_EXECUTABLE_EXCLUDES = frozenset(
     {
-        "src/utils/tacEditorSpans.ts",
         "src/app/components/convert/ConvertInputPanel.tsx",
         "src/utils/gunzip.ts",
         "src/app/App.tsx",

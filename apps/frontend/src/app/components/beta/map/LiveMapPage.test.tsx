@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LivePlace } from '@/models/liveMap';
 import { LiveMapPage } from './LiveMapPage';
 
-const moveHandlers: Array<() => void> = [];
+const moveHandlers: (() => void)[] = [];
 const map = {
   setView: vi.fn(),
   flyTo: vi.fn(),

@@ -16,12 +16,12 @@
  * @example
  * const _ = true;
  */
-export type ValidityReport = {
+export interface ValidityReport {
   observed_at: string;
   tac: string;
   valid_from?: string | null;
   valid_to?: string | null;
-};
+}
 
 /**
  * Minimal place shape used for the active filter.
@@ -29,9 +29,9 @@ export type ValidityReport = {
  * @example
  * const _ = true;
  */
-export type ValidityPlace = {
+export interface ValidityPlace {
   reports: ValidityReport[];
-};
+}
 
 /**
  * LIVE_MAP_FILTER_ACTIVE.
@@ -49,10 +49,10 @@ export const LIVE_MAP_ACTIVE_EMPTY =
  * @example
  * const _ = true;
  */
-export type ReportValidity = {
+export interface ReportValidity {
   validFromMs: number;
   validToMs: number;
-};
+}
 
 const TAF_PERIOD = /\b(\d{2})(\d{2})\/(\d{2})(\d{2})\b/;
 const VALID_RANGE = /\bVALID\s+(\d{2})(\d{2})(\d{2})\/(\d{2})(\d{2})(\d{2})\b/i;
@@ -340,23 +340,4 @@ export function placeIsActiveNow(place: ValidityPlace, nowMs = Date.now()): bool
     return false;
   }
   return isReportActiveNow(validity, nowMs);
-}
-
-/**
- * Default Active reports switch: on when any loaded report has a validity window.
- *
- * @param places - Places in the current view
- * @returns Default switch value
- * @example
- * const _ = true;
- */
-/**
- * defaultActiveReportsOn.
- * @example
- * const _ = true;
- */
-export function defaultActiveReportsOn(places: readonly ValidityPlace[]): boolean {
-  return places.some((place) =>
-    place.reports.some((report) => resolveReportValidity(report) !== null),
-  );
 }

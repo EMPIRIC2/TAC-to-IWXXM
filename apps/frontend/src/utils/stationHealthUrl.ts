@@ -42,30 +42,3 @@ export function writeStationToUrl(icao: string | null): void {
     window.history.replaceState(window.history.state, '', next);
   }
 }
-
-/**
- * Build the Live map query string that centres the map on a station.
- *
- * @param icao - ICAO id
- * @returns `?station=` query string
- * @example
- * const _ = true;
- */
-export function liveMapSearchForStation(icao: string): string {
-  const params = new URLSearchParams({
-    [STATION_HEALTH_URL_PARAM]: icao.toUpperCase(),
-  });
-  return `?${params.toString()}`;
-}
-
-/**
- * Build the Live map link for a station when no in-app callback exists.
- *
- * @param icao - ICAO id
- * @returns Same-origin `/live-map?station=` path
- * @example
- * const _ = true;
- */
-export function liveMapHrefForStation(icao: string): string {
-  return `/live-map${liveMapSearchForStation(icao)}`;
-}

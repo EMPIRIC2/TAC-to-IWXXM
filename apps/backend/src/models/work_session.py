@@ -37,6 +37,7 @@ class WorkSessionProduct(StrEnum):
     VAA = "vaa"
     TCA = "tca"
     SWXA = "swxa"
+    VONA = "vona"
 
 
 class PendingFilePayload(BaseModel):

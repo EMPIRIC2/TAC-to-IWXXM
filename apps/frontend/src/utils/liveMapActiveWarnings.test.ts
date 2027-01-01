@@ -6,15 +6,12 @@ import { describe, expect, it } from 'vitest';
 import type { LivePlace } from '@/models/liveMap';
 import { productLabel } from './liveMapPaint';
 import {
-  LIVE_MAP_WARNING_SILENT,
   activeWarningCards,
   hoursLeftText,
-  silentStationCards,
   validToClock,
   warningCardFor,
   warningSummary,
   warningTitle,
-  warningsCountText,
 } from './liveMapActiveWarnings';
 
 const NOW = Date.parse('2026-12-08T13:00:00Z');
@@ -167,39 +164,5 @@ describe('cards', () => {
       NOW,
     );
     expect(cards.map((card) => card.placeKey)).toEqual(['A', 'B']);
-  });
-
-  it('adds silent station cards with the overlay on', () => {
-    const entries = new Map([
-      [
-        'MKJP',
-        {
-          icao: 'MKJP',
-          grade: 'F',
-          metarAvailabilityNumerator: 0,
-          metarAvailabilityDenominator: 6,
-        },
-      ],
-      [
-        'TTPP',
-        {
-          icao: 'TTPP',
-          grade: 'A',
-          metarAvailabilityNumerator: 6,
-          metarAvailabilityDenominator: 6,
-        },
-      ],
-    ]);
-    expect(silentStationCards(['TTPP', 'mkjp', 'MKJP'], undefined)).toEqual([]);
-    const cards = silentStationCards(['TTPP', 'mkjp', 'MKJP'], entries);
-    expect(cards).toHaveLength(1);
-    expect(cards[0]?.productLabel).toBe(LIVE_MAP_WARNING_SILENT);
-    expect(cards[0]?.title).toBe('MKJP');
-  });
-
-  it('writes the header count', () => {
-    expect(warningsCountText(1, 0)).toBe('1 active warning');
-    expect(warningsCountText(3, 1)).toBe('3 active warnings · 1 silent station');
-    expect(warningsCountText(0, 2)).toBe('0 active warnings · 2 silent stations');
   });
 });

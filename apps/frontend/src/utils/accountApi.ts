@@ -7,7 +7,6 @@
  */
 
 import { apiUrl, productApiHeaders } from './apiBase';
-import { getAccessToken } from './authService';
 import { getSupabaseClient } from './supabase/client';
 
 /** Shortest password Auth accepts here (matches Create account). */
@@ -48,11 +47,7 @@ function metaText(meta: Record<string, unknown>, key: string): string {
  * const _ = true;
  */
 export async function loadAccountDetails(): Promise<AccountDetails> {
-  const token = getAccessToken();
-  if (!token) {
-    throw new Error('Not signed in');
-  }
-  const { data, error } = await getSupabaseClient().auth.getUser(token);
+  const { data, error } = await getSupabaseClient().auth.getUser();
   if (error || !data.user) {
     throw new Error('Your account could not be loaded.');
   }

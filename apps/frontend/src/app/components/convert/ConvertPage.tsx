@@ -31,7 +31,7 @@ import type { ReportSlice } from '@/utils/reportList';
 import { fieldAt } from '@/utils/tacForm/fieldAt';
 import { downloadReportXml, downloadReportsZip } from '@/utils/workDownloads';
 import { WORK_COPY, recentLabel } from '@/utils/workPagesCopy';
-import { getWorkState, setWorkState } from '@/utils/workStore';
+import { getWorkState, openWorkSession, setWorkState } from '@/utils/workStore';
 import { TermsConsentGate } from '../TermsConsentGate';
 import { WorkIcon } from '../workpages/WorkIcons';
 import { ConvertInputPanel } from './ConvertInputPanel';
@@ -61,7 +61,7 @@ export interface ConvertPageProps {
   isGuest: boolean;
   onRequestLogin: () => void;
   onNavigate: (target: ConvertTarget) => void;
-  /** Report handed over from Live map or History. */
+  /** Report handed over from Live map or Live feed. */
   pendingTac?: string | null;
   onPendingTacConsumed?: () => void;
   /** Convert the handed-over report at once and open Results (Live feed). */
@@ -209,10 +209,8 @@ export function ConvertPage(props: ConvertPageProps) {
     .slice(0, RECENT_COUNT);
   const openItem = (session: WorkSession) => {
     setDrawer('none');
-    startNew(() => draft.load(session.manual_tac));
-    // The text is already in History: only an edit saves a draft.
     draft.cancelPendingSave();
-    setWorkState({ draftSessionId: session.status === 'draft' ? session.id : null });
+    startNew(() => openWorkSession(session));
   };
 
   return (

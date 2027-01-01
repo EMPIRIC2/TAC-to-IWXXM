@@ -4,7 +4,7 @@
  * const _ = true;
  */
 
-export type MetarRuntimeConfig = {
+export interface MetarRuntimeConfig {
   environment: string;
   api: {
     baseUrl: string;
@@ -19,9 +19,14 @@ export type MetarRuntimeConfig = {
   };
   /** Optional Sentry DSN (EV-052); unset = disabled. */
   sentryDsn?: string;
-};
+}
 
 let cachedConfig: MetarRuntimeConfig | null = null;
+
+/** `/config.json` as it arrives: Supabase values can be missing. */
+type LoadedConfig = Omit<MetarRuntimeConfig, 'supabase'> & {
+  supabase?: Partial<MetarRuntimeConfig['supabase']>;
+};
 
 /**
  * Function `configFromViteEnv`.
@@ -49,13 +54,13 @@ function configFromViteEnv(): MetarRuntimeConfig {
  * publishable key (DOKS ConfigMap drift). Prefer config.json values; merge
  * bake-time Vite env only for empty fields. [Corpus: api] [Corpus: env]
  */
-function mergeViteAuthBootstrap(config: MetarRuntimeConfig): MetarRuntimeConfig {
+function mergeViteAuthBootstrap(config: LoadedConfig): MetarRuntimeConfig {
   const vite = configFromViteEnv();
-  const supabase = { ...(config.supabase || { url: '' }) };
-  if (!String(supabase.url || '').trim() && vite.supabase.url) {
+  const supabase = { ...config.supabase, url: config.supabase?.url ?? '' };
+  if (!supabase.url.trim() && vite.supabase.url) {
     supabase.url = vite.supabase.url;
   }
-  if (!String(supabase.publishableKey || '').trim() && vite.supabase.publishableKey) {
+  if (!supabase.publishableKey?.trim() && vite.supabase.publishableKey) {
     supabase.publishableKey = vite.supabase.publishableKey;
   }
   return { ...config, supabase };
@@ -74,9 +79,7 @@ export async function initRuntimeConfig(): Promise<MetarRuntimeConfig> {
   try {
     const response = await fetch('/config.json', { cache: 'no-store' });
     if (response.ok) {
-      cachedConfig = mergeViteAuthBootstrap(
-        (await response.json()) as MetarRuntimeConfig,
-      );
+      cachedConfig = mergeViteAuthBootstrap((await response.json()) as LoadedConfig);
       return cachedConfig;
     }
   } catch {

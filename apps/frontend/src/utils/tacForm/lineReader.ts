@@ -119,7 +119,7 @@ class Reader {
     this.row += 1;
     const isFrom = token.text.startsWith('FM');
     const second = this.peek(1);
-    const both = /^PROB/.test(token.text) && second?.text === 'TEMPO';
+    const both = token.text.startsWith('PROB') && second?.text === 'TEMPO';
     this.next += both ? 2 : 1;
     if (isFrom) {
       const split = token.start + 2;

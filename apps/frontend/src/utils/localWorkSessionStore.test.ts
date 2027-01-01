@@ -8,7 +8,6 @@ import type { WorkSessionUpsertPayload } from '@metar/shared';
 import {
   EXPORT_SCHEMA_ID,
   LocalWorkHistoryDisabledError,
-  MY_METARS_PRODUCTS,
   clearLocalWorkSessions,
   createLocalWorkSession,
   deleteLocalWorkSession,
@@ -16,7 +15,6 @@ import {
   getLocalWorkSession,
   importLocalWorkSessions,
   listLocalWorkSessions,
-  listMyMetars,
   migrateGuestSessionStorageToIndexedDb,
   resetLocalWorkSessionDbCache,
   restoreLocalWorkSession,
@@ -148,8 +146,6 @@ describe('localWorkSessionStore (TC-004)', () => {
   });
 
   it('My METARs filters to metar/speci only', async () => {
-    expect(MY_METARS_PRODUCTS).toEqual(['metar', 'speci']);
-
     await createLocalWorkSession(draftPayload({ product: 'metar', title: 'metar' }));
     await createLocalWorkSession(
       draftPayload({
@@ -165,11 +161,6 @@ describe('localWorkSessionStore (TC-004)', () => {
         manual_tac: 'TAF KJFK 121720Z 1218/1324 18010KT P6SM FEW250',
       }),
     );
-
-    const mine = await listMyMetars();
-    expect(mine.total).toBe(2);
-    expect(mine.items.every((s) => MY_METARS_PRODUCTS.includes(s.product))).toBe(true);
-    expect(mine.items.some((s) => s.product === 'taf')).toBe(false);
 
     const all = await listLocalWorkSessions();
     expect(all.total).toBe(3);

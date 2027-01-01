@@ -15,7 +15,7 @@ import { deleteLocalWorkSession, listLocalWorkSessions } from './localWorkSessio
  */
 export interface AutoUploadResult {
   uploaded: number;
-  errors: Array<{ sessionId: string; message: string }>;
+  errors: { sessionId: string; message: string }[];
 }
 
 /**

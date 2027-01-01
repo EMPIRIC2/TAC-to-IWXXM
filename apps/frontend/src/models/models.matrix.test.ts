@@ -17,13 +17,11 @@ import { join, relative, resolve } from 'node:path';
 import * as ModelsBarrel from './index';
 import type { Airport } from './airport';
 import type { HealthResponse } from './api';
-import type { ConvertedFile } from './fileConverter';
 import type { LivePlace, LiveReport } from './liveMap';
 import type { DecodeTacResponse } from './openapi';
 import type {
   WorkSessionConversionLog,
   WorkSessionConversionParams,
-  WorkSessionConvertResult,
 } from './workSession';
 import { airportsData } from '@/data/airportsCatalog';
 
@@ -97,28 +95,6 @@ describe('frontend models split matrix', () => {
   });
 
   describe('mutation create/update/delete success', () => {
-    it('creates a ConvertedFile card, updates resultCard, then deletes it', () => {
-      let queue: ConvertedFile[] = [];
-      const created: ConvertedFile = {
-        id: 'c1',
-        originalName: 'a.txt',
-        originalContent: 'METAR KJFK 010000Z',
-        convertedContent: '<xml/>',
-        timestamp: 1,
-        displayTitle: 'METAR KJFK 010000Z',
-      };
-      queue = [...queue, created];
-      expect(queue).toHaveLength(1);
-      queue = queue.map((item) =>
-        item.id === 'c1'
-          ? { ...item, resultCard: { errors: [], issues: [], ok: true } }
-          : item,
-      );
-      expect(queue[0]?.resultCard?.ok).toBe(true);
-      queue = queue.filter((item) => item.id !== 'c1');
-      expect(queue).toHaveLength(0);
-    });
-
     it('mutates work-session conversion params and log blobs', () => {
       let params: WorkSessionConversionParams = { product: 'METAR' };
       params = { ...params, issuingCenter: 'KJFK' };
@@ -126,8 +102,6 @@ describe('frontend models split matrix', () => {
       let log: WorkSessionConversionLog = { errors: [], issues: [] };
       log = { errors: ['boom'], issues: [{ code: 'X', message: 'bad' }] };
       expect(log.errors).toHaveLength(1);
-      const result: WorkSessionConvertResult = { content: '<xml/>', ok: true };
-      expect(result.ok).toBe(true);
     });
   });
 

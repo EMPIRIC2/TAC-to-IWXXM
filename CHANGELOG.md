@@ -169,6 +169,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Removed
+- Website code that no page used is gone: the old Live map, the old administration screens, the old
+  decoder panel and the database upload dialog, with the functions only they called (about 12,900
+  lines, and 11,600 lines of tests for them). No page changes (D-055). [Corpus: system-spec]
+- Five settings in Preferences that did nothing: Default report type, Convert as soon as I paste,
+  Start results collapsed, Check the report while I type and Show IWXXM while I type. Converting
+  now has only Keep remarks (FR-099, D-054). [Corpus: fr FR-099] [Corpus: ui-style]
 - **Breaking:** The API is small JSON now. `/convert`, `/lint-tac`, `/decode-tac` and
   `/validate` take JSON in place of form fields, with few inputs: `tac`, `product`, and for
   convert `iwxxm_version`, `heading` and `date`. `/convert` still takes files. Any other input
@@ -211,6 +217,16 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `OURAIRPORTS_RUNWAYS_TTL_SEC`.
 
 ### Fixed
+- Sign-in: the link of a password reset email opens a form for the new password. **Resend** sends
+  the verification email again. **Sign out other devices** keeps this device signed in. An open app
+  stays signed in after the first hour, and so does one that was closed for longer.
+  [Corpus: product §F21 F31]
+- **Continue** and **Open in Convert** on History no longer save a second copy of the report.
+  Convert goes on with the same draft, as Recent work does (FR-088). [Corpus: fr FR-088]
+- History stores a VONA as VONA. It was stored as SIGMET, because the API and the database did not
+  have the type (migration 20261231_0047). Reports that are stored as SIGMET stay as they are
+  (FR-061, FR-088). [Corpus: api §Work sessions]
+- Feedback no longer says that the page did not open when it did. Submit is now a plain link.
 - The public rate limit works again. Routes added with `include_router` had no limit, so
   convert, lint-tac, decode-tac and validate never answered 429. Each path under `/api/` now
   allows `RATE_LIMIT_PUBLIC_PER_MIN` requests per minute for each API key and IP address. The

@@ -158,7 +158,7 @@ export async function postJson<T>(
     token?: string;
   },
 ): Promise<T> {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
     throw new WorkApiError('offline', "Can't reach the conversion service");
   }
   const link = linkedSignal(options.signal, options.timeoutMs);

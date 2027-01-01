@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { login } from '@/utils/authService';
 import { rememberKeepSignedIn } from '@/utils/keepSignedIn';
 import { Button } from '../ui/button';
+import { ShellLink } from '../ShellLink';
 import {
   AccountAddsPanel,
   AuthField,
@@ -25,16 +26,11 @@ interface LoginFormData {
 }
 
 interface LoginProps {
-  onLogin: (
-    email: string,
-    needsVerification: boolean,
-    token?: string,
-    adminStatus?: boolean,
-  ) => void;
+  onLogin: (token: string) => void;
   onSwitchToRegister: () => void;
   onForgotPassword: () => void;
   /** Open the Privacy page. */
-  onOpenPrivacy?: () => void;
+  onOpenPrivacy: () => void;
 }
 
 /**
@@ -68,29 +64,15 @@ export function Login({
         return;
       }
       rememberKeepSignedIn(keep);
-      const isAdminUser = response.user.metadata?.role === 'admin';
       toast.success(
         `Welcome back, ${response.user.metadata?.name || response.user.email}!`,
       );
-      onLogin(response.user.email, false, response.session.access_token, isAdminUser);
+      onLogin(response.session.access_token);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'Sign-in failed. Try again.');
       setIsLoading(false);
     }
   };
-
-  const link = (label: string, onClick?: () => void, testId?: string) => (
-    <a
-      href="#"
-      data-testid={testId}
-      onClick={(event) => {
-        event.preventDefault();
-        onClick?.();
-      }}
-    >
-      {label}
-    </a>
-  );
 
   return (
     <AuthFrame
@@ -101,7 +83,13 @@ export function Login({
       aside={
         <>
           <AccountAddsPanel />
-          <WithoutAccountPanel privacyLink={link('Privacy', onOpenPrivacy)} />
+          <WithoutAccountPanel
+            privacyLink={
+              <ShellLink view="privacy" onNavigate={onOpenPrivacy}>
+                Privacy
+              </ShellLink>
+            }
+          />
         </>
       }
     >
@@ -161,8 +149,23 @@ export function Login({
         </Button>
       </form>
       <p className="pg-m0">
-        {link('Forgot password', onForgotPassword, 'login-forgot')} ·{' '}
-        {link('Create an account', onSwitchToRegister, 'login-create')}
+        <button
+          type="button"
+          className="pg-textlink"
+          data-testid="login-forgot"
+          onClick={onForgotPassword}
+        >
+          Forgot password
+        </button>{' '}
+        ·{' '}
+        <button
+          type="button"
+          className="pg-textlink"
+          data-testid="login-create"
+          onClick={onSwitchToRegister}
+        >
+          Create an account
+        </button>
       </p>
       <div className="pg-auth-rule">
         <Button

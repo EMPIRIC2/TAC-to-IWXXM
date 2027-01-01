@@ -17,7 +17,7 @@ function groupsOf(view: FormView): TacField[] {
   const all = [...form.fields, ...form.other].sort((a, b) => a.start - b.start);
   return all.filter((field, index) => {
     const next = all[index + 1];
-    return !(next && next.start === field.end && next.id.endsWith('.period'));
+    return !(next?.start === field.end && next.id.endsWith('.period'));
   });
 }
 

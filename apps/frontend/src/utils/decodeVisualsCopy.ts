@@ -7,8 +7,6 @@ export const DECODE_VISUALS_INTRO =
   'A world map of current reports. Every layer starts on. This does not replace the text decode.';
 export const DECODE_VISUALS_BETA = 'Beta';
 export const DECODE_VISUALS_FEEDBACK = 'Send feedback';
-export const DECODE_VISUALS_FEEDBACK_URL =
-  'https://github.com/EMPIRIC2/TAC-to-IWXXM/issues/new?labels=beta-feedback';
 /** Shown when Convert has no complete station for wind / focus. */
 export const DECODE_VISUALS_NO_STATION =
   'Open a report in Convert to show wind for that station. The map already shows current reports.';

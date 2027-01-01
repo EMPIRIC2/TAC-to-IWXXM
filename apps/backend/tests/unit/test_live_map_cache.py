@@ -9,7 +9,6 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from src.routers.live_map import get_live_map_cache, router, set_live_map_cache
-from src.services import live_map_cache as live_map_cache_mod
 from src.services.live_map_cache import (
     LiveMapCache,
     LiveMapReport,
@@ -17,6 +16,7 @@ from src.services.live_map_cache import (
     cache_from_env,
     engine_for_url,
     live_map_reports,
+    report_times,
 )
 
 
@@ -32,7 +32,7 @@ def _freeze_live_map_clock(monkeypatch: pytest.MonkeyPatch) -> None:
                 return frozen.replace(tzinfo=None)
             return frozen.astimezone(tz)  # type: ignore[arg-type]
 
-    monkeypatch.setattr(live_map_cache_mod, "datetime", _FrozenDateTime)
+    monkeypatch.setattr(report_times, "datetime", _FrozenDateTime)
 
 
 def _cache() -> LiveMapCache:
@@ -64,11 +64,11 @@ def _report(
 
 def test_retention_cutoff_rejects_naive_now() -> None:
     with pytest.raises(ValueError, match="timezone"):
-        live_map_cache_mod.retention_cutoff(now=datetime(2026, 10, 3, 12, 0))
+        report_times.retention_cutoff(now=datetime(2026, 10, 3, 12, 0))
 
 
 def test_utc_now_uses_frozen_clock() -> None:
-    stamp = live_map_cache_mod._utc_now()
+    stamp = report_times._utc_now()
     assert stamp == datetime(2026, 10, 3, 18, 0, tzinfo=UTC)
 
 

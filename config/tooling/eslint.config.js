@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
@@ -6,40 +5,13 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import jsdoc from 'eslint-plugin-jsdoc';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 
-/** — FE paths grandfathered for max-lines complexity. */
-// Config lives under config/tooling/; allowlists are repo-root relative.
-const _repoRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../..',
-);
-const _allowlistPath = path.join(
-  _repoRoot,
-  'scripts/ci/policy/file-budget-allowlist.txt',
-);
-const _budgetAllowlistFe = fs.existsSync(_allowlistPath)
-  ? fs
-      .readFileSync(_allowlistPath, 'utf8')
-      .split('\n')
-      .map((line) => line.split('#', 1)[0].trim())
-      .filter((line) => line.startsWith('apps/frontend/'))
-  : [];
-const _complexityAllowlistPath = path.join(
-  _repoRoot,
-  'scripts/ci/policy/eslint-complexity-allowlist.txt',
-);
-const _complexityAllowlistFe = fs.existsSync(_complexityAllowlistPath)
-  ? fs
-      .readFileSync(_complexityAllowlistPath, 'utf8')
-      .split('\n')
-      .map((line) => line.split('#', 1)[0].trim())
-      .filter(Boolean)
-      .map((line) =>
-        line.startsWith('apps/frontend/') ? line : `apps/frontend/${line}`,
-      )
-  : [];
-const _feBudgetOverrides = [
-  ...new Set([..._budgetAllowlistFe, ..._complexityAllowlistFe]),
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+const frontendTests = [
+  'apps/frontend/src/**/*.test.{ts,tsx}',
+  'apps/frontend/src/test/**/*.{ts,tsx}',
 ];
 
 const sharedRules = {
@@ -74,8 +46,19 @@ export default tseslint.config(
     rules: sharedRules,
   },
   {
-    extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    files: ['apps/frontend/**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      ...tseslint.configs.strictTypeChecked,
+      ...tseslint.configs.stylisticTypeChecked,
+      jsxA11y.flatConfigs.recommended,
+    ],
+    files: ['apps/frontend/src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: path.join(repoRoot, 'apps/frontend'),
+      },
+    },
     plugins: {
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
@@ -90,9 +73,37 @@ export default tseslint.config(
       ...sharedRules,
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      // file budget + complexity (allowlisted ui overridden below)
-      'max-lines': ['error', { max: 500, skipBlankLines: false, skipComments: false }],
+      // Older cases are counted in eslint-suppressions.json.
+      // scripts/ci/check_eslint_suppressions.py keeps that list from growing.
+      'max-lines': ['error', { max: 300 }],
+      'max-lines-per-function': ['error', { max: 60, skipComments: true }],
       complexity: ['error', 10],
+      // `() => setOpen(true)` is fine; a returned void elsewhere is not.
+      '@typescript-eslint/no-confusing-void-expression': [
+        'error',
+        { ignoreArrowShorthand: true },
+      ],
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        { allowNumber: true },
+      ],
+      // `name || 'Unknown'` also replaces an empty text, which is often the point.
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { string: true } },
+      ],
+      // It asks for `value!`, which no-non-null-assertion forbids.
+      '@typescript-eslint/non-nullable-type-assertion-style': 'off',
+      // Text from reports or users must never become HTML.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/], CallExpression[callee.property.name='insertAdjacentHTML'], CallExpression[callee.object.name='document'][callee.property.name=/^write(ln)?$/], JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message:
+            'Build elements or use textContent, so that text cannot run as HTML.',
+        },
+      ],
       // EV-adr048-doc-linters (TC-EVDOC-009) — presence via eslint-plugin-jsdoc.
       // Executable @example remains enforced by scripts/docs/check_docs_ts.mjs + harness.
       'jsdoc/require-jsdoc': [
@@ -127,31 +138,25 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/frontend/**/*.test.{ts,tsx}', 'apps/frontend/src/test/**/*.{ts,tsx}'],
+    // Tests: no type rules about style, but every promise must be awaited.
+    extends: [tseslint.configs.disableTypeChecked],
+    files: frontendTests,
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: path.join(repoRoot, 'apps/frontend'),
+      },
+    },
     rules: {
+      '@typescript-eslint/await-thenable': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/no-empty-function': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
       'jsdoc/require-jsdoc': 'off',
       'jsdoc/require-description': 'off',
+      'max-lines-per-function': 'off',
+      'no-restricted-syntax': 'off',
     },
   },
-  {
-    // — shadcn UI kit excluded from line/complexity budget
-    files: ['apps/frontend/src/app/components/ui/**/*.{ts,tsx}'],
-    rules: {
-      'max-lines': 'off',
-      complexity: 'off',
-    },
-  },
-  // — grandfather oversize high-complexity FE modules
-  // Omit when allowlists are missing (empty files[] is invalid in flat config).
-  ...(_feBudgetOverrides.length > 0
-    ? [
-        {
-          files: _feBudgetOverrides,
-          rules: {
-            'max-lines': 'off',
-            complexity: 'off',
-          },
-        },
-      ]
-    : []),
 );

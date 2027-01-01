@@ -16,7 +16,7 @@ import {
 import { defaultDisplayPreferences } from './displayPreferences';
 import { HELP_SECTIONS, helpLineText } from './helpPageCopy';
 import { findInternalDocRefs } from './internalDocRefGuard';
-import { collectPhase3Copy } from './operatorVisibleCopy.part4';
+import { collectReferencePagesCopy } from './referencePagesCopyCatalog';
 import { betaSummary, preferencesSummary, setupItems } from './profilePageCopy';
 import {
   accessOf,
@@ -217,22 +217,22 @@ describe('page copy', () => {
     const display = defaultDisplayPreferences();
     const app = defaultAppPreferences();
     expect(preferencesSummary(display, app)).toBe(
-      'Standard colours and text · UTC with local time · auto-detect report type.',
+      'Standard colours and text · UTC with local time.',
     );
     expect(
       preferencesSummary(
         { ...display, colourVision: 'mono', textSize: 'large' },
-        { ...app, showLocalTime: false, defaultReportType: 'TAF' },
+        { ...app, showLocalTime: false },
       ),
-    ).toBe('Shades only colours, large text · UTC · TAF by default.');
+    ).toBe('Shades only colours, large text · UTC.');
     expect(betaSummary(true)).toMatch(/^On\./);
     expect(betaSummary(false)).toMatch(/are hidden\.$/);
     expect(setupItems(true, true).map((item) => item.done)).toEqual([true, true]);
     expect(setupItems(false, true).map((item) => item.done)).toEqual([false, false]);
   });
 
-  it('keeps every phase 3 string free of internal references', () => {
-    const entries = collectPhase3Copy();
+  it('keeps every string of the reference pages free of internal references', () => {
+    const entries = collectReferencePagesCopy();
     expect(entries.length).toBeGreaterThan(80);
     expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
     for (const entry of entries) {

@@ -47,25 +47,25 @@ const CHANGE_WORD: Record<string, string> = {
  * @example
  * const _ = true;
  */
-export type TafSegment = {
+export interface TafSegment {
   kind: 'base' | 'FM' | 'BECMG' | 'TEMPO' | 'PROB';
   probability: number | null;
   fromMs: number | null;
   toMs: number | null;
   tokens: string[];
-};
+}
 
 /**
  * Forecast in force now, with the words the table shows.
  * @example
  * const _ = true;
  */
-export type TafInForce = {
+export interface TafInForce {
   status: 'none' | 'not-started' | 'in-force' | 'expired';
   text: string;
   decoded: DecodedMetar | null;
   temporary: DecodedMetar | null;
-};
+}
 
 /**
  * Split a TAF into its base forecast and change groups.
@@ -258,7 +258,7 @@ export function tafInForce(
 ): TafInForce {
   const segments = tac && issuedAt ? splitTafSegments(tac, issuedAt) : [];
   const base = segments[0];
-  if (!base || base.fromMs === null || base.toMs === null) {
+  if (base?.fromMs == null || base.toMs === null) {
     return idleForecast('none', LIVE_MAP_DECODE_MISSING);
   }
   if (nowMs < base.fromMs) {

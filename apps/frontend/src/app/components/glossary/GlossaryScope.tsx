@@ -21,12 +21,12 @@ import {
  * @example
  * const _ = true;
  */
-export type GlossaryScopeValue = {
+export interface GlossaryScopeValue {
   /** Whether hover/focus tips are active. */
   hoverEnabled: boolean;
   /** Navigate shell to Glossary focused on an entry id. */
   openGlossaryEntry: (entryId: string) => void;
-};
+}
 
 const GlossaryScopeContext = createContext<GlossaryScopeValue | null>(null);
 

@@ -6,10 +6,10 @@
  */
 
 /** Locked patterns (D-S057-guard-s0=1, D-S057-04-guard-ext=1). */
-export const INTERNAL_DOC_REF_PATTERNS: ReadonlyArray<{
+export const INTERNAL_DOC_REF_PATTERNS: readonly {
   name: string;
   pattern: RegExp;
-}> = [
+}[] = [
   { name: 'Corpus', pattern: /\[Corpus:/g },
   { name: 'docs/sessions', pattern: /docs\/sessions\//g },
   { name: 'docs/feature-list', pattern: /docs\/feature-list/g },
@@ -38,10 +38,10 @@ export const INTERNAL_DOC_REF_PATTERNS: ReadonlyArray<{
 /**
  * Vague filler that must not appear as operator chrome (not grammatical articles).
  */
-export const OPERATOR_VAGUE_FILLER_PATTERNS: ReadonlyArray<{
+export const OPERATOR_VAGUE_FILLER_PATTERNS: readonly {
   name: string;
   pattern: RegExp;
-}> = [{ name: 'stuff', pattern: /\bstuff\b/gi }];
+}[] = [{ name: 'stuff', pattern: /\bstuff\b/gi }];
 
 /** Empty unless a proven domain false positive is documented. */
 export const INTERNAL_DOC_REF_ALLOWLIST = new Set<string>();
@@ -51,7 +51,10 @@ export const INTERNAL_DOC_REF_ALLOWLIST = new Set<string>();
  * @example
  * const _ = true;
  */
-export type InternalDocRefHit = { name: string; token: string };
+export interface InternalDocRefHit {
+  name: string;
+  token: string;
+}
 
 /**
  * Find planning-vocabulary tokens in a user-visible string.

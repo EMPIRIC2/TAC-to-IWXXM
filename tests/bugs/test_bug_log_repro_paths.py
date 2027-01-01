@@ -16,9 +16,6 @@ _OVERRIDES = {
     "BUG-2026-06-21-logout-failed-production": (
         "tests/bugs/auth/test_bug_2026_06_21_logout_missing_auth_header.py"
     ),
-    "BUG-2026-06-22-admin-e2e-user-approvals-heading": (
-        "apps/frontend/src/app/components/admin/AdminDashboard.test.tsx"
-    ),
     "BUG-2026-06-22-issue-594-cor-traceability": (
         "tests/bugs/tac/test_bug_2026_06_22_issue_594_cor_after_time.py"
     ),

@@ -35,18 +35,18 @@ export const LIVE_MAP_DECODE_MISSING = '—';
  * @example
  * const _ = true;
  */
-export type CloudLayer = {
+export interface CloudLayer {
   amount: string;
   baseFt: number;
   convective: 'CB' | 'TCU' | null;
-};
+}
 
 /**
  * Plain-language METAR fields plus the numbers the table sorts and filters on.
  * @example
  * const _ = true;
  */
-export type DecodedMetar = {
+export interface DecodedMetar {
   wind: string;
   windSpeedKt: number | null;
   windGustKt: number | null;
@@ -66,7 +66,7 @@ export type DecodedMetar = {
   qnh: string;
   qnhHpa: number | null;
   cavok: boolean;
-};
+}
 
 /**
  * Body tokens of a METAR / SPECI or TAF line, before remarks and change groups.
@@ -245,7 +245,7 @@ function celsiusValue(token: string): number | null {
 }
 
 /** Working state while the body tokens are read. */
-type DecodeState = {
+interface DecodeState {
   visibility: { metres: number; plus: boolean } | null;
   weatherCodes: string[];
   weatherWords: string[];
@@ -257,7 +257,7 @@ type DecodeState = {
   dewPointC: number | null;
   qnhHpa: number | null;
   cavok: boolean;
-};
+}
 
 /**
  * Read one body token into the decode state.

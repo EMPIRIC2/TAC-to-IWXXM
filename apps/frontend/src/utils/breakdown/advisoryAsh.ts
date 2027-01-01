@@ -186,7 +186,7 @@ const FORECAST_CLOUD: LineRule = {
     const region = forecastBlock(context, 'iwxxm:forecast', label);
     const when = `${ordinal(stamp.day)} ${clock(stamp.time)} UTC`;
     const time = part(stamp.text, 'Forecast time', stampSlice(region, stamp));
-    if (/NO VA EXP/.test(value)) {
+    if (value.includes('NO VA EXP')) {
       const none = region.take(/status="NO_VOLCANIC_ASH_EXPECTED"/);
       return {
         words: `${when}: no ash expected`,

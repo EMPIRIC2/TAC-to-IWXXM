@@ -140,7 +140,7 @@ function pieceSlice(
   if (new RegExp(`^${POINT}$`).test(piece)) {
     return pairOf(context.scope.xml, pairs, piece);
   }
-  return / OF/.test(piece) ? context.scope.take(/<gml:PolygonPatch>/) : null;
+  return piece.includes(' OF') ? context.scope.take(/<gml:PolygonPatch>/) : null;
 }
 
 const LINE_AREA: Rule = {

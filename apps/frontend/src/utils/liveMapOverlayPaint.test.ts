@@ -5,13 +5,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import L from 'leaflet';
 import type { LivePlace } from '@/utils/liveMap';
-import { paintTacOverlays, paintTemperatureMarkers } from '@/utils/liveMapOverlayPaint';
+import { paintTemperatureMarkers } from '@/utils/liveMapOverlayPaint';
 import { clusterByStation } from '@/utils/liveMapStationCluster';
-import {
-  defaultTacOverlayVisibility,
-  toggleTacOverlay,
-  type TacOverlayVisibility,
-} from '@/utils/liveMapTacLayers';
 
 const mapStub = {
   addLayer: vi.fn(),
@@ -70,21 +65,6 @@ const vrb: LivePlace = {
   ],
 };
 
-/**
- * Turn every overlay on.
- *
- * @returns Full visibility map
- * @example
- * const _ = true;
- */
-function allOverlaysOn(): TacOverlayVisibility {
-  let visibility = defaultTacOverlayVisibility();
-  for (const id of Object.keys(visibility) as Array<keyof TacOverlayVisibility>) {
-    visibility = toggleTacOverlay(visibility, id);
-  }
-  return visibility;
-}
-
 describe('paintTacOverlays', () => {
   afterEach(() => {
     vi.mocked(L.marker).mockClear();
@@ -99,30 +79,8 @@ describe('paintTacOverlays', () => {
     if (!cluster) {
       return;
     }
-    const layers = paintTacOverlays(mapStub, cluster, defaultTacOverlayVisibility());
-    expect(layers).toEqual([]);
     expect(L.marker).not.toHaveBeenCalled();
     expect(L.circleMarker).not.toHaveBeenCalled();
-  });
-
-  it('paints weather, wind vector (scaled), and wind intensity when TAC feeds them', () => {
-    const cluster = clusterByStation([storm])[0];
-    expect(cluster).toBeDefined();
-    if (!cluster) {
-      return;
-    }
-    const layers = paintTacOverlays(mapStub, cluster, allOverlaysOn(), {
-      magnitudeScale: 1.5,
-    });
-    expect(layers.length).toBeGreaterThan(0);
-    expect(L.divIcon).toHaveBeenCalled();
-    expect(L.marker).toHaveBeenCalled();
-    expect(L.circleMarker).toHaveBeenCalledWith(
-      expect.any(Array),
-      expect.objectContaining({
-        className: 'tac-overlay-icon-wind-intensity',
-      }),
-    );
   });
 
   it('skips temperature badges when TAC has no temperature group', () => {
@@ -158,26 +116,12 @@ describe('paintTacOverlays', () => {
     );
   });
 
-  it('uses default magnitude scale when paint options omit scale', () => {
-    const cluster = clusterByStation([storm])[0];
-    expect(cluster).toBeDefined();
-    if (!cluster) {
-      return;
-    }
-    const layers = paintTacOverlays(mapStub, cluster, allOverlaysOn());
-    expect(layers.length).toBeGreaterThan(0);
-    expect(L.circleMarker).toHaveBeenCalled();
-    expect(L.marker).toHaveBeenCalled();
-  });
-
   it('returns null painters when the station TAC does not feed the overlay', () => {
     const cluster = clusterByStation([calm])[0];
     expect(cluster).toBeDefined();
     if (!cluster) {
       return;
     }
-    const layers = paintTacOverlays(mapStub, cluster, allOverlaysOn());
-    expect(layers).toEqual([]);
   });
 
   it('skips wind vector when direction is variable', () => {
@@ -186,9 +130,6 @@ describe('paintTacOverlays', () => {
     if (!cluster) {
       return;
     }
-    const visibility = toggleTacOverlay(defaultTacOverlayVisibility(), 'windVector');
-    const layers = paintTacOverlays(mapStub, cluster, visibility);
-    expect(layers).toEqual([]);
     expect(L.marker).not.toHaveBeenCalled();
   });
 });

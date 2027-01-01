@@ -1,7 +1,6 @@
 import type {
   WorkSessionConversionLog,
   WorkSessionConversionParams,
-  WorkSessionConvertResult,
 } from '@/models/workSession';
 /**
  * Build F5/F7 work-session API payloads from converter UI state.
@@ -58,6 +57,7 @@ const SESSION_PRODUCTS = new Set<WorkSessionProduct>([
   'vaa',
   'tca',
   'swxa',
+  'vona',
 ]);
 
 /**
@@ -95,30 +95,10 @@ export function resolveSessionProduct(snapshot: ConverterSnapshot): WorkSessionP
  * const _ = true;
  */
 export function extractSessionTitle(manualInput: string): string {
-  const match = manualInput.match(ICAO_RE);
+  const match = ICAO_RE.exec(manualInput);
   const icao = match?.[1] ?? 'TAC';
   const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
   return `${icao} · ${stamp}`;
-}
-
-/**
- * Whether the converter snapshot contains any user-entered or converted content.
- *
- * @param snapshot - Current converter UI state.
- * @example
- * const _ = true;
- */
-/**
- * hasConverterContent.
- * @example
- * const _ = true;
- */
-export function hasConverterContent(snapshot: ConverterSnapshot): boolean {
-  return (
-    !!snapshot.manualInput.trim() ||
-    snapshot.pendingFiles.length > 0 ||
-    snapshot.convertedFiles.length > 0
-  );
 }
 
 /**
@@ -173,50 +153,4 @@ export function buildWorkSessionPayload(
     payload.kv_upload_key = options.kvUploadKey;
   }
   return payload;
-}
-
-/**
- * Restore multi-line manual chip metadata from a persisted converted result.
- *
- * Prefers explicit ``manual_line_index`` / ``manual_line_total`` fields; falls
- * back to inferring from ``manual_input_N.txt`` style download names.
- * @example
- * const _ = true;
- */
-/**
- * resolveManualLineMetaFromResult.
- * @example
- * const _ = true;
- */
-export function resolveManualLineMetaFromResult(
-  name: string,
-  result: WorkSessionConvertResult,
-  allNames: string[],
-): { manualLineIndex?: number; manualLineTotal?: number } {
-  const storedIndex = result.manual_line_index;
-  const storedTotal = result.manual_line_total;
-  if (typeof storedIndex === 'number' && typeof storedTotal === 'number') {
-    return { manualLineIndex: storedIndex, manualLineTotal: storedTotal };
-  }
-
-  const match = name.match(/^(.+)_(\d+)\.txt$/i);
-  if (!match) {
-    return {};
-  }
-  const prefix = match[1];
-  const indexedPeers = allNames
-    .map((peer) => peer.match(/^(.+)_(\d+)\.txt$/i))
-    .filter(
-      (peerMatch): peerMatch is RegExpMatchArray =>
-        !!peerMatch && peerMatch[1] === prefix,
-    )
-    .map((peerMatch) => Number.parseInt(peerMatch[2]!, 10))
-    .sort((a, b) => a - b);
-  if (indexedPeers.length <= 1) {
-    return {};
-  }
-  return {
-    manualLineIndex: Number.parseInt(match[2]!, 10),
-    manualLineTotal: indexedPeers.length,
-  };
 }

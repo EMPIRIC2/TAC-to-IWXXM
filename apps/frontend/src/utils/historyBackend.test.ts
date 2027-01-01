@@ -50,7 +50,8 @@ describe('report and draft payloads', () => {
     expect(sessionTitle('METAR TTPP 111800Z=', 'METAR')).toBe('METAR TTPP');
     expect(sessionTitle('???', 'VONA')).toBe('VONA');
     expect(sessionProduct('TAF')).toBe('taf');
-    expect(sessionProduct('VONA')).toBe('sigmet');
+    expect(sessionProduct('VONA')).toBe('vona');
+    expect(sessionProduct('OTHER')).toBe('sigmet');
   });
 
   it('builds draft and report payloads', () => {
@@ -174,7 +175,7 @@ describe('browser history (guest)', () => {
 
 describe('account history (signed in)', () => {
   it('pages the list, saves, trashes, restores, empties, exports and imports with the token', async () => {
-    const calls: Array<[string, RequestInit | undefined]> = [];
+    const calls: [string, RequestInit | undefined][] = [];
     const session = sampleSession();
     vi.stubGlobal(
       'fetch',

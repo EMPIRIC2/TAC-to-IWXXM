@@ -14,7 +14,7 @@ function resetRoot() {
   root.removeAttribute('class');
   root.removeAttribute('style');
   for (const key of Object.keys(root.dataset)) {
-    delete root.dataset[key];
+    root.removeAttribute(`data-${key}`);
   }
 }
 

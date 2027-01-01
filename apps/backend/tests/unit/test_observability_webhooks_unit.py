@@ -12,8 +12,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from src.services import webhooks as webhooks_module
 from src.services.webhooks import WebhookService
-from src.utilities import observability as observability_module
-from src.utilities.observability import JsonLogFormatter, LokiHandler
+from src.utilities.observability import JsonLogFormatter, LokiHandler, http_metrics, logging_setup, loki, metrics
 
 
 class _FakeCounter:
@@ -123,10 +122,10 @@ def test_record_translation_metric_uses_safe_defaults(monkeypatch):
     fake_counter = _FakeMetric(fake_counter_child)
     fake_hist = _FakeMetric(fake_hist_child)
 
-    monkeypatch.setattr(observability_module, "METAR_CONVERSIONS_TOTAL", fake_counter)
-    monkeypatch.setattr(observability_module, "METAR_CONVERSION_DURATION_SECONDS", fake_hist)
+    monkeypatch.setattr(metrics, "METAR_CONVERSIONS_TOTAL", fake_counter)
+    monkeypatch.setattr(metrics, "METAR_CONVERSION_DURATION_SECONDS", fake_hist)
 
-    observability_module.record_translation_metric("", "", "", -50)
+    metrics.record_translation_metric("", "", "", -50)
 
     assert fake_counter.labels_calls[0]["status"] == "unknown"
     assert fake_hist.labels_calls[0]["iwxxm_version"] == "unknown"
@@ -275,7 +274,7 @@ def test_loki_emit_queue_full_is_non_fatal(monkeypatch):
     handler = LokiHandler(service_name="backend")
     handler.push_url = "https://loki.example/push"
     handler._session = MagicMock()
-    handler._queue = observability_module.queue.Queue(maxsize=1)
+    handler._queue = loki.queue.Queue(maxsize=1)
     handler._queue.put_nowait({"x": 1})
 
     record = logging.LogRecord(
@@ -355,7 +354,7 @@ def test_setup_logging_adds_stream_handler_when_none(monkeypatch):
     monkeypatch.setenv("LOG_LEVEL", "INFO")
 
     try:
-        observability_module.setup_logging("backend")
+        logging_setup.setup_logging("backend")
         assert len(root.handlers) == 1
         assert isinstance(root.handlers[0].formatter, JsonLogFormatter)
     finally:
@@ -375,7 +374,7 @@ def test_setup_logging_reformats_existing_handlers(monkeypatch):
     monkeypatch.delenv("LOKI_PUSH_URL", raising=False)
 
     try:
-        observability_module.setup_logging("backend")
+        logging_setup.setup_logging("backend")
         assert isinstance(existing.formatter, JsonLogFormatter)
     finally:
         for handler in list(root.handlers):
@@ -396,11 +395,11 @@ def test_setup_logging_adds_loki_only_once(monkeypatch):
             self.service_name = service_name
 
     monkeypatch.setenv("LOKI_PUSH_URL", "https://loki.example/push")
-    monkeypatch.setattr(observability_module, "LokiHandler", _FakeLoki)
+    monkeypatch.setattr(logging_setup, "LokiHandler", _FakeLoki)
 
     try:
-        observability_module.setup_logging("backend")
-        observability_module.setup_logging("backend")
+        logging_setup.setup_logging("backend")
+        logging_setup.setup_logging("backend")
         loki_handlers = [h for h in root.handlers if isinstance(h, _FakeLoki)]
         assert len(loki_handlers) == 1
     finally:
@@ -415,8 +414,8 @@ def test_install_fastapi_observability_records_http_metrics(monkeypatch):
     fake_hist_child = _FakeHistogram()
     fake_hist = _FakeMetric(fake_hist_child)
 
-    monkeypatch.setattr(observability_module, "HTTP_REQUESTS_TOTAL", fake_counter)
-    monkeypatch.setattr(observability_module, "HTTP_REQUEST_DURATION_SECONDS", fake_hist)
+    monkeypatch.setattr(http_metrics, "HTTP_REQUESTS_TOTAL", fake_counter)
+    monkeypatch.setattr(http_metrics, "HTTP_REQUEST_DURATION_SECONDS", fake_hist)
 
     app = FastAPI()
 
@@ -424,7 +423,7 @@ def test_install_fastapi_observability_records_http_metrics(monkeypatch):
     async def _ping():
         return {"ok": True}
 
-    observability_module.install_fastapi_observability(app, "backend")
+    http_metrics.install_fastapi_observability(app, "backend")
     client = TestClient(app)
 
     response = client.get("/ping")
@@ -437,7 +436,7 @@ def test_install_fastapi_observability_records_http_metrics(monkeypatch):
 
 def test_install_fastapi_observability_exposes_metrics_endpoint():
     app = FastAPI()
-    observability_module.install_fastapi_observability(app, "backend")
+    http_metrics.install_fastapi_observability(app, "backend")
     client = TestClient(app)
 
     response = client.get("/metrics")
@@ -648,8 +647,8 @@ def test_get_or_create_metric_helpers_reuse_existing_collectors(monkeypatch):
     monkeypatch.setitem(REGISTRY._names_to_collectors, "existing_counter", fake_counter)
     monkeypatch.setitem(REGISTRY._names_to_collectors, "existing_hist", fake_hist)
 
-    assert observability_module._get_or_create_counter("existing_counter", "doc", ["x"]) is fake_counter
-    assert observability_module._get_or_create_histogram("existing_hist", "doc", ["x"]) is fake_hist
+    assert metrics._get_or_create_counter("existing_counter", "doc", ["x"]) is fake_counter
+    assert metrics.get_or_create_histogram("existing_hist", "doc", ["x"]) is fake_hist
 
 
 def test_loki_handler_disables_push_when_requests_import_fails(monkeypatch):
@@ -681,7 +680,7 @@ def test_loki_worker_loop_handles_queue_empty_branch(monkeypatch):
     def _get(timeout=None):
         calls["count"] += 1
         handler._stop_event.set()
-        raise observability_module.queue.Empty()
+        raise loki.queue.Empty()
 
     monkeypatch.setattr(handler._queue, "get", _get)
     handler._worker_loop()
@@ -722,15 +721,15 @@ def test_loki_worker_loop_drains_queue_in_chunks(monkeypatch):
 
 
 def test_get_or_create_counter_registers_new_metric(monkeypatch):
-    observability_module._METRICS.clear()
-    counter = observability_module._get_or_create_counter("unit_test_counter", "doc", ["label"])
-    assert counter is observability_module._METRICS["unit_test_counter"]
+    metrics._METRICS.clear()
+    counter = metrics._get_or_create_counter("unit_test_counter", "doc", ["label"])
+    assert counter is metrics._METRICS["unit_test_counter"]
 
 
 def test_get_or_create_histogram_registers_new_metric(monkeypatch):
-    observability_module._METRICS.clear()
-    histogram = observability_module._get_or_create_histogram("unit_test_hist", "doc", ["label"])
-    assert histogram is observability_module._METRICS["unit_test_hist"]
+    metrics._METRICS.clear()
+    histogram = metrics.get_or_create_histogram("unit_test_hist", "doc", ["label"])
+    assert histogram is metrics._METRICS["unit_test_hist"]
 
 
 def test_loki_send_batch_noop_for_empty_batch():
@@ -824,9 +823,9 @@ def test_loki_worker_loop_ignores_send_batch_errors(monkeypatch):
 def test_get_or_create_counter_handles_duplicate_registration():
     from prometheus_client import REGISTRY, Counter
 
-    observability_module._METRICS.clear()
+    metrics._METRICS.clear()
     Counter("dup_counter_test", "doc", ["label"])
-    counter = observability_module._get_or_create_counter("dup_counter_test", "doc", ["label"])
+    counter = metrics._get_or_create_counter("dup_counter_test", "doc", ["label"])
     assert counter is REGISTRY._names_to_collectors["dup_counter_test"]
 
 
@@ -923,9 +922,9 @@ def test_loki_worker_loop_drains_queue_in_batch_chunks(monkeypatch):
 def test_get_or_create_histogram_handles_duplicate_registration():
     from prometheus_client import REGISTRY, Histogram
 
-    observability_module._METRICS.clear()
+    metrics._METRICS.clear()
     Histogram("dup_hist_test", "doc", ["label"])
-    histogram = observability_module._get_or_create_histogram("dup_hist_test", "doc", ["label"])
+    histogram = metrics.get_or_create_histogram("dup_hist_test", "doc", ["label"])
     assert histogram is REGISTRY._names_to_collectors["dup_hist_test"]
 
 

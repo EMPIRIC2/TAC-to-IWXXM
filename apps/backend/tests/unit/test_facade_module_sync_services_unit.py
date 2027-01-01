@@ -14,57 +14,6 @@ def _pulse_delattr(mod: object, name: str, original: object) -> None:
     setattr(mod, name, original)
 
 
-def test_live_map_cache_facade_sync() -> None:
-    from src.services import live_map_cache as mod
-    from src.services import live_map_cache_part_1 as part1
-    from src.services import live_map_cache_part_2 as part2
-
-    original = mod.UTC
-    injected = hasattr(part2, "UTC")
-    try:
-        mod._facade_probe_unsynced = 1
-        delattr(mod, "_facade_probe_unsynced")
-        if hasattr(part2, "UTC"):
-            delattr(part2, "UTC")
-        mod.UTC = original
-        part2.UTC = original  # type: ignore[attr-defined,misc]
-        mod.UTC = original
-        _pulse_delattr(mod, "UTC", original)
-    finally:
-        mod.UTC = original
-        part1.UTC = original  # type: ignore[attr-defined]
-        if injected:
-            part2.UTC = original  # type: ignore[attr-defined]
-        elif hasattr(part2, "UTC"):
-            delattr(part2, "UTC")
-
-
-def test_live_map_refresh_facade_sync() -> None:
-    from src.services import live_map_refresh as mod
-    from src.services import live_map_refresh_part_1 as part1
-    from src.services import live_map_refresh_part_2 as part2
-
-    original = mod.convert_mod
-    injected = hasattr(part2, "convert_mod")
-    try:
-        mod._facade_probe_unsynced = 1
-        delattr(mod, "_facade_probe_unsynced")
-        if hasattr(part2, "convert_mod"):
-            delattr(part2, "convert_mod")
-        mod.convert_mod = original
-        part2.convert_mod = original  # type: ignore[attr-defined,misc]
-        mod.convert_mod = original
-        mod._ORIG["convert_mod"] = original  # type: ignore[attr-defined]
-        _pulse_delattr(mod, "convert_mod", original)
-    finally:
-        mod.convert_mod = original
-        part1.convert_mod = original  # type: ignore[attr-defined]
-        if injected:
-            part2.convert_mod = original  # type: ignore[attr-defined]
-        elif hasattr(part2, "convert_mod"):
-            delattr(part2, "convert_mod")
-
-
 def test_schema_discovery_poller_facade_sync() -> None:
     from src.services import schema_discovery_poller as mod
     from src.services import schema_discovery_poller_part_1 as part1

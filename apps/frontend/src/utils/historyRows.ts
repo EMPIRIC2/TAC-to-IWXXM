@@ -111,11 +111,11 @@ export function groupOf(
 
 /** First error note of a session: the stop point, else the first error. */
 function firstError(session: WorkSession): { code: string; what: string } {
-  const issues = session.issues as Array<{
+  const issues = session.issues as {
     code?: unknown;
     message?: unknown;
     level?: unknown;
-  }>;
+  }[];
   const hit = issues.find((issue) => issue.level === 'error') ?? issues[0];
   const code = typeof hit?.code === 'string' ? hit.code : '';
   const what =

@@ -153,9 +153,6 @@ export function BetaAlert({
   );
 }
 
-/** Cancel button wrapper for {@link BetaAlert} actions. */
-export const BetaAlertCancel = AlertDialog.Cancel;
-
 /**
  * Props for {@link BetaAlertCancelButton}.
  * @example

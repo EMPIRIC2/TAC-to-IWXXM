@@ -12,15 +12,12 @@ import type {
   WorkSessionStatus,
   WorkSessionUpsertPayload,
 } from '@metar/shared';
-import { buildWorkSessionPayload, type ConverterSnapshot } from './workSessionPayload';
+import { buildWorkSessionPayload } from './workSessionPayload';
 import {
   clearGuestConverterState,
   readGuestConverterState,
 } from './guestConverterState';
 import { canPersistWorkHistoryLocal } from './privacyPreferences';
-
-/** My METARs filter — METAR/SPECI only (UJ-004 / TC-004). */
-export const MY_METARS_PRODUCTS: WorkSessionProduct[] = ['metar', 'speci'];
 
 export const EXPORT_SCHEMA_ID = 'tac-work-sessions-export-v1' as const;
 
@@ -70,7 +67,7 @@ export interface LocalWorkSessionExportV1 {
  */
 export interface ListLocalWorkSessionsParams {
   status?: WorkSessionStatus;
-  product?: WorkSessionProduct | WorkSessionProduct[];
+  product?: WorkSessionProduct;
   include_deleted?: boolean;
   page?: number;
   limit?: number;
@@ -104,16 +101,14 @@ let dbPromise: Promise<IDBPDatabase<TacWorkSessionsDb>> | null = null;
  * Function `getDb`.
  */
 function getDb(): Promise<IDBPDatabase<TacWorkSessionsDb>> {
-  if (!dbPromise) {
-    dbPromise = openDB<TacWorkSessionsDb>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
-        const store = db.createObjectStore(STORE, { keyPath: 'id' });
-        store.createIndex('by-updated', 'updated_at');
-        store.createIndex('by-product', 'product');
-        store.createIndex('by-status', 'status');
-      },
-    });
-  }
+  dbPromise ??= openDB<TacWorkSessionsDb>(DB_NAME, DB_VERSION, {
+    upgrade(db) {
+      const store = db.createObjectStore(STORE, { keyPath: 'id' });
+      store.createIndex('by-updated', 'updated_at');
+      store.createIndex('by-product', 'product');
+      store.createIndex('by-status', 'status');
+    },
+  });
   return dbPromise;
 }
 
@@ -181,10 +176,7 @@ function mergePayload(
     errors: payload.errors ?? existing.errors,
     issues: payload.issues ?? existing.issues,
     conversion_params: payload.conversion_params ?? existing.conversion_params,
-    kv_upload_key:
-      payload.kv_upload_key !== undefined
-        ? payload.kv_upload_key
-        : existing.kv_upload_key,
+    kv_upload_key: payload.kv_upload_key ?? existing.kv_upload_key,
     updated_at: stamp,
   };
 }
@@ -386,8 +378,7 @@ export async function listLocalWorkSessions(
     items = items.filter((s) => s.status === params.status);
   }
   if (params.product) {
-    const products = Array.isArray(params.product) ? params.product : [params.product];
-    items = items.filter((s) => products.includes(s.product));
+    items = items.filter((s) => s.product === params.product);
   }
 
   const total = items.length;
@@ -397,20 +388,6 @@ export async function listLocalWorkSessions(
   const slice = items.slice(start, start + limit);
 
   return { items: slice, total, page, limit };
-}
-
-/**
- * My METARs = product IN (metar, speci), excluding soft-deleted by default.
- * @example
- * const _ = true;
- */
-export async function listMyMetars(
-  params: Omit<ListLocalWorkSessionsParams, 'product'> = {},
-): Promise<WorkSessionListResponse> {
-  return listLocalWorkSessions({
-    ...params,
-    product: MY_METARS_PRODUCTS,
-  });
 }
 
 /**
@@ -464,7 +441,7 @@ export async function importLocalWorkSessions(
  * const _ = true;
  */
 export async function migrateGuestSessionStorageToIndexedDb(): Promise<GuestMigrateResult> {
-  const snapshot: ConverterSnapshot | null = readGuestConverterState();
+  const snapshot = readGuestConverterState();
   if (!snapshot) {
     return { migrated: false, sessionId: null };
   }

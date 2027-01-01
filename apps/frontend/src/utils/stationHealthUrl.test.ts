@@ -2,12 +2,7 @@
  * TC-SH-017 - `?station=` deep link sync.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  liveMapHrefForStation,
-  liveMapSearchForStation,
-  readStationFromUrl,
-  writeStationToUrl,
-} from './stationHealthUrl';
+import { readStationFromUrl, writeStationToUrl } from './stationHealthUrl';
 
 describe('stationHealthUrl', () => {
   afterEach(() => {
@@ -34,10 +29,5 @@ describe('stationHealthUrl', () => {
     expect(window.location.search).toBe('?view=stations');
     writeStationToUrl('');
     expect(window.location.search).toBe('?view=stations');
-  });
-
-  it('builds the Live map fallback link', () => {
-    expect(liveMapHrefForStation('ttpp')).toBe('/live-map?station=TTPP');
-    expect(liveMapSearchForStation('ttpp')).toBe('?station=TTPP');
   });
 });

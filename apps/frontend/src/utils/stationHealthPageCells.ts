@@ -351,21 +351,6 @@ export function compareLabel(sel: readonly string[]): string {
 }
 
 /**
- * Compare section title.
- *
- * @param stations - Compared stations
- * @returns Title
- * @example
- * const _ = true;
- */
-export function compareTitle(stations: readonly HealthStation[]): string {
-  const first = stations[0] as HealthStation;
-  return stations.length === 1
-    ? fill(SH.cmpOne, { id: first.icao, name: first.name })
-    : fill(SH.cmpMany, { n: stations.length });
-}
-
-/**
  * Table foot line.
  *
  * @param shown - Rows shown

@@ -7,7 +7,6 @@
  */
 
 import type { LivePlace } from '@/models/liveMap';
-import { stationIsSilent, type LiveMapHealthEntry } from '@/utils/liveMapHealthGrade';
 import { productLabel } from '@/utils/liveMapPaint';
 import {
   placeIsActiveNow,
@@ -23,23 +22,13 @@ export const LIVE_MAP_WARNING_PRODUCTS = [
   'vona',
   'airmet',
 ] as const;
-/** Strip title. */
-export const LIVE_MAP_WARNINGS_TITLE = 'Active warnings';
-/** Empty state. */
-export const LIVE_MAP_WARNINGS_EMPTY = 'No active warnings in view.';
-/** Link that turns every hazard layer on. */
-export const LIVE_MAP_WARNINGS_SHOW_ALL = 'Show all on map';
-/** Card title for a station that sent nothing. */
-export const LIVE_MAP_WARNING_SILENT = 'Station silent';
-/** Body copy for a silent station card. */
-export const LIVE_MAP_WARNING_SILENT_BODY = 'Grade F, no METAR in the last 6 h.';
 
 /**
  * One card in the strip.
  * @example
  * const _ = true;
  */
-export type WarningCard = {
+export interface WarningCard {
   id: string;
   product: string;
   productLabel: string;
@@ -49,9 +38,9 @@ export type WarningCard = {
   severity: number;
   validToMs: number | null;
   placeKey: string;
-};
+}
 
-const PHENOMENA: Array<[RegExp, string]> = [
+const PHENOMENA: [RegExp, string][] = [
   [/\b(?:OBSC|EMBD|FRQ|SQL)?\s*TS(?:GR)?\b/, 'thunderstorms'],
   [/\bSEV TURB\b/, 'severe turbulence'],
   [/\bMOD TURB\b/, 'moderate turbulence'],
@@ -287,53 +276,4 @@ export function activeWarningCards(
         (right.validToMs ?? Number.POSITIVE_INFINITY) ||
       left.title.localeCompare(right.title),
   );
-}
-
-/**
- * "Station silent" cards for graded-F stations with no METAR.
- *
- * @param icaos - Stations in view
- * @param entries - Health overlay entries (undefined when the overlay is off)
- * @returns Cards in ICAO order
- * @example
- * const _ = true;
- */
-export function silentStationCards(
-  icaos: readonly string[],
-  entries: Map<string, LiveMapHealthEntry> | undefined,
-): WarningCard[] {
-  if (!entries) {
-    return [];
-  }
-  return [...new Set(icaos.map((icao) => icao.toUpperCase()))]
-    .sort()
-    .filter((icao) => stationIsSilent(entries.get(icao)))
-    .map((icao) => ({
-      id: `silent-${icao}`,
-      product: 'silent',
-      productLabel: LIVE_MAP_WARNING_SILENT,
-      title: icao,
-      validTo: '',
-      summary: LIVE_MAP_WARNING_SILENT_BODY,
-      severity: LIVE_MAP_WARNING_PRODUCTS.length,
-      validToMs: null,
-      placeKey: icao,
-    }));
-}
-
-/**
- * Header count: `3 active warnings`, `1 active warning`, plus silent stations.
- *
- * @param warningCount - Active warning cards
- * @param silentCount - Silent station cards
- * @returns Display text
- * @example
- * const _ = true;
- */
-export function warningsCountText(warningCount: number, silentCount: number): string {
-  const warnings = `${warningCount} active ${warningCount === 1 ? 'warning' : 'warnings'}`;
-  if (silentCount === 0) {
-    return warnings;
-  }
-  return `${warnings} · ${silentCount} silent ${silentCount === 1 ? 'station' : 'stations'}`;
 }
