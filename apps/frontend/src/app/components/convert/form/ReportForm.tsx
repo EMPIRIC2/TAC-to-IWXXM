@@ -113,6 +113,7 @@ export function ReportForm({
     }
   };
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keys and paste from the fields inside bubble up here
     <div ref={root} onKeyDown={onKeyDown} onPaste={onPaste} data-testid="report-form">
       {isGuided ? (
         <GuidedForm view={view} />

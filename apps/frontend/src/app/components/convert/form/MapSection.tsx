@@ -24,9 +24,12 @@ export function MapSection({ view }: { view: FormView }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [past, setPast] = useState<string[]>([]);
   const layers = layersOf(type, control.form);
-  const hasLayer = (id: string | null) => layers.some((layer) => layer.id === id);
-  const fallback = layers.find((layer) => layer.kind === 'area') ?? layers[0];
-  const activeId = [control.focus, picked].find(hasLayer) ?? (fallback?.id as string);
+  const hasLayer = (id: string | null | undefined) =>
+    layers.some((layer) => layer.id === id);
+  const area = layers.find((layer) => layer.kind === 'area');
+  // Each type with a map has at least one layer, so one of these is on the map.
+  const choices = [control.focus, picked, area?.id, layers[0]?.id];
+  const activeId = choices.find(hasLayer) as string;
   // The last text that differs from the report now.
   const before = past.map((text) => text !== tac).lastIndexOf(true);
   return (

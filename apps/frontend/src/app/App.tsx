@@ -308,7 +308,7 @@ function App() {
           isGuest={isGuest}
           userEmail={userEmail}
           accessToken={accessToken}
-          onSignedOut={handleLogout}
+          onSignedOut={() => void handleLogout()}
         />
       )}
     </>

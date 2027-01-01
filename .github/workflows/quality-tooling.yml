@@ -63,6 +63,14 @@ jobs:
       - name: dependency-cruiser
         run: make check-depcruise
 
+      - name: List of old ESLint cases only gets shorter
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          python3 scripts/ci/check_eslint_suppressions.py --base FETCH_HEAD
+        env:
+          BASE_REF: ${{ github.base_ref }}
+
       - name: Coverage omit policy audit
         run: make check-coverage-audit
 

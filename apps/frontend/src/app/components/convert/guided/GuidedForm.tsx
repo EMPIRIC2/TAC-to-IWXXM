@@ -269,6 +269,7 @@ export function GuidedForm({ view }: { view: FormView }) {
   return (
     <div className="tq-grid" data-testid="guided-form">
       <GuidedSteps sections={sections} current={current} asked={asked} onGo={goTo} />
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Enter in a field inside goes to the next question */}
       <div className="tq-question" onKeyDown={onKeyDown}>
         {step ? (
           <Question

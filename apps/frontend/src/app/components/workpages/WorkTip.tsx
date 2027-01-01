@@ -32,8 +32,10 @@ export function WorkTip({ term, tip }: WorkTipProps) {
   };
   const hide = () => setBox(null);
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- focus shows the same tip; the click is for touch
     <span
       className="wp-tip"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must reach the tip
       tabIndex={0}
       onMouseEnter={show}
       onMouseLeave={hide}

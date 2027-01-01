@@ -28,7 +28,6 @@ describe('Environment Variable Validation', () => {
     it('should not be empty', () => {
       const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
       expect(apiBaseUrl).toBeTruthy();
-      expect(apiBaseUrl.length).toBeGreaterThan(0);
     });
 
     it('should be a valid URL format', () => {

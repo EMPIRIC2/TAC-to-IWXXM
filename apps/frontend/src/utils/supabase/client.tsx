@@ -21,6 +21,7 @@ function buildClient(): SupabaseClient {
     );
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- the package types tables as any
   return createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: true,
@@ -35,8 +36,6 @@ function buildClient(): SupabaseClient {
  * const _ = true;
  */
 export function getSupabaseClient(): SupabaseClient {
-  if (!client) {
-    client = buildClient();
-  }
+  client ??= buildClient();
   return client;
 }

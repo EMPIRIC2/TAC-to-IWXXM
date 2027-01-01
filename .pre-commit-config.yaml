@@ -45,6 +45,12 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: stylelint
+        name: stylelint
+        entry: pnpm run lint:css
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: typecheck-js
         name: TypeScript typecheck
         entry: pnpm run typecheck:js

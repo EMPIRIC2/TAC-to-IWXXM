@@ -258,7 +258,7 @@ export function tafInForce(
 ): TafInForce {
   const segments = tac && issuedAt ? splitTafSegments(tac, issuedAt) : [];
   const base = segments[0];
-  if (!base || base.fromMs === null || base.toMs === null) {
+  if (base?.fromMs == null || base.toMs === null) {
     return idleForecast('none', LIVE_MAP_DECODE_MISSING);
   }
   if (nowMs < base.fromMs) {

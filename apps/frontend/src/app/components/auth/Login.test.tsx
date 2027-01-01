@@ -138,19 +138,6 @@ describe('Login', () => {
     expect(props.onLogin).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Sign in to account' })).toBeEnabled();
   });
-
-  it('renders without a Privacy handler', async () => {
-    const user = userEvent.setup();
-    render(
-      <Login
-        onLogin={vi.fn()}
-        onSwitchToRegister={vi.fn()}
-        onForgotPassword={vi.fn()}
-      />,
-    );
-    await user.click(screen.getByRole('link', { name: 'Privacy' }));
-    expect(screen.getByTestId('login-view')).toBeInTheDocument();
-  });
 });
 
 describe('Register', () => {

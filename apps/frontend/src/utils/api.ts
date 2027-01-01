@@ -37,7 +37,7 @@ export async function checkHealth(): Promise<HealthResponse> {
       throw new Error(`Health check failed: ${response.statusText}`);
     }
 
-    return await response.json();
+    return (await response.json()) as HealthResponse;
   } catch (error) {
     console.error('Health check error:', error);
     throw error;
@@ -63,7 +63,7 @@ export async function fetchLintIssueCatalog(params?: {
   );
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({
+    const error: unknown = await response.json().catch(() => ({
       message: `Catalog fetch failed: ${response.statusText}`,
     }));
     throw new Error(apiErrorMessage(error, `HTTP ${response.status}`));
@@ -100,7 +100,7 @@ export async function decodeTac(params: {
   );
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({
+    const error: unknown = await response.json().catch(() => ({
       message: `Decode failed: ${response.statusText}`,
     }));
     throw new Error(apiErrorMessage(error, `HTTP ${response.status}`));

@@ -41,8 +41,10 @@ export function BetaTip({ tip, children, className }: BetaTipProps) {
   const hide = () => setPos(null);
   return (
     <>
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- focus shows the same tip; the click is for touch */}
       <span
         className={`bp-tip${className ? ` ${className}` : ''}`}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must reach the tip
         tabIndex={0}
         onMouseEnter={show}
         onMouseLeave={hide}

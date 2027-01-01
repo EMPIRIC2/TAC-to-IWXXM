@@ -5,7 +5,7 @@
  * Supabase keeps the session; `hooks/useAuthSession` follows it.
  */
 
-import type { AuthError, EmailOtpType, Session, User } from '@supabase/supabase-js';
+import type { AuthError, Session, User } from '@supabase/supabase-js';
 
 import { removeStoredSignIn } from './keepSignedIn';
 import { getSupabasePublishableKey, getSupabaseUrl } from './runtime-config';
@@ -77,7 +77,7 @@ function mapUser(user: User | null | undefined): AuthUser {
   return {
     id: user?.id || '',
     email: user?.email || '',
-    metadata: user?.user_metadata || {},
+    metadata: user?.user_metadata ?? {},
   };
 }
 

@@ -17,6 +17,8 @@ class TestRootToolingConfigLayout:
         assert (tooling / "prettier.json").is_file()
         assert (tooling / "prettierignore").is_file()
         assert (tooling / "eslint.config.js").is_file()
+        assert (tooling / "eslint-suppressions.json").is_file()
+        assert (tooling / "stylelint.json").is_file()
         assert (tooling / "yamllint.yml").is_file()
         assert (tooling / "gitleaks.toml").is_file()
 
@@ -35,6 +37,7 @@ class TestRootToolingConfigLayout:
         assert data.get("prettier") == "./config/tooling/prettier.json"
         assert "config/tooling/prettier.json" in data["scripts"]["format:check"]
         assert "config/tooling/eslint.config.js" in data["scripts"]["lint:js"]
+        assert "config/tooling/stylelint.json" in data["scripts"]["lint:css"]
 
     def test_sbom_and_env_and_launcher_under_config(self) -> None:
         assert (ROOT / "config" / "sbom" / "cyclonedx.json").is_file()

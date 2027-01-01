@@ -52,7 +52,7 @@ export function useFocusReturn(): FocusReturnHandlers {
     onCloseAutoFocus: (event) => {
       const target = opener.current;
       opener.current = null;
-      if (target && target.isConnected) {
+      if (target?.isConnected) {
         event.preventDefault();
         target.focus();
       }

@@ -99,12 +99,12 @@ export function AuthCallback({ onSignedIn, onBackToLogin }: AuthCallbackProps) {
           onBackToLogin();
         }
       },
-      (error: Error) => {
+      (error: unknown) => {
         if (!live) {
           return;
         }
         console.error('Callback error:', error);
-        setFailure(error.message);
+        setFailure((error as Error).message);
         toast.error('Authentication failed');
         timer = setTimeout(goHome, 2000);
       },

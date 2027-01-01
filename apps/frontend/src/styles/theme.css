@@ -55,6 +55,36 @@
   --map-sea: #e0f2fe;
   --map-land: #f3f4f6;
   --map-region-chip: #1e3a8a;
+
+  /* Roles that follow the theme roles above. Do not set per theme. */
+  --font-size: 14px;
+  --report-font-size: calc(1rem - 1px);
+  --control-height: max(44px, 3.143rem);
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --radius: 2px;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary-foreground: var(--on-solid);
+  --secondary: var(--chart-2);
+  --secondary-foreground: var(--on-solid);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--error-solid);
+  --destructive-foreground: var(--on-solid);
+  --input: var(--muted-foreground);
+  --input-background: var(--card);
+  --switch-background: var(--rule);
+  --ring: var(--primary);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-solid);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--primary);
 }
 
 /* Dark theme. */
@@ -297,38 +327,6 @@
   --map-sea: #f1f5f9;
   --map-land: #ffffff;
   --map-region-chip: #1e293b;
-}
-
-/* Roles that follow the theme roles above. Do not set per theme. */
-:root {
-  --font-size: 14px;
-  --report-font-size: calc(1rem - 1px);
-  --control-height: max(44px, 3.143rem);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --radius: 2px;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary-foreground: var(--on-solid);
-  --secondary: var(--chart-2);
-  --secondary-foreground: var(--on-solid);
-  --accent: var(--muted);
-  --accent-foreground: var(--foreground);
-  --destructive: var(--error-solid);
-  --destructive-foreground: var(--on-solid);
-  --input: var(--muted-foreground);
-  --input-background: var(--card);
-  --switch-background: var(--rule);
-  --ring: var(--primary);
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--on-solid);
-  --sidebar-accent: var(--muted);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--rule);
-  --sidebar-ring: var(--primary);
 }
 
 [data-theme='hc'],

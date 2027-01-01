@@ -14,6 +14,11 @@ const DialogSetOpenContext = React.createContext<((open: boolean) => void) | nul
   null,
 );
 
+type DialogProps = Omit<
+  React.ComponentProps<typeof DialogPrimitive.Root>,
+  'onOpenChange'
+> & { onOpenChange?: (open: boolean) => void };
+
 /**
  * Function `Dialog`.
  *
@@ -25,7 +30,7 @@ function Dialog({
   defaultOpen = false,
   onOpenChange,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
+}: DialogProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isControlled = openProp !== undefined;
   const open = isControlled ? openProp : uncontrolledOpen;

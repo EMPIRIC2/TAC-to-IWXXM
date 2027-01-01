@@ -100,18 +100,24 @@ describe('runtime-config', () => {
     expect(runtime.getSupabasePublishableKey()).toBe('');
   });
 
-  it('merges Vite Auth bootstrap when config.json omits supabase object', async () => {
+  it.each([
+    ['no supabase object', undefined],
+    ['an empty supabase object', {}],
+    ['a null url', { url: null }],
+  ])('merges Vite Auth bootstrap when config.json has %s', async (_name, supabase) => {
     (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       ok: true,
       json: vi.fn().mockResolvedValueOnce({
         environment: 'prod',
         api: { baseUrl: 'https://api.test', frontendUrl: 'https://app.test' },
+        supabase,
       }),
     });
 
     const runtime = await import('./runtime-config');
     await runtime.initRuntimeConfig();
 
+    expect(runtime.getApiBaseUrl()).toBe('https://api.test');
     expect(runtime.getSupabaseUrl()).toBe('https://demo.supabase.co');
     expect(runtime.getSupabasePublishableKey()).toBe('publishable-key');
   });

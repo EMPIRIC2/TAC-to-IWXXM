@@ -46,7 +46,7 @@ export class AppErrorBoundary extends Component<
   AppErrorBoundaryProps,
   AppErrorBoundaryState
 > {
-  state: AppErrorBoundaryState = { hasError: false };
+  override state: AppErrorBoundaryState = { hasError: false };
 
   /**
    * Flip into the fallback state when a descendant throws during render.
@@ -63,7 +63,7 @@ export class AppErrorBoundary extends Component<
    * @param error - Thrown error
    * @param info - React component stack
    */
-  componentDidCatch(error: Error, info: ErrorInfo): void {
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('[AppErrorBoundary] render error:', error, info.componentStack);
   }
 
@@ -77,7 +77,7 @@ export class AppErrorBoundary extends Component<
    *
    * @returns App tree or fallback
    */
-  render(): ReactNode {
+  override render(): ReactNode {
     if (!this.state.hasError) {
       return this.props.children;
     }

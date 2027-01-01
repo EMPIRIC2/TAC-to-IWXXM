@@ -166,6 +166,7 @@ export function ResultsFiles({ report }: { report: WorkReport }) {
       {shown === 'xml' ? (
         <pre
           className="wp-code wp-code--tall"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll it
           tabIndex={0}
           data-testid="results-file-xml"
         >

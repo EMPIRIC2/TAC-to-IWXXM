@@ -24,7 +24,6 @@ import {
   appearanceAnswer,
   convertingAnswer,
   type PreferencesDraft,
-  type ThemeId,
 } from '@/utils/preferencesDraft';
 import { AccordionPanel } from './page/PageParts';
 import { Switch } from './ui/switch';

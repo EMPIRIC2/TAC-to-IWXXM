@@ -101,16 +101,14 @@ let dbPromise: Promise<IDBPDatabase<TacWorkSessionsDb>> | null = null;
  * Function `getDb`.
  */
 function getDb(): Promise<IDBPDatabase<TacWorkSessionsDb>> {
-  if (!dbPromise) {
-    dbPromise = openDB<TacWorkSessionsDb>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
-        const store = db.createObjectStore(STORE, { keyPath: 'id' });
-        store.createIndex('by-updated', 'updated_at');
-        store.createIndex('by-product', 'product');
-        store.createIndex('by-status', 'status');
-      },
-    });
-  }
+  dbPromise ??= openDB<TacWorkSessionsDb>(DB_NAME, DB_VERSION, {
+    upgrade(db) {
+      const store = db.createObjectStore(STORE, { keyPath: 'id' });
+      store.createIndex('by-updated', 'updated_at');
+      store.createIndex('by-product', 'product');
+      store.createIndex('by-status', 'status');
+    },
+  });
   return dbPromise;
 }
 
@@ -178,10 +176,7 @@ function mergePayload(
     errors: payload.errors ?? existing.errors,
     issues: payload.issues ?? existing.issues,
     conversion_params: payload.conversion_params ?? existing.conversion_params,
-    kv_upload_key:
-      payload.kv_upload_key !== undefined
-        ? payload.kv_upload_key
-        : existing.kv_upload_key,
+    kv_upload_key: payload.kv_upload_key ?? existing.kv_upload_key,
     updated_at: stamp,
   };
 }

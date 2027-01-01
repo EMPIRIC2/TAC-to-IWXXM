@@ -43,14 +43,12 @@ export function fitPointerTarget(
     return;
   }
   if (kind === 'circle') {
-    path._containsPoint = function (point: L.Point) {
-      const shape = this;
-      if (!shape._point || shape._radius === undefined) {
+    path._containsPoint = (point: L.Point) => {
+      if (!path._point || path._radius === undefined) {
         return false;
       }
       return (
-        Math.abs(point.distanceTo(shape._point) - shape._radius) <=
-        pointerSlack('circle')
+        Math.abs(point.distanceTo(path._point) - path._radius) <= pointerSlack('circle')
       );
     };
   }

@@ -59,6 +59,8 @@ this table.
 | TR-Q06 | Do not exclude whole hand-written files or directories from lint, typecheck, or coverage; prefer line-level ignores; generated trees may stay excluded when documented | Root and member configs have no whole-file hand-written omits; generated excludes are documented (TC-QV-008) |
 | TR-Q07 | Pytest uses `--strict-config` and `xfail_strict`; the root `Coverage collection returned no data` warning filter is mutation-local only | Root `pyproject.toml` matches; mutation script keeps the advisory `-W` (TC-QV-009) |
 | TR-Q08 | Wave 2 security scanners (OSV-Scanner, Gitleaks, actionlint) run in CI; OpenGrep project baseline stays required | Security workflow or quality-tooling companion posts results; clear violations fail the job (TC-QV-010 to TC-QV-012) |
+| TR-Q09 | Website code passes the strict ESLint type rules, the accessibility rules, Stylelint and the strict TypeScript settings; a file has at most 300 lines, a function 60 lines and a complexity of 10 | `make lint-js` and `pnpm run typecheck:js` pass in CI; older cases are counted in `config/tooling/eslint-suppressions.json`, which can only shrink |
+| TR-Q10 | No JavaScript package in the lockfile has a known security problem | `make audit-frontend` passes in CI with an empty ignore list |
 
 ### Quality tooling inventory
 
@@ -73,6 +75,7 @@ repository root.
 | deptry | 1 | TR-Q05 | Python dependency use, per workspace member | Pinned with per-member config and CI |
 | dependency-cruiser | 1 | TR-Q05 | Frontend import rules | Pinned with config and CI |
 | Knip | 1 | TR-Q05 | Unused frontend files and exports | Pinned with config and CI |
+| Stylelint | 1 | TR-Q09 | CSS lint for the website | Pinned with config and CI |
 | oasdiff | 1 | TR-Q05 | OpenAPI breaking-change diff against `docs/api/` | Script and CI landed |
 | OSV-Scanner | 2 | TR-Q08 | Known vulnerabilities in lockfiles | Install script updated; CI planned |
 | Gitleaks | 2 | TR-Q08 | Secret scan (config exists) | Install script updated; CI planned |

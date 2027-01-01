@@ -65,7 +65,7 @@ describe('displayPreferences', () => {
     vi.restoreAllMocks();
     localStorage.clear();
     for (const name of DATA_ATTRIBUTES) {
-      delete document.documentElement.dataset[name];
+      document.documentElement.removeAttribute(`data-${name}`);
     }
   });
 
