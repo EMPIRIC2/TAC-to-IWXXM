@@ -234,28 +234,8 @@ vi.mock('./components/auth/Register', () => ({
 }));
 
 vi.mock('./components/auth/EmailVerification', () => ({
-  EmailVerification: ({
-    onVerified,
-    onBackToLogin,
-  }: {
-    onVerified?: (token?: string, adminStatus?: boolean) => void;
-    onBackToLogin?: () => void;
-  }) => (
+  EmailVerification: ({ onBackToLogin }: { onBackToLogin: () => void }) => (
     <div data-testid="verify-view">
-      <button
-        type="button"
-        data-testid="verify-with-token"
-        onClick={() => onVerified?.('jwt-verify')}
-      >
-        Verify
-      </button>
-      <button
-        type="button"
-        data-testid="verify-no-token"
-        onClick={() => onVerified?.()}
-      >
-        Verify no token
-      </button>
       <button type="button" data-testid="verify-back" onClick={onBackToLogin}>
         Back
       </button>
@@ -1241,7 +1221,7 @@ describe('App Component (F31 optional Auth)', () => {
     expect(autoUploadMocks.autoUploadEligibleLocalDrafts).not.toHaveBeenCalled();
   });
 
-  it('register → verify → verified with token', async () => {
+  it('register → verify → sign in, still a guest', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByTestId('sign-in-button'));
@@ -1249,19 +1229,9 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('register-view')).toBeInTheDocument();
     await user.click(screen.getByTestId('do-register'));
     expect(screen.getByTestId('verify-view')).toBeInTheDocument();
-    await user.click(screen.getByTestId('verify-with-token'));
-    await waitFor(() => {
-      expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    });
-  });
-
-  it('verify without token reaches converter', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByTestId('sign-in-button'));
-    await user.click(screen.getByTestId('login-needs-verify'));
-    await user.click(screen.getByTestId('verify-no-token'));
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
+    await user.click(screen.getByTestId('verify-back'));
+    expect(screen.getByTestId('login-view')).toBeInTheDocument();
+    expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
   });
 
   it('verify back returns to login before completing', async () => {

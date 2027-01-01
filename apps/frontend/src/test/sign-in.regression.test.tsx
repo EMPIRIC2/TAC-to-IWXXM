@@ -2,7 +2,7 @@
  * Sign-in, run through the whole app with the real Supabase client. Only the
  * network is faked. [Corpus: product §F31] [Corpus: fr FR-098]
  */
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -53,12 +53,23 @@ function fakeNetwork(answers: Record<string, unknown>): Call[] {
   return calls;
 }
 
+/** Open Create account and fill it in. */
+async function fillRegisterPage(user: ReturnType<typeof userEvent.setup>) {
+  window.history.replaceState({}, '', '/register');
+  render(<App />);
+  await user.type(screen.getByLabelText('Email'), EMAIL);
+  await user.type(screen.getByLabelText('Password'), 'secret1');
+  await user.type(screen.getByLabelText('Type the password again'), 'secret1');
+  await user.click(screen.getByLabelText('Accept terms and conditions'));
+}
+
 describe('sign-in', () => {
   beforeEach(() => {
     resetWorkbenchTestStorage();
     window.history.replaceState({}, '', '/');
   });
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -80,5 +91,41 @@ describe('sign-in', () => {
     expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     const change = calls.find((call) => call.method === 'PUT');
     expect(change?.body).toMatchObject({ password: 'secret2' });
+  });
+
+  it('asks the operator to sign in after they say the email is verified', async () => {
+    const user = userEvent.setup();
+    fakeNetwork({ 'POST /auth/v1/signup': { ...session('new').user } });
+    await fillRegisterPage(user);
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await user.click(
+      await screen.findByRole('button', { name: "I've verified my email" }),
+    );
+
+    expect(
+      await screen.findByTestId('login-view', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('logout-button')).not.toBeInTheDocument();
+  });
+
+  it('sends the verification email again through Supabase', async () => {
+    const calls = fakeNetwork({
+      'POST /auth/v1/signup': { ...session('new').user },
+      'POST /auth/v1/resend': {},
+    });
+    const user = userEvent.setup();
+    await fillRegisterPage(user);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByRole('button', { name: "I've verified my email" });
+    for (let second = 0; second <= 60; second += 1) {
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
+    await waitFor(() =>
+      expect(calls.find((call) => call.path === '/auth/v1/resend')?.body).toMatchObject(
+        { email: EMAIL, type: 'signup' },
+      ),
+    );
   });
 });

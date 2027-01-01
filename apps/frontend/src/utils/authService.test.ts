@@ -9,6 +9,7 @@ import {
   logout,
   register,
   requestPasswordReset,
+  resendVerificationEmail,
   signInFromUrl,
 } from './authService';
 
@@ -33,6 +34,7 @@ const authMock = {
   refreshSession: vi.fn(),
   resetPasswordForEmail: vi.fn(),
   getSession: vi.fn(),
+  resend: vi.fn(),
 };
 
 const bootstrapMock = vi.hoisted(() => ({
@@ -347,6 +349,20 @@ describe('authService', () => {
     expect(localStorage.getItem('access_token')).toBe(mockSession.access_token);
     authMock.getSession.mockResolvedValueOnce({ data: { session: null } });
     await expect(signInFromUrl()).rejects.toThrow('Invalid callback URL');
+  });
+
+  it('sends the verification email again, and reports Supabase errors', async () => {
+    authMock.resend.mockResolvedValueOnce({ data: {}, error: null });
+    await resendVerificationEmail(mockUser.email);
+    expect(authMock.resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: mockUser.email,
+    });
+    authMock.resend.mockResolvedValueOnce({
+      data: {},
+      error: { message: 'wait 60 s' },
+    });
+    await expect(resendVerificationEmail(mockUser.email)).rejects.toThrow('wait 60 s');
   });
 
   it('requestPasswordReset succeeds', async () => {

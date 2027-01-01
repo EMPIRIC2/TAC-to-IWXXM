@@ -141,16 +141,6 @@ function App() {
     setCurrentView('verify');
   };
 
-  const handleVerified = (token?: string, _adminStatus?: boolean) => {
-    const jwt = token || getAccessToken() || '';
-    setIsAuthenticated(true);
-    setAccessToken(jwt);
-    setCurrentView('converter');
-    if (jwt) {
-      void runPostLoginHydration(jwt);
-    }
-  };
-
   const handleLogout = async () => {
     try {
       await logout();
@@ -253,11 +243,7 @@ function App() {
       )}
 
       {currentView === 'verify' && (
-        <EmailVerification
-          email={userEmail}
-          onVerified={handleVerified}
-          onBackToLogin={() => setCurrentView('login')}
-        />
+        <EmailVerification email={userEmail} onBackToLogin={openLogin} />
       )}
 
       {currentView === 'converter' && (

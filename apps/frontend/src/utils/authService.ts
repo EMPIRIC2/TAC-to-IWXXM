@@ -215,6 +215,19 @@ export async function register(data: RegisterRequest): Promise<AuthResponse> {
 }
 
 /**
+ * Send the verification email of a new account again.
+ * @throws Error with the Auth message when it is not sent
+ * @example
+ * const _ = true;
+ */
+export async function resendVerificationEmail(email: string): Promise<void> {
+  const { error } = await getSupabaseClient().auth.resend({ type: 'signup', email });
+  if (error) {
+    throw new Error(authErrorMessage(error, 'The email could not be sent. Try again.'));
+  }
+}
+
+/**
  * Confirm email (or recovery) using the token_hash from the Auth email link.
  * @example
  * const _ = true;

@@ -53,6 +53,7 @@ const SHELL_COMPONENTS = [
   'auth/Login',
   'auth/Register',
   'auth/PasswordReset',
+  'auth/EmailVerification',
 ];
 
 /** Page folders that use theme roles only (phase 2: Convert, Results, History). */
