@@ -1,167 +1,142 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Loader2, XCircle } from 'lucide-react';
 import { Card } from '../ui/card';
-import { confirmEmail } from '@/utils/authService';
+import { confirmEmail, signInFromUrl, type AuthResponse } from '@/utils/authService';
 
 interface AuthCallbackProps {
-  onLogin?: (email: string, needsVerification: boolean, token?: string) => void;
-  onRegister?: (email: string) => void;
-  onVerified?: () => void;
+  /** The link gave a session: open Convert, or the new-password form. */
+  onSignedIn: (token: string, view: 'converter' | 'reset') => void;
+  /** The link is confirmed but gave no session. */
+  onBackToLogin: () => void;
 }
 
 /**
- * OAuth/email callback handler.
+ * Open the email link in the URL.
  *
  * Supports:
  * - Supabase token_hash query links (`/auth/confirm?token_hash=…&type=email`)
- * - Legacy hash fragment access_token callbacks (`/auth/callback#access_token=…`)
- * @example
- * const _ = true;
+ * - Legacy hash fragment callbacks (`/auth/callback#access_token=…`)
+ *
+ * @returns Link type and the session it gave, or null
+ * @throws Error with a sentence for the page when the link does not work
  */
-export function AuthCallback({ onLogin, onRegister, onVerified }: AuthCallbackProps) {
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-  const [message, setMessage] = useState('Processing your request...');
-
-  useEffect(() => {
-    const handleCallback = async () => {
-      try {
-        const searchParams = new URLSearchParams(window.location.search);
-        const tokenHash = searchParams.get('token_hash');
-        const queryType = searchParams.get('type') || 'email';
-
-        if (tokenHash) {
-          const result = await confirmEmail({
-            token_hash: tokenHash,
-            type: queryType,
-          });
-
-          window.history.replaceState({}, '', '/');
-
-          setStatus('success');
-          setMessage('Email verified! Redirecting...');
-          toast.success('Email verified successfully!');
-
-          if (queryType === 'recovery') {
-            const access = result.session?.access_token;
-            window.location.href = access ? `/auth/reset?token=${access}` : '/';
-            return;
-          }
-
-          if (onVerified) {
-            onVerified();
-          } else if (onLogin && result.session?.access_token) {
-            onLogin(result.user.email, false, result.session.access_token);
-          } else if (onRegister) {
-            onRegister(result.user.email);
-          } else {
-            window.location.href = '/';
-          }
-          return;
-        }
-
-        // Legacy: extract token from URL hash (implicit / older templates)
-        const hashParams = new URLSearchParams(window.location.hash.substring(1));
-        const accessToken = hashParams.get('access_token');
-        const type = hashParams.get('type');
-
-        hashParams.get('refresh_token');
-        hashParams.get('expires_at');
-
-        if (!accessToken) {
-          console.warn('No access token or token_hash found in callback');
-          setStatus('error');
-          setMessage('Invalid callback URL. Please try again.');
-          toast.error('Authentication failed');
-          setTimeout(() => {
-            window.location.hash = '';
-            window.location.href = '/';
-          }, 2000);
-          return;
-        }
-
-        window.location.hash = '';
-
-        console.log('Email verified successfully through auth callback');
-        setStatus('success');
-        setMessage('Email verified! Redirecting...');
-        toast.success('Email verified successfully!');
-
-        if (type === 'signup' || type === 'email') {
-          if (onVerified) {
-            onVerified();
-          } else if (onRegister) {
-            onRegister('');
-          }
-        } else if (type === 'recovery') {
-          window.location.href = `/auth/reset?token=${accessToken}`;
-        } else {
-          window.location.href = '/';
-        }
-      } catch (error) {
-        console.error('Callback error:', error);
-        setStatus('error');
-        const detail =
-          error instanceof Error && error.message
-            ? error.message
-            : 'An error occurred. Please try again.';
-        setMessage(detail);
-        toast.error('Authentication failed');
-        setTimeout(() => {
-          window.location.hash = '';
-          window.location.href = '/';
-        }, 2000);
-      }
+async function openEmailLink(): Promise<{
+  type: string;
+  session: AuthResponse['session'];
+}> {
+  const query = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const type = query.get('type') || hash.get('type') || 'email';
+  const tokenHash = query.get('token_hash');
+  if (tokenHash) {
+    return {
+      type,
+      session: (await confirmEmail({ token_hash: tokenHash, type })).session,
     };
+  }
+  if (hash.get('access_token')) {
+    return { type, session: await signInFromUrl() };
+  }
+  throw new Error('Invalid callback URL. Please try again.');
+}
 
-    void handleCallback();
-  }, [onLogin, onRegister, onVerified]);
+const goHome = () => {
+  window.location.href = '/';
+};
 
+/**
+ * Icon, title and text in the middle of the page.
+ */
+function LinkStatus(props: {
+  icon: ReactNode;
+  title: string;
+  message: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8 transition-colors">
       <Card className="w-full max-w-md p-8 bg-card border-border">
         <div className="text-center">
-          {status === 'loading' && (
-            <>
-              <Loader2 className="w-12 h-12 mx-auto mb-4 text-primary animate-spin" />
-              <h2 className="text-lg font-semibold text-foreground mb-2 uppercase tracking-tight">
-                Processing
-              </h2>
-              <p className="text-sm text-muted-foreground font-mono">{message}</p>
-            </>
-          )}
-
-          {status === 'success' && (
-            <>
-              <CheckCircle className="w-12 h-12 mx-auto mb-4 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-lg font-semibold text-foreground mb-2 uppercase tracking-tight">
-                Success
-              </h2>
-              <p className="text-sm text-muted-foreground font-mono">{message}</p>
-            </>
-          )}
-
-          {status === 'error' && (
-            <>
-              <XCircle className="w-12 h-12 mx-auto mb-4 text-destructive" />
-              <h2 className="text-lg font-semibold text-foreground mb-2 uppercase tracking-tight">
-                Error
-              </h2>
-              <p className="text-sm text-muted-foreground mb-4 font-mono">{message}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.hash = '';
-                  window.location.href = '/';
-                }}
-                className="text-xs text-primary hover:text-primary/80 font-medium focus:outline-none focus:underline uppercase tracking-wide"
-              >
-                Return to Login
-              </button>
-            </>
-          )}
+          {props.icon}
+          <h2 className="text-lg font-semibold text-foreground mb-2 uppercase tracking-tight">
+            {props.title}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4 font-mono">
+            {props.message}
+          </p>
+          {props.children}
         </div>
       </Card>
     </div>
+  );
+}
+
+/**
+ * Page behind the links in Supabase emails.
+ * @example
+ * const _ = true;
+ */
+export function AuthCallback({ onSignedIn, onBackToLogin }: AuthCallbackProps) {
+  // Opened once: a link works one time only.
+  const [link] = useState(openEmailLink);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    link.then(
+      ({ type, session }) => {
+        if (!live) {
+          return;
+        }
+        if (type !== 'recovery') {
+          toast.success('Email verified successfully!');
+        }
+        if (session) {
+          onSignedIn(session.access_token, type === 'recovery' ? 'reset' : 'converter');
+        } else {
+          onBackToLogin();
+        }
+      },
+      (error: Error) => {
+        if (!live) {
+          return;
+        }
+        console.error('Callback error:', error);
+        setFailure(error.message);
+        toast.error('Authentication failed');
+        timer = setTimeout(goHome, 2000);
+      },
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [link, onSignedIn, onBackToLogin]);
+
+  if (failure === null) {
+    return (
+      <LinkStatus
+        icon={<Loader2 className="w-12 h-12 mx-auto mb-4 text-primary animate-spin" />}
+        title="Processing"
+        message="Processing your request..."
+      />
+    );
+  }
+  return (
+    <LinkStatus
+      icon={<XCircle className="w-12 h-12 mx-auto mb-4 text-destructive" />}
+      title="Error"
+      message={failure}
+    >
+      <button
+        type="button"
+        onClick={goHome}
+        className="text-xs text-primary hover:text-primary/80 font-medium focus:outline-none focus:underline uppercase tracking-wide"
+      >
+        Return to Login
+      </button>
+    </LinkStatus>
   );
 }

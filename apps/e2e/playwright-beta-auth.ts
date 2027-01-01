@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { APIRequestContext, Page } from '@playwright/test';
 
+import { seedSignIn } from './ui-redesign-phase3-helpers';
+
 /**
  * Local sign-in for the Beta page specs (Station health schedules and
  * incidents).
@@ -72,15 +74,7 @@ export function mintBetaToken(sub: string, ttlSeconds = 3600): string {
  */
 export async function signInBeta(page: Page, sub: string): Promise<string> {
   const token = mintBetaToken(sub);
-  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
-  await page.addInitScript(
-    ({ jwt, exp }) => {
-      window.localStorage.setItem('access_token', jwt);
-      window.localStorage.setItem('refresh_token', 'local-test-refresh');
-      window.localStorage.setItem('expires_at', String(exp));
-    },
-    { jwt: token, exp: expiresAt },
-  );
+  await seedSignIn(page, token, { id: sub, email: `${sub}@example.test` });
   return token;
 }
 

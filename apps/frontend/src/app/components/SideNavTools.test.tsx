@@ -11,6 +11,9 @@ import userEvent from '@testing-library/user-event';
 import type { AppView } from '@/utils/appRoutes';
 
 const signOutWithScope = vi.hoisted(() => vi.fn());
+const toast = vi.hoisted(() => ({ success: vi.fn() }));
+
+vi.mock('sonner', () => ({ toast }));
 
 vi.mock('@/utils/supabase/logout', () => ({
   signOutWithScope,
@@ -115,7 +118,6 @@ describe('SideNavTools', () => {
     it.each([
       ['Sign out from this device only', 'local'],
       ['Sign out from all devices', 'global'],
-      ['Sign out other devices', 'others'],
     ])(
       '%s signs out with scope %s, then clears the session after 500 ms',
       async (name, scope) => {
@@ -144,6 +146,25 @@ describe('SideNavTools', () => {
         expect(onLogout).toHaveBeenCalledTimes(1);
       },
     );
+
+    it('keeps this device signed in when the other devices are signed out', async () => {
+      vi.useFakeTimers();
+      const { onLogout } = renderTools({ isGuest: false });
+      fireEvent.click(screen.getByTestId('logout-button'));
+      fireEvent.click(screen.getByRole('button', { name: 'Sign out other devices' }));
+      await settle();
+
+      expect(signOutWithScope).toHaveBeenCalledWith('others');
+      expect(toast.success).toHaveBeenCalledWith('Your other devices are signed out.');
+      expect(screen.getByTestId('logout-button')).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(onLogout).not.toHaveBeenCalled();
+    });
 
     it('keeps the menu open and the session when sign-out fails', async () => {
       vi.useFakeTimers();

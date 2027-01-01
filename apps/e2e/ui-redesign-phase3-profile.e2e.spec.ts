@@ -17,6 +17,7 @@ import {
   SLOW_MACHINE,
   expect,
   FAKE_USER,
+  SUPABASE_SESSION_KEY,
   fakeSupabaseAnonymous,
   fillFields,
   openPage,
@@ -201,7 +202,9 @@ test.describe('UI redesign phase 3 Profile (signed in, routed Auth)', () => {
     await page.getByTestId('profile-sign-out').click();
     await expect(page.getByTestId('sign-in-button')).toBeVisible({ timeout: 10_000 });
     expect(logoutRequests(log)).toEqual(['local']);
-    expect(await page.evaluate(() => localStorage.getItem('access_token'))).toBeNull();
+    expect(
+      await page.evaluate((key) => localStorage.getItem(key), SUPABASE_SESSION_KEY),
+    ).toBeNull();
   });
 
   test('TC-UIR3-PROF-006 sign out everywhere uses the global scope', async ({
@@ -259,7 +262,9 @@ test.describe('UI redesign phase 3 Profile (signed in, routed Auth)', () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]).toMatch(/^DELETE Bearer /);
     expect(logoutRequests(log)).toEqual(['local']);
-    expect(await page.evaluate(() => localStorage.getItem('access_token'))).toBeNull();
+    expect(
+      await page.evaluate((key) => localStorage.getItem(key), SUPABASE_SESSION_KEY),
+    ).toBeNull();
   });
 });
 
