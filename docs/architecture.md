@@ -457,6 +457,12 @@ build, the sitemap check, and the live gate.
 - **Serve**: nginx serves the per-page file with HTTP 200 and no redirect. A
   path that is not a page or a file gets `404.html` with HTTP 404. `/auth/*`
   gets the app shell. There is no catch-all fallback to the Convert shell.
+- **Security headers**: nginx runs as uid 101 on port 8080 and sends
+  `Content-Security-Policy`, `X-Content-Type-Options` and `Referrer-Policy` with
+  every answer. At start it reads the API, Supabase and Sentry hosts from
+  `/config.json` into `connect-src`. A new outside host for images, scripts or
+  fonts needs a change in `apps/frontend/nginx.conf`. Fonts are part of the
+  build. Tests: TC-SERVE-001, TC-SERVE-002. [Corpus: tests]
 - **Sitemap**: `public/sitemap.xml` lists the indexed pages only. Canonical
   URLs always use the production origin `https://app.tac-to-iwxxm.com`.
 - **Static help files**: the operator one-pager and handbook are static files under `/help-files/`, so

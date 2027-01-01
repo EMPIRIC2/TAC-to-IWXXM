@@ -53,6 +53,8 @@
         "recharts",
         "vaul",
         "tailwindcss",
+        "@fontsource/inter",
+        "@fontsource/jetbrains-mono",
         "tw-animate-css",
         "@stryker-mutator/api"
       ]

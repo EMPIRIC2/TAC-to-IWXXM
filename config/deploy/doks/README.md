@@ -106,6 +106,12 @@ Roll back by re-applying a prior image digest on the DOKS cluster
 for staging; `https://api.tac-to-iwxxm.com` / `https://app.tac-to-iwxxm.com` for
 prod). Do not redeploy a Render service.
 
+The website image listens on port 8080 as uid 101, and the rollout script sets
+that port together with the image. Website images from before this change listen
+on port 80. To go back to one of them, do not use the rollout script: run
+`kubectl -n <namespace> rollout undo deploy/metar-frontend`, which restores the
+old port too. Apply this overlay only after the cluster runs a port 8080 image.
+
 ## Related
 
 - [docs/tech-spec.md](../../docs/tech-spec.md)
