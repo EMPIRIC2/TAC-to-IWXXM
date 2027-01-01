@@ -28,9 +28,7 @@ export const REFERENCE_WIDTHS = [390, 820, 1280, 1440, 1920] as const;
 export const KEYS = {
   display: 'tac-to-iwxxm.display-preferences',
   app: 'tac-to-iwxxm.app-preferences',
-  converter: 'metar_converter_preferences',
   siteTerms: 'tac_privacy_preferences',
-  liveWorkbench: 'tac_live_workbench_preferences',
   /** localStorage: "Keep me signed in" was off. */
   signInSessionOnly: 'tac-to-iwxxm.sign-in-session-only',
   /** sessionStorage: this browser session made the sign-in. */

@@ -118,11 +118,8 @@ describe('PreferencesPage', () => {
     await user.click(screen.getByTestId('pref-local-time'));
     expect(screen.getByText('UTC only.')).toBeInTheDocument();
     await openSection(user, 'c');
-    await user.selectOptions(screen.getByTestId('pref-report-type'), 'TAF');
-    await user.click(screen.getByTestId('pref-convert-on-paste'));
     await user.click(screen.getByTestId('pref-keep-remarks'));
-    await user.click(screen.getByTestId('pref-results-collapsed'));
-    expect(screen.getByText('TAF by default.')).toBeInTheDocument();
+    expect(screen.getByText('Remarks are left out.')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('prefs-save'));
     await waitFor(() =>
@@ -138,10 +135,7 @@ describe('PreferencesPage', () => {
     });
     expect(readAppPreferences()).toMatchObject({
       showLocalTime: false,
-      defaultReportType: 'TAF',
-      convertOnPaste: true,
       keepRemarks: false,
-      startResultsCollapsed: false,
     });
     expect(
       screen.getByText('Saved. Preferences now apply on this device.'),

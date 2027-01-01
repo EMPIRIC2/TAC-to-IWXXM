@@ -4,8 +4,8 @@
  *
  * Proves the theme (with high contrast dark and Match system), each colour
  * vision mode, each text size with the computed root font size, larger
- * report text, underlined links, reduce motion, local time on Profile, the default report type in the Convert storage, the converting
- * switches in `tac-to-iwxxm.app-preferences`, Beta (menu items), Reset then Save, the
+ * report text, underlined links, reduce motion, local time on Profile, keep
+ * remarks in `tac-to-iwxxm.app-preferences`, Beta (menu items), Reset then Save, the
  * unsaved marker, persistence after a reload, and Clear all local data.
  *
  * [Corpus: fr FR-099 FR-083] [Corpus: tech-spec TR-10]
@@ -214,38 +214,18 @@ test.describe('UI redesign phase 3 Preferences', () => {
     });
   });
 
-  test('TC-UIR3-PREF-008 converting defaults are stored for Convert', async ({
-    page,
-  }) => {
+  test('TC-UIR3-PREF-008 keep remarks is stored for Convert', async ({ page }) => {
     await openPreferences(page);
     await openSection(page, 'prefs-section-c');
-    await page.getByTestId('pref-report-type').selectOption('TAF');
-    await page.getByTestId('pref-convert-on-paste').check();
     await expect(page.getByTestId('pref-keep-remarks')).toBeChecked();
     await page.getByTestId('pref-keep-remarks').uncheck();
-    await page.getByTestId('pref-results-collapsed').uncheck();
-    // Live IWXXM needs the live checks: turning the checks off clears both.
-    await expect(page.getByTestId('live-validation-toggle')).toBeChecked();
-    await expect(page.getByTestId('live-iwxxm-toggle')).toBeChecked();
-    await page.getByTestId('live-validation-toggle').uncheck();
-    await expect(page.getByTestId('live-iwxxm-toggle')).not.toBeChecked();
     // Opposite state: storage is untouched before Save.
     expect(await storedJson(page, KEYS.app)).toBeNull();
-    expect(await storedJson(page, KEYS.liveWorkbench)).toBeNull();
     await savePreferences(page);
-    expect(await storedJson(page, KEYS.liveWorkbench)).toMatchObject({
-      liveValidation: false,
-      liveIwxxm: false,
-    });
-
-    expect(await storedJson(page, KEYS.converter)).toMatchObject({ product: 'TAF' });
-    expect(await storedJson(page, KEYS.app)).toMatchObject({
-      defaultReportType: 'TAF',
-      convertOnPaste: true,
-      keepRemarks: false,
-      startResultsCollapsed: false,
-    });
-    await expect(page.getByTestId('prefs-section-c')).toContainText('TAF by default.');
+    expect(await storedJson(page, KEYS.app)).toMatchObject({ keepRemarks: false });
+    await expect(page.getByTestId('prefs-section-c')).toContainText(
+      'Remarks are left out.',
+    );
   });
 
   test('TC-UIR3-PREF-009 Beta adds the menu items after Save', async ({ page }) => {
@@ -299,9 +279,7 @@ test.describe('UI redesign phase 3 Preferences', () => {
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
     expect(await storedJson(page, KEYS.app)).toMatchObject({
       showLocalTime: true,
-      defaultReportType: 'auto',
-      convertOnPaste: false,
-      startResultsCollapsed: true,
+      keepRemarks: true,
     });
   });
 

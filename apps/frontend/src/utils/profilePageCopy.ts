@@ -4,7 +4,6 @@
  */
 
 import type { AppPreferences } from './appPreferences';
-import { REPORT_TYPE_OPTIONS } from './appPreferences';
 import {
   COLOUR_VISION_OPTIONS,
   TEXT_SIZE_OPTIONS,
@@ -75,7 +74,7 @@ export const PROFILE_COPY = {
 const BETA_PAGES = 'Live map, Live feed and Station health';
 
 /**
- * Preferences summary, such as "Standard colours and text · UTC · auto-detect report type."
+ * Preferences summary, such as "Standard colours and text · UTC."
  *
  * @param display - Display preferences
  * @param app - Time and converting preferences
@@ -94,11 +93,7 @@ export function preferencesSummary(
       ? `${cv?.label} colours and text`
       : `${cv?.label} colours, ${size?.label.toLowerCase()} text`;
   const time = app.showLocalTime ? 'UTC with local time' : 'UTC';
-  const type =
-    app.defaultReportType === 'auto'
-      ? 'auto-detect report type'
-      : `${REPORT_TYPE_OPTIONS.find((option) => option.id === app.defaultReportType)?.label} by default`;
-  return `${look} · ${time} · ${type}.`;
+  return `${look} · ${time}.`;
 }
 
 /**
