@@ -40,34 +40,5 @@
   "ignoreIssues": {
     "apps/frontend/src/**": ["exports", "types", "nsExports", "nsTypes", "duplicates"]
   },
-  "ignore": [
-    "apps/frontend/src/app/components/figma/ImageWithFallback.tsx",
-    "apps/frontend/src/app/components/ui/aspect-ratio.tsx",
-    "apps/frontend/src/app/components/ui/avatar.tsx",
-    "apps/frontend/src/app/components/ui/breadcrumb.tsx",
-    "apps/frontend/src/app/components/ui/calendar.tsx",
-    "apps/frontend/src/app/components/ui/carousel.tsx",
-    "apps/frontend/src/app/components/ui/chart.tsx",
-    "apps/frontend/src/app/components/ui/command.tsx",
-    "apps/frontend/src/app/components/ui/context-menu.tsx",
-    "apps/frontend/src/app/components/ui/drawer.tsx",
-    "apps/frontend/src/app/components/ui/dropdown-menu.tsx",
-    "apps/frontend/src/app/components/ui/form.tsx",
-    "apps/frontend/src/app/components/ui/menubar.tsx",
-    "apps/frontend/src/app/components/ui/navigation-menu.tsx",
-    "apps/frontend/src/app/components/ui/pagination.tsx",
-    "apps/frontend/src/app/components/ui/progress.tsx",
-    "apps/frontend/src/app/components/ui/resizable.tsx",
-    "apps/frontend/src/app/components/ui/scroll-area.tsx",
-    "apps/frontend/src/app/components/ui/sheet.tsx",
-    "apps/frontend/src/app/components/ui/sidebar.tsx",
-    "apps/frontend/src/app/components/ui/sidebar-context.tsx",
-    "apps/frontend/src/app/components/ui/sidebar-menu.tsx",
-    "apps/frontend/src/app/components/ui/sidebar-shell.tsx",
-    "apps/frontend/src/app/components/ui/skeleton.tsx",
-    "apps/frontend/src/app/components/ui/table.tsx",
-    "apps/frontend/src/app/components/ui/tabs.tsx",
-    "apps/frontend/src/app/components/ui/tooltip.tsx",
-    "apps/frontend/src/app/components/ui/use-mobile.ts"
-  ]
+  "ignore": ["apps/frontend/src/app/components/figma/ImageWithFallback.tsx"]
 }
