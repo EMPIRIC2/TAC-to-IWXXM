@@ -71,6 +71,9 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
 
+      - name: JavaScript packages with known security problems
+        run: make audit-frontend
+
       - name: Coverage omit policy audit
         run: make check-coverage-audit
 

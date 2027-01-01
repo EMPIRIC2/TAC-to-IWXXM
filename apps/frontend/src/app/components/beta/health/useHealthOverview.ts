@@ -72,7 +72,7 @@ export function useHealthOverview(
   }, [key, tick, token]);
 
   const reload = useCallback(() => setTick((n) => n + 1), []);
-  const finished = done !== null && done.req === req;
+  const finished = done?.req === req;
   return {
     data,
     loading: req !== null && !finished,

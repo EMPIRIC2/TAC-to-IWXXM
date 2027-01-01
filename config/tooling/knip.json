@@ -4,7 +4,7 @@
   "workspaces": {
     ".": {
       "project": ["config/tooling/*.js"],
-      "ignoreDependencies": ["dependency-cruiser"]
+      "ignoreDependencies": ["dependency-cruiser", "stylelint-config-standard"]
     },
     "apps/frontend": {
       "entry": [

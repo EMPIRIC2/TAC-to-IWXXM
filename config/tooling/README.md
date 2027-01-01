@@ -28,6 +28,7 @@ Reports go to `.quality-reports/` (git-ignored). Known allowlists in `knip.json`
 
 - `apps/frontend/src/generated/**` stays out of ESLint, Prettier, coverage, and
   the depcruise graph (OpenAPI codegen output). Knip does not see it (`.d.ts`).
+- The root `ignoreDependencies` lists tools that only `config/tooling` names.
 - `apps/frontend` `ignoreDependencies` lists packages that only CSS
   `@import` uses. Remove the package and its entry together.
 - Unused exports/types in `apps/frontend/src/**` are not gated yet

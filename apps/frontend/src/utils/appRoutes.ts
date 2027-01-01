@@ -66,7 +66,7 @@ export interface AppRoute {
 }
 
 /** Canonical production origin (no trailing slash). */
-export const APP_ORIGIN: string = routesData.origin;
+export const APP_ORIGIN = routesData.origin;
 
 /** Pages that have their own URL. */
 export const APP_ROUTES = routesData.routes as AppRoute[];

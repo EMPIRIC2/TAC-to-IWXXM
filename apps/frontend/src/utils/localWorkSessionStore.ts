@@ -12,7 +12,7 @@ import type {
   WorkSessionStatus,
   WorkSessionUpsertPayload,
 } from '@metar/shared';
-import { buildWorkSessionPayload, type ConverterSnapshot } from './workSessionPayload';
+import { buildWorkSessionPayload } from './workSessionPayload';
 import {
   clearGuestConverterState,
   readGuestConverterState,
@@ -441,7 +441,7 @@ export async function importLocalWorkSessions(
  * const _ = true;
  */
 export async function migrateGuestSessionStorageToIndexedDb(): Promise<GuestMigrateResult> {
-  const snapshot: ConverterSnapshot | null = readGuestConverterState();
+  const snapshot = readGuestConverterState();
   if (!snapshot) {
     return { migrated: false, sessionId: null };
   }

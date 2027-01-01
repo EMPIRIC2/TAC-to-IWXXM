@@ -5,7 +5,7 @@
  */
 
 import type { LivePlace } from '@/models/liveMap';
-import type { CloudLayer, DecodedMetar } from '@/utils/liveMapMetarDecode';
+import type { DecodedMetar } from '@/utils/liveMapMetarDecode';
 import { BETA_UTC_SUFFIX } from '@/utils/betaPagesCopy';
 import {
   LMP_NO,
@@ -155,7 +155,7 @@ export function cloudCell(decoded: DecodedMetar | null): string {
   }
   return decoded.cloudLayers
     .map(
-      (layer: CloudLayer) =>
+      (layer) =>
         `${layer.amount} ${grouped(layer.baseFt)}${layer.convective ? ` ${layer.convective}` : ''}`,
     )
     .join(' · ');
