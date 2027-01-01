@@ -1,12 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  render,
-  screen,
-  waitFor,
-  act,
-  fireEvent,
-  within,
-} from '@testing-library/react';
+import { render, screen, waitFor, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { WorkSession } from '@metar/shared';
 
@@ -272,43 +265,43 @@ vi.mock('./components/auth/EmailVerification', () => ({
 
 vi.mock('./components/auth/AuthCallback', () => ({
   AuthCallback: ({
-    onLogin,
-    onRegister,
-    onVerified,
+    onSignedIn,
+    onBackToLogin,
   }: {
-    onLogin?: (email: string, needsVerification: boolean, token?: string) => void;
-    onRegister?: (email: string) => void;
-    onVerified?: (token?: string) => void;
+    onSignedIn: (token: string, view: 'converter' | 'reset') => void;
+    onBackToLogin: () => void;
   }) => (
     <div data-testid="callback-view">
       <button
         type="button"
-        data-testid="cb-login"
-        onClick={() => onLogin?.('cb@ex.co', false, 'jwt-cb')}
+        data-testid="cb-signed-in"
+        onClick={() => onSignedIn('jwt-cb', 'converter')}
       >
+        CB signed in
+      </button>
+      <button
+        type="button"
+        data-testid="cb-recovery"
+        onClick={() => onSignedIn('jwt-cb', 'reset')}
+      >
+        CB recovery
+      </button>
+      <button type="button" data-testid="cb-login" onClick={onBackToLogin}>
         CB login
-      </button>
-      <button
-        type="button"
-        data-testid="cb-register"
-        onClick={() => onRegister?.('cb@ex.co')}
-      >
-        CB register
-      </button>
-      <button
-        type="button"
-        data-testid="cb-verified"
-        onClick={() => onVerified?.('jwt-cb-v')}
-      >
-        CB verified
       </button>
     </div>
   ),
 }));
 
 vi.mock('./components/auth/PasswordReset', () => ({
-  PasswordReset: ({ onBackToLogin }: { onBackToLogin?: () => void }) => (
-    <div data-testid="reset-view">
+  PasswordReset: ({
+    signedIn,
+    onBackToLogin,
+  }: {
+    signedIn: boolean;
+    onBackToLogin: () => void;
+  }) => (
+    <div data-testid="reset-view" data-signed-in={String(signedIn)}>
       <button type="button" data-testid="reset-back" onClick={onBackToLogin}>
         Back
       </button>
@@ -1353,19 +1346,22 @@ describe('App Component (F31 optional Auth)', () => {
     );
   });
 
-  it('auth callback wires login/register/verified', async () => {
+  it.each([
+    ['cb-signed-in', 'file-converter'],
+    ['cb-recovery', 'reset-view'],
+    ['cb-login', 'login-view'],
+  ])('auth callback %s opens %s', async (button, view) => {
     window.history.replaceState({}, '', '/auth/callback');
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByTestId('callback-view')).toBeInTheDocument();
-    await user.click(screen.getByTestId('cb-login'));
-    await waitFor(() => {
-      expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    });
-
-    window.history.replaceState({}, '', '/auth/callback');
-    fireEvent.popState(window);
-    // Re-enter callback via layout path is already covered; drive register/verified via remount
+    await user.click(screen.getByTestId(button));
+    expect(await screen.findByTestId(view)).toBeInTheDocument();
+    expect(screen.queryAllByTestId('logout-button')).toHaveLength(
+      button === 'cb-login' ? 0 : 1,
+    );
+    if (view === 'reset-view') {
+      expect(screen.getByTestId(view)).toHaveAttribute('data-signed-in', 'true');
+    }
   });
 
   it('opens Results and rules from Convert, Results and History', async () => {

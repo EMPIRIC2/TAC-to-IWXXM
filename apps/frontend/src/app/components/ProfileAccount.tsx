@@ -8,43 +8,16 @@ import { Lock, User } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 
 import {
-  changePassword,
   saveAccountDetails,
   validateDetails,
-  validateNewPassword,
   type AccountDetails,
 } from '@/utils/accountApi';
 import { formatUtcDateTime } from '@/utils/appPreferences';
 import { browserLabel } from '@/utils/browserLabel';
 import { PROFILE_COPY } from '@/utils/profilePageCopy';
-import { AccordionPanel } from './page/PageParts';
+import { AccordionPanel, StatusLine, type FormStatus } from './page/PageParts';
+import { PasswordForm } from './PasswordForm';
 import { Button } from './ui/button';
-
-/**
- * Status line under a form.
- * @example
- * const _ = true;
- */
-export type FormStatus = { tone: 'ok' | 'error'; text: string } | null;
-
-/**
- * Status line.
- */
-function StatusLine({ status, testId }: { status: FormStatus; testId: string }) {
-  if (!status) {
-    return null;
-  }
-  return (
-    <p
-      className="pg-status"
-      data-tone={status.tone}
-      role={status.tone === 'error' ? 'alert' : 'status'}
-      data-testid={testId}
-    >
-      {status.text}
-    </p>
-  );
-}
 
 /**
  * Icon box at the start of a Profile row.
@@ -172,96 +145,6 @@ export function DetailsSection({
         <StatusLine status={status} testId="profile-details-status" />
       </form>
     </AccordionPanel>
-  );
-}
-
-/**
- * Change-password form shown under the Password row.
- */
-function PasswordForm({
-  onDone,
-  onCancel,
-}: {
-  onDone: () => void;
-  onCancel: () => void;
-}) {
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [status, setStatus] = useState<FormStatus>(null);
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const problem = validateNewPassword(password, confirm);
-    if (problem) {
-      setStatus({ tone: 'error', text: problem });
-      return;
-    }
-    setBusy(true);
-    try {
-      await changePassword(password);
-      setPassword('');
-      setConfirm('');
-      onDone();
-    } catch (error) {
-      setStatus({ tone: 'error', text: (error as Error).message });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form
-      className="pg-stack"
-      style={{ width: '100%' }}
-      onSubmit={(event) => void submit(event)}
-      noValidate
-    >
-      <div className="pg-grid3">
-        <div>
-          <label className="pg-lbl" htmlFor="profile-new-password">
-            {PROFILE_COPY.newPassword}
-          </label>
-          <input
-            id="profile-new-password"
-            className="pg-in"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            data-testid="profile-new-password"
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </div>
-        <div>
-          <label className="pg-lbl" htmlFor="profile-confirm-password">
-            {PROFILE_COPY.confirmPassword}
-          </label>
-          <input
-            id="profile-confirm-password"
-            className="pg-in"
-            type="password"
-            autoComplete="new-password"
-            value={confirm}
-            data-testid="profile-confirm-password"
-            onChange={(event) => setConfirm(event.target.value)}
-          />
-        </div>
-      </div>
-      <div className="pg-switch-row" style={{ gap: 'calc(8 * var(--px))' }}>
-        <Button type="submit" disabled={busy} data-testid="profile-save-password">
-          {PROFILE_COPY.savePassword}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="pg-btn-plain"
-          onClick={onCancel}
-        >
-          {PROFILE_COPY.cancel}
-        </Button>
-      </div>
-      <StatusLine status={status} testId="profile-password-status" />
-    </form>
   );
 }
 

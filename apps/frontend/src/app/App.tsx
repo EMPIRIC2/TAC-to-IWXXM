@@ -104,6 +104,17 @@ function App() {
     }
   }, []);
 
+  const handleSignedIn = useCallback(
+    (token: string, view: AppView) => {
+      setIsAuthenticated(true);
+      setAccessToken(token);
+      setCurrentView(view);
+      void runPostLoginHydration(token);
+    },
+    [setCurrentView, runPostLoginHydration],
+  );
+  const openLogin = useCallback(() => setCurrentView('login'), [setCurrentView]);
+
   const handleLogin = (
     email: string,
     needsVerification: boolean,
@@ -234,7 +245,11 @@ function App() {
       )}
 
       {currentView === 'reset' && (
-        <PasswordReset onBackToLogin={() => setCurrentView('login')} />
+        <PasswordReset
+          signedIn={isAuthenticated}
+          onBackToLogin={openLogin}
+          onLeave={handleSwitchToConverter}
+        />
       )}
 
       {currentView === 'verify' && (
@@ -325,11 +340,7 @@ function App() {
       )}
 
       {currentView === 'callback' && (
-        <AuthCallback
-          onLogin={handleLogin}
-          onRegister={handleRegister}
-          onVerified={handleVerified}
-        />
+        <AuthCallback onSignedIn={handleSignedIn} onBackToLogin={openLogin} />
       )}
 
       {currentView === 'help' && <HelpPage onNavigate={openView} />}

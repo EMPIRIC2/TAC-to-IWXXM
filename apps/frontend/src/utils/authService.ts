@@ -239,6 +239,23 @@ export async function confirmEmail(data: {
 }
 
 /**
+ * Sign in from a link that has the session in its fragment (`#access_token=…`).
+ * The Supabase client reads the fragment itself.
+ * @throws Error with a sentence for the page when the link gave no session
+ * @example
+ * const _ = true;
+ */
+export async function signInFromUrl(): Promise<AuthSession> {
+  const { data } = await getSupabaseClient().auth.getSession();
+  const session = mapSession(data.session);
+  if (!session) {
+    throw new Error('Invalid callback URL. Please try again.');
+  }
+  storeTokens(session);
+  return session;
+}
+
+/**
  * Login with email and password via Supabase Auth.
  * @example
  * const _ = true;
@@ -308,24 +325,6 @@ export async function requestPasswordReset(
     throw new Error(authErrorMessage(error, 'Failed to request password reset'));
   }
   return { message: 'Password reset email sent' };
-}
-
-/**
- * Confirm password reset with new password.
- * @example
- * const _ = true;
- */
-export async function confirmPasswordReset(
-  _token: string,
-  newPassword: string,
-): Promise<{ message: string }> {
-  const { error } = await getSupabaseClient().auth.updateUser({
-    password: newPassword,
-  });
-  if (error) {
-    throw new Error(authErrorMessage(error, 'Failed to reset password'));
-  }
-  return { message: 'Password updated' };
 }
 
 /**

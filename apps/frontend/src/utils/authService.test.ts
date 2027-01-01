@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTH_BOOTSTRAP_MISSING_MESSAGE,
   confirmEmail,
-  confirmPasswordReset,
   getCurrentUser,
   isLoggedIn,
   login,
   logout,
   register,
   requestPasswordReset,
+  signInFromUrl,
 } from './authService';
 
 const mockSession = {
@@ -32,7 +32,7 @@ const authMock = {
   getUser: vi.fn(),
   refreshSession: vi.fn(),
   resetPasswordForEmail: vi.fn(),
-  updateUser: vi.fn(),
+  getSession: vi.fn(),
 };
 
 const bootstrapMock = vi.hoisted(() => ({
@@ -341,15 +341,19 @@ describe('authService', () => {
     expect(localStorage.getItem('access_token')).toBeNull();
   });
 
-  it('requestPasswordReset and confirmPasswordReset succeed', async () => {
+  it('signs in from the session that Supabase read from the URL', async () => {
+    authMock.getSession.mockResolvedValueOnce({ data: { session: mockSession } });
+    expect(await signInFromUrl()).toEqual(mockSession);
+    expect(localStorage.getItem('access_token')).toBe(mockSession.access_token);
+    authMock.getSession.mockResolvedValueOnce({ data: { session: null } });
+    await expect(signInFromUrl()).rejects.toThrow('Invalid callback URL');
+  });
+
+  it('requestPasswordReset succeeds', async () => {
     authMock.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
-    authMock.updateUser.mockResolvedValue({ data: { user: mockUser }, error: null });
 
     await expect(requestPasswordReset(mockUser.email)).resolves.toEqual({
       message: 'Password reset email sent',
-    });
-    await expect(confirmPasswordReset('tok', 'NewPass1!')).resolves.toEqual({
-      message: 'Password updated',
     });
   });
 
@@ -359,14 +363,6 @@ describe('authService', () => {
       error: { message: 'rate limited' },
     });
     await expect(requestPasswordReset(mockUser.email)).rejects.toThrow('rate limited');
-  });
-
-  it('confirmPasswordReset surfaces Supabase errors (F31 failure)', async () => {
-    authMock.updateUser.mockResolvedValue({
-      data: { user: null },
-      error: { message: 'weak password' },
-    });
-    await expect(confirmPasswordReset('tok', 'x')).rejects.toThrow('weak password');
   });
 
   it('login rejects when Supabase returns an error message (F31 failure)', async () => {

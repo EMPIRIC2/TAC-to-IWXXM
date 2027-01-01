@@ -16,7 +16,6 @@ const auth = vi.hoisted(() => ({
   login: vi.fn(),
   register: vi.fn(),
   requestPasswordReset: vi.fn(),
-  confirmPasswordReset: vi.fn(),
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/utils/authService', () => auth);
@@ -226,7 +225,7 @@ describe('PasswordReset', () => {
     const user = userEvent.setup();
     const back = vi.fn();
     auth.requestPasswordReset.mockResolvedValueOnce({ message: 'ok' });
-    render(<PasswordReset onBackToLogin={back} />);
+    render(<PasswordReset signedIn={false} onBackToLogin={back} onLeave={vi.fn()} />);
     expect(
       screen.getByRole('heading', { level: 1, name: 'Reset password' }),
     ).toBeInTheDocument();
@@ -239,21 +238,5 @@ describe('PasswordReset', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('rate limited'));
     await user.click(screen.getByRole('link', { name: 'Back to login' }));
     expect(back).toHaveBeenCalled();
-  });
-
-  it('sets a new password with a token', async () => {
-    const user = userEvent.setup();
-    auth.confirmPasswordReset.mockResolvedValueOnce({ message: 'ok' });
-    render(<PasswordReset onBackToLogin={vi.fn()} resetToken="tok" />);
-    await user.type(screen.getByLabelText('New password'), 'secret1');
-    await user.type(screen.getByLabelText('Type the new password again'), 'secret2');
-    await user.click(screen.getByRole('button', { name: 'Update password' }));
-    expect(toast.error).toHaveBeenCalledWith('Passwords do not match');
-    await user.clear(screen.getByLabelText('Type the new password again'));
-    await user.type(screen.getByLabelText('Type the new password again'), 'secret1');
-    await user.click(screen.getByRole('button', { name: 'Update password' }));
-    await waitFor(() =>
-      expect(auth.confirmPasswordReset).toHaveBeenCalledWith('tok', 'secret1'),
-    );
   });
 });
