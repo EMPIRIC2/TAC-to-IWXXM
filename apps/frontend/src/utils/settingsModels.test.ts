@@ -217,14 +217,14 @@ describe('page copy', () => {
     const display = defaultDisplayPreferences();
     const app = defaultAppPreferences();
     expect(preferencesSummary(display, app)).toBe(
-      'Standard colours and text · UTC with local time · auto-detect report type.',
+      'Standard colours and text · UTC with local time.',
     );
     expect(
       preferencesSummary(
         { ...display, colourVision: 'mono', textSize: 'large' },
-        { ...app, showLocalTime: false, defaultReportType: 'TAF' },
+        { ...app, showLocalTime: false },
       ),
-    ).toBe('Shades only colours, large text · UTC · TAF by default.');
+    ).toBe('Shades only colours, large text · UTC.');
     expect(betaSummary(true)).toMatch(/^On\./);
     expect(betaSummary(false)).toMatch(/are hidden\.$/);
     expect(setupItems(true, true).map((item) => item.done)).toEqual([true, true]);

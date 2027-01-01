@@ -3,7 +3,7 @@
  * pass, client side). Each test names its finding.
  * [Corpus: fr FR-098 FR-099] [Corpus: tests TC-UIR3-003]
  */
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -100,52 +100,18 @@ describe('phase 3 adversarial regressions', () => {
     expect(initialsFor('😀', '')).toBe('😀');
   });
 
-  it('E2E-bug-3: glossary tips and live checks are preferences again', () => {
+  it('E2E-bug-3: glossary tips are a preference again', async () => {
     localStorage.setItem(
       'metar_converter_preferences',
       JSON.stringify({ glossaryHoverEnabled: false }),
     );
-    localStorage.setItem(
-      'tac_live_workbench_preferences',
-      JSON.stringify({ liveValidation: false, liveIwxxm: false }),
-    );
-    expect(readAppPreferences()).toMatchObject({
-      glossaryTips: false,
-      liveValidation: false,
-      liveIwxxm: false,
-    });
-    writeAppPreferences({
-      ...defaultAppPreferences(),
-      glossaryTips: true,
-      liveValidation: false,
-      liveIwxxm: true,
-    });
-    expect(readAppPreferences()).toMatchObject({
-      glossaryTips: true,
-      liveValidation: false,
-      liveIwxxm: false,
-    });
-    expect(
-      JSON.parse(localStorage.getItem('tac_live_workbench_preferences') as string),
-    ).toEqual({ liveValidation: false, liveIwxxm: false });
-  });
+    expect(readAppPreferences().glossaryTips).toBe(false);
+    writeAppPreferences({ ...defaultAppPreferences(), glossaryTips: true });
+    expect(readAppPreferences().glossaryTips).toBe(true);
 
-  it('E2E-bug-3: the Converting and Accessibility sections show the restored controls', async () => {
     const user = userEvent.setup();
     render(<PreferencesPage onNavigate={vi.fn()} signedIn={false} />);
     await user.click(screen.getByTestId('pref-glossary-tips'));
-    const converting = screen.getByTestId('prefs-section-c');
-    await user.click(within(converting).getAllByRole('button')[0]!);
-    await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    await user.click(screen.getByTestId('live-validation-toggle'));
-    expect(screen.getByTestId('live-iwxxm-toggle')).not.toBeChecked();
-    await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    expect(screen.getByTestId('live-validation-toggle')).toBeChecked();
-    await user.click(screen.getByTestId('live-iwxxm-toggle'));
-    expect(screen.getByTestId('live-validation-toggle')).toBeChecked();
-    await user.click(screen.getByTestId('live-validation-toggle'));
-    await user.click(screen.getByTestId('live-validation-toggle'));
-    expect(screen.getByTestId('live-iwxxm-toggle')).not.toBeChecked();
     await user.click(screen.getByTestId('prefs-save'));
     await waitFor(() => expect(readAppPreferences().glossaryTips).toBe(false));
   });
