@@ -211,6 +211,12 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `OURAIRPORTS_RUNWAYS_TTL_SEC`.
 
 ### Fixed
+- **Continue** and **Open in Convert** on History no longer save a second copy of the report.
+  Convert goes on with the same draft, as Recent work does (FR-088). [Corpus: fr FR-088]
+- History stores a VONA as VONA. It was stored as SIGMET, because the API and the database did not
+  have the type (migration 20261231_0047). Reports that are stored as SIGMET stay as they are
+  (FR-061, FR-088). [Corpus: api §Work sessions]
+- Feedback no longer says that the page did not open when it did. Submit is now a plain link.
 - The public rate limit works again. Routes added with `include_router` had no limit, so
   convert, lint-tac, decode-tac and validate never answered 429. Each path under `/api/` now
   allows `RATE_LIMIT_PUBLIC_PER_MIN` requests per minute for each API key and IP address. The

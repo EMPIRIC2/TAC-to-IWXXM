@@ -58,6 +58,7 @@ const SESSION_PRODUCTS = new Set<WorkSessionProduct>([
   'vaa',
   'tca',
   'swxa',
+  'vona',
 ]);
 
 /**

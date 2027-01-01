@@ -50,10 +50,6 @@ export const FEEDBACK_SUBMIT_LABEL = 'Submit feedback';
 /** Shown when the message is empty. */
 export const FEEDBACK_MESSAGE_REQUIRED = 'Enter a message.';
 
-/** Shown when the browser blocks the new tab. */
-export const FEEDBACK_POPUP_BLOCKED =
-  'The feedback page did not open. Allow pop-ups for this site and try again.';
-
 /** Operator labels for the three feedback categories. */
 export const FEEDBACK_CATEGORY_LABELS = {
   bug: 'Bug',
@@ -113,16 +109,4 @@ export function buildBetaFeedbackIssueUrl(draft: FeedbackIssueDraft): string {
   url.searchParams.set('title', `Beta feedback: ${categoryLabel}`);
   url.searchParams.set('body', lines.join('\n'));
   return url.toString();
-}
-
-/**
- * Open the feedback issue in a new tab.
- * @param url - Absolute issue URL
- * @returns False when the browser blocks the tab
- * @example
- * const _ = true;
- */
-export function openBetaFeedbackIssue(url: string): boolean {
-  const popup = window.open(url, '_blank', 'noopener,noreferrer');
-  return popup !== null;
 }

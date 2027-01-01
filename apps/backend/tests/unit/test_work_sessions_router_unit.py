@@ -120,6 +120,15 @@ def test_create_work_session_returns_201(work_session_client: TestClient) -> Non
     assert response.json()["manual_tac"] == "METAR KJFK"
 
 
+def test_vona_is_a_work_session_product(work_session_client: TestClient) -> None:
+    """A VONA is saved and listed as VONA, not refused (FR-061, FR-088)."""
+    headers = {"Authorization": "Bearer test-token"}
+    created = work_session_client.post("/api/v1/work-sessions", headers=headers, json={"product": "vona"})
+    assert created.status_code == 201, created.json()
+    listed = work_session_client.get("/api/v1/work-sessions?product=vona", headers=headers)
+    assert listed.status_code == 200, listed.json()
+
+
 def test_patch_wip_conflict_returns_409(work_session_client: TestClient) -> None:
     fake = _FakeService()
     fake.sessions = [

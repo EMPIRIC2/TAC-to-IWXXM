@@ -4,8 +4,7 @@
  * const _ = true;
  */
 
-import { useState, type FormEvent, type MouseEvent } from 'react';
-import { toast } from 'sonner';
+import { useState, type MouseEvent } from 'react';
 
 import { BetaBadge } from './BetaBadge';
 import { Button } from './ui/button';
@@ -31,10 +30,8 @@ import {
   FEEDBACK_MESSAGE_REQUIRED,
   FEEDBACK_PAGE_HINT,
   FEEDBACK_PAGE_LABEL,
-  FEEDBACK_POPUP_BLOCKED,
   FEEDBACK_SUBMIT_LABEL,
   isFeedbackCategory,
-  openBetaFeedbackIssue,
   type FeedbackCategory,
 } from '@/utils/betaFeedback';
 
@@ -51,7 +48,7 @@ export interface FeedbackDialogProps {
 /**
  * Collect feedback and open the beta-feedback issue. Does not post to this app.
  * @param props.isOpen - Dialog visibility
- * @param props.onClose - Called after dismiss or a successful open
+ * @param props.onClose - Called after dismiss or Submit
  * @example
  * const _ = true;
  */
@@ -72,7 +69,7 @@ export function FeedbackDialog({ isOpen, onClose }: FeedbackDialogProps) {
 
 /**
  * Form body. Remounts with the dialog so fields start clean.
- * @param props.onClose - Close after the issue tab opens
+ * @param props.onClose - Close when Submit opens the issue
  * @example
  * const _ = true;
  */
@@ -93,31 +90,18 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
         })
       : BETA_FEEDBACK_ISSUES_URL;
 
-  const submitFeedback = () => {
+  const handleSubmit = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!trimmedMessage) {
+      event.preventDefault();
       setMessageError(FEEDBACK_MESSAGE_REQUIRED);
       return;
     }
-    const opened = openBetaFeedbackIssue(href);
-    if (!opened) {
-      toast.error(FEEDBACK_POPUP_BLOCKED);
-      return;
-    }
+    // The link opens the issue in a new tab.
     onClose();
   };
 
-  const handleSubmit = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    submitFeedback();
-  };
-
   return (
-    <form
-      onSubmit={(event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        submitFeedback();
-      }}
-    >
+    <div>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           Feedback
@@ -208,6 +192,6 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
           </a>
         </Button>
       </DialogFooter>
-    </form>
+    </div>
   );
 }

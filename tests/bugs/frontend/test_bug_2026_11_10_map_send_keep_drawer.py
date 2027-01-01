@@ -5,7 +5,7 @@ and the old Convert workbench were retired in UI redesign phase 2 (FR-085):
 App hands the TAC to ``ConvertPage`` as ``pendingTac`` and Convert hosts no
 Map tab. Behavioral UI repro:
 ``apps/frontend/src/app/components/convert/ConvertDrawers.test.tsx``
-(``loads a report handed over from Live map or History``).
+(``loads a report handed over from Live map``).
 """
 
 from __future__ import annotations
@@ -46,6 +46,6 @@ def test_bug_2026_11_10_map_send_ui_repro_loads_the_handoff() -> None:
     """Vitest must assert the handed-over TAC lands in the Convert editor."""
     assert UI_REPRO.is_file()
     src = UI_REPRO.read_text(encoding="utf-8")
-    assert "loads a report handed over from Live map or History" in src
+    assert "loads a report handed over from Live map" in src
     assert "renderPage({ pendingTac: 'METAR KJFK 111800Z=' })" in src
     assert "expect(onPendingTacConsumed).toHaveBeenCalled();" in src

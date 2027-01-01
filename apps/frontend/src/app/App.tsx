@@ -33,7 +33,7 @@ import { dropUnknownStoredTheme } from '@/utils/storedTheme';
 import { requireApiBaseUrl } from '@/utils/apiBase';
 import type { WorkSession } from '@metar/shared';
 import { migrateGuestSessionStorageToIndexedDb } from '@/utils/localWorkSessionStore';
-import { resetWorkStore } from '@/utils/workStore';
+import { openWorkSession, resetWorkStore } from '@/utils/workStore';
 import { useAppRoute } from '@/hooks/useAppRoute';
 import type { AppView } from '@/utils/appRoutes';
 import { readStationFromUrl } from '@/utils/stationHealthUrl';
@@ -75,7 +75,7 @@ function App() {
   const [accessToken, setAccessToken] = useState(() =>
     initiallyLoggedIn ? getAccessToken() || '' : '',
   );
-  /** TAC handed off from Live map / Map Send or History → Convert. */
+  /** TAC handed off from Live map or Live feed → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
   /** The pending report came from Live feed: convert it and open Results. */
   const [pendingOpensResults, setPendingOpensResults] = useState(false);
@@ -180,8 +180,7 @@ function App() {
   };
 
   const handleLoadWorkSession = (session: WorkSession) => {
-    setPendingMapTac(session.manual_tac);
-    setPendingOpensResults(false);
+    openWorkSession(session);
     setCurrentView('converter');
   };
 

@@ -4105,6 +4105,7 @@ components:
         - vaa
         - tca
         - swxa
+        - vona
       title: WorkSessionProduct
       description: "Product ids stored on ``tac_work_sessions.product`` (lowercase)."
     WorkSessionStatus:
