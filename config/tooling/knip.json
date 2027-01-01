@@ -3,12 +3,8 @@
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
-      "project": [
-        "config/tooling/*.js"
-      ],
-      "ignoreDependencies": [
-        "dependency-cruiser"
-      ]
+      "project": ["config/tooling/*.js"],
+      "ignoreDependencies": ["dependency-cruiser"]
     },
     "apps/frontend": {
       "entry": [
@@ -18,85 +14,31 @@
         "postcss.config.mjs",
         "vite.tunnel.config.ts"
       ],
-      "project": [
-        "src/**/*.{ts,tsx}",
-        "*.{ts,mjs}"
-      ],
+      "project": ["src/**/*.{ts,tsx}", "*.{ts,mjs}"],
       "ignoreDependencies": [
         "@codemirror/commands",
         "@codemirror/language",
-        "@emotion/react",
-        "@emotion/styled",
-        "@mui/icons-material",
-        "@mui/material",
-        "@popperjs/core",
-        "@radix-ui/react-aspect-ratio",
-        "@radix-ui/react-avatar",
-        "@radix-ui/react-context-menu",
-        "@radix-ui/react-dropdown-menu",
-        "@radix-ui/react-menubar",
-        "@radix-ui/react-navigation-menu",
-        "@radix-ui/react-progress",
-        "@radix-ui/react-scroll-area",
-        "@radix-ui/react-tabs",
-        "@radix-ui/react-tooltip",
-        "cmdk",
-        "date-fns",
-        "embla-carousel-react",
-        "react-day-picker",
-        "react-dnd",
-        "react-dnd-html5-backend",
-        "react-popper",
-        "react-resizable-panels",
-        "react-responsive-masonry",
-        "react-slick",
-        "recharts",
-        "vaul",
         "tailwindcss",
         "tw-animate-css",
         "@stryker-mutator/api"
       ]
     },
     "apps/e2e": {
-      "entry": [
-        "*.e2e.spec.ts"
-      ],
-      "project": [
-        "*.ts"
-      ]
+      "entry": ["*.e2e.spec.ts"],
+      "project": ["*.ts"]
     },
     "packages/shared": {
-      "entry": [
-        "tests/**/*.test.ts"
-      ],
-      "project": [
-        "src/**/*.ts",
-        "tests/**/*.ts",
-        "*.{ts,mjs}"
-      ],
-      "ignoreDependencies": [
-        "@stryker-mutator/api"
-      ]
+      "entry": ["tests/**/*.test.ts"],
+      "project": ["src/**/*.ts", "tests/**/*.ts", "*.{ts,mjs}"],
+      "ignoreDependencies": ["@stryker-mutator/api"]
     },
     "packages/live-map-geometry": {
-      "entry": [
-        "tests/**/*.test.ts"
-      ],
-      "project": [
-        "src/**/*.ts",
-        "tests/**/*.ts",
-        "*.ts"
-      ]
+      "entry": ["tests/**/*.test.ts"],
+      "project": ["src/**/*.ts", "tests/**/*.ts", "*.ts"]
     }
   },
   "ignoreIssues": {
-    "apps/frontend/src/**": [
-      "exports",
-      "types",
-      "nsExports",
-      "nsTypes",
-      "duplicates"
-    ]
+    "apps/frontend/src/**": ["exports", "types", "nsExports", "nsTypes", "duplicates"]
   },
   "ignore": [
     "apps/frontend/src/app/components/figma/ImageWithFallback.tsx",
