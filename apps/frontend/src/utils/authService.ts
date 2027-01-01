@@ -2,11 +2,12 @@
  * Auth Service — browser Supabase Auth (FE-direct).
  *
  * Login/register/confirm/logout talk to Supabase via `@supabase/supabase-js`.
- * Access tokens are mirrored into localStorage for API Bearer use (work-sessions).
+ * Supabase keeps the session; `hooks/useAuthSession` follows it.
  */
 
 import type { AuthError, EmailOtpType, Session, User } from '@supabase/supabase-js';
 
+import { removeStoredSignIn } from './keepSignedIn';
 import { getSupabasePublishableKey, getSupabaseUrl } from './runtime-config';
 import { getSupabaseClient } from './supabase/client';
 
@@ -40,24 +41,13 @@ export interface AuthUser {
 }
 
 /**
- * Type `AuthSession`.
- * @example
- * const _ = true;
- */
-export interface AuthSession {
-  access_token: string;
-  refresh_token: string;
-  expires_at: number;
-}
-
-/**
  * Type `AuthResponse`.
  * @example
  * const _ = true;
  */
 export interface AuthResponse {
   user: AuthUser;
-  session: AuthSession | null;
+  session: Session | null;
 }
 
 /**
@@ -82,48 +72,6 @@ export interface LoginRequest {
   password: string;
 }
 
-/** Persist session tokens in localStorage for API Bearer use. */
-function storeTokens(session: AuthSession): void {
-  localStorage.setItem('access_token', session.access_token);
-  localStorage.setItem('refresh_token', session.refresh_token);
-  localStorage.setItem('expires_at', session.expires_at.toString());
-}
-
-/** Clear stored session tokens from localStorage. */
-function clearTokens(): void {
-  localStorage.removeItem('access_token');
-  localStorage.removeItem('refresh_token');
-  localStorage.removeItem('expires_at');
-}
-
-/**
- * Get stored access token.
- * @example
- * const _ = true;
- */
-export function getAccessToken(): string | null {
-  try {
-    return localStorage.getItem('access_token');
-  } catch {
-    // Storage blocked (all cookies blocked): no stored sign-in.
-    return null;
-  }
-}
-
-/** Get stored refresh token. */
-function getRefreshToken(): string | null {
-  return localStorage.getItem('refresh_token');
-}
-
-/** Return true when the access token is missing or near expiry. */
-function isTokenExpired(): boolean {
-  const expiresAt = localStorage.getItem('expires_at');
-  if (!expiresAt) return true;
-  const expiryTime = parseInt(expiresAt, 10);
-  const currentTime = Math.floor(Date.now() / 1000);
-  return currentTime >= expiryTime - 60;
-}
-
 /** Map a Supabase user to the operator AuthUser shape. */
 function mapUser(user: User | null | undefined): AuthUser {
   return {
@@ -133,58 +81,10 @@ function mapUser(user: User | null | undefined): AuthUser {
   };
 }
 
-/** Map a Supabase session to the operator AuthSession shape. */
-function mapSession(session: Session | null | undefined): AuthSession | null {
-  if (!session?.access_token) {
-    return null;
-  }
-  return {
-    access_token: session.access_token,
-    refresh_token: session.refresh_token || '',
-    expires_at: session.expires_at || 0,
-  };
-}
-
-/** Build an AuthResponse from Supabase user and session. */
-function mapAuthResponse(
-  user: User | null | undefined,
-  session: Session | null | undefined,
-): AuthResponse {
-  return {
-    user: mapUser(user),
-    session: mapSession(session),
-  };
-}
-
 /** Prefer Supabase error text; otherwise use the fallback. */
 function authErrorMessage(error: AuthError | null, fallback: string): string {
   const message = error?.message?.trim();
   return message || fallback;
-}
-
-/** Refresh the access token when it is expired or near expiry. */
-async function refreshTokenIfNeeded(): Promise<void> {
-  if (!isTokenExpired()) {
-    return;
-  }
-
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) {
-    clearTokens();
-    throw new Error('No refresh token available');
-  }
-
-  const { data, error } = await getSupabaseClient().auth.refreshSession({
-    refresh_token: refreshToken,
-  });
-  if (error || !data.session) {
-    clearTokens();
-    throw new Error('Failed to refresh token');
-  }
-  const mapped = mapSession(data.session);
-  if (mapped) {
-    storeTokens(mapped);
-  }
 }
 
 /**
@@ -207,11 +107,7 @@ export async function register(data: RegisterRequest): Promise<AuthResponse> {
     throw new Error(authErrorMessage(error, 'Registration failed'));
   }
 
-  const response = mapAuthResponse(result.user, result.session);
-  if (response.session) {
-    storeTokens(response.session);
-  }
-  return response;
+  return { user: mapUser(result.user), session: result.session };
 }
 
 /**
@@ -244,11 +140,7 @@ export async function confirmEmail(data: {
   if (error) {
     throw new Error(authErrorMessage(error, 'Email confirmation failed'));
   }
-  const response = mapAuthResponse(result.user, result.session);
-  if (response.session) {
-    storeTokens(response.session);
-  }
-  return response;
+  return { user: mapUser(result.user), session: result.session };
 }
 
 /**
@@ -258,14 +150,12 @@ export async function confirmEmail(data: {
  * @example
  * const _ = true;
  */
-export async function signInFromUrl(): Promise<AuthSession> {
+export async function signInFromUrl(): Promise<Session> {
   const { data } = await getSupabaseClient().auth.getSession();
-  const session = mapSession(data.session);
-  if (!session) {
+  if (!data.session) {
     throw new Error('Invalid callback URL. Please try again.');
   }
-  storeTokens(session);
-  return session;
+  return data.session;
 }
 
 /**
@@ -282,47 +172,18 @@ export async function login(data: LoginRequest): Promise<AuthResponse> {
   if (error) {
     throw new Error(authErrorMessage(error, 'Login failed'));
   }
-  const response = mapAuthResponse(result.user, result.session);
-  if (response.session) {
-    storeTokens(response.session);
-  }
-  return response;
+  return { user: mapUser(result.user), session: result.session };
 }
 
 /**
- * End the sign-in on this device only.
+ * End the sign-in on this device, also when Supabase cannot be reached.
  * @example
  * const _ = true;
  */
 export async function logout(): Promise<void> {
-  try {
-    await getSupabaseClient().auth.signOut({ scope: 'local' });
-  } catch (error) {
-    console.error('Logout error:', error);
-  } finally {
-    clearTokens();
-  }
-}
-
-/**
- * Get current user information.
- * @example
- * const _ = true;
- */
-export async function getCurrentUser(): Promise<AuthUser> {
-  await refreshTokenIfNeeded();
-
-  const token = getAccessToken();
-  if (!token) {
-    throw new Error('No access token');
-  }
-
-  const { data, error } = await getSupabaseClient().auth.getUser(token);
-  if (error || !data.user) {
-    clearTokens();
-    throw new Error('Failed to get user info');
-  }
-  return mapUser(data.user);
+  removeStoredSignIn();
+  // No session is left to end on the server: this tells every tab.
+  await getSupabaseClient().auth.signOut({ scope: 'local' });
 }
 
 /**
@@ -338,14 +199,4 @@ export async function requestPasswordReset(
     throw new Error(authErrorMessage(error, 'Failed to request password reset'));
   }
   return { message: 'Password reset email sent' };
-}
-
-/**
- * Check if user is currently logged in.
- * @example
- * const _ = true;
- */
-export function isLoggedIn(): boolean {
-  const token = getAccessToken();
-  return !!token && !isTokenExpired();
 }

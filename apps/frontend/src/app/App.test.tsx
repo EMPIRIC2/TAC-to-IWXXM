@@ -9,8 +9,7 @@ const workSessionMocks = vi.hoisted(() => ({
 }));
 
 const authMocks = vi.hoisted(() => ({
-  getAccessToken: vi.fn(() => null as string | null),
-  isLoggedIn: vi.fn(() => false),
+  session: null as { access_token: string; user: { email?: string } } | null,
   logout: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -166,12 +165,7 @@ vi.mock('./components/auth/Login', () => ({
     onForgotPassword,
   }: {
     onOpenPrivacy?: () => void;
-    onLogin?: (
-      email: string,
-      needsVerification: boolean,
-      token?: string,
-      adminStatus?: boolean,
-    ) => void;
+    onLogin?: (token: string) => void;
     onSwitchToRegister?: () => void;
     onForgotPassword?: () => void;
   }) => (
@@ -182,23 +176,9 @@ vi.mock('./components/auth/Login', () => ({
       <button
         type="button"
         data-testid="login-verified"
-        onClick={() => onLogin?.('a@b.co', false, 'jwt-login')}
+        onClick={() => onLogin?.('jwt-login')}
       >
         Login ok
-      </button>
-      <button
-        type="button"
-        data-testid="login-needs-verify"
-        onClick={() => onLogin?.('a@b.co', true)}
-      >
-        Login verify
-      </button>
-      <button
-        type="button"
-        data-testid="login-no-token"
-        onClick={() => onLogin?.('a@b.co', false)}
-      >
-        Login no token
       </button>
       <button type="button" data-testid="goto-register" onClick={onSwitchToRegister}>
         Register
@@ -290,9 +270,11 @@ vi.mock('./components/auth/PasswordReset', () => ({
 }));
 
 vi.mock('@/utils/authService', () => ({
-  getAccessToken: authMocks.getAccessToken,
-  isLoggedIn: authMocks.isLoggedIn,
   logout: authMocks.logout,
+}));
+
+vi.mock('@/hooks/useAuthSession', () => ({
+  useAuthSession: () => authMocks.session,
 }));
 
 vi.mock('@/utils/autoUploadLocalDrafts', () => ({
@@ -564,8 +546,7 @@ describe('App Component (F31 optional Auth)', () => {
     localStorage.clear();
     acknowledgeSiteTerms();
     window.history.replaceState({}, '', '/');
-    authMocks.getAccessToken.mockReturnValue(null);
-    authMocks.isLoggedIn.mockReturnValue(false);
+    authMocks.session = null;
     authMocks.logout.mockResolvedValue(undefined);
     autoUploadMocks.autoUploadEligibleLocalDrafts.mockResolvedValue({
       uploaded: 0,
@@ -874,8 +855,7 @@ describe('App Component (F31 optional Auth)', () => {
 
   it('passes the signed-in token to Rule catalogs', async () => {
     const user = userEvent.setup();
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('jwt-cat');
+    authMocks.session = { access_token: 'jwt-cat', user: { email: 'a@b.co' } };
     render(<App />);
     await user.click(screen.getByTestId('shell-nav-catalog'));
     expect(screen.getByTestId('lint-validation-catalog-page')).toHaveAttribute(
@@ -886,8 +866,7 @@ describe('App Component (F31 optional Auth)', () => {
 
   it('passes the signed-in token into Preferences', async () => {
     const user = userEvent.setup();
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('jwt-pref');
+    authMocks.session = { access_token: 'jwt-pref', user: { email: 'a@b.co' } };
     render(<App />);
     await openPreferences(user);
     expect(screen.getByTestId('preferences-page')).toHaveAttribute(
@@ -1073,15 +1052,6 @@ describe('App Component (F31 optional Auth)', () => {
     });
   });
 
-  it('hydrates access token as empty string when logged in without a stored JWT', async () => {
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue(null);
-    render(<App />);
-    await waitFor(() => {
-      expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    });
-  });
-
   it('sets callback view on layout when path is /auth/callback', () => {
     window.history.replaceState({}, '', '/auth/callback');
     render(<App />);
@@ -1097,8 +1067,7 @@ describe('App Component (F31 optional Auth)', () => {
 
   it('hands the signed-in token to Convert and History', async () => {
     const user = userEvent.setup();
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('server-jwt');
+    authMocks.session = { access_token: 'server-jwt', user: { email: 'a@b.co' } };
     render(<App />);
     expect(screen.getByTestId('logout-button')).toBeInTheDocument();
     expect(screen.getByTestId('file-converter')).toHaveAttribute(
@@ -1124,8 +1093,7 @@ describe('App Component (F31 optional Auth)', () => {
   });
 
   it('opens Results when signed in', () => {
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('jwt');
+    authMocks.session = { access_token: 'jwt', user: { email: 'a@b.co' } };
     window.history.replaceState({}, '', '/results');
     render(<App />);
     expect(screen.getByTestId('results-view')).toBeInTheDocument();
@@ -1203,24 +1171,6 @@ describe('App Component (F31 optional Auth)', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('login needing verification shows verify view', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByTestId('sign-in-button'));
-    await user.click(screen.getByTestId('login-needs-verify'));
-    expect(screen.getByTestId('verify-view')).toBeInTheDocument();
-  });
-
-  it('login without jwt still authenticates when token falls back empty', async () => {
-    const user = userEvent.setup();
-    authMocks.getAccessToken.mockReturnValue(null);
-    render(<App />);
-    await user.click(screen.getByTestId('sign-in-button'));
-    await user.click(screen.getByTestId('login-no-token'));
-    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
-    expect(autoUploadMocks.autoUploadEligibleLocalDrafts).not.toHaveBeenCalled();
-  });
-
   it('register → verify → sign in, still a guest', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -1234,13 +1184,14 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
   });
 
-  it('verify back returns to login before completing', async () => {
+  it('leaves the verify page for Convert when the email link signed in', async () => {
     const user = userEvent.setup();
+    authMocks.session = { access_token: 'tok', user: {} };
+    window.history.replaceState({}, '', '/register');
     render(<App />);
-    await user.click(screen.getByTestId('sign-in-button'));
-    await user.click(screen.getByTestId('login-needs-verify'));
+    await user.click(screen.getByTestId('do-register'));
     await user.click(screen.getByTestId('verify-back'));
-    expect(screen.getByTestId('login-view')).toBeInTheDocument();
+    expect(screen.getByTestId('file-converter')).toBeInTheDocument();
   });
 
   it('password reset navigates back to login', async () => {
@@ -1262,10 +1213,10 @@ describe('App Component (F31 optional Auth)', () => {
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
   });
 
-  it('logout clears auth and re-inits guest sessions', async () => {
+  it('sign-out ends the session and opens Convert', async () => {
     const user = userEvent.setup();
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('tok');
+    authMocks.session = { access_token: 'tok', user: { email: 'a@b.co' } };
+    window.history.replaceState({}, '', '/history');
     render(<App />);
     await waitFor(() => {
       expect(screen.getByTestId('logout-button')).toBeInTheDocument();
@@ -1277,29 +1228,7 @@ describe('App Component (F31 optional Auth)', () => {
     await waitFor(() => {
       expect(authMocks.logout).toHaveBeenCalled();
     });
-    expect(screen.getByTestId('sign-in-button')).toBeInTheDocument();
-  });
-
-  it('logout tolerates logout() rejection', async () => {
-    const user = userEvent.setup();
-    const consoleErrorSpy = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
-    authMocks.isLoggedIn.mockReturnValue(true);
-    authMocks.getAccessToken.mockReturnValue('tok');
-    authMocks.logout.mockRejectedValueOnce(new Error('logout boom'));
-    render(<App />);
-    await waitFor(() => {
-      expect(screen.getByTestId('logout-button')).toBeInTheDocument();
-    });
-    await user.click(screen.getByTestId('logout-button'));
-    await user.click(
-      screen.getByRole('button', { name: 'Sign out from this device only' }),
-    );
-    await waitFor(() => {
-      expect(consoleErrorSpy).toHaveBeenCalled();
-    });
-    consoleErrorSpy.mockRestore();
+    expect(await screen.findByTestId('file-converter')).toBeInTheDocument();
   });
 
   it('opens catalog with focus code from console deep link', async () => {
@@ -1322,13 +1251,13 @@ describe('App Component (F31 optional Auth)', () => {
     ['cb-login', 'login-view'],
   ])('auth callback %s opens %s', async (button, view) => {
     window.history.replaceState({}, '', '/auth/callback');
+    if (button !== 'cb-login') {
+      authMocks.session = { access_token: 'jwt-cb', user: {} };
+    }
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByTestId(button));
     expect(await screen.findByTestId(view)).toBeInTheDocument();
-    expect(screen.queryAllByTestId('logout-button')).toHaveLength(
-      button === 'cb-login' ? 0 : 1,
-    );
     if (view === 'reset-view') {
       expect(screen.getByTestId(view)).toHaveAttribute('data-signed-in', 'true');
     }

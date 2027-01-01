@@ -83,16 +83,14 @@ describe('Login', () => {
   it('signs in, keeps the session when asked, and greets by name', async () => {
     const user = userEvent.setup();
     auth.login.mockResolvedValue({
-      user: { email: 'a@b.co', metadata: { name: 'Ana', role: 'admin' } },
+      user: { email: 'a@b.co', metadata: { name: 'Ana' } },
       session: { access_token: 't' },
     });
     render(<Login {...props} />);
     await user.type(screen.getByLabelText('Email'), 'a@b.co');
     await user.type(screen.getByLabelText('Password'), 'secret1');
     await user.click(screen.getByRole('button', { name: 'Sign in to account' }));
-    await waitFor(() =>
-      expect(props.onLogin).toHaveBeenCalledWith('a@b.co', false, 't', true),
-    );
+    await waitFor(() => expect(props.onLogin).toHaveBeenCalledWith('t'));
     expect(toast.success).toHaveBeenCalledWith('Welcome back, Ana!');
     expect(localStorage.getItem(SESSION_ONLY_KEY)).toBeNull();
   });
@@ -108,9 +106,7 @@ describe('Login', () => {
     await user.type(screen.getByLabelText('Email'), 'a@b.co');
     await user.type(screen.getByLabelText('Password'), 'secret1');
     await user.click(screen.getByRole('button', { name: 'Sign in to account' }));
-    await waitFor(() =>
-      expect(props.onLogin).toHaveBeenCalledWith('a@b.co', false, 't', false),
-    );
+    await waitFor(() => expect(props.onLogin).toHaveBeenCalledWith('t'));
     expect(localStorage.getItem(SESSION_ONLY_KEY)).toBe('1');
     expect(toast.success).toHaveBeenCalledWith('Welcome back, a@b.co!');
   });

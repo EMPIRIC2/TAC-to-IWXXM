@@ -25,12 +25,7 @@ interface LoginFormData {
 }
 
 interface LoginProps {
-  onLogin: (
-    email: string,
-    needsVerification: boolean,
-    token?: string,
-    adminStatus?: boolean,
-  ) => void;
+  onLogin: (token: string) => void;
   onSwitchToRegister: () => void;
   onForgotPassword: () => void;
   /** Open the Privacy page. */
@@ -68,11 +63,10 @@ export function Login({
         return;
       }
       rememberKeepSignedIn(keep);
-      const isAdminUser = response.user.metadata?.role === 'admin';
       toast.success(
         `Welcome back, ${response.user.metadata?.name || response.user.email}!`,
       );
-      onLogin(response.user.email, false, response.session.access_token, isAdminUser);
+      onLogin(response.session.access_token);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'Sign-in failed. Try again.');
       setIsLoading(false);

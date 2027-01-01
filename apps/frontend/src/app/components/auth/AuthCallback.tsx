@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Loader2, XCircle } from 'lucide-react';
 import { Card } from '../ui/card';
-import { confirmEmail, signInFromUrl, type AuthSession } from '@/utils/authService';
+import { confirmEmail, signInFromUrl, type AuthResponse } from '@/utils/authService';
 
 interface AuthCallbackProps {
   /** The link gave a session: open Convert, or the new-password form. */
@@ -23,7 +23,7 @@ interface AuthCallbackProps {
  */
 async function openEmailLink(): Promise<{
   type: string;
-  session: AuthSession | null;
+  session: AuthResponse['session'];
 }> {
   const query = new URLSearchParams(window.location.search);
   const hash = new URLSearchParams(window.location.hash.slice(1));

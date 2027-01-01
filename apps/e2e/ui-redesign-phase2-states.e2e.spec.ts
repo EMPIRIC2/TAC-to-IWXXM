@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 import { expectConvertResult, seedLocalWorkSession } from './playwright-e2e-helpers';
+import { seedSignIn } from './ui-redesign-phase3-helpers';
 
 /** Title after validation when XSD and Schematron both ran (TC-VAL-STRICT-010). */
 const CHECKED_TITLE =
@@ -192,10 +193,7 @@ async function fakeAccount(page: Page): Promise<void> {
       issues: [],
     },
   ];
-  await page.addInitScript(() => {
-    localStorage.setItem('access_token', 'fake.jwt.token');
-    localStorage.setItem('expires_at', String(Math.floor(Date.now() / 1000) + 3600));
-  });
+  await seedSignIn(page, 'fake.jwt.token');
   await page.route('**/api/v1/work-sessions**', async (route: Route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();

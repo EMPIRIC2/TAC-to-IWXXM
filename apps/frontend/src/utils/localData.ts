@@ -12,16 +12,7 @@ import {
 } from './localWorkSessionStore';
 import { listWorkSessions } from './workSessionApi';
 
-/** Sign-in keys kept by Clear local data, so the operator stays signed in. */
-const SIGN_IN_KEYS = new Set([
-  'access_token',
-  'refresh_token',
-  'expires_at',
-  // "Keep me signed in" off must stay off.
-  SESSION_ONLY_KEY,
-]);
-
-/** Key prefixes that belong to this app. */
+/** Key prefixes that belong to this app. The session of Supabase has another. */
 const APP_KEY_PATTERN = /^(tac[-_.]|metar_|theme$)/;
 
 /** Most synced reports read for one export. */
@@ -98,8 +89,9 @@ export async function buildDataExport(accessToken?: string): Promise<DataExport>
 export async function clearLocalData(): Promise<number> {
   let removed = 0;
   try {
+    // "Keep me signed in" off must stay off.
     const keys = Object.keys(localStorage).filter(
-      (key) => APP_KEY_PATTERN.test(key) && !SIGN_IN_KEYS.has(key),
+      (key) => APP_KEY_PATTERN.test(key) && key !== SESSION_ONLY_KEY,
     );
     for (const key of keys) {
       localStorage.removeItem(key);

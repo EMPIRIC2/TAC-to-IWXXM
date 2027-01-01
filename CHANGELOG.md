@@ -211,6 +211,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   `OURAIRPORTS_RUNWAYS_TTL_SEC`.
 
 ### Fixed
+- Sign-in: the link of a password reset email opens a form for the new password. **Resend** sends
+  the verification email again. **Sign out other devices** keeps this device signed in. An open app
+  stays signed in after the first hour, and so does one that was closed for longer.
+  [Corpus: product §F21 F31]
 - The public rate limit works again. Routes added with `include_router` had no limit, so
   convert, lint-tac, decode-tac and validate never answered 429. Each path under `/api/` now
   allows `RATE_LIMIT_PUBLIC_PER_MIN` requests per minute for each API key and IP address. The

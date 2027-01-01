@@ -37,8 +37,6 @@ describe('account API', () => {
   });
 
   it('loads details from Auth metadata', async () => {
-    await expect(loadAccountDetails()).rejects.toThrow('Not signed in');
-    localStorage.setItem('access_token', 't');
     const getUser = vi.fn().mockResolvedValue({
       data: {
         user: {
@@ -230,8 +228,8 @@ describe('local data', () => {
 
   it('clears app keys but keeps the sign-in', async () => {
     const clear = vi.spyOn(store, 'clearLocalWorkSessions').mockResolvedValue();
-    localStorage.setItem('access_token', 't');
-    localStorage.setItem('refresh_token', 'r');
+    localStorage.setItem('sb-abc-auth-token', 'x');
+    localStorage.setItem(SESSION_ONLY_KEY, '1');
     localStorage.setItem('theme', 'dark');
     localStorage.setItem('metar_converter_preferences', '{}');
     localStorage.setItem('tac-to-iwxxm.display-preferences', '{}');
@@ -240,7 +238,8 @@ describe('local data', () => {
     sessionStorage.setItem('x', '1');
     const removed = await clearLocalData();
     expect(removed).toBeGreaterThanOrEqual(4);
-    expect(localStorage.getItem('access_token')).toBe('t');
+    expect(localStorage.getItem('sb-abc-auth-token')).toBe('x');
+    expect(localStorage.getItem(SESSION_ONLY_KEY)).toBe('1');
     expect(localStorage.getItem('other-site')).toBe('keep');
     expect(localStorage.getItem('theme')).toBeNull();
     // Left by versions that asked about analytics.
@@ -278,13 +277,13 @@ describe('keep me signed in', () => {
 
   it('removes a session-only sign-in after the browser closed', () => {
     rememberKeepSignedIn(false);
-    localStorage.setItem('access_token', 't');
+    localStorage.setItem('access_token', 'copy of an earlier version');
     localStorage.setItem('sb-abc-auth-token', 'x');
     localStorage.setItem('unrelated', 'keep');
     expect(endExpiredSessionOnlySignIn()).toBe(false);
+    expect(localStorage.getItem('access_token')).toBeNull();
     sessionStorage.removeItem(SESSION_MARK_KEY);
     expect(endExpiredSessionOnlySignIn()).toBe(true);
-    expect(localStorage.getItem('access_token')).toBeNull();
     expect(localStorage.getItem('sb-abc-auth-token')).toBeNull();
     expect(localStorage.getItem(SESSION_ONLY_KEY)).toBeNull();
     expect(localStorage.getItem('unrelated')).toBe('keep');
@@ -294,9 +293,9 @@ describe('keep me signed in', () => {
     rememberKeepSignedIn(false);
     rememberKeepSignedIn(true);
     sessionStorage.clear();
-    localStorage.setItem('access_token', 't');
+    localStorage.setItem('sb-abc-auth-token', 'x');
     expect(endExpiredSessionOnlySignIn()).toBe(false);
-    expect(localStorage.getItem('access_token')).toBe('t');
+    expect(localStorage.getItem('sb-abc-auth-token')).toBe('x');
   });
 
   it('does nothing when storage is blocked', () => {

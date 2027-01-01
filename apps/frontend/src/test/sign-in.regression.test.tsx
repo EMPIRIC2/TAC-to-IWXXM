@@ -2,12 +2,15 @@
  * Sign-in, run through the whole app with the real Supabase client. Only the
  * network is faked. [Corpus: product §F31] [Corpus: fr FR-098]
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '@/app/App';
 import { resetWorkbenchTestStorage } from '@/test/resetWorkbenchTestStorage';
+import { rememberKeepSignedIn } from '@/utils/keepSignedIn';
+import { clearLocalData } from '@/utils/localData';
+import * as client from '@/utils/supabase/client';
 
 const EMAIL = 'pilot@met-office.example';
 
@@ -80,6 +83,7 @@ describe('sign-in', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('sets a new password after a recovery link, with no token in the URL', async () => {
@@ -154,5 +158,94 @@ describe('sign-in', () => {
     expect(
       calls.filter((call) => call.path.startsWith('/auth/v1/logout')),
     ).toMatchObject([{ path: '/auth/v1/logout?scope=others' }]);
+  });
+
+  it('sends the renewed token after Supabase renews the sign-in', async () => {
+    const user = userEvent.setup();
+    const answers: Record<string, unknown> = {
+      'POST /auth/v1/token': session('first'),
+      'GET /api/v1/work-sessions': { items: [], total: 0 },
+    };
+    const calls = fakeNetwork(answers);
+    render(<App />);
+    await signIn(user);
+    answers['POST /auth/v1/token'] = session('renewed');
+    await act(async () => {
+      await client.getSupabaseClient().auth.refreshSession();
+    });
+    calls.length = 0;
+    await user.click(screen.getByRole('link', { name: 'History' }));
+
+    await waitFor(() =>
+      expect(
+        calls.find((call) => call.path.startsWith('/api/v1/work-sessions'))?.bearer,
+      ).toBe(`Bearer ${jwt('renewed')}`),
+    );
+  });
+
+  it('renews a stored sign-in that expired while the app was closed', async () => {
+    fakeNetwork({ 'POST /auth/v1/token': session('renewed') });
+    const old = session('old', -60);
+    localStorage.setItem('sb-example-auth-token', JSON.stringify(old));
+    // The copy that earlier versions kept.
+    localStorage.setItem('access_token', old.access_token);
+    localStorage.setItem('expires_at', String(old.expires_at));
+    render(<App />);
+
+    expect(await screen.findByTestId('logout-button')).toBeInTheDocument();
+    expect(screen.getByTestId('shell-account-card')).toHaveTextContent(EMAIL);
+    expect(localStorage.getItem('access_token')).toBeNull();
+  });
+
+  it('ends a sign-in that was not to be kept after the browser closes', async () => {
+    fakeNetwork({});
+    localStorage.setItem('sb-example-auth-token', JSON.stringify(session('old')));
+    rememberKeepSignedIn(false);
+    sessionStorage.clear();
+    render(<App />);
+
+    expect(await screen.findByTestId('sign-in-button')).toBeInTheDocument();
+    expect(localStorage.getItem('sb-example-auth-token')).toBeNull();
+  });
+
+  it('keeps the sign-in when the operator clears their data', async () => {
+    const user = userEvent.setup();
+    const answers = { 'POST /auth/v1/token': session('first') };
+    fakeNetwork(answers);
+    const { unmount } = render(<App />);
+    await signIn(user);
+    await clearLocalData();
+    unmount();
+    render(<App />);
+
+    expect(await screen.findByTestId('logout-button')).toBeInTheDocument();
+  });
+
+  it('signs out from Profile when Supabase cannot be reached', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const answers: Record<string, unknown> = {
+      'POST /auth/v1/token': session('first'),
+    };
+    fakeNetwork(answers);
+    render(<App />);
+    await signIn(user);
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+    await user.click(screen.getByTestId('shell-tool-profile'));
+    await user.click(await screen.findByTestId('profile-sign-out'));
+
+    expect(await screen.findByTestId('sign-in-button')).toBeInTheDocument();
+    expect(localStorage.getItem('sb-example-auth-token')).toBeNull();
+  });
+
+  it('works for guests when Supabase is not configured', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(client, 'getSupabaseClient').mockImplementation(() => {
+      throw new Error('supabaseUrl is required.');
+    });
+    render(<App />);
+
+    expect(await screen.findByTestId('convert-shell')).toBeInTheDocument();
+    expect(log).toHaveBeenCalledWith('Sign-in is not available:', expect.any(Error));
   });
 });

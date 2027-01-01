@@ -1,4 +1,3 @@
-import { getAccessToken } from '../authService';
 import { getSupabaseClient } from './client';
 
 /**
@@ -12,11 +11,6 @@ import { getSupabaseClient } from './client';
 export async function signOutWithScope(
   scope: 'global' | 'local' | 'others',
 ): Promise<boolean> {
-  const token = getAccessToken();
-  if (!token) {
-    return true;
-  }
-
   try {
     const { error } = await getSupabaseClient().auth.signOut({ scope });
     if (error) {
