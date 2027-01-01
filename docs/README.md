@@ -35,8 +35,6 @@ Agents start at [AGENTS.md](../AGENTS.md). Writers follow
 | [requirements.csv](requirements.csv) | Product intake from CMO IWXXM testing feedback |
 | [functional-requirements.csv](functional-requirements.csv) | Behavioral FR matrix (EV rebaseline) |
 | [non-functional-requirements.csv](non-functional-requirements.csv) | Technical NFR matrix (EV rebaseline) |
-| [test-mode-matrix.csv](test-mode-matrix.csv) | Requirement × test-mode coverage grid |
-| [test-mode-matrix-summary.csv](test-mode-matrix-summary.csv) | Per-requirement mode counts |
 | [risks.csv](risks.csv) | Risks log |
 | [assumptions.csv](assumptions.csv) | Assumptions log |
 | [issues.csv](issues.csv) | Issues log |
