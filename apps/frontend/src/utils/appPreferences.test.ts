@@ -39,7 +39,7 @@ describe('app preferences', () => {
     expect(readAppPreferences()).toEqual(defaultAppPreferences());
     expect(defaultAppPreferences()).toMatchObject({
       showLocalTime: true,
-      defaultReportType: 'auto',
+      keepRemarks: true,
     });
   });
 
@@ -47,33 +47,47 @@ describe('app preferences', () => {
     expect(
       normalizeAppPreferences({
         showLocalTime: 'yes',
-        defaultReportType: 'BOGUS',
+        keepRemarks: 0,
       }),
-    ).toMatchObject({
-      showLocalTime: true,
-      defaultReportType: 'auto',
-    });
+    ).toEqual(defaultAppPreferences());
     expect(normalizeAppPreferences(null)).toEqual(defaultAppPreferences());
     localStorage.setItem(APP_PREFERENCES_STORAGE_KEY, '{oops');
     expect(readAppPreferences()).toEqual(defaultAppPreferences());
   });
 
-  it('writes, mirrors the report type to Convert, keeps other Convert keys, and announces', () => {
+  it('drops the settings that were removed from stored preferences', () => {
+    localStorage.setItem(
+      APP_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({
+        keepRemarks: false,
+        defaultReportType: 'TAF',
+        convertOnPaste: true,
+        startResultsCollapsed: false,
+        liveValidation: false,
+        liveIwxxm: false,
+      }),
+    );
+    expect(readAppPreferences()).toEqual({
+      ...defaultAppPreferences(),
+      keepRemarks: false,
+    });
+  });
+
+  it('writes, mirrors the glossary choice, keeps other Convert keys, and announces', () => {
     localStorage.setItem(
       CONVERTER_PREFERENCES_STORAGE_KEY,
       JSON.stringify({ outputFileExtension: '.iwxxm' }),
     );
     const heard = vi.fn();
     window.addEventListener(APP_PREFERENCES_EVENT, heard);
-    writeAppPreferences({ ...defaultAppPreferences(), defaultReportType: 'TAF' });
+    writeAppPreferences({ ...defaultAppPreferences(), glossaryTips: false });
     window.removeEventListener(APP_PREFERENCES_EVENT, heard);
-    expect(readAppPreferences().defaultReportType).toBe('TAF');
+    expect(readAppPreferences().glossaryTips).toBe(false);
     expect(
       JSON.parse(localStorage.getItem(CONVERTER_PREFERENCES_STORAGE_KEY) as string),
     ).toEqual({
       outputFileExtension: '.iwxxm',
-      product: 'TAF',
-      glossaryHoverEnabled: true,
+      glossaryHoverEnabled: false,
     });
     expect(heard).toHaveBeenCalled();
   });
@@ -83,7 +97,7 @@ describe('app preferences', () => {
     writeAppPreferences(defaultAppPreferences());
     expect(
       JSON.parse(localStorage.getItem(CONVERTER_PREFERENCES_STORAGE_KEY) as string),
-    ).toEqual({ product: 'auto', glossaryHoverEnabled: true });
+    ).toEqual({ glossaryHoverEnabled: true });
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
@@ -153,9 +167,9 @@ describe('preferences draft', () => {
     expect(
       accessibilityAnswer({ ...d.display, colourVision: 'rg', largerReportText: true }),
     ).toBe('Red-green safe colours. Standard text, larger report text.');
-    expect(convertingAnswer(d.app)).toBe('Auto-detect the report type.');
-    expect(convertingAnswer({ ...d.app, defaultReportType: 'TAF' })).toBe(
-      'TAF by default.',
+    expect(convertingAnswer(d.app)).toBe('Remarks are kept.');
+    expect(convertingAnswer({ ...d.app, keepRemarks: false })).toBe(
+      'Remarks are left out.',
     );
   });
 

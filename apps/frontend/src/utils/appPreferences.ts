@@ -1,47 +1,21 @@
 /**
  * Time and converting preferences.
  *
- * Kept in browser storage. The default report type is also written to the
- * Convert preferences (`metar_converter_preferences.product`), which Convert
- * already reads when it starts.
+ * Kept in browser storage. The glossary choice is also written to
+ * `metar_converter_preferences`, which the glossary tips read.
  * [Corpus: fr FR-099] [Corpus: tech-spec TR-10]
  */
 
 import { isGlossaryHoverEnabled } from './glossaryHoverPrefs';
-import {
-  readLiveWorkbenchPreferences,
-  writeLiveWorkbenchPreferences,
-} from './liveWorkbenchPreferences';
 
 /** Browser storage key. */
 export const APP_PREFERENCES_STORAGE_KEY = 'tac-to-iwxxm.app-preferences';
 
-/** Convert preferences key that Convert reads at start. */
+/** Older key that the glossary tips read. */
 export const CONVERTER_PREFERENCES_STORAGE_KEY = 'metar_converter_preferences';
 
 /** Window event sent after these preferences change in this tab. */
 export const APP_PREFERENCES_EVENT = 'tac-app-preferences';
-
-/** Default report type choices; `auto` is Auto-detect. */
-export const REPORT_TYPE_OPTIONS = [
-  { id: 'auto', label: 'Auto-detect' },
-  { id: 'METAR', label: 'METAR' },
-  { id: 'SPECI', label: 'SPECI' },
-  { id: 'TAF', label: 'TAF' },
-  { id: 'SIGMET', label: 'SIGMET' },
-  { id: 'AIRMET', label: 'AIRMET' },
-  { id: 'VAA', label: 'VAA' },
-  { id: 'TCA', label: 'TCA' },
-  { id: 'SWXA', label: 'SWXA' },
-  { id: 'VONA', label: 'VONA' },
-] as const;
-
-/**
- * Report type id.
- * @example
- * const _ = true;
- */
-export type ReportTypeId = (typeof REPORT_TYPE_OPTIONS)[number]['id'];
 
 /**
  * Preferences kept here.
@@ -51,49 +25,23 @@ export type ReportTypeId = (typeof REPORT_TYPE_OPTIONS)[number]['id'];
 export interface AppPreferences {
   /** Show local time next to UTC. */
   showLocalTime: boolean;
-  /** Default report type for Convert. */
-  defaultReportType: ReportTypeId;
-  /** Convert as soon as a report without errors is pasted. */
-  convertOnPaste: boolean;
   /** Write the remarks of a METAR or SPECI in the file as a comment. */
   keepRemarks: boolean;
-  /** Results open with only status and actions. */
-  startResultsCollapsed: boolean;
   /** Glossary tips on hover over terms. */
   glossaryTips: boolean;
-  /** TAC checks and decode while typing on Convert. */
-  liveValidation: boolean;
-  /** Live IWXXM preview while typing (needs live checks). */
-  liveIwxxm: boolean;
 }
 
 /**
- * Defaults as drawn: local time on, auto-detect, collapsed results.
+ * Defaults: local time, remarks and glossary tips on.
  * @example
  * const _ = true;
  */
 export function defaultAppPreferences(): AppPreferences {
   return {
     showLocalTime: true,
-    defaultReportType: 'auto',
-    convertOnPaste: false,
     keepRemarks: true,
-    startResultsCollapsed: true,
     glossaryTips: true,
-    liveValidation: true,
-    liveIwxxm: true,
   };
-}
-
-/**
- * Return value when it is an option id, else the fallback.
- */
-function pick<T extends string>(
-  options: readonly { id: T }[],
-  value: unknown,
-  fallback: T,
-): T {
-  return options.find((option) => option.id === value)?.id ?? fallback;
 }
 
 /**
@@ -119,17 +67,8 @@ export function normalizeAppPreferences(input: unknown): AppPreferences {
       : {};
   return {
     showLocalTime: flag(raw.showLocalTime, d.showLocalTime),
-    defaultReportType: pick(
-      REPORT_TYPE_OPTIONS,
-      raw.defaultReportType,
-      d.defaultReportType,
-    ),
-    convertOnPaste: flag(raw.convertOnPaste, d.convertOnPaste),
     keepRemarks: flag(raw.keepRemarks, d.keepRemarks),
-    startResultsCollapsed: flag(raw.startResultsCollapsed, d.startResultsCollapsed),
     glossaryTips: flag(raw.glossaryTips, d.glossaryTips),
-    liveValidation: flag(raw.liveValidation, d.liveValidation),
-    liveIwxxm: flag(raw.liveValidation, true) && flag(raw.liveIwxxm, d.liveIwxxm),
   };
 }
 
@@ -153,20 +92,17 @@ function readJson(key: string): unknown {
  * const _ = true;
  */
 export function readAppPreferences(): AppPreferences {
-  const live = readLiveWorkbenchPreferences();
   const stored = readJson(APP_PREFERENCES_STORAGE_KEY);
-  // Settings that older pages stored elsewhere are the starting values.
+  // The glossary choice that older pages stored elsewhere is the starting value.
   return normalizeAppPreferences({
     glossaryTips: isGlossaryHoverEnabled(),
-    liveValidation: live.liveValidation,
-    liveIwxxm: live.liveIwxxm,
     ...(typeof stored === 'object' && stored !== null ? stored : {}),
   });
 }
 
 /**
- * Store the preferences, copy the report type to the Convert preferences,
- * and tell this tab.
+ * Store the preferences, copy the glossary choice to its older key, and tell
+ * this tab.
  *
  * @param next - Preferences to store
  * @returns What was stored
@@ -181,19 +117,11 @@ export function writeAppPreferences(next: AppPreferences): AppPreferences {
     const base = typeof prior === 'object' && prior !== null ? prior : {};
     localStorage.setItem(
       CONVERTER_PREFERENCES_STORAGE_KEY,
-      JSON.stringify({
-        ...base,
-        product: value.defaultReportType,
-        glossaryHoverEnabled: value.glossaryTips,
-      }),
+      JSON.stringify({ ...base, glossaryHoverEnabled: value.glossaryTips }),
     );
   } catch {
     // Storage blocked: the change applies in this tab only.
   }
-  writeLiveWorkbenchPreferences({
-    liveValidation: value.liveValidation,
-    liveIwxxm: value.liveIwxxm,
-  });
   window.dispatchEvent(new Event('metar-glossary-prefs-changed'));
   window.dispatchEvent(new CustomEvent(APP_PREFERENCES_EVENT, { detail: value }));
   return value;

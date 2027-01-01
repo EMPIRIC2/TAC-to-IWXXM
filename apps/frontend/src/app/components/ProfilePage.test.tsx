@@ -62,7 +62,7 @@ describe('ProfilePage signed out', () => {
     expect(screen.queryByTestId('profile-details')).toBeNull();
     expect(screen.queryByTestId('profile-security')).toBeNull();
     expect(screen.getByTestId('workbench-open-preferences')).toHaveTextContent(
-      'Standard colours and text · UTC with local time · auto-detect report type.',
+      'Standard colours and text · UTC with local time.',
     );
     expect(screen.getByTestId('profile-open-privacy')).toHaveTextContent(
       'What the app stores. No usage analytics.',

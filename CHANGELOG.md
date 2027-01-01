@@ -169,6 +169,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Removed
+- Five settings in Preferences that did nothing: Default report type, Convert as soon as I paste,
+  Start results collapsed, Check the report while I type and Show IWXXM while I type. Converting
+  now has only Keep remarks (FR-099, D-054). [Corpus: fr FR-099] [Corpus: ui-style]
 - **Breaking:** The API is small JSON now. `/convert`, `/lint-tac`, `/decode-tac` and
   `/validate` take JSON in place of form fields, with few inputs: `tac`, `product`, and for
   convert `iwxxm_version`, `heading` and `date`. `/convert` still takes files. Any other input

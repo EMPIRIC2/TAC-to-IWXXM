@@ -8,7 +8,7 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group';
 import type { ChangeEvent, ReactNode } from 'react';
 
-import { REPORT_TYPE_OPTIONS, type AppPreferences } from '@/utils/appPreferences';
+import type { AppPreferences } from '@/utils/appPreferences';
 import { GUIDED_COPY } from '@/utils/convertGuidedCopy';
 import {
   BETA_FEATURE_NOTES,
@@ -73,38 +73,6 @@ function CheckRow(props: {
         <span className="pg-hint">{props.hint}</span>
       </span>
     </label>
-  );
-}
-
-/**
- * Native select with a label.
- */
-function SelectField(props: {
-  id: string;
-  label: string;
-  value: string;
-  options: readonly { id: string; label: string }[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div>
-      <label className="pg-lbl" htmlFor={props.id}>
-        {props.label}
-      </label>
-      <select
-        id={props.id}
-        className="pg-in"
-        value={props.value}
-        data-testid={props.id}
-        onChange={(event) => props.onChange(event.target.value)}
-      >
-        {props.options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
   );
 }
 
@@ -333,53 +301,12 @@ export function ConvertingSection(props: SectionProps) {
   const { app } = props.draft;
   return (
     <Section {...props} id="c" label="Converting" answer={convertingAnswer(app)}>
-      <SelectField
-        id="pref-report-type"
-        label="Default report type"
-        value={app.defaultReportType}
-        options={REPORT_TYPE_OPTIONS}
-        onChange={(value) =>
-          setApp({ defaultReportType: value as AppPreferences['defaultReportType'] })
-        }
-      />
-      <CheckRow
-        label="Convert as soon as I paste"
-        hint="Skip the Convert button when the report has no errors"
-        checked={app.convertOnPaste}
-        testId="pref-convert-on-paste"
-        onChange={(on) => setApp({ convertOnPaste: on })}
-      />
       <CheckRow
         label={GUIDED_COPY.keepRemarks}
         hint={GUIDED_COPY.keepRemarksHint}
         checked={app.keepRemarks}
         testId="pref-keep-remarks"
         onChange={(on) => setApp({ keepRemarks: on })}
-      />
-      <CheckRow
-        label="Start results collapsed"
-        hint="Show only the status and actions, and open details when needed"
-        checked={app.startResultsCollapsed}
-        testId="pref-results-collapsed"
-        onChange={(on) => setApp({ startResultsCollapsed: on })}
-      />
-      <CheckRow
-        label="Check the report while I type"
-        hint="Run TAC checks and the decode as you type. Convert still checks everything."
-        checked={app.liveValidation}
-        testId="live-validation-toggle"
-        onChange={(on) =>
-          setApp({ liveValidation: on, liveIwxxm: on ? app.liveIwxxm : false })
-        }
-      />
-      <CheckRow
-        label="Show IWXXM while I type"
-        hint="A preview of the IWXXM; it needs the checks while typing"
-        checked={app.liveIwxxm}
-        testId="live-iwxxm-toggle"
-        onChange={(on) =>
-          setApp({ liveIwxxm: on, liveValidation: on || app.liveValidation })
-        }
       />
     </Section>
   );
