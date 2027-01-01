@@ -620,9 +620,6 @@
     }
   },
   "apps/frontend/src/utils/liveFeedText.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "max-lines": {
       "count": 1
     }
@@ -715,11 +712,6 @@
   },
   "apps/frontend/src/utils/rulesCatalogModel.ts": {
     "max-lines": {
-      "count": 1
-    }
-  },
-  "apps/frontend/src/utils/runtime-config.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },

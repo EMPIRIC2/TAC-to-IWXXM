@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from scripts.ci.check_eslint_suppressions import LIST_PATH, find_problems
+from scripts.ci.check_eslint_suppressions import LIST_PATH, find_problems, main
 
 
 def _git(root: Path, *args: str) -> None:
@@ -76,3 +76,19 @@ def test_missing_file_fails(repo: Path) -> None:
     assert find_problems(root=repo, base="HEAD") == [
         "a.ts: listed, but the file does not exist"
     ]
+
+
+def test_command_prints_problems_and_sets_exit_code(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["check", "--base", "HEAD", "--root", str(repo)])
+    assert main() == 0
+    (repo / "a.ts").unlink()
+    assert main() == 1
+    assert "a.ts: listed, but the file does not exist" in capsys.readouterr().out
+
+
+def test_unknown_base_is_an_error(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("sys.argv", ["check", "--base", "nope", "--root", str(repo)])
+    with pytest.raises(subprocess.CalledProcessError):
+        main()
