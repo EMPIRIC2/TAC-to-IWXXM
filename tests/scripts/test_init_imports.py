@@ -10,7 +10,6 @@ _INIT_MODULES = [
     "scripts",
     "scripts.bench",
     "scripts.ci",
-    "scripts.codegen",
     "scripts.deploy",
     "scripts.iwxxm",
     "scripts.openapi",

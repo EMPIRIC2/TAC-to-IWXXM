@@ -34,7 +34,6 @@ Active utility scripts for data processing and administration.
 - `extract_email_templates.py` - Extract email templates from Supabase
 - `upload_email_templates.py` - Upload email templates to Supabase
 - `create_admin_user.py` - Create admin users in the database
-- `syntax_check.py` - Validate Python file syntax before committing changes
 
 ### Archived Scripts
 Historical debug, fix, and diagnostic scripts have been moved to `/docs/ARCHIVE/scripts/db-debug-fixes/` to keep this directory focused on active tools.
@@ -126,50 +125,6 @@ python utilities/upload_email_templates.py
 ```bash
 python utilities/create_admin_user.py
 ```
-
-### Syntax Validation
-
-Validate Python file syntax to catch errors before committing:
-
-```bash
-# Check single file
-python3 utilities/syntax_check.py backend/tests/test_module.py
-
-# Check entire directory
-python3 utilities/syntax_check.py backend/tests/
-
-# Check all Python files in project
-python3 utilities/syntax_check.py --all
-```
-
-**Output examples:**
-```
-Checking 72 Python file(s)...
-✓ backend/tests/test_api.py
-✓ backend/tests/test_evaluation.py
-✗ backend/tests/test_broken.py
-
-======================================================================
-Checked: 72 files
-Passed:  71 files
-Failed:  1 files
-
-======================================================================
-SYNTAX ERRORS:
-======================================================================
-
-backend/tests/test_broken.py:
-  File "backend/tests/test_broken.py", line 45
-    def test airport_region(self, client):
-             ^^^^^^^^^^^^^^^^^^^
-  SyntaxError: expected '('
-```
-
-**Common errors detected:**
-- Missing underscores in function names
-- Unclosed parentheses/brackets/quotes
-- Missing colons after function/class definitions
-- Invalid indentation
 
 ---
 

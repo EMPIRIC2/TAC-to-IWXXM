@@ -27,7 +27,6 @@ SKIP_DIR_NAMES = {
     "dist",
     "build",
     "target",
-    "iwxxm_xsd",
     "generated",
 }
 
@@ -41,7 +40,6 @@ SKIP_PATH_PARTS = (
     "/test_",
     "/__tests__/",
     "/_archive/",
-    "/iwxxm_xsd/",
     "/generated/",
     "/docker/",
     "/supabase/functions/",

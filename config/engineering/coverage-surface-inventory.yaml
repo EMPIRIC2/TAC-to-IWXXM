@@ -174,7 +174,7 @@ surfaces:
     kind: scripts_pytest_cov
     target_min: 100
     enforced: true
-    script_py_file_count: 87
+    script_py_file_count: 81
     ci_job_or_make: "make test-coverage-scripts + CI job scripts-coverage"
 
   - id: scripts-shell-bats
@@ -182,14 +182,12 @@ surfaces:
     kind: bats_core
     target_min: 100_of_files
     enforced: true
-    shell_file_count_at_inventory: 71
+    shell_file_count_at_inventory: 68
     ci_job_or_make: "make test-bats + CI job scripts-coverage"
 
 intentional_non_surfaces:
   - id: vendor
     reason: "Read-only third-party schemas (approved omit)"
-  - id: iwxxm_xsd_generated
-    reason: " generated trees (approved omit)"
   - id: bugs
     reason: "tests/bugs runs with --no-cov"
   - id: e2e-playwright

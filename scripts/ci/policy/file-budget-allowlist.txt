@@ -1,6 +1,6 @@
 # EV-file-budget-complexity — grandfather paths with >500 physical lines.
 # Do not add new paths without AskQuestion. Remove a path after a successful split.
-# Excluded entirely: iwxxm_xsd (), frontend generated/, components/ui/.
+# Excluded entirely: frontend generated/, components/ui/.
 
 apps/backend/src/api.py  # 586
 apps/backend/src/clients/aviation_weather_client.py  # 828

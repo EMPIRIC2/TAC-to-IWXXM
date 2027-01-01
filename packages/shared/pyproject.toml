@@ -7,10 +7,6 @@ license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = []
 
-[project.optional-dependencies]
-# — import generated iwxxm_xsd pydantic models (not validate hot path)
-xsd = ["pydantic==2.13.4", "xsdata-pydantic==24.5"]
-
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
@@ -26,30 +22,17 @@ filterwarnings = [
   "error",
 ]
 
-# Override (required): when `make lint` passes `packages/shared`, Ruff uses this
-# pyproject as project root so root extend-exclude paths do not apply. Keep
-# generated xsdata trees out of lint. [Corpus: product §F11]
 [tool.ruff]
 extend = "../../pyproject.toml"
-extend-exclude = [
-  "src/metar_shared/iwxxm_xsd/v*",
-]
 
-# Override (required): Makefile uses --cov-config=packages/shared/pyproject.toml;
-# omit generated trees that are not unit-tested line-by-line (T3.7a).
+# Override (required): Makefile uses --cov-config=packages/shared/pyproject.toml.
 [tool.coverage.run]
 branch = true
 source = ["src/metar_shared"]
-omit = [
-  "*/iwxxm_xsd/v*/**",
-]
 
 [tool.coverage.report]
 fail_under = 100
 show_missing = true
-omit = [
-  "*/iwxxm_xsd/v*/**",
-]
 
 # deptry: unused (DEP002), missing (DEP001), transitive (DEP003), misplaced-dev (DEP004).
 # [Corpus: tech-spec] docs/technical-requirements.md; [Corpus: system-spec] docs/architecture.md.
@@ -57,7 +40,3 @@ omit = [
 [tool.deptry]
 known_first_party = ["metar_shared"]
 pep621_dev_dependency_groups = ["dev"]
-
-[tool.deptry.per_rule_ignores]
-# xsdata is a hard dependency of the optional `xsd` extra (xsdata-pydantic); adapt.py guards the import.
-DEP003 = ["xsdata"]

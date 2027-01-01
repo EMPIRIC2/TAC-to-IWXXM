@@ -89,17 +89,6 @@ def test_record_converter_pr_baselines_main(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_syntax_check_main(tmp_path: Path) -> None:
-    good = tmp_path / "ok.py"
-    good.write_text("x = 1\n", encoding="utf-8")
-    path = _BATCH_A / "utilities/syntax_check.py"
-    with patch.object(sys, "argv", [str(path), str(good)]):
-        with pytest.raises(SystemExit) as exc:
-            runpy.run_path(str(path), run_name="__main__")
-    assert exc.value.code == 0
-
-
-@pytest.mark.unit
 def test_parse_airports_csv_main(tmp_path: Path) -> None:
     scripts_data = REPO_ROOT / "scripts" / "data"
     scripts_data.mkdir(parents=True, exist_ok=True)

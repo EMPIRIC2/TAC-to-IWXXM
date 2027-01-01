@@ -17,7 +17,6 @@ run_one() {
     -o asyncio_default_fixture_loop_scope=function \
     --doctest-modules "$@" \
     --ignore-glob='**/tests/**' \
-    --ignore-glob='**/iwxxm_xsd/**' \
     --ignore-glob='**/generated/**' \
     --ignore-glob='**/testing/**' \
     --ignore-glob='**/scripts/**' \

@@ -146,7 +146,7 @@ pytest tests/test_evaluation_endpoints_comprehensive.py::TestCreateEvaluationJob
 pytest tests/test_live_api_health.py -v
 
 # Run syntax validation
-python3 scripts/utilities/syntax_check.py backend/tests/
+python3 -m compileall -q apps/backend/tests/
 ```
 
 ## Lessons Learned

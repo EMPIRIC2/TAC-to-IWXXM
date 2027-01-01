@@ -20,7 +20,7 @@ Cross-cutting suites that are not owned by a single package under `apps/` or
 | `regression/` | Named regression packs (e.g. Caribbean tester) |
 | `live/` | Live / staging probes (often marked `live`) |
 | `perf/` | Perf baselines |
-| `migration/` `cutover/` `vendor/` `codegen/` `provenance/` `docs/` `scripts/` `ci/` `cmo_week1/` | Specialized suites |
+| `migration/` `cutover/` `vendor/` `provenance/` `docs/` `scripts/` `ci/` `cmo_week1/` | Specialized suites |
 | `fixtures/` | Shared fixtures |
 | Root `test_*.py` | Legacy CI/config helpers — prefer a category dir for new files |
 

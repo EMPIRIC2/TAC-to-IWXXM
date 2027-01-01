@@ -44,8 +44,7 @@ fetched at build or runtime per FR-077).
    minute, with live eval queued ahead of local uploads.
 8. Continuous integration and live tests prove journeys in
    [user-journeys.csv](user-journeys.csv) through tests in
-   [test-plan.csv](test-plan.csv), with modes from
-   [test-mode-matrix.csv](test-mode-matrix.csv) (many TCs to one journey).
+   [test-plan.csv](test-plan.csv) (many TCs to one journey).
 
 ## Non-goals
 

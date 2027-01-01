@@ -493,10 +493,6 @@ bench-validation-stack:
 	fi
 	$(UV) run python scripts/bench/validation_stack.py
 
-# F11 — xsdata codegen from pinned XSD (T3.6).
-codegen-iwxxm-xsd:
-	$(UV) run python scripts/codegen/iwxxm_xsd.py
-
 # S046 / EV-038 / #851 — Python SoT → FE generated JSON (D-S046-sot)
 export-iwxxm-versions:
 	$(UV) run python scripts/iwxxm/export_iwxxm_versions.py

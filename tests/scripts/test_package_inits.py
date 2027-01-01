@@ -6,7 +6,6 @@ from __future__ import annotations
 def test_import_script_package_inits() -> None:
     import scripts.bench
     import scripts.ci
-    import scripts.codegen
     import scripts.deploy
     import scripts.iwxxm
     import scripts.openapi

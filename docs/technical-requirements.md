@@ -56,7 +56,7 @@ this table.
 | TR-Q03 | Frontend Vitest coverage stays at 100% global thresholds | `pnpm --filter @metar/frontend run test:coverage` passes |
 | TR-Q04 | Contract and mutation gates stay in CI | Contract and mutation jobs run on the required schedules |
 | TR-Q05 | Wave 1 quality tools run fail-closed in CI (import-linter, per-member deptry, dependency-cruiser, Knip, oasdiff, Schemathesis, coverage denominator audit) | `make check-fast` and the quality-tooling CI job pass on PRs to `stage` (TC-QV-001 to TC-QV-009) |
-| TR-Q06 | Do not exclude whole hand-written files or directories from lint, typecheck, or coverage; prefer line-level ignores; generated trees (for example `iwxxm_xsd/v*`) may stay excluded when documented | Root and member configs have no whole-file hand-written omits; generated excludes are documented (TC-QV-008) |
+| TR-Q06 | Do not exclude whole hand-written files or directories from lint, typecheck, or coverage; prefer line-level ignores; generated trees may stay excluded when documented | Root and member configs have no whole-file hand-written omits; generated excludes are documented (TC-QV-008) |
 | TR-Q07 | Pytest uses `--strict-config` and `xfail_strict`; the root `Coverage collection returned no data` warning filter is mutation-local only | Root `pyproject.toml` matches; mutation script keeps the advisory `-W` (TC-QV-009) |
 | TR-Q08 | Wave 2 security scanners (OSV-Scanner, Gitleaks, actionlint) run in CI; OpenGrep project baseline stays required | Security workflow or quality-tooling companion posts results; clear violations fail the job (TC-QV-010 to TC-QV-012) |
 
