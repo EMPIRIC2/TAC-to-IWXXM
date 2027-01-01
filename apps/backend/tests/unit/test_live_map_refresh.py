@@ -7,18 +7,17 @@ from datetime import UTC, datetime
 
 import pytest
 from src.services import database
-from src.services import live_map_cache as live_map_cache_mod
-from src.services.live_map_cache import LiveMapCache, engine_for_url
+from src.services.live_map_cache import LiveMapCache, engine_for_url, report_times
 from src.services.live_map_refresh import (
     fetch_bbox,
-    import_limit,
-    refresh_one,
-    refresh_region,
+    refresh_tile_fully,
+    refresh_tile_limited,
     refresh_until,
     reports_from_feed,
     start_live_map_refresh,
     stop_live_map_refresh,
     translate_report,
+    translation_limit,
 )
 
 
@@ -33,7 +32,7 @@ def _freeze_live_map_clock(monkeypatch: pytest.MonkeyPatch) -> None:
                 return frozen.replace(tzinfo=None)
             return frozen.astimezone(tz)  # type: ignore[arg-type]
 
-    monkeypatch.setattr(live_map_cache_mod, "datetime", _FrozenDateTime)
+    monkeypatch.setattr(report_times, "datetime", _FrozenDateTime)
 
 
 def _cache() -> LiveMapCache:
@@ -53,7 +52,7 @@ def _row(**overrides: object) -> dict[str, object]:
 
 
 def test_observed_at_accepts_unix_seconds() -> None:
-    from src.services.live_map_refresh import _observed_at
+    from src.services.live_map_refresh.report_parsing import _observed_at
 
     assert _observed_at(1_700_000_000) == datetime.fromtimestamp(1_700_000_000, UTC)
     assert _observed_at(1_700_000_000.5) == datetime.fromtimestamp(1_700_000_000.5, UTC)
@@ -111,14 +110,14 @@ async def test_refresh_one_stores_then_skips_and_clears_on_failure() -> None:
     async def fetch(_bbox: tuple[float, float, float, float]) -> list[dict[str, object]]:
         return [_row()]
 
-    status, index = await refresh_one(cache, fetch, 0)
+    status, index = await refresh_tile_limited(cache, fetch, 0)
     assert status == "stored"
     assert index == 1
     places = cache.query(west=-80, south=40, east=-70, north=41, products={"metar"})
     assert places[0]["reports"][0]["tac"].startswith("METAR KJFK")
 
     assert cache.begin_refresh() is True
-    skipped, same = await refresh_one(cache, fetch, 1)
+    skipped, same = await refresh_tile_limited(cache, fetch, 1)
     assert skipped == "skipped"
     assert same == 1
     cache.end_refresh()
@@ -127,7 +126,7 @@ async def test_refresh_one_stores_then_skips_and_clears_on_failure() -> None:
         raise RuntimeError("feed down")
 
     with pytest.raises(RuntimeError, match="feed down"):
-        await refresh_one(cache, boom, 5)
+        await refresh_tile_limited(cache, boom, 5)
     assert cache.begin_refresh() is True
 
 
@@ -336,11 +335,11 @@ def test_gairmet_feed_is_its_own_product() -> None:
 
 def test_import_limit_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LIVE_MAP_IMPORT_LIMIT", "0")
-    assert import_limit() == 1
+    assert translation_limit() == 1
     monkeypatch.setenv("LIVE_MAP_IMPORT_LIMIT", "nope")
-    assert import_limit() == 40
+    assert translation_limit() == 40
     monkeypatch.setenv("LIVE_MAP_IMPORT_LIMIT", "")
-    assert import_limit() == 40
+    assert translation_limit() == 40
 
 
 def test_translate_report_records_success_and_failure(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -359,7 +358,7 @@ def test_translate_report_records_success_and_failure(monkeypatch: pytest.Monkey
             return _Ok()
         return _Bad()
 
-    monkeypatch.setattr("src.services.live_map_refresh.convert_mod.convert", convert)
+    monkeypatch.setattr("src.services.live_map_refresh.translation.convert_mod.convert", convert)
     assert translate_report("METAR KJFK", "metar") == ("<iwxxm/>", [])
     assert translate_report("VAA", "vaa") == (None, ["Translation failed."])
     assert translate_report("TAF KJFK", "taf") == (None, ["Translation failed."])
@@ -383,7 +382,7 @@ async def test_refresh_translates_only_the_import_limit() -> None:
             _row(icaoId="KORD", rawOb="METAR KORD FAIL"),
         ]
 
-    status, _index = await refresh_one(cache, fetch, 0, translate=translate, limit=2)
+    status, _index = await refresh_tile_limited(cache, fetch, 0, translate=translate, limit=2)
     assert status == "stored"
     assert calls == ["METAR KJFK ONE", "METAR KBOS TWO"]
     places = cache.query(west=-180, south=-90, east=180, north=90, products={"metar"})
@@ -392,7 +391,7 @@ async def test_refresh_translates_only_the_import_limit() -> None:
     assert by_key["KJFK"]["reports"][0]["iwxxm"] == "<iwxxm/>"
     assert by_key["KORD"]["reports"][0]["iwxxm"] is None
     assert by_key["KORD"]["reports"][0]["issues"] == []
-    await refresh_one(cache, fetch, 0, translate=translate)
+    await refresh_tile_limited(cache, fetch, 0, translate=translate)
     assert len(calls) == 5
 
 
@@ -414,11 +413,11 @@ async def test_refresh_region_finishes_the_area_and_keeps_ready_rows() -> None:
             _row(icaoId="KORD", rawOb="METAR KORD FAIL"),
         ]
 
-    status, index = await refresh_region(cache, fetch, 0, translate=translate)
+    status, index = await refresh_tile_fully(cache, fetch, 0, translate=translate)
     assert status == "stored"
     assert index == 1
     assert calls == ["METAR KJFK ONE", "METAR KBOS TWO", "METAR KORD FAIL"]
-    status, index = await refresh_region(cache, fetch, 0, translate=translate)
+    status, index = await refresh_tile_fully(cache, fetch, 0, translate=translate)
     assert status == "stored"
     assert index == 1
     assert calls[-1] == "METAR KORD FAIL"
@@ -438,7 +437,7 @@ async def test_refresh_region_skips_when_busy_and_uses_the_default_translator(
     async def fetch(_bbox: tuple[float, float, float, float]) -> list[dict[str, object]]:
         return [_row()]
 
-    skipped, index = await refresh_region(cache, fetch, 4)
+    skipped, index = await refresh_tile_fully(cache, fetch, 4)
     assert skipped == "skipped"
     assert index == 4
     cache.end_refresh()
@@ -446,16 +445,16 @@ async def test_refresh_region_skips_when_busy_and_uses_the_default_translator(
     def translate(tac: str, _product: str) -> tuple[str | None, list[str]]:
         return f"<done>{tac}</done>", []
 
-    monkeypatch.setattr("src.services.live_map_refresh.translate_report", translate)
+    monkeypatch.setattr("src.services.live_map_refresh.schedule.translate_report", translate)
 
     async def boom(_bbox: tuple[float, float, float, float]) -> list[dict[str, object]]:
         raise RuntimeError("down")
 
     with pytest.raises(RuntimeError, match="down"):
-        await refresh_region(cache, boom, 0)
+        await refresh_tile_fully(cache, boom, 0)
     assert cache.begin_refresh() is True
     cache.end_refresh()
-    status, index = await refresh_region(cache, fetch, 0)
+    status, index = await refresh_tile_fully(cache, fetch, 0)
     assert status == "stored"
     assert index == 1
     places = cache.query(west=-180, south=-90, east=180, north=90, products={"metar"})
@@ -498,7 +497,7 @@ async def test_start_is_off_unless_requested(monkeypatch: pytest.MonkeyPatch) ->
     async def idle(*_args: object, **_kwargs: object) -> None:
         return None
 
-    monkeypatch.setattr("src.services.live_map_refresh.refresh_until", idle)
+    monkeypatch.setattr("src.services.live_map_refresh.schedule.refresh_until", idle)
     stop = start_live_map_refresh(cache)
     assert stop is not None
     await stop_live_map_refresh(stop)
@@ -524,6 +523,6 @@ async def test_api_lifespan_refreshes_only_when_enabled(monkeypatch: pytest.Monk
     async def idle(*_args: object, **_kwargs: object) -> None:
         return None
 
-    monkeypatch.setattr("src.services.live_map_refresh.refresh_until", idle)
+    monkeypatch.setattr("src.services.live_map_refresh.schedule.refresh_until", idle)
     async with database.database_lifespan(FastAPI()):
         assert True

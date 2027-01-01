@@ -16,7 +16,7 @@ import {
 import { defaultDisplayPreferences } from './displayPreferences';
 import { HELP_SECTIONS, helpLineText } from './helpPageCopy';
 import { findInternalDocRefs } from './internalDocRefGuard';
-import { collectPhase3Copy } from './operatorVisibleCopy.part4';
+import { collectReferencePagesCopy } from './referencePagesCopyCatalog';
 import { betaSummary, preferencesSummary, setupItems } from './profilePageCopy';
 import {
   accessOf,
@@ -231,8 +231,8 @@ describe('page copy', () => {
     expect(setupItems(false, true).map((item) => item.done)).toEqual([false, false]);
   });
 
-  it('keeps every phase 3 string free of internal references', () => {
-    const entries = collectPhase3Copy();
+  it('keeps every string of the reference pages free of internal references', () => {
+    const entries = collectReferencePagesCopy();
     expect(entries.length).toBeGreaterThan(80);
     expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
     for (const entry of entries) {

@@ -19,9 +19,10 @@ from fastapi.testclient import TestClient
 from src import api as api_module
 from src.config import icao_opmet as icao_cfg
 from src.config import iwxxm_versions as versions
+from src.config.iwxxm_versions import schema_folders
 from src.schemas.work_session import WorkSessionUpdate
 from src.utilities import abuse_controls as abuse
-from src.utilities import observability as obs
+from src.utilities.observability import LokiHandler, metrics
 from src.utilities.security import verify_supabase_token
 
 
@@ -31,25 +32,25 @@ def test_clean_env_blank_after_strip(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_detect_project_root_vendor_and_legacy_iwxxm_layout(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    fake_file = tmp_path / "apps" / "backend" / "src" / "config" / "iwxxm_versions.py"
+    fake_file = tmp_path / "apps" / "backend" / "src" / "config" / "iwxxm_versions" / "schema_folders.py"
     fake_file.parent.mkdir(parents=True)
     fake_file.write_text("# fake", encoding="utf-8")
     (tmp_path / "vendor" / "schemas" / "iwxxm" / "IWXXM").mkdir(parents=True)
     monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
     monkeypatch.delenv("IWXXM_SCHEMAS_ROOT", raising=False)
-    monkeypatch.setattr(versions, "__file__", str(fake_file))
-    assert versions._detect_project_root() == tmp_path.resolve()
+    monkeypatch.setattr(schema_folders, "__file__", str(fake_file))
+    assert schema_folders._detect_project_root() == tmp_path.resolve()
 
 
 def test_detect_project_root_legacy_schemas_iwxxm_layout(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    fake_file = tmp_path / "apps" / "backend" / "src" / "config" / "iwxxm_versions.py"
+    fake_file = tmp_path / "apps" / "backend" / "src" / "config" / "iwxxm_versions" / "schema_folders.py"
     fake_file.parent.mkdir(parents=True)
     fake_file.write_text("# fake", encoding="utf-8")
     (tmp_path / "schemas" / "iwxxm" / "IWXXM").mkdir(parents=True)
     monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
     monkeypatch.delenv("IWXXM_SCHEMAS_ROOT", raising=False)
-    monkeypatch.setattr(versions, "__file__", str(fake_file))
-    assert versions._detect_project_root() == tmp_path.resolve()
+    monkeypatch.setattr(schema_folders, "__file__", str(fake_file))
+    assert schema_folders._detect_project_root() == tmp_path.resolve()
 
 
 def test_detect_project_root_schemas_env_iwxxm_child_without_versioned(
@@ -58,14 +59,14 @@ def test_detect_project_root_schemas_env_iwxxm_child_without_versioned(
     root = tmp_path / "root"
     schemas_candidate = root / "schemas"
     (schemas_candidate / "iwxxm").mkdir(parents=True)
-    fake_file = root / "apps" / "backend" / "src" / "config" / "iwxxm_versions.py"
+    fake_file = root / "apps" / "backend" / "src" / "config" / "iwxxm_versions" / "schema_folders.py"
     fake_file.parent.mkdir(parents=True)
     fake_file.write_text("# fake", encoding="utf-8")
     monkeypatch.setenv("IWXXM_SCHEMAS_ROOT", str(schemas_candidate))
     monkeypatch.delenv("IWXXM_PROJECT_ROOT", raising=False)
-    monkeypatch.setattr(versions, "__file__", str(fake_file))
+    monkeypatch.setattr(schema_folders, "__file__", str(fake_file))
     # Fall through when no versioned schemas under iwxxm child
-    assert versions._detect_project_root() is not None
+    assert schema_folders._detect_project_root() is not None
 
 
 def test_resolve_schema_file_existing_and_codelists_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -325,12 +326,12 @@ def test_observability_histogram_cache_hit_and_worker_except(monkeypatch: pytest
     import time
 
     name = "ev080_hist_cache_hit"
-    obs._METRICS.pop(name, None)
-    h1 = obs._get_or_create_histogram(name, "doc", ["lbl"])
-    h2 = obs._get_or_create_histogram(name, "doc", ["lbl"])
+    metrics._METRICS.pop(name, None)
+    h1 = metrics.get_or_create_histogram(name, "doc", ["lbl"])
+    h2 = metrics.get_or_create_histogram(name, "doc", ["lbl"])
     assert h1 is h2
 
-    handler = obs.LokiHandler(service_name="backend")
+    handler = LokiHandler(service_name="backend")
     handler.push_url = "https://loki.example/push"
     handler._session = MagicMock()
     handler.batch_size = 1
@@ -577,12 +578,12 @@ def test_observability_counter_cache_hit_and_drain_empty(monkeypatch: pytest.Mon
     from starlette.requests import Request
 
     name = "ev080_counter_cache_hit"
-    obs._METRICS.pop(name, None)
-    c1 = obs._get_or_create_counter(name, "doc", ["lbl"])
-    c2 = obs._get_or_create_counter(name, "doc", ["lbl"])
+    metrics._METRICS.pop(name, None)
+    c1 = metrics._get_or_create_counter(name, "doc", ["lbl"])
+    c2 = metrics._get_or_create_counter(name, "doc", ["lbl"])
     assert c1 is c2
 
-    handler = obs.LokiHandler(service_name="backend")
+    handler = LokiHandler(service_name="backend")
     handler.push_url = "https://loki.example/push"
     if handler._worker.is_alive():
         handler._stop_event.set()
