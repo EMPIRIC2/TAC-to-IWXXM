@@ -42,9 +42,7 @@
 | `scripts/ci/run_wis2box_harness.sh` | `tests/bats/ci/run_wis2box_harness.bats` |
 | `scripts/ci/run_wmo_quality.sh` | `tests/bats/ci/run_wmo_quality.bats` |
 | `scripts/ci/staging_gate.sh` | `tests/bats/ci/staging_gate.bats` |
-| `scripts/ci/watch_github_ci.sh` | `tests/bats/ci/watch_github_ci.bats` |
 | `scripts/deploy/apply_gh_branch_rulesets.sh` | `tests/bats/deploy/apply_gh_branch_rulesets.bats` |
-| `scripts/deploy/apply_render_cors_env.sh` | `tests/bats/deploy/apply_render_cors_env.bats` |
 | `scripts/deploy/check_no_bare_curl_imgurl.sh` | `tests/bats/deploy/check_no_bare_curl_imgurl.bats` |
 | `scripts/deploy/check_worker_crashloop.sh` | `tests/bats/deploy/check_worker_crashloop.bats` |
 | `scripts/deploy/doks_host_header_smoke.sh` | `tests/bats/deploy/doks_host_header_smoke.bats` |
@@ -61,7 +59,6 @@
 | `scripts/frontend/audit-ci.sh` | `tests/bats/frontend/audit-ci.bats` |
 | `scripts/frontend/prepare-config.sh` | `tests/bats/frontend/prepare-config.bats` |
 | `scripts/openapi/check_openapi_types.sh` | `tests/bats/openapi/check_openapi_types.bats` |
-| `scripts/ops/apply_doks_work_session_ssl_fix.sh` | `tests/bats/ops/apply_doks_work_session_ssl_fix.bats` |
 | `scripts/supabase/apply-advisor-migrations.sh` | `tests/bats/supabase/apply-advisor-migrations.bats` |
 | `scripts/supabase/db-pull.sh` | `tests/bats/supabase/db-pull.bats` |
 | `scripts/supabase/db-push.sh` | `tests/bats/supabase/db-push.bats` |

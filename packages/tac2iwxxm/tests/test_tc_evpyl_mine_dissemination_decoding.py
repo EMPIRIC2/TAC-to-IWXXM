@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from tac2iwxxm.dissemination_decoding_catalogs import (
     load_decoding_library_entries,
     load_dissemination_transforms,
 )
 from tac2iwxxm.library_assets import get_first_party_library_asset
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_tc_evpyl_mine_020_dissemination_transforms() -> None:
@@ -33,21 +29,6 @@ def test_tc_evpyl_mine_022_library_seeds() -> None:
     assert decode is not None
     assert len(dissem.body["transforms"]) == 4
     assert len(decode.body["entries"]) >= 10
-
-
-def test_tc_evpyl_mine_023_dissem_decode_check_clean() -> None:
-    import subprocess
-    import sys
-
-    script = REPO_ROOT / "scripts" / "iwxxm" / "mine_dissemination_decoding_catalogs.py"
-    result = subprocess.run(
-        [sys.executable, str(script), "--check"],
-        cwd=REPO_ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, result.stderr
 
 
 def test_dissem_decode_loaders_reject_bad(

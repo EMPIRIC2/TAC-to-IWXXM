@@ -291,9 +291,6 @@ python3 -m py_compile tests/test_your_module.py
 
 # Check all test files
 find tests -name "*.py" -exec python3 -m py_compile {} \;
-
-# Use project syntax checker (recommended)
-python scripts/utilities/syntax_check.py tests/
 ```
 
 ### Common Syntax Errors to Watch For
@@ -344,7 +341,7 @@ Integrate syntax validation into your development workflow:
 vim tests/test_new_feature.py
 
 # 2. Validate syntax
-python scripts/utilities/syntax_check.py tests/test_new_feature.py
+python3 -m py_compile tests/test_new_feature.py
 
 # 3. Run tests
 pytest tests/test_new_feature.py
