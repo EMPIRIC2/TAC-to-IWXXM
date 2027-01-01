@@ -1,0 +1,12 @@
+# shellcheck shell=sh
+# Sourced by the nginx image at start, before the config template is filled in.
+# The Content-Security-Policy in nginx.conf allows only the API, Supabase and
+# Sentry hosts that /config.json names, so staging and prod use one image.
+CSP_CONNECT_SRC="$(
+  grep -oE '"(baseUrl|url|sentryDsn)"[[:space:]]*:[[:space:]]*"https?://[^"]+"' \
+    "${FRONTEND_CONFIG_JSON:-/usr/share/nginx/html/config.json}" \
+    | sed -E 's#.*"(https?://)([^/"@]*@)?([A-Za-z0-9.:-]+).*#\1\3#' \
+    | sort -u | tr '\n' ' '
+)"
+export CSP_CONNECT_SRC
+echo "connect-src from config.json: ${CSP_CONNECT_SRC:-none}"

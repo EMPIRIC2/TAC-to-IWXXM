@@ -41,7 +41,27 @@ echo "  metar-map-translator -> ${API_IMG} (scale/update if present)"
 # new revisions never apply because init stayed on a stale pin like ev031-doks).
 kubectl -n "${NS}" set image "deploy/metar-api" \
   "api=${API_IMG}" "alembic-upgrade=${API_IMG}"
-kubectl -n "${NS}" set image "deploy/metar-frontend" "frontend=${FE_IMG}"
+# The frontend image listens on 8080 as uid 101. CD does not apply the manifests,
+# so send the port and the image in one patch: the image alone would leave the
+# Service and the probes on port 80. "$patch: replace" drops the old port entry.
+kubectl -n "${NS}" patch "deploy/metar-frontend" --type strategic --patch "$(cat <<EOF
+spec:
+  template:
+    spec:
+      containers:
+        - name: frontend
+          image: ${FE_IMG}
+          ports:
+            - \$patch: replace
+            - name: http
+              containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+EOF
+)"
 kubectl -n "${NS}" set image "deploy/metar-worker" "worker=${WORKER_IMG}"
 
 # Live-map cache fill. Prefer translator when the Deployment already exists

@@ -9,17 +9,22 @@ RUN apk add --no-cache bash python3
 
 RUN corepack enable
 
+# Run as the node user (uid 1000) of the base image. It owns /workspace, because
+# Vite writes its cache to node_modules.
+RUN chown node:node /workspace
+USER node
+
 # Workspace metadata (layer cache)
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY packages/shared/package.json packages/shared/package.json
-COPY packages/live-map-geometry/package.json packages/live-map-geometry/package.json
-COPY apps/frontend/package.json apps/frontend/package.json
+COPY --chown=node:node package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY --chown=node:node packages/shared/package.json packages/shared/package.json
+COPY --chown=node:node packages/live-map-geometry/package.json packages/live-map-geometry/package.json
+COPY --chown=node:node apps/frontend/package.json apps/frontend/package.json
 
 RUN pnpm install --frozen-lockfile --filter @metar/frontend...
 
-COPY packages/shared packages/shared
-COPY packages/live-map-geometry packages/live-map-geometry
-COPY apps/frontend apps/frontend
+COPY --chown=node:node packages/shared packages/shared
+COPY --chown=node:node packages/live-map-geometry packages/live-map-geometry
+COPY --chown=node:node apps/frontend apps/frontend
 
 WORKDIR /workspace/apps/frontend
 
@@ -85,25 +90,14 @@ fs.writeFileSync('public/config.json', JSON.stringify(cfg, null, 2) + '\\n'); \
 
 RUN pnpm exec vite build
 
-# Production stage
-FROM nginx:alpine AS production
+# Production stage: nginx as uid 101 on port 8080
+FROM nginxinc/nginx-unprivileged:alpine AS production
 
 COPY --from=builder /workspace/apps/frontend/dist /usr/share/nginx/html
-COPY apps/frontend/nginx.conf /etc/nginx/conf.d/default.conf
+# The base image fills in ${CSP_CONNECT_SRC} at start and writes conf.d/default.conf.
+COPY apps/frontend/nginx.conf /etc/nginx/templates/default.conf.template
+COPY --chmod=755 apps/frontend/nginx-connect-src.envsh /docker-entrypoint.d/18-connect-src.envsh
 
-# Runtime substitution: replace placeholder Supabase URL from CI with
-# the real value from the VITE_SUPABASE_URL Render environment variable.
-COPY <<'SCRIPT' /docker-entrypoint-init.sh
-#!/bin/sh
-set -e
-if [ -n "${VITE_SUPABASE_URL}" ]; then
-  find /usr/share/nginx/html -name "*.js" -exec \
-    sed -i "s|https://YOUR_PROJECT_REF\.supabase\.co|${VITE_SUPABASE_URL}|g" {} +
-fi
-exec nginx -g "daemon off;"
-SCRIPT
-RUN chmod +x /docker-entrypoint-init.sh
+USER 101
 
-EXPOSE 80
-
-CMD ["/docker-entrypoint-init.sh"]
+EXPOSE 8080

@@ -108,6 +108,10 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   follow-up. [Corpus: api]
 
 ### Changed
+- The website now sends a Content-Security-Policy, `X-Content-Type-Options` and `Referrer-Policy`,
+  and other sites cannot show it in a frame. Its server no longer runs as root and listens on port
+  8080 in the container. The Inter and JetBrains Mono fonts come from the site, not from Google.
+  [Corpus: system-spec §Page URLs] [Corpus: tests TC-SERVE-001]
 - A SIGMET that places its area by a radio beacon, such as `FROM SRQ`, no longer waits for a
   download. The beacon and airport locations ship with the app, and `make update-reference-locations`
   refreshes them. Before, the first such report after each restart downloaded 4.5 MB, and that API

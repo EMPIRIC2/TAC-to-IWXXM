@@ -1,10 +1,12 @@
 /* Scientific Theme Typography */
 
-/* Import JetBrains Mono for code/data display */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
-
-/* Import Inter for UI elements */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+/* JetBrains Mono for code and data, Inter for the UI. The build copies the files into the site. */
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
 
 /* Apply fonts globally */
 :root {

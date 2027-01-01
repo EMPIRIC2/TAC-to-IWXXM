@@ -26,14 +26,13 @@ spec:
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 80
-          env:
-            # Optional runtime rewrite helper in apps/frontend/Dockerfile production stage.
-            - name: VITE_SUPABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: metar-api-secrets
-                  key: SUPABASE_URL
+              containerPort: 8080
+          # Keep the port and this block the same as scripts/deploy/doks_rollout_images.sh.
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           volumeMounts:
             # Provisional DOKS /config.json (D-S038-t63-waive) — points FE at placeholder API host.
             - name: runtime-config
