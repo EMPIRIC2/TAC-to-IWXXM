@@ -3,12 +3,11 @@
  * and sub-region, layers, and the Show choice of the stations table. Each
  * one maps onto the existing live-map data: ICAO regions come from the
  * location indicator (`liveMapIcaoRegions`), WMO regions from the
- * coordinate boxes of `liveMapRegions`, the period from `filterPlaces`.
+ * coordinate boxes of `liveMapRegions`.
  * [Corpus: ui-style §Live map] [Corpus: product §F37] [Corpus: api §Live map]
  */
 
 import type { LivePlace, MapTimePreset } from '@/models/liveMap';
-import { filterPlaces } from '@/utils/liveMapFilter';
 import { icaoRegionName } from '@/utils/liveMapIcaoRegions';
 import { AFI, APAC, CAR, EUR, MID, NAM, SAM } from '@/utils/liveMapIcaoPrefixTable';
 import { LMP_ALL, LMP_ALL_PRODUCTS, LMP_PERIODS } from '@/utils/liveMapPageCopy';
@@ -18,7 +17,6 @@ import {
   type LmpStation,
 } from '@/utils/liveMapPageMetrics';
 import { placeRegion } from '@/utils/liveMapRegions';
-import { strongestWindKt } from '@/utils/liveMapStationTable';
 
 /**
  * One select option.
@@ -246,15 +244,27 @@ export function passesRegions(place: LivePlace, filters: LmpFilters): boolean {
   return filters.sub === 'all' || sub === filters.sub;
 }
 
+/** Hours each period choice covers. */
+const PERIOD_HOURS: Record<MapTimePreset, number> = {
+  latest: 1,
+  '1h': 1,
+  '3h': 3,
+  '6h': 6,
+  '12h': 12,
+  full: 24,
+};
+
 /**
- * Country lookup for `filterPlaces`; the page has no country filter.
+ * Whether the newest report is inside the chosen period. An unreadable time stays.
  *
- * @returns Always undefined
- * @example
- * const _ = true;
+ * @param place - Loaded place
+ * @param period - Period choice
+ * @param nowMs - Clock
+ * @returns Whether the place stays
  */
-export function noCountry(): undefined {
-  return undefined;
+function inPeriod(place: LivePlace, period: MapTimePreset, nowMs: number): boolean {
+  const issued = Date.parse(place.reports[0]?.observed_at ?? '');
+  return Number.isNaN(issued) || nowMs - issued <= PERIOD_HOURS[period] * 3_600_000;
 }
 
 /**
@@ -272,17 +282,10 @@ export function filterPagePlaces(
   filters: LmpFilters,
   nowMs: number,
 ): LivePlace[] {
-  const timed = filterPlaces([...places], {
-    country: 'all',
-    region: 'all',
-    time: filters.period,
-    phenomena: new Set(),
-    now: nowMs,
-    countryOf: noCountry,
-    regionOf: placeRegion,
-  });
-  return timed.filter(
-    (place) => AREA_PRODUCTS.includes(place.product) || passesRegions(place, filters),
+  return places.filter(
+    (place) =>
+      inPeriod(place, filters.period, nowMs) &&
+      (AREA_PRODUCTS.includes(place.product) || passesRegions(place, filters)),
   );
 }
 
@@ -302,10 +305,8 @@ const SHOW_TESTS: Record<LmpShow, ShowTest> = {
   speci: (station) => station.row.speciInLastHour,
   ts: (station) => station.row.decoded?.hasThunderstorm === true,
   vis: (station) => (station.row.decoded?.visibilityM ?? Infinity) < 5000,
-  wind: (station) => {
-    const decoded = station.row.decoded;
-    return decoded !== null && strongestWindKt(decoded) > 20;
-  },
+  wind: ({ row }) =>
+    Math.max(row.decoded?.windSpeedKt ?? 0, row.decoded?.windGustKt ?? 0) > 20,
   old: (station) => (station.row.age.minutes ?? 0) > 60,
 };
 

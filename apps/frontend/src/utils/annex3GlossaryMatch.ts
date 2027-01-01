@@ -98,16 +98,3 @@ export function segmentGlossaryText(
   // Non-empty input always yields at least one segment above.
   return segments;
 }
-
-/**
- * Whether a limited-meaning verb would ever be hover-linked (always false by design).
- *
- * @param term - Candidate everyday verb
- * @returns Always false for provide/issue/supply
- * @example
- * const _ = true;
- */
-export function isLimitedMeaningHoverExcluded(term: string): boolean {
-  const normalized = term.trim().toLowerCase();
-  return normalized === 'provide' || normalized === 'issue' || normalized === 'supply';
-}

@@ -107,39 +107,6 @@ export function normalizePaneWidths(raw: unknown): [number, number, number] {
 }
 
 /**
- * Move the boundary between two panes. A move that would crush a pane is ignored.
- *
- * @param widths - Current shares
- * @param boundary - 0 between TAC and decode, 1 between decode and IWXXM
- * @param deltaPercent - Positive grows the left pane
- * @returns Next shares
- * @example
- * const _ = true;
- */
-export function resizePanePair(
-  widths: [number, number, number],
-  boundary: 0 | 1,
-  deltaPercent: number,
-): [number, number, number] {
-  const left = boundary === 0 ? widths[0] : widths[1];
-  const right = boundary === 0 ? widths[1] : widths[2];
-  const nextLeft = left + deltaPercent;
-  const nextRight = right - deltaPercent;
-  if (nextLeft < MIN_PANE || nextRight < MIN_PANE) {
-    return widths;
-  }
-  const next: [number, number, number] = [widths[0], widths[1], widths[2]];
-  if (boundary === 0) {
-    next[0] = nextLeft;
-    next[1] = nextRight;
-  } else {
-    next[1] = nextLeft;
-    next[2] = nextRight;
-  }
-  return next;
-}
-
-/**
  * Read a stored layout. Unknown values use the defaults.
  *
  * @param raw - JSON string from localStorage
@@ -240,31 +207,4 @@ export function useLiveConvertLayout(): {
     });
   };
   return { layout, updateLayout };
-}
-
-/**
- * True when the three Convert panes sit side by side.
- *
- * @returns Whether the wide pane layout is active
- * @example
- * const _ = true;
- */
-export function useWideConvertPanes(): boolean {
-  const query = '(min-width: 1280px)';
-  const [wide, setWide] = useState(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) {
-      return false;
-    }
-    return window.matchMedia(query).matches;
-  });
-  useEffect(() => {
-    if (!window.matchMedia) {
-      return;
-    }
-    const media = window.matchMedia(query);
-    const onChange = () => setWide(media.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
-  return wide;
 }

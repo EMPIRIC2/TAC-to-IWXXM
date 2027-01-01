@@ -3,47 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 import { Badge } from './badge';
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from './card';
+import { Card } from './card';
 
 describe('basic UI wrappers', () => {
-  it('renders all card slots', () => {
-    const { container } = render(
-      <Card>
-        <CardHeader>
-          <CardTitle>Flight Summary</CardTitle>
-          <CardDescription>Details</CardDescription>
-          <CardAction>Action</CardAction>
-        </CardHeader>
-        <CardContent>Body</CardContent>
-        <CardFooter>Footer</CardFooter>
-      </Card>,
-    );
-
-    expect(container.querySelector('[data-slot="card"]')).toBeTruthy();
-    expect(container.querySelector('[data-slot="card-header"]')).toBeTruthy();
-    expect(container.querySelector('[data-slot="card-title"]')).toHaveTextContent(
-      'Flight Summary',
-    );
-    expect(container.querySelector('[data-slot="card-description"]')).toHaveTextContent(
-      'Details',
-    );
-    expect(container.querySelector('[data-slot="card-action"]')).toHaveTextContent(
-      'Action',
-    );
-    expect(container.querySelector('[data-slot="card-content"]')).toHaveTextContent(
-      'Body',
-    );
-    expect(container.querySelector('[data-slot="card-footer"]')).toHaveTextContent(
-      'Footer',
-    );
+  it('renders a card', () => {
+    render(<Card>Body</Card>);
+    expect(screen.getByText('Body')).toHaveAttribute('data-slot', 'card');
   });
 
   it('supports badge variants and asChild slotting', () => {

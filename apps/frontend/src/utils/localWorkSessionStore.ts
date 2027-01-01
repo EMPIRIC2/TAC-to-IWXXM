@@ -19,9 +19,6 @@ import {
 } from './guestConverterState';
 import { canPersistWorkHistoryLocal } from './privacyPreferences';
 
-/** My METARs filter — METAR/SPECI only (UJ-004 / TC-004). */
-export const MY_METARS_PRODUCTS: WorkSessionProduct[] = ['metar', 'speci'];
-
 export const EXPORT_SCHEMA_ID = 'tac-work-sessions-export-v1' as const;
 
 /**
@@ -70,7 +67,7 @@ export interface LocalWorkSessionExportV1 {
  */
 export interface ListLocalWorkSessionsParams {
   status?: WorkSessionStatus;
-  product?: WorkSessionProduct | WorkSessionProduct[];
+  product?: WorkSessionProduct;
   include_deleted?: boolean;
   page?: number;
   limit?: number;
@@ -386,8 +383,7 @@ export async function listLocalWorkSessions(
     items = items.filter((s) => s.status === params.status);
   }
   if (params.product) {
-    const products = Array.isArray(params.product) ? params.product : [params.product];
-    items = items.filter((s) => products.includes(s.product));
+    items = items.filter((s) => s.product === params.product);
   }
 
   const total = items.length;
@@ -397,20 +393,6 @@ export async function listLocalWorkSessions(
   const slice = items.slice(start, start + limit);
 
   return { items: slice, total, page, limit };
-}
-
-/**
- * My METARs = product IN (metar, speci), excluding soft-deleted by default.
- * @example
- * const _ = true;
- */
-export async function listMyMetars(
-  params: Omit<ListLocalWorkSessionsParams, 'product'> = {},
-): Promise<WorkSessionListResponse> {
-  return listLocalWorkSessions({
-    ...params,
-    product: MY_METARS_PRODUCTS,
-  });
 }
 
 /**

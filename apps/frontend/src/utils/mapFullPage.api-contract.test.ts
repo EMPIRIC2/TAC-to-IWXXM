@@ -4,12 +4,7 @@
  * places.reports[].tac for Send handoff, and non-OK → LIVE_MAP_ERROR.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  fetchLivePlaces,
-  LIVE_MAP_ERROR,
-  placeShowingReport,
-  type LivePlace,
-} from './liveMap';
+import { fetchLivePlaces, LIVE_MAP_ERROR, type LivePlace } from './liveMap';
 
 const bounds = { west: -80, south: 40, east: -70, north: 41 };
 
@@ -95,11 +90,6 @@ describe('map full-page live-map API contract', () => {
     expect(places).toHaveLength(1);
     const place = places[0] as LivePlace;
     expect(place.reports[0]?.tac).toBe(tacForSend);
-
-    const forSend = placeShowingReport(place, tacForSend);
-    expect(forSend.reports[0]?.tac).toBe(tacForSend);
-    expect(typeof forSend.reports[0]?.tac).toBe('string');
-    expect(forSend.reports[0]?.tac.length).toBeGreaterThan(0);
   });
 
   it('surfaces LIVE_MAP_ERROR when the live-map response is not OK', async () => {

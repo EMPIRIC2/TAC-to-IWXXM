@@ -5,10 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Annex3GlossaryPage } from '../Annex3GlossaryPage';
-import {
-  isLimitedMeaningHoverExcluded,
-  segmentGlossaryText,
-} from '@/utils/annex3GlossaryMatch';
+import { segmentGlossaryText } from '@/utils/annex3GlossaryMatch';
 import {
   GLOSSARY_PREFS_STORAGE_KEY,
   isGlossaryHoverEnabled,
@@ -107,8 +104,5 @@ describe.each([
       .filter((s) => s.kind === 'term')
       .map((s) => (s.kind === 'term' ? s.entry.id : ''));
     expect(terms).toEqual(expectTerms);
-    if (text.includes('provide')) {
-      expect(isLimitedMeaningHoverExcluded('provide')).toBe(true);
-    }
   });
 });

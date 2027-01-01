@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { overview, station, STATIONS } from '@/test/stationHealthFixtures';
 import {
   compareLabel,
-  compareTitle,
   footText,
   formatCount,
   formatPct,
@@ -141,8 +140,6 @@ describe('selection, compare and foot', () => {
     expect(compareLabel([])).toBe('Compare');
     expect(compareLabel(['TTPP'])).toBe('View TTPP');
     expect(compareLabel(['TTPP', 'TAPA'])).toBe('Compare 2');
-    expect(compareTitle([TTPP])).toBe('TTPP · Piarco: all metrics');
-    expect(compareTitle([TTPP, TAPA])).toBe('Comparing 2 stations');
   });
 
   it('writes the foot and the needs action line', () => {

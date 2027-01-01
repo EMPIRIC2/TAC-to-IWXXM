@@ -169,6 +169,9 @@ All notable user-facing and deployable changes for TAC to IWXXM.
   (`EV-beta-nav-f37-f39`). [Corpus: product §F37/F39] [Corpus: ui-style]
 
 ### Removed
+- Website code that no page used is gone: the old Live map, the old administration screens, the old
+  decoder panel and the database upload dialog, with the functions only they called (about 12,900
+  lines, and 11,600 lines of tests for them). No page changes (D-055). [Corpus: system-spec]
 - Five settings in Preferences that did nothing: Default report type, Convert as soon as I paste,
   Start results collapsed, Check the report while I type and Show IWXXM while I type. Converting
   now has only Keep remarks (FR-099, D-054). [Corpus: fr FR-099] [Corpus: ui-style]

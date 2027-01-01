@@ -66,38 +66,6 @@ export function apiUrl(path: string): string {
 }
 
 /**
- * Build a fully qualified URL for an auth route on the API host.
- *
- * @param path - Auth subpath; `/auth` prefix is added when absent.
- * @returns Absolute auth URL against the configured API base.
- * @example
- * const _ = true;
- */
-export function authUrl(path: string): string {
-  const base = getApiBaseUrl();
-  const normalized = path.startsWith('/auth')
-    ? path
-    : `/auth${path.startsWith('/') ? path : `/${path}`}`;
-  return `${base}${normalized}`;
-}
-
-/**
- * Build a fully qualified URL for an admin route on the API host.
- *
- * @param path - Admin subpath; `/admin` prefix is added when absent.
- * @returns Absolute admin URL against the configured API base.
- * @example
- * const _ = true;
- */
-export function adminUrl(path: string): string {
-  const base = getApiBaseUrl();
-  const normalized = path.startsWith('/admin')
-    ? path
-    : `/admin${path.startsWith('/') ? path : `/${path}`}`;
-  return `${base}${normalized}`;
-}
-
-/**
  * Headers for public product API calls (NFR-007). Merges optional init and
  * attaches ``X-API-Key`` from runtime ``api.demoApiKey`` when present.
  *

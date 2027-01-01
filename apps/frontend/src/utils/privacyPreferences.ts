@@ -35,10 +35,6 @@ export interface PrivacyPreferences {
   saleOrSharingOptOut: boolean;
   /** Targeted-advertising opt-out — forced when GPC is detected (E17-16). */
   targetedAdvertisingOptOut: boolean;
-  /** ISO timestamp when the first-visit notice was acknowledged; null if never. */
-  noticeAcknowledgedAt: string | null;
-  /** Schema version for which the notice was acknowledged. */
-  noticeSchemaVersion: number | null;
   /**
    * ISO timestamp when the public quality disclaimer and site terms were
    * acknowledged. Null until the operator confirms on first Convert.
@@ -108,8 +104,6 @@ export function defaultPrivacyPreferences(): PrivacyPreferences {
     workHistoryLocal: true,
     saleOrSharingOptOut: false,
     targetedAdvertisingOptOut: false,
-    noticeAcknowledgedAt: null,
-    noticeSchemaVersion: null,
     termsAcknowledgedAt: null,
   };
 }
@@ -136,12 +130,6 @@ function normalizePrivacyPreferences(input: unknown): PrivacyPreferences {
         : base.workHistoryLocal,
     saleOrSharingOptOut: Boolean(input.saleOrSharingOptOut),
     targetedAdvertisingOptOut: Boolean(input.targetedAdvertisingOptOut),
-    noticeAcknowledgedAt:
-      typeof input.noticeAcknowledgedAt === 'string'
-        ? input.noticeAcknowledgedAt
-        : null,
-    noticeSchemaVersion:
-      typeof input.noticeSchemaVersion === 'number' ? input.noticeSchemaVersion : null,
     termsAcknowledgedAt:
       typeof input.termsAcknowledgedAt === 'string' && input.termsAcknowledgedAt.trim()
         ? input.termsAcknowledgedAt
@@ -234,35 +222,6 @@ export function acknowledgeSiteTerms(): PrivacyPreferences {
   return savePrivacyPreferences({
     termsAcknowledgedAt: new Date().toISOString(),
   });
-}
-
-/**
- * Acknowledge / dismiss the first-visit privacy notice for the current schema.
- * @example
- * const _ = true;
- */
-export function acknowledgePrivacyNotice(): PrivacyPreferences {
-  const current = readStoredPreferences();
-  return savePrivacyPreferences({
-    noticeAcknowledgedAt: new Date().toISOString(),
-    noticeSchemaVersion: current.schemaVersion,
-  });
-}
-
-/**
- * Whether the first-visit notice should show.
- *
- * True when never acknowledged, or when `schemaVersion` bumped past the
- * acknowledged version.
- * @example
- * const _ = true;
- */
-export function shouldShowPrivacyNotice(): boolean {
-  const prefs = readStoredPreferences();
-  if (prefs.noticeAcknowledgedAt == null || prefs.noticeSchemaVersion == null) {
-    return true;
-  }
-  return prefs.noticeSchemaVersion < prefs.schemaVersion;
 }
 
 /**

@@ -185,17 +185,6 @@ export function patchReport(id: string, patch: Partial<WorkReport>): void {
 }
 
 /**
- * Remove a report from the Files list.
- * @example
- * // removeReport('r1');
- */
-export function removeReport(id: string): void {
-  const reports = state.reports.filter((item) => item.id !== id);
-  const activeId = state.activeId === id ? (reports[0]?.id ?? null) : state.activeId;
-  setWorkState({ reports, activeId });
-}
-
-/**
  * Active report, or null.
  * @example
  * // activeReport(getWorkState());

@@ -28,7 +28,6 @@ const SHELL_COMPONENTS = [
   'SideNav',
   'SideNavTools',
   'ShellLink',
-  'PlaceholderPage',
   'OperatorFooter',
   'ThemeToggle',
   'ThemeProvider',

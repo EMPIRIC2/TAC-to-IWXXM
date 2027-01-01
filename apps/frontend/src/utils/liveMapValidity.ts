@@ -341,22 +341,3 @@ export function placeIsActiveNow(place: ValidityPlace, nowMs = Date.now()): bool
   }
   return isReportActiveNow(validity, nowMs);
 }
-
-/**
- * Default Active reports switch: on when any loaded report has a validity window.
- *
- * @param places - Places in the current view
- * @returns Default switch value
- * @example
- * const _ = true;
- */
-/**
- * defaultActiveReportsOn.
- * @example
- * const _ = true;
- */
-export function defaultActiveReportsOn(places: readonly ValidityPlace[]): boolean {
-  return places.some((place) =>
-    place.reports.some((report) => resolveReportValidity(report) !== null),
-  );
-}

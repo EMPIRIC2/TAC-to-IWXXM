@@ -69,21 +69,4 @@ describe('supabase client', () => {
     expect(errorSpy).toHaveBeenCalled();
     expect(createClient).toHaveBeenCalledWith('', '', expect.any(Object));
   });
-
-  it('proxies legacy supabase property access onto the singleton', async () => {
-    const from = vi.fn().mockReturnValue('table');
-    createClient.mockReturnValueOnce({
-      auth: { signOut: vi.fn() },
-      from,
-      publicUrl: 'https://demo.supabase.co',
-    });
-
-    const mod = await import('./client');
-    expect(mod.supabase.from('metar')).toBe('table');
-    expect(from).toHaveBeenCalledWith('metar');
-    // Non-function properties are returned as-is (Proxy get branch).
-    expect((mod.supabase as unknown as { publicUrl: string }).publicUrl).toBe(
-      'https://demo.supabase.co',
-    );
-  });
 });

@@ -13,14 +13,13 @@ import {
   trendText,
   type TafInForce,
 } from '@/utils/liveMapForecastDecode';
-import type { LiveMapHealthEntry } from '@/utils/liveMapHealthGrade';
 import { decodeMetarFields, type DecodedMetar } from '@/utils/liveMapMetarDecode';
-import { clusterByStation, type StationCluster } from '@/utils/liveMapStationCluster';
+import { type StationCluster } from '@/utils/liveMapStationCluster';
 import {
   compareMetarTrendToTafOutlook,
   latestReportForProduct,
 } from '@/utils/liveMapStationDrilldown';
-import type { LivePlace, LiveReport } from '@/models/liveMap';
+import type { LiveReport } from '@/models/liveMap';
 
 /** Flag chip labels. */
 export const LIVE_MAP_FLAG_SPECI = 'SPECI';
@@ -50,7 +49,6 @@ export type StationRow = {
   tafReport: LiveReport | null;
   agree: string;
   nextTaf: string;
-  grade: string | null;
   speciInLastHour: boolean;
 };
 
@@ -171,16 +169,11 @@ export function speciInLastHour(cluster: StationCluster, nowMs: number): boolean
  *
  * @param cluster - Same-station cluster
  * @param nowMs - Clock
- * @param entry - Health overlay entry when the overlay is on
  * @returns Table row
  * @example
  * const _ = true;
  */
-export function buildStationRow(
-  cluster: StationCluster,
-  nowMs: number,
-  entry?: LiveMapHealthEntry,
-): StationRow {
+export function buildStationRow(cluster: StationCluster, nowMs: number): StationRow {
   const { report, product } = newestObservation(cluster);
   const tafReport = latestReportForProduct(cluster, 'taf')?.report ?? null;
   const obs = reportText(report);
@@ -203,27 +196,6 @@ export function buildStationRow(
     tafReport,
     agree: agreementText(decoded, forecast, trend.differs),
     nextTaf: nextTafText(taf.observedAt, nowMs),
-    grade: entry ? entry.grade : null,
     speciInLastHour: speciInLastHour(cluster, nowMs),
   };
-}
-
-/**
- * Build table rows for every station point in the visible places.
- *
- * @param places - Visible places (area shapes are skipped)
- * @param nowMs - Clock
- * @param entries - Health overlay entries, or undefined when the overlay is off
- * @returns Rows in cluster order
- * @example
- * const _ = true;
- */
-export function buildStationRows(
-  places: readonly LivePlace[],
-  nowMs: number,
-  entries?: Map<string, LiveMapHealthEntry>,
-): StationRow[] {
-  return clusterByStation(places).map((cluster) =>
-    buildStationRow(cluster, nowMs, entries?.get(cluster.stationKey.toUpperCase())),
-  );
 }

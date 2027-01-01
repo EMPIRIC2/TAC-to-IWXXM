@@ -108,18 +108,6 @@ export const SHELL_GITHUB_URL = 'https://github.com/EMPIRIC2/TAC-to-IWXXM';
 export const SHELL_PYPI_URL = 'https://pypi.org/project/tac2iwxxm/';
 
 /**
- * True when the view renders inside the app shell as a page of its own.
- *
- * @param view - App view
- * @returns Whether the view is a shell page
- * @example
- * const _ = true;
- */
-export function isShellPrimaryView(view: AppView): view is ShellPrimaryView {
-  return view in SHELL_NAV_LABELS;
-}
-
-/**
  * List the menu items to show.
  *
  * @param showBeta - "Show Beta features" preference

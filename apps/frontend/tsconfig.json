@@ -14,8 +14,7 @@
     "allowImportingTsExtensions": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "/utils/*": ["src/utils/*"]
+      "@/*": ["src/*"]
     }
   },
   "include": [

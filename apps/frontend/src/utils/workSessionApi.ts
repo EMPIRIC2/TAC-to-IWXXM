@@ -9,11 +9,8 @@ import type {
   WorkSessionStatus,
   WorkSessionUpsertPayload,
 } from '@metar/shared';
-import { adminUrl, apiUrl } from './apiBase';
+import { apiUrl } from './apiBase';
 import { apiErrorMessage } from './apiErrors';
-
-/** My METARs filter — METAR/SPECI only on unified tac_work_sessions (UJ-004). */
-export const MY_METARS_PRODUCTS: WorkSessionProduct[] = ['metar', 'speci'];
 
 /**
  * Function `authHeaders`.
@@ -105,24 +102,6 @@ export async function createWorkSession(
 }
 
 /**
- * Fetch one remote work session by id.
- *
- * @param accessToken - Bearer JWT for the current user.
- * @param sessionId - Session primary key.
- * @example
- * const _ = true;
- */
-export async function getWorkSession(
-  accessToken: string,
-  sessionId: string,
-): Promise<WorkSession> {
-  const response = await fetch(apiUrl(`/work-sessions/${sessionId}`), {
-    headers: authHeaders(accessToken),
-  });
-  return parseJson<WorkSession>(response);
-}
-
-/**
  * Patch an existing remote work session.
  *
  * @param accessToken - Bearer JWT for the current user.
@@ -180,29 +159,6 @@ export async function restoreWorkSession(
     headers: authHeaders(accessToken),
   });
   return parseJson<WorkSession>(response);
-}
-
-/**
- * List all users' work sessions (admin-only).
- *
- * @param accessToken - Admin Bearer JWT.
- * @param params - Optional status and pagination filters.
- * @example
- * const _ = true;
- */
-export async function listAdminWorkSessions(
-  accessToken: string,
-  params: ListWorkSessionsParams = {},
-): Promise<WorkSessionListResponse> {
-  const query = new URLSearchParams();
-  if (params.status) query.set('status', params.status);
-  if (params.page) query.set('page', String(params.page));
-  if (params.limit) query.set('limit', String(params.limit));
-  const suffix = query.toString() ? `?${query.toString()}` : '';
-  const response = await fetch(adminUrl(`/work-sessions${suffix}`), {
-    headers: authHeaders(accessToken),
-  });
-  return parseJson<WorkSessionListResponse>(response);
 }
 
 /**

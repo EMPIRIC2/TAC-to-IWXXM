@@ -2,15 +2,6 @@
  * Fixed continent and sub-region markers for the live map.
  */
 
-import type { LivePlace } from '@/utils/liveMap';
-
-/**
- * How far the map is zoomed: continents, sub-regions, or stations.
- * @example
- * const _ = true;
- */
-export type PlotLevel = 'continent' | 'subregion' | 'station';
-
 type MapRegion = {
   name: string;
   continent: string;
@@ -19,18 +10,6 @@ type MapRegion = {
   east: number;
   north: number;
   anchor: [number, number];
-};
-
-/**
- * One continent or sub-region marker.
- * @example
- * const _ = true;
- */
-export type MapCluster = {
-  name: string;
-  count: number;
-  anchor: [number, number];
-  points: [number, number][];
 };
 
 const SUBREGIONS: MapRegion[] = [
@@ -144,77 +123,6 @@ const SUBREGIONS: MapRegion[] = [
   },
 ];
 
-const CONTINENT_ANCHORS: Record<string, [number, number]> = {
-  'North America': [45, -100],
-  'South America': [-15, -60],
-  Europe: [50, 10],
-  Africa: [5, 20],
-  Asia: [45, 90],
-  Oceania: [-25, 135],
-  Antarctica: [-75, 0],
-};
-
-/**
- * World, sub-region, or station drawing for a Leaflet zoom.
- *
- * @param zoom - Current map zoom
- * @returns Which markers to draw
- * @example
- * const _ = true;
- */
-/**
- * plotLevel.
- * @example
- * const _ = true;
- */
-export function plotLevel(zoom: number): PlotLevel {
-  if (zoom < 4) {
-    return 'continent';
-  }
-  if (zoom < 7) {
-    return 'subregion';
-  }
-  return 'station';
-}
-
-/**
- * Anchor for a continent cluster.
- *
- * @param continent - Continent name
- * @returns Fixed latitude and longitude
- * @example
- * const _ = true;
- */
-/**
- * continentAnchor.
- * @example
- * const _ = true;
- */
-export function continentAnchor(continent: string): [number, number] {
-  return CONTINENT_ANCHORS[continent] ?? [0, 0];
-}
-
-/**
- * Continent and sub-region names a guest can filter by.
- *
- * @returns Sorted names, including Antarctica
- * @example
- * const _ = true;
- */
-/**
- * regionFilterNames.
- * @example
- * const _ = true;
- */
-export function regionFilterNames(): string[] {
-  const names = new Set<string>(['Antarctica']);
-  for (const region of SUBREGIONS) {
-    names.add(region.name);
-    names.add(region.continent);
-  }
-  return [...names].sort((left, right) => left.localeCompare(right));
-}
-
 /**
  * Whether a coordinate sits inside a region box.
  *
@@ -283,40 +191,4 @@ export function placeRegion(
     return { name: 'Asia', continent: 'Asia', anchor: [latitude, longitude] };
   }
   return { name: 'Oceania', continent: 'Oceania', anchor: [latitude, longitude] };
-}
-
-/**
- * Group places into continent or sub-region clusters.
- *
- * @param places - Places already loaded for the view
- * @param level - Continent or sub-region
- * @returns One cluster per name that has places
- * @example
- * const _ = true;
- */
-/**
- * clusterPlaces.
- * @example
- * const _ = true;
- */
-export function clusterPlaces(
-  places: LivePlace[],
-  level: 'continent' | 'subregion',
-): MapCluster[] {
-  const groups = new Map<string, MapCluster>();
-  for (const place of places) {
-    const region = placeRegion(place.latitude, place.longitude);
-    const name = level === 'continent' ? region.continent : region.name;
-    const anchor =
-      level === 'continent' ? continentAnchor(region.continent) : region.anchor;
-    const point: [number, number] = [place.latitude, place.longitude];
-    const current = groups.get(name);
-    if (current) {
-      current.count += 1;
-      current.points.push(point);
-    } else {
-      groups.set(name, { name, count: 1, anchor, points: [point] });
-    }
-  }
-  return [...groups.values()];
 }

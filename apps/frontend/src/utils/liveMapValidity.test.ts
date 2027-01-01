@@ -5,9 +5,8 @@
  * [Corpus: product] F37
  */
 import { describe, expect, it } from 'vitest';
-import { filterPlaces, type LivePlace } from './liveMap';
+import type { LivePlace } from './liveMap';
 import {
-  defaultActiveReportsOn,
   isReportActiveNow,
   parseValidityStamp,
   placeIsActiveNow,
@@ -18,16 +17,8 @@ import {
 
 const NOW = Date.parse('2026-11-13T15:00:00Z');
 
-const identityFilters = {
-  country: 'all',
-  region: 'all',
-  time: 'full' as const,
-  phenomena: new Set<string>(),
-  now: NOW,
-  countryOf: () => undefined,
-  regionOf: () => ({ name: 'North America', continent: 'North America' }),
-  placeIsActiveNow,
-};
+const activePlaces = (places: LivePlace[]) =>
+  places.filter((one) => placeIsActiveNow(one, NOW));
 
 function place(
   product: string,
@@ -56,16 +47,8 @@ describe('liveMapValidity — success paths', () => {
       'TAF KJFK 131000Z 1300/1312 18010KT',
       '2026-11-13T10:00:00Z',
     );
-    const on = filterPlaces([active, expired], {
-      ...identityFilters,
-      activeOnly: true,
-    });
+    const on = activePlaces([active, expired]);
     expect(on).toEqual([active]);
-    const off = filterPlaces([active, expired], {
-      ...identityFilters,
-      activeOnly: false,
-    });
-    expect(off).toEqual([active, expired]);
   });
 
   it('S: SIGMET VALID range active at now is kept', () => {
@@ -134,7 +117,7 @@ describe('liveMapValidity — validation success/failure', () => {
       '2026-11-13T14:51:00Z',
     );
     expect(resolveReportValidity(metar.reports[0]!)).toBeNull();
-    const filtered = filterPlaces([metar], { ...identityFilters, activeOnly: true });
+    const filtered = activePlaces([metar]);
     expect(filtered).toEqual([]);
   });
 
@@ -172,7 +155,7 @@ describe('liveMapValidity — failure modes', () => {
       reports: [],
     };
     expect(placeIsActiveNow(empty, NOW)).toBe(false);
-    expect(filterPlaces([empty], { ...identityFilters, activeOnly: true })).toEqual([]);
+    expect(activePlaces([empty])).toEqual([]);
   });
 
   it('F: unreadable observed_at with TAC period → null', () => {
@@ -240,16 +223,6 @@ describe('liveMapValidity — failure modes', () => {
       Date.parse('2027-01-01T12:00:00Z'),
     );
   });
-
-  it('F: activeOnly without placeIsActiveNow callback excludes all', () => {
-    const active = place(
-      'taf',
-      'TAF KJFK 131200Z 1312/1412 18010KT',
-      '2026-11-13T12:00:00Z',
-    );
-    const { placeIsActiveNow: _drop, ...noCallback } = identityFilters;
-    expect(filterPlaces([active], { ...noCallback, activeOnly: true })).toEqual([]);
-  });
 });
 
 describe('liveMapValidity — mutation modes', () => {
@@ -261,29 +234,8 @@ describe('liveMapValidity — mutation modes', () => {
     );
     const metar = place('metar', 'METAR KJFK 131451Z 18012KT=', '2026-11-13T14:51:00Z');
     const set = [active, metar];
-    expect(filterPlaces(set, { ...identityFilters, activeOnly: true })).toEqual([
-      active,
-    ]);
-    expect(filterPlaces(set, { ...identityFilters, activeOnly: false })).toEqual(set);
-    expect(filterPlaces(set, { ...identityFilters, activeOnly: true })).toEqual([
-      active,
-    ]);
-  });
-
-  it('M: load new report set changes defaultActiveReportsOn', () => {
-    const metars = [
-      place('metar', 'METAR KJFK 131451Z 18012KT=', '2026-11-13T14:51:00Z'),
-    ];
-    expect(defaultActiveReportsOn(metars)).toBe(false);
-    const withTaf = [
-      ...metars,
-      place('taf', 'TAF KJFK 131200Z 1312/1412 18010KT', '2026-11-13T12:00:00Z'),
-    ];
-    expect(defaultActiveReportsOn(withTaf)).toBe(true);
-  });
-
-  it('M: clear reports → default off', () => {
-    expect(defaultActiveReportsOn([])).toBe(false);
+    expect(activePlaces(set)).toEqual([active]);
+    expect(activePlaces(set)).toEqual([active]);
   });
 });
 
@@ -326,16 +278,13 @@ describe('liveMapValidity — product × filter permutations', () => {
     ({ product, tac, active }) => {
       const row = place(product, tac, '2026-11-13T12:00:00Z');
       expect(placeIsActiveNow(row, NOW)).toBe(active);
-      const on = filterPlaces([row], { ...identityFilters, activeOnly: true });
+      const on = activePlaces([row]);
       expect(on).toEqual(active ? [row] : []);
-      const off = filterPlaces([row], { ...identityFilters, activeOnly: false });
-      expect(off).toEqual([row]);
     },
   );
 
   it('permute empty list × filter on/off', () => {
-    expect(filterPlaces([], { ...identityFilters, activeOnly: true })).toEqual([]);
-    expect(filterPlaces([], { ...identityFilters, activeOnly: false })).toEqual([]);
+    expect(activePlaces([])).toEqual([]);
   });
 
   it('permute with/without validity fields on same TAC', () => {

@@ -4,18 +4,13 @@
  * [Corpus: ui-style §Page frame] [Corpus: tests]
  */
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BETA_FEEDBACK_ISSUES_URL } from '@/utils/betaFeedback';
 import { BETA_PAGES_COPY } from '@/utils/betaPagesCopy';
-import {
-  BetaAlert,
-  BetaAlertCancel,
-  BetaAlertCancelButton,
-  BetaDrawer,
-} from './BetaDialogs';
+import { BetaAlert, BetaAlertCancelButton, BetaDrawer } from './BetaDialogs';
 import { useFocusReturn, whenClosed } from './betaDialogUtils';
 import { Chevron, CloseIcon, FilterIcon, LockIcon } from './BetaIcons';
 import {
@@ -353,9 +348,7 @@ describe('dialog focus return', () => {
             description="Sure?"
             testId="a"
             actions={
-              <BetaAlertCancel asChild>
-                <button type="button">Cancel</button>
-              </BetaAlertCancel>
+              <BetaAlertCancelButton testId="a-cancel">Cancel</BetaAlertCancelButton>
             }
           />
         ) : (
@@ -435,32 +428,6 @@ describe('BetaAlertCancelButton', () => {
 });
 
 describe('BetaAlert', () => {
-  it('asks before acting and closes on Cancel', async () => {
-    const onClose = vi.fn();
-    render(
-      <BetaAlert
-        open
-        onClose={onClose}
-        title="Close this incident?"
-        description="You can open it again later."
-        testId="incident-confirm"
-        actions={
-          <BetaAlertCancel asChild>
-            <button type="button">Cancel</button>
-          </BetaAlertCancel>
-        }
-      >
-        <p>Heading</p>
-      </BetaAlert>,
-    );
-    const dialog = screen.getByRole('alertdialog', { name: 'Close this incident?' });
-    expect(dialog).toHaveAccessibleDescription('You can open it again later.');
-    expect(dialog).not.toHaveClass('bp-alert--narrow');
-    expect(screen.getByText('Heading')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
   it('can be narrow and stays put when told it is open again', () => {
     render(
       <BetaAlert

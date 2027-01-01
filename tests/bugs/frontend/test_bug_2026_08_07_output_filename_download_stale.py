@@ -14,15 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "apps" / "frontend" / "src"
-OUTPUT_FILENAME = FRONTEND / "utils" / "outputFilename.ts"
 WORK_DOWNLOADS = FRONTEND / "utils" / "workDownloads.ts"
 RETIRED_DOWNLOAD_NAME = FRONTEND / "hooks" / "fileConverterDownloadName.ts"
-
-
-def test_bug_2026_08_07_manual_download_helper_exported() -> None:
-    """Helper derives download XML name from the *current* field (not baked name)."""
-    src = OUTPUT_FILENAME.read_text(encoding="utf-8")
-    assert "export function manualDownloadXmlName" in src
 
 
 def test_bug_2026_08_07_download_uses_current_output_name() -> None:

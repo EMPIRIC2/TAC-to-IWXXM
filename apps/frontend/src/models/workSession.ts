@@ -35,17 +35,3 @@ export interface WorkSessionConversionLog {
 export type WorkSessionConversionParams = StoredConverterPreferences & {
   [key: string]: unknown;
 };
-
-/**
- * Convert API result fragment stored on a work session.
- * @example
- * const _ = true;
- */
-export interface WorkSessionConvertResult {
-  content?: string;
-  iwxxm_xml?: string;
-  xml?: string;
-  tac_input?: string | null;
-  ok?: boolean;
-  [key: string]: unknown;
-}

@@ -15,13 +15,7 @@
         "vite.tunnel.config.ts"
       ],
       "project": ["src/**/*.{ts,tsx}", "*.{ts,mjs}"],
-      "ignoreDependencies": [
-        "@codemirror/commands",
-        "@codemirror/language",
-        "tailwindcss",
-        "tw-animate-css",
-        "@stryker-mutator/api"
-      ]
+      "ignoreDependencies": ["tailwindcss", "tw-animate-css", "@stryker-mutator/api"]
     },
     "apps/e2e": {
       "entry": ["*.e2e.spec.ts"],
@@ -39,6 +33,5 @@
   },
   "ignoreIssues": {
     "apps/frontend/src/**": ["exports", "types", "nsExports", "nsTypes", "duplicates"]
-  },
-  "ignore": ["apps/frontend/src/app/components/figma/ImageWithFallback.tsx"]
+  }
 }

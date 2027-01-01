@@ -2,11 +2,7 @@
  * Unit tests for F6.e TAC product auto-detect helpers.
  */
 import { describe, expect, it } from 'vitest';
-import {
-  detectTacProduct,
-  isConvertProductSelection,
-  resolveConvertProduct,
-} from './tacProduct';
+import { detectTacProduct, resolveConvertProduct } from './tacProduct';
 
 describe('detectTacProduct', () => {
   it('detects SPECI before METAR default', () => {
@@ -77,15 +73,6 @@ describe('resolveConvertProduct', () => {
 
   it('returns IWXXM when selected (F7.t / #1003)', () => {
     expect(resolveConvertProduct('IWXXM', 'METAR KJFK 121851Z')).toBe('IWXXM');
-  });
-});
-
-describe('isConvertProductSelection', () => {
-  it('accepts auto, TAC products, and IWXXM', () => {
-    expect(isConvertProductSelection('auto')).toBe(true);
-    expect(isConvertProductSelection('METAR')).toBe(true);
-    expect(isConvertProductSelection('IWXXM')).toBe(true);
-    expect(isConvertProductSelection('not-a-product')).toBe(false);
   });
 });
 

@@ -11,10 +11,8 @@ import {
   normalizeResultsDrawerHeight,
   parseLiveConvertLayout,
   readLiveConvertLayout,
-  resizePanePair,
   shellFrameClass,
   useLiveConvertLayout,
-  useWideConvertPanes,
   writeLiveConvertLayout,
 } from './liveConvertLayout';
 import { VERTICAL_RESIZE_MAX_PX, VERTICAL_RESIZE_MIN_PX } from './verticalResize';
@@ -35,11 +33,6 @@ describe('liveConvertLayout', () => {
     expect(normalizePaneWidths(['a', 40, 40])).toEqual([34, 27, 39]);
     expect(normalizePaneWidths([10, 45, 45])).toEqual([34, 27, 39]);
     expect(normalizePaneWidths([50, 25, 25])).toEqual([50, 25, 25]);
-    const start: [number, number, number] = [34, 27, 39];
-    expect(resizePanePair(start, 0, 2)).toEqual([36, 25, 39]);
-    expect(resizePanePair(start, 0, -30)).toBe(start);
-    expect(resizePanePair(start, 1, 2)).toEqual([34, 29, 37]);
-    expect(resizePanePair(start, 1, -20)).toBe(start);
   });
 
   it('reads stored density and wrapping', () => {
@@ -153,22 +146,14 @@ describe('liveConvertLayout', () => {
       },
       dispatchEvent: () => true,
     })) as unknown as typeof window.matchMedia;
-
-    const wide = renderHook(() => useWideConvertPanes());
-    expect(wide.result.current).toBe(false);
     matches = true;
     act(() => listener?.());
-    expect(wide.result.current).toBe(true);
-    wide.unmount();
 
     const missing = window.matchMedia;
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: undefined,
     });
-    const narrow = renderHook(() => useWideConvertPanes());
-    expect(narrow.result.current).toBe(false);
-    narrow.unmount();
     window.matchMedia = missing;
     window.matchMedia = originalMatch;
   });

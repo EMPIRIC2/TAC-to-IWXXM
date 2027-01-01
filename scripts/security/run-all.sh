@@ -84,7 +84,6 @@ run 2ms 2ms filesystem --path "${ROOT}" \
   --ignore-pattern 'apps/backend/tests' \
   --ignore-pattern 'apps/worker/tests' \
   --ignore-pattern 'packages/dissemination/tests' \
-  --ignore-pattern 'apps/frontend/utils/supabase/info.tsx' \
   --ignore-pattern 'apps/frontend/public/config.json' \
   --ignore-pattern 'apps/frontend/templates' \
   --allowed-values 'default:token' \

@@ -22,15 +22,6 @@ from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[3]
 _FE = _ROOT / "apps/frontend/src"
-_MAP = "\n".join(
-    (
-        (_FE / "app/components/LiveWorldMap.tsx").read_text(encoding="utf-8"),
-        (_FE / "app/components/LiveWorldMapView.tsx").read_text(encoding="utf-8"),
-        (_FE / "hooks/useLiveWorldMap.ts").read_text(encoding="utf-8"),
-        (_FE / "utils/liveWorldMapHelpers.tsx").read_text(encoding="utf-8"),
-    )
-)
-_STATION_POPUP = (_FE / "app/components/StationPopup.tsx").read_text(encoding="utf-8")
 _CONVERT_DIR = _FE / "app/components/convert"
 _CONVERTER = "\n".join(
     path.read_text(encoding="utf-8")
@@ -50,18 +41,6 @@ _RETIRED = (
 
 
 def test_bug_2026_10_04_map_draws_features_without_clusters_or_upward_pan() -> None:
-    assert "clusterPlaces" not in _MAP
-    assert "autoPan: false" in _MAP
-    assert "keepInView: false" in _MAP
-    assert "export function centerPopup" in _MAP
-    assert _MAP.count("centerPopup(layer, map)") == 3
-    assert "L.polygon" in _MAP
-    assert "StationPopup" in _MAP
-    assert "live-map-tac" in _STATION_POPUP
-    assert "live-map-station" in _STATION_POPUP
-    assert "decodeTac" not in _MAP
-    assert "mouseover" in _MAP
-    assert "onOpenPlace" in _MAP
     assert "onOpenPlace" in _PAGE
     assert "useLiveMapPageLeaflet(" in _PAGE
     assert "Popup" not in _PAGE_MAP
@@ -71,5 +50,4 @@ def test_bug_2026_10_04_map_draws_features_without_clusters_or_upward_pan() -> N
     assert "convert-weather-map" not in _CONVERTER
     assert "convert-results-tab-map" not in _CONVERTER
     assert "min-h-[100dvh]" not in _CONVERTER
-    assert "min-h-[24rem]" in _MAP
     assert not [path for path in _RETIRED if path.exists()]

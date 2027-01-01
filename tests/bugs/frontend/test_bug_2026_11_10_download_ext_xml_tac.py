@@ -14,30 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "apps" / "frontend" / "src"
-OUTPUT_FILENAME = FRONTEND / "utils" / "outputFilename.ts"
-OUTPUT_FILENAME_TEST = FRONTEND / "utils" / "outputFilename.test.ts"
 WORK_DOWNLOADS = FRONTEND / "utils" / "workDownloads.ts"
 UI_REPRO = FRONTEND / "app" / "components" / "convert" / "ConvertPage.test.tsx"
 RETIRED_UI_REPRO = FRONTEND / "test" / "bug-2026-11-10-download-ext-xml-tac.test.tsx"
-
-
-def test_bug_2026_11_10_helpers_exported() -> None:
-    """TAC/IWXXM extension helpers and ZIP pair aligner must exist."""
-    src = OUTPUT_FILENAME.read_text(encoding="utf-8")
-    assert "export function toIwxxmDownloadName" in src
-    assert "export function toTacSourceName" in src
-    assert "export function alignConversionZipPairs" in src
-    assert "export function uniquifyZipMemberNames" in src
-
-
-def test_bug_2026_11_10_unit_tests_cover_success_and_failure() -> None:
-    """Unit suite must assert success mapping and failure/collision modes."""
-    src = OUTPUT_FILENAME_TEST.read_text(encoding="utf-8")
-    assert "toTacSourceName" in src
-    assert "alignConversionZipPairs" in src
-    assert "failure" in src.lower() or "collision" in src.lower()
-    assert "bulletin_report_1.xml" in src
-    assert "never returns .xml" in src or "not.toMatch(/\\.xml$/i)" in src
 
 
 def test_bug_2026_11_10_downloads_write_xml_members() -> None:

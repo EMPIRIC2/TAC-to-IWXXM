@@ -8,7 +8,6 @@ dockerfile.security.missing-user.missing-user	apps/worker/docker/Dockerfile
 dockerfile.security.missing-user.missing-user	packages/dissemination/docker/f19-harness/Dockerfile
 generic.secrets.security.detected-generic-api-key.detected-generic-api-key	docs/guides/OPENAIP_INTEGRATION_PLAN.md
 generic.secrets.security.detected-generic-api-key.detected-generic-api-key	docs/integration/OPENAIP.md
-generic.secrets.security.detected-jwt-token.detected-jwt-token	apps/frontend/utils/supabase/info.tsx
 python.lang.compatibility.python37.python37-compatibility-importlib2	packages/iwxxm-validate/src/iwxxm_validate/policy.py
 python.lang.compatibility.python37.python37-compatibility-importlib2	packages/tac-decoding/src/tac_decoding/catalog.py
 python.lang.compatibility.python37.python37-compatibility-importlib2	packages/tac-decoding/src/tac_decoding/glossary.py

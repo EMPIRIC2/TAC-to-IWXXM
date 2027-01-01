@@ -44,7 +44,6 @@ REQUIRED_APPROVED_OMITS = frozenset(
 # Executable FE modules that must be listed for removal (not approved excludes).
 FE_EXECUTABLE_EXCLUDES = frozenset(
     {
-        "src/utils/tacEditorSpans.ts",
         "src/app/components/convert/ConvertInputPanel.tsx",
         "src/utils/gunzip.ts",
         "src/app/App.tsx",

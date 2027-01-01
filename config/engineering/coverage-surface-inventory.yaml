@@ -147,7 +147,6 @@ surfaces:
     # TacEditor.tsx was retired in UI redesign phase 2 (FR-085); its replacement
     # is the editor in convert/ConvertInputPanel.tsx.
     executable_excludes_to_remove:
-      - src/utils/tacEditorSpans.ts
       - src/app/components/convert/ConvertInputPanel.tsx
       - src/utils/gunzip.ts
       - src/app/App.tsx

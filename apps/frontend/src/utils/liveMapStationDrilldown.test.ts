@@ -9,9 +9,6 @@ import {
   extractMetarTrendFragment,
   extractTafOutlookSnippet,
   latestReportForProduct,
-  selectedLayerQueryStationsMode,
-  speciIntroducedSinceMetar,
-  stationClustersFromPlaces,
 } from './liveMapStationDrilldown';
 import type { StationCluster } from './liveMapStationCluster';
 
@@ -35,43 +32,13 @@ function cluster(members: LivePlace[]): StationCluster {
 }
 
 describe('liveMapStationDrilldown — success paths', () => {
-  it('always includes METAR/SPECI/TAF in stations mode query', () => {
-    const q = selectedLayerQueryStationsMode(new Set(['sigmet']), [
-      'metar',
-      'speci',
-      'taf',
-      'sigmet',
-    ]);
-    expect(q).toContain('metar');
-    expect(q).toContain('speci');
-    expect(q).toContain('taf');
-    expect(q).not.toContain('sigmet');
-  });
-
   it('picks newest report per product', () => {
     const c = cluster([
       place('metar', 'A', '2026-01-01T10:00:00Z'),
       place('metar', 'B', '2026-01-01T12:00:00Z'),
+      place('metar', 'C', '2026-01-01T11:00:00Z'),
     ]);
     expect(latestReportForProduct(c, 'metar')?.report.tac).toBe('B');
-  });
-
-  it('lists SPECI newer than routine METAR', () => {
-    const c = cluster([
-      place('metar', 'M', '2026-01-01T10:00:00Z'),
-      {
-        place_key: 'KJFK',
-        product: 'speci',
-        latitude: 40.6,
-        longitude: -73.7,
-        reports: [
-          { tac: 'S2', observed_at: '2026-01-01T12:00:00Z' },
-          { tac: 'S1', observed_at: '2026-01-01T11:00:00Z' },
-          { tac: 'S0', observed_at: '2026-01-01T09:00:00Z' },
-        ],
-      },
-    ]);
-    expect(speciIntroducedSinceMetar(c).map((r) => r.tac)).toEqual(['S2', 'S1']);
   });
 
   it('compares METAR TREND and TAF outlook', () => {
@@ -96,11 +63,6 @@ describe('liveMapStationDrilldown — failure / empty', () => {
     const c = cluster([place('taf', 'T', '2026-01-01T10:00:00Z')]);
     expect(latestReportForProduct(c, 'metar')).toBeNull();
   });
-
-  it('handles empty cluster SPECI list', () => {
-    const c = cluster([place('metar', 'M', '2026-01-01T10:00:00Z')]);
-    expect(speciIntroducedSinceMetar(c)).toEqual([]);
-  });
 });
 
 describe('liveMapStationDrilldown — validation', () => {
@@ -124,15 +86,5 @@ describe('liveMapStationDrilldown — validation', () => {
     const alignedMetar = `METAR X TREND ${fragment} =`;
     const alignedTaf = `TAF A B C D E F G ${fragment}`;
     expect(compareMetarTrendToTafOutlook(alignedMetar, alignedTaf).differs).toBe(false);
-  });
-
-  it('stationClustersFromPlaces mirrors clusterByStation', () => {
-    const places = [
-      place('metar', 'M', '2026-01-01T10:00:00Z'),
-      place('taf', 'T', '2026-01-01T10:00:00Z'),
-    ];
-    const clusters = stationClustersFromPlaces(places);
-    expect(clusters).toHaveLength(1);
-    expect(clusters[0]?.stationKey).toBe('KJFK');
   });
 });

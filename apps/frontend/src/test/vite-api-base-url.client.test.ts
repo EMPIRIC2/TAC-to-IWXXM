@@ -4,7 +4,7 @@
  * RED until T6.3 implements ../utils/apiBase and migrates api.ts / authService.ts.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { getApiBaseUrl, apiUrl, authUrl, adminUrl } from '../utils/apiBase';
+import { getApiBaseUrl, apiUrl } from '../utils/apiBase';
 
 const DEFAULT_DEV_API = 'http://localhost:18001';
 
@@ -59,50 +59,6 @@ describe('VITE_API_BASE_URL client', () => {
     it('normalizes API paths without a leading slash', () => {
       vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
       expect(apiUrl('convert')).toBe('https://api.example.onrender.com/api/v1/convert');
-    });
-  });
-
-  describe('authUrl', () => {
-    it('builds auth routes on the same host as API calls', () => {
-      vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
-      expect(authUrl('/login')).toBe('https://api.example.onrender.com/auth/login');
-      expect(authUrl('/auth/refresh')).toBe(
-        'https://api.example.onrender.com/auth/refresh',
-      );
-    });
-
-    it('normalizes auth paths without a leading slash', () => {
-      vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
-      expect(authUrl('refresh')).toBe('https://api.example.onrender.com/auth/refresh');
-    });
-  });
-
-  describe('adminUrl', () => {
-    it('builds admin routes on the same host as auth and API calls', () => {
-      vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
-      expect(adminUrl('/settings')).toBe(
-        'https://api.example.onrender.com/admin/settings',
-      );
-      expect(adminUrl('/all-users')).toBe(
-        'https://api.example.onrender.com/admin/all-users',
-      );
-    });
-
-    it('normalizes admin paths without a leading slash', () => {
-      vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
-      expect(adminUrl('stats')).toBe('https://api.example.onrender.com/admin/stats');
-    });
-
-    it('avoids double slashes when VITE_API_BASE_URL has a trailing slash', () => {
-      vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com/');
-      expect(adminUrl('/stats')).toBe('https://api.example.onrender.com/admin/stats');
-    });
-
-    it('accepts paths that already include /admin', () => {
-      vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.onrender.com');
-      expect(adminUrl('/admin/settings')).toBe(
-        'https://api.example.onrender.com/admin/settings',
-      );
     });
   });
 

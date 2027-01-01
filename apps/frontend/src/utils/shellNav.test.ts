@@ -23,7 +23,6 @@ import {
   SHELL_SIGN_OUT_LABEL,
   SHELL_SIGN_OUT_SCOPES,
   SHELL_SIGNED_IN_NOTE,
-  isShellPrimaryView,
   shellNavItemName,
   visibleShellNavItems,
 } from './shellNav';
@@ -126,19 +125,6 @@ describe('side menu data', () => {
     expect(SHELL_GITHUB_URL).toBe('https://github.com/EMPIRIC2/TAC-to-IWXXM');
     expect(SHELL_PYPI_URL).toBe('https://pypi.org/project/tac2iwxxm/');
   });
-});
-
-describe('isShellPrimaryView', () => {
-  it.each(Object.keys(SHELL_NAV_LABELS) as AppView[])('accepts %s', (view) => {
-    expect(isShellPrimaryView(view)).toBe(true);
-  });
-
-  it.each(['login', 'register', 'verify', 'callback', 'reset', 'notFound'] as const)(
-    'rejects %s',
-    (view) => {
-      expect(isShellPrimaryView(view)).toBe(false);
-    },
-  );
 });
 
 describe('visibleShellNavItems', () => {

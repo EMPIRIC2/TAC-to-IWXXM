@@ -2,8 +2,7 @@
  * Same-station clustering for live map pins. [Corpus: product] F37
  */
 
-import { formatObservedAt, productLabel, type LivePlace } from '@/utils/liveMap';
-import { LIVE_MAP_CLUSTER_COUNT } from '@/utils/liveMapTacLayers';
+import { type LivePlace } from '@/utils/liveMap';
 
 /**
  * One originating station with every loaded point product at that key.
@@ -15,18 +14,6 @@ export type StationCluster = {
   latitude: number;
   longitude: number;
   members: LivePlace[];
-};
-
-/**
- * One selectable report row inside a same-station popup.
- * @example
- * const _ = true;
- */
-export type ClusterReportChoice = {
-  id: string;
-  place: LivePlace;
-  reportIndex: number;
-  label: string;
 };
 
 /**
@@ -81,78 +68,4 @@ export function clusterByStation(places: readonly LivePlace[]): StationCluster[]
       members,
     };
   });
-}
-
-/**
- * Flatten every report in a cluster into picker rows (newest first per place).
- *
- * @param cluster - Station cluster
- * @returns Ordered choices
- * @example
- * const _ = true;
- */
-/**
- * clusterReportChoices.
- * @example
- * const _ = true;
- */
-export function clusterReportChoices(cluster: StationCluster): ClusterReportChoice[] {
-  const rows: ClusterReportChoice[] = [];
-  for (const place of cluster.members) {
-    place.reports.forEach((report, reportIndex) => {
-      rows.push({
-        id: `${place.place_key}-${place.product}-${report.observed_at}-${reportIndex}`,
-        place,
-        reportIndex,
-        label: `${productLabel(place.product)} · ${formatObservedAt(report.observed_at)}`,
-      });
-    });
-  }
-  return rows;
-}
-
-/**
- * Accessible summary for a multi-report cluster marker.
- *
- * @param cluster - Station cluster
- * @returns Aria label
- * @example
- * const _ = true;
- */
-/**
- * clusterAriaLabel.
- * @example
- * const _ = true;
- */
-export function clusterAriaLabel(cluster: StationCluster): string {
-  const count = clusterReportChoices(cluster).length;
-  if (count <= 1) {
-    return cluster.stationKey;
-  }
-  return `${cluster.stationKey}, ${count} ${LIVE_MAP_CLUSTER_COUNT}`;
-}
-
-/**
- * Narrow a place to the single report the operator picked.
- *
- * @param place - Source place
- * @param reportIndex - Report index
- * @returns Place with one report, or null when missing
- * @example
- * const _ = true;
- */
-/**
- * placeWithReportIndex.
- * @example
- * const _ = true;
- */
-export function placeWithReportIndex(
-  place: LivePlace,
-  reportIndex: number,
-): LivePlace | null {
-  const report = place.reports[reportIndex];
-  if (!report) {
-    return null;
-  }
-  return { ...place, reports: [report] };
 }

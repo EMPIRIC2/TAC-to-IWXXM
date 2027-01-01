@@ -18,9 +18,6 @@ export const BETA_FEEDBACK_HELP =
 /** Accessible name for the feedback link. */
 export const BETA_FEEDBACK_LINK_LABEL = 'Send beta feedback on GitHub';
 
-/** Footer control label. */
-export const FEEDBACK_BUTTON_LABEL = 'Feedback';
-
 /** Accessible name for the footer Feedback control. */
 export const FEEDBACK_OPEN_LABEL = 'Open feedback';
 
