@@ -20,7 +20,6 @@ Index: [docs/README.md](docs/README.md). Writing rules:
 | **product** | Project definition and behavioral requirements | [docs/product-requirements.md](docs/product-requirements.md) (+ this file §Product feature index mirror) | Scope (feature `F*` / milestone `M*`); reject out-of-list work |
 | **fr** | Behavioral FR matrix (rebaseline) | [docs/functional-requirements.csv](docs/functional-requirements.csv) | Authoritative keep/change/drop FR rows for EV-requirements-baseline-csv |
 | **nfr** | Technical NFR matrix (rebaseline) | [docs/non-functional-requirements.csv](docs/non-functional-requirements.csv) | Authoritative NFR rows for EV-requirements-baseline-csv |
-| **test-modes** | Requirement × mode grid | [docs/test-mode-matrix.csv](docs/test-mode-matrix.csv) | Modes that must be covered per FR/NFR |
 | **journeys** | End-user journeys | [docs/user-journeys.csv](docs/user-journeys.csv) + [docs/user-journeys.md](docs/user-journeys.md) | End-to-end / verify-impl sign-off (`UJ-*`) |
 | **ui-style** | Living operator UI style guide | [docs/ui-style-guide.md](docs/ui-style-guide.md) | UI/UX tweak norms; cite when polishing the frontend |
 | **system-spec** | Architecture, components, constraints | [docs/architecture.md](docs/architecture.md) | Design parity vs `apps/` + `packages/` + `vendor/` |
@@ -87,7 +86,7 @@ This section mirrors feature ids for quick agent load.
 | F8 | Near-realtime TAC ingest → IWXXM gate | Implemented |
 | F9 | Value-aware live decode + plain-language summary | Done (Code names dictionary deepen) |
 | F10 | Workbench preview clarity (IWXXM pane + lint UX) | Done |
-| F11 | Validation stack perf + msgspec HTTP + XSD codegen | Implemented |
+| F11 | Validation stack perf + msgspec HTTP (XSD codegen removed, D-053) | Implemented |
 | F12 | Publishable TAC product validation (`tac-validate`) | Implemented |
 | F13 | Fast IWXXM validate (Rust + Schematron + PyPI) | Implemented |
 | F14 | Publish `tac2iwxxm` + validate extras + PyPI/release CI | Implemented |

@@ -29,8 +29,6 @@ dev = [
   "httpx2==2.4.0",
   "respx==0.23.1",
   "maturin==1.14.1",
-  "xsdata[cli]==26.2",
-  "xsdata-pydantic==24.5",
   "metar-shared",
   "metar-backend",
   "metar-worker",
@@ -91,8 +89,6 @@ exclude = [
   "vendor",
   "apps/frontend/dist",
   "frontend/dist",
-  # generated xsdata trees (T3.7)
-  "packages/shared/src/metar_shared/iwxxm_xsd/v*",
   # tac2iwxxm split parts/shared/loaders exec'd into package ns (EV-tac2iwxxm-models-split)
   # Public types come from sibling __init__.pyi stubs.
   "packages/tac2iwxxm/src/tac2iwxxm/**/_part*.py",
@@ -157,8 +153,6 @@ branch = true
 source = ["apps", "packages"]
 omit = [
   "**/tests/**",
-  # generated xsdata trees (T3.7)
-  "*/iwxxm_xsd/v*/**",
 ]
 
 [tool.coverage.report]
@@ -175,7 +169,6 @@ exclude = [
   "**/conftest.py",
   "**/__pycache__/**",
   "**/migrations/**",
-  "**/iwxxm_xsd/v*/**",
   "**/rust/**",
   "**/*.egg-info/**",
 ]
@@ -201,9 +194,6 @@ src = [
   "tests",
 ]
 extend-exclude = [
-  # generated xsdata output (only exclusion) — regenerate via make codegen-iwxxm-xsd
-  "packages/shared/src/metar_shared/iwxxm_xsd",
-  "packages/shared/src/metar_shared/iwxxm_xsd/v*",
   # Exec-chunk package stubs (Any-heavy API surface for basedpyright)
   "**/*.pyi",
 ]

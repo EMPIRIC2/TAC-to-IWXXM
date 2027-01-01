@@ -10,7 +10,7 @@
 #   For monorepo ``packages/*/src/<pkg>``, pytest-gremlins only strips a *leading*
 #   ``src/`` when mapping file→module. Targets that need real ``<pkg>.…`` imports
 #   (tac2iwxxm, soft-preview-incomplete) set GREMLIN_ROOTDIR to the package root.
-# Exclusions (Rust / e2e / generated xsdata): [tool.pytest-gremlins] in root pyproject.toml
+# Exclusions (Rust / e2e): [tool.pytest-gremlins] in root pyproject.toml
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

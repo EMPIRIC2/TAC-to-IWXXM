@@ -45,7 +45,6 @@ def _restore_iwxxm_validate() -> None:
             [str(ROOT / "artifacts" / "empty-quality")],
         ),
         ("scripts/ci/generate_quality_metrics.py", []),
-        ("scripts/codegen/iwxxm_xsd.py", ["--check"]),
         ("scripts/bench/validation_stack.py", []),
         ("scripts/iwxxm/codelist_uri_drift.py", []),
         ("scripts/iwxxm/iwxxm_us_compat_gate.py", []),

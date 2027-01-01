@@ -36,7 +36,6 @@ REQUIRED_SURFACE_IDS = frozenset(
 REQUIRED_APPROVED_OMITS = frozenset(
     {
         "vendor",
-        "iwxxm_xsd_generated",
         "bugs",
         "e2e-playwright",
     }

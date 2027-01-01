@@ -40,17 +40,12 @@ def test_load_allowlist_strips_comments(
 
 @pytest.mark.unit
 def test_is_excluded_generated_and_ui(budget: Any, tmp_path: Path) -> None:
-    """Generated OpenAPI, iwxxm_xsd, and shadcn ui paths are excluded."""
+    """Generated OpenAPI and shadcn ui paths are excluded."""
     root = tmp_path
     (root / "apps/frontend/src/generated").mkdir(parents=True)
     openapi = root / "apps/frontend/src/generated/openapi.d.ts"
     openapi.write_text("x\n", encoding="utf-8")
     assert budget.is_excluded(openapi, root)
-
-    xsd = root / "packages/shared/src/metar_shared/iwxxm_xsd/v1/foo.py"
-    xsd.parent.mkdir(parents=True)
-    xsd.write_text("x\n", encoding="utf-8")
-    assert budget.is_excluded(xsd, root)
 
     ui = root / "apps/frontend/src/app/components/ui/sidebar.tsx"
     ui.parent.mkdir(parents=True)

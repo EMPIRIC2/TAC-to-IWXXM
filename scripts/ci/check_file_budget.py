@@ -4,7 +4,7 @@
 Rules:
   - Budget: 500 physical lines (newline count).
   - Paths on scripts/ci/policy/file-budget-allowlist.txt may exceed the budget (grandfathered).
-  - Fixed exclusions: generated iwxxm_xsd, frontend generated/, shadcn components/ui/,
+  - Fixed exclusions: frontend generated/, shadcn components/ui/,
     build/coverage/vendor trees.
 
 Usage:
@@ -33,7 +33,6 @@ EXCLUDE_DIR_NAMES = {
     "__pycache__",
     "target",
     "htmlcov",
-    "iwxxm_xsd",
     "generated",
     ".tox",
     "coverage",

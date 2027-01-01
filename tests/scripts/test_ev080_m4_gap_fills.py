@@ -6,12 +6,11 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import ModuleType
 
 import pytest
 from scripts.bench import validation_stack as validation_stack_mod
 from scripts.ci import format_coverage_pr_comment as coverage_comment_mod
-from scripts.codegen import iwxxm_xsd as iwxxm_mod
 from scripts.deploy import trigger_render_image_deploy as deploy_mod
 from scripts.ops import verify_supabase_to_do_migrate as verify_mod
 from scripts.ops.run_supabase_to_do_migrate import copy_table_rows
@@ -47,130 +46,6 @@ def test_package_label_packages_value_error_fallback(tmp_path: Path) -> None:
     tricky.parent.mkdir(parents=True)
     tricky.touch()
     assert coverage_comment_mod.package_label(tricky, root) == "foo"
-
-
-def _fake_xsdata_transformer(
-    monkeypatch: pytest.MonkeyPatch,
-    pkg_dir: Path,
-    *,
-    py_body: str = "field(default=1, default=1)\n",
-) -> None:
-    class _FakeTransformer:
-        def __init__(self, config: object | None = None) -> None:
-            self.config = config
-
-        def process(self, urls: list[str]) -> None:
-            pkg_dir.mkdir(parents=True, exist_ok=True)
-            (pkg_dir / "generated.py").write_text(py_body, encoding="utf-8")
-
-    fake_cfg = SimpleNamespace(
-        output=SimpleNamespace(
-            package="",
-            format="pydantic",
-            structure_style="filenames",
-            docstring_style="numpy",
-            max_line_length=120,
-            relative_imports=True,
-            include_header=True,
-        )
-    )
-
-    monkeypatch.setattr(
-        "xsdata.codegen.transformer.ResourceTransformer",
-        _FakeTransformer,
-    )
-    monkeypatch.setattr(
-        "xsdata.models.config.GeneratorConfig",
-        SimpleNamespace(create=lambda: fake_cfg),
-    )
-    monkeypatch.setattr("xsdata.models.config.OutputFormat", lambda value: value)
-    monkeypatch.setattr(
-        "xsdata.models.config.StructureStyle",
-        SimpleNamespace(FILENAMES="filenames"),
-    )
-    monkeypatch.setattr(
-        "xsdata.models.config.DocstringStyle",
-        SimpleNamespace(NUMPY="numpy"),
-    )
-
-
-def _iwxxm_vendor(tmp_path: Path) -> Path:
-    vendor_iwxxm = tmp_path / "vendor" / "schemas" / "iwxxm"
-    version_dir = vendor_iwxxm / "2025-2" / "IWXXM"
-    version_dir.mkdir(parents=True)
-    (version_dir / "metarSpeci.xsd").write_text("<xsd/>", encoding="utf-8")
-    return vendor_iwxxm
-
-
-def test_fix_duplicate_field_defaults_noop_branch(tmp_path: Path) -> None:
-    src = tmp_path / "clean.py"
-    src.write_text("x = 1\n", encoding="utf-8")
-    assert iwxxm_mod.fix_duplicate_field_defaults(tmp_path) == 0
-
-
-def test_generate_version_rmtree_existing_out_dir(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    vendor_iwxxm = _iwxxm_vendor(tmp_path)
-    monkeypatch.setattr(iwxxm_mod, "VENDOR_IWXXM", vendor_iwxxm)
-    monkeypatch.setattr(iwxxm_mod, "REPO_ROOT", tmp_path)
-
-    out_root = tmp_path / "src" / "metar_shared" / "iwxxm_xsd"
-    pkg_dir = out_root / "v2025_2"
-    pkg_dir.mkdir(parents=True)
-    (pkg_dir / "stale.py").write_text("stale\n", encoding="utf-8")
-
-    removed: list[Path] = []
-    real_rmtree = iwxxm_mod.shutil.rmtree
-
-    def _rmtree(path: Path) -> None:
-        removed.append(path)
-        real_rmtree(path)
-
-    monkeypatch.setattr(iwxxm_mod.shutil, "rmtree", _rmtree)
-    _fake_xsdata_transformer(monkeypatch, pkg_dir, py_body="x = 1\n")
-
-    summary = iwxxm_mod.generate_version(
-        "2025-2", entry="metarSpeci.xsd", out_root=out_root
-    )
-    assert removed == [pkg_dir]
-    assert summary["py_files"] >= 1
-
-
-def test_generate_version_output_rel_value_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    vendor_iwxxm = _iwxxm_vendor(tmp_path)
-    monkeypatch.setattr(iwxxm_mod, "VENDOR_IWXXM", vendor_iwxxm)
-    monkeypatch.setattr(iwxxm_mod, "REPO_ROOT", tmp_path / "other-root")
-
-    out_root = tmp_path / "src" / "metar_shared" / "iwxxm_xsd"
-    pkg_dir = out_root / "v2025_2"
-    _fake_xsdata_transformer(monkeypatch, pkg_dir, py_body="x = 1\n")
-
-    summary = iwxxm_mod.generate_version(
-        "2025-2", entry="metarSpeci.xsd", out_root=out_root
-    )
-    assert summary["output"] == str(pkg_dir)
-
-
-def test_generate_version_fixup_prints_stderr(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    vendor_iwxxm = _iwxxm_vendor(tmp_path)
-    monkeypatch.setattr(iwxxm_mod, "VENDOR_IWXXM", vendor_iwxxm)
-    monkeypatch.setattr(iwxxm_mod, "REPO_ROOT", tmp_path)
-
-    out_root = tmp_path / "src" / "metar_shared" / "iwxxm_xsd"
-    pkg_dir = out_root / "v2025_2"
-    _fake_xsdata_transformer(monkeypatch, pkg_dir)
-
-    summary = iwxxm_mod.generate_version(
-        "2025-2", entry="metarSpeci.xsd", out_root=out_root
-    )
-    err = capsys.readouterr().err
-    assert summary["py_files"] >= 1
-    assert "fixed duplicate default=" in err
 
 
 def test_trigger_image_deploy_rest_not_suspended_continues() -> None:
