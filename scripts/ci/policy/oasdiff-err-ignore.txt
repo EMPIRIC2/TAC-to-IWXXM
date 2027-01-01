@@ -127,3 +127,14 @@ POST /api/v1/validate removed the required property `issues/items/layer` from th
 POST /api/v1/validate removed the required property `issues/items/level` from the response with the `200` status
 POST /api/v1/validate removed the required property `version` from the response with the `200` status
 POST /api/v1/validate request body became required
+
+# FR-061 / FR-088: a work session can now be a VONA, which was stored as SIGMET.
+# These six answers can hold `vona`. Clear these lines after the pull request is
+# on stage. [Corpus: fr FR-061 FR-088] [Corpus: api]
+
+DELETE /api/v1/work-sessions/{session_id} added the new `vona` enum value to the `product` response property for the response status `200`
+GET /api/v1/work-sessions added the new `vona` enum value to the `items/items/product` response property for the response status `200`
+GET /api/v1/work-sessions/export added the new `vona` enum value to the `sessions/items/product` response property for the response status `200`
+PATCH /api/v1/work-sessions/{session_id} added the new `vona` enum value to the `product` response property for the response status `200`
+POST /api/v1/work-sessions added the new `vona` enum value to the `product` response property for the response status `201`
+POST /api/v1/work-sessions/{session_id}/restore added the new `vona` enum value to the `product` response property for the response status `200`

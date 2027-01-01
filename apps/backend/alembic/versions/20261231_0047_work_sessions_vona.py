@@ -45,5 +45,6 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Refuse ``vona`` again; its rows become ``sigmet``."""
-    op.execute(sa.text(f"UPDATE {TABLE} SET product = 'sigmet' WHERE product = 'vona'"))
+    sessions = sa.table(TABLE, sa.column("product"))
+    op.execute(sa.update(sessions).where(sessions.c.product == "vona").values(product="sigmet"))
     _set_products(PRODUCTS)
