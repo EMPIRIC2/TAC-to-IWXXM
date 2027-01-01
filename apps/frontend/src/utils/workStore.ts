@@ -4,8 +4,11 @@
  * long-term copy.
  * [Corpus: fr FR-085 FR-087] [Corpus: ui-style §Convert §Results]
  */
+import type { WorkSession } from '@metar/shared';
+
 import type { ConvertOptions, EntryMode, WorkReport } from '@/models/workReport';
 import { DEFAULT_CONVERT_OPTIONS } from '@/models/workReport';
+import { fromBulletin } from './reportList';
 import { cleanOptions, cleanPlace, isWorkReport } from './workStoreShape';
 
 /** Session storage key. */
@@ -119,6 +122,22 @@ export function subscribeWork(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/**
+ * Put a History item in the editor and clear the result. The text is in
+ * History already: only an edit saves it, and a draft stays the same item.
+ * @example
+ * // openWorkSession(session);
+ */
+export function openWorkSession(session: WorkSession): void {
+  setWorkState({
+    activeId: null,
+    draft: fromBulletin(session.manual_tac),
+    draftSessionId: session.status === 'draft' ? session.id : null,
+    runIds: [],
+    reportIndex: 0,
+  });
 }
 
 /**

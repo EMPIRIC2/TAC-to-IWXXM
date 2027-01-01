@@ -154,15 +154,17 @@ describe('workSessionPayload', () => {
     ).toEqual({});
   });
 
-  it('falls back to metar when resolved product is outside session products', () => {
-    const payload = buildWorkSessionPayload({
-      manualInput: 'VONA\nDTG: 20240216/0130Z\nVOLCANO: KARYMSKY\n',
-      pendingFiles: [],
-      convertedFiles: [],
-      conversionLog: null,
-      conversionParams: { product: 'auto' },
-    });
-    expect(payload.product).toBe('metar');
+  it('keeps VONA, and falls back to metar for a type History does not have', () => {
+    const productOf = (product: string) =>
+      buildWorkSessionPayload({
+        manualInput: 'VONA\nDTG: 20240216/0130Z\nVOLCANO: KARYMSKY\n',
+        pendingFiles: [],
+        convertedFiles: [],
+        conversionLog: null,
+        conversionParams: { product },
+      }).product;
+    expect(productOf('auto')).toBe('vona');
+    expect(productOf('OTHER')).toBe('metar');
   });
 
   it('persists export_context on converted_results for metadata sidecars', () => {

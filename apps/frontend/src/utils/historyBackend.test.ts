@@ -50,7 +50,8 @@ describe('report and draft payloads', () => {
     expect(sessionTitle('METAR TTPP 111800Z=', 'METAR')).toBe('METAR TTPP');
     expect(sessionTitle('???', 'VONA')).toBe('VONA');
     expect(sessionProduct('TAF')).toBe('taf');
-    expect(sessionProduct('VONA')).toBe('sigmet');
+    expect(sessionProduct('VONA')).toBe('vona');
+    expect(sessionProduct('OTHER')).toBe('sigmet');
   });
 
   it('builds draft and report payloads', () => {

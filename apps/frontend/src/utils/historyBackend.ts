@@ -206,10 +206,11 @@ const SESSION_PRODUCTS = new Set([
   'vaa',
   'tca',
   'swxa',
+  'vona',
 ]);
 
 /**
- * Session product for a report type; VONA and unknown types keep the TAC as SIGMET-like text.
+ * Session product for a report type; unknown types are kept as SIGMET.
  * @example
  * // sessionProduct('TAF'); // 'taf'
  */

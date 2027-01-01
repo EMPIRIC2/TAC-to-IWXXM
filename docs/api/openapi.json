@@ -3088,7 +3088,8 @@
           "taf",
           "vaa",
           "tca",
-          "swxa"
+          "swxa",
+          "vona"
         ],
         "title": "WorkSessionProduct",
         "type": "string"
