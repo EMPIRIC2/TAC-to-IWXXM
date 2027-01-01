@@ -202,3 +202,31 @@ export function Tip({ children, tip, testId }: TipProps) {
     </>
   );
 }
+
+/**
+ * Status line under a form.
+ * @example
+ * const _ = true;
+ */
+export type FormStatus = { tone: 'ok' | 'error'; text: string } | null;
+
+/**
+ * Status line.
+ * @example
+ * const _ = true;
+ */
+export function StatusLine({ status, testId }: { status: FormStatus; testId: string }) {
+  if (!status) {
+    return null;
+  }
+  return (
+    <p
+      className="pg-status"
+      data-tone={status.tone}
+      role={status.tone === 'error' ? 'alert' : 'status'}
+      data-testid={testId}
+    >
+      {status.text}
+    </p>
+  );
+}

@@ -17,9 +17,13 @@ import {
   writeAppPreferences,
   defaultAppPreferences,
 } from '@/utils/appPreferences';
-import { getAccessToken } from '@/utils/authService';
 import { writeDisplayPreferences } from '@/utils/displayPreferences';
-import { SESSION_MARK_KEY, SESSION_ONLY_KEY } from '@/utils/keepSignedIn';
+import {
+  SESSION_MARK_KEY,
+  SESSION_ONLY_KEY,
+  endExpiredSessionOnlySignIn,
+  removeStoredSignIn,
+} from '@/utils/keepSignedIn';
 import { clearLocalData } from '@/utils/localData';
 import * as store from '@/utils/localWorkSessionStore';
 import { dropUnknownStoredTheme } from '@/utils/storedTheme';
@@ -43,10 +47,12 @@ describe('phase 3 adversarial regressions', () => {
   });
 
   it('UI-F1: a blocked store gives no sign-in instead of crashing', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    localStorage.setItem('sb-abc-auth-token', 'x');
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
-    expect(getAccessToken()).toBeNull();
+    expect(endExpiredSessionOnlySignIn()).toBe(false);
+    expect(removeStoredSignIn).not.toThrow();
   });
 
   it('UI-F2: Button forwards its ref, so dialogs can move focus to it', () => {

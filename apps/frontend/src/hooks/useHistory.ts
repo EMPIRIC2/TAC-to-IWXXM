@@ -62,7 +62,15 @@ export function useHistory(backend: HistoryBackend): HistoryState {
   );
 
   useEffect(() => {
-    backend.list().then(loaded, failed);
+    // A late answer of the guest store must not replace the account's list.
+    let live = true;
+    backend.list().then(
+      (rows) => live && loaded(rows),
+      () => live && failed(),
+    );
+    return () => {
+      live = false;
+    };
   }, [backend, loaded, failed]);
 
   const replace = useCallback((row: WorkSession) => {

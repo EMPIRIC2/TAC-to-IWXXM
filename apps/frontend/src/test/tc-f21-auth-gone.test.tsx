@@ -27,8 +27,6 @@ vi.mock('@/utils/guestConverterState', () => ({
 }));
 
 vi.mock('@/utils/authService', () => ({
-  getAccessToken: vi.fn(() => null),
-  isLoggedIn: vi.fn(() => false),
   logout: vi.fn(),
 }));
 

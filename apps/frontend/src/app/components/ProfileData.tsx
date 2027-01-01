@@ -12,8 +12,8 @@ import { downloadJson } from '@/utils/downloadJson';
 import { buildDataExport, clearLocalData } from '@/utils/localData';
 import { PROFILE_COPY } from '@/utils/profilePageCopy';
 import { ConfirmDialog } from './page/ConfirmDialog';
-import { AccordionPanel } from './page/PageParts';
-import { RowIcon, type FormStatus } from './ProfileAccount';
+import { AccordionPanel, type FormStatus } from './page/PageParts';
+import { RowIcon } from './ProfileAccount';
 import { Button } from './ui/button';
 
 /**

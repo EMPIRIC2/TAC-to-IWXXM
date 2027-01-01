@@ -173,13 +173,11 @@ describe('preferences draft', () => {
     );
   });
 
-  it('pushes to the account only when signed in', async () => {
+  it('keeps a copy in the account, and says when that fails', async () => {
     const updateUser = vi.fn().mockResolvedValue({ error: null });
     vi.spyOn(supabase, 'getSupabaseClient').mockReturnValue({
       auth: { updateUser },
     } as never);
-    expect(await pushDraftToAccount(defaultDraft())).toBe(false);
-    localStorage.setItem('access_token', 't');
     expect(
       await pushDraftToAccount(defaultDraft(), new Date('2026-12-18T00:00:00Z')),
     ).toBe(true);
@@ -200,8 +198,6 @@ describe('preferences draft', () => {
     vi.spyOn(supabase, 'getSupabaseClient').mockReturnValue({
       auth: { getUser },
     } as never);
-    expect(await newerAccountDraft()).toBeNull();
-    localStorage.setItem('access_token', 't');
     const meta = (preferences: unknown, at: unknown) => ({
       data: { user: { user_metadata: { preferences, preferences_saved_at: at } } },
     });

@@ -25,7 +25,7 @@ import { PasswordReset } from './components/auth/PasswordReset';
 import { Toaster } from './components/ui/sonner';
 import { toast } from 'sonner';
 import { ThemeProvider } from './components/ThemeProvider';
-import { getAccessToken, isLoggedIn, logout } from '@/utils/authService';
+import { logout } from '@/utils/authService';
 import { autoUploadEligibleLocalDrafts } from '@/utils/autoUploadLocalDrafts';
 import { endExpiredSessionOnlySignIn } from '@/utils/keepSignedIn';
 import { dropUnknownStoredTheme } from '@/utils/storedTheme';
@@ -33,8 +33,8 @@ import { dropUnknownStoredTheme } from '@/utils/storedTheme';
 import { requireApiBaseUrl } from '@/utils/apiBase';
 import type { WorkSession } from '@metar/shared';
 import { migrateGuestSessionStorageToIndexedDb } from '@/utils/localWorkSessionStore';
-import { resetWorkStore } from '@/utils/workStore';
 import { useAppRoute } from '@/hooks/useAppRoute';
+import { useAuthSession } from '@/hooks/useAuthSession';
 import type { AppView } from '@/utils/appRoutes';
 import { readStationFromUrl } from '@/utils/stationHealthUrl';
 
@@ -66,15 +66,13 @@ function App() {
     endExpiredSessionOnlySignIn();
     dropUnknownStoredTheme();
   });
-  const initiallyLoggedIn = isLoggedIn();
+  const session = useAuthSession();
+  const accessToken = session?.access_token;
+  const userEmail = session?.user.email ?? '';
   const [currentView, setCurrentView] = useAppRoute();
   const [catalogFocusCode, setCatalogFocusCode] = useState<string | null>(null);
   const [glossaryFocusTermId, setGlossaryFocusTermId] = useState<string | null>(null);
-  const [userEmail, setUserEmail] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(initiallyLoggedIn);
-  const [accessToken, setAccessToken] = useState(() =>
-    initiallyLoggedIn ? getAccessToken() || '' : '',
-  );
+  const [registeredEmail, setRegisteredEmail] = useState('');
   /** TAC handed off from Live map / Map Send or History → Convert. */
   const [pendingMapTac, setPendingMapTac] = useState<string | null>(null);
   /** The pending report came from Live feed: convert it and open Results. */
@@ -104,53 +102,22 @@ function App() {
     }
   }, []);
 
-  const handleLogin = (
-    email: string,
-    needsVerification: boolean,
-    token?: string,
-    _adminStatus?: boolean,
-  ) => {
-    setUserEmail(email);
-    const jwt = token || getAccessToken() || '';
-    setAccessToken(jwt);
-
-    if (needsVerification) {
-      setCurrentView('verify');
-    } else {
-      setIsAuthenticated(true);
-      setCurrentView('converter');
-      if (jwt) {
-        void runPostLoginHydration(jwt);
-      }
-    }
-  };
+  const handleSignedIn = useCallback(
+    (token: string, view: AppView) => {
+      setCurrentView(view);
+      void runPostLoginHydration(token);
+    },
+    [setCurrentView, runPostLoginHydration],
+  );
+  const openLogin = useCallback(() => setCurrentView('login'), [setCurrentView]);
 
   const handleRegister = (email: string) => {
-    setUserEmail(email);
+    setRegisteredEmail(email);
     setCurrentView('verify');
   };
 
-  const handleVerified = (token?: string, _adminStatus?: boolean) => {
-    const jwt = token || getAccessToken() || '';
-    setIsAuthenticated(true);
-    setAccessToken(jwt);
-    setCurrentView('converter');
-    if (jwt) {
-      void runPostLoginHydration(jwt);
-    }
-  };
-
   const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
-
-    setIsAuthenticated(false);
-    setUserEmail('');
-    setAccessToken('');
-    resetWorkStore();
+    await logout();
     setCurrentView('converter');
   };
 
@@ -194,7 +161,7 @@ function App() {
     setCurrentView(target);
   };
 
-  const isGuest = !isAuthenticated;
+  const isGuest = session === null;
   /** Every page except the auth callback renders inside the shell. */
   const showShell = currentView !== 'callback';
   const openView = (view: AppView) => setCurrentView(view);
@@ -207,7 +174,6 @@ function App() {
     }
     setCurrentView(view, search);
   };
-  const betaToken = isAuthenticated ? accessToken : undefined;
   /** Live feed hands a report to Convert, then shows Results. */
   const handleOpenInResults = (tac: string) => {
     setPendingMapTac(tac);
@@ -219,7 +185,7 @@ function App() {
     <>
       {currentView === 'login' && (
         <Login
-          onLogin={handleLogin}
+          onLogin={(token) => handleSignedIn(token, 'converter')}
           onSwitchToRegister={() => setCurrentView('register')}
           onForgotPassword={() => setCurrentView('reset')}
           onOpenPrivacy={() => setCurrentView('privacy')}
@@ -234,20 +200,24 @@ function App() {
       )}
 
       {currentView === 'reset' && (
-        <PasswordReset onBackToLogin={() => setCurrentView('login')} />
+        <PasswordReset
+          signedIn={!isGuest}
+          onBackToLogin={openLogin}
+          onLeave={handleSwitchToConverter}
+        />
       )}
 
       {currentView === 'verify' && (
         <EmailVerification
-          email={userEmail}
-          onVerified={handleVerified}
-          onBackToLogin={() => setCurrentView('login')}
+          email={registeredEmail}
+          // The link, opened in another tab, signs this tab in too.
+          onBackToLogin={isGuest ? openLogin : handleSwitchToConverter}
         />
       )}
 
       {currentView === 'converter' && (
         <ConvertPage
-          accessToken={isAuthenticated ? accessToken : undefined}
+          accessToken={accessToken}
           isGuest={isGuest}
           onRequestLogin={() => setCurrentView('login')}
           onNavigate={handleConvertTarget}
@@ -259,7 +229,7 @@ function App() {
 
       {currentView === 'results' && (
         <ResultsPage
-          accessToken={isAuthenticated ? accessToken : undefined}
+          accessToken={accessToken}
           onEditInConvert={handleSwitchToConverter}
           onOpenRule={handleOpenRule}
           onNavigate={openView}
@@ -278,7 +248,7 @@ function App() {
 
       {currentView === 'history' && (
         <HistoryPage
-          accessToken={isAuthenticated ? accessToken : undefined}
+          accessToken={accessToken}
           onRequestLogin={() => setCurrentView('login')}
           onOpenSession={handleLoadWorkSession}
           onNewConversion={handleSwitchToConverter}
@@ -290,7 +260,7 @@ function App() {
         <RulesCatalogPage
           onNavigate={openView}
           focusCode={catalogFocusCode ?? undefined}
-          accessToken={isAuthenticated ? accessToken : undefined}
+          accessToken={accessToken}
           onFocusHandled={() => setCatalogFocusCode(null)}
         />
       )}
@@ -305,14 +275,14 @@ function App() {
       )}
 
       {currentView === 'stations' && (
-        <StationHealthBetaPage onNavigate={openBetaView} accessToken={betaToken} />
+        <StationHealthBetaPage onNavigate={openBetaView} accessToken={accessToken} />
       )}
 
       {currentView === 'preferences' && (
         <PreferencesPage
           onNavigate={openView}
-          signedIn={isAuthenticated}
-          accessToken={isAuthenticated ? accessToken : undefined}
+          signedIn={!isGuest}
+          accessToken={accessToken}
         />
       )}
 
@@ -325,11 +295,7 @@ function App() {
       )}
 
       {currentView === 'callback' && (
-        <AuthCallback
-          onLogin={handleLogin}
-          onRegister={handleRegister}
-          onVerified={handleVerified}
-        />
+        <AuthCallback onSignedIn={handleSignedIn} onBackToLogin={openLogin} />
       )}
 
       {currentView === 'help' && <HelpPage onNavigate={openView} />}
@@ -341,7 +307,7 @@ function App() {
           onNavigate={openView}
           isGuest={isGuest}
           userEmail={userEmail}
-          accessToken={isAuthenticated ? accessToken : undefined}
+          accessToken={accessToken}
           onSignedOut={handleLogout}
         />
       )}
